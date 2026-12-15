@@ -147,6 +147,20 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Als Test-Release ablegen (ohne Signierschlüssel)
+        if: steps.sig.outputs.signiert != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.ver.outputs.version }}
+        run: |
+          TAG="android-v$V-test"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" Servicemappe-*.apk --clobber
+          else
+            gh release create "$TAG" Servicemappe-*.apk --target "$GITHUB_SHA" --prerelease --title "Servicemappe $V (Android, Test)" \
+              --notes "Ohne Signierschlüssel gebaut. Servicemappe-$V-TEST.apk ist nur zum Ausprobieren: Eine spätere signierte Version lässt sich nicht darüber installieren (vorher abgleichen, dann deinstallieren). Servicemappe-$V-unsigniert.apk lässt sich von Hand mit apksigner signieren."
+          fi
+
       - name: Als Release ablegen (nur signiert)
         if: steps.sig.outputs.signiert == '1'
         env:
