@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Startbild: Petrol mit dem Zeichen der Servicemappe in der Mitte (wird nicht verzerrt) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/ic_launcher_background" />
+    <item>
+        <bitmap
+            android:gravity="center"
+            android:src="@drawable/app_splash_logo" />
+    </item>
+</layer-list>

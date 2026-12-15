@@ -1,0 +1,22 @@
+# Abhängigkeiten und erzeugte Projekte
+node_modules/
+android/
+ios/
+*.apk
+*.aab
+app-datei/
+ausgabe/
+# Signierschlüssel und Passwörter gehören NIE ins Repository
+*.p12
+*.jks
+*.keystore
+*.pem
+*.key
+*Signierschluessel*
+*keystore*
+*passwort*
+*.env
+.env*
+# System
+.DS_Store
+Thumbs.db

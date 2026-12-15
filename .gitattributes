@@ -1,0 +1,5 @@
+# Die App-Datei ist unterschrieben (Prüfsumme und Unterschrift gelten für die Datei mit LF-Zeilenenden).
+# Darum beim Auschecken nie umwandeln, auch nicht auf Windows (sonst passt die Unterschrift in der Windows-App nicht).
+*.html -text
+*.mjs text eol=lf
+*.sh text eol=lf

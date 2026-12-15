@@ -1,0 +1,23 @@
+# Fremde Bestandteile
+
+Die Servicemappe (`www/index.html`) enthält die folgenden Bibliotheken und Schriften anderer Autorinnen und Autoren.
+Sie stehen unter ihren eigenen, freien Lizenzen. Die Lizenztexte liegen im Ordner [`LICENSES/`](LICENSES/).
+
+| Bestandteil | Version | Zweck | Lizenz | Quelle |
+|---|---|---|---|---|
+| pdf-lib (mit pako und tslib) | 1.17.1 | PDF-Dokumente erzeugen | MIT; tslib: Apache-2.0, © Microsoft Corporation | https://github.com/Hopding/pdf-lib |
+| pdf.js | 6.2.108 | PDF-Dateien in der App anzeigen | Apache-2.0, © Mozilla Foundation | https://github.com/mozilla/pdf.js |
+| qrcode-generator | – | QR-Codes erzeugen (Abgleich, QR-Rechnung) | MIT, © 2009 Kazuhiko Arase | https://github.com/kazuhikoarase/qrcode-generator |
+| jsQR | 1.4.0 | QR-Codes lesen (Kamera, Bilder) | Apache-2.0, © Cosmo Wolfe | https://github.com/cozmo/jsQR |
+| Hanken Grotesk (Schrift) | – | Schrift der App | SIL Open Font License 1.1 | https://github.com/marcologous/hanken-grotesk |
+| Cardo (Schrift, Teilmenge) | – | Schrift in Rechnungen und Briefen | SIL Open Font License 1.1, © 2002–2011 David J. Perry | https://scripts.sil.org/cardo |
+| Carlito (Schrift, Teilmenge) | – | Schrift der Formularvorlagen | SIL Open Font License 1.1, © 2010–2013 tyPoland Łukasz Dziedzic | https://github.com/googlefonts/carlito |
+
+Für die Anleitung (`docs/Anleitung.pdf`) wurde die Schrift **Inter** verwendet (SIL Open Font License 1.1, © The Inter Project Authors, https://github.com/rsms/inter).
+
+Beim Bauen der Apps kommen dazu (nicht im Repository enthalten, werden von npm und Cargo geladen):
+
+- **Capacitor** (Android-App): MIT, © Ionic, https://github.com/ionic-team/capacitor
+- **Tauri** (Windows-App): MIT oder Apache-2.0, © The Tauri Programme within The Commons Conservancy, https://github.com/tauri-apps/tauri
+
+«QR Code» ist eine eingetragene Marke der DENSO WAVE INCORPORATED.

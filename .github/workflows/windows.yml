@@ -1,0 +1,86 @@
+# Baut die Windows-App aus www/index.html als Installationsprogramm (Setup-EXE).
+# Vor dem Bauen wird geprüft, ob www/index.html unterschrieben ist; sonst unterschreibt der Schlüssel aus den Secrets sie hier.
+# Läuft bei jedem Push (ausser reinen Text- und Android-Änderungen) und von Hand: Actions › «Windows-App bauen» › Run workflow.
+name: Windows-App bauen
+
+on:
+  push:
+    branches: ['**']
+    paths-ignore: ['**.md', 'docs/**', 'logo/**', 'LICENSE', 'LICENSES/**', 'android-res/**', 'scripts/android-anpassen.sh', 'capacitor.config.json', 'package.json', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Repository holen
+        uses: actions/checkout@v5
+
+      - name: Node 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Rust aktualisieren
+        run: rustup update stable --no-self-update && rustup default stable
+
+      - name: Rust-Zwischenspeicher
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Version lesen
+        id: ver
+        run: |
+          V=$(grep -o 'name="servicemappe-version" content="[^"]*"' www/index.html | head -1 | sed 's/.*content="//;s/"$//')
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "App-Version: $V"
+
+      - name: App-Datei prüfen (Unterschrift des Herausgebers)
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: bash scripts/app-unterschrift.sh
+
+      - name: Windows-App bauen
+        run: npx --yes @tauri-apps/cli@^2 build --config "{\"version\":\"${{ steps.ver.outputs.version }}.0\"}"
+
+      - name: Dateien bereitlegen
+        run: |
+          V="${{ steps.ver.outputs.version }}"
+          mkdir -p ausgabe
+          cp src-tauri/target/release/bundle/nsis/*-setup.exe "ausgabe/Servicemappe-$V-Setup.exe"
+          ls -la ausgabe
+
+      - name: EXE zum Herunterladen ablegen
+        uses: actions/upload-artifact@v5
+        with:
+          name: Servicemappe-Windows-${{ steps.ver.outputs.version }}
+          path: ausgabe/*.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Als Release ablegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.ver.outputs.version }}
+        run: |
+          TAG="windows-v$V"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" ausgabe/*.exe --clobber
+          else
+            gh release create "$TAG" ausgabe/*.exe --target "$GITHUB_SHA" --title "Servicemappe $V (Windows)" \
+              --notes "Setup-EXE: installiert die App für den angemeldeten Windows-Benutzer, ohne Administratorrechte, mit Eintrag im Startmenü. Eine neue Version einfach darüber installieren, die Daten bleiben. Windows warnt beim ersten Start (nicht signiert): «Weitere Informationen» › «Trotzdem ausführen»."
+          fi
