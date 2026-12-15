@@ -1,0 +1,20 @@
+{
+  "appId": "io.github.davidepprecht.servicemappe",
+  "appName": "Servicemappe",
+  "webDir": "www",
+  "backgroundColor": "#EBF6F6",
+  "server": {
+    "androidScheme": "https",
+    "hostname": "localhost"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "LIGHT"
+    }
+  }
+}

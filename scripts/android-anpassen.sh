@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Passt das von Capacitor erzeugte Android-Projekt an die Servicemappe an.
+# Läuft nach «npx cap add android» (in GitHub Actions automatisch, lokal von Hand).
+# Jeder Schritt prüft, ob die Stelle im Projekt so aussieht wie erwartet; sonst gibt es einen Hinweis statt eines Abbruchs.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+A=android/app
+RES=$A/src/main/res
+MAN=$A/src/main/AndroidManifest.xml
+FARBE='#0E5F69'
+hinweis(){ echo "  HINWEIS: $*"; }
+[ -f "$MAN" ] || { echo "Fehlt: $MAN – zuerst «npx cap add android» ausführen."; exit 1; }
+
+echo "1. Version aus www/index.html übernehmen"
+BUILD=$(grep -o 'name="servicemappe-build" content="[0-9]*"' www/index.html | head -1 | grep -o '[0-9][0-9]*' || true)
+VER=$(grep -o 'name="servicemappe-version" content="[^"]*"' www/index.html | head -1 | sed 's/.*content="//;s/"$//' || true)
+[ -n "$BUILD" ] && [ -n "$VER" ] || { echo "Version in www/index.html nicht gefunden."; exit 1; }
+G=$A/build.gradle; [ -f "$G" ] || G=$A/build.gradle.kts
+sed -i -E "s/(versionCode[ =]+)[0-9]+/\1$BUILD/; s/(versionName[ =]+)\"[^\"]*\"/\1\"$VER\"/" "$G"
+grep -Eq "versionCode[ =]+$BUILD" "$G" && grep -Eq "versionName[ =]+\"$VER\"" "$G" || { echo "versionCode/versionName liessen sich nicht setzen ($G)."; exit 1; }
+echo "   Version $VER, versionCode $BUILD"
+
+echo "2. App-Symbol"
+for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do mkdir -p "$RES/mipmap-$d"; cp android-res/mipmap-$d/*.png "$RES/mipmap-$d/"; done
+mkdir -p "$RES/mipmap-anydpi-v26"; cp android-res/mipmap-anydpi-v26/*.xml "$RES/mipmap-anydpi-v26/"
+DEF=$(grep -rl '<color name="ic_launcher_background">' "$RES"/values*/ 2>/dev/null || true)
+if [ -n "$DEF" ]; then
+  for f in $DEF; do sed -i -E "s|(<color name=\"ic_launcher_background\">)[^<]*(</color>)|\1$FARBE\2|" "$f"; done
+else
+  printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">%s</color>\n</resources>\n' "$FARBE" > "$RES/values/ic_launcher_background.xml"
+fi
+
+echo "3. Startbild"
+find "$RES" -name 'splash.png' -delete
+for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do mkdir -p "$RES/drawable-$d"; cp android-res/drawable-$d/app_splash_logo.png "$RES/drawable-$d/"; done
+mkdir -p "$RES/drawable"; cp android-res/drawable/splash.xml "$RES/drawable/splash.xml"
+S=$RES/values/styles.xml
+if [ -f "$S" ] && grep -q 'parent="Theme.SplashScreen"' "$S" && grep -q '@drawable/splash</item>' "$S"; then
+  grep -q 'windowSplashScreenBackground' "$S" || sed -i -E 's|^([[:space:]]*)(<item name="android:background">@drawable/splash</item>)|\1\2\n\1<item name="windowSplashScreenBackground">@color/ic_launcher_background</item>|' "$S"
+else
+  hinweis "styles.xml anders als erwartet: Android-12-Startbild bleibt Standard."
+fi
+
+echo "4. Manifest: Kamera, Speichern in «Documents», keine Google-Sicherung"
+recht(){ grep -q "$1" "$MAN" || sed -i "s|</manifest>|    $2\n</manifest>|" "$MAN"; }
+recht 'android.permission.CAMERA"' '<uses-permission android:name="android.permission.CAMERA" />'
+recht 'android.hardware.camera"' '<uses-feature android:name="android.hardware.camera" android:required="false" />'
+recht 'WRITE_EXTERNAL_STORAGE' '<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />'
+recht 'READ_EXTERNAL_STORAGE' '<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29" />'
+if grep -q 'android:allowBackup=' "$MAN"; then sed -i -E 's|android:allowBackup="[^"]*"|android:allowBackup="false"|' "$MAN"
+else sed -i 's|<application|<application\n        android:allowBackup="false"|' "$MAN"; fi
+mkdir -p "$RES/xml"; cp android-res/xml/data_extraction_rules.xml "$RES/xml/"
+grep -q 'android:dataExtractionRules' "$MAN" || sed -i 's|<application|<application\n        android:dataExtractionRules="@xml/data_extraction_rules"|' "$MAN"
+grep -q 'requestLegacyExternalStorage' "$MAN" || sed -i 's|<application|<application\n        android:requestLegacyExternalStorage="true"|' "$MAN"
+
+echo "5. Text in 100 % und Ränder (Statusleiste, Handytasten) an die App melden"
+MA=$(find "$A/src/main/java" -name MainActivity.java 2>/dev/null | head -1)
+if [ -n "$MA" ] && grep -q 'extends BridgeActivity' "$MA"; then
+  PKG=$(grep -m1 -E '^package [A-Za-z0-9_.]+;' "$MA" || true)
+  [ -n "$PKG" ] || PKG='package io.github.davidepprecht.servicemappe;'
+  { echo "$PKG"; grep -v -E '^package [A-Za-z0-9_.]+;' android-res/java/MainActivity.java; } > "$MA.neu" && mv "$MA.neu" "$MA"
+  grep -q 'setTextZoom(100)' "$MA" && grep -q -- '--sm-sat' "$MA" && echo "   ok: $MA" || hinweis "MainActivity liess sich nicht anpassen."
+else
+  hinweis "MainActivity nicht gefunden oder anders als erwartet: Die Schrift folgt dann der Systemschrift, die Ränder nur env()."
+fi
+
+echo "6. Kontrolle"
+for x in 'android:allowBackup="false"' 'android:dataExtractionRules' 'android.permission.CAMERA' 'android.permission.INTERNET'; do
+  grep -q "$x" "$MAN" && echo "   ok: $x" || hinweis "fehlt im Manifest: $x"; done
+[ -f "$RES/mipmap-xxxhdpi/ic_launcher_foreground.png" ] && echo "   ok: App-Symbol" || hinweis "App-Symbol fehlt"
+[ -z "$(find "$RES" -name 'splash.png')" ] && echo "   ok: Startbild" || hinweis "alte splash.png gefunden"
+grep -q "capacitor-app'" android/capacitor.settings.gradle 2>/dev/null && echo "   ok: Zurück-Taste (Modul @capacitor/app)" || hinweis "Modul @capacitor/app fehlt: Die Zurück-Taste schliesst dann die App."
+echo "Fertig."
