@@ -1,6 +1,7 @@
 # Baut die Windows-App aus www/index.html als Installationsprogramm (Setup-EXE).
 # Vor dem Bauen wird geprüft, ob www/index.html unterschrieben ist; sonst unterschreibt der Schlüssel aus den Secrets sie hier.
 # Läuft bei jedem Push (ausser reinen Text- und Android-Änderungen) und von Hand: Actions › «Windows-App bauen» › Run workflow.
+# Ergebnis: Release «windows-v<Version>» mit Servicemappe-<Version>-Setup.exe.
 name: Windows-App bauen
 
 on:
