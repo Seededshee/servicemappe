@@ -1,3 +1,5 @@
+**David’s APP** – Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inklusive Mitarbeitende (Rollen, Zeiterfassung, Spesen) in einer App. Für alle kleinen Firmen mit Kundenservice und Verkauf: Service- und Reparaturbetriebe, Installation und Montage, Fachgeschäfte, Handwerk. Daten bleiben verschlüsselt auf den eigenen Geräten, ohne Abo und ohne Cloud.
+
 APK aufs Android-Gerät laden und öffnen (ab Android 7.0). Update: einfach über die installierte App installieren, die Daten bleiben.
 
 **Wichtig beim Wechsel auf 2.1:** neue Paketkennung (`io.github.seededshee.servicemappe`). Ältere Versionen zuerst mit Backup sichern, deinstallieren, 2.1 neu installieren und das Backup wiederherstellen.

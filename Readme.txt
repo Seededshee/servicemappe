@@ -1,11 +1,33 @@
 DAVID’S APP 2.1 – LIES MICH ZUERST
 ==================================
 
-Aufträge, Servicegänge und Rechnungen für kleine Service-, Montage-
-und Installationsbetriebe. Läuft auf Android, Windows und im Browser.
+Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
+Mitarbeitende in einer App. Läuft auf Android, Windows und im Browser.
 Die Daten bleiben verschlüsselt auf euren eigenen Geräten.
 Kein Konto, kein Server, kein Abo.
 
+
+FÜR WEN IST DIE APP?
+--------------------
+Für alle kleinen und mittleren Firmen mit Kundenservice und Verkauf,
+die ihren ganzen Betrieb an einem Ort führen wollen:
+  • Service- und Reparaturbetriebe, Werkstätten
+  • Installation und Montage (Elektro, Sanitär, Heizung,
+    Multimedia, Netzwerk, Smart Home)
+  • Fachgeschäfte mit Laden, Verkauf und Kundendienst
+  • Handwerk und Dienstleister mit Einsätzen beim Kunden
+
+Alles in einer App:
+  Kundenservice     Kunden, Anfragen, Reparaturen, Servicegänge mit
+                    Unterschrift, Pendenzen, Garantie und Kulanz
+  Verkauf           Laden, Bestellungen, Kostenvoranschlag,
+                    Produktkatalog
+  Aufträge          Erfassen, Termine, Kalender, Status, Dokumente
+  Firmenmanagement  Rechnung mit QR, Mahnungen, Zahlungsabgleich,
+                    MWST, Umsatz und Bilanz
+  Mitarbeitende     Rollen, Zeiterfassung, Spesen, Abgleich im Team
+
+Vom Einmannbetrieb bis zum Team. Ohne Abo, ohne Cloud.
 
 KEIN COPYRIGHT – FREI ZUR VERWENDUNG
 ------------------------------------

@@ -2,8 +2,29 @@
 
 # David’s APP
 
-Aufträge, Servicegänge und Rechnungen für kleine Service-, Montage- und Installationsbetriebe.
+Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inklusive Mitarbeitende in einer App: für alle kleinen Firmen mit Kundenservice und Verkauf.
 Die ganze App ist **eine einzige HTML-Datei**. Sie läuft im Browser, als Android-App und als Windows-App.
+
+## Für wen ist die App?
+
+Für **alle kleinen und mittleren Firmen, die Kundenservice und Verkauf haben** und ihren Betrieb an einem Ort führen wollen, statt mit Papier, Excel und mehreren Programmen:
+
+- **Service- und Reparaturbetriebe**: Elektronik, Haushaltgeräte, Unterhaltungselektronik, Velo und E-Bike, Werkstätten.
+- **Installation und Montage**: Elektro, Sanitär, Heizung, Multimedia, Netzwerk, Haustechnik, Smart Home.
+- **Fachgeschäfte mit Laden und Service**: Verkauf, Bestellung, Reparaturannahme und Kundendienst in einem.
+- **Handwerk und Dienstleister** mit Einsätzen beim Kunden und Rechnung danach.
+
+Was die App dabei abdeckt:
+
+| Bereich | Was die App macht |
+|---|---|
+| **Kundenservice** | Kundenkartei, Anfragen, Reparaturannahme, Servicegänge mit digitalem Formular und Unterschrift, Pendenzen (Rückruf, Support, Reklamation), Garantie und Kulanz |
+| **Verkauf** | Laden-Erfassung, Bestellungen, Erste Übersicht und Kostenvoranschlag, Produktkatalog, Material und Geräte pro Auftrag |
+| **Auftragserfassung** | Ein Auftrag pro Anliegen, mit Status, Terminen, Kalender, Geräten, Dokumenten und Verlauf; Erfassen auch aus Foto oder Datei |
+| **Firmenmanagement** | Rechnungen mit QR-Zahlteil, Mahnungen, Zahlungsabgleich (camt), MWST, Umsatz und Bilanz, Preise und Stundenansätze |
+| **Mitarbeitende** | Rollen Admin, Mitarbeiter, Lehrling; Zeiterfassung, Spesen, eigene Geräte pro Person, Abgleich im Team |
+
+Gedacht für kleine Betriebe, vom Einmannbetrieb bis zum Team, die ihre Daten selbst behalten wollen: ohne Abo, ohne Cloud-Anbieter, auf PC und Handy.
 
 ## Ein Schweizer Modell
 
