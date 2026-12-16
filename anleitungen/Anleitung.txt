@@ -1,4 +1,4 @@
-DAVID’S APP 2.3.3 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.4 – AUSFÜHRLICHE ANLEITUNG
 ========================================
 Stand: 16. Dezember 2026
 
@@ -116,7 +116,7 @@ PC im Büro verwenden.
 ---------------------------
 Die App kommt nicht aus dem Play Store, sondern als APK-Datei.
 
-  1. Davids-APP-2.3.3.apk aufs Gerät bringen: herunterladen, per
+  1. Davids-APP-2.4.apk aufs Gerät bringen: herunterladen, per
      USB-Kabel kopieren oder per Mail/Cloud schicken.
   2. Die Datei antippen (z. B. in «Dateien» › «Downloads»).
   3. Android fragt: «Aus Sicherheitsgründen ist die Installation
@@ -156,7 +156,7 @@ WICHTIG ZU VERSION 2.1:
 
 5. INSTALLATION AUF WINDOWS
 ---------------------------
-  1. Davids-APP-2.3.3-Setup.exe herunterladen.
+  1. Davids-APP-2.4-Setup.exe herunterladen.
   2. Doppelklicken.
   3. Windows SmartScreen zeigt evtl. eine blaue Warnung
      «Der Computer wurde durch Windows geschützt»:
@@ -349,6 +349,14 @@ Der Servicegang (digitales Formular)
     5. «Servicegang abschliessen» – PDF wird unter
        Administrativ/Docs abgelegt, in der Sprache des Kunden.
   Unterbrechen ist kein Problem, alles ist gespeichert.
+
+Sprache des Geräts und Währung
+  Vor dem ersten Startbildschirm wählt jedes Gerät seine Sprache
+  (29 Sprachen). Sie schlägt die Währung vor, z. B. Polski → PLN.
+  Die Währung gilt für die ganze Firma und lässt sich unter
+  Einstellungen › Sprache und Währung ändern. Der Schweizer
+  QR-Zahlteil geht nur mit CHF oder EUR; sonst steht die IBAN auf der
+  Rechnung. Bestehende Dokumente behalten ihre Währung.
 
 Sprache der Kundendokumente
   Dokumente und E-Mails gibt es auf Deutsch, Englisch, Französisch
