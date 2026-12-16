@@ -1,5 +1,7 @@
 **David’s APP** – Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inklusive Mitarbeitende (Rollen, Zeiterfassung, Spesen) in einer App. Für alle kleinen Firmen mit Kundenservice und Verkauf: Service- und Reparaturbetriebe, Installation und Montage, Fachgeschäfte, Handwerk. Daten bleiben verschlüsselt auf den eigenen Geräten, ohne Abo und ohne Cloud.
 
+**Neu in 2.4.1:** Sprachwahl im dunklen Design gut lesbar, alle Schriftzeichen richtig dargestellt.
+
 **Neu in 2.4:** Vor dem Startbildschirm wird die Sprache gewählt (29 Sprachen); sie schlägt die Währung vor. Die Währung zieht durch Oberfläche und Dokumente, IBAN aus allen Ländern. Der QR-Zahlteil bleibt für CHF und EUR. Die Übersetzungen der Oberfläche und weiterer Dokumentsprachen folgen.
 
 **Neu in 2.3.3:** «Neu erfassen › Aus Foto» öffnet auf Handy und Tablet direkt die Kamera. Für Bilder aus der Galerie oder PDF gibt es weiterhin «Aus Datei».
