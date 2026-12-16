@@ -1,4 +1,4 @@
-DAVID’S APP 2.1 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.2 – AUSFÜHRLICHE ANLEITUNG
 ========================================
 Stand: 16. Dezember 2026
 
@@ -115,7 +115,7 @@ PC im Büro verwenden.
 ---------------------------
 Die App kommt nicht aus dem Play Store, sondern als APK-Datei.
 
-  1. Davids-APP-2.1.apk aufs Gerät bringen: herunterladen, per
+  1. Davids-APP-2.2.apk aufs Gerät bringen: herunterladen, per
      USB-Kabel kopieren oder per Mail/Cloud schicken.
   2. Die Datei antippen (z. B. in «Dateien» › «Downloads»).
   3. Android fragt: «Aus Sicherheitsgründen ist die Installation
@@ -155,7 +155,7 @@ WICHTIG ZU VERSION 2.1:
 
 5. INSTALLATION AUF WINDOWS
 ---------------------------
-  1. Davids-APP-2.1-Setup.exe herunterladen.
+  1. Davids-APP-2.2-Setup.exe herunterladen.
   2. Doppelklicken.
   3. Windows SmartScreen zeigt evtl. eine blaue Warnung
      «Der Computer wurde durch Windows geschützt»:

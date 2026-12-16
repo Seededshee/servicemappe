@@ -2,7 +2,7 @@
 <html lang="de-CH">
 <head>
 <meta charset="utf-8">
-<!-- David’s APP – freie Ausgabe (MIT-Lizenz, siehe LICENSE im Repository).
+<!-- David’s APP – gemeinfreie Ausgabe (The Unlicense, kein Copyright, siehe LICENSE im Repository).
      Update-Angaben: Die App prüft sie beim Installieren einer neuen Version (Einstellungen, App-Version).
      Pro neuem Build: servicemappe-build um 1 erhöhen, servicemappe-version und servicemappe-stand anpassen.
      Zuerst unterschreiben (servicemappe-signatur, scripts/signieren.mjs mit eurem eigenen Schlüssel), dann die Prüfsumme
@@ -10,8 +10,8 @@
      Versionsschutz: servicemappe-proto = Abgleich-Format, servicemappe-canon = Format der Admin-Unterschriften; nur erhöhen,
      wenn sich das Format ändert. Neue Datenarten immer in KINDS eintragen. -->
 <meta name="servicemappe-app" content="servicemappe">
-<meta name="servicemappe-build" content="201">
-<meta name="servicemappe-version" content="2.1">
+<meta name="servicemappe-build" content="202">
+<meta name="servicemappe-version" content="2.2">
 <meta name="servicemappe-stand" content="2026-12-16">
 <meta name="servicemappe-proto" content="2">
 <meta name="servicemappe-canon" content="1">
@@ -19900,7 +19900,7 @@ function abrechnungZeileHTML(a){   /* ab 1.30: eine Abrechnung pro Auftrag; «Ä
   var b=abrOf(a);
   return '<div class="abrz"><span><b>Abrechnung:</b> '+esc(abrLabel(a))+(b.kva?' · KV verlangt':'')+'</span><button type="button" class="btn sm" data-act="abr-menu">Ändern</button></div>';
 }
-function copyrightHTML(){return '<p class="copyright">© '+new Date().getFullYear()+' D.F.R.E. · Freie Software unter MIT-Lizenz</p>'}
+function copyrightHTML(){return '<p class="copyright">D.F.R.E. · Gemeinfrei, kein Copyright (Unlicense)</p>'}
 function uebersichtHTML(a){
   var k=kundeOf(a),st=auftragStatus(a),closed=a.status==='abgeschlossen';
   var h='<div class="cols2"><div>';
