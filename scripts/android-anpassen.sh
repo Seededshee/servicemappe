@@ -57,7 +57,7 @@ echo "5. Text in 100 % und Ränder (Statusleiste, Handytasten) an die App melden
 MA=$(find "$A/src/main/java" -name MainActivity.java 2>/dev/null | head -1)
 if [ -n "$MA" ] && grep -q 'extends BridgeActivity' "$MA"; then
   PKG=$(grep -m1 -E '^package [A-Za-z0-9_.]+;' "$MA" || true)
-  [ -n "$PKG" ] || PKG='package io.github.davidepprecht.servicemappe;'
+  [ -n "$PKG" ] || PKG='package io.github.seededshee.servicemappe;'
   { echo "$PKG"; grep -v -E '^package [A-Za-z0-9_.]+;' android-res/java/MainActivity.java; } > "$MA.neu" && mv "$MA.neu" "$MA"
   grep -q 'setTextZoom(100)' "$MA" && grep -q -- '--sm-sat' "$MA" && echo "   ok: $MA" || hinweis "MainActivity liess sich nicht anpassen."
 else

@@ -1,4 +1,4 @@
-package io.github.davidepprecht.servicemappe;
+package io.github.seededshee.servicemappe;
 
 import android.os.Bundle;
 import android.view.View;
