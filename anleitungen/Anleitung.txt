@@ -1,4 +1,4 @@
-DAVID’S APP 2.2 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.3 – AUSFÜHRLICHE ANLEITUNG
 ========================================
 Stand: 16. Dezember 2026
 
@@ -67,7 +67,8 @@ Das «Schweizer Modell»:
     Geräten. Kein Konto bei einem Anbieter, kein fremder Server.
   • Ihr haltet die Schlüssel. Keine Hintertür, keine Werkscodes.
   • Für den Schweizer Alltag: QR-Rechnung, CHF, MWST,
-    Bankdatei camt.053/054, Deutsch und Englisch.
+    Bankdatei camt.053/054, Kundendokumente auf
+    Deutsch, Englisch, Französisch und Italienisch.
 
 
 2. LIZENZ: KEIN COPYRIGHT
@@ -115,7 +116,7 @@ PC im Büro verwenden.
 ---------------------------
 Die App kommt nicht aus dem Play Store, sondern als APK-Datei.
 
-  1. Davids-APP-2.2.apk aufs Gerät bringen: herunterladen, per
+  1. Davids-APP-2.3.apk aufs Gerät bringen: herunterladen, per
      USB-Kabel kopieren oder per Mail/Cloud schicken.
   2. Die Datei antippen (z. B. in «Dateien» › «Downloads»).
   3. Android fragt: «Aus Sicherheitsgründen ist die Installation
@@ -155,7 +156,7 @@ WICHTIG ZU VERSION 2.1:
 
 5. INSTALLATION AUF WINDOWS
 ---------------------------
-  1. Davids-APP-2.2-Setup.exe herunterladen.
+  1. Davids-APP-2.3-Setup.exe herunterladen.
   2. Doppelklicken.
   3. Windows SmartScreen zeigt evtl. eine blaue Warnung
      «Der Computer wurde durch Windows geschützt»:
@@ -346,8 +347,25 @@ Der Servicegang (digitales Formular)
     4. Abschnitt «Unterschrift»: Kunde unterschreibt mit dem Finger.
        (Geht nicht? «Ohne Unterschrift fortfahren» – wird vermerkt.)
     5. «Servicegang abschliessen» – PDF wird unter
-       Administrativ/Docs abgelegt, Deutsch oder Englisch.
+       Administrativ/Docs abgelegt, in der Sprache des Kunden.
   Unterbrechen ist kein Problem, alles ist gespeichert.
+
+Sprache der Kundendokumente
+  Dokumente und E-Mails gibt es auf Deutsch, Englisch, Französisch
+  und Italienisch. Gewählt wird:
+    – pro Kunde: im Kunden «Sprache der Dokumente und E-Mails»,
+    – pro Auftrag: abweichend «Wie Kunde» oder eine feste Sprache,
+    – beim Senden: im Sende-Dialog für E-Mail und PDF.
+  Die Bedienung der App bleibt Deutsch.
+
+Texte vor dem PDF anpassen (Textmaske)
+  Bevor ein Kunden-PDF entsteht, öffnet sich «Texte prüfen vor dem
+  PDF» mit allen Sätzen des Dokuments. Was nicht passt, von Hand
+  ändern und «PDF erstellen» tippen. Die Änderung bleibt für dieses
+  Dokument gespeichert, auch beim Aktualisieren. «Alle Vorschläge
+  zurück» stellt die Vorschläge der App wieder her.
+  Ausschalten pro Gerät: im Dialog das Häkchen entfernen oder unter
+  Einstellungen «Texte vor jedem PDF prüfen».
 
 Weitere Funktionen
   Kalender, Pendenzen (Rückruf, Support, Reklamation mit Frist),
