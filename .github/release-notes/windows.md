@@ -1,3 +1,8 @@
+## Neu in 2.8.4
+- Kundendokumente: Service-Auftrag (SA-01) jetzt auch auf Englisch vollständig, englisches Datum, „VAT“ statt „MWST“ bei der UID.
+- Feste Materialzeilen (Wellschlauch) und „am … um …“ beim Folgetermin übersetzt (EN/FR/IT); lange Beschriftungen überlappen JA/NEIN nicht mehr.
+- Kunden-Info: alter B&O-Platz „LED: Farben erklärt“ entfernt. Bereits hochgeladene PDFs bleiben sichtbar.
+
 **David’s APP** – Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inklusive Mitarbeitende (Rollen, Zeiterfassung, Spesen) in einer App. Für alle kleinen Firmen mit Kundenservice und Verkauf: Service- und Reparaturbetriebe, Installation und Montage, Fachgeschäfte, Handwerk. Daten bleiben verschlüsselt auf den eigenen Geräten, ohne Abo und ohne Cloud.
 
 **Neu in 2.8.3:** Sprachwahl der Kundendokumente: Sprachnamen bleiben in ihrer eigenen Schreibweise, Französisch und Italienisch pro Erster Übersicht werden richtig markiert, Kundenexport nennt die richtige Sprache.
