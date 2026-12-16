@@ -1,4 +1,4 @@
-// Servicemappe für Windows: zeigt www/index.html in einem eigenen Fenster (Microsoft Edge WebView2).
+// David’s APP für Windows: zeigt www/index.html in einem eigenen Fenster (Microsoft Edge WebView2).
 // Links mit target="_blank" (Route, Postfach) öffnet das Opener-Plugin im Standardbrowser.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -37,5 +37,5 @@ fn main() {
             }
         })
         .run(tauri::generate_context!())
-        .expect("Die Servicemappe konnte nicht starten");
+        .expect("David’s APP konnte nicht starten");
 }

@@ -1,7 +1,7 @@
 [package]
 name = "servicemappe"
 version = "2.0.0"
-description = "Servicemappe für Windows: Aufträge, Servicegänge und Rechnungen"
+description = "David’s APP für Windows: Aufträge, Servicegänge und Rechnungen"
 authors = ["D.F.R.E."]
 license = "MIT"
 edition = "2021"

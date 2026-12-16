@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Servicemappe",
+  "productName": "David’s APP",
   "version": "2.0.0",
   "identifier": "io.github.davidepprecht.servicemappe",
   "build": {
@@ -11,7 +11,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Servicemappe",
+        "title": "David’s APP",
         "width": 1360,
         "height": 860,
         "minWidth": 900,
@@ -28,7 +28,7 @@
   "bundle": {
     "active": true,
     "targets": ["nsis"],
-    "publisher": "Servicemappe",
+    "publisher": "David’s APP",
     "copyright": "© 2026 D.F.R.E. · MIT-Lizenz",
     "category": "Business",
     "shortDescription": "Aufträge, Servicegänge und Rechnungen",

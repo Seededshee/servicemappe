@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Passt das von Capacitor erzeugte Android-Projekt an die Servicemappe an.
+# Passt das von Capacitor erzeugte Android-Projekt an David’s APP an.
 # Läuft nach «npx cap add android» (in GitHub Actions automatisch, lokal von Hand).
 # Jeder Schritt prüft, ob die Stelle im Projekt so aussieht wie erwartet; sonst gibt es einen Hinweis statt eines Abbruchs.
 set -euo pipefail
