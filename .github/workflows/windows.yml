@@ -48,6 +48,8 @@ jobs:
         run: |
           V=$(grep -o 'name="servicemappe-version" content="[^"]*"' www/index.html | head -1 | sed 's/.*content="//;s/"$//')
           echo "version=$V" >> "$GITHUB_OUTPUT"
+          S="$V"; case "$S" in *.*.*) ;; *) S="$S.0";; esac
+          echo "semver=$S" >> "$GITHUB_OUTPUT"
           echo "App-Version: $V"
 
       - name: App-Datei prüfen (Unterschrift des Herausgebers)
@@ -57,7 +59,7 @@ jobs:
         run: bash scripts/app-unterschrift.sh
 
       - name: Windows-App bauen
-        run: npx --yes @tauri-apps/cli@^2 build --config "{\"version\":\"${{ steps.ver.outputs.version }}.0\"}"
+        run: npx --yes @tauri-apps/cli@^2 build --config "{\"version\":\"${{ steps.ver.outputs.semver }}\"}"
 
       - name: Dateien bereitlegen
         run: |
