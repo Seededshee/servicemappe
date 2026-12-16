@@ -1,5 +1,17 @@
-DAVID’S APP 2.3.3 – LIES MICH ZUERST
+DAVID’S APP 2.4 – LIES MICH ZUERST
 ==================================
+
+29 SPRACHEN
+Deutsch, English, Français, Italiano, Español, Nederlands, Svenska,
+Suomi, Íslenska, Polski, Čeština, Slovenčina, Magyar, Română, Hrvatski,
+Bosanski, Српски, Slovenščina, Shqip, Ελληνικά, Türkçe, Русский, فارسی,
+हिन्दी, 中文, 日本語, 한국어, Tiếng Việt, ไทย
+Beim ersten Start wählt jedes Gerät seine Sprache. Sie schlägt die
+Währung vor (z. B. Polski → PLN), änderbar unter Einstellungen ›
+Sprache und Währung. Kundendokumente gibt es heute auf Deutsch,
+Englisch, Französisch und Italienisch; die übrigen Sprachen und die
+Übersetzung der Oberfläche folgen Schritt für Schritt.
+
 
 100 % MIT KI ERSTELLT – MIT CLAUDE AI
 Die ganze App wurde vollständig mit Claude AI (Anthropic) generiert.
@@ -52,9 +64,9 @@ eigenen freien Lizenzen, siehe rechtliches/THIRD_PARTY_NOTICES.md.)
 
 WELCHE DATEI BRAUCHE ICH?
 -------------------------
-  Davids-APP-2.3.3.apk          →  Android-Handy oder -Tablet
+  Davids-APP-2.4.apk          →  Android-Handy oder -Tablet
                                  (ab Android 7.0)
-  Davids-APP-2.3.3-Setup.exe    →  Windows 10 oder 11, 64 Bit
+  Davids-APP-2.4-Setup.exe    →  Windows 10 oder 11, 64 Bit
   Davids-APP_v…_….html        →  PC im Browser (Chrome oder Edge)
 
 

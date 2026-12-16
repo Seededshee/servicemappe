@@ -2,6 +2,19 @@
 
 # David’s APP
 
+## 🌐 29 Sprachen · 29 languages
+
+🇩🇪 Deutsch · 🇬🇧 English · 🇫🇷 Français · 🇮🇹 Italiano · 🇪🇸 Español · 🇳🇱 Nederlands · 🇸🇪 Svenska · 🇫🇮 Suomi · 🇮🇸 Íslenska · 🇵🇱 Polski · 🇨🇿 Čeština · 🇸🇰 Slovenčina · 🇭🇺 Magyar · 🇷🇴 Română · 🇭🇷 Hrvatski · 🇧🇦 Bosanski · 🇷🇸 Српски · 🇸🇮 Slovenščina · 🇦🇱 Shqip · 🇬🇷 Ελληνικά · 🇹🇷 Türkçe · 🇷🇺 Русский · 🇮🇷 فارسی · 🇮🇳 हिन्दी · 🇨🇳 中文 · 🇯🇵 日本語 · 🇰🇷 한국어 · 🇻🇳 Tiếng Việt · 🇹🇭 ไทย
+
+Beim ersten Start wählt jedes Gerät seine **Sprache**; sie schlägt die passende **Währung** vor (z. B. Polski → PLN, 日本語 → JPY), die sich jederzeit ändern lässt. *On first start each device picks its language, which suggests the matching currency (changeable).*
+
+| Stand | Sprachen |
+|---|---|
+| ✅ Kundendokumente und E-Mails fertig | Deutsch, English, Français, Italiano |
+| 🔧 Übersetzung in Arbeit (Oberfläche und Dokumente) | alle übrigen 25 Sprachen |
+
+Die Oberfläche der App ist zurzeit Deutsch; die Übersetzungen kommen Schritt für Schritt. *The interface is currently German; translations are being added step by step.*
+
 **🇩🇪 Deutsch** · [🇬🇧 English](#english)
 
 > **100 % mit KI erstellt – mit Claude AI von Anthropic.** Darum lässt sich die App einfach anpassen: `app-quellcode/www/index.html` zusammen mit dem eigenen Wunsch an Claude geben («füge ein Feld für … hinzu») – fertig ist die eigene Version.
@@ -12,16 +25,18 @@ Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inklusive Mitarbe
 
 | Datei | Für |
 |---|---|
-| **[Davids-APP-2.3.3.apk](Davids-APP-2.3.3.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
-| **[Davids-APP-2.3.3-Setup.exe](Davids-APP-2.3.3-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
+| **[Davids-APP-2.4.apk](Davids-APP-2.4.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
+| **[Davids-APP-2.4-Setup.exe](Davids-APP-2.4-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
 
 Datei anklicken, dann rechts auf **Download** («Raw»). Ältere Versionen und die App als HTML-Datei: **[Releases](../../releases)**.
 
 📘 **Erklär-PDFs:** [Was die App kann](anleitungen/Davids-APP_Was-die-App-kann.pdf) · [Sicherheit, Codes und Beispiele](anleitungen/Davids-APP_Sicherheit-Codes-Beispiele.pdf) · [Praxis-Guide für Mitarbeitende](anleitungen/Davids-APP_Praxis-Guide.pdf) · [Anleitung](anleitungen/Anleitung.pdf)
 
-## 🌐 Sprachen
+## 🌐 Sprachen und Währung
 
-Kundendokumente und E-Mails gibt es auf **Deutsch, Englisch, Französisch und Italienisch**: Servicerapport, Installation, Werkstattrapport, Infoblatt, Erste Übersicht, Kostenvoranschlag, Rechnung mit QR-Zahlteil, Mahnungen, Zahlungseinladung und die passenden E-Mail-Texte.
+**Sprache des Geräts und Währung:** Vor dem Startbildschirm wird die Sprache gewählt. Sie schlägt die Währung der Firma vor; ändern lässt sich beides unter **Einstellungen › Sprache und Währung**. Den Schweizer QR-Zahlteil gibt es nur in CHF und EUR, bei anderen Währungen steht die IBAN auf der Rechnung. Bestehende Dokumente behalten ihre Währung.
+
+**Sprache der Kundendokumente:** Kundendokumente und E-Mails gibt es auf **Deutsch, Englisch, Französisch und Italienisch**: Servicerapport, Installation, Werkstattrapport, Infoblatt, Erste Übersicht, Kostenvoranschlag, Rechnung mit QR-Zahlteil, Mahnungen, Zahlungseinladung und die passenden E-Mail-Texte.
 
 So wählst du die Sprache:
 
@@ -60,7 +75,7 @@ Service- und Reparaturbetriebe, Installation und Montage (Elektro, Multimedia, N
 ## 📁 Was liegt wo?
 
 ```
-├── Davids-APP-2.3.3.apk / -Setup.exe   ← die Apps
+├── Davids-APP-2.4.apk / -Setup.exe   ← die Apps
 ├── anleitungen/     ← Readme.txt, Anleitung.txt und alle PDFs (Deutsch)
 ├── app-quellcode/   ← die App (www/index.html) und alles zum Bauen
 ├── bilder/          ← Logo
@@ -103,14 +118,16 @@ Customer service, sales, order management and business management including staf
 
 | File | For |
 |---|---|
-| **[Davids-APP-2.3.3.apk](Davids-APP-2.3.3.apk)** | Android phone or tablet (Android 7.0 or later) |
-| **[Davids-APP-2.3.3-Setup.exe](Davids-APP-2.3.3-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
+| **[Davids-APP-2.4.apk](Davids-APP-2.4.apk)** | Android phone or tablet (Android 7.0 or later) |
+| **[Davids-APP-2.4-Setup.exe](Davids-APP-2.4-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
 
 Click the file, then **Download** («Raw») on the right. Older versions and the app as an HTML file: **[Releases](../../releases)**. The guides and PDFs are in German.
 
-### Languages
+### Languages and currency
 
-Customer documents and emails are available in **German, English, French and Italian**: service reports, installation and workshop reports, information sheets, initial overviews, quotations, invoices with Swiss QR payment part, reminders, payment requests and the matching email texts.
+**Device language and currency:** the language is chosen before the start screen and suggests the company currency; both can be changed under **Einstellungen › Sprache und Währung** (settings). The Swiss QR payment part exists only for CHF and EUR; with other currencies the invoice shows the IBAN. Existing documents keep their currency.
+
+**Customer document language:** customer documents and emails are available in **German, English, French and Italian**: service reports, installation and workshop reports, information sheets, initial overviews, quotations, invoices with Swiss QR payment part, reminders, payment requests and the matching email texts.
 
 How to choose the language:
 
