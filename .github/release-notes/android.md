@@ -1,3 +1,7 @@
+## Neu in 2.8.6
+- Anleitung zur App jetzt auch auf Englisch, Italienisch und Französisch (12 Seiten, gleiches Layout, Bilder mit deutscher Oberfläche). Die App zeigt automatisch die Fassung in der Sprache des Geräts.
+- Quelle der übersetzten Anleitung im Ordner app-quellcode/anleitung-app.
+
 ## Neu in 2.8.5
 - Oberfläche EN/IT/FR: rund 200 fehlende Texte im Servicegang übersetzt (Serviceart, Gerätetyp, Netzwerk, Material, Vorlagen, LED-Auswahl, Abschluss), dazu Abrechnung «Garantie/Kulanz», Kostenvoranschlag, Rechnung und Vorschau-Titel.
 - Gekürzte Vorlagen in Auswahllisten werden ebenfalls übersetzt.
