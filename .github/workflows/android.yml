@@ -169,9 +169,10 @@ jobs:
         run: |
           TAG="android-v$V"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "Davids-APP-$V.apk" --clobber
+            gh release upload "$TAG" "Davids-APP-$V.apk" Readme.txt Anleitung.txt --clobber
+            gh release edit "$TAG" --notes-file .github/release-notes/android.md
           else
-            gh release create "$TAG" "Davids-APP-$V.apk" --target "$GITHUB_SHA" --title "David’s APP $V (Android)" \
-              --notes "APK aufs Handy laden und öffnen. Update: einfach über die installierte App installieren, die Daten bleiben. Die Datei Davids-APP_v….html ist dieselbe Version als unterschriebene App-Datei für den PC und «Neue Version installieren»."
+            gh release create "$TAG" "Davids-APP-$V.apk" Readme.txt Anleitung.txt --target "$GITHUB_SHA" --title "David’s APP $V (Android)" \
+              --notes-file .github/release-notes/android.md
           fi
           if [ "${{ steps.html.outputs.unterschrieben }}" = "1" ]; then gh release upload "$TAG" app-datei/*.html --clobber; fi

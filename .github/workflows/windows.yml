@@ -80,8 +80,9 @@ jobs:
         run: |
           TAG="windows-v$V"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" ausgabe/*.exe --clobber
+            gh release upload "$TAG" ausgabe/*.exe Readme.txt Anleitung.txt --clobber
+            gh release edit "$TAG" --notes-file .github/release-notes/windows.md
           else
-            gh release create "$TAG" ausgabe/*.exe --target "$GITHUB_SHA" --title "David’s APP $V (Windows)" \
-              --notes "Setup-EXE: installiert die App für den angemeldeten Windows-Benutzer, ohne Administratorrechte, mit Eintrag im Startmenü. Eine neue Version einfach darüber installieren, die Daten bleiben. Windows warnt beim ersten Start (nicht signiert): «Weitere Informationen» › «Trotzdem ausführen»."
+            gh release create "$TAG" ausgabe/*.exe Readme.txt Anleitung.txt --target "$GITHUB_SHA" --title "David’s APP $V (Windows)" \
+              --notes-file .github/release-notes/windows.md
           fi
