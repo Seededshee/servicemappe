@@ -10,8 +10,8 @@
      Versionsschutz: servicemappe-proto = Abgleich-Format, servicemappe-canon = Format der Admin-Unterschriften; nur erhöhen,
      wenn sich das Format ändert. Neue Datenarten immer in KINDS eintragen. -->
 <meta name="servicemappe-app" content="servicemappe">
-<meta name="servicemappe-build" content="209">
-<meta name="servicemappe-version" content="2.5">
+<meta name="servicemappe-build" content="210">
+<meta name="servicemappe-version" content="2.5.1">
 <meta name="servicemappe-stand" content="2026-12-16">
 <meta name="servicemappe-proto" content="2">
 <meta name="servicemappe-canon" content="1">
@@ -32745,7 +32745,7 @@ function uiNode(n,l){var v=n.nodeValue;if(!v||!/[A-Za-zÄÖÜäöü]{2}/.test(v)
   if(p.closest&&p.closest('.notr,[contenteditable="true"],.ProseMirror'))return;
   if(n.__uiDe!=null&&n.__uiOut===v)return;
   var m=/^(\s*)([\s\S]*?)(\s*)$/.exec(v),core=m[2].replace(/\s+/g,' ');var r=uiText(core,l);
-  if(r!=null&&r!==core){n.__uiDe=v;var out=m[1]+r+m[3];n.__uiOut=out;n.nodeValue=out}}
+  if(r!=null&&r!==core){if(p.tagName==='OPTION'&&!p.hasAttribute('value'))p.setAttribute('value',core);n.__uiDe=v;var out=m[1]+r+m[3];n.__uiOut=out;n.nodeValue=out}}
 function uiAttr(e,l){['placeholder','title','aria-label'].forEach(function(a){var v=e.getAttribute&&e.getAttribute(a);if(!v)return;var r=uiText(v.trim(),l);if(r!=null&&r!==v)e.setAttribute(a,r)})}
 function uiApply(root){var l=uiL();if(!l||!root)return;
   try{if(root.nodeType===3){uiNode(root,l);return}
