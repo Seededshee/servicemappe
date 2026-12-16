@@ -1,0 +1,16 @@
+Anleitung zur App – Quelle für die Übersetzungen (EN, IT, FR)
+
+Die deutsche Anleitung in der App ist das bisherige PDF. Für Englisch,
+Italienisch und Französisch wird dasselbe Layout hier aus Texten neu erzeugt.
+Die Bilder (img/) stammen aus der deutschen Anleitung und zeigen die
+deutsche Oberfläche.
+
+Erzeugen (Python 3 mit Playwright und Chromium, Schrift Inter installiert):
+  python3 gen.py en 2.8.6 && python3 topdf.py en     -> ANL_en.pdf
+  (gleich für it und fr; de.py ist die deutsche Textvorlage)
+
+Texte ändern: nur in de.py / en.py / it.py / fr.py.
+  **fett**, [[dunkler Knopf]], [(heller Knopf)]
+
+Die App zeigt die Anleitung in der Sprache des Geräts; ohne passende
+Fassung erscheint die deutsche.
