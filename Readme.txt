@@ -1,6 +1,13 @@
 DAVID’S APP 2.1 – LIES MICH ZUERST
 ==================================
 
+100 % MIT KI ERSTELLT – MIT CLAUDE AI
+Die ganze App wurde vollständig mit Claude AI (Anthropic) generiert.
+Darum lässt sie sich einfach an eigene Bedürfnisse und Anforderungen
+anpassen: die Datei www/index.html mit dem Wunsch an Claude geben
+(«füge ein Feld für … hinzu», «passe das Formular an») – fertig ist
+die eigene Version.
+
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows und im Browser.
 Die Daten bleiben verschlüsselt auf euren eigenen Geräten.
