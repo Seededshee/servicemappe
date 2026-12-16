@@ -25,8 +25,8 @@ Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inklusive Mitarbe
 
 | Datei | Für |
 |---|---|
-| **[Davids-APP-2.4.1.apk](Davids-APP-2.4.1.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
-| **[Davids-APP-2.4.1-Setup.exe](Davids-APP-2.4.1-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
+| **[Davids-APP-2.5.apk](Davids-APP-2.5.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
+| **[Davids-APP-2.5-Setup.exe](Davids-APP-2.5-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
 
 Datei anklicken, dann rechts auf **Download** («Raw»). Ältere Versionen und die App als HTML-Datei: **[Releases](../../releases)**.
 
@@ -34,7 +34,7 @@ Datei anklicken, dann rechts auf **Download** («Raw»). Ältere Versionen und d
 
 ## 🌐 Sprachen und Währung
 
-**Sprache des Geräts und Währung:** Vor dem Startbildschirm wird die Sprache gewählt. Sie schlägt die Währung der Firma vor; ändern lässt sich beides unter **Einstellungen › Sprache und Währung**. Den Schweizer QR-Zahlteil gibt es nur in CHF und EUR, bei anderen Währungen steht die IBAN auf der Rechnung. Bestehende Dokumente behalten ihre Währung.
+**Sprache des Geräts und Währung:** Vor dem Startbildschirm wird die Sprache gewählt. Sie schlägt die Währung der Firma vor; ändern lässt sich beides unter **Einstellungen › Sprache und Währung** oder **Admin › Bilanz & Firma › Sprache & Währung**. Den Schweizer QR-Zahlteil gibt es nur in CHF und EUR, bei anderen Währungen steht die IBAN auf der Rechnung. Bestehende Dokumente behalten ihre Währung.
 
 **Sprache der Kundendokumente:** Kundendokumente und E-Mails gibt es auf **Deutsch, Englisch, Französisch und Italienisch**: Servicerapport, Installation, Werkstattrapport, Infoblatt, Erste Übersicht, Kostenvoranschlag, Rechnung mit QR-Zahlteil, Mahnungen, Zahlungseinladung und die passenden E-Mail-Texte.
 
@@ -75,7 +75,7 @@ Service- und Reparaturbetriebe, Installation und Montage (Elektro, Multimedia, N
 ## 📁 Was liegt wo?
 
 ```
-├── Davids-APP-2.4.1.apk / -Setup.exe   ← die Apps
+├── Davids-APP-2.5.apk / -Setup.exe   ← die Apps
 ├── anleitungen/     ← Readme.txt, Anleitung.txt und alle PDFs (Deutsch)
 ├── app-quellcode/   ← die App (www/index.html) und alles zum Bauen
 ├── bilder/          ← Logo
@@ -118,8 +118,8 @@ Customer service, sales, order management and business management including staf
 
 | File | For |
 |---|---|
-| **[Davids-APP-2.4.1.apk](Davids-APP-2.4.1.apk)** | Android phone or tablet (Android 7.0 or later) |
-| **[Davids-APP-2.4.1-Setup.exe](Davids-APP-2.4.1-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
+| **[Davids-APP-2.5.apk](Davids-APP-2.5.apk)** | Android phone or tablet (Android 7.0 or later) |
+| **[Davids-APP-2.5-Setup.exe](Davids-APP-2.5-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
 
 Click the file, then **Download** («Raw») on the right. Older versions and the app as an HTML file: **[Releases](../../releases)**. The guides and PDFs are in German.
 
