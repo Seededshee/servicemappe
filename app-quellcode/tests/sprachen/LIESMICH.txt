@@ -1,0 +1,39 @@
+SPRACH-TESTS (für jede neue Sprache wiederverwenden)
+====================================================
+
+Zweck: Prüfen, ob die Oberfläche in einer Sprache vollständig übersetzt ist,
+ob keine Mischsätze entstehen und ob das Layout gleich bleibt wie auf Deutsch
+(z. B. Tabellen scrollen seitwärts statt zusammengequetscht zu werden).
+
+Voraussetzungen: Python 3 mit Playwright (pip install playwright), Chrome,
+Node.js mit acorn und acorn-walk (npm install acorn acorn-walk).
+
+Ablauf
+------
+1. App-Datei bereitstellen, z. B. als app.html in einem Ordner und dort
+   «python3 -m http.server 8765» starten. Adresse anders? APPURL setzen.
+2. Einmal ein Testprofil mit Beispieldaten anlegen (Admin, Passwort in
+   APPPW, Standard «Demo-Pass1!»). Das Profil liegt danach im Ordner
+   «profil» (TESTDIR, Standard: aktueller Ordner).
+3. Durchklick-Test aller Admin-Bereiche und Hauptseiten in einer Sprache:
+      CL=it python3 sess.py admcrawl.py
+   Ausgabe: Liste aller noch deutschen Texte mit Fundort, dazu
+   crawl_it.json mit den Tabellenbreiten (scrollWidth/clientWidth).
+   Zum Vergleich immer auch CL=de laufen lassen: Die Tabellenwerte müssen
+   gleich «auto» bleiben und dürfen nicht kleiner als auf Deutsch werden.
+4. Mitarbeiter-Übersicht auf Handybreite, Deutsch und Fremdsprache
+   nebeneinander (Bilder im Ordner «bilder»):
+      python3 sess.py pers2.py
+5. Hauptansichten und Auftrag 00002: uitest2.py, uitest3.py
+   (Sprache im Skript einstellen).
+6. Fehlende Texte im Programmcode finden (statt nur auf dem Bildschirm):
+      node ext2.mjs app.html      -> ui_lits2.json
+      python3 findmiss.py         -> miss3.json (noch unübersetzte deutsche Texte)
+
+Merkpunkte aus Version 2.8.1
+----------------------------
+- Keine automatische Silbentrennung (hyphens) verwenden: Sie quetscht
+  Tabellen zusammen und nimmt das seitliche Scrollen weg.
+- Hinweise werden von der App oft nach dem ersten Satz geteilt (Rest in der
+  Hilfeblase). Die Übersetzung muss gleich viele Sätze haben.
+- Immer gegen Deutsch vergleichen, nicht nur die Fremdsprache ansehen.
