@@ -9,7 +9,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
 
 /**
- * Servicemappe (eingesetzt von scripts/android-anpassen.sh):
+ * David’s APP (eingesetzt von scripts/android-anpassen.sh):
  * 1. Text immer in 100 %: Die Systemschrift des Handys (z. B. «Gross») vergrössert sonst die ganze App und sprengt Knöpfe und Kacheln.
  * 2. Ränder melden: Wie viel von der App wirklich unter der Statusleiste, der Kamera-Aussparung und den Handytasten liegt,
  *    wird gemessen und als CSS-Variablen --sm-sat/--sm-sar/--sm-sab/--sm-sal (in CSS-Pixeln) an die Seite gegeben.

@@ -53,8 +53,8 @@ jobs:
         run: |
           B=$(grep -o 'name="servicemappe-build" content="[^"]*"' www/index.html | head -1 | sed 's/.*content="//;s/"$//')
           S=$(grep -o 'name="servicemappe-stand" content="[^"]*"' www/index.html | head -1 | sed 's/.*content="//;s/"$//')
-          mkdir -p app-datei && cp www/index.html "app-datei/Servicemappe_v${B}_${S}.html"
-          if node scripts/signieren.mjs "app-datei/Servicemappe_v${B}_${S}.html"; then
+          mkdir -p app-datei && cp www/index.html "app-datei/Davids-APP_v${B}_${S}.html"
+          if node scripts/signieren.mjs "app-datei/Davids-APP_v${B}_${S}.html"; then
             echo "unterschrieben=1" >> "$GITHUB_OUTPUT"
           else
             echo "unterschrieben=0" >> "$GITHUB_OUTPUT"
@@ -65,7 +65,7 @@ jobs:
         if: steps.html.outputs.unterschrieben == '1'
         uses: actions/upload-artifact@v5
         with:
-          name: Servicemappe-App-Datei
+          name: Davids-APP-App-Datei
           path: app-datei/*.html
           retention-days: 30
 
@@ -125,25 +125,25 @@ jobs:
           BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
           "$BT/zipalign" -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/ausgerichtet.apk"
           "$BT/apksigner" sign --ks "$P12" --ks-type PKCS12 --ks-pass env:KS_PASS --key-pass env:KS_PASS \
-            --ks-key-alias "$ALIAS" --out "Servicemappe-${{ steps.ver.outputs.version }}.apk" "$RUNNER_TEMP/ausgerichtet.apk"
+            --ks-key-alias "$ALIAS" --out "Davids-APP-${{ steps.ver.outputs.version }}.apk" "$RUNNER_TEMP/ausgerichtet.apk"
           rm -f "$P12" "$RUNNER_TEMP/ks.b64"
-          "$BT/apksigner" verify --print-certs "Servicemappe-${{ steps.ver.outputs.version }}.apk" | grep -i "SHA-256" | head -1
+          "$BT/apksigner" verify --print-certs "Davids-APP-${{ steps.ver.outputs.version }}.apk" | grep -i "SHA-256" | head -1
 
       # Ohne Secrets: eine Test-APK zum Ausprobieren und eine ausgerichtete, unsignierte Release-APK zum Signieren von Hand
-      # (apksigner sign --ks release.p12 Servicemappe-<Version>-unsigniert.apk).
+      # (apksigner sign --ks release.p12 Davids-APP-<Version>-unsigniert.apk).
       - name: Test-APK und unsignierte Release-APK bauen (ohne Signierschlüssel)
         if: steps.sig.outputs.signiert != '1'
         run: |
           cd android && chmod +x gradlew && ./gradlew --no-daemon assembleDebug assembleRelease && cd ..
-          cp android/app/build/outputs/apk/debug/app-debug.apk "Servicemappe-${{ steps.ver.outputs.version }}-TEST.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "Davids-APP-${{ steps.ver.outputs.version }}-TEST.apk"
           BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
-          "$BT/zipalign" -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "Servicemappe-${{ steps.ver.outputs.version }}-unsigniert.apk"
+          "$BT/zipalign" -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "Davids-APP-${{ steps.ver.outputs.version }}-unsigniert.apk"
 
       - name: APK zum Herunterladen ablegen
         uses: actions/upload-artifact@v5
         with:
-          name: Servicemappe-APK-${{ steps.ver.outputs.version }}
-          path: Servicemappe-*.apk
+          name: Davids-APP-APK-${{ steps.ver.outputs.version }}
+          path: Davids-APP-*.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -155,10 +155,10 @@ jobs:
         run: |
           TAG="android-v$V-test"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" Servicemappe-*.apk --clobber
+            gh release upload "$TAG" Davids-APP-*.apk --clobber
           else
-            gh release create "$TAG" Servicemappe-*.apk --target "$GITHUB_SHA" --prerelease --title "Servicemappe $V (Android, Test)" \
-              --notes "Ohne Signierschlüssel gebaut. Servicemappe-$V-TEST.apk ist nur zum Ausprobieren: Eine spätere signierte Version lässt sich nicht darüber installieren (vorher abgleichen, dann deinstallieren). Servicemappe-$V-unsigniert.apk lässt sich von Hand mit apksigner signieren."
+            gh release create "$TAG" Davids-APP-*.apk --target "$GITHUB_SHA" --prerelease --title "David’s APP $V (Android, Test)" \
+              --notes "Ohne Signierschlüssel gebaut. Davids-APP-$V-TEST.apk ist nur zum Ausprobieren: Eine spätere signierte Version lässt sich nicht darüber installieren (vorher abgleichen, dann deinstallieren). Davids-APP-$V-unsigniert.apk lässt sich von Hand mit apksigner signieren."
           fi
 
       - name: Als Release ablegen (nur signiert)
@@ -169,9 +169,9 @@ jobs:
         run: |
           TAG="android-v$V"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "Servicemappe-$V.apk" --clobber
+            gh release upload "$TAG" "Davids-APP-$V.apk" --clobber
           else
-            gh release create "$TAG" "Servicemappe-$V.apk" --target "$GITHUB_SHA" --title "Servicemappe $V (Android)" \
-              --notes "APK aufs Handy laden und öffnen. Update: einfach über die installierte App installieren, die Daten bleiben. Die Datei Servicemappe_v….html ist dieselbe Version als unterschriebene App-Datei für den PC und «Neue Version installieren»."
+            gh release create "$TAG" "Davids-APP-$V.apk" --target "$GITHUB_SHA" --title "David’s APP $V (Android)" \
+              --notes "APK aufs Handy laden und öffnen. Update: einfach über die installierte App installieren, die Daten bleiben. Die Datei Davids-APP_v….html ist dieselbe Version als unterschriebene App-Datei für den PC und «Neue Version installieren»."
           fi
           if [ "${{ steps.html.outputs.unterschrieben }}" = "1" ]; then gh release upload "$TAG" app-datei/*.html --clobber; fi

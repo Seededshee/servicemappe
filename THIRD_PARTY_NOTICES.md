@@ -1,6 +1,6 @@
 # Fremde Bestandteile
 
-Die Servicemappe (`www/index.html`) enthält die folgenden Bibliotheken und Schriften anderer Autorinnen und Autoren.
+Die David’s APP (`www/index.html`) enthält die folgenden Bibliotheken und Schriften anderer Autorinnen und Autoren.
 Sie stehen unter ihren eigenen, freien Lizenzen. Die Lizenztexte liegen im Ordner [`LICENSES/`](LICENSES/).
 
 | Bestandteil | Version | Zweck | Lizenz | Quelle |
