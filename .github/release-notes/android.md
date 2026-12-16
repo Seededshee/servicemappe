@@ -1,3 +1,8 @@
+## Neu in 2.8.7
+- Französische Oberfläche fertig (rund 1 700 weitere Texte, u. a. im ganzen Servicegang).
+- Servicegang: LED-Auswahl, LED-Farben und der Abschnitt «Prüfschritte» entfernt, auch im Formular SR-01 (Abschnitte neu E–G) und in der Installation.
+- Weitere Übersetzungen: Anzahl Servicegänge, «geändert vor … Tagen», Vorschläge einfügen.
+
 ## Neu in 2.8.6
 - Anleitung zur App jetzt auch auf Englisch, Italienisch und Französisch (12 Seiten, gleiches Layout, Bilder mit deutscher Oberfläche). Die App zeigt automatisch die Fassung in der Sprache des Geräts.
 - Quelle der übersetzten Anleitung im Ordner app-quellcode/anleitung-app.
