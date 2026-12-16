@@ -40,3 +40,5 @@ Merkpunkte aus Version 2.8.1
 - Sprachnamen in der Auswahl stehen zuerst in ihrer eigenen Schrift (z. B.
   «Deutsch», «Türkçe») und dürfen nicht übersetzt werden. Diese Elemente
   tragen die Klasse «notr», der Test überspringt sie.
+
+- excrawl.py (2.8.5): öffnet jeden Servicegang-Typ (SF, SR, WR, IA) und alle Auftrags-Reiter, liest die Texte auf Deutsch und in der Zielsprache und meldet alles, was gleich geblieben ist. Aufruf: CL=it python3 sess.py excrawl.py
