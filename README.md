@@ -26,8 +26,8 @@ Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inklusive Mitarbe
 
 | Datei | Für |
 |---|---|
-| **[Davids-APP-2.8.1.apk](Davids-APP-2.8.1.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
-| **[Davids-APP-2.8.1-Setup.exe](Davids-APP-2.8.1-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
+| **[Davids-APP-2.8.2.apk](Davids-APP-2.8.2.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
+| **[Davids-APP-2.8.2-Setup.exe](Davids-APP-2.8.2-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
 
 Datei anklicken, dann rechts auf **Download** («Raw»). Ältere Versionen und die App als HTML-Datei: **[Releases](../../releases)**.
 
@@ -76,7 +76,7 @@ Service- und Reparaturbetriebe, Installation und Montage (Elektro, Multimedia, N
 ## 📁 Was liegt wo?
 
 ```
-├── Davids-APP-2.8.1.apk / -Setup.exe   ← die Apps
+├── Davids-APP-2.8.2.apk / -Setup.exe   ← die Apps
 ├── anleitungen/     ← Readme.txt, Anleitung.txt und alle PDFs (Deutsch)
 ├── app-quellcode/   ← die App (www/index.html) und alles zum Bauen
 ├── bilder/          ← Logo
@@ -119,8 +119,8 @@ Customer service, sales, order management and business management including staf
 
 | File | For |
 |---|---|
-| **[Davids-APP-2.8.1.apk](Davids-APP-2.8.1.apk)** | Android phone or tablet (Android 7.0 or later) |
-| **[Davids-APP-2.8.1-Setup.exe](Davids-APP-2.8.1-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
+| **[Davids-APP-2.8.2.apk](Davids-APP-2.8.2.apk)** | Android phone or tablet (Android 7.0 or later) |
+| **[Davids-APP-2.8.2-Setup.exe](Davids-APP-2.8.2-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
 
 Click the file, then **Download** («Raw») on the right. Older versions and the app as an HTML file: **[Releases](../../releases)**. The guides and PDFs are in German.
 
