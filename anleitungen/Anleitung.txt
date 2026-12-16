@@ -1,4 +1,4 @@
-DAVID’S APP 2.3.1 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.3.2 – AUSFÜHRLICHE ANLEITUNG
 ========================================
 Stand: 16. Dezember 2026
 
@@ -116,7 +116,7 @@ PC im Büro verwenden.
 ---------------------------
 Die App kommt nicht aus dem Play Store, sondern als APK-Datei.
 
-  1. Davids-APP-2.3.1.apk aufs Gerät bringen: herunterladen, per
+  1. Davids-APP-2.3.2.apk aufs Gerät bringen: herunterladen, per
      USB-Kabel kopieren oder per Mail/Cloud schicken.
   2. Die Datei antippen (z. B. in «Dateien» › «Downloads»).
   3. Android fragt: «Aus Sicherheitsgründen ist die Installation
@@ -156,7 +156,7 @@ WICHTIG ZU VERSION 2.1:
 
 5. INSTALLATION AUF WINDOWS
 ---------------------------
-  1. Davids-APP-2.3.1-Setup.exe herunterladen.
+  1. Davids-APP-2.3.2-Setup.exe herunterladen.
   2. Doppelklicken.
   3. Windows SmartScreen zeigt evtl. eine blaue Warnung
      «Der Computer wurde durch Windows geschützt»:
@@ -360,9 +360,13 @@ Sprache der Kundendokumente
 
 Texte vor dem PDF anpassen (Textmaske)
   Bevor ein Kunden-PDF entsteht, öffnet sich «Texte prüfen vor dem
-  PDF» mit allen Sätzen des Dokuments. Was nicht passt, von Hand
-  ändern und «PDF erstellen» tippen. Die Änderung bleibt für dieses
-  Dokument gespeichert, auch beim Aktualisieren. «Alle Vorschläge
+  PDF» mit allen Texten des Dokuments: zuoberst, was in einem
+  fremdsprachigen Dokument noch deutsch aussieht, dann Sätze, dann
+  kurze Texte und Beschriftungen. Was nicht passt, von Hand ändern
+  und «PDF erstellen» tippen. Die Änderung bleibt für dieses Dokument
+  gespeichert, auch beim Aktualisieren. Mit «Änderungen auch in den
+  weiteren Dokumenten dieses Kunden übernehmen» gilt sie für alle
+  Dokumente dieses Kunden. «Alle Vorschläge
   zurück» stellt die Vorschläge der App wieder her.
   Ausschalten pro Gerät: im Dialog das Häkchen entfernen oder unter
   Einstellungen «Texte vor jedem PDF prüfen».
