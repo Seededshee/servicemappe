@@ -123,7 +123,7 @@ L = {
           'Prefer it like on paper? [(Instead with the form)]. What you entered stays.'],
 'p9_th': ['FORM','WHERE','SPECIAL'],
 'p9_rows': [('Service order','at the customer’s','like the paper form, with ticks and follow-up appointment'),
-            ('Service report','at the customer’s','detailed: fault, check steps, result'),
+            ('Service report','at the customer’s','detailed: fault, network, result'),
             ('Workshop report','in the workshop','intake and return; enter time afterwards instead of the clock'),
             ('Installation and handover','at the customer’s','system, devices, connections, network, home automation, handover')],
 'p9_h': 'Signature and completion',

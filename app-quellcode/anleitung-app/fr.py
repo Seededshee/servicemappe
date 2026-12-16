@@ -123,7 +123,7 @@ L = {
           'Tu préfères comme sur papier ? [(Avec le formulaire à la place)]. Ce qui est saisi reste.'],
 'p9_th': ['FORMULAIRE','OÙ','PARTICULARITÉ'],
 'p9_rows': [('Ordre de service','chez le client','comme le formulaire papier, avec cases et rendez-vous de suivi'),
-            ('Rapport de service','chez le client','détaillé : défaut, étapes de contrôle, résultat'),
+            ('Rapport de service','chez le client','détaillé : défaut, réseau, résultat'),
             ('Rapport d’atelier','à l’atelier','réception et restitution ; saisir le temps après coup au lieu du chronomètre'),
             ('Installation et remise','chez le client','installation, appareils, connexions, réseau, domotique, remise')],
 'p9_h': 'Signature et clôture',

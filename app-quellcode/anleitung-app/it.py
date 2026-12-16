@@ -123,7 +123,7 @@ L = {
           'Preferisci come su carta? [(Invece con il modulo)]. Quanto inserito resta.'],
 'p9_th': ['MODULO','DOVE','PARTICOLARITÀ'],
 'p9_rows': [('Ordine di assistenza','presso il cliente','come il modulo cartaceo, con caselle e appuntamento successivo'),
-            ('Rapporto di assistenza','presso il cliente','dettagliato: guasto, passi di controllo, risultato'),
+            ('Rapporto di assistenza','presso il cliente','dettagliato: guasto, rete, risultato'),
             ('Rapporto di laboratorio','in laboratorio','accettazione e riconsegna; tempo inserito dopo invece del cronometro'),
             ('Installazione e consegna','presso il cliente','impianto, apparecchi, collegamenti, rete, domotica, consegna')],
 'p9_h': 'Firma e chiusura',

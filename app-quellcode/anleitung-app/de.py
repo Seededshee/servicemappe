@@ -133,7 +133,7 @@ L = {
           'Lieber wie auf Papier? [(Stattdessen mit dem Formular)]. Erfasstes bleibt.'],
 'p9_th': ['FORMULAR','WO','BESONDERS'],
 'p9_rows': [('Service-Auftrag','beim Kunden','wie das Papierformular, mit Häkchen und Folgetermin'),
-            ('Servicerapport','beim Kunden','ausführlich: Fehlerbild, Prüfschritte, Ergebnis'),
+            ('Servicerapport','beim Kunden','ausführlich: Fehlerbild, Netzwerk, Ergebnis'),
             ('Werkstattrapport','in der Werkstatt','Annahme und Rückgabe; Zeit nachtragen statt Uhr'),
             ('Installation und Übergabe','beim Kunden','Anlage, Geräte, Verbindungen, Netzwerk, Haussteuerung, Übergabe')],
 'p9_h': 'Unterschrift und Abschluss',
