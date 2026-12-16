@@ -3,7 +3,7 @@ DAVID’S APP 2.1 – AUSFÜHRLICHE ANLEITUNG
 Stand: 16. Dezember 2026
 
 Inhalt
-  1.  Was ist David’s APP?
+  1.  Was ist David’s APP? Für wen ist sie?
   2.  Lizenz: kein Copyright
   3.  Systemanforderungen
   4.  Installation auf Android
@@ -26,15 +26,37 @@ Inhalt
   21. Begriffe kurz erklärt
 
 
-1. WAS IST DAVID’S APP?
------------------------
-David’s APP ist ein Auftragsbuch für kleine Service-, Montage- und
-Installationsbetriebe:
+1. WAS IST DAVID’S APP? FÜR WEN IST SIE?
+----------------------------------------
+David’s APP ist die Betriebs-App für kleine und mittlere Firmen mit
+Kundenservice und Verkauf. Sie vereint Kundenservice, Verkauf,
+Auftragserfassung, Firmenmanagement und Mitarbeitende:
 
     Kunde  ›  Auftrag  ›  Servicegang  ›  Rechnung
 
 Ein Kunde kann viele Aufträge haben. Ein Auftrag kann mehrere
 Servicegänge haben, aber nur eine Rechnung.
+
+Für wen?
+Für alle kleinen und mittleren Firmen mit Kundenservice und Verkauf,
+die ihren ganzen Betrieb an einem Ort führen wollen:
+  • Service- und Reparaturbetriebe, Werkstätten
+  • Installation und Montage (Elektro, Sanitär, Heizung,
+    Multimedia, Netzwerk, Smart Home)
+  • Fachgeschäfte mit Laden, Verkauf und Kundendienst
+  • Handwerk und Dienstleister mit Einsätzen beim Kunden
+
+Alles in einer App:
+  Kundenservice     Kunden, Anfragen, Reparaturen, Servicegänge mit
+                    Unterschrift, Pendenzen, Garantie und Kulanz
+  Verkauf           Laden, Bestellungen, Kostenvoranschlag,
+                    Produktkatalog
+  Aufträge          Erfassen, Termine, Kalender, Status, Dokumente
+  Firmenmanagement  Rechnung mit QR, Mahnungen, Zahlungsabgleich,
+                    MWST, Umsatz und Bilanz
+  Mitarbeitende     Rollen, Zeiterfassung, Spesen, Abgleich im Team
+
+Vom Einmannbetrieb bis zum Team. Ohne Abo, ohne Cloud.
 
 Die ganze App ist eine einzige HTML-Datei. Sie läuft als Android-App,
 als Windows-App und im Browser – überall mit denselben Funktionen.
