@@ -1,4 +1,4 @@
-DAVID’S APP 2.2 – LIES MICH ZUERST
+DAVID’S APP 2.3 – LIES MICH ZUERST
 ==================================
 
 100 % MIT KI ERSTELLT – MIT CLAUDE AI
@@ -10,6 +10,10 @@ die eigene Version.
 
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows und im Browser.
+
+NEU IN 2.3: Kundendokumente und E-Mails auch auf Französisch und
+Italienisch (Sprache pro Kunde). Vor jedem Kunden-PDF lassen sich
+alle Texte in einer Maske von Hand anpassen.
 Die Daten bleiben verschlüsselt auf euren eigenen Geräten.
 Kein Konto, kein Server, kein Abo.
 
@@ -48,9 +52,9 @@ eigenen freien Lizenzen, siehe rechtliches/THIRD_PARTY_NOTICES.md.)
 
 WELCHE DATEI BRAUCHE ICH?
 -------------------------
-  Davids-APP-2.2.apk          →  Android-Handy oder -Tablet
+  Davids-APP-2.3.apk          →  Android-Handy oder -Tablet
                                  (ab Android 7.0)
-  Davids-APP-2.2-Setup.exe    →  Windows 10 oder 11, 64 Bit
+  Davids-APP-2.3-Setup.exe    →  Windows 10 oder 11, 64 Bit
   Davids-APP_v…_….html        →  PC im Browser (Chrome oder Edge)
 
 

@@ -1,5 +1,7 @@
 **David’s APP** – Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inklusive Mitarbeitende (Rollen, Zeiterfassung, Spesen) in einer App. Für alle kleinen Firmen mit Kundenservice und Verkauf: Service- und Reparaturbetriebe, Installation und Montage, Fachgeschäfte, Handwerk. Daten bleiben verschlüsselt auf den eigenen Geräten, ohne Abo und ohne Cloud.
 
+**Neu in 2.3:** Kundendokumente und E-Mails auch auf Französisch und Italienisch (neben Deutsch und Englisch, Sprache pro Kunde wählbar). Vor jedem Kunden-PDF öffnet sich eine Textmaske: Alle Sätze lassen sich vor dem Erstellen von Hand anpassen.
+
 Setup-EXE für Windows 10/11 (64 Bit): installiert die App für den angemeldeten Benutzer, ohne Administratorrechte, mit Eintrag im Startmenü. Eine neue Version einfach darüber installieren, die Daten bleiben. Windows warnt beim ersten Start (nicht signiert): «Weitere Informationen» › «Trotzdem ausführen».
 
 **Wichtig beim Wechsel auf 2.1:** neue Kennung. Ältere Versionen zuerst mit Backup sichern, deinstallieren, 2.1 installieren und das Backup wiederherstellen.
