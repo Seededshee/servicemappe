@@ -10,8 +10,8 @@
      Versionsschutz: servicemappe-proto = Abgleich-Format, servicemappe-canon = Format der Admin-Unterschriften; nur erhöhen,
      wenn sich das Format ändert. Neue Datenarten immer in KINDS eintragen. -->
 <meta name="servicemappe-app" content="servicemappe">
-<meta name="servicemappe-build" content="205">
-<meta name="servicemappe-version" content="2.3.2">
+<meta name="servicemappe-build" content="206">
+<meta name="servicemappe-version" content="2.3.3">
 <meta name="servicemappe-stand" content="2026-12-16">
 <meta name="servicemappe-proto" content="2">
 <meta name="servicemappe-canon" content="1">
@@ -25150,7 +25150,7 @@ document.addEventListener('click',function(ev){
       $$('[data-act="anrede"][data-pfx="'+b.dataset.pfx+'"]').forEach(function(y){y.setAttribute('aria-pressed',String(y===b))});break}
     case 'sprache':{var v3=b.dataset.v;if(b.dataset.pfx==='nk'){NF.nk.sprache=v3}else{var k3=curKunde();if(k3)kSet(k3,'sprache',v3)}
       $$('[data-act="sprache"][data-pfx="'+b.dataset.pfx+'"]').forEach(function(y){y.setAttribute('aria-pressed',String(y===b))});break}
-    case 'nf-foto':{var _nff=$('#nfFotoFile');if(_nff)Cam.gate(function(){_nff.click()});break}
+    case 'nf-foto':{var _nff=$('#nfFotoFile');if(_nff){if(!isPC())_nff.setAttribute('capture','environment');else _nff.removeAttribute('capture');Cam.gate(function(){_nff.click()})}break}
     case 'nf-datei':{var _ndf=$('#nfDateiFile');if(_ndf){_ndf.onchange=function(){var f=this.files&&this.files[0];this.value='';if(f)nfDateiRead(f)};_ndf.click()}break}
     case 'cam-ask':Cam.ask().then(function(r){Cam.draw(r==='ok'?'granted':r==='gesperrt'?'denied':'fehlt')});break;
     case 'cam-go':{closeDialog();Cam.sess=true;var _cf=Cam.pend;Cam.pend=null;Cam.pendCancel=null;if(_cf)_cf();break}
