@@ -4,7 +4,7 @@ DAVID’S APP 2.2 – LIES MICH ZUERST
 100 % MIT KI ERSTELLT – MIT CLAUDE AI
 Die ganze App wurde vollständig mit Claude AI (Anthropic) generiert.
 Darum lässt sie sich einfach an eigene Bedürfnisse und Anforderungen
-anpassen: die Datei www/index.html mit dem Wunsch an Claude geben
+anpassen: die Datei app-quellcode/www/index.html mit dem Wunsch an Claude geben
 («füge ein Feld für … hinzu», «passe das Formular an») – fertig ist
 die eigene Version.
 
@@ -43,7 +43,7 @@ Jeder darf sie ohne Bedingung nutzen, kopieren, ändern, weitergeben
 und verkaufen, privat und gewerblich, ohne Namensnennung.
 Es gibt keine Gewähr und keine Haftung.
 (Nur die eingebauten fremden Bibliotheken und Schriften haben ihre
-eigenen freien Lizenzen, siehe THIRD_PARTY_NOTICES.md.)
+eigenen freien Lizenzen, siehe rechtliches/THIRD_PARTY_NOTICES.md.)
 
 
 WELCHE DATEI BRAUCHE ICH?
@@ -93,5 +93,9 @@ GANZ WICHTIG
 WEITER LESEN
 ------------
 Anleitung.txt        ausführliche Anleitung (alles im Detail)
-docs/Anleitung.pdf   bebilderte Anleitung, auch in der App unter
+Anleitung.pdf        bebilderte Anleitung, auch in der App unter
                      Mehr › Anleitung zur App
+Davids-APP_Was-die-App-kann.pdf          alle Funktionen, mit Bildern
+Davids-APP_Praxis-Guide.pdf              erster Tag für Mitarbeitende
+Davids-APP_Sicherheit-Codes-Beispiele.pdf  Codes und Sicherheit
+(alle im Ordner «anleitungen» auf GitHub)
