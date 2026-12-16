@@ -37,3 +37,6 @@ Merkpunkte aus Version 2.8.1
 - Hinweise werden von der App oft nach dem ersten Satz geteilt (Rest in der
   Hilfeblase). Die Übersetzung muss gleich viele Sätze haben.
 - Immer gegen Deutsch vergleichen, nicht nur die Fremdsprache ansehen.
+- Sprachnamen in der Auswahl stehen zuerst in ihrer eigenen Schrift (z. B.
+  «Deutsch», «Türkçe») und dürfen nicht übersetzt werden. Diese Elemente
+  tragen die Klasse «notr», der Test überspringt sie.

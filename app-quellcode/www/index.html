@@ -10,8 +10,8 @@
      Versionsschutz: servicemappe-proto = Abgleich-Format, servicemappe-canon = Format der Admin-Unterschriften; nur erhöhen,
      wenn sich das Format ändert. Neue Datenarten immer in KINDS eintragen. -->
 <meta name="servicemappe-app" content="servicemappe">
-<meta name="servicemappe-build" content="217">
-<meta name="servicemappe-version" content="2.8.1">
+<meta name="servicemappe-build" content="218">
+<meta name="servicemappe-version" content="2.8.2">
 <meta name="servicemappe-stand" content="2026-12-16">
 <meta name="servicemappe-proto" content="2">
 <meta name="servicemappe-canon" content="1">
@@ -32676,7 +32676,7 @@ setInterval(waehrungUebernehmen,4000);
 var SPRW={lang:null,cur:null};
 function sprWahlHTML(){var l=SPRW.lang,li=langInfo(l);
   return '<h1 style="margin-bottom:4px">Sprache · Language · Langue</h1><p class="hint" style="margin:0 0 14px">Sprache dieses Geräts wählen. Choose the language for this device.</p>'+
-    '<div class="sprgrid">'+APP_LANGS.map(function(x){return '<button type="button" class="sprbtn" data-spr="'+x[0]+'" aria-pressed="'+(l===x[0])+'"'+(x[0]==='fa'?' dir="rtl"':'')+'><b>'+esc(x[1])+'</b><span>'+esc(x[2])+'</span></button>'}).join('')+'</div>'+
+    '<div class="sprgrid">'+APP_LANGS.map(function(x){return '<button type="button" class="sprbtn" data-spr="'+x[0]+'" aria-pressed="'+(l===x[0])+'"'+(x[0]==='fa'?' dir="rtl"':'')+'><b class="notr">'+esc(x[1])+'</b><span class="notr">'+esc(sprNameIn(x[0],'language',x[2],l))+'</span></button>'}).join('')+'</div>'+
     '<div class="fld" style="margin-top:16px"><label class="lab" for="sprCur">Währung · Currency</label><select id="sprCur">'+APP_CURS.map(function(c){return '<option value="'+c[0]+'"'+(SPRW.cur===c[0]?' selected':'')+'>'+c[0]+' · '+esc(sprNameIn(c[0],'currency',c[1]))+'</option>'}).join('')+'</select>'+
     '<span class="fhint nocur">Vorschlag zur Sprache'+(li?' ('+esc(li[1])+' → '+li[3]+')':'')+'. Gilt für die Firma und lässt sich später unter Einstellungen ändern. Der Schweizer QR-Zahlteil geht nur mit CHF oder EUR.</span></div>'+
     '<button class="btn primary wide" id="sprOk" style="margin-top:14px"'+(l?'':' disabled')+'>Weiter · Continue</button>'}
@@ -32700,11 +32700,11 @@ renderLock=async function(){if(!uiLang()){var self=this,args=arguments;sprWahl(f
 setInterval(function(){try{var s=document.getElementById('sprLink');if(s&&typeof Auth!=='undefined'&&Auth.unlocked)s.remove()}catch(e){}},700);
 /* Karte «Sprache und Währung»: in den Einstellungen und im Admin unter Bilanz & Firma */
 /* Namen von Sprache und Währung in der eingestellten Sprache des Geräts (Deutsch: bisherige Liste) */
-function sprNameIn(code,typ,fallback){var l=uiLang()||'de';if(l==='de')return fallback;
+function sprNameIn(code,typ,fallback,inLang){var l=inLang||uiLang()||'de';if(l==='de')return fallback;
   try{var n=new Intl.DisplayNames([l],{type:typ}).of(code);if(n&&n!==code)return n.charAt(0).toLocaleUpperCase(l)+n.slice(1)}catch(e){}return fallback}
 function sprCardHTML(){var st=settings(),cur=st.waehrung||CUR();
-  return '<div class="card"><h2>Sprache und Währung</h2><div class="grid"><label class="fld"><span class="lab">Sprache dieses Geräts</span><select data-sprw="lang" style="font-family:system-ui,sans-serif">'+APP_LANGS.map(function(x){return '<option value="'+x[0]+'"'+(uiLang()===x[0]?' selected':'')+'>'+esc(x[1])+' · '+esc(sprNameIn(x[0],'language',x[2]))+'</option>'}).join('')+'</select></label>'+
-    '<label class="fld"><span class="lab">Währung der Firma</span><select data-sprw="cur"'+(isAdmin()?'':' disabled')+'>'+APP_CURS.map(function(c){return '<option value="'+c[0]+'"'+(cur===c[0]?' selected':'')+'>'+c[0]+' · '+esc(sprNameIn(c[0],'currency',c[1]))+'</option>'}).join('')+'</select></label></div>'+
+  return '<div class="card"><h2>Sprache und Währung</h2><div class="grid"><label class="fld"><span class="lab">Sprache dieses Geräts</span><select data-sprw="lang" class="notr" style="font-family:system-ui,sans-serif">'+APP_LANGS.map(function(x){return '<option value="'+x[0]+'"'+(uiLang()===x[0]?' selected':'')+'>'+esc(x[1])+' · '+esc(sprNameIn(x[0],'language',x[2]))+'</option>'}).join('')+'</select></label>'+
+    '<label class="fld"><span class="lab">Währung der Firma</span><select data-sprw="cur" class="notr"'+(isAdmin()?'':' disabled')+'>'+APP_CURS.map(function(c){return '<option value="'+c[0]+'"'+(cur===c[0]?' selected':'')+'>'+c[0]+' · '+esc(sprNameIn(c[0],'currency',c[1]))+'</option>'}).join('')+'</select></label></div>'+
     '<p class="hint nocur" style="margin:6px 0 0">Die Sprache gilt für dieses Gerät, die Währung für die ganze Firma (nur der Admin ändert sie). Bestehende Dokumente behalten ihre Währung. Der Schweizer QR-Zahlteil geht nur mit CHF oder EUR.</p></div>'}
 document.addEventListener('change',function(ev){var t=ev.target;if(!t||!t.dataset||!t.dataset.sprw)return;
   if(t.dataset.sprw==='lang'){lsSet('davidsapp.uilang',t.value);try{document.documentElement.lang=t.value;document.documentElement.dir=t.value==='fa'?'rtl':'ltr'}catch(e){}toast('Sprache gespeichert');try{if(typeof uiRefresh==='function')uiRefresh()}catch(e){}return}
