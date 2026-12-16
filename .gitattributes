@@ -3,3 +3,5 @@
 *.html -text
 *.mjs text eol=lf
 *.sh text eol=lf
+*.apk binary
+*.exe binary

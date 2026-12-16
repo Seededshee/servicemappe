@@ -8,7 +8,7 @@ name: Android-App bauen
 on:
   push:
     branches: ['**']
-    paths-ignore: ['**.md', 'docs/**', 'logo/**', 'LICENSE', 'LICENSES/**', 'src-tauri/**', '.github/workflows/windows.yml']
+    paths-ignore: ['**.md', 'anleitungen/**', 'bilder/**', 'rechtliches/**', 'LICENSE', '*.apk', '*.exe', 'app-quellcode/src-tauri/**', '.github/workflows/windows.yml']
   workflow_dispatch:
 
 permissions:
@@ -22,6 +22,9 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: app-quellcode
     steps:
       - name: Repository holen
         uses: actions/checkout@v5
@@ -66,7 +69,7 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: Davids-APP-App-Datei
-          path: app-datei/*.html
+          path: app-quellcode/app-datei/*.html
           retention-days: 30
 
       - name: Android-Projekt erzeugen und anpassen
@@ -143,7 +146,7 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: Davids-APP-APK-${{ steps.ver.outputs.version }}
-          path: Davids-APP-*.apk
+          path: app-quellcode/Davids-APP-*.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -169,10 +172,10 @@ jobs:
         run: |
           TAG="android-v$V"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "Davids-APP-$V.apk" Readme.txt Anleitung.txt --clobber
-            gh release edit "$TAG" --notes-file .github/release-notes/android.md
+            gh release upload "$TAG" "Davids-APP-$V.apk" ../anleitungen/Readme.txt ../anleitungen/Anleitung.txt --clobber
+            gh release edit "$TAG" --notes-file ../.github/release-notes/android.md
           else
-            gh release create "$TAG" "Davids-APP-$V.apk" Readme.txt Anleitung.txt --target "$GITHUB_SHA" --title "David’s APP $V (Android)" \
-              --notes-file .github/release-notes/android.md
+            gh release create "$TAG" "Davids-APP-$V.apk" ../anleitungen/Readme.txt ../anleitungen/Anleitung.txt --target "$GITHUB_SHA" --title "David’s APP $V (Android)" \
+              --notes-file ../.github/release-notes/android.md
           fi
           if [ "${{ steps.html.outputs.unterschrieben }}" = "1" ]; then gh release upload "$TAG" app-datei/*.html --clobber; fi

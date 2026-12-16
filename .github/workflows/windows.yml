@@ -7,7 +7,7 @@ name: Windows-App bauen
 on:
   push:
     branches: ['**']
-    paths-ignore: ['**.md', 'docs/**', 'logo/**', 'LICENSE', 'LICENSES/**', 'android-res/**', 'scripts/android-anpassen.sh', 'capacitor.config.json', 'package.json', '.github/workflows/android.yml']
+    paths-ignore: ['**.md', 'anleitungen/**', 'bilder/**', 'rechtliches/**', 'LICENSE', '*.apk', '*.exe', 'app-quellcode/android-res/**', 'app-quellcode/scripts/android-anpassen.sh', 'app-quellcode/capacitor.config.json', 'app-quellcode/package.json', '.github/workflows/android.yml']
   workflow_dispatch:
 
 permissions:
@@ -24,6 +24,7 @@ jobs:
     defaults:
       run:
         shell: bash
+        working-directory: app-quellcode
     steps:
       - name: Repository holen
         uses: actions/checkout@v5
@@ -40,7 +41,7 @@ jobs:
       - name: Rust-Zwischenspeicher
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: src-tauri -> target
+          workspaces: app-quellcode/src-tauri -> target
 
       - name: Version lesen
         id: ver
@@ -69,7 +70,7 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: Davids-APP-Windows-${{ steps.ver.outputs.version }}
-          path: ausgabe/*.exe
+          path: app-quellcode/ausgabe/*.exe
           if-no-files-found: error
           retention-days: 30
 
@@ -80,9 +81,9 @@ jobs:
         run: |
           TAG="windows-v$V"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" ausgabe/*.exe Readme.txt Anleitung.txt --clobber
-            gh release edit "$TAG" --notes-file .github/release-notes/windows.md
+            gh release upload "$TAG" ausgabe/*.exe ../anleitungen/Readme.txt ../anleitungen/Anleitung.txt --clobber
+            gh release edit "$TAG" --notes-file ../.github/release-notes/windows.md
           else
-            gh release create "$TAG" ausgabe/*.exe Readme.txt Anleitung.txt --target "$GITHUB_SHA" --title "David’s APP $V (Windows)" \
-              --notes-file .github/release-notes/windows.md
+            gh release create "$TAG" ausgabe/*.exe ../anleitungen/Readme.txt ../anleitungen/Anleitung.txt --target "$GITHUB_SHA" --title "David’s APP $V (Windows)" \
+              --notes-file ../.github/release-notes/windows.md
           fi

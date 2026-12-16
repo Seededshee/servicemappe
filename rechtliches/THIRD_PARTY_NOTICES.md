@@ -1,6 +1,6 @@
 # Fremde Bestandteile
 
-Die David’s APP (`www/index.html`) enthält die folgenden Bibliotheken und Schriften anderer Autorinnen und Autoren.
+Die David’s APP (`app-quellcode/www/index.html`) enthält die folgenden Bibliotheken und Schriften anderer Autorinnen und Autoren.
 Sie stehen unter ihren eigenen, freien Lizenzen. Die Lizenztexte liegen im Ordner [`LICENSES/`](LICENSES/).
 
 | Bestandteil | Version | Zweck | Lizenz | Quelle |
@@ -13,7 +13,7 @@ Sie stehen unter ihren eigenen, freien Lizenzen. Die Lizenztexte liegen im Ordne
 | Cardo (Schrift, Teilmenge) | – | Schrift in Rechnungen und Briefen | SIL Open Font License 1.1, © 2002–2011 David J. Perry | https://scripts.sil.org/cardo |
 | Carlito (Schrift, Teilmenge) | – | Schrift der Formularvorlagen | SIL Open Font License 1.1, © 2010–2013 tyPoland Łukasz Dziedzic | https://github.com/googlefonts/carlito |
 
-Für die Anleitung (`docs/Anleitung.pdf`) wurde die Schrift **Inter** verwendet (SIL Open Font License 1.1, © The Inter Project Authors, https://github.com/rsms/inter).
+Für die Anleitung (`anleitungen/Anleitung.pdf`) wurde die Schrift **Inter** verwendet (SIL Open Font License 1.1, © The Inter Project Authors, https://github.com/rsms/inter).
 
 Beim Bauen der Apps kommen dazu (nicht im Repository enthalten, werden von npm und Cargo geladen):
 
