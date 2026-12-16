@@ -1,4 +1,4 @@
-DAVID’S APP 2.8.2 – LIES MICH ZUERST
+DAVID’S APP 2.8.3 – LIES MICH ZUERST
 ==================================
 
 29 SPRACHEN
@@ -64,9 +64,9 @@ eigenen freien Lizenzen, siehe rechtliches/THIRD_PARTY_NOTICES.md.)
 
 WELCHE DATEI BRAUCHE ICH?
 -------------------------
-  Davids-APP-2.8.2.apk          →  Android-Handy oder -Tablet
+  Davids-APP-2.8.3.apk          →  Android-Handy oder -Tablet
                                  (ab Android 7.0)
-  Davids-APP-2.8.2-Setup.exe    →  Windows 10 oder 11, 64 Bit
+  Davids-APP-2.8.3-Setup.exe    →  Windows 10 oder 11, 64 Bit
   Davids-APP_v…_….html        →  PC im Browser (Chrome oder Edge)
 
 
