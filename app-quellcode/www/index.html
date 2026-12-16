@@ -10,8 +10,8 @@
      Versionsschutz: servicemappe-proto = Abgleich-Format, servicemappe-canon = Format der Admin-Unterschriften; nur erhöhen,
      wenn sich das Format ändert. Neue Datenarten immer in KINDS eintragen. -->
 <meta name="servicemappe-app" content="servicemappe">
-<meta name="servicemappe-build" content="204">
-<meta name="servicemappe-version" content="2.3.1">
+<meta name="servicemappe-build" content="205">
+<meta name="servicemappe-version" content="2.3.2">
 <meta name="servicemappe-stand" content="2026-12-16">
 <meta name="servicemappe-proto" content="2">
 <meta name="servicemappe-canon" content="1">
@@ -32553,11 +32553,13 @@ function docTxtL(s){var d=DOC_I18N[DOCLG],h=Object.prototype.hasOwnProperty;
   var R=DOC_RX[DOCLG]||[];for(var i=0;i<R.length;i++)s=s.replace(R[i][0],R[i][1]);return s}
 var makeDocTXM=makeDoc;
 makeDoc=function(a,typ,e,opt){var d=makeDocTXM.apply(this,arguments);
-  try{var m=d&&a&&a.docTexte&&a.docTexte[docSlot(d)];if(m&&Object.keys(m).length)d.texte=clone(m)}catch(x){}return d};
-function txmWahl(s){s=String(s||'').trim();if(s.length<14||!/[A-Za-zÀ-ÿ]{3}/.test(s))return false;
-  var st=settings(),f=String(st.firma||'').trim();if(f&&s.indexOf(f)===0)return false;
-  if([st.firmaZeile,st.partnerZeile,st.adresse].some(function(x){return x&&String(x).trim()===s}))return false;
-  var n=s.split(/\s+/).length;return n>=5||(n>=3&&/[.?!:]$/.test(s))}
+  try{var k=a&&kundeOf(a),km=k&&k.docTexte||{},m=d&&a&&a.docTexte&&a.docTexte[docSlot(d)]||{},all=Object.assign({},km,m);if(d&&Object.keys(all).length)d.texte=all}catch(x){}return d};
+function txmWahl(s){s=String(s||'').trim();if(s.length<2||!/[A-Za-zÀ-ÿ]{2}/.test(s))return false;
+  if(/^(CHF|EUR)?\s*[-–+]?\s*[\d'’.,]+(\s*(CHF|%|h|min))?$/i.test(s))return false;
+  if(/^[A-ZÄÖÜ]{1,4}-[A-Z0-9-]+$/.test(s))return false;
+  if(/^[\w.+-]+@[\w-]+\.[\w.-]+$/.test(s)||/^(https?:|www\.)/i.test(s))return false;
+  return true}
+function txmDeutsch(s){return /[äöüß]/i.test(s)||/\b(und|der|die|das|den|dem|für|mit|von|vom|zum|zur|bei|ist|nicht|Sie|Ihr|Ihre|wir|oder|auf|nach|Seite|Kunde|Kunden|Gerät|Auftrag|Rechnung|Datum|Stk|Herr|Frau|Bemerkung|Bemerkungen|Zeit|Arbeit)\b/.test(s)}
 var TXMD=null;
 async function txmSammeln(d){TXM.rec=[];try{await docBytes(d)}finally{var r=TXM.rec;TXM.rec=null}
   var seen={},out=[];(r||[]).forEach(function(p){if(seen[p[0]]||!txmWahl(p[0]))return;seen[p[0]]=1;out.push({o:p[0],n:p[1]})});return out}
@@ -32571,12 +32573,20 @@ docCreate=async function(a,typ,e,download,opt){
   var slot=docSlot(d0);
   return new Promise(function(resolve){
     TXMD={list:list,resolve:resolve};
-    var h='<h2>Texte prüfen vor dem PDF</h2><p style="margin:0 0 10px;font-size:.92em;opacity:.85">So steht es im PDF «'+esc(d0.title||'Dokument')+'». Ändere, was nicht passt; der Rest bleibt wie vorgeschlagen. Zeilenumbrüche werden zu Leerzeichen. Deine Änderungen bleiben für dieses Dokument gespeichert.</p><div class="txmList" style="max-height:58vh;overflow:auto;padding-right:4px">';
-    list.forEach(function(it,i){var lang=it.n!==it.o;
-      h+='<label class="fld" style="margin-bottom:8px"><span class="lab">Text '+(i+1)+(lang?' · von Hand geändert':'')+'</span><textarea style="min-height:0;height:auto" id="txm'+i+'" rows="'+Math.min(8,Math.max(1,Math.ceil(it.n.length/90)))+'">'+esc(it.n)+'</textarea></label>'});
-    h+='</div><label style="display:flex;gap:8px;align-items:center;margin:10px 0 0"><input type="checkbox" id="txmAn" checked> Diese Maske vor jedem PDF zeigen (auf diesem Gerät)</label>'+
+    var lg=docLgOf(d0)||'de',fremd=lg!=='de',k=kundeOf(a);
+    var grA=[],grB=[],grC=[];list.forEach(function(it,i){it.i=i;if(fremd&&txmDeutsch(it.n))grA.push(it);else if(it.n.length>=40||it.n.split(/\s+/).length>=6)grB.push(it);else grC.push(it)});
+    function feld(it){var lang=it.n!==it.o;return '<label class="fld" style="margin-bottom:8px"><span class="lab">'+(lang?'von Hand geändert':'Vorschlag')+'</span><textarea style="min-height:0;height:auto" id="txm'+it.i+'" rows="'+Math.min(8,Math.max(1,Math.ceil(it.n.length/90)))+'">'+esc(it.n)+'</textarea></label>'}
+    var h='<h2>Texte prüfen vor dem PDF</h2><p style="margin:0 0 10px;font-size:.92em;opacity:.85">Alle Texte im PDF «'+esc(d0.title||'Dokument')+'» ('+esc(LANGNAME[lg]||lg)+'). Ändere, was nicht passt; der Rest bleibt wie vorgeschlagen. Zeilenumbrüche werden zu Leerzeichen.</p><div class="txmList" style="max-height:min(56vh,calc(100vh - 330px));min-height:160px;overflow:auto;padding-right:4px">';
+    if(grA.length)h+='<h3 style="margin:4px 0 8px">Noch Deutsch? ('+grA.length+')</h3><p style="margin:0 0 8px;font-size:.88em;opacity:.8">Diese Texte sehen deutsch aus, das Dokument ist '+esc(LANGNAME[lg]||lg)+'. Oft sind es eigene Eingaben wie Befund oder Positionen.</p>'+grA.map(feld).join('');
+    if(grB.length)h+='<h3 style="margin:10px 0 8px">Sätze und Absätze ('+grB.length+')</h3>'+grB.map(feld).join('');
+    if(grC.length)h+='<details style="margin-top:10px"'+(grB.length?'':' open')+'><summary style="cursor:pointer;font-weight:600;margin-bottom:8px">Kurze Texte und Beschriftungen ('+grC.length+')</summary>'+grC.map(feld).join('')+'</details>';
+    h+='</div>'+(k?'<label style="display:flex;gap:8px;align-items:center;margin:10px 0 0"><input type="checkbox" id="txmKunde" checked> Änderungen auch in den weiteren Dokumenten dieses Kunden übernehmen</label>':'')+
+      '<label style="display:flex;gap:8px;align-items:center;margin:6px 0 0"><input type="checkbox" id="txmAn" checked> Diese Maske vor jedem PDF zeigen (auf diesem Gerät)</label>'+
       '<div class="foot"><button class="btn" id="txmAbbr">Abbrechen</button><button class="btn" id="txmReset">Alle Vorschläge zurück</button><button class="btn primary" id="txmOk">PDF erstellen</button></div>';
     openDialog(h,{wide:true,modal:true});
+    (function(){function fit(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'}
+      $$('.txmList textarea').forEach(function(t){fit(t);t.addEventListener('input',function(){fit(t)})});
+      var dt=$('.txmList details');if(dt)dt.addEventListener('toggle',function(){$$('.txmList details textarea').forEach(fit)})})();
     var fertig=false;function ende(v){if(fertig)return;fertig=true;TXMD=null;resolve(v)}
     $('#txmAbbr').addEventListener('click',function(){closeDialog();ende(null)});
     $('#txmReset').addEventListener('click',function(){list.forEach(function(it,i){var t=$('#txm'+i);if(t)t.value=it.o})});
@@ -32584,6 +32594,9 @@ docCreate=async function(a,typ,e,download,opt){
       var m={};list.forEach(function(it,i){var t=$('#txm'+i),v=t?t.value.trim():it.n;if(v&&v!==it.o.trim())m[it.o]=v});
       var cb=$('#txmAn');if(cb&&!cb.checked){lsSet('servicemappe.textmaske','0');toast('Maske ausgeschaltet. Wieder einschalten: Einstellungen')}
       a.docTexte=a.docTexte||{};if(Object.keys(m).length)a.docTexte[slot]=m;else delete a.docTexte[slot];
+      var kk=kundeOf(a),kc=$('#txmKunde');
+      if(kk){var km=kk.docTexte||{},chg=false;list.forEach(function(it){if(Object.prototype.hasOwnProperty.call(m,it.o)){if(kc&&kc.checked&&km[it.o]!==m[it.o]){km[it.o]=m[it.o];chg=true}}else if(Object.prototype.hasOwnProperty.call(km,it.o)){delete km[it.o];chg=true}});
+        if(chg){kk.docTexte=km;touch(kk,{meta:true})}}
       touch(a,{meta:true});closeDialog();
       var o2=Object.assign({},opt||{},{noMask:true});
       try{ende(await docCreateTXM.call(self,a,typ,e,download,o2))}catch(x){console.error(x);ende(null)}});

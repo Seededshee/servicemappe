@@ -12,8 +12,8 @@ Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inklusive Mitarbe
 
 | Datei | Für |
 |---|---|
-| **[Davids-APP-2.3.1.apk](Davids-APP-2.3.1.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
-| **[Davids-APP-2.3.1-Setup.exe](Davids-APP-2.3.1-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
+| **[Davids-APP-2.3.2.apk](Davids-APP-2.3.2.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
+| **[Davids-APP-2.3.2-Setup.exe](Davids-APP-2.3.2-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
 
 Datei anklicken, dann rechts auf **Download** («Raw»). Ältere Versionen und die App als HTML-Datei: **[Releases](../../releases)**.
 
@@ -32,7 +32,7 @@ So wählst du die Sprache:
 Beim Import von Kunden (CSV) erkennt die App die Sprache an Angaben wie `fr`, `französisch`, `it`, `italiano`.
 Die Bedienung der App selbst ist zurzeit Deutsch; eine Sprachwahl für die Oberfläche pro Gerät folgt.
 
-**Texte vor dem PDF anpassen:** Bevor ein Kunden-PDF entsteht, öffnet sich eine **Textmaske** mit allen Sätzen des Dokuments. Was nicht passt, lässt sich von Hand ändern; die Änderung bleibt für dieses Dokument gespeichert. Die Maske lässt sich pro Gerät unter **Einstellungen** ausschalten.
+**Texte vor dem PDF anpassen:** Bevor ein Kunden-PDF entsteht, öffnet sich eine **Textmaske** mit allen Texten des Dokuments; was in einem fremdsprachigen Dokument noch deutsch aussieht, steht zuoberst. Was nicht passt, lässt sich von Hand ändern, für dieses Dokument oder für alle Dokumente desselben Kunden. Die Maske lässt sich pro Gerät unter **Einstellungen** ausschalten.
 
 ## Für wen?
 
@@ -60,7 +60,7 @@ Service- und Reparaturbetriebe, Installation und Montage (Elektro, Multimedia, N
 ## 📁 Was liegt wo?
 
 ```
-├── Davids-APP-2.3.1.apk / -Setup.exe   ← die Apps
+├── Davids-APP-2.3.2.apk / -Setup.exe   ← die Apps
 ├── anleitungen/     ← Readme.txt, Anleitung.txt und alle PDFs (Deutsch)
 ├── app-quellcode/   ← die App (www/index.html) und alles zum Bauen
 ├── bilder/          ← Logo
@@ -103,8 +103,8 @@ Customer service, sales, order management and business management including staf
 
 | File | For |
 |---|---|
-| **[Davids-APP-2.3.1.apk](Davids-APP-2.3.1.apk)** | Android phone or tablet (Android 7.0 or later) |
-| **[Davids-APP-2.3.1-Setup.exe](Davids-APP-2.3.1-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
+| **[Davids-APP-2.3.2.apk](Davids-APP-2.3.2.apk)** | Android phone or tablet (Android 7.0 or later) |
+| **[Davids-APP-2.3.2-Setup.exe](Davids-APP-2.3.2-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
 
 Click the file, then **Download** («Raw») on the right. Older versions and the app as an HTML file: **[Releases](../../releases)**. The guides and PDFs are in German.
 
@@ -121,7 +121,7 @@ How to choose the language:
 When importing customers (CSV), the app recognises the language from values such as `en`, `fr`, `it`.
 The app’s own interface is currently in German; an interface language setting per device will follow.
 
-**Edit texts before the PDF:** before a customer PDF is created, a **text mask** shows every sentence of the document. Anything can be changed by hand, and the change is kept for that document. The mask can be switched off per device under **Einstellungen** (settings).
+**Edit texts before the PDF:** before a customer PDF is created, a **text mask** shows every text of the document, with anything that still looks German listed first. Anything can be changed by hand, for this document or for all documents of the same customer. The mask can be switched off per device under **Einstellungen** (settings).
 
 ### Who is it for?
 

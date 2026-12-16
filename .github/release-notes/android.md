@@ -1,5 +1,7 @@
 **David’s APP** – Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inklusive Mitarbeitende (Rollen, Zeiterfassung, Spesen) in einer App. Für alle kleinen Firmen mit Kundenservice und Verkauf: Service- und Reparaturbetriebe, Installation und Montage, Fachgeschäfte, Handwerk. Daten bleiben verschlüsselt auf den eigenen Geräten, ohne Abo und ohne Cloud.
 
+**Neu in 2.3.2:** In der Textmaske vor dem PDF sind jetzt fast alle Texte bearbeitbar, auch kurze Beschriftungen. Texte, die in einem französischen, italienischen oder englischen Dokument noch deutsch aussehen, stehen zuoberst. Änderungen lassen sich für alle Dokumente desselben Kunden übernehmen.
+
 **Neu in 2.3.1:** Der orange Hinweis «Noch keine eigenen Codes» verdeckt keine Dialoge und Eingaben mehr, verschwindet beim Erzeugen der Codes sofort, ist auf dem Handy schmal und lässt sich mit «Später» ausblenden.
 
 **Neu in 2.3:** Kundendokumente und E-Mails auch auf Französisch und Italienisch (neben Deutsch und Englisch, Sprache pro Kunde wählbar). Vor jedem Kunden-PDF öffnet sich eine Textmaske: Alle Sätze lassen sich vor dem Erstellen von Hand anpassen.
