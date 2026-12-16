@@ -92,4 +92,8 @@ Wichtig: Wer den Schlüssel wechselt, muss die App auf den Geräten neu installi
 
 ## Lizenz
 
-Freie Software unter der [MIT-Lizenz](LICENSE). Nutzen, anpassen und weitergeben ist erlaubt, auch gewerblich, ohne Gewähr. Die eingebetteten Bibliotheken und Schriften stehen unter ihren eigenen Lizenzen, siehe [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+**Kein Copyright.** Die App ist gemeinfrei (Public Domain, [The Unlicense](LICENSE)): Jeder darf sie ohne Bedingung nutzen, kopieren, ändern, weitergeben und verkaufen, auch gewerblich und ohne Namensnennung. Ohne Gewähr.
+
+Ausgenommen sind nur die eingebetteten fremden Bibliotheken und Schriften; sie stehen unter ihren eigenen freien Lizenzen, siehe [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Zum Einstieg: [Readme.txt](Readme.txt) (kurz) und [Anleitung.txt](Anleitung.txt) (ausführlich).
