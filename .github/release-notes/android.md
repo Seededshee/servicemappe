@@ -1,3 +1,6 @@
+## Neu in 2.8.8
+- Anleitung zur App (alle vier Sprachen): Beim Servicerapport steht statt «Prüfschritte» jetzt «Netzwerk».
+
 ## Neu in 2.8.7
 - Französische Oberfläche fertig (rund 1 700 weitere Texte, u. a. im ganzen Servicegang).
 - Servicegang: LED-Auswahl, LED-Farben und der Abschnitt «Prüfschritte» entfernt, auch im Formular SR-01 (Abschnitte neu E–G) und in der Installation.
