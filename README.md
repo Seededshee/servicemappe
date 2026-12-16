@@ -2,6 +2,9 @@
 
 # David’s APP
 
+> **100 % mit KI erstellt – mit Claude AI von Anthropic.**
+> Die ganze App wurde vollständig mit Claude AI generiert. Darum lässt sie sich einfach an die eigenen Bedürfnisse und Anforderungen anpassen: Die Datei `www/index.html` zusammen mit dem gewünschten Wunsch an Claude geben («füge ein Feld für … hinzu», «passe das Formular für unseren Betrieb an») – fertig ist die eigene Version.
+
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inklusive Mitarbeitende in einer App: für alle kleinen Firmen mit Kundenservice und Verkauf.
 Die ganze App ist **eine einzige HTML-Datei**. Sie läuft im Browser, als Android-App und als Windows-App.
 
