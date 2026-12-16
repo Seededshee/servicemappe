@@ -13,7 +13,7 @@ Beim ersten Start wählt jedes Gerät seine **Sprache**; sie schlägt die passen
 | ✅ Kundendokumente und E-Mails fertig | Deutsch, English, Français, Italiano |
 | 🔧 Übersetzung in Arbeit (Oberfläche und Dokumente) | alle übrigen 25 Sprachen |
 
-Die Oberfläche wird Schritt für Schritt übersetzt (Englisch zuerst); fehlende Texte erscheinen auf Englisch. Die Daten bleiben dabei unverändert, und die **Suche versteht jede gewählte Sprache** (z. B. findet «workshop» auch «Werkstatt»). *The interface is being translated step by step (English first). Data stays unchanged, and search understands every chosen language.*
+Die Oberfläche wird Schritt für Schritt übersetzt (Englisch zuerst); fehlende Texte erscheinen auf Englisch. Die Daten bleiben dabei unverändert, und die **Suche versteht alle Sprachen gleichzeitig** und ignoriert Akzente und Sonderzeichen (z. B. findet «workshop» oder «atelier» auch «Werkstatt», «cestina» auch «čeština»). *The interface is being translated step by step (English first). Data stays unchanged, and search understands all languages at once and ignores accents.*
 
 **🇩🇪 Deutsch** · [🇬🇧 English](#english)
 
@@ -25,8 +25,8 @@ Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inklusive Mitarbe
 
 | Datei | Für |
 |---|---|
-| **[Davids-APP-2.5.2.apk](Davids-APP-2.5.2.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
-| **[Davids-APP-2.5.2-Setup.exe](Davids-APP-2.5.2-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
+| **[Davids-APP-2.5.3.apk](Davids-APP-2.5.3.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
+| **[Davids-APP-2.5.3-Setup.exe](Davids-APP-2.5.3-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
 
 Datei anklicken, dann rechts auf **Download** («Raw»). Ältere Versionen und die App als HTML-Datei: **[Releases](../../releases)**.
 
@@ -75,7 +75,7 @@ Service- und Reparaturbetriebe, Installation und Montage (Elektro, Multimedia, N
 ## 📁 Was liegt wo?
 
 ```
-├── Davids-APP-2.5.2.apk / -Setup.exe   ← die Apps
+├── Davids-APP-2.5.3.apk / -Setup.exe   ← die Apps
 ├── anleitungen/     ← Readme.txt, Anleitung.txt und alle PDFs (Deutsch)
 ├── app-quellcode/   ← die App (www/index.html) und alles zum Bauen
 ├── bilder/          ← Logo
@@ -118,8 +118,8 @@ Customer service, sales, order management and business management including staf
 
 | File | For |
 |---|---|
-| **[Davids-APP-2.5.2.apk](Davids-APP-2.5.2.apk)** | Android phone or tablet (Android 7.0 or later) |
-| **[Davids-APP-2.5.2-Setup.exe](Davids-APP-2.5.2-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
+| **[Davids-APP-2.5.3.apk](Davids-APP-2.5.3.apk)** | Android phone or tablet (Android 7.0 or later) |
+| **[Davids-APP-2.5.3-Setup.exe](Davids-APP-2.5.3-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
 
 Click the file, then **Download** («Raw») on the right. Older versions and the app as an HTML file: **[Releases](../../releases)**. The guides and PDFs are in German.
 
