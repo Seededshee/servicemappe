@@ -3,7 +3,7 @@ name = "servicemappe"
 version = "2.0.0"
 description = "David’s APP für Windows: Aufträge, Servicegänge und Rechnungen"
 authors = ["D.F.R.E."]
-license = "MIT"
+license = "Unlicense"
 edition = "2021"
 
 [build-dependencies]

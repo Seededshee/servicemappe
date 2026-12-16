@@ -1,0 +1,482 @@
+DAVID’S APP 2.1 – AUSFÜHRLICHE ANLEITUNG
+========================================
+Stand: 16. Dezember 2026
+
+Inhalt
+  1.  Was ist David’s APP?
+  2.  Lizenz: kein Copyright
+  3.  Systemanforderungen
+  4.  Installation auf Android
+  5.  Installation auf Windows
+  6.  Nutzung im Browser (ohne Installation)
+  7.  Erster Start: Team gründen
+  8.  Die Codes des Teams
+  9.  Firma, Preise und Logo einrichten
+  10. Mitarbeitende und weitere Geräte
+  11. Bedienung: Anmelden, Sperren, Startseite
+  12. Grundfunktionen im Alltag
+  13. Büro: Aufwand, Rechnung, Zahlungen
+  14. Rollen und Rechte
+  15. Abgleich zwischen Geräten
+  16. Backup und Wiederherstellung
+  17. Neue Versionen und Updates
+  18. Sicherheit und Datenschutz
+  19. Häufige Fragen und Probleme
+  20. Deinstallieren
+  21. Begriffe kurz erklärt
+
+
+1. WAS IST DAVID’S APP?
+-----------------------
+David’s APP ist ein Auftragsbuch für kleine Service-, Montage- und
+Installationsbetriebe:
+
+    Kunde  ›  Auftrag  ›  Servicegang  ›  Rechnung
+
+Ein Kunde kann viele Aufträge haben. Ein Auftrag kann mehrere
+Servicegänge haben, aber nur eine Rechnung.
+
+Die ganze App ist eine einzige HTML-Datei. Sie läuft als Android-App,
+als Windows-App und im Browser – überall mit denselben Funktionen.
+Sie arbeitet auch ohne Internet.
+
+Das «Schweizer Modell»:
+  • Die Daten bleiben bei euch, verschlüsselt (AES-GCM) auf euren
+    Geräten. Kein Konto bei einem Anbieter, kein fremder Server.
+  • Ihr haltet die Schlüssel. Keine Hintertür, keine Werkscodes.
+  • Für den Schweizer Alltag: QR-Rechnung, CHF, MWST,
+    Bankdatei camt.053/054, Deutsch und Englisch.
+
+
+2. LIZENZ: KEIN COPYRIGHT
+-------------------------
+David’s APP ist gemeinfrei (Public Domain) unter «The Unlicense».
+
+Das heisst: Es gibt kein Copyright. Jeder darf die App
+  • nutzen – privat und gewerblich,
+  • kopieren und weitergeben,
+  • ändern und eigene Versionen davon machen,
+  • verkaufen,
+ohne Bedingung, ohne Namensnennung, ohne Rückfrage.
+
+Ohne Gewähr: Die App wird so geliefert, wie sie ist. Es gibt keine
+Garantie und keine Haftung für Schäden oder Datenverlust.
+
+Ausnahme: Einige eingebaute fremde Bausteine (z. B. pdf-lib,
+qrcode-generator, jsQR, die Schrift Hanken Grotesk) stehen unter
+ihren eigenen freien Lizenzen (MIT, Apache 2.0, OFL). Details in
+THIRD_PARTY_NOTICES.md und im Ordner LICENSES.
+
+
+3. SYSTEMANFORDERUNGEN
+----------------------
+Android
+  • Android 7.0 (Nougat) oder neuer. Getestet bis Android 16.
+  • Handy oder Tablet. Kamera empfohlen (QR-Codes, Fotos).
+  • Rund 20 MB freier Speicher plus Platz für eure Daten.
+
+Windows
+  • Windows 10 oder Windows 11, 64 Bit.
+  • Microsoft Edge WebView2 (bei Windows 11 schon dabei; bei
+    Windows 10 lädt das Setup es bei Bedarf selbst – dafür
+    einmal Internet nötig).
+  • Keine Administratorrechte nötig.
+
+Browser (PC, Mac, Linux)
+  • Aktuelles Chrome oder Microsoft Edge.
+
+Für das Gerät mit dem Team-Hauptgerät («Gerät 1») am besten einen
+PC im Büro verwenden.
+
+
+4. INSTALLATION AUF ANDROID
+---------------------------
+Die App kommt nicht aus dem Play Store, sondern als APK-Datei.
+
+  1. Davids-APP-2.1.apk aufs Gerät bringen: herunterladen, per
+     USB-Kabel kopieren oder per Mail/Cloud schicken.
+  2. Die Datei antippen (z. B. in «Dateien» › «Downloads»).
+  3. Android fragt: «Aus Sicherheitsgründen ist die Installation
+     unbekannter Apps aus dieser Quelle nicht erlaubt.»
+     › «Einstellungen» › «Dieser Quelle vertrauen» einschalten
+     › zurück.
+     (Je nach Hersteller heisst es «Unbekannte Apps installieren»
+     oder «Installation aus unbekannten Quellen». Bei Xiaomi,
+     Samsung usw. kann ein zusätzlicher Warnhinweis kommen –
+     bestätigen.)
+  4. «Installieren» tippen. Fertig: «David’s APP» liegt im
+     App-Menü.
+  5. Play Protect meldet evtl. «Unbekannte App»:
+     «Trotzdem installieren» wählen.
+
+Berechtigungen, die die App fragt:
+  • Kamera – zum Scannen von QR-Codes (Abgleich, Einladungen)
+    und für Fotos. Nur wenn ihr das nutzt.
+  • Speicher – für Backups, PDFs und Import/Export von Dateien.
+  • Internet – nur für den optionalen Abgleich über euren eigenen
+    Webspace und für E-Mail-Versand.
+
+WICHTIG ZU VERSION 2.1:
+  Die App hat ab dieser Version eine neue Paketkennung
+  (io.github.seededshee.servicemappe). Android sieht sie darum als
+  neue App. Wer eine ältere David’s APP / Servicemappe installiert
+  hat:
+    1. In der alten App zuerst ein Backup erstellen
+       (Admin › Daten & Archiv › Backup erstellen) und die Datei
+       sichern.
+    2. Alte App deinstallieren.
+    3. Neue APK installieren.
+    4. Beim Start «Aus Backup wiederherstellen» wählen.
+  Spätere Updates ab 2.1 lassen sich dann wieder einfach darüber
+  installieren, die Daten bleiben.
+
+
+5. INSTALLATION AUF WINDOWS
+---------------------------
+  1. Davids-APP-2.1-Setup.exe herunterladen.
+  2. Doppelklicken.
+  3. Windows SmartScreen zeigt evtl. eine blaue Warnung
+     «Der Computer wurde durch Windows geschützt»:
+     › «Weitere Informationen» › «Trotzdem ausführen».
+     (Die Warnung kommt, weil die EXE nicht mit einem gekauften
+     Microsoft-Zertifikat signiert ist. Das ist bei freier Software
+     normal.)
+  4. Dem Installationsassistenten folgen («Weiter», «Installieren»).
+     Die App wird nur für den angemeldeten Windows-Benutzer
+     installiert, ohne Administratorrechte.
+  5. Fertig: «David’s APP» im Startmenü. Auf Wunsch rechte Maustaste
+     › «An Taskleiste anheften».
+
+Wo liegt was?
+  • Programm: im Benutzerordner (AppData\Local), nicht in
+    «Programme».
+  • Daten: geschützter App-Speicher des Benutzers, verschlüsselt.
+
+Update auf Windows:
+  Neue Setup.exe einfach darüber installieren; die Daten bleiben.
+  Wegen der neuen Kennung ab 2.1 gilt einmalig dasselbe wie bei
+  Android: vorher Backup, alte Version deinstallieren (Einstellungen
+  › Apps), neue installieren, Backup wiederherstellen.
+
+
+6. NUTZUNG IM BROWSER (OHNE INSTALLATION)
+-----------------------------------------
+  1. Datei Davids-APP_v…_….html herunterladen.
+  2. Mit Chrome oder Edge öffnen (rechte Maustaste › Öffnen mit).
+  3. Am besten ein Lesezeichen setzen und die Datei immer am selben
+     Ort lassen. Die Daten liegen im Browser-Speicher dieses
+     Browsers – Browserdaten löschen heisst Daten löschen!
+     Darum hier besonders auf Backups achten.
+
+
+7. ERSTER START: TEAM GRÜNDEN
+-----------------------------
+Beim allerersten Start ist die App leer. Wer sie zuerst öffnet,
+gründet das Team und wird Admin.
+
+  1. App öffnen. Es erscheint «Gerät einrichten».
+  2. «Neues Team gründen» tippen.
+  3. Vor- und Nachname eintragen und zweimal ein Admin-Passwort:
+     mindestens 8 Zeichen, ein Grossbuchstabe, ein Sonderzeichen.
+  4. «Admin einrichten». Die App zeigt deinen persönlichen
+     Wiederherstellungscode. Aufschreiben oder ausdrucken, dann
+     «Ist gesichert».
+  5. Fertig: Du bist als Admin angemeldet. Dieses Gerät ist
+     «Gerät 1», das Hauptgerät des Teams.
+
+Zu einem bestehenden Team kommst du stattdessen über
+«Aus Backup wiederherstellen», «QR-Code vom Admin-Gerät» oder
+«Neuer Mitarbeiter».
+
+
+8. DIE CODES DES TEAMS
+----------------------
+Nach dem Gründen erzeugst du einmal zwei Codes für das ganze Team:
+
+  Generalschlüssel (20 Zeichen)
+    Notfall: neues Admin-Passwort setzen («Notfall mit
+    Generalschlüssel»), Spezialfunktionen des Admins.
+
+  Wiederherstellungsschlüssel (16 Ziffern)
+    Öffnet Backups und die Rettungsdatei, bringt das Team auf
+    einem neuen Gerät zurück.
+
+So geht’s:
+  1. Oben erscheint «Noch keine eigenen Codes» › «Jetzt erzeugen».
+  2. Beide Codes von Hand auf Papier notieren, dazu Kennung und
+     Datum.
+  3. «Notiert, weiter», dann beide Codes zur Kontrolle abtippen
+     und «Codes ändern».
+
+Die Codes erscheinen nur dieses eine Mal. Neue Codes gibt es unter
+Admin › Codes (dafür braucht es die bisherigen).
+Zettel sicher aufbewahren (Tresor). Nie fotografieren, nie per
+Mail oder Chat senden.
+
+Unter Admin › Daten & Archiv erstellt die App zusätzlich ein
+vertrauliches Sicherheits-Merkblatt mit allen Spezialfunktionen
+(Löschcode, Schein-Codes, Zeitsperre). Ausdrucken und zu den Codes
+legen.
+
+
+9. FIRMA, PREISE UND LOGO EINRICHTEN
+------------------------------------
+  • Firma: Admin › Bilanz & Firma › Firma › «Bearbeiten»
+    Firmenname, Adresse, Telefon, MWST-Satz, MWST-Nummer.
+    Erscheint oben auf allen Formularen, Rechnungen und Briefen.
+  • QR-Rechnung: IBAN oder QR-IBAN der Firma eintragen (Konten in
+    der Schweiz und in Liechtenstein). Dann hat jede Rechnung einen
+    Zahlteil mit QR-Code.
+  • Logo: unter Einstellungen als PNG oder JPG. Erscheint oben
+    rechts auf den Dokumenten.
+  • Preise: Admin › Rechnungswesen › Preise
+    Stundenansätze, Anfahrt je Ort, Pauschalen.
+    Neue Preise gelten nur für Neues; fertige Rechnungen bleiben.
+
+
+10. MITARBEITENDE UND WEITERE GERÄTE
+------------------------------------
+Neue Person:
+  1. Auf dem Admin-Gerät: Admin › Abgleich & Geräte ›
+     «Neuer Mitarbeiter einrichten». Die App erstellt eine
+     Einladung (Datei Einladung_….txt oder QR-Code).
+  2. Auf dem neuen Gerät: Anmeldeseite › «Neuer Mitarbeiter» ›
+     Einladung laden oder fotografieren.
+  3. Die Person wählt ihr Passwort selbst.
+  4. Rolle und Rechte legt der Admin unter Admin › Mitarbeiter fest.
+
+
+11. BEDIENUNG: ANMELDEN, SPERREN, STARTSEITE
+--------------------------------------------
+Anmelden
+  Namen wählen (der Admin heisst «Admin»), Passwort eingeben,
+  «Anmelden». Passwort vergessen? Mit dem Wiederherstellungscode
+  unter «Passwort vergessen?» selbst ein neues setzen.
+
+Sperren
+  «Jetzt sperren» schliesst die App sofort (PC: links unten,
+  Handy: unter «Mehr»). Ohne Bedienung sperrt sie sich nach einigen
+  Minuten selbst.
+
+Speichern
+  Es gibt keinen Speichern-Knopf. Jede Eingabe wird sofort
+  gespeichert, auch ohne Internet.
+
+Aufbau am PC
+  Links das Menü (Heute, Kalender, Aufträge, Kunden, Rechnungen …),
+  oben die Suche, oben links «Neu erfassen».
+
+Aufbau am Handy
+  Unten die Leiste (Heute, Kalender, Aufträge, Kunden, Mehr),
+  oben rechts + für «Neu erfassen».
+
+Startseite «Heute»
+  Suche, Bereich (Alle, Laden, Service, Büro), «Läuft gerade»
+  (begonnene Servicegänge), Termine heute und morgen, Pendenzen
+  fürs Büro.
+
+Hilfe in der App
+  Das kleine ? neben Texten erklärt, was gemeint ist.
+  ⋯ oben rechts öffnet weitere Funktionen.
+  Was du nicht siehst, ist für deine Rolle gesperrt – Absicht,
+  kein Fehler.
+
+
+12. GRUNDFUNKTIONEN IM ALLTAG
+----------------------------
+Neu erfassen – alles Neue beginnt hier. Die App fragt zuerst nach
+dem Kunden, dann «Was ist los?»:
+  • Servicegang  – Arbeit beim Kunden oder in der Werkstatt
+  • Laden        – Anfrage, Verkauf, Bestellung, Reparaturannahme
+  • Kalendereintrag – kurz notieren, später ein Auftrag
+  • Erste Übersicht – unverbindliche Kostenschätzung
+  • Aus Foto / Aus Datei – vorhandenes Auftragsblatt übernehmen
+
+Kunden
+  Erst suchen (Name, Telefon, Adresse, Kunden-Nr.), dann anlegen.
+  Die Kundenkarte zeigt Kontakt, E-Mails und alle Aufträge.
+  Pro Kunde wählbar: Dokumentsprache Deutsch oder English.
+
+Der Auftrag
+  Die Klammer um alles: Kunde, Geräte, Termine, Dokumente,
+  Rechnung.
+  • Statusbalken: Art · Abrechnung · Status
+  • Status: Offen › Geplant › Läuft › Abgeschlossen ›
+    Rechnung verschickt › Bezahlt (folgt meist von selbst)
+  • Reiter: Übersicht, Termine, Geräte, Verlauf
+  • «Nächster Schritt» sagt, was als Nächstes dran ist
+  • Abrechnung: Rechnung, Garantie, Garantieverlängerung oder
+    Kulanz; bei Rechnung mit oder ohne Kostenvoranschlag
+  • Zu früh abgeschlossen? Auf den Status tippen ›
+    «Wieder öffnen».
+
+Der Servicegang (digitales Formular)
+  Vier Formulare:
+    – Service-Auftrag      (beim Kunden, wie das Papierformular)
+    – Servicerapport       (beim Kunden, ausführlich)
+    – Werkstattrapport     (Annahme und Rückgabe in der Werkstatt)
+    – Installation und Übergabe (Anlage, Geräte, Netzwerk …)
+  Ablauf:
+    1. «Start» im Auftrag – die Uhr läuft.
+    2. Abschnitt für Abschnitt ausfüllen; «Entfällt» für Unpassendes.
+       Lieber wie auf Papier? «Stattdessen mit dem Formular».
+    3. Uhr stoppen.
+    4. Abschnitt «Unterschrift»: Kunde unterschreibt mit dem Finger.
+       (Geht nicht? «Ohne Unterschrift fortfahren» – wird vermerkt.)
+    5. «Servicegang abschliessen» – PDF wird unter
+       Administrativ/Docs abgelegt, Deutsch oder Englisch.
+  Unterbrechen ist kein Problem, alles ist gespeichert.
+
+Weitere Funktionen
+  Kalender, Pendenzen (Rückruf, Support, Reklamation mit Frist),
+  Zeiterfassung, Spesen, Produktkatalog.
+
+
+13. BÜRO: AUFWAND, RECHNUNG, ZAHLUNGEN
+-------------------------------------
+  • Aufwand: im Auftrag «Zum Aufwand» – Vorarbeit, Nacharbeit,
+    Stundenansatz, Anfahrt, Material, weitere Kosten.
+  • Rechnung: Auftrag abgeschlossen › Abrechnung › Rechnung prüfen
+    › per E-Mail mit PDF senden oder Versand vermerken.
+    Mit hinterlegter IBAN: QR-Zahlteil.
+  • Bezahlt: «Als bezahlt markieren».
+    Überfällig: 1. oder 2. Mahnung wählen und senden.
+  • Übersicht: Mehr › Rechnungen (zu verschicken, offen, bezahlt).
+  • Zahlungsabgleich: Admin › Rechnungswesen › Bankdatei
+    (camt.053 oder camt.054) einlesen. Zuordnung über die Referenz.
+  • Umsatz und MWST: Admin › Bilanz & Firma.
+  Auf Kundendokumenten steht immer der Firmenname, nie der Name
+  eines Mitarbeiters.
+
+
+14. ROLLEN UND RECHTE
+---------------------
+                                         Admin  Mitarb.  Lehrling
+  Heute, Kalender, Kunden, Aufträge        ja     ja       ja
+  Neu erfassen, Servicegang, Unterschrift  ja     ja       ja
+  Eigene Zeit und Spesen                   ja     ja       ja
+  E-Mails, Rechnungen senden, mahnen       ja     ja       nein
+  Preise, MWST, Zahlungen, Bilanz          ja     nein     nein
+  Benutzer, Firma, Backup, Archiv,
+  Löschung, Protokoll                      ja     nein     nein
+
+
+15. ABGLEICH ZWISCHEN GERÄTEN
+-----------------------------
+Jedes Gerät hat alle Daten bei sich. Damit alle denselben Stand
+haben, gleichen die Geräte ab (Admin › Abgleich & Geräte):
+  • per QR-Code von Gerät zu Gerät,
+  • per Datei (verschlüsselt),
+  • automatisch über einen eigenen Webspace mit PHP
+    (sync.php, in der App herunterladen). Der Server sieht nur
+    verschlüsselte Pakete.
+Gerät 1 ist das Hauptgerät: Backups und Freigaben laufen dort
+zusammen. Am besten im Büro lassen.
+
+
+16. BACKUP UND WIEDERHERSTELLUNG
+--------------------------------
+Backup erstellen
+  Admin › Daten & Archiv › «Backup erstellen».
+  Regelmässig, z. B. jede Woche. Die Datei Backup_….json ausser
+  Haus aufbewahren (USB-Stick, zweiter Ort).
+
+Wiederherstellen
+  Auf einem leeren Gerät: «Aus Backup wiederherstellen», Datei
+  wählen, Wiederherstellungsschlüssel eingeben.
+
+Ohne Backup und ohne Codes sind die Daten bei Verlust des Geräts
+weg. Es gibt keine Kopie bei einem Anbieter.
+
+
+17. NEUE VERSIONEN UND UPDATES
+------------------------------
+  • Neue Versionen gibt es unter «Releases» im GitHub-Repository
+    Seededshee/servicemappe.
+  • In der App: Einstellungen › App-Version. Installiert werden nur
+    Versionen, die mit dem Schlüssel des Herausgebers unterschrieben
+    sind. Der Abgleich verteilt sie danach auf alle Geräte
+    («Zulassen?»).
+  • Android/Windows: neue APK bzw. Setup.exe einfach darüber
+    installieren – die Daten bleiben.
+    Einmalige Ausnahme beim Wechsel auf 2.1 (neue Kennung):
+    siehe Kapitel 4 und 5.
+
+
+18. SICHERHEIT UND DATENSCHUTZ
+------------------------------
+  • Alle Daten verschlüsselt auf dem Gerät (AES-GCM).
+  • Kein Konto, keine Cloud, keine Werbung, keine Statistik
+    an Dritte.
+  • Keine Hintertür: Auch der Entwickler kann keine Daten öffnen
+    oder Passwörter zurücksetzen.
+  • Löschcode zum Zurücksetzen eines Geräts, Schein-Codes für den
+    Fall einer erzwungenen Eingabe, optionale Geräte-Zeitsperre
+    (standardmässig aus). Details im Sicherheits-Merkblatt
+    (Admin › Daten & Archiv).
+  • Nach Arbeit im Admin-Bereich immer «Jetzt sperren».
+
+
+19. HÄUFIGE FRAGEN UND PROBLEME
+-------------------------------
+F: Android sagt «App nicht installiert».
+A: Meist ist noch eine ältere Version mit anderer Signatur oder
+   Kennung drauf. Backup machen, alte App deinstallieren, neu
+   installieren. Auch genug freien Speicher prüfen.
+
+F: Android-Version zu alt?
+A: Unter Android 7.0 läuft die APK nicht. Dann die HTML-Datei im
+   Browser eines PCs nutzen.
+
+F: Windows blockiert die Setup.exe.
+A: «Weitere Informationen» › «Trotzdem ausführen». Blockiert ein
+   Virenscanner, die Datei dort als vertrauenswürdig freigeben.
+
+F: Die App startet auf Windows 10 mit leerem Fenster.
+A: WebView2 fehlt. Bei Microsoft «Edge WebView2 Runtime»
+   installieren und die App neu starten.
+
+F: Passwort vergessen.
+A: Anmeldeseite › «Passwort vergessen?» mit dem
+   Wiederherstellungscode. Sonst hilft der Admin. Admin-Passwort
+   weg: «Notfall mit Generalschlüssel».
+
+F: Ein Menü fehlt.
+A: Das ist für deine Rolle gesperrt. Der Admin kann die Rolle
+   ändern.
+
+F: Die Geräte zeigen nicht denselben Stand.
+A: Abgleich ausführen (Admin › Abgleich & Geräte).
+
+F: Darf ich die App für meine Firma verwenden oder anpassen?
+A: Ja, ohne Bedingung. Siehe Kapitel 2.
+
+
+20. DEINSTALLIEREN
+------------------
+  Vorher ein Backup machen, wenn die Daten noch gebraucht werden!
+  • Android: App lange drücken › «Deinstallieren»
+    (oder Einstellungen › Apps › David’s APP).
+  • Windows: Einstellungen › Apps › Installierte Apps ›
+    David’s APP › «Deinstallieren».
+  • Browser: Datei löschen; Browserdaten der Seite löschen
+    entfernt auch die gespeicherten Daten.
+
+
+21. BEGRIFFE KURZ ERKLÄRT
+-------------------------
+  Auftrag         Alles zu einem Anliegen eines Kunden.
+  Servicegang     Ein Einsatz mit Formular, Zeit und Unterschrift.
+  Pendenz         Rückruf, Support oder Reklamation mit Frist.
+  Aufwand         Zeit, Material und Kosten eines Auftrags.
+  Erste Übersicht Unverbindliche Kostenschätzung ohne Auftrag.
+  KV              Kostenvoranschlag: Preis vorab und schriftlich.
+  Kulanz          Freiwillig gratis, ohne Garantiepflicht.
+  Abgleich        Geräte des Teams tauschen ihre Änderungen aus.
+  Gerät 1         Hauptgerät des Teams.
+  Wiederherstellungscode   Persönlich, für ein vergessenes Passwort.
+  Generalschlüssel         Team-Notfallschlüssel des Admins.
+  Wiederherstellungsschlüssel  Öffnet Backups.
+
+--
+David’s APP · gemeinfrei (The Unlicense) · ohne Gewähr

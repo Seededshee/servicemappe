@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "description": "David’s APP: Aufträge, Servicegänge und Rechnungen. Android-App (Capacitor) und Windows-App (Tauri); die App selbst ist www/index.html.",
-  "license": "MIT",
+  "license": "Unlicense",
   "scripts": {
     "android:vorbereiten": "cap add android && bash scripts/android-anpassen.sh",
     "android:oeffnen": "cap open android",

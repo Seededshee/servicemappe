@@ -29,7 +29,7 @@
     "active": true,
     "targets": ["nsis"],
     "publisher": "David’s APP",
-    "copyright": "© 2026 D.F.R.E. · MIT-Lizenz",
+    "copyright": "D.F.R.E. · gemeinfrei (Unlicense)",
     "category": "Business",
     "shortDescription": "Aufträge, Servicegänge und Rechnungen",
     "icon": [
