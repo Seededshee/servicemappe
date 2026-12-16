@@ -26,6 +26,12 @@ Was die App dabei abdeckt:
 
 Gedacht für kleine Betriebe, vom Einmannbetrieb bis zum Team, die ihre Daten selbst behalten wollen: ohne Abo, ohne Cloud-Anbieter, auf PC und Handy.
 
+### Ideal für neue Firmen
+
+Wer eine Firma gründet, braucht vom ersten Tag an Kundenkartei, Aufträge, Rechnungen und bald auch Mitarbeitende. David’s APP ist dafür eine **kostenlose Firmensoftware zum Start**: sofort installiert, ohne Abo, ohne Vertrag, ohne IT-Abteilung. Sie wächst mit, vom Einmannbetrieb bis zum Team.
+
+**Stichworte:** Firmensoftware, Unternehmenssoftware, Software für neue Firmen, Startup, Firmengründung, KMU, Kleinbetrieb, Auftragsverwaltung, Auftragserfassung, Kundenservice, Kundendienst, Serviceverwaltung, Reparaturverwaltung, Verkauf, Rechnungsprogramm, QR-Rechnung, Mitarbeiterverwaltung, Zeiterfassung, CRM, ERP, Schweiz, kostenlos, Open Source, Public Domain, offline, Android, Windows.
+
 ## Ein Schweizer Modell
 
 Die App ist bewusst nach einem Schweizer Verständnis von Datenhoheit und Diskretion gebaut:
