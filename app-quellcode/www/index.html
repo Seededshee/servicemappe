@@ -10,8 +10,8 @@
      Versionsschutz: servicemappe-proto = Abgleich-Format, servicemappe-canon = Format der Admin-Unterschriften; nur erhöhen,
      wenn sich das Format ändert. Neue Datenarten immer in KINDS eintragen. -->
 <meta name="servicemappe-app" content="servicemappe">
-<meta name="servicemappe-build" content="214">
-<meta name="servicemappe-version" content="2.7">
+<meta name="servicemappe-build" content="215">
+<meta name="servicemappe-version" content="2.7.1">
 <meta name="servicemappe-stand" content="2026-12-16">
 <meta name="servicemappe-proto" content="2">
 <meta name="servicemappe-canon" content="1">
@@ -22586,7 +22586,7 @@ function adminHTML(){
     {id:'preise',dir:'rw',t:'Preise',ic:'sliders',html:kvGebCardHTML()+anfOrteCardHTML()+vkSetCardHTML(),s:'Ansätze, KV-Gebühr, Anfahrt, Rabatt'},
     {id:'bilanz',dir:'fin',t:'Bilanz',ic:'grid',html:'',s:'Kontenplan, Buchungen, Jahresabschluss'},
     {id:'finanzen',dir:'fin',t:'Umsatz & Steuern',ic:'table',html:cUms+cSteuer,s:'Kennzahlen, MWST'},
-    {id:'firma',dir:'fin',t:'Firma',ic:'home',html:cSet,s:'Absender, MWST, IBAN'},{id:'sprache',dir:'fin',t:'Sprache & Währung',ic:'home',html:sprCardHTML(),s:'Sprache des Geräts, Währung der Firma'},
+    {id:'firma',dir:'fin',t:'Firma',ic:'home',html:cSet,s:'Absender, MWST, IBAN'},{id:'sprache',t:'Sprache & Währung',ic:'sliders',html:sprCardHTML(),s:'Sprache des Geräts, Währung der Firma'},
     {id:'daten',dir:'dat',t:'Backup, Export & Archiv',ic:'db',html:cDaten+cArch+cAusk+fnLegendHTML(),s:'Backup, Export, Archiv, Dateinamen'},
     {id:'loeschen',dir:'dat',t:'Aufbewahrung',ic:'trash',html:cLoesch,s:'Löschung nach 20 Jahren'},
     {id:'protokoll',dir:'dat',t:'Protokoll',ic:'doc',s:pr.length+' Einträge'},
@@ -27645,7 +27645,7 @@ ucChip=function(a){if(!a||!a.createdBy)return '';var n=String(a.createdByName||'
 
 /* ---------- Admin: Ordner und Unterseiten ---------- */
 var ADM_DIRS={ma:{t:'Mitarbeiter',ic:'users'},auf:{t:'Aufträge & Bestellungen',ic:'clip'},kun:{t:'Kunden',ic:'mail'},rw:{t:'Rechnungswesen',ic:'invoice'},fin:{t:'Bilanz & Firma',ic:'grid'},dat:{t:'Daten & Archiv',ic:'db'}};
-var ADM_TOP=['ma','auf','kun','geraete','rw','fin','produkte','auswertung','dat','codes'];
+var ADM_TOP=['sprache','ma','auf','kun','geraete','rw','fin','produkte','auswertung','dat','codes'];
 function admTileBtn(x){return '<button type="button" class="admtile" data-act="adm-tile" data-t="'+x.id+'"><span class="ati">'+(I[x.ic]||'')+'</span><span class="att"><b>'+esc(x.t)+'</b>'+(x.s?'<span class="ats">'+esc(x.s)+'</span>':'')+'</span>'+(x.n?'<i class="nb atn">'+x.n+'</i>':'')+'</button>'}
 function admDirBtn(id,L){var d=ADM_DIRS[id],n=L.reduce(function(s,x){return s+(+x.n||0)},0);
   return '<button type="button" class="admtile dir" data-act="adm-dir" data-d="'+id+'"><span class="ati">'+(I[d.ic]||'')+'</span><span class="att"><b>'+esc(d.t)+'</b><span class="ats">'+esc(L.map(function(x){return x.t}).join(' · '))+'</span></span>'+(n?'<i class="nb atn">'+n+'</i>':'')+'<span class="atdir">'+L.length+' Bereiche'+I.chevR+'</span></button>'}
