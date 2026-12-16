@@ -1,3 +1,8 @@
+## Neu in 2.8.5
+- Oberfläche EN/IT/FR: rund 200 fehlende Texte im Servicegang übersetzt (Serviceart, Gerätetyp, Netzwerk, Material, Vorlagen, LED-Auswahl, Abschluss), dazu Abrechnung «Garantie/Kulanz», Kostenvoranschlag, Rechnung und Vorschau-Titel.
+- Gekürzte Vorlagen in Auswahllisten werden ebenfalls übersetzt.
+- Neue Prüfung: jede Maske des Servicegangs wird mit der deutschen Fassung verglichen.
+
 ## Neu in 2.8.4
 - Kundendokumente: Service-Auftrag (SA-01) jetzt auch auf Englisch vollständig, englisches Datum, „VAT“ statt „MWST“ bei der UID.
 - Feste Materialzeilen (Wellschlauch) und „am … um …“ beim Folgetermin übersetzt (EN/FR/IT); lange Beschriftungen überlappen JA/NEIN nicht mehr.
