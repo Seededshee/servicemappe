@@ -1,5 +1,7 @@
 **David’s APP** – Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inklusive Mitarbeitende (Rollen, Zeiterfassung, Spesen) in einer App. Für alle kleinen Firmen mit Kundenservice und Verkauf: Service- und Reparaturbetriebe, Installation und Montage, Fachgeschäfte, Handwerk. Daten bleiben verschlüsselt auf den eigenen Geräten, ohne Abo und ohne Cloud.
 
+**Neu in 2.6:** Englische Oberfläche stark erweitert (rund 2700 Texte, gut die Hälfte der App), auch zusammengesetzte Sätze.
+
 **Neu in 2.5.3:** Die Suche findet Begriffe aus allen Sprachen, egal welche eingestellt ist, und ist unempfindlich gegen Akzente und Sonderzeichen. Ziffern aus persischen, arabischen, indischen, thailändischen und japanischen Tastaturen werden zu 0–9. Längere Texte umbrechen statt überlaufen.
 
 **Neu in 2.5.2:** Die Suche versteht jede gewählte Sprache: «workshop» findet auch «Werkstatt». Gilt automatisch für jede weitere Sprache.
