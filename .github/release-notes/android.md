@@ -1,3 +1,10 @@
+## Neu in 2.9.4
+- Italien: Rechnungen als FatturaPA (XML für das SdI) unter Admin › Rechnungen & Zahlungen › Schnittstellen. Die Datei wird nach dem Erzeugen wieder eingelesen und nachgerechnet; nur eine stimmige Datei wird gespeichert. Hochladen im kostenlosen Portal «Fatture e Corrispettivi» der Agenzia delle Entrate.
+- Fehlende Angaben (Partita IVA, Regime fiscale, Codice Fiscale, Codice Destinatario oder PEC) fragt die App beim ersten Mal ab, prüft sie (Prüfziffern) und merkt sie sich beim Kunden.
+- Antworten des SdI (Zustellung, Ablehnung mit Fehlercode, Antwort des Kunden) und FatturaPA von Lieferanten, auch signiert (.p7m), lassen sich einlesen.
+- Hinweise beim «Land der Firma» überarbeitet: Was die App im jeweiligen Land abdeckt und wo eine andere Lösung nötig ist (z. B. Spanien Verifactu, Portugal zertifizierte Software, Polen KSeF, Ungarn Echtzeit-Meldung).
+- Mahnung ohne Verzugszins: Türkischer Rechtshinweis vollständig.
+
 ## Neu in 2.9.3
 - Oberfläche auf Türkisch (Türkçe) fertig.
 - Kundendokumente und E-Mails auf Türkisch: Rechnungen, Mahnungen, Kostenvoranschläge, Servicerapporte, Formulare SR-01 und IA-01.
