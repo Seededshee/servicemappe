@@ -10,11 +10,12 @@ Beim ersten Start wählt jedes Gerät seine **Sprache**; sie schlägt die passen
 
 | Stand | Sprachen |
 |---|---|
-| ✅ Oberfläche fertig | Deutsch, English, Français, Italiano |
+| ✅ Oberfläche fertig | Deutsch, English, Français, Italiano, Русский |
 | ✅ Kundendokumente und E-Mails fertig | Deutsch, English, Français, Italiano |
-| 🔧 Übersetzung in Arbeit (Oberfläche und Dokumente) | alle übrigen 25 Sprachen |
+| 🔧 Kundendokumente in Arbeit | Русский |
+| 🔧 Übersetzung in Arbeit (Oberfläche und Dokumente) | alle übrigen 24 Sprachen |
 
-Die Oberfläche wird Schritt für Schritt übersetzt (Englisch, Französisch und Italienisch sind fertig, als Nächstes Russisch); fehlende Texte erscheinen auf Englisch. Die Daten bleiben dabei unverändert, und die **Suche versteht alle Sprachen gleichzeitig** und ignoriert Akzente und Sonderzeichen (z. B. findet «workshop» oder «atelier» auch «Werkstatt», «cestina» auch «čeština»). *The interface is being translated step by step (English, French and Italian are done, Russian comes next). Data stays unchanged, and search understands all languages at once and ignores accents.*
+Die Oberfläche wird Schritt für Schritt übersetzt (Englisch, Französisch, Italienisch und Russisch sind fertig, als Nächstes Finnisch und Kroatisch); fehlende Texte erscheinen auf Englisch. Die Daten bleiben dabei unverändert, und die **Suche versteht alle Sprachen gleichzeitig** und ignoriert Akzente und Sonderzeichen (z. B. findet «workshop» oder «atelier» auch «Werkstatt», «cestina» auch «čeština»). *The interface is being translated step by step (English, French, Italian and Russian are done, Finnish and Croatian come next). Data stays unchanged, and search understands all languages at once and ignores accents.*
 
 **🇩🇪 Deutsch** · [🇬🇧 English](#english)
 
@@ -26,8 +27,8 @@ Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inklusive Mitarbe
 
 | Datei | Für |
 |---|---|
-| **[Davids-APP-2.8.8.apk](Davids-APP-2.8.8.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
-| **[Davids-APP-2.8.8-Setup.exe](Davids-APP-2.8.8-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
+| **[Davids-APP-2.8.9.apk](Davids-APP-2.8.9.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
+| **[Davids-APP-2.8.9-Setup.exe](Davids-APP-2.8.9-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
 
 Datei anklicken, dann rechts auf **Download** («Raw»). Ältere Versionen und die App als HTML-Datei: **[Releases](../../releases)**.
 
@@ -35,7 +36,7 @@ Datei anklicken, dann rechts auf **Download** («Raw»). Ältere Versionen und d
 
 ## 🌐 Sprachen und Währung
 
-**Sprache des Geräts und Währung:** Vor dem Startbildschirm wird die Sprache gewählt. Sie schlägt die Währung der Firma vor; ändern lässt sich beides unter **Einstellungen › Sprache und Währung** oder **Admin › Sprache & Währung** (eigene Kachel, ganz oben). Den Schweizer QR-Zahlteil gibt es nur in CHF und EUR, bei anderen Währungen steht die IBAN auf der Rechnung. Bestehende Dokumente behalten ihre Währung.
+**Sprache des Geräts und Währung:** Vor dem Startbildschirm wird die Sprache gewählt. Sie schlägt die Währung der Firma vor; ändern lässt sich beides unter **Einstellungen › Sprache und Währung** oder **Admin › Sprache & Währung** (eigene Kachel, ganz oben). Den Schweizer QR-Zahlteil gibt es nur in CHF und EUR, bei anderen Währungen steht die IBAN auf der Rechnung. Bestehende Dokumente behalten ihre Währung. Zur Auswahl stehen alle 156 aktiven Landeswährungen nach ISO 4217: oben die häufigen, darunter alle übrigen alphabetisch; die Namen erscheinen in der Gerätesprache.
 
 **Sprache der Kundendokumente:** Kundendokumente und E-Mails gibt es auf **Deutsch, Englisch, Französisch und Italienisch**: Servicerapport, Installation, Werkstattrapport, Infoblatt, Erste Übersicht, Kostenvoranschlag, Rechnung mit QR-Zahlteil, Mahnungen, Zahlungseinladung und die passenden E-Mail-Texte.
 
@@ -76,7 +77,7 @@ Service- und Reparaturbetriebe, Installation und Montage (Elektro, Multimedia, N
 ## 📁 Was liegt wo?
 
 ```
-├── Davids-APP-2.8.8.apk / -Setup.exe   ← die Apps
+├── Davids-APP-2.8.9.apk / -Setup.exe   ← die Apps
 ├── anleitungen/     ← Readme.txt, Anleitung.txt und alle PDFs (Deutsch)
 ├── app-quellcode/   ← die App (www/index.html) und alles zum Bauen
 ├── bilder/          ← Logo
@@ -119,8 +120,8 @@ Customer service, sales, order management and business management including staf
 
 | File | For |
 |---|---|
-| **[Davids-APP-2.8.8.apk](Davids-APP-2.8.8.apk)** | Android phone or tablet (Android 7.0 or later) |
-| **[Davids-APP-2.8.8-Setup.exe](Davids-APP-2.8.8-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
+| **[Davids-APP-2.8.9.apk](Davids-APP-2.8.9.apk)** | Android phone or tablet (Android 7.0 or later) |
+| **[Davids-APP-2.8.9-Setup.exe](Davids-APP-2.8.9-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
 
 Click the file, then **Download** («Raw») on the right. Older versions and the app as an HTML file: **[Releases](../../releases)**. The guides and PDFs are in German.
 

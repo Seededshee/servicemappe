@@ -1,3 +1,9 @@
+## Neu in 2.8.9
+- Russische Oberfläche (Русский) fertig, mit korrekten Mehrzahlformen (1 визит, 2 визита, 5 визитов). Russische Kundendokumente folgen.
+- Währungen: alle 156 aktiven Landeswährungen nach ISO 4217 (z. B. MXN, ARS, CLP, COP für Spanisch); die Namen erscheinen in der Gerätesprache.
+- Anleitung zur App: Für alle weiteren Sprachen (ab Russisch) zeigt die App die englische Fassung.
+- Weitere Übersetzungen in allen Sprachen: Hintergrundfarben, Finanzen, Daten & Archiv, Protokoll.
+
 ## Neu in 2.8.8
 - Anleitung zur App (alle vier Sprachen): Beim Servicerapport steht statt «Prüfschritte» jetzt «Netzwerk».
 
