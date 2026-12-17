@@ -1,3 +1,9 @@
+## Neu in 2.11.0
+- Hausa (Nigeria): Oberfläche, Kundendokumente, E-Mails, Formulare SR/IA und Textvorlagen. Die PDFs enthalten die Hausa-Buchstaben (ɓ, ɗ, ƙ, ƴ). Die App-Anleitung gibt es dafür auf Englisch.
+- Nigeria: Länderhinweis (MWST 7,5 %, E-Rechnung über das MBS der NRS mit Fristen nach Firmengrösse; die App übermittelt nicht) und Ländervorwahl +234. Libyen: Hinweis «keine MWST» und Vorwahl +218.
+- Land der Firma zeigt jetzt die Landessprachen, in denen die App Kundendokumente erstellen kann.
+- Niederländisch: Texte im Dialog «Ablageordner» standen um eine Zeile verschoben; korrigiert.
+
 ## Neu in 2.10.0
 - Niederländisch (Nederlands): Oberfläche, Kundendokumente, E-Mails, Formulare SR/IA und Textvorlagen. Die App-Anleitung gibt es dafür auf Englisch.
 - Niederlande und Belgien: Länderhinweise (Peppol-E-Rechnung, B2B-Pflicht NL ab 1.7.2030 geplant; Belgien: erste Mahnung an Privatkunden kostenlos, 14 Tage Frist).
