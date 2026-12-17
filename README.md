@@ -10,11 +10,11 @@ Beim ersten Start wählt jedes Gerät seine **Sprache**; sie schlägt die passen
 
 | Stand | Sprachen |
 |---|---|
-| ✅ Oberfläche fertig | Deutsch, English, Français, Italiano, Español, Русский, Suomi, Hrvatski, Türkçe |
-| ✅ Kundendokumente und E-Mails fertig | Deutsch, English, Français, Italiano, Español, Русский, Suomi, Hrvatski, Türkçe |
-| 🔧 Übersetzung in Arbeit (Oberfläche und Dokumente) | alle übrigen 20 Sprachen, als Nächstes Nederlands |
+| ✅ Oberfläche fertig | Deutsch, English, Français, Italiano, Español, Nederlands, Русский, Suomi, Hrvatski, Türkçe |
+| ✅ Kundendokumente und E-Mails fertig | Deutsch, English, Français, Italiano, Español, Nederlands, Русский, Suomi, Hrvatski, Türkçe |
+| 🔧 Übersetzung in Arbeit (Oberfläche und Dokumente) | alle übrigen 19 Sprachen |
 
-Die Oberfläche wird Schritt für Schritt übersetzt (Englisch, Französisch, Italienisch, Spanisch, Russisch, Finnisch, Kroatisch und Türkisch sind fertig, als Nächstes Niederländisch, danach Belgien); fehlende Texte erscheinen auf Englisch. Die Daten bleiben dabei unverändert, und die **Suche versteht alle Sprachen gleichzeitig** und ignoriert Akzente und Sonderzeichen (z. B. findet «workshop» oder «atelier» auch «Werkstatt», «cestina» auch «čeština»). *The interface is being translated step by step (English, French, Italian, Spanish, Russian, Finnish, Croatian and Turkish are done, Dutch comes next, then Belgium). Data stays unchanged, and search understands all languages at once and ignores accents.*
+Die Oberfläche wird Schritt für Schritt übersetzt (Englisch, Französisch, Italienisch, Spanisch, Niederländisch, Russisch, Finnisch, Kroatisch und Türkisch sind fertig); fehlende Texte erscheinen auf Englisch. Die Daten bleiben dabei unverändert, und die **Suche versteht alle Sprachen gleichzeitig** und ignoriert Akzente und Sonderzeichen (z. B. findet «workshop» oder «atelier» auch «Werkstatt», «cestina» auch «čeština»). *The interface is being translated step by step (English, French, Italian, Spanish, Dutch, Russian, Finnish, Croatian and Turkish are done). Data stays unchanged, and search understands all languages at once and ignores accents.*
 
 **🇩🇪 Deutsch** · [🇬🇧 English](#english)
 
@@ -26,8 +26,8 @@ Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inklusive Mitarbe
 
 | Datei | Für |
 |---|---|
-| **[Davids-APP-2.9.13.apk](Davids-APP-2.9.13.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
-| **[Davids-APP-2.9.13-Setup.exe](Davids-APP-2.9.13-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
+| **[Davids-APP-2.10.0.apk](Davids-APP-2.10.0.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
+| **[Davids-APP-2.10.0-Setup.exe](Davids-APP-2.10.0-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
 
 Datei anklicken, dann rechts auf **Download** («Raw»). Ältere Versionen und die App als HTML-Datei: **[Releases](../../releases)**.
 
@@ -49,13 +49,13 @@ So wählst du die Sprache:
 3. **Beim Senden:** im Sende-Dialog kann die Sprache von E-Mail und PDF nochmals gewechselt werden.
 
 Beim Import von Kunden (CSV) erkennt die App die Sprache an Angaben wie `fr`, `französisch`, `it`, `italiano`, `es`, `español`.
-Die Bedienung der App wählt jedes Gerät selbst (alle fertigen Sprachen). Die App-Anleitung gibt es auf Deutsch, Englisch, Französisch, Italienisch, Russisch, Türkisch und Kroatisch (Ordner anleitungen/sprachen); die übrigen Anleitungen bleiben Deutsch.
+Die Bedienung der App wählt jedes Gerät selbst (alle fertigen Sprachen). Die App-Anleitung gibt es auf Deutsch, Englisch, Französisch, Italienisch, Russisch, Türkisch und Kroatisch (Ordner anleitungen/sprachen); für Spanisch, Niederländisch und Finnisch gilt die englische. Die übrigen Anleitungen bleiben Deutsch.
 
 **Texte vor dem PDF anpassen:** Bevor ein Kunden-PDF entsteht, öffnet sich eine **Textmaske** mit allen Texten des Dokuments; was in einem fremdsprachigen Dokument noch deutsch aussieht, steht zuoberst. Was nicht passt, lässt sich von Hand ändern, für dieses Dokument oder für alle Dokumente desselben Kunden. Die Maske lässt sich pro Gerät unter **Einstellungen** ausschalten.
 
 ## 🧾 Steuern, E-Rechnung und Kasse je Land
 
-Kurzer Stand (Version 2.9.13). Die App rechnet und dokumentiert, meldet aber **nichts live an Behörden** und ist **keine zertifizierte Kasse**. Steuerfragen mit dem Treuhänder klären.
+Kurzer Stand (Version 2.10.0). Die App rechnet und dokumentiert, meldet aber **nichts live an Behörden** und ist **keine zertifizierte Kasse**. Steuerfragen mit dem Treuhänder klären.
 
 **Für alle Länder:** mehrere MWST-Sätze pro Rechnung (Satz pro Position, Normalsatz unter Admin › Firma, weitere unter Admin › Sprache & Währung), MWST-Abrechnung je Satz, E-Rechnung UBL 2.1 / Peppol BIS 3.0 (wird nach dem Erzeugen wieder eingelesen und nachgerechnet), Einlesen von Bankdateien (camt), Zahlungslisten (CSV), DSFinV-K und Antworten auf E-Rechnungen. Das «Land der Firma» (Admin › Sprache & Währung) steuert Rechtshinweise in Mahnungen und zeigt die Pflichten des Landes.
 
@@ -65,10 +65,10 @@ Kurzer Stand (Version 2.9.13). Die App rechnet und dokumentiert, meldet aber **n
 | 🇩🇪 Deutschland | E-Rechnung der App (UBL) ist zulässig (Empfang Pflicht seit 2025, Ausstellen ab 2027/2028). Sätze 19 / 7 / 0 %. Kasse: TSE und DSFinV-K nötig, die App liest nur DSFinV-K-Exporte ein. |
 | 🇦🇹 Österreich | Sätze 20 / 13 / 10 / 0 %, E-Rechnung UBL. Kasse: Registrierkasse (RKSV) nötig, die App ist keine. |
 | 🇮🇹 Italien | FatturaPA (XML) mit Prüfung, je MWST-Satz, Natura, Bollo virtuale und Regime forfettario; Antworten des SdI und .p7m einlesen. Hochladen von Hand im Portal «Fatture e Corrispettivi». Kasse: RT nötig. |
-| 🇪🇸 Spanien | Sprache, Dokumente und Sätze 21 / 10 / 4 / 0 % fertig. Verifactu ist in Arbeit (Prüfkette, QR-Code, Datensätze). Die Übermittlung an die AEAT macht die App nicht; bis dahin Rechnungen mit zugelassener Software ausstellen. |
+| 🇪🇸 Spanien | Sprache, Dokumente und Sätze 21 / 10 / 4 / 0 % fertig. Verifactu (Pflicht ab 1.1.2027 bzw. 1.7.2027): Datensätze «RegistroAlta» und «RegistroAnulacion» als XML mit Hash-Kette (Huella, SHA-256), NIF-Prüfung, Prüfung nach dem Erzeugen, QR-Code auf der Rechnung freiwillig (Schnittstellen › Verifactu). Die App übermittelt **nicht** an die AEAT und ist nicht als Verifactu-Software zertifiziert: Übermittlung über zugelassene Software oder den Gestor. |
 | 🇫🇷 Frankreich | E-Rechnung über eine zugelassene Plattform (PA) ab 1.9.2026 bzw. 1.9.2027; die UBL-Datei der App kann dort hochgeladen werden. Kasse: NF525. |
-| 🇧🇪 Belgien | E-Rechnung B2B über Peppol seit 2026: UBL-Datei der App über einen Peppol-Zugangspunkt senden. |
-| 🇳🇱 Niederlande | Sätze 21 / 9 / 0 %, E-Rechnung UBL. Sprache und Länderhinweise folgen. |
+| 🇧🇪 Belgien | Sprachen Nederlands und Français fertig, Sätze 21 / 12 / 6 / 0 %. E-Rechnung B2B über Peppol seit 2026: UBL-Datei der App über einen Peppol-Zugangspunkt senden. Mahnungen mit neutralem Rechtshinweis; Hinweis: bei Privatkunden erste Mahnung kostenlos, danach 14 Tage Frist (Buch XIX WER). Kasse: GKS nur Gastronomie. |
+| 🇳🇱 Niederlande | Sprache, Dokumente und Sätze 21 / 9 / 0 % fertig, E-Rechnung UBL (Peppol BIS) für Behörden; B2B-Pflicht geplant ab 1.7.2030. Keine Kassenpflicht. |
 | 🇹🇷 Türkei | Rechnungen müssen elektronisch sein (e-Fatura / e-Arşiv), die App übermittelt nicht. Kasse: ÖKC. |
 | 🇵🇹 Portugal, 🇵🇱 Polen, 🇭🇺 Ungarn, 🇷🇴 Rumänien, 🇭🇷 Kroatien | Staatliche Pflichtsysteme (zertifizierte Software, KSeF, NAV, e-Factura, Fiskalizacija) deckt die App nicht ab; die App zeigt die kostenlose offizielle Lösung an. |
 | Übrige Länder | Rechnungen mit neutralen Rechtshinweisen und frei einstellbaren MWST-Sätzen. |
@@ -100,7 +100,7 @@ Service- und Reparaturbetriebe, Installation und Montage (Elektro, Multimedia, N
 ## 📁 Was liegt wo?
 
 ```
-├── Davids-APP-2.9.13.apk / -Setup.exe   ← die Apps
+├── Davids-APP-2.10.0.apk / -Setup.exe   ← die Apps
 ├── anleitungen/     ← Readme.txt, Anleitung.txt und alle PDFs (Deutsch)
 │   └── sprachen/    ← App-Anleitung als PDF je Sprache (DE, EN, FR, IT, RU, TR, HR)
 ├── app-quellcode/   ← die App (www/index.html) und alles zum Bauen
@@ -144,8 +144,8 @@ Customer service, sales, order management and business management including staf
 
 | File | For |
 |---|---|
-| **[Davids-APP-2.9.13.apk](Davids-APP-2.9.13.apk)** | Android phone or tablet (Android 7.0 or later) |
-| **[Davids-APP-2.9.13-Setup.exe](Davids-APP-2.9.13-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
+| **[Davids-APP-2.10.0.apk](Davids-APP-2.10.0.apk)** | Android phone or tablet (Android 7.0 or later) |
+| **[Davids-APP-2.10.0-Setup.exe](Davids-APP-2.10.0-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
 
 Click the file, then **Download** («Raw») on the right. Older versions and the app as an HTML file: **[Releases](../../releases)**. The guides and PDFs are in German.
 
@@ -168,14 +168,15 @@ Each device chooses its own interface language (all finished languages). The app
 
 ### Tax, e-invoicing and tills by country
 
-Short status (version 2.9.13). The app calculates and documents but **reports nothing live to authorities** and is **not a certified till**. Check tax questions with your accountant.
+Short status (version 2.10.0). The app calculates and documents but **reports nothing live to authorities** and is **not a certified till**. Check tax questions with your accountant.
 
 **All countries:** several VAT rates per invoice (rate per item), VAT report per rate, e-invoice UBL 2.1 / Peppol BIS 3.0 (read back and recalculated after creation), import of bank files (camt), payment lists (CSV), DSFinV-K and e-invoice responses.
 
 - **Switzerland, Liechtenstein:** complete (QR-bill, VAT rates, Swiss reminders).
 - **Germany, Austria, France, Belgium, Netherlands:** UBL e-invoice; tills (TSE, RKSV, NF525) not covered.
 - **Italy:** FatturaPA with check, per VAT rate; SdI responses; manual upload in «Fatture e Corrispettivi».
-- **Spain:** language, documents and VAT rates 21 / 10 / 4 / 0 % done; Verifactu in progress; transmission to AEAT is not done by the app.
+- **Spain:** language, documents and VAT rates 21 / 10 / 4 / 0 % done; Verifactu records (RegistroAlta / RegistroAnulacion XML with hash chain, NIF check, optional QR on the invoice). The app does not submit to the AEAT and is not certified Verifactu software.
+- **Netherlands, Belgium:** Dutch language and documents done (Belgium also French); Peppol UBL e-invoice; Belgian reminder rule for private customers shown.
 - **Portugal, Poland, Hungary, Romania, Croatia, Turkey:** mandatory state systems not covered; the app points to the free official solution.
 
 ### Who is it for?

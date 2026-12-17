@@ -1,3 +1,8 @@
+## Neu in 2.10.0
+- Niederländisch (Nederlands): Oberfläche, Kundendokumente, E-Mails, Formulare SR/IA und Textvorlagen. Die App-Anleitung gibt es dafür auf Englisch.
+- Niederlande und Belgien: Länderhinweise (Peppol-E-Rechnung, B2B-Pflicht NL ab 1.7.2030 geplant; Belgien: erste Mahnung an Privatkunden kostenlos, 14 Tage Frist).
+- Spanien – Verifactu: Datensätze «RegistroAlta» und «RegistroAnulacion» (XML) mit Hash-Kette (Huella, SHA-256), NIF-Prüfung (DNI, NIE, CIF), Prüfung nach dem Erzeugen (Hash und Beträge), QR-Code auf der Rechnung freiwillig. Unter Rechnungen & Zahlungen › Schnittstellen. Die App übermittelt nicht an die AEAT und ist nicht als Verifactu-Software zertifiziert.
+
 ## Neu in 2.9.13
 - Anleitung zur App jetzt auch auf Kroatisch (in der App nach Sprache des Geräts, auf GitHub unter anleitungen/sprachen).
 
