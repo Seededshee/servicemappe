@@ -28,6 +28,10 @@ if ! grep -q "com.google.mlkit:translate" "$G"; then
 fi
 grep -q "com.google.mlkit:translate" "$G" || { echo "ML Kit liess sich nicht eintragen ($G)."; exit 1; }
 echo "   ok: ML Kit Translate"
+if ! grep -q "abiFilters" "$G" && grep -qE '^[[:space:]]*defaultConfig[[:space:]]*\{' "$G"; then
+  sed -i -E '0,/^([[:space:]]*)defaultConfig[[:space:]]*\{/s//&\n        ndk { abiFilters "arm64-v8a", "armeabi-v7a" }/' "$G"
+fi
+grep -q "abiFilters" "$G" && echo "   ok: nur Handy-Prozessoren (kleinere APK)" || hinweis "abiFilters nicht gesetzt: APK bleibt gross."
 
 echo "2. App-Symbol"
 for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do mkdir -p "$RES/mipmap-$d"; cp android-res/mipmap-$d/*.png "$RES/mipmap-$d/"; done

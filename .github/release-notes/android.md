@@ -1,3 +1,11 @@
+## Neu in 2.9.9
+- Rechnung «Per E-Mail mit PDF senden»: Der E-Mail-Dialog öffnete sich nach dem PDF nicht (Fehler im Hintergrund). Jetzt erscheint nach dem PDF der Dialog mit Empfänger, Betreff und Text.
+- Euro-Box bei Rechnung und Verkauf nur noch, wenn die Firma in Franken rechnet (vorher falscher Kurs bei anderen Währungen).
+- Neuer Währungsrechner (Menü «Mehr» und Admin › Rechnung): alle Währungen, Kurs von Hand oder online holen, Tauschen, Aufschlag (z. B. Kreditkarte) und eingebauter Taschenrechner.
+- Rechnung: «Neu vorschlagen» heisst jetzt «Brieftext zurücksetzen», mit Erklärung und Rückfrage, wenn der Text geändert wurde.
+- Russisch: Satz im Rechnungsbrief umgestellt («Мы проверили и обслужили …»).
+- Android: kleinere APK (nur Handy-Prozessoren).
+
 ## Neu in 2.9.8
 - Übersetzer für eigene Texte: In der Textmaske vor dem PDF übersetzt «Alle auf … übersetzen» (oder «Übersetzen» pro Feld) alles, was im fremdsprachigen Dokument noch deutsch ist, in die Sprache des Kunden. Im Kostenvoranschlag übersetzt ein Knopf unter «Befund und Umfang» die deutschen Zeilen.
 - Android-App: Übersetzung auf dem Gerät mit Google ML Kit (gleiche Modelle wie die Offline-Übersetzung von Google Übersetzer). Das Sprachpaket (ca. 30 MB) wird beim ersten Mal geladen, danach geht es ohne Internet. Windows-App und Chrome/Edge am PC: eingebaute Übersetzung des Browsers.
