@@ -1,3 +1,6 @@
+## Neu in 2.9.13
+- Anleitung zur App jetzt auch auf Kroatisch (in der App nach Sprache des Geräts, auf GitHub unter anleitungen/sprachen).
+
 ## Neu in 2.9.12
 - Anleitung zur App jetzt auch auf Russisch und Türkisch (in der App unter Einstellungen › Anleitung zur App, nach Sprache des Geräts).
 - Auf GitHub: alle App-Anleitungen mit Angabe der Sprache im Ordner anleitungen/sprachen und verlinkt im README (Deutsch, English, Français, Italiano, Русский, Türkçe).
