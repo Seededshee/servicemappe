@@ -1,4 +1,4 @@
-DAVID’S APP 2.9.1 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.9.2 – AUSFÜHRLICHE ANLEITUNG
 ========================================
 Stand: 16. Dezember 2026
 
@@ -116,7 +116,7 @@ PC im Büro verwenden.
 ---------------------------
 Die App kommt nicht aus dem Play Store, sondern als APK-Datei.
 
-  1. Davids-APP-2.9.1.apk aufs Gerät bringen: herunterladen, per
+  1. Davids-APP-2.9.2.apk aufs Gerät bringen: herunterladen, per
      USB-Kabel kopieren oder per Mail/Cloud schicken.
   2. Die Datei antippen (z. B. in «Dateien» › «Downloads»).
   3. Android fragt: «Aus Sicherheitsgründen ist die Installation
@@ -156,7 +156,7 @@ WICHTIG ZU VERSION 2.1:
 
 5. INSTALLATION AUF WINDOWS
 ---------------------------
-  1. Davids-APP-2.9.1-Setup.exe herunterladen.
+  1. Davids-APP-2.9.2-Setup.exe herunterladen.
   2. Doppelklicken.
   3. Windows SmartScreen zeigt evtl. eine blaue Warnung
      «Der Computer wurde durch Windows geschützt»:
@@ -181,6 +181,13 @@ Update auf Windows:
   Android: vorher Backup, alte Version deinstallieren (Einstellungen
   › Apps), neue installieren, Backup wiederherstellen.
 
+
+Update in der App (ohne Neuinstallation):
+  Einstellungen › App-Version › «Neue Version installieren» nimmt
+  die neue APP_v….html oder direkt die Davids-APP-….apk an. Aus der
+  APK holt die App die signierte App-Datei heraus und prüft sie wie
+  die HTML-Datei. So wird der App-Inhalt aktualisiert, nicht die
+  Android-Hülle selbst.
 
 6. NUTZUNG IM BROWSER (OHNE INSTALLATION)
 -----------------------------------------
