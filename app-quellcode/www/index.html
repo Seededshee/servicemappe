@@ -10,8 +10,8 @@
      Versionsschutz: servicemappe-proto = Abgleich-Format, servicemappe-canon = Format der Admin-Unterschriften; nur erhöhen,
      wenn sich das Format ändert. Neue Datenarten immer in KINDS eintragen. -->
 <meta name="servicemappe-app" content="servicemappe">
-<meta name="servicemappe-build" content="226">
-<meta name="servicemappe-version" content="2.8.10">
+<meta name="servicemappe-build" content="227">
+<meta name="servicemappe-version" content="2.8.11">
 <meta name="servicemappe-stand" content="2026-12-16">
 <meta name="servicemappe-proto" content="2">
 <meta name="servicemappe-canon" content="1">
@@ -21168,7 +21168,7 @@ function listToolsHTML(kind){
   return '<p class="hint" style="margin:0 0 8px">Exportieren, in Excel ändern, wieder importieren.'+qh('Ablauf: zuerst exportieren, in Excel bearbeiten, dann importieren. Von Hand erfasste Einträge bleiben beim Import immer erhalten.')+'</p><div class="menu">'+
     (isAdmin()?'<button data-act="lst-import" data-k="'+kind+'">'+I.upload+'<div>Importieren<span>Überschreibt Einträge mit gleicher Art.-Nr. oder ID, ergänzt neue</span></div></button>':'')+
     '<button data-act="lst-export" data-k="'+kind+'">'+I.table+'<div>Exportieren<span>Als Excel (.xlsx), mit Spalte «ID intern»</span></div></button>'+
-    
+    '<button data-act="lst-share" data-k="'+kind+'">'+I.share+'<div>Teilen<span>Excel über Quick Share, Mail oder Ablage senden</span></div></button>'+
     '<button data-act="lst-add" data-k="'+kind+'">'+I.plus+'<div>Von Hand erweitern<span>Einen Eintrag einzeln erfassen</span></div></button>'+(isAdmin()?'<button data-act="lst-std-set" data-k="'+kind+'">'+I.key+'<div>Als Standard festlegen<span>Andere Geräte übernehmen ihn erst nach deiner Genehmigung</span></div></button>':'')+'</div>';
 }
 function lstKey(it){var a=String(it.artnr||'').trim();return a?'a:'+a.toLowerCase():'n:'+((it.kat||'')+'|'+(it.name||it.bez||'')).toLowerCase()}
@@ -25815,7 +25815,7 @@ function pvSearchBind(ov){
 function pvOpen(title){pvResetSearch();
   var ov=document.getElementById('pdfViewer');if(ov)ov.remove();
   ov=document.createElement('div');ov.className='pdfviewer';ov.id='pdfViewer';
-  ov.innerHTML='<div class="pv-bar"><button class="pv-btn" data-pvz="out" aria-label="Verkleinern">'+I.minus+'</button><button class="pv-btn" data-pvz="in" aria-label="Vergrössern">'+I.plus+'</button><button class="pv-btn" data-pvr aria-label="Drehen">'+I.rotate+'</button><span class="pv-ttl">'+esc(title||'Dokument')+'</span><span class="pv-nav" id="pvNav" hidden><button class="pv-btn sm" data-pvpage="prev" aria-label="Seite zurück"><span class="chv up">'+I.chevR+'</span></button><span class="pv-pg" id="pvPg"></span><button class="pv-btn sm" data-pvpage="next" aria-label="Nächste Seite"><span class="chv dn">'+I.chevR+'</span></button></span><button class="pv-btn" data-pvshare aria-label="Herunterladen">'+I.download+'</button><button class="pv-btn pv-close" data-pvclose aria-label="Schliessen">'+I.xmark+'</button></div>'+(INFO_ITEM&&INFO_ITEM.search?PV_SEARCH_HTML:'')+'<div class="pv-scroll snap" id="pvScroll"><div class="pv-pages" id="pvPages"><div class="pv-load">Lädt…</div></div></div>';
+  ov.innerHTML='<div class="pv-bar"><button class="pv-btn" data-pvz="out" aria-label="Verkleinern">'+I.minus+'</button><button class="pv-btn" data-pvz="in" aria-label="Vergrössern">'+I.plus+'</button><button class="pv-btn" data-pvr aria-label="Drehen">'+I.rotate+'</button><span class="pv-ttl">'+esc(title||'Dokument')+'</span><span class="pv-nav" id="pvNav" hidden><button class="pv-btn sm" data-pvpage="prev" aria-label="Seite zurück"><span class="chv up">'+I.chevR+'</span></button><span class="pv-pg" id="pvPg"></span><button class="pv-btn sm" data-pvpage="next" aria-label="Nächste Seite"><span class="chv dn">'+I.chevR+'</span></button></span><button class="pv-btn" data-pvshare aria-label="Teilen">'+I.share+'</button><button class="pv-btn pv-close" data-pvclose aria-label="Schliessen">'+I.xmark+'</button></div>'+(INFO_ITEM&&INFO_ITEM.search?PV_SEARCH_HTML:'')+'<div class="pv-scroll snap" id="pvScroll"><div class="pv-pages" id="pvPages"><div class="pv-load">Lädt…</div></div></div>';
   document.body.appendChild(ov);
   ov.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-pvclose')){infoPdfClose();return}
@@ -27883,7 +27883,7 @@ function pvDpr(){return Math.min(3,window.devicePixelRatio||1)}
 pvOpen=function(title){pvResetSearch();
   var ov=document.getElementById('pdfViewer');if(ov)ov.remove();
   ov=document.createElement('div');ov.className='pdfviewer pvx';ov.id='pdfViewer';ov.setAttribute('role','dialog');ov.setAttribute('aria-label',title||'Dokument');ov.tabIndex=-1;
-  ov.innerHTML='<div class="pv-bar"><button class="pv-btn pv-close" data-pvclose aria-label="Schliessen">'+I.xmark+'</button><span class="pv-ttl">'+esc(title||'Dokument')+'</span><button class="pv-btn" data-pvshare aria-label="Herunterladen">'+I.download+'</button></div>'+
+  ov.innerHTML='<div class="pv-bar"><button class="pv-btn pv-close" data-pvclose aria-label="Schliessen">'+I.xmark+'</button><span class="pv-ttl">'+esc(title||'Dokument')+'</span><button class="pv-btn" data-pvshare aria-label="Teilen oder speichern">'+I.share+'</button></div>'+
     (INFO_ITEM&&INFO_ITEM.search?PV_SEARCH_HTML:'')+
     '<div class="pv-scroll" id="pvScroll"><div class="pv-pages" id="pvPages"><div class="pv-load">Lädt …</div></div></div>'+
     '<div class="pv-tools" role="toolbar" aria-label="Ansicht">'+
@@ -29679,7 +29679,7 @@ function merkblattSpezial(o,abs,p,bullets){function sub(t){o.need(40);o.y-=6;o.t
     'Erfasst wird erst ab der Einrichtung. Fehlversuche bei gesperrter App warten verschlüsselt auf dem Gerät, bis sich jemand anmeldet.']);
   sub('Android-App');
   bullets(['Die Android-App enthält dieselbe App wie die HTML-Datei. Ihre Daten liegen im geschützten Speicher der App, nicht im Browser, und gehen nicht in die Google-Sicherung. Ein neues Handy bekommt die Daten über den Abgleich.',
-    'Gespeicherte Dateien (PDF, Backup, Listen) liegen im Ordner «Download › Davids APP» des Handys. «Senden» öffnet die Auswahl von Android, zum Beispiel für eine E-Mail mit Anhang.',
+    'Gespeicherte Dateien (PDF, Backup, Listen) liegen im Ordner «Documents › Davids APP» des Handys. «Teilen» öffnet den Teilen-Dialog von Android, zum Beispiel für eine E-Mail mit Anhang.',
     'Installieren: APK aufs Handy laden und öffnen, einmal «Installation aus dieser Quelle erlauben».',
     'Neue App-Version: kommt mit dem Abgleich (Frage «Installieren?») oder von Hand unter Einstellungen › App-Version (PIN nur, wenn festgelegt). Eine neue APK braucht es nur, wenn sich der Android-Teil ändert. Sie wird über die alte installiert, die Daten bleiben.',
     'Die APK ist mit dem Signierschlüssel der Firma unterschrieben. Ihn sicher aufbewahren (Passwortmanager und eine Kopie offline). Ohne ihn lässt sich die App nur noch deinstallieren und neu einrichten.',
@@ -32730,23 +32730,6 @@ settingsDialog=function(){var r=settingsDialogV24.apply(this,arguments);
     if(ft)dl.insertBefore(c,ft);else dl.appendChild(c)}}catch(x){console.error(x)}
   return r};
 (function(){try{var st=document.createElement('style');st.textContent='.sprgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}.sprbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer;text-align:start;font:inherit}.sprbtn b{font:600 16px/1.25 system-ui,-apple-system,Segoe UI,Roboto,Noto Sans,sans-serif;color:var(--ink)}.sprbtn span{font-size:12px;color:var(--ink);opacity:.7}.sprbtn[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}#sprCur,#setSpr{font-family:system-ui,-apple-system,Segoe UI,Roboto,Noto Sans,sans-serif}';document.head.appendChild(st)}catch(e){}})();
-;/* 2.8.10: Speichern = Download. In der Android-App landen Dateien direkt in «Download › Davids APP» (wie im Browser), ohne Teilen-Dialog. */
-var CAP_DL=0;
-(function(){var sfAlt=saveFile;
-  saveFile=async function(name,data,mime){
-    if(capNativ()&&capHat('SmDownload')){try{var nm=capName(name),b64=await capB64(data,mime);
-      await capRufen('SmDownload','save',{name:nm,mime:mime||'application/octet-stream',data:b64});CAP_DL=Date.now();return true}catch(e){console.warn('Download',e)}}
-    return sfAlt.apply(this,arguments)};
-  var tAlt=toast;
-  toast=function(msg){if(typeof msg==='string'&&CAP_DL&&Date.now()-CAP_DL<3000){var g=capGespeichert;capGespeichert=0;
-      msg=msg.replace(/ ?\((?:im )?Download-Ordner\)/,'').replace(/ im Download-Ordner/,'');if(msg.indexOf('Download ›')<0)msg+=' · Ordner: Download › '+CAP_ORDNER;
-      try{return tAlt.call(this,msg)}finally{capGespeichert=g}}
-    return tAlt.apply(this,arguments)};
-})();
-pvShare=async function(){if(!PV_BYTES){toast('Kein Dokument zum Herunterladen.');return}var name=PV_NAME||'Dokument.pdf';
-  try{if(await saveFile(name,PV_BYTES,'application/pdf'))toast('PDF gespeichert: '+name)}catch(e){console.error(e);toast('Die Datei liess sich nicht speichern.')}};
-lstShare=async function(kind){return lstExport(kind)};
-shareJson=async function(){return exportJson()};
 
 /* ===== 2.5: Übersetzung der Oberfläche =====
    Jede Sprache hat ein eigenes Wörterbuch (Deutsch → Sprache). Was fehlt, erscheint auf Englisch, sonst Deutsch.

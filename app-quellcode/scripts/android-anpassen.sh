@@ -60,8 +60,6 @@ if [ -n "$MA" ] && grep -q 'extends BridgeActivity' "$MA"; then
   [ -n "$PKG" ] || PKG='package io.github.seededshee.servicemappe;'
   { echo "$PKG"; grep -v -E '^package [A-Za-z0-9_.]+;' android-res/java/MainActivity.java; } > "$MA.neu" && mv "$MA.neu" "$MA"
   grep -q 'setTextZoom(100)' "$MA" && grep -q -- '--sm-sat' "$MA" && echo "   ok: $MA" || hinweis "MainActivity liess sich nicht anpassen."
-  { echo "$PKG"; grep -v -E '^package [A-Za-z0-9_.]+;' android-res/java/SmDownloadPlugin.java; } > "$(dirname "$MA")/SmDownloadPlugin.java"
-  grep -q 'registerPlugin(SmDownloadPlugin.class)' "$MA" && echo "   ok: Download-Ordner (SmDownloadPlugin)" || hinweis "SmDownloadPlugin nicht eingebunden."
 else
   hinweis "MainActivity nicht gefunden oder anders als erwartet: Die Schrift folgt dann der Systemschrift, die Ränder nur env()."
 fi
