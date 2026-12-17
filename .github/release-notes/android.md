@@ -1,3 +1,12 @@
+## Neu in 2.9.2
+- Oberfläche auf Kroatisch (Hrvatski) fertig.
+- Kundendokumente und E-Mails auf Kroatisch: Rechnungen, Mahnungen, Kostenvoranschläge, Servicerapporte, Formulare SR-01 und IA-01.
+- Telefonnummern lassen sich direkt antippen, um anzurufen (statt lange drücken), auch in der Kundenliste.
+- Internationale Telefonnummern mit + werden angenommen; neue Einstellung «Ländervorwahl der Firma» (Admin › Sprache & Währung) für Nummern ohne +.
+- Update auch direkt aus der APK: «Neue Version installieren» nimmt jetzt auch Davids-APP-….apk an; die signierte App-Datei darin wird geprüft wie die HTML-Datei.
+- Formular SR-01: leere Lücke im Abschnitt E geschlossen, das Feld «Fehlerbeschreibung» reicht jetzt bis dorthin.
+- Übersetzungen korrigiert: «offen» im Servicegang-Menü, Hilfeblasen («?») vollständig in der Gerätesprache, Hinweis zum QR-Zahlteil nennt wieder CHF, «geändert vor … Tagen (Datum)» und «Version» übersetzt.
+
 ## Neu in 2.9.1
 - Oberfläche auf Finnisch (Suomi) fertig.
 - Kundendokumente und E-Mails auf Finnisch: Rechnungen, Mahnungen, Kostenvoranschläge, Servicerapporte, Formulare SR-01 und IA-01.
