@@ -1,6 +1,13 @@
 package io.github.seededshee.servicemappe;
 
 import android.content.ContentResolver;
+import android.content.ContentValues;
+import android.os.Build;
+import android.os.Environment;
+import android.provider.MediaStore;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
@@ -41,6 +48,8 @@ import com.getcapacitor.BridgeActivity;
  *    Die App nimmt davon und von env(safe-area-inset-*) jeweils den grösseren Wert.
  * 3. Ablageordner (2.9.6): Plugin «Ablage». Die Person wählt einmal einen Ordner mit dem Ordner-Dialog von Android
  *    (dort lässt sich auch ein neuer Ordner anlegen). Die Berechtigung bleibt gespeichert; alle Dateien der App landen dort.
+ * 3b. Standardordner (2.9.11): ohne eigene Wahl speichert die App in «Interner Speicher › Download › DavidsAPP»
+ *    (MediaStore, ohne Berechtigung). «oeffnen» zeigt den Ordner im Dateimanager.
  * 4. Übersetzer (2.9.8): Plugin «Uebersetzer» mit Google ML Kit. Übersetzt auf dem Gerät (dieselben Modelle wie die
  *    Offline-Übersetzung von Google Übersetzer). Ein Sprachpaket (ca. 30 MB) wird einmal geladen, danach ohne Internet.
  */
@@ -183,6 +192,172 @@ public class MainActivity extends BridgeActivity {
                 return ("primary".equals(vol) ? "Interner Speicher" : vol) + (rest.length() > 0 ? " › " + rest.replace("/", " › ") : "");
             } catch (Exception e) {
                 return "";
+            }
+        }
+
+
+        static final String STD_ORDNER = "DavidsAPP";
+        static final String STD_REL = Environment.DIRECTORY_DOWNLOADS + "/" + STD_ORDNER + "/";
+
+        private File stdDir() {
+            File d = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), STD_ORDNER);
+            if (!d.exists()) d.mkdirs();
+            return d;
+        }
+
+        @PluginMethod
+        public void standardOrt(PluginCall call) {
+            JSObject r = new JSObject();
+            r.put("pfad", "Interner Speicher › Download › " + STD_ORDNER);
+            r.put("name", STD_ORDNER);
+            call.resolve(r);
+        }
+
+        @PluginMethod
+        public void standardSchreiben(PluginCall call) {
+            String name = call.getString("name", "Datei");
+            String mime = call.getString("mime", "application/octet-stream");
+            byte[] data = Base64.decode(call.getString("data", ""), Base64.DEFAULT);
+            try {
+                String ziel = name;
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentResolver cr = getContext().getContentResolver();
+                    ContentValues v = new ContentValues();
+                    v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+                    v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+                    v.put(MediaStore.MediaColumns.RELATIVE_PATH, STD_REL);
+                    v.put(MediaStore.MediaColumns.IS_PENDING, 1);
+                    Uri u = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                    if (u == null) { call.reject("Datei liess sich nicht anlegen"); return; }
+                    OutputStream o = cr.openOutputStream(u, "w");
+                    if (o == null) { call.reject("Datei liess sich nicht öffnen"); return; }
+                    try { o.write(data); } finally { o.close(); }
+                    ContentValues f = new ContentValues();
+                    f.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                    cr.update(u, f, null, null);
+                    Cursor c = cr.query(u, new String[]{MediaStore.MediaColumns.DISPLAY_NAME}, null, null, null);
+                    if (c != null) { try { if (c.moveToFirst()) ziel = c.getString(0); } finally { c.close(); } }
+                } else {
+                    File d = stdDir();
+                    File f = new File(d, name);
+                    if (f.exists()) {
+                        int p = name.lastIndexOf('.');
+                        String stamp = new java.text.SimpleDateFormat("yyyyMMddHHmmss", java.util.Locale.ROOT).format(new java.util.Date());
+                        ziel = p > 0 ? name.substring(0, p) + " " + stamp + name.substring(p) : name + " " + stamp;
+                        f = new File(d, ziel);
+                    }
+                    FileOutputStream o = new FileOutputStream(f);
+                    try { o.write(data); } finally { o.close(); }
+                }
+                JSObject r = new JSObject();
+                r.put("ok", true);
+                r.put("name", ziel);
+                r.put("ordner", "Interner Speicher › Download › " + STD_ORDNER);
+                call.resolve(r);
+            } catch (Exception e) {
+                call.reject("Speichern fehlgeschlagen: " + e.getMessage());
+            }
+        }
+
+        @PluginMethod
+        public void standardListe(PluginCall call) {
+            JSArray a = new JSArray();
+            try {
+                if (Build.VERSION.SDK_INT >= 29) {
+                    Cursor c = getContext().getContentResolver().query(MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                        new String[]{MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.SIZE, MediaStore.MediaColumns.DATE_MODIFIED},
+                        MediaStore.MediaColumns.RELATIVE_PATH + "=?", new String[]{STD_REL}, null);
+                    if (c != null) {
+                        try {
+                            while (c.moveToNext()) {
+                                JSObject f = new JSObject();
+                                f.put("name", c.getString(0));
+                                f.put("size", c.getLong(1));
+                                f.put("mtime", c.getLong(2) * 1000L);
+                                f.put("type", "file");
+                                a.put(f);
+                            }
+                        } finally { c.close(); }
+                    }
+                } else {
+                    File[] l = stdDir().listFiles();
+                    if (l != null) for (File x : l) {
+                        if (!x.isFile()) continue;
+                        JSObject f = new JSObject();
+                        f.put("name", x.getName());
+                        f.put("size", x.length());
+                        f.put("mtime", x.lastModified());
+                        f.put("type", "file");
+                        a.put(f);
+                    }
+                }
+                JSObject r = new JSObject();
+                r.put("files", a);
+                call.resolve(r);
+            } catch (Exception e) {
+                call.reject("Ordner liess sich nicht lesen: " + e.getMessage());
+            }
+        }
+
+        @PluginMethod
+        public void standardLesen(PluginCall call) {
+            String name = call.getString("name", "");
+            try {
+                InputStream in = null;
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentResolver cr = getContext().getContentResolver();
+                    Cursor c = cr.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, new String[]{MediaStore.MediaColumns._ID},
+                        MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + "=?", new String[]{STD_REL, name}, null);
+                    long id = -1;
+                    if (c != null) { try { if (c.moveToFirst()) id = c.getLong(0); } finally { c.close(); } }
+                    if (id < 0) { call.reject("Datei nicht gefunden"); return; }
+                    in = cr.openInputStream(android.content.ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, id));
+                } else {
+                    in = new FileInputStream(new File(stdDir(), name));
+                }
+                if (in == null) { call.reject("Datei liess sich nicht öffnen"); return; }
+                ByteArrayOutputStream b = new ByteArrayOutputStream();
+                try {
+                    byte[] buf = new byte[65536];
+                    int n;
+                    while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
+                } finally { in.close(); }
+                JSObject r = new JSObject();
+                r.put("data", Base64.encodeToString(b.toByteArray(), Base64.NO_WRAP));
+                call.resolve(r);
+            } catch (Exception e) {
+                call.reject("Datei liess sich nicht lesen: " + e.getMessage());
+            }
+        }
+
+        /* Ordner im Dateimanager zeigen: zuerst den gewählten bzw. Standardordner, sonst die Downloads */
+        @PluginMethod
+        public void oeffnen(PluginCall call) {
+            Uri t = baum();
+            Uri ziel;
+            try {
+                ziel = t != null ? DocumentsContract.buildDocumentUriUsingTree(t, DocumentsContract.getTreeDocumentId(t))
+                    : DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:" + Environment.DIRECTORY_DOWNLOADS + "/" + STD_ORDNER);
+            } catch (Exception e) { ziel = null; }
+            String[] typen = new String[]{DocumentsContract.Document.MIME_TYPE_DIR, "resource/folder"};
+            if (ziel != null) {
+                for (String typ : typen) {
+                    try {
+                        Intent i = new Intent(Intent.ACTION_VIEW);
+                        i.setDataAndType(ziel, typ);
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                        getActivity().startActivity(i);
+                        JSObject r = new JSObject(); r.put("ok", true); r.put("wie", "ordner"); call.resolve(r); return;
+                    } catch (Exception e) { /* nächster Versuch */ }
+                }
+            }
+            try {
+                Intent i = new Intent(android.app.DownloadManager.ACTION_VIEW_DOWNLOADS);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getActivity().startActivity(i);
+                JSObject r = new JSObject(); r.put("ok", true); r.put("wie", "downloads"); call.resolve(r);
+            } catch (Exception e) {
+                call.reject("Kein Dateimanager gefunden");
             }
         }
 

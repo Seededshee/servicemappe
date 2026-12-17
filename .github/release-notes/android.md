@@ -1,3 +1,8 @@
+## Neu in 2.9.11
+- Android: Alle Dateien (PDF, Backup, Abgleich, Listen) landen fest in «Interner Speicher › Download › DavidsAPP». Den Ordner zeigt jeder Dateimanager unter «Download»; «Ordner öffnen» springt direkt hin. Beim ersten Start zeigt die App einmal, wo die Dateien liegen.
+- Einen anderen Ordner wählt nur der Admin: Admin › Daten & Archiv › Ablageordner (mit «Zurück zum Standard»). Ein früher gewählter Ordner wird einmalig auf den Standard zurückgesetzt.
+- Backups und Abgleich-Dateien aus dem Standardordner und aus dem früheren Ordner «Documents › Davids APP» erscheinen beim Einlesen in der Liste.
+
 ## Neu in 2.9.10
 - Android: APK etwa halb so gross. Sie enthält nur noch die Teile für 64-Bit-Handys und -Tablets (praktisch alle Geräte ab 2019); das Übersetzer-Programm liegt komprimiert in der APK.
 
