@@ -1,3 +1,10 @@
+## Neu in 2.9.7
+- Textvorlagen (z. B. «Befund und Umfang» im Kostenvoranschlag): statt einer Auswahlliste steht jeder Vorschlag als eigener Knopf mit ganzem Text da. Antippen fügt den Satz ein, nochmals antippen nimmt ihn heraus; der gleiche Satz kommt nicht mehr doppelt ins Feld. Beim Kostenvoranschlag und der Ersten Übersicht kommt der Satz gleich in der Sprache des Kunden ins Feld. Grösseres Textfeld.
+- Vorlagen gekürzt.
+- Textmaske vor dem PDF übersichtlicher: Adressen, Datum, Beträge und Fusszeile ausgeblendet; oben «Noch auf Deutsch» (auch Positionen wie «Netzteil Ersatzteil»), darunter aufklappbar Sätze und kurze Texte; geänderte Texte sind markiert.
+- Kundendokumente: Positionen der App (z. B. «Arbeitszeit / Reparaturaufwand (geschätzt)», KV-Gebühr, Versand) und alle Textvorlagen erscheinen jetzt übersetzt.
+- Russisch: Satzstellung «Мы тщательно проверили …» korrigiert.
+
 ## Neu in 2.9.6
 - Spanisch: Oberfläche, alle Kundendokumente (Rechnung, Mahnung, Rapporte, Kostenvoranschlag usw.) und E-Mails auf Spanisch; Spanien als Land mit MWST-Sätzen 21 / 10 / 4 / 0 %.
 - Ablageordner: Beim ersten Start nach der Anmeldung führt die App Schritt für Schritt durch die Wahl eines eigenen Ordners (z. B. «DavidsAPP» neu anlegen). Danach landen alle PDFs, Backups, Abgleich-Dateien und Listen dort. Ändern unter Einstellungen › Ablageordner. Android-App: Ordner-Auswahl von Android, die Berechtigung bleibt gespeichert. Windows-App, Chrome und Edge: Ordner-Auswahl des Browsers.
