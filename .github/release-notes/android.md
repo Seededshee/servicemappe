@@ -1,3 +1,8 @@
+## Neu in 2.8.10
+- Speichern ist wieder ein Download: In der Android-App landen PDFs, Listen und Backups direkt im Ordner «Download › Davids APP», ohne Teilen-Dialog. Dafür einmal die neue APK installieren.
+- PDF-Ansicht: Knopf «Herunterladen» statt «Teilen». Bei den Listen (Produktkatalog, Ersatzteile) entfällt «Teilen», «Exportieren» lädt herunter.
+- «Senden» (E-Mail mit PDF) und «Datei senden» beim Abgleich bleiben wie bisher.
+
 ## Neu in 2.8.9
 - Russische Oberfläche (Русский) fertig, mit korrekten Mehrzahlformen (1 визит, 2 визита, 5 визитов). Russische Kundendokumente folgen.
 - Währungen: alle 156 aktiven Landeswährungen nach ISO 4217 (z. B. MXN, ARS, CLP, COP für Spanisch); die Namen erscheinen in der Gerätesprache.
