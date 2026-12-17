@@ -1,3 +1,6 @@
+## Neu in 2.8.11
+- Änderung aus 2.8.10 rückgängig gemacht: Speichern und Teilen funktionieren wieder wie in 2.8.9 (PDF-Ansicht mit «Teilen», Listen mit «Teilen»).
+
 ## Neu in 2.8.10
 - Speichern ist wieder ein Download: In der Android-App landen PDFs, Listen und Backups direkt im Ordner «Download › Davids APP», ohne Teilen-Dialog. Dafür einmal die neue APK installieren.
 - PDF-Ansicht: Knopf «Herunterladen» statt «Teilen». Bei den Listen (Produktkatalog, Ersatzteile) entfällt «Teilen», «Exportieren» lädt herunter.
