@@ -26,8 +26,8 @@ Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inklusive Mitarbe
 
 | Datei | Für |
 |---|---|
-| **[Davids-APP-2.9.7.apk](Davids-APP-2.9.7.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
-| **[Davids-APP-2.9.7-Setup.exe](Davids-APP-2.9.7-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
+| **[Davids-APP-2.9.8.apk](Davids-APP-2.9.8.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
+| **[Davids-APP-2.9.8-Setup.exe](Davids-APP-2.9.8-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
 
 Datei anklicken, dann rechts auf **Download** («Raw»). Ältere Versionen und die App als HTML-Datei: **[Releases](../../releases)**.
 
@@ -52,7 +52,7 @@ Die Bedienung der App wählt jedes Gerät selbst (alle fertigen Sprachen); die A
 
 ## 🧾 Steuern, E-Rechnung und Kasse je Land
 
-Kurzer Stand (Version 2.9.7). Die App rechnet und dokumentiert, meldet aber **nichts live an Behörden** und ist **keine zertifizierte Kasse**. Steuerfragen mit dem Treuhänder klären.
+Kurzer Stand (Version 2.9.8). Die App rechnet und dokumentiert, meldet aber **nichts live an Behörden** und ist **keine zertifizierte Kasse**. Steuerfragen mit dem Treuhänder klären.
 
 **Für alle Länder:** mehrere MWST-Sätze pro Rechnung (Satz pro Position, Normalsatz unter Admin › Firma, weitere unter Admin › Sprache & Währung), MWST-Abrechnung je Satz, E-Rechnung UBL 2.1 / Peppol BIS 3.0 (wird nach dem Erzeugen wieder eingelesen und nachgerechnet), Einlesen von Bankdateien (camt), Zahlungslisten (CSV), DSFinV-K und Antworten auf E-Rechnungen. Das «Land der Firma» (Admin › Sprache & Währung) steuert Rechtshinweise in Mahnungen und zeigt die Pflichten des Landes.
 
@@ -97,7 +97,7 @@ Service- und Reparaturbetriebe, Installation und Montage (Elektro, Multimedia, N
 ## 📁 Was liegt wo?
 
 ```
-├── Davids-APP-2.9.7.apk / -Setup.exe   ← die Apps
+├── Davids-APP-2.9.8.apk / -Setup.exe   ← die Apps
 ├── anleitungen/     ← Readme.txt, Anleitung.txt und alle PDFs (Deutsch)
 ├── app-quellcode/   ← die App (www/index.html) und alles zum Bauen
 ├── bilder/          ← Logo
@@ -140,8 +140,8 @@ Customer service, sales, order management and business management including staf
 
 | File | For |
 |---|---|
-| **[Davids-APP-2.9.7.apk](Davids-APP-2.9.7.apk)** | Android phone or tablet (Android 7.0 or later) |
-| **[Davids-APP-2.9.7-Setup.exe](Davids-APP-2.9.7-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
+| **[Davids-APP-2.9.8.apk](Davids-APP-2.9.8.apk)** | Android phone or tablet (Android 7.0 or later) |
+| **[Davids-APP-2.9.8-Setup.exe](Davids-APP-2.9.8-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
 
 Click the file, then **Download** («Raw») on the right. Older versions and the app as an HTML file: **[Releases](../../releases)**. The guides and PDFs are in German.
 
@@ -164,7 +164,7 @@ Each device chooses its own interface language (all finished languages); the gui
 
 ### Tax, e-invoicing and tills by country
 
-Short status (version 2.9.7). The app calculates and documents but **reports nothing live to authorities** and is **not a certified till**. Check tax questions with your accountant.
+Short status (version 2.9.8). The app calculates and documents but **reports nothing live to authorities** and is **not a certified till**. Check tax questions with your accountant.
 
 **All countries:** several VAT rates per invoice (rate per item), VAT report per rate, e-invoice UBL 2.1 / Peppol BIS 3.0 (read back and recalculated after creation), import of bank files (camt), payment lists (CSV), DSFinV-K and e-invoice responses.
 

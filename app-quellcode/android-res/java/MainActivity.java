@@ -16,6 +16,13 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.google.mlkit.common.model.DownloadConditions;
+import com.google.mlkit.common.model.RemoteModelManager;
+import com.google.mlkit.nl.translate.TranslateLanguage;
+import com.google.mlkit.nl.translate.TranslateRemoteModel;
+import com.google.mlkit.nl.translate.Translation;
+import com.google.mlkit.nl.translate.Translator;
+import com.google.mlkit.nl.translate.TranslatorOptions;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -34,6 +41,8 @@ import com.getcapacitor.BridgeActivity;
  *    Die App nimmt davon und von env(safe-area-inset-*) jeweils den grösseren Wert.
  * 3. Ablageordner (2.9.6): Plugin «Ablage». Die Person wählt einmal einen Ordner mit dem Ordner-Dialog von Android
  *    (dort lässt sich auch ein neuer Ordner anlegen). Die Berechtigung bleibt gespeichert; alle Dateien der App landen dort.
+ * 4. Übersetzer (2.9.8): Plugin «Uebersetzer» mit Google ML Kit. Übersetzt auf dem Gerät (dieselben Modelle wie die
+ *    Offline-Übersetzung von Google Übersetzer). Ein Sprachpaket (ca. 30 MB) wird einmal geladen, danach ohne Internet.
  */
 public class MainActivity extends BridgeActivity {
 
@@ -47,6 +56,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(AblagePlugin.class);
+        registerPlugin(UebersetzerPlugin.class);
         super.onCreate(savedInstanceState);
         WebView wv = smWebView();
         if (wv == null) {
@@ -348,6 +358,63 @@ public class MainActivity extends BridgeActivity {
             } catch (Exception e) {
                 call.reject("Datei liess sich nicht lesen: " + e.getMessage());
             }
+        }
+    }
+
+    @CapacitorPlugin(name = "Uebersetzer")
+    public static class UebersetzerPlugin extends Plugin {
+        @PluginMethod
+        public void sprachen(PluginCall call) {
+            JSArray a = new JSArray();
+            for (String l : TranslateLanguage.getAllLanguages()) a.put(l);
+            JSObject r = new JSObject();
+            r.put("sprachen", a);
+            call.resolve(r);
+        }
+
+        @PluginMethod
+        public void geladen(PluginCall call) {
+            RemoteModelManager.getInstance().getDownloadedModels(TranslateRemoteModel.class)
+                .addOnSuccessListener(models -> {
+                    JSArray a = new JSArray();
+                    for (TranslateRemoteModel m : models) a.put(m.getLanguage());
+                    JSObject r = new JSObject();
+                    r.put("sprachen", a);
+                    call.resolve(r);
+                })
+                .addOnFailureListener(e -> call.reject("Sprachpakete nicht lesbar: " + e.getMessage()));
+        }
+
+        @PluginMethod
+        public void uebersetzen(PluginCall call) {
+            String von = TranslateLanguage.fromLanguageTag(call.getString("von", "de"));
+            String nach = TranslateLanguage.fromLanguageTag(call.getString("nach", "en"));
+            if (von == null || nach == null) { call.reject("Sprache wird nicht unterstützt"); return; }
+            JSArray texte = call.getArray("texte", new JSArray());
+            java.util.List<String> liste = new java.util.ArrayList<>();
+            try { for (int i = 0; i < texte.length(); i++) liste.add(texte.getString(i)); } catch (Exception e) { call.reject("Texte ungültig"); return; }
+            boolean nurWlan = Boolean.TRUE.equals(call.getBoolean("nurWlan", false));
+            Translator t = Translation.getClient(new TranslatorOptions.Builder().setSourceLanguage(von).setTargetLanguage(nach).build());
+            DownloadConditions.Builder b = new DownloadConditions.Builder();
+            if (nurWlan) b.requireWifi();
+            t.downloadModelIfNeeded(b.build())
+                .addOnSuccessListener(v -> weiter(call, t, liste, 0, new JSArray()))
+                .addOnFailureListener(e -> { t.close(); call.reject("Sprachpaket liess sich nicht laden (Internet nötig): " + e.getMessage()); });
+        }
+
+        private void weiter(PluginCall call, Translator t, java.util.List<String> liste, int i, JSArray aus) {
+            if (i >= liste.size()) {
+                t.close();
+                JSObject r = new JSObject();
+                r.put("texte", aus);
+                call.resolve(r);
+                return;
+            }
+            String x = liste.get(i);
+            if (x == null || x.trim().isEmpty()) { aus.put(x == null ? "" : x); weiter(call, t, liste, i + 1, aus); return; }
+            t.translate(x)
+                .addOnSuccessListener(y -> { aus.put(y); weiter(call, t, liste, i + 1, aus); })
+                .addOnFailureListener(e -> { t.close(); call.reject("Übersetzung fehlgeschlagen: " + e.getMessage()); });
         }
     }
 }

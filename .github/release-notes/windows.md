@@ -1,3 +1,8 @@
+## Neu in 2.9.8
+- Übersetzer für eigene Texte: In der Textmaske vor dem PDF übersetzt «Alle auf … übersetzen» (oder «Übersetzen» pro Feld) alles, was im fremdsprachigen Dokument noch deutsch ist, in die Sprache des Kunden. Im Kostenvoranschlag übersetzt ein Knopf unter «Befund und Umfang» die deutschen Zeilen.
+- Android-App: Übersetzung auf dem Gerät mit Google ML Kit (gleiche Modelle wie die Offline-Übersetzung von Google Übersetzer). Das Sprachpaket (ca. 30 MB) wird beim ersten Mal geladen, danach geht es ohne Internet. Windows-App und Chrome/Edge am PC: eingebaute Übersetzung des Browsers.
+- Texte gehen an keinen Server der App. Ergebnis bitte immer kurz prüfen.
+
 ## Neu in 2.9.7
 - Textvorlagen (z. B. «Befund und Umfang» im Kostenvoranschlag): statt einer Auswahlliste steht jeder Vorschlag als eigener Knopf mit ganzem Text da. Antippen fügt den Satz ein, nochmals antippen nimmt ihn heraus; der gleiche Satz kommt nicht mehr doppelt ins Feld. Beim Kostenvoranschlag und der Ersten Übersicht kommt der Satz gleich in der Sprache des Kunden ins Feld. Grösseres Textfeld.
 - Vorlagen gekürzt.
