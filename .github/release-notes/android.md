@@ -1,3 +1,10 @@
+## Neu in 2.9.5
+- Mehrere MWST-Sätze pro Rechnung: Pro Position lässt sich der Satz wählen (z. B. Italien 22 / 10 / 4 %, Deutschland 19 / 7 %, Spanien 21 / 10 / 4 %). Die weiteren Sätze schlägt die App je Land vor; anpassen unter Admin › Sprache & Währung. In der Schweiz erscheint die Auswahl erst, wenn dort weitere Sätze eingetragen sind.
+- Rechnung, Kostenvoranschlag, PDF und Zahlungsbestätigung weisen die MWST je Satz aus; die MWST-Abrechnung zählt Umsatz und Steuer je Satz.
+- E-Rechnung (UBL) und FatturaPA mit einer Steuerzeile je Satz; die Prüfung nach dem Erzeugen rechnet auch jeden Satz nach.
+- Bestehende Rechnungen bleiben unverändert (gleiche Beträge wie bisher).
+- README: Kurzer Stand zu Steuern, E-Rechnung und Kasse je Land.
+
 ## Neu in 2.9.4
 - Italien: Rechnungen als FatturaPA (XML für das SdI) unter Admin › Rechnungen & Zahlungen › Schnittstellen. Die Datei wird nach dem Erzeugen wieder eingelesen und nachgerechnet; nur eine stimmige Datei wird gespeichert. Hochladen im kostenlosen Portal «Fatture e Corrispettivi» der Agenzia delle Entrate.
 - Fehlende Angaben (Partita IVA, Regime fiscale, Codice Fiscale, Codice Destinatario oder PEC) fragt die App beim ersten Mal ab, prüft sie (Prüfziffern) und merkt sie sich beim Kunden.

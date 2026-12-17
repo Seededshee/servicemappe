@@ -26,8 +26,8 @@ Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inklusive Mitarbe
 
 | Datei | Für |
 |---|---|
-| **[Davids-APP-2.9.4.apk](Davids-APP-2.9.4.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
-| **[Davids-APP-2.9.4-Setup.exe](Davids-APP-2.9.4-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
+| **[Davids-APP-2.9.5.apk](Davids-APP-2.9.5.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
+| **[Davids-APP-2.9.5-Setup.exe](Davids-APP-2.9.5-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
 
 Datei anklicken, dann rechts auf **Download** («Raw»). Ältere Versionen und die App als HTML-Datei: **[Releases](../../releases)**.
 
@@ -49,6 +49,26 @@ Beim Import von Kunden (CSV) erkennt die App die Sprache an Angaben wie `fr`, `f
 Die Bedienung der App selbst ist zurzeit Deutsch; eine Sprachwahl für die Oberfläche pro Gerät folgt.
 
 **Texte vor dem PDF anpassen:** Bevor ein Kunden-PDF entsteht, öffnet sich eine **Textmaske** mit allen Texten des Dokuments; was in einem fremdsprachigen Dokument noch deutsch aussieht, steht zuoberst. Was nicht passt, lässt sich von Hand ändern, für dieses Dokument oder für alle Dokumente desselben Kunden. Die Maske lässt sich pro Gerät unter **Einstellungen** ausschalten.
+
+## 🧾 Steuern, E-Rechnung und Kasse je Land
+
+Kurzer Stand (Version 2.9.5). Die App rechnet und dokumentiert, meldet aber **nichts live an Behörden** und ist **keine zertifizierte Kasse**. Steuerfragen mit dem Treuhänder klären.
+
+**Für alle Länder:** mehrere MWST-Sätze pro Rechnung (Satz pro Position, Normalsatz unter Admin › Firma, weitere unter Admin › Sprache & Währung), MWST-Abrechnung je Satz, E-Rechnung UBL 2.1 / Peppol BIS 3.0 (wird nach dem Erzeugen wieder eingelesen und nachgerechnet), Einlesen von Bankdateien (camt), Zahlungslisten (CSV), DSFinV-K und Antworten auf E-Rechnungen. Das «Land der Firma» (Admin › Sprache & Währung) steuert Rechtshinweise in Mahnungen und zeigt die Pflichten des Landes.
+
+| Land | Stand in der App |
+|---|---|
+| 🇨🇭 Schweiz, 🇱🇮 Liechtenstein | Vollständig: QR-Rechnung, MWST vereinbart oder vereinnahmt, Sätze 8,1 / 2,6 / 3,8 / 0 %, Mahnungen mit OR/SchKG. |
+| 🇩🇪 Deutschland | E-Rechnung der App (UBL) ist zulässig (Empfang Pflicht seit 2025, Ausstellen ab 2027/2028). Sätze 19 / 7 / 0 %. Kasse: TSE und DSFinV-K nötig, die App liest nur DSFinV-K-Exporte ein. |
+| 🇦🇹 Österreich | Sätze 20 / 13 / 10 / 0 %, E-Rechnung UBL. Kasse: Registrierkasse (RKSV) nötig, die App ist keine. |
+| 🇮🇹 Italien | FatturaPA (XML) mit Prüfung, je MWST-Satz, Natura, Bollo virtuale und Regime forfettario; Antworten des SdI und .p7m einlesen. Hochladen von Hand im Portal «Fatture e Corrispettivi». Kasse: RT nötig. |
+| 🇪🇸 Spanien | Verifactu ist in Arbeit (Prüfkette, QR-Code, Datensätze). Die Übermittlung an die AEAT macht die App nicht; bis dahin Rechnungen mit zugelassener Software ausstellen. |
+| 🇫🇷 Frankreich | E-Rechnung über eine zugelassene Plattform (PA) ab 1.9.2026 bzw. 1.9.2027; die UBL-Datei der App kann dort hochgeladen werden. Kasse: NF525. |
+| 🇧🇪 Belgien | E-Rechnung B2B über Peppol seit 2026: UBL-Datei der App über einen Peppol-Zugangspunkt senden. |
+| 🇳🇱 Niederlande | Sätze 21 / 9 / 0 %, E-Rechnung UBL. Sprache und Länderhinweise folgen. |
+| 🇹🇷 Türkei | Rechnungen müssen elektronisch sein (e-Fatura / e-Arşiv), die App übermittelt nicht. Kasse: ÖKC. |
+| 🇵🇹 Portugal, 🇵🇱 Polen, 🇭🇺 Ungarn, 🇷🇴 Rumänien, 🇭🇷 Kroatien | Staatliche Pflichtsysteme (zertifizierte Software, KSeF, NAV, e-Factura, Fiskalizacija) deckt die App nicht ab; die App zeigt die kostenlose offizielle Lösung an. |
+| Übrige Länder | Rechnungen mit neutralen Rechtshinweisen und frei einstellbaren MWST-Sätzen. |
 
 ## Für wen?
 
@@ -76,7 +96,7 @@ Service- und Reparaturbetriebe, Installation und Montage (Elektro, Multimedia, N
 ## 📁 Was liegt wo?
 
 ```
-├── Davids-APP-2.9.4.apk / -Setup.exe   ← die Apps
+├── Davids-APP-2.9.5.apk / -Setup.exe   ← die Apps
 ├── anleitungen/     ← Readme.txt, Anleitung.txt und alle PDFs (Deutsch)
 ├── app-quellcode/   ← die App (www/index.html) und alles zum Bauen
 ├── bilder/          ← Logo
@@ -119,8 +139,8 @@ Customer service, sales, order management and business management including staf
 
 | File | For |
 |---|---|
-| **[Davids-APP-2.9.4.apk](Davids-APP-2.9.4.apk)** | Android phone or tablet (Android 7.0 or later) |
-| **[Davids-APP-2.9.4-Setup.exe](Davids-APP-2.9.4-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
+| **[Davids-APP-2.9.5.apk](Davids-APP-2.9.5.apk)** | Android phone or tablet (Android 7.0 or later) |
+| **[Davids-APP-2.9.5-Setup.exe](Davids-APP-2.9.5-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
 
 Click the file, then **Download** («Raw») on the right. Older versions and the app as an HTML file: **[Releases](../../releases)**. The guides and PDFs are in German.
 
@@ -140,6 +160,18 @@ When importing customers (CSV), the app recognises the language from values such
 The app’s own interface is currently in German; an interface language setting per device will follow.
 
 **Edit texts before the PDF:** before a customer PDF is created, a **text mask** shows every text of the document, with anything that still looks German listed first. Anything can be changed by hand, for this document or for all documents of the same customer. The mask can be switched off per device under **Einstellungen** (settings).
+
+### Tax, e-invoicing and tills by country
+
+Short status (version 2.9.5). The app calculates and documents but **reports nothing live to authorities** and is **not a certified till**. Check tax questions with your accountant.
+
+**All countries:** several VAT rates per invoice (rate per item), VAT report per rate, e-invoice UBL 2.1 / Peppol BIS 3.0 (read back and recalculated after creation), import of bank files (camt), payment lists (CSV), DSFinV-K and e-invoice responses.
+
+- **Switzerland, Liechtenstein:** complete (QR-bill, VAT rates, Swiss reminders).
+- **Germany, Austria, France, Belgium, Netherlands:** UBL e-invoice; tills (TSE, RKSV, NF525) not covered.
+- **Italy:** FatturaPA with check, per VAT rate; SdI responses; manual upload in «Fatture e Corrispettivi».
+- **Spain:** Verifactu in progress; transmission to AEAT is not done by the app.
+- **Portugal, Poland, Hungary, Romania, Croatia, Turkey:** mandatory state systems not covered; the app points to the free official solution.
 
 ### Who is it for?
 
