@@ -1,3 +1,7 @@
+## Neu in 2.9.12
+- Anleitung zur App jetzt auch auf Russisch und Türkisch (in der App unter Einstellungen › Anleitung zur App, nach Sprache des Geräts).
+- Auf GitHub: alle App-Anleitungen mit Angabe der Sprache im Ordner anleitungen/sprachen und verlinkt im README (Deutsch, English, Français, Italiano, Русский, Türkçe).
+
 ## Neu in 2.9.11
 - Android: Alle Dateien (PDF, Backup, Abgleich, Listen) landen fest in «Interner Speicher › Download › DavidsAPP». Den Ordner zeigt jeder Dateimanager unter «Download»; «Ordner öffnen» springt direkt hin. Beim ersten Start zeigt die App einmal, wo die Dateien liegen.
 - Einen anderen Ordner wählt nur der Admin: Admin › Daten & Archiv › Ablageordner (mit «Zurück zum Standard»). Ein früher gewählter Ordner wird einmalig auf den Standard zurückgesetzt.
