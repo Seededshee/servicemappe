@@ -1,3 +1,6 @@
+## Neu in 2.9.10
+- Android: APK etwa halb so gross. Sie enthält nur noch die Teile für 64-Bit-Handys und -Tablets (praktisch alle Geräte ab 2019); das Übersetzer-Programm liegt komprimiert in der APK.
+
 ## Neu in 2.9.9
 - Rechnung «Per E-Mail mit PDF senden»: Der E-Mail-Dialog öffnete sich nach dem PDF nicht (Fehler im Hintergrund). Jetzt erscheint nach dem PDF der Dialog mit Empfänger, Betreff und Text.
 - Euro-Box bei Rechnung und Verkauf nur noch, wenn die Firma in Franken rechnet (vorher falscher Kurs bei anderen Währungen).

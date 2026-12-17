@@ -29,9 +29,14 @@ fi
 grep -q "com.google.mlkit:translate" "$G" || { echo "ML Kit liess sich nicht eintragen ($G)."; exit 1; }
 echo "   ok: ML Kit Translate"
 if ! grep -q "abiFilters" "$G" && grep -qE '^[[:space:]]*defaultConfig[[:space:]]*\{' "$G"; then
-  sed -i -E '0,/^([[:space:]]*)defaultConfig[[:space:]]*\{/s//&\n        ndk { abiFilters "arm64-v8a", "armeabi-v7a" }/' "$G"
+  sed -i -E '0,/^([[:space:]]*)defaultConfig[[:space:]]*\{/s//&\n        ndk { abiFilters "arm64-v8a" }/' "$G"
 fi
-grep -q "abiFilters" "$G" && echo "   ok: nur Handy-Prozessoren (kleinere APK)" || hinweis "abiFilters nicht gesetzt: APK bleibt gross."
+grep -q 'abiFilters "arm64-v8a" }' "$G" && echo "   ok: nur 64-Bit-Handys (arm64-v8a)" || hinweis "abiFilters nicht gesetzt: APK bleibt gross."
+# Programmteile (.so) gepackt in die APK legen: kleinerer Download, Android packt sie bei der Installation aus
+if ! grep -q "useLegacyPackaging" "$G" && grep -qE '^android[[:space:]]*\{' "$G"; then
+  sed -i -E '0,/^android[[:space:]]*\{/s//&\n    packaging { jniLibs { useLegacyPackaging = true } }/' "$G"
+fi
+grep -q "useLegacyPackaging" "$G" && echo "   ok: Programmteile komprimiert" || hinweis "useLegacyPackaging nicht gesetzt: APK bleibt grösser."
 
 echo "2. App-Symbol"
 for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do mkdir -p "$RES/mipmap-$d"; cp android-res/mipmap-$d/*.png "$RES/mipmap-$d/"; done
