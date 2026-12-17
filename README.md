@@ -4,17 +4,17 @@
 
 ## 🌐 29 Sprachen · 29 languages
 
-🇩🇪 Deutsch · 🇬🇧 English · 🇫🇷 Français · 🇮🇹 Italiano · 🇪🇸 Español · 🇳🇱 Nederlands · 🇸🇪 Svenska · 🇫🇮 Suomi · 🇮🇸 Íslenska · 🇵🇱 Polski · 🇨🇿 Čeština · 🇸🇰 Slovenčina · 🇭🇺 Magyar · 🇷🇴 Română · 🇭🇷 Hrvatski · 🇧🇦 Bosanski · 🇷🇸 Српски · 🇸🇮 Slovenščina · 🇦🇱 Shqip · 🇬🇷 Ελληνικά · 🇹🇷 Türkçe · 🇷🇺 Русский · 🇮🇷 فارسی · 🇮🇳 हिन्दी · 🇨🇳 中文 · 🇯🇵 日本語 · 🇰🇷 한국어 · 🇻🇳 Tiếng Việt · 🇹🇭 ไทย
+🇩🇪 Deutsch · 🇬🇧 English · 🇫🇷 Français · 🇮🇹 Italiano · 🇪🇸 Español · 🇳🇱 Nederlands · 🇸🇪 Svenska · 🇫🇮 Suomi · 🇮🇸 Íslenska · 🇵🇱 Polski · 🇨🇿 Čeština · 🇸🇰 Slovenčina · 🇭🇺 Magyar · 🇷🇴 Română · 🇭🇷 Hrvatski · 🇧🇦 Bosanski · 🇷🇸 Српски · 🇸🇮 Slovenščina · 🇦🇱 Shqip · 🇬🇷 Ελληνικά · 🇹🇷 Türkçe · 🇷🇺 Русский · 🇮🇷 فارسی · 🇮🇳 हिन्दी · 🇨🇳 中文 · 🇯🇵 日本語 · 🇰🇷 한국어 · 🇻🇳 Tiếng Việt · 🇹🇭 ไทย · 🇳🇬 Hausa
 
 Beim ersten Start wählt jedes Gerät seine **Sprache**; sie schlägt die passende **Währung** vor (z. B. Polski → PLN, 日本語 → JPY), die sich jederzeit ändern lässt. *On first start each device picks its language, which suggests the matching currency (changeable).*
 
 | Stand | Sprachen |
 |---|---|
-| ✅ Oberfläche fertig | Deutsch, English, Français, Italiano, Español, Nederlands, Русский, Suomi, Hrvatski, Türkçe |
-| ✅ Kundendokumente und E-Mails fertig | Deutsch, English, Français, Italiano, Español, Nederlands, Русский, Suomi, Hrvatski, Türkçe |
+| ✅ Oberfläche fertig | Deutsch, English, Français, Italiano, Español, Nederlands, Русский, Suomi, Hrvatski, Türkçe, Hausa |
+| ✅ Kundendokumente und E-Mails fertig | Deutsch, English, Français, Italiano, Español, Nederlands, Русский, Suomi, Hrvatski, Türkçe, Hausa |
 | 🔧 Übersetzung in Arbeit (Oberfläche und Dokumente) | alle übrigen 19 Sprachen |
 
-Die Oberfläche wird Schritt für Schritt übersetzt (Englisch, Französisch, Italienisch, Spanisch, Niederländisch, Russisch, Finnisch, Kroatisch und Türkisch sind fertig); fehlende Texte erscheinen auf Englisch. Die Daten bleiben dabei unverändert, und die **Suche versteht alle Sprachen gleichzeitig** und ignoriert Akzente und Sonderzeichen (z. B. findet «workshop» oder «atelier» auch «Werkstatt», «cestina» auch «čeština»). *The interface is being translated step by step (English, French, Italian, Spanish, Dutch, Russian, Finnish, Croatian and Turkish are done). Data stays unchanged, and search understands all languages at once and ignores accents.*
+Die Oberfläche wird Schritt für Schritt übersetzt (Englisch, Französisch, Italienisch, Spanisch, Niederländisch, Russisch, Finnisch, Kroatisch, Türkisch und Hausa sind fertig); fehlende Texte erscheinen auf Englisch. Die Daten bleiben dabei unverändert, und die **Suche versteht alle Sprachen gleichzeitig** und ignoriert Akzente und Sonderzeichen (z. B. findet «workshop» oder «atelier» auch «Werkstatt», «cestina» auch «čeština»). *The interface is being translated step by step (English, French, Italian, Spanish, Dutch, Russian, Finnish, Croatian, Turkish and Hausa are done). Data stays unchanged, and search understands all languages at once and ignores accents.*
 
 **🇩🇪 Deutsch** · [🇬🇧 English](#english)
 
@@ -26,8 +26,8 @@ Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inklusive Mitarbe
 
 | Datei | Für |
 |---|---|
-| **[Davids-APP-2.10.0.apk](Davids-APP-2.10.0.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
-| **[Davids-APP-2.10.0-Setup.exe](Davids-APP-2.10.0-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
+| **[Davids-APP-2.11.0.apk](Davids-APP-2.11.0.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
+| **[Davids-APP-2.11.0-Setup.exe](Davids-APP-2.11.0-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
 
 Datei anklicken, dann rechts auf **Download** («Raw»). Ältere Versionen und die App als HTML-Datei: **[Releases](../../releases)**.
 
@@ -40,7 +40,7 @@ Datei anklicken, dann rechts auf **Download** («Raw»). Ältere Versionen und d
 
 **Sprache des Geräts und Währung:** Vor dem Startbildschirm wird die Sprache gewählt. Sie schlägt die Währung der Firma vor; ändern lässt sich beides unter **Einstellungen › Sprache und Währung** oder **Admin › Sprache & Währung** (eigene Kachel, ganz oben). Den Schweizer QR-Zahlteil gibt es nur in CHF und EUR, bei anderen Währungen steht die IBAN auf der Rechnung. Bestehende Dokumente behalten ihre Währung. Die Sprache der Kundendokumente zeigt direkt Deutsch, Englisch, Französisch, Italienisch und die Gerätesprache; alle weiteren fertigen Sprachen stehen unter «Weitere …». Zur Auswahl stehen alle 156 aktiven Landeswährungen nach ISO 4217: oben die häufigen, darunter alle übrigen alphabetisch; die Namen erscheinen in der Gerätesprache.
 
-**Sprache der Kundendokumente:** Kundendokumente und E-Mails gibt es auf **Deutsch, Englisch, Französisch, Italienisch, Spanisch, Russisch, Finnisch, Kroatisch und Türkisch**: Servicerapport, Installation, Werkstattrapport, Infoblatt, Erste Übersicht, Kostenvoranschlag, Rechnung mit QR-Zahlteil, Mahnungen, Zahlungseinladung und die passenden E-Mail-Texte.
+**Sprache der Kundendokumente:** Kundendokumente und E-Mails gibt es auf **Deutsch, Englisch, Französisch, Italienisch, Spanisch, Niederländisch, Russisch, Finnisch, Kroatisch, Türkisch und Hausa**: Servicerapport, Installation, Werkstattrapport, Infoblatt, Erste Übersicht, Kostenvoranschlag, Rechnung mit QR-Zahlteil, Mahnungen, Zahlungseinladung und die passenden E-Mail-Texte.
 
 So wählst du die Sprache:
 
@@ -49,13 +49,13 @@ So wählst du die Sprache:
 3. **Beim Senden:** im Sende-Dialog kann die Sprache von E-Mail und PDF nochmals gewechselt werden.
 
 Beim Import von Kunden (CSV) erkennt die App die Sprache an Angaben wie `fr`, `französisch`, `it`, `italiano`, `es`, `español`.
-Die Bedienung der App wählt jedes Gerät selbst (alle fertigen Sprachen). Die App-Anleitung gibt es auf Deutsch, Englisch, Französisch, Italienisch, Russisch, Türkisch und Kroatisch (Ordner anleitungen/sprachen); für Spanisch, Niederländisch und Finnisch gilt die englische. Die übrigen Anleitungen bleiben Deutsch.
+Die Bedienung der App wählt jedes Gerät selbst (alle fertigen Sprachen). Die App-Anleitung gibt es auf Deutsch, Englisch, Französisch, Italienisch, Russisch, Türkisch und Kroatisch (Ordner anleitungen/sprachen); für Spanisch, Niederländisch, Finnisch und Hausa gilt die englische. Die übrigen Anleitungen bleiben Deutsch.
 
 **Texte vor dem PDF anpassen:** Bevor ein Kunden-PDF entsteht, öffnet sich eine **Textmaske** mit allen Texten des Dokuments; was in einem fremdsprachigen Dokument noch deutsch aussieht, steht zuoberst. Was nicht passt, lässt sich von Hand ändern, für dieses Dokument oder für alle Dokumente desselben Kunden. Die Maske lässt sich pro Gerät unter **Einstellungen** ausschalten.
 
 ## 🧾 Steuern, E-Rechnung und Kasse je Land
 
-Kurzer Stand (Version 2.10.0). Die App rechnet und dokumentiert, meldet aber **nichts live an Behörden** und ist **keine zertifizierte Kasse**. Steuerfragen mit dem Treuhänder klären.
+Kurzer Stand (Version 2.11.0). Die App rechnet und dokumentiert, meldet aber **nichts live an Behörden** und ist **keine zertifizierte Kasse**. Steuerfragen mit dem Treuhänder klären.
 
 **Für alle Länder:** mehrere MWST-Sätze pro Rechnung (Satz pro Position, Normalsatz unter Admin › Firma, weitere unter Admin › Sprache & Währung), MWST-Abrechnung je Satz, E-Rechnung UBL 2.1 / Peppol BIS 3.0 (wird nach dem Erzeugen wieder eingelesen und nachgerechnet), Einlesen von Bankdateien (camt), Zahlungslisten (CSV), DSFinV-K und Antworten auf E-Rechnungen. Das «Land der Firma» (Admin › Sprache & Währung) steuert Rechtshinweise in Mahnungen und zeigt die Pflichten des Landes.
 
@@ -69,6 +69,7 @@ Kurzer Stand (Version 2.10.0). Die App rechnet und dokumentiert, meldet aber **n
 | 🇫🇷 Frankreich | E-Rechnung über eine zugelassene Plattform (PA) ab 1.9.2026 bzw. 1.9.2027; die UBL-Datei der App kann dort hochgeladen werden. Kasse: NF525. |
 | 🇧🇪 Belgien | Sprachen Nederlands und Français fertig, Sätze 21 / 12 / 6 / 0 %. E-Rechnung B2B über Peppol seit 2026: UBL-Datei der App über einen Peppol-Zugangspunkt senden. Mahnungen mit neutralem Rechtshinweis; Hinweis: bei Privatkunden erste Mahnung kostenlos, danach 14 Tage Frist (Buch XIX WER). Kasse: GKS nur Gastronomie. |
 | 🇳🇱 Niederlande | Sprache, Dokumente und Sätze 21 / 9 / 0 % fertig, E-Rechnung UBL (Peppol BIS) für Behörden; B2B-Pflicht geplant ab 1.7.2030. Keine Kassenpflicht. |
+| 🇳🇬 Nigeria | Sprachen English und Hausa fertig (Yorùbá und Igbo folgen), Sätze 7,5 / 0 % (0 % für Grundnahrungsmittel, Medizin, Bildung). E-Rechnung über das MBS der NRS: grosse Firmen seit 2025/2026, mittlere ab 1.7.2026, kleine (unter ₦1 Mrd. Umsatz) ab 1.7.2027. Die App übermittelt nicht; ihre UBL-Datei (Peppol BIS) über einen zugelassenen Dienst einreichen. Mahnungen mit neutralem Rechtshinweis. |
 | 🇹🇷 Türkei | Rechnungen müssen elektronisch sein (e-Fatura / e-Arşiv), die App übermittelt nicht. Kasse: ÖKC. |
 | 🇵🇹 Portugal, 🇵🇱 Polen, 🇭🇺 Ungarn, 🇷🇴 Rumänien, 🇭🇷 Kroatien | Staatliche Pflichtsysteme (zertifizierte Software, KSeF, NAV, e-Factura, Fiskalizacija) deckt die App nicht ab; die App zeigt die kostenlose offizielle Lösung an. |
 | Übrige Länder | Rechnungen mit neutralen Rechtshinweisen und frei einstellbaren MWST-Sätzen. |
@@ -100,7 +101,7 @@ Service- und Reparaturbetriebe, Installation und Montage (Elektro, Multimedia, N
 ## 📁 Was liegt wo?
 
 ```
-├── Davids-APP-2.10.0.apk / -Setup.exe   ← die Apps
+├── Davids-APP-2.11.0.apk / -Setup.exe   ← die Apps
 ├── anleitungen/     ← Readme.txt, Anleitung.txt und alle PDFs (Deutsch)
 │   └── sprachen/    ← App-Anleitung als PDF je Sprache (DE, EN, FR, IT, RU, TR, HR)
 ├── app-quellcode/   ← die App (www/index.html) und alles zum Bauen
@@ -144,8 +145,8 @@ Customer service, sales, order management and business management including staf
 
 | File | For |
 |---|---|
-| **[Davids-APP-2.10.0.apk](Davids-APP-2.10.0.apk)** | Android phone or tablet (Android 7.0 or later) |
-| **[Davids-APP-2.10.0-Setup.exe](Davids-APP-2.10.0-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
+| **[Davids-APP-2.11.0.apk](Davids-APP-2.11.0.apk)** | Android phone or tablet (Android 7.0 or later) |
+| **[Davids-APP-2.11.0-Setup.exe](Davids-APP-2.11.0-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
 
 Click the file, then **Download** («Raw») on the right. Older versions and the app as an HTML file: **[Releases](../../releases)**. The guides and PDFs are in German.
 
@@ -153,7 +154,7 @@ Click the file, then **Download** («Raw») on the right. Older versions and the
 
 **Device language and currency:** the language is chosen before the start screen and suggests the company currency; both can be changed under **Settings › Language and currency** or **Admin › Language & currency** (own tile at the top). The Swiss QR payment part exists only for CHF and EUR; with other currencies the invoice shows the IBAN. Existing documents keep their currency.
 
-**Customer document language:** customer documents and emails are available in **German, English, French, Italian, Spanish, Russian, Finnish, Croatian and Turkish**: service reports, installation and workshop reports, information sheets, initial overviews, quotations, invoices with Swiss QR payment part, reminders, payment requests and the matching email texts.
+**Customer document language:** customer documents and emails are available in **German, English, French, Italian, Spanish, Dutch, Russian, Finnish, Croatian, Turkish and Hausa**: service reports, installation and workshop reports, information sheets, initial overviews, quotations, invoices with Swiss QR payment part, reminders, payment requests and the matching email texts.
 
 How to choose the language:
 
@@ -168,7 +169,7 @@ Each device chooses its own interface language (all finished languages). The app
 
 ### Tax, e-invoicing and tills by country
 
-Short status (version 2.10.0). The app calculates and documents but **reports nothing live to authorities** and is **not a certified till**. Check tax questions with your accountant.
+Short status (version 2.11.0). The app calculates and documents but **reports nothing live to authorities** and is **not a certified till**. Check tax questions with your accountant.
 
 **All countries:** several VAT rates per invoice (rate per item), VAT report per rate, e-invoice UBL 2.1 / Peppol BIS 3.0 (read back and recalculated after creation), import of bank files (camt), payment lists (CSV), DSFinV-K and e-invoice responses.
 
@@ -177,6 +178,7 @@ Short status (version 2.10.0). The app calculates and documents but **reports no
 - **Italy:** FatturaPA with check, per VAT rate; SdI responses; manual upload in «Fatture e Corrispettivi».
 - **Spain:** language, documents and VAT rates 21 / 10 / 4 / 0 % done; Verifactu records (RegistroAlta / RegistroAnulacion XML with hash chain, NIF check, optional QR on the invoice). The app does not submit to the AEAT and is not certified Verifactu software.
 - **Netherlands, Belgium:** Dutch language and documents done (Belgium also French); Peppol UBL e-invoice; Belgian reminder rule for private customers shown.
+- **Nigeria:** English and Hausa done (Yorùbá and Igbo to follow); VAT 7.5 / 0 %. E-invoicing via the NRS MBS (large companies since 2025/2026, medium from 1.7.2026, small from 1.7.2027): the app does not submit, file its UBL (Peppol BIS) through an approved service.
 - **Portugal, Poland, Hungary, Romania, Croatia, Turkey:** mandatory state systems not covered; the app points to the free official solution.
 
 ### Who is it for?
