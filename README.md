@@ -26,8 +26,8 @@ Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inklusive Mitarbe
 
 | Datei | Für |
 |---|---|
-| **[Davids-APP-2.9.10.apk](Davids-APP-2.9.10.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
-| **[Davids-APP-2.9.10-Setup.exe](Davids-APP-2.9.10-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
+| **[Davids-APP-2.9.11.apk](Davids-APP-2.9.11.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
+| **[Davids-APP-2.9.11-Setup.exe](Davids-APP-2.9.11-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
 
 Datei anklicken, dann rechts auf **Download** («Raw»). Ältere Versionen und die App als HTML-Datei: **[Releases](../../releases)**.
 
@@ -52,7 +52,7 @@ Die Bedienung der App wählt jedes Gerät selbst (alle fertigen Sprachen); die A
 
 ## 🧾 Steuern, E-Rechnung und Kasse je Land
 
-Kurzer Stand (Version 2.9.10). Die App rechnet und dokumentiert, meldet aber **nichts live an Behörden** und ist **keine zertifizierte Kasse**. Steuerfragen mit dem Treuhänder klären.
+Kurzer Stand (Version 2.9.11). Die App rechnet und dokumentiert, meldet aber **nichts live an Behörden** und ist **keine zertifizierte Kasse**. Steuerfragen mit dem Treuhänder klären.
 
 **Für alle Länder:** mehrere MWST-Sätze pro Rechnung (Satz pro Position, Normalsatz unter Admin › Firma, weitere unter Admin › Sprache & Währung), MWST-Abrechnung je Satz, E-Rechnung UBL 2.1 / Peppol BIS 3.0 (wird nach dem Erzeugen wieder eingelesen und nachgerechnet), Einlesen von Bankdateien (camt), Zahlungslisten (CSV), DSFinV-K und Antworten auf E-Rechnungen. Das «Land der Firma» (Admin › Sprache & Währung) steuert Rechtshinweise in Mahnungen und zeigt die Pflichten des Landes.
 
@@ -90,14 +90,14 @@ Service- und Reparaturbetriebe, Installation und Montage (Elektro, Multimedia, N
 2. **Codes erzeugen** und von Hand auf Papier notieren.
 3. Firmenangaben unter **Admin › Bilanz & Firma › Firma** (Name, Adresse, MWST, IBAN).
 4. Weitere Geräte: **Admin › Abgleich & Geräte › Neuer Mitarbeiter einrichten**.
-5. **Ablageordner wählen:** Die App fragt nach der Anmeldung einmal nach einem Ordner (z. B. «DavidsAPP» neu anlegen). Dort landen alle PDFs, Backups und Listen. Ändern unter **Einstellungen › Ablageordner**. Ohne Wahl: Android «Documents › Davids APP», PC Download-Ordner.
+5. **Ablageordner:** Alle PDFs, Backups und Listen landen auf Android in **Interner Speicher › Download › DavidsAPP** (am PC im Download-Ordner). «Ordner öffnen» zeigt ihn im Dateimanager. Einen anderen Ordner wählt der Admin unter **Admin › Daten & Archiv › Ablageordner**.
 
 > Es gibt keine Hintertür: Wer Admin-Passwort, Wiederherstellungscode und Codes verliert, kommt nicht mehr an die Daten. Regelmässig ein Backup erstellen (Admin › Daten & Archiv).
 
 ## 📁 Was liegt wo?
 
 ```
-├── Davids-APP-2.9.10.apk / -Setup.exe   ← die Apps
+├── Davids-APP-2.9.11.apk / -Setup.exe   ← die Apps
 ├── anleitungen/     ← Readme.txt, Anleitung.txt und alle PDFs (Deutsch)
 ├── app-quellcode/   ← die App (www/index.html) und alles zum Bauen
 ├── bilder/          ← Logo
@@ -140,8 +140,8 @@ Customer service, sales, order management and business management including staf
 
 | File | For |
 |---|---|
-| **[Davids-APP-2.9.10.apk](Davids-APP-2.9.10.apk)** | Android phone or tablet (Android 7.0 or later) |
-| **[Davids-APP-2.9.10-Setup.exe](Davids-APP-2.9.10-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
+| **[Davids-APP-2.9.11.apk](Davids-APP-2.9.11.apk)** | Android phone or tablet (Android 7.0 or later) |
+| **[Davids-APP-2.9.11-Setup.exe](Davids-APP-2.9.11-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
 
 Click the file, then **Download** («Raw») on the right. Older versions and the app as an HTML file: **[Releases](../../releases)**. The guides and PDFs are in German.
 
@@ -164,7 +164,7 @@ Each device chooses its own interface language (all finished languages); the gui
 
 ### Tax, e-invoicing and tills by country
 
-Short status (version 2.9.10). The app calculates and documents but **reports nothing live to authorities** and is **not a certified till**. Check tax questions with your accountant.
+Short status (version 2.9.11). The app calculates and documents but **reports nothing live to authorities** and is **not a certified till**. Check tax questions with your accountant.
 
 **All countries:** several VAT rates per invoice (rate per item), VAT report per rate, e-invoice UBL 2.1 / Peppol BIS 3.0 (read back and recalculated after creation), import of bank files (camt), payment lists (CSV), DSFinV-K and e-invoice responses.
 
@@ -184,7 +184,7 @@ Service and repair businesses, installation and fitting (electrical, multimedia,
 2. **Generate the team codes** and write them down on paper.
 3. Enter company details under **Admin › Bilanz & Firma › Firma** (name, address, VAT, IBAN).
 4. More devices: **Admin › Abgleich & Geräte › Neuer Mitarbeiter einrichten**.
-5. **Choose a storage folder:** after signing in the app asks once for a folder (e.g. create «DavidsAPP»). All PDFs, backups and lists go there. Change it under **Settings › Storage folder**. Without a choice: Android «Documents › Davids APP», PC Downloads.
+5. **Storage folder:** on Android all PDFs, backups and lists go to **Internal storage › Download › DavidsAPP** (on a PC the Downloads folder). «Ordner öffnen» shows it in the file manager. The admin can choose another folder under **Admin › Daten & Archiv › Ablageordner**.
 
 > There is no back door: if you lose the admin password, recovery code and team codes, the data cannot be recovered. Make regular backups (Admin › Daten & Archiv).
 
