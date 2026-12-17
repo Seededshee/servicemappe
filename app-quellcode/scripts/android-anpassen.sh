@@ -20,6 +20,15 @@ sed -i -E "s/(versionCode[ =]+)[0-9]+/\1$BUILD/; s/(versionName[ =]+)\"[^\"]*\"/
 grep -Eq "versionCode[ =]+$BUILD" "$G" && grep -Eq "versionName[ =]+\"$VER\"" "$G" || { echo "versionCode/versionName liessen sich nicht setzen ($G)."; exit 1; }
 echo "   Version $VER, versionCode $BUILD"
 
+echo "1b. Übersetzer (Google ML Kit, auf dem Gerät)"
+if ! grep -q "com.google.mlkit:translate" "$G"; then
+  if grep -qE '^dependencies[[:space:]]*\{' "$G"; then
+    sed -i -E '0,/^dependencies[[:space:]]*\{/s//&\n    implementation "com.google.mlkit:translate:17.0.3"/' "$G"
+  fi
+fi
+grep -q "com.google.mlkit:translate" "$G" || { echo "ML Kit liess sich nicht eintragen ($G)."; exit 1; }
+echo "   ok: ML Kit Translate"
+
 echo "2. App-Symbol"
 for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do mkdir -p "$RES/mipmap-$d"; cp android-res/mipmap-$d/*.png "$RES/mipmap-$d/"; done
 mkdir -p "$RES/mipmap-anydpi-v26"; cp android-res/mipmap-anydpi-v26/*.xml "$RES/mipmap-anydpi-v26/"
