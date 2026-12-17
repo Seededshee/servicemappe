@@ -1,3 +1,10 @@
+## Neu in 2.9.3
+- Oberfläche auf Türkisch (Türkçe) fertig.
+- Kundendokumente und E-Mails auf Türkisch: Rechnungen, Mahnungen, Kostenvoranschläge, Servicerapporte, Formulare SR-01 und IA-01.
+- Neue Einstellung «Land der Firma» (Admin › Sprache & Währung): Ausserhalb der Schweiz stehen in Mahnungen neutrale Rechtshinweise statt «Betreibung», der Verzugszins ist einstellbar, und die App zeigt die wichtigsten Pflichten des Landes (E-Rechnung, Kasse).
+- Neu: Schnittstellen (Datei) unter Admin › Rechnungswesen. Ausgeben: Rechnung als E-Rechnung (UBL 2.1 / Peppol BIS 3.0); die Datei wird nach dem Erzeugen wieder eingelesen und nachgerechnet, nur eine stimmige Datei wird gespeichert. Einlesen: Bankdateien (camt.053/054), Zahlungs- und Kassenlisten (CSV, z. B. SumUp), Kassenexport DSFinV-K (ZIP) und Rückmeldungen zu E-Rechnungen (UBL). Zahlungen werden nur nach Bestätigung übernommen, doppelte erkannt, und eine Übernahme lässt sich rückgängig machen.
+- Übersetzungen korrigiert (alle Sprachen): «Länger als … Tage unverändert», Seitenzahl und Version der Anleitung, Protokolleinträge zum Zahlungsabgleich, doppelter Punkt nach dem Datum auf Kroatisch.
+
 ## Neu in 2.9.2
 - Oberfläche auf Kroatisch (Hrvatski) fertig.
 - Kundendokumente und E-Mails auf Kroatisch: Rechnungen, Mahnungen, Kostenvoranschläge, Servicerapporte, Formulare SR-01 und IA-01.
