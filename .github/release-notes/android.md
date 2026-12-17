@@ -1,3 +1,10 @@
+## Neu in 2.9.6
+- Spanisch: Oberfläche, alle Kundendokumente (Rechnung, Mahnung, Rapporte, Kostenvoranschlag usw.) und E-Mails auf Spanisch; Spanien als Land mit MWST-Sätzen 21 / 10 / 4 / 0 %.
+- Ablageordner: Beim ersten Start nach der Anmeldung führt die App Schritt für Schritt durch die Wahl eines eigenen Ordners (z. B. «DavidsAPP» neu anlegen). Danach landen alle PDFs, Backups, Abgleich-Dateien und Listen dort. Ändern unter Einstellungen › Ablageordner. Android-App: Ordner-Auswahl von Android, die Berechtigung bleibt gespeichert. Windows-App, Chrome und Edge: Ordner-Auswahl des Browsers.
+- Betreff von Installations- und Servicerapport wird jetzt in allen Kundensprachen übersetzt.
+- Protokoll: «Zahlung im Shop» zeigt Karte bzw. bar korrekt an.
+- README: tatsächlich fertige Sprachen und Länder aktualisiert.
+
 ## Neu in 2.9.5
 - Mehrere MWST-Sätze pro Rechnung: Pro Position lässt sich der Satz wählen (z. B. Italien 22 / 10 / 4 %, Deutschland 19 / 7 %, Spanien 21 / 10 / 4 %). Die weiteren Sätze schlägt die App je Land vor; anpassen unter Admin › Sprache & Währung. In der Schweiz erscheint die Auswahl erst, wenn dort weitere Sätze eingetragen sind.
 - Rechnung, Kostenvoranschlag, PDF und Zahlungsbestätigung weisen die MWST je Satz aus; die MWST-Abrechnung zählt Umsatz und Steuer je Satz.

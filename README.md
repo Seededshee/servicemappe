@@ -10,11 +10,11 @@ Beim ersten Start wählt jedes Gerät seine **Sprache**; sie schlägt die passen
 
 | Stand | Sprachen |
 |---|---|
-| ✅ Oberfläche fertig | Deutsch, English, Français, Italiano, Русский, Suomi, Hrvatski, Türkçe |
-| ✅ Kundendokumente und E-Mails fertig | Deutsch, English, Français, Italiano, Русский, Suomi, Hrvatski, Türkçe |
-| 🔧 Übersetzung in Arbeit (Oberfläche und Dokumente) | alle übrigen 21 Sprachen |
+| ✅ Oberfläche fertig | Deutsch, English, Français, Italiano, Español, Русский, Suomi, Hrvatski, Türkçe |
+| ✅ Kundendokumente und E-Mails fertig | Deutsch, English, Français, Italiano, Español, Русский, Suomi, Hrvatski, Türkçe |
+| 🔧 Übersetzung in Arbeit (Oberfläche und Dokumente) | alle übrigen 20 Sprachen, als Nächstes Nederlands |
 
-Die Oberfläche wird Schritt für Schritt übersetzt (Englisch, Französisch, Italienisch, Russisch, Finnisch, Kroatisch und Türkisch sind fertig, als Nächstes Hindi); fehlende Texte erscheinen auf Englisch. Die Daten bleiben dabei unverändert, und die **Suche versteht alle Sprachen gleichzeitig** und ignoriert Akzente und Sonderzeichen (z. B. findet «workshop» oder «atelier» auch «Werkstatt», «cestina» auch «čeština»). *The interface is being translated step by step (English, French, Italian, Russian, Finnish, Croatian and Turkish are done, Hindi comes next). Data stays unchanged, and search understands all languages at once and ignores accents.*
+Die Oberfläche wird Schritt für Schritt übersetzt (Englisch, Französisch, Italienisch, Spanisch, Russisch, Finnisch, Kroatisch und Türkisch sind fertig, als Nächstes Niederländisch, danach Belgien); fehlende Texte erscheinen auf Englisch. Die Daten bleiben dabei unverändert, und die **Suche versteht alle Sprachen gleichzeitig** und ignoriert Akzente und Sonderzeichen (z. B. findet «workshop» oder «atelier» auch «Werkstatt», «cestina» auch «čeština»). *The interface is being translated step by step (English, French, Italian, Spanish, Russian, Finnish, Croatian and Turkish are done, Dutch comes next, then Belgium). Data stays unchanged, and search understands all languages at once and ignores accents.*
 
 **🇩🇪 Deutsch** · [🇬🇧 English](#english)
 
@@ -26,8 +26,8 @@ Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inklusive Mitarbe
 
 | Datei | Für |
 |---|---|
-| **[Davids-APP-2.9.5.apk](Davids-APP-2.9.5.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
-| **[Davids-APP-2.9.5-Setup.exe](Davids-APP-2.9.5-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
+| **[Davids-APP-2.9.6.apk](Davids-APP-2.9.6.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
+| **[Davids-APP-2.9.6-Setup.exe](Davids-APP-2.9.6-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
 
 Datei anklicken, dann rechts auf **Download** («Raw»). Ältere Versionen und die App als HTML-Datei: **[Releases](../../releases)**.
 
@@ -37,22 +37,22 @@ Datei anklicken, dann rechts auf **Download** («Raw»). Ältere Versionen und d
 
 **Sprache des Geräts und Währung:** Vor dem Startbildschirm wird die Sprache gewählt. Sie schlägt die Währung der Firma vor; ändern lässt sich beides unter **Einstellungen › Sprache und Währung** oder **Admin › Sprache & Währung** (eigene Kachel, ganz oben). Den Schweizer QR-Zahlteil gibt es nur in CHF und EUR, bei anderen Währungen steht die IBAN auf der Rechnung. Bestehende Dokumente behalten ihre Währung. Die Sprache der Kundendokumente zeigt direkt Deutsch, Englisch, Französisch, Italienisch und die Gerätesprache; alle weiteren fertigen Sprachen stehen unter «Weitere …». Zur Auswahl stehen alle 156 aktiven Landeswährungen nach ISO 4217: oben die häufigen, darunter alle übrigen alphabetisch; die Namen erscheinen in der Gerätesprache.
 
-**Sprache der Kundendokumente:** Kundendokumente und E-Mails gibt es auf **Deutsch, Englisch, Französisch und Italienisch**: Servicerapport, Installation, Werkstattrapport, Infoblatt, Erste Übersicht, Kostenvoranschlag, Rechnung mit QR-Zahlteil, Mahnungen, Zahlungseinladung und die passenden E-Mail-Texte.
+**Sprache der Kundendokumente:** Kundendokumente und E-Mails gibt es auf **Deutsch, Englisch, Französisch, Italienisch, Spanisch, Russisch, Finnisch, Kroatisch und Türkisch**: Servicerapport, Installation, Werkstattrapport, Infoblatt, Erste Übersicht, Kostenvoranschlag, Rechnung mit QR-Zahlteil, Mahnungen, Zahlungseinladung und die passenden E-Mail-Texte.
 
 So wählst du die Sprache:
 
-1. **Pro Kunde:** im Kunden unter **Sprache der Dokumente und E-Mails** (Deutsch, English, Français, Italiano). Das gilt für alle seine Dokumente.
+1. **Pro Kunde:** im Kunden unter **Sprache der Dokumente und E-Mails** (alle fertigen Sprachen). Das gilt für alle seine Dokumente.
 2. **Pro Auftrag:** im Auftrag lässt sich die Sprache abweichend setzen («Wie Kunde» oder eine feste Sprache).
 3. **Beim Senden:** im Sende-Dialog kann die Sprache von E-Mail und PDF nochmals gewechselt werden.
 
-Beim Import von Kunden (CSV) erkennt die App die Sprache an Angaben wie `fr`, `französisch`, `it`, `italiano`.
-Die Bedienung der App selbst ist zurzeit Deutsch; eine Sprachwahl für die Oberfläche pro Gerät folgt.
+Beim Import von Kunden (CSV) erkennt die App die Sprache an Angaben wie `fr`, `französisch`, `it`, `italiano`, `es`, `español`.
+Die Bedienung der App wählt jedes Gerät selbst (alle fertigen Sprachen); die Anleitungen bleiben Deutsch.
 
 **Texte vor dem PDF anpassen:** Bevor ein Kunden-PDF entsteht, öffnet sich eine **Textmaske** mit allen Texten des Dokuments; was in einem fremdsprachigen Dokument noch deutsch aussieht, steht zuoberst. Was nicht passt, lässt sich von Hand ändern, für dieses Dokument oder für alle Dokumente desselben Kunden. Die Maske lässt sich pro Gerät unter **Einstellungen** ausschalten.
 
 ## 🧾 Steuern, E-Rechnung und Kasse je Land
 
-Kurzer Stand (Version 2.9.5). Die App rechnet und dokumentiert, meldet aber **nichts live an Behörden** und ist **keine zertifizierte Kasse**. Steuerfragen mit dem Treuhänder klären.
+Kurzer Stand (Version 2.9.6). Die App rechnet und dokumentiert, meldet aber **nichts live an Behörden** und ist **keine zertifizierte Kasse**. Steuerfragen mit dem Treuhänder klären.
 
 **Für alle Länder:** mehrere MWST-Sätze pro Rechnung (Satz pro Position, Normalsatz unter Admin › Firma, weitere unter Admin › Sprache & Währung), MWST-Abrechnung je Satz, E-Rechnung UBL 2.1 / Peppol BIS 3.0 (wird nach dem Erzeugen wieder eingelesen und nachgerechnet), Einlesen von Bankdateien (camt), Zahlungslisten (CSV), DSFinV-K und Antworten auf E-Rechnungen. Das «Land der Firma» (Admin › Sprache & Währung) steuert Rechtshinweise in Mahnungen und zeigt die Pflichten des Landes.
 
@@ -62,7 +62,7 @@ Kurzer Stand (Version 2.9.5). Die App rechnet und dokumentiert, meldet aber **ni
 | 🇩🇪 Deutschland | E-Rechnung der App (UBL) ist zulässig (Empfang Pflicht seit 2025, Ausstellen ab 2027/2028). Sätze 19 / 7 / 0 %. Kasse: TSE und DSFinV-K nötig, die App liest nur DSFinV-K-Exporte ein. |
 | 🇦🇹 Österreich | Sätze 20 / 13 / 10 / 0 %, E-Rechnung UBL. Kasse: Registrierkasse (RKSV) nötig, die App ist keine. |
 | 🇮🇹 Italien | FatturaPA (XML) mit Prüfung, je MWST-Satz, Natura, Bollo virtuale und Regime forfettario; Antworten des SdI und .p7m einlesen. Hochladen von Hand im Portal «Fatture e Corrispettivi». Kasse: RT nötig. |
-| 🇪🇸 Spanien | Verifactu ist in Arbeit (Prüfkette, QR-Code, Datensätze). Die Übermittlung an die AEAT macht die App nicht; bis dahin Rechnungen mit zugelassener Software ausstellen. |
+| 🇪🇸 Spanien | Sprache, Dokumente und Sätze 21 / 10 / 4 / 0 % fertig. Verifactu ist in Arbeit (Prüfkette, QR-Code, Datensätze). Die Übermittlung an die AEAT macht die App nicht; bis dahin Rechnungen mit zugelassener Software ausstellen. |
 | 🇫🇷 Frankreich | E-Rechnung über eine zugelassene Plattform (PA) ab 1.9.2026 bzw. 1.9.2027; die UBL-Datei der App kann dort hochgeladen werden. Kasse: NF525. |
 | 🇧🇪 Belgien | E-Rechnung B2B über Peppol seit 2026: UBL-Datei der App über einen Peppol-Zugangspunkt senden. |
 | 🇳🇱 Niederlande | Sätze 21 / 9 / 0 %, E-Rechnung UBL. Sprache und Länderhinweise folgen. |
@@ -90,13 +90,14 @@ Service- und Reparaturbetriebe, Installation und Montage (Elektro, Multimedia, N
 2. **Codes erzeugen** und von Hand auf Papier notieren.
 3. Firmenangaben unter **Admin › Bilanz & Firma › Firma** (Name, Adresse, MWST, IBAN).
 4. Weitere Geräte: **Admin › Abgleich & Geräte › Neuer Mitarbeiter einrichten**.
+5. **Ablageordner wählen:** Die App fragt nach der Anmeldung einmal nach einem Ordner (z. B. «DavidsAPP» neu anlegen). Dort landen alle PDFs, Backups und Listen. Ändern unter **Einstellungen › Ablageordner**. Ohne Wahl: Android «Documents › Davids APP», PC Download-Ordner.
 
 > Es gibt keine Hintertür: Wer Admin-Passwort, Wiederherstellungscode und Codes verliert, kommt nicht mehr an die Daten. Regelmässig ein Backup erstellen (Admin › Daten & Archiv).
 
 ## 📁 Was liegt wo?
 
 ```
-├── Davids-APP-2.9.5.apk / -Setup.exe   ← die Apps
+├── Davids-APP-2.9.6.apk / -Setup.exe   ← die Apps
 ├── anleitungen/     ← Readme.txt, Anleitung.txt und alle PDFs (Deutsch)
 ├── app-quellcode/   ← die App (www/index.html) und alles zum Bauen
 ├── bilder/          ← Logo
@@ -139,8 +140,8 @@ Customer service, sales, order management and business management including staf
 
 | File | For |
 |---|---|
-| **[Davids-APP-2.9.5.apk](Davids-APP-2.9.5.apk)** | Android phone or tablet (Android 7.0 or later) |
-| **[Davids-APP-2.9.5-Setup.exe](Davids-APP-2.9.5-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
+| **[Davids-APP-2.9.6.apk](Davids-APP-2.9.6.apk)** | Android phone or tablet (Android 7.0 or later) |
+| **[Davids-APP-2.9.6-Setup.exe](Davids-APP-2.9.6-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
 
 Click the file, then **Download** («Raw») on the right. Older versions and the app as an HTML file: **[Releases](../../releases)**. The guides and PDFs are in German.
 
@@ -148,29 +149,29 @@ Click the file, then **Download** («Raw») on the right. Older versions and the
 
 **Device language and currency:** the language is chosen before the start screen and suggests the company currency; both can be changed under **Settings › Language and currency** or **Admin › Language & currency** (own tile at the top). The Swiss QR payment part exists only for CHF and EUR; with other currencies the invoice shows the IBAN. Existing documents keep their currency.
 
-**Customer document language:** customer documents and emails are available in **German, English, French and Italian**: service reports, installation and workshop reports, information sheets, initial overviews, quotations, invoices with Swiss QR payment part, reminders, payment requests and the matching email texts.
+**Customer document language:** customer documents and emails are available in **German, English, French, Italian, Spanish, Russian, Finnish, Croatian and Turkish**: service reports, installation and workshop reports, information sheets, initial overviews, quotations, invoices with Swiss QR payment part, reminders, payment requests and the matching email texts.
 
 How to choose the language:
 
-1. **Per customer:** in the customer record under **Language of documents and emails** (Deutsch, English, Français, Italiano). It applies to all of that customer’s documents.
+1. **Per customer:** in the customer record under **Language of documents and emails** (all finished languages). It applies to all of that customer’s documents.
 2. **Per order:** an order can use a different language («Wie Kunde» = as customer, or a fixed language).
 3. **When sending:** the send dialog lets you switch the language of the email and PDF once more.
 
-When importing customers (CSV), the app recognises the language from values such as `en`, `fr`, `it`.
-The app’s own interface is currently in German; an interface language setting per device will follow.
+When importing customers (CSV), the app recognises the language from values such as `en`, `fr`, `it`, `es`.
+Each device chooses its own interface language (all finished languages); the guides stay in German.
 
 **Edit texts before the PDF:** before a customer PDF is created, a **text mask** shows every text of the document, with anything that still looks German listed first. Anything can be changed by hand, for this document or for all documents of the same customer. The mask can be switched off per device under **Einstellungen** (settings).
 
 ### Tax, e-invoicing and tills by country
 
-Short status (version 2.9.5). The app calculates and documents but **reports nothing live to authorities** and is **not a certified till**. Check tax questions with your accountant.
+Short status (version 2.9.6). The app calculates and documents but **reports nothing live to authorities** and is **not a certified till**. Check tax questions with your accountant.
 
 **All countries:** several VAT rates per invoice (rate per item), VAT report per rate, e-invoice UBL 2.1 / Peppol BIS 3.0 (read back and recalculated after creation), import of bank files (camt), payment lists (CSV), DSFinV-K and e-invoice responses.
 
 - **Switzerland, Liechtenstein:** complete (QR-bill, VAT rates, Swiss reminders).
 - **Germany, Austria, France, Belgium, Netherlands:** UBL e-invoice; tills (TSE, RKSV, NF525) not covered.
 - **Italy:** FatturaPA with check, per VAT rate; SdI responses; manual upload in «Fatture e Corrispettivi».
-- **Spain:** Verifactu in progress; transmission to AEAT is not done by the app.
+- **Spain:** language, documents and VAT rates 21 / 10 / 4 / 0 % done; Verifactu in progress; transmission to AEAT is not done by the app.
 - **Portugal, Poland, Hungary, Romania, Croatia, Turkey:** mandatory state systems not covered; the app points to the free official solution.
 
 ### Who is it for?
@@ -183,6 +184,7 @@ Service and repair businesses, installation and fitting (electrical, multimedia,
 2. **Generate the team codes** and write them down on paper.
 3. Enter company details under **Admin › Bilanz & Firma › Firma** (name, address, VAT, IBAN).
 4. More devices: **Admin › Abgleich & Geräte › Neuer Mitarbeiter einrichten**.
+5. **Choose a storage folder:** after signing in the app asks once for a folder (e.g. create «DavidsAPP»). All PDFs, backups and lists go there. Change it under **Settings › Storage folder**. Without a choice: Android «Documents › Davids APP», PC Downloads.
 
 > There is no back door: if you lose the admin password, recovery code and team codes, the data cannot be recovered. Make regular backups (Admin › Daten & Archiv).
 

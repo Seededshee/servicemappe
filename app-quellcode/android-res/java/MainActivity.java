@@ -1,6 +1,24 @@
 package io.github.seededshee.servicemappe;
 
+import android.content.ContentResolver;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.database.Cursor;
+import android.net.Uri;
 import android.os.Bundle;
+import android.provider.DocumentsContract;
+import android.util.Base64;
+import androidx.activity.result.ActivityResult;
+import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 import android.view.View;
 import android.webkit.WebView;
 import androidx.core.graphics.Insets;
@@ -14,6 +32,8 @@ import com.getcapacitor.BridgeActivity;
  * 2. Ränder melden: Wie viel von der App wirklich unter der Statusleiste, der Kamera-Aussparung und den Handytasten liegt,
  *    wird gemessen und als CSS-Variablen --sm-sat/--sm-sar/--sm-sab/--sm-sal (in CSS-Pixeln) an die Seite gegeben.
  *    Die App nimmt davon und von env(safe-area-inset-*) jeweils den grösseren Wert.
+ * 3. Ablageordner (2.9.6): Plugin «Ablage». Die Person wählt einmal einen Ordner mit dem Ordner-Dialog von Android
+ *    (dort lässt sich auch ein neuer Ordner anlegen). Die Berechtigung bleibt gespeichert; alle Dateien der App landen dort.
  */
 public class MainActivity extends BridgeActivity {
 
@@ -26,6 +46,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(AblagePlugin.class);
         super.onCreate(savedInstanceState);
         WebView wv = smWebView();
         if (wv == null) {
@@ -112,5 +133,221 @@ public class MainActivity extends BridgeActivity {
 
     private static String smPx(int px, float dichte) {
         return String.valueOf(Math.round(px / dichte * 10f) / 10f);
+    }
+
+    @CapacitorPlugin(name = "Ablage")
+    public static class AblagePlugin extends Plugin {
+        private static final String PREF = "davidsapp_ablage";
+
+        private SharedPreferences prefs() {
+            return getContext().getSharedPreferences(PREF, 0);
+        }
+
+        private Uri baum() {
+            String u = prefs().getString("uri", null);
+            if (u == null) return null;
+            Uri t = Uri.parse(u);
+            for (android.content.UriPermission p : getContext().getContentResolver().getPersistedUriPermissions()) {
+                if (p.getUri().equals(t) && p.isWritePermission()) return t;
+            }
+            return null;
+        }
+
+        private String ordnerName(Uri t) {
+            try {
+                Uri d = DocumentsContract.buildDocumentUriUsingTree(t, DocumentsContract.getTreeDocumentId(t));
+                Cursor c = getContext().getContentResolver().query(d, new String[]{DocumentsContract.Document.COLUMN_DISPLAY_NAME}, null, null, null);
+                if (c != null) {
+                    try { if (c.moveToFirst()) return c.getString(0); } finally { c.close(); }
+                }
+            } catch (Exception e) { /* Name bleibt leer */ }
+            return "";
+        }
+
+        private String pfad(Uri t) {
+            try {
+                String id = DocumentsContract.getTreeDocumentId(t);
+                int i = id.indexOf(':');
+                String vol = i > 0 ? id.substring(0, i) : id;
+                String rest = i >= 0 ? id.substring(i + 1) : "";
+                return ("primary".equals(vol) ? "Interner Speicher" : vol) + (rest.length() > 0 ? " › " + rest.replace("/", " › ") : "");
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        @PluginMethod
+        public void status(PluginCall call) {
+            JSObject r = new JSObject();
+            Uri t = baum();
+            r.put("ok", t != null);
+            if (t != null) {
+                r.put("name", ordnerName(t));
+                r.put("pfad", pfad(t));
+            } else if (prefs().getString("uri", null) != null) {
+                r.put("verloren", true);
+            }
+            call.resolve(r);
+        }
+
+        @PluginMethod
+        public void waehlen(PluginCall call) {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);
+            try {
+                Uri start = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Documents");
+                i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, start);
+            } catch (Exception e) { /* ohne Startordner */ }
+            startActivityForResult(call, i, "gewaehlt");
+        }
+
+        @ActivityCallback
+        private void gewaehlt(PluginCall call, ActivityResult res) {
+            if (call == null) return;
+            Intent d = res.getData();
+            if (d == null || d.getData() == null) {
+                call.reject("abgebrochen");
+                return;
+            }
+            Uri t = d.getData();
+            try {
+                getContext().getContentResolver().takePersistableUriPermission(t,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            } catch (Exception e) {
+                call.reject("Keine dauerhafte Berechtigung für diesen Ordner");
+                return;
+            }
+            String alt = prefs().getString("uri", null);
+            if (alt != null && !alt.equals(t.toString())) {
+                try {
+                    getContext().getContentResolver().releasePersistableUriPermission(Uri.parse(alt),
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                } catch (Exception e) { /* alte Freigabe war schon weg */ }
+            }
+            prefs().edit().putString("uri", t.toString()).apply();
+            JSObject r = new JSObject();
+            r.put("ok", true);
+            r.put("name", ordnerName(t));
+            r.put("pfad", pfad(t));
+            call.resolve(r);
+        }
+
+        @PluginMethod
+        public void vergessen(PluginCall call) {
+            String alt = prefs().getString("uri", null);
+            if (alt != null) {
+                try {
+                    getContext().getContentResolver().releasePersistableUriPermission(Uri.parse(alt),
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                } catch (Exception e) { /* egal */ }
+            }
+            prefs().edit().remove("uri").apply();
+            call.resolve();
+        }
+
+        private String findeId(Uri t, String name) {
+            Uri kinder = DocumentsContract.buildChildDocumentsUriUsingTree(t, DocumentsContract.getTreeDocumentId(t));
+            Cursor c = getContext().getContentResolver().query(kinder,
+                new String[]{DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME}, null, null, null);
+            if (c == null) return null;
+            try {
+                while (c.moveToNext()) {
+                    if (name.equals(c.getString(1))) return c.getString(0);
+                }
+            } finally {
+                c.close();
+            }
+            return null;
+        }
+
+        @PluginMethod
+        public void schreiben(PluginCall call) {
+            Uri t = baum();
+            if (t == null) { call.reject("Kein Ablageordner"); return; }
+            String name = call.getString("name", "Datei");
+            String mime = call.getString("mime", "application/octet-stream");
+            String data = call.getString("data", "");
+            try {
+                ContentResolver cr = getContext().getContentResolver();
+                Uri root = DocumentsContract.buildDocumentUriUsingTree(t, DocumentsContract.getTreeDocumentId(t));
+                String ziel = name;
+                if (findeId(t, ziel) != null) {
+                    int p = name.lastIndexOf('.');
+                    String stamp = new java.text.SimpleDateFormat("yyyyMMddHHmmss", java.util.Locale.ROOT).format(new java.util.Date());
+                    ziel = p > 0 ? name.substring(0, p) + " " + stamp + name.substring(p) : name + " " + stamp;
+                }
+                Uri neu = DocumentsContract.createDocument(cr, root, mime, ziel);
+                if (neu == null) { call.reject("Datei liess sich nicht anlegen"); return; }
+                OutputStream o = cr.openOutputStream(neu, "w");
+                if (o == null) { call.reject("Datei liess sich nicht öffnen"); return; }
+                try { o.write(Base64.decode(data, Base64.DEFAULT)); } finally { o.close(); }
+                JSObject r = new JSObject();
+                r.put("ok", true);
+                r.put("name", ziel);
+                r.put("ordner", ordnerName(t));
+                call.resolve(r);
+            } catch (Exception e) {
+                call.reject("Speichern im Ablageordner fehlgeschlagen: " + e.getMessage());
+            }
+        }
+
+        @PluginMethod
+        public void liste(PluginCall call) {
+            Uri t = baum();
+            if (t == null) { call.reject("Kein Ablageordner"); return; }
+            JSArray a = new JSArray();
+            try {
+                Uri kinder = DocumentsContract.buildChildDocumentsUriUsingTree(t, DocumentsContract.getTreeDocumentId(t));
+                Cursor c = getContext().getContentResolver().query(kinder, new String[]{
+                    DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_SIZE,
+                    DocumentsContract.Document.COLUMN_LAST_MODIFIED, DocumentsContract.Document.COLUMN_MIME_TYPE}, null, null, null);
+                if (c != null) {
+                    try {
+                        while (c.moveToNext()) {
+                            JSObject f = new JSObject();
+                            f.put("name", c.getString(0));
+                            f.put("size", c.isNull(1) ? 0 : c.getLong(1));
+                            f.put("mtime", c.isNull(2) ? 0 : c.getLong(2));
+                            f.put("type", DocumentsContract.Document.MIME_TYPE_DIR.equals(c.getString(3)) ? "directory" : "file");
+                            a.put(f);
+                        }
+                    } finally {
+                        c.close();
+                    }
+                }
+                JSObject r = new JSObject();
+                r.put("files", a);
+                call.resolve(r);
+            } catch (Exception e) {
+                call.reject("Ordner liess sich nicht lesen: " + e.getMessage());
+            }
+        }
+
+        @PluginMethod
+        public void lesen(PluginCall call) {
+            Uri t = baum();
+            if (t == null) { call.reject("Kein Ablageordner"); return; }
+            String name = call.getString("name", "");
+            try {
+                String id = findeId(t, name);
+                if (id == null) { call.reject("Datei nicht gefunden"); return; }
+                InputStream in = getContext().getContentResolver().openInputStream(DocumentsContract.buildDocumentUriUsingTree(t, id));
+                if (in == null) { call.reject("Datei liess sich nicht öffnen"); return; }
+                ByteArrayOutputStream b = new ByteArrayOutputStream();
+                try {
+                    byte[] buf = new byte[65536];
+                    int n;
+                    while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
+                } finally {
+                    in.close();
+                }
+                JSObject r = new JSObject();
+                r.put("data", Base64.encodeToString(b.toByteArray(), Base64.NO_WRAP));
+                call.resolve(r);
+            } catch (Exception e) {
+                call.reject("Datei liess sich nicht lesen: " + e.getMessage());
+            }
+        }
     }
 }
