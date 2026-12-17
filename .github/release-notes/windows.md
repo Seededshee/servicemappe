@@ -1,3 +1,6 @@
+## Neu in 2.8.12
+- PDF-Ansicht: zusätzlich zum Knopf «Teilen» ein Knopf «Herunterladen» (speichert das PDF direkt).
+
 ## Neu in 2.8.11
 - Änderung aus 2.8.10 rückgängig gemacht: Speichern und Teilen funktionieren wieder wie in 2.8.9 (PDF-Ansicht mit «Teilen», Listen mit «Teilen»).
 
