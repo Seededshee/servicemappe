@@ -1,3 +1,9 @@
+## Neu in 2.14.0
+- Arabisch (العربية): Oberfläche von rechts nach links, Kundendokumente, E-Mails, Formulare SR/IA und Textvorlagen. Die PDFs setzen die arabische Schrift richtig zusammen und richten sie rechts aus. Die App-Anleitung gibt es dafür auf Englisch.
+- Arabische Länder: Länderhinweise und MWST-Sätze für Saudi-Arabien, VAE, Ägypten, Oman, Jordanien, Marokko, Algerien, Tunesien, Bahrain, Libanon, Sudan, Mauretanien, Palästina, Katar, Kuwait, Irak, Syrien, Jemen und Libyen, mit Landessprachen für Dokumente und Ländervorwahlen.
+- Hindi (हिन्दी) für Indien: Oberfläche, Kundendokumente, E-Mails, Formulare SR/IA und Textvorlagen, mit korrekt gesetzter Devanagari-Schrift in den PDFs. GST-Sätze 5 / 40 / 0 % als weitere Sätze. Die App-Anleitung gibt es dafür auf Englisch.
+- Igbo und Yorùbá: zwei Titel im Servicerapport standen noch auf Hausa; korrigiert.
+
 ## Neu in 2.13.0
 - Igbo (Nigeria): Oberfläche, Kundendokumente, E-Mails, Formulare SR/IA und Textvorlagen. Die PDFs enthalten die Igbo-Buchstaben (ị, ọ, ụ, ṅ). Die App-Anleitung gibt es dafür auf Englisch. Damit sind alle drei grossen Landessprachen Nigerias fertig.
 - Datumsangaben in der Oberfläche erscheinen auch auf Igbo.
