@@ -12,6 +12,8 @@ Sie stehen unter ihren eigenen, freien Lizenzen. Die Lizenztexte liegen im Ordne
 | Hanken Grotesk (Schrift) | – | Schrift der App | SIL Open Font License 1.1 | https://github.com/marcologous/hanken-grotesk |
 | Cardo (Schrift, Teilmenge) | – | Schrift in Rechnungen und Briefen | SIL Open Font License 1.1, © 2002–2011 David J. Perry | https://scripts.sil.org/cardo |
 | Carlito (Schrift, Teilmenge) | – | Schrift der Formularvorlagen | SIL Open Font License 1.1, © 2010–2013 tyPoland Łukasz Dziedzic | https://github.com/googlefonts/carlito |
+| @pdf-lib/fontkit | 1.1.1 | eigene Schriften in PDFs einbetten | MIT, © Devon Govett und pdf-lib-Autoren | https://github.com/Hopding/fontkit |
+| Liberation Sans / Liberation Serif (Schrift, Teilmenge) | 2.1 | Kundendokumente in kyrillischer Schrift | SIL Open Font License 1.1, © 2012 Red Hat, Inc. | https://github.com/liberationfonts/liberation-fonts |
 
 Für die Anleitung (`anleitungen/Anleitung.pdf`) wurde die Schrift **Inter** verwendet (SIL Open Font License 1.1, © The Inter Project Authors, https://github.com/rsms/inter).
 
