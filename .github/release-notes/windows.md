@@ -1,3 +1,7 @@
+## Neu in 2.13.0
+- Igbo (Nigeria): Oberfläche, Kundendokumente, E-Mails, Formulare SR/IA und Textvorlagen. Die PDFs enthalten die Igbo-Buchstaben (ị, ọ, ụ, ṅ). Die App-Anleitung gibt es dafür auf Englisch. Damit sind alle drei grossen Landessprachen Nigerias fertig.
+- Datumsangaben in der Oberfläche erscheinen auch auf Igbo.
+
 ## Neu in 2.12.0
 - Yorùbá (Nigeria): Oberfläche, Kundendokumente, E-Mails, Formulare SR/IA und Textvorlagen. Die PDFs enthalten die Yorùbá-Buchstaben (ẹ, ọ, ṣ). Die App-Anleitung gibt es dafür auf Englisch.
 - Datumsangaben in der Oberfläche (Startseite, Monatsübersichten, Versionsstand) erscheinen jetzt auch auf Hausa und Yorùbá statt auf Deutsch.
