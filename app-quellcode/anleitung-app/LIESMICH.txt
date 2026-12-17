@@ -12,5 +12,7 @@ Erzeugen (Python 3 mit Playwright und Chromium, Schrift Inter installiert):
 Texte ändern: nur in de.py / en.py / it.py / fr.py.
   **fett**, [[dunkler Knopf]], [(heller Knopf)]
 
-Die App zeigt die Anleitung in der Sprache des Geräts; ohne passende
-Fassung erscheint die deutsche.
+Die App zeigt die Anleitung in der Sprache des Geräts (Deutsch, Englisch,
+Französisch, Italienisch). Für alle weiteren Sprachen, auch Russisch,
+erscheint die englische Fassung. Weitere Übersetzungen der Anleitung sind
+nicht vorgesehen.
