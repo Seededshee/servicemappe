@@ -10,8 +10,8 @@
      Versionsschutz: servicemappe-proto = Abgleich-Format, servicemappe-canon = Format der Admin-Unterschriften; nur erhöhen,
      wenn sich das Format ändert. Neue Datenarten immer in KINDS eintragen. -->
 <meta name="servicemappe-app" content="servicemappe">
-<meta name="servicemappe-build" content="227">
-<meta name="servicemappe-version" content="2.8.11">
+<meta name="servicemappe-build" content="228">
+<meta name="servicemappe-version" content="2.8.12">
 <meta name="servicemappe-stand" content="2026-12-16">
 <meta name="servicemappe-proto" content="2">
 <meta name="servicemappe-canon" content="1">
@@ -25815,12 +25815,12 @@ function pvSearchBind(ov){
 function pvOpen(title){pvResetSearch();
   var ov=document.getElementById('pdfViewer');if(ov)ov.remove();
   ov=document.createElement('div');ov.className='pdfviewer';ov.id='pdfViewer';
-  ov.innerHTML='<div class="pv-bar"><button class="pv-btn" data-pvz="out" aria-label="Verkleinern">'+I.minus+'</button><button class="pv-btn" data-pvz="in" aria-label="Vergrössern">'+I.plus+'</button><button class="pv-btn" data-pvr aria-label="Drehen">'+I.rotate+'</button><span class="pv-ttl">'+esc(title||'Dokument')+'</span><span class="pv-nav" id="pvNav" hidden><button class="pv-btn sm" data-pvpage="prev" aria-label="Seite zurück"><span class="chv up">'+I.chevR+'</span></button><span class="pv-pg" id="pvPg"></span><button class="pv-btn sm" data-pvpage="next" aria-label="Nächste Seite"><span class="chv dn">'+I.chevR+'</span></button></span><button class="pv-btn" data-pvshare aria-label="Teilen">'+I.share+'</button><button class="pv-btn pv-close" data-pvclose aria-label="Schliessen">'+I.xmark+'</button></div>'+(INFO_ITEM&&INFO_ITEM.search?PV_SEARCH_HTML:'')+'<div class="pv-scroll snap" id="pvScroll"><div class="pv-pages" id="pvPages"><div class="pv-load">Lädt…</div></div></div>';
+  ov.innerHTML='<div class="pv-bar"><button class="pv-btn" data-pvz="out" aria-label="Verkleinern">'+I.minus+'</button><button class="pv-btn" data-pvz="in" aria-label="Vergrössern">'+I.plus+'</button><button class="pv-btn" data-pvr aria-label="Drehen">'+I.rotate+'</button><span class="pv-ttl">'+esc(title||'Dokument')+'</span><span class="pv-nav" id="pvNav" hidden><button class="pv-btn sm" data-pvpage="prev" aria-label="Seite zurück"><span class="chv up">'+I.chevR+'</span></button><span class="pv-pg" id="pvPg"></span><button class="pv-btn sm" data-pvpage="next" aria-label="Nächste Seite"><span class="chv dn">'+I.chevR+'</span></button></span><button class="pv-btn" data-pvdl aria-label="Herunterladen">'+I.download+'</button><button class="pv-btn" data-pvshare aria-label="Teilen">'+I.share+'</button><button class="pv-btn pv-close" data-pvclose aria-label="Schliessen">'+I.xmark+'</button></div>'+(INFO_ITEM&&INFO_ITEM.search?PV_SEARCH_HTML:'')+'<div class="pv-scroll snap" id="pvScroll"><div class="pv-pages" id="pvPages"><div class="pv-load">Lädt…</div></div></div>';
   document.body.appendChild(ov);
   ov.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-pvclose')){infoPdfClose();return}
     if(b.hasAttribute('data-pvr')){infoRotate();return}
-    if(b.hasAttribute('data-pvshare')){pvShare();return}
+    if(b.hasAttribute('data-pvdl')){pvDownload();return}if(b.hasAttribute('data-pvshare')){pvShare();return}
     if(b.dataset.pvz){infoZoom(b.dataset.pvz);return}
     if(b.hasAttribute('data-pvlist')){pvListToggle();return}if(b.dataset.pvhit!=null){pvHitGo(+b.dataset.pvhit,false);return}if(b.dataset.pvsn){pvSearchGo(b.dataset.pvsn==='prev'?-1:1);return}if(b.dataset.pvpage){pvPage(b.dataset.pvpage);return}});
   ov.querySelector('.pv-scroll').addEventListener('scroll',function(){clearTimeout(INFO_PGT);INFO_PGT=setTimeout(infoUpdatePg,60)},{passive:true});pvSearchBind(ov);
@@ -27883,7 +27883,7 @@ function pvDpr(){return Math.min(3,window.devicePixelRatio||1)}
 pvOpen=function(title){pvResetSearch();
   var ov=document.getElementById('pdfViewer');if(ov)ov.remove();
   ov=document.createElement('div');ov.className='pdfviewer pvx';ov.id='pdfViewer';ov.setAttribute('role','dialog');ov.setAttribute('aria-label',title||'Dokument');ov.tabIndex=-1;
-  ov.innerHTML='<div class="pv-bar"><button class="pv-btn pv-close" data-pvclose aria-label="Schliessen">'+I.xmark+'</button><span class="pv-ttl">'+esc(title||'Dokument')+'</span><button class="pv-btn" data-pvshare aria-label="Teilen oder speichern">'+I.share+'</button></div>'+
+  ov.innerHTML='<div class="pv-bar"><button class="pv-btn pv-close" data-pvclose aria-label="Schliessen">'+I.xmark+'</button><span class="pv-ttl">'+esc(title||'Dokument')+'</span><button class="pv-btn" data-pvdl aria-label="Herunterladen">'+I.download+'</button><button class="pv-btn" data-pvshare aria-label="Teilen">'+I.share+'</button></div>'+
     (INFO_ITEM&&INFO_ITEM.search?PV_SEARCH_HTML:'')+
     '<div class="pv-scroll" id="pvScroll"><div class="pv-pages" id="pvPages"><div class="pv-load">Lädt …</div></div></div>'+
     '<div class="pv-tools" role="toolbar" aria-label="Ansicht">'+
@@ -27897,7 +27897,7 @@ pvOpen=function(title){pvResetSearch();
   ov.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-pvclose')){infoPdfClose();return}
     if(b.hasAttribute('data-pvr')){infoRotate();return}
-    if(b.hasAttribute('data-pvshare')){pvShare();return}
+    if(b.hasAttribute('data-pvdl')){pvDownload();return}if(b.hasAttribute('data-pvshare')){pvShare();return}
     if(b.hasAttribute('data-pvfit')){if(PVX)pvZoomTo(Math.abs(PVX.z-1)<0.02?2:1,null);return}
     if(b.dataset.pvz){infoZoom(b.dataset.pvz);return}
     if(b.hasAttribute('data-pvlist')){pvListToggle();return}if(b.dataset.pvhit!=null){pvHitGo(+b.dataset.pvhit,false);return}if(b.dataset.pvsn){pvSearchGo(b.dataset.pvsn==='prev'?-1:1);return}if(b.dataset.pvpage){pvPage(b.dataset.pvpage);return}});
@@ -32730,6 +32730,9 @@ settingsDialog=function(){var r=settingsDialogV24.apply(this,arguments);
     if(ft)dl.insertBefore(c,ft);else dl.appendChild(c)}}catch(x){console.error(x)}
   return r};
 (function(){try{var st=document.createElement('style');st.textContent='.sprgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}.sprbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer;text-align:start;font:inherit}.sprbtn b{font:600 16px/1.25 system-ui,-apple-system,Segoe UI,Roboto,Noto Sans,sans-serif;color:var(--ink)}.sprbtn span{font-size:12px;color:var(--ink);opacity:.7}.sprbtn[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}#sprCur,#setSpr{font-family:system-ui,-apple-system,Segoe UI,Roboto,Noto Sans,sans-serif}';document.head.appendChild(st)}catch(e){}})();
+;/* 2.8.12: PDF-Ansicht mit «Herunterladen» zusätzlich zu «Teilen» */
+async function pvDownload(){if(!PV_BYTES){toast('Kein Dokument zum Herunterladen.');return}var name=PV_NAME||'Dokument.pdf';
+  try{if(await saveFile(name,PV_BYTES,'application/pdf'))toast('PDF gespeichert: '+name)}catch(e){console.error(e);toast('Die Datei liess sich nicht speichern.')}}
 
 /* ===== 2.5: Übersetzung der Oberfläche =====
    Jede Sprache hat ein eigenes Wörterbuch (Deutsch → Sprache). Was fehlt, erscheint auf Englisch, sonst Deutsch.
