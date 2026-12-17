@@ -1,3 +1,8 @@
+## Neu in 2.12.0
+- Yorùbá (Nigeria): Oberfläche, Kundendokumente, E-Mails, Formulare SR/IA und Textvorlagen. Die PDFs enthalten die Yorùbá-Buchstaben (ẹ, ọ, ṣ). Die App-Anleitung gibt es dafür auf Englisch.
+- Datumsangaben in der Oberfläche (Startseite, Monatsübersichten, Versionsstand) erscheinen jetzt auch auf Hausa und Yorùbá statt auf Deutsch.
+- Hinweise aus mehreren Sätzen werden Satz für Satz übersetzt, wenn es den ganzen Text nicht gibt (z. B. «Standardordner» im Ablagedialog).
+
 ## Neu in 2.11.0
 - Hausa (Nigeria): Oberfläche, Kundendokumente, E-Mails, Formulare SR/IA und Textvorlagen. Die PDFs enthalten die Hausa-Buchstaben (ɓ, ɗ, ƙ, ƴ). Die App-Anleitung gibt es dafür auf Englisch.
 - Nigeria: Länderhinweis (MWST 7,5 %, E-Rechnung über das MBS der NRS mit Fristen nach Firmengrösse; die App übermittelt nicht) und Ländervorwahl +234. Libyen: Hinweis «keine MWST» und Vorwahl +218.
