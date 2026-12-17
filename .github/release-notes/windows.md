@@ -1,3 +1,7 @@
+## Neu in 2.9.1
+- Oberfläche auf Finnisch (Suomi) fertig.
+- Kundendokumente und E-Mails auf Finnisch: Rechnungen, Mahnungen, Kostenvoranschläge, Servicerapporte, Formulare SR-01 und IA-01.
+
 ## Neu in 2.9
 - Kundendokumente und E-Mails auf Russisch (Русский): Rechnungen, Mahnungen, Kostenvoranschläge, Servicerapporte, Formulare SR-01 und IA-01. Für kyrillische Schrift bettet die App Liberation Sans und Liberation Serif ein.
 - Sprache der Kundendokumente: direkt Deutsch, Englisch, Französisch, Italienisch und die Gerätesprache (dazu höchstens zwei Sprachen der Firmenwährung). Alle übrigen Sprachen unter «Weitere …» in einem eigenen Fenster.
