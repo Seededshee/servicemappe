@@ -33,7 +33,7 @@ Datei anklicken, dann rechts auf **Download** («Raw»). Ältere Versionen und d
 
 📘 **Erklär-PDFs:** [Was die App kann](anleitungen/Davids-APP_Was-die-App-kann.pdf) · [Sicherheit, Codes und Beispiele](anleitungen/Davids-APP_Sicherheit-Codes-Beispiele.pdf) · [Praxis-Guide für Mitarbeitende](anleitungen/Davids-APP_Praxis-Guide.pdf) · [Anleitung](anleitungen/Anleitung.pdf)
 
-📗 **App-Anleitung nach Sprache:** 🇩🇪 [Deutsch](anleitungen/sprachen/App-Anleitung_DE_Deutsch.pdf) · 🇬🇧 [English](anleitungen/sprachen/App-Anleitung_EN_English.pdf) · 🇫🇷 [Français](anleitungen/sprachen/App-Anleitung_FR_Francais.pdf) · 🇮🇹 [Italiano](anleitungen/sprachen/App-Anleitung_IT_Italiano.pdf) · 🇷🇺 [Русский](anleitungen/sprachen/App-Anleitung_RU_Russkij.pdf) · 🇹🇷 [Türkçe](anleitungen/sprachen/App-Anleitung_TR_Turkce.pdf) · 🇭🇷 [Hrvatski](anleitungen/sprachen/App-Anleitung_HR_Hrvatski.pdf)  
+📗 **App-Anleitung nach Sprache:** 🇩🇪 [Deutsch](anleitungen/sprachen/App-Anleitung_DE_Deutsch.pdf) · 🇬🇧 [English](anleitungen/sprachen/App-Anleitung_EN_English.pdf) · 🇫🇷 [Français](anleitungen/sprachen/App-Anleitung_FR_Francais.pdf) · 🇮🇹 [Italiano](anleitungen/sprachen/App-Anleitung_IT_Italiano.pdf) · 🇷🇺 [Русский](anleitungen/sprachen/App-Anleitung_RU_Russkij.pdf) · 🇹🇷 [Türkçe](anleitungen/sprachen/App-Anleitung_TR_Turkce.pdf) · 🇭🇷 [Hrvatski](anleitungen/sprachen/App-Anleitung_HR_Hrvatski.pdf) · 🇸🇦 [العربية](anleitungen/sprachen/App-Anleitung_AR_Arabiya.pdf) · 🇮🇳 [हिन्दी](anleitungen/sprachen/App-Anleitung_HI_Hindi.pdf)  
 *In der App: Einstellungen › Anleitung zur App, automatisch in der Sprache des Geräts (sonst Englisch).*
 
 ## 🌐 Sprachen und Währung
@@ -49,7 +49,7 @@ So wählst du die Sprache:
 3. **Beim Senden:** im Sende-Dialog kann die Sprache von E-Mail und PDF nochmals gewechselt werden.
 
 Beim Import von Kunden (CSV) erkennt die App die Sprache an Angaben wie `fr`, `französisch`, `it`, `italiano`, `es`, `español`.
-Die Bedienung der App wählt jedes Gerät selbst (alle fertigen Sprachen). Die App-Anleitung gibt es auf Deutsch, Englisch, Französisch, Italienisch, Russisch, Türkisch und Kroatisch (Ordner anleitungen/sprachen); für Spanisch, Niederländisch, Finnisch, Hausa, Yorùbá, Igbo, Arabisch und Hindi gilt die englische. Die übrigen Anleitungen bleiben Deutsch.
+Die Bedienung der App wählt jedes Gerät selbst (alle fertigen Sprachen). Die App-Anleitung gibt es auf Deutsch, Englisch, Französisch, Italienisch, Russisch, Türkisch, Kroatisch, Arabisch und Hindi (Ordner anleitungen/sprachen); für Spanisch, Niederländisch, Finnisch, Hausa, Yorùbá und Igbo gilt die englische. Die übrigen Anleitungen bleiben Deutsch.
 
 **Texte vor dem PDF anpassen:** Bevor ein Kunden-PDF entsteht, öffnet sich eine **Textmaske** mit allen Texten des Dokuments; was in einem fremdsprachigen Dokument noch deutsch aussieht, steht zuoberst. Was nicht passt, lässt sich von Hand ändern, für dieses Dokument oder für alle Dokumente desselben Kunden. Die Maske lässt sich pro Gerät unter **Einstellungen** ausschalten.
 
@@ -105,7 +105,7 @@ Service- und Reparaturbetriebe, Installation und Montage (Elektro, Multimedia, N
 ```
 ├── Davids-APP-2.14.0.apk / -Setup.exe   ← die Apps
 ├── anleitungen/     ← Readme.txt, Anleitung.txt und alle PDFs (Deutsch)
-│   └── sprachen/    ← App-Anleitung als PDF je Sprache (DE, EN, FR, IT, RU, TR, HR)
+│   └── sprachen/    ← App-Anleitung als PDF je Sprache (DE, EN, FR, IT, RU, TR, HR, AR, HI)
 ├── app-quellcode/   ← die App (www/index.html) und alles zum Bauen
 ├── bilder/          ← Logo
 └── rechtliches/     ← Lizenzen der eingebauten fremden Bibliotheken
@@ -165,7 +165,7 @@ How to choose the language:
 3. **When sending:** the send dialog lets you switch the language of the email and PDF once more.
 
 When importing customers (CSV), the app recognises the language from values such as `en`, `fr`, `it`, `es`.
-Each device chooses its own interface language (all finished languages). The app guide is available in German, English, French, Italian, Russian, Turkish and Croatian: 🇩🇪 [Deutsch](anleitungen/sprachen/App-Anleitung_DE_Deutsch.pdf) · 🇬🇧 [English](anleitungen/sprachen/App-Anleitung_EN_English.pdf) · 🇫🇷 [Français](anleitungen/sprachen/App-Anleitung_FR_Francais.pdf) · 🇮🇹 [Italiano](anleitungen/sprachen/App-Anleitung_IT_Italiano.pdf) · 🇷🇺 [Русский](anleitungen/sprachen/App-Anleitung_RU_Russkij.pdf) · 🇹🇷 [Türkçe](anleitungen/sprachen/App-Anleitung_TR_Turkce.pdf) · 🇭🇷 [Hrvatski](anleitungen/sprachen/App-Anleitung_HR_Hrvatski.pdf). The other guides stay in German.
+Each device chooses its own interface language (all finished languages). The app guide is available in German, English, French, Italian, Russian, Turkish, Croatian, Arabic and Hindi: 🇩🇪 [Deutsch](anleitungen/sprachen/App-Anleitung_DE_Deutsch.pdf) · 🇬🇧 [English](anleitungen/sprachen/App-Anleitung_EN_English.pdf) · 🇫🇷 [Français](anleitungen/sprachen/App-Anleitung_FR_Francais.pdf) · 🇮🇹 [Italiano](anleitungen/sprachen/App-Anleitung_IT_Italiano.pdf) · 🇷🇺 [Русский](anleitungen/sprachen/App-Anleitung_RU_Russkij.pdf) · 🇹🇷 [Türkçe](anleitungen/sprachen/App-Anleitung_TR_Turkce.pdf) · 🇭🇷 [Hrvatski](anleitungen/sprachen/App-Anleitung_HR_Hrvatski.pdf) · 🇸🇦 [العربية](anleitungen/sprachen/App-Anleitung_AR_Arabiya.pdf) · 🇮🇳 [हिन्दी](anleitungen/sprachen/App-Anleitung_HI_Hindi.pdf). The other guides stay in German.
 
 **Edit texts before the PDF:** before a customer PDF is created, a **text mask** shows every text of the document, with anything that still looks German listed first. Anything can be changed by hand, for this document or for all documents of the same customer. The mask can be switched off per device under **Einstellungen** (settings).
 
