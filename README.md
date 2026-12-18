@@ -16,7 +16,7 @@ Beim ersten Start wählt jedes Gerät seine **Sprache**; sie schlägt die passen
 |---|---|
 | ✅ Oberfläche fertig | Deutsch, English, Français, Italiano, Español, Nederlands, Русский, Suomi, Hrvatski, Türkçe, Hausa, Yorùbá, Igbo, العربية (Arabisch), हिन्दी (Hindi), Polski, Filipino, 中文 (Chinesisch, traditionell), فارسی (Persisch) |
 | ✅ Kundendokumente und E-Mails fertig | Deutsch, English, Français, Italiano, Español, Nederlands, Русский, Suomi, Hrvatski, Türkçe, Hausa, Yorùbá, Igbo, العربية (Arabisch), हिन्दी (Hindi), Polski, Filipino, 中文 (Chinesisch, traditionell), فارسی (Persisch) |
-| 🕓 Neu in 2.17 und 2.18 (Umsteigen, E-Mail & Kontakte, Webseite und Shop) | Deutsch und English; die übrigen 17 Sprachen folgen mit Version 2.19 (bis dahin erscheinen diese Texte auf Englisch) |
+| ✅ Neu in 2.17 bis 2.19 (Umsteigen, E-Mail & Kontakte, Webseite und Shop, Grafische Elemente) | alle 19 Sprachen, auch die Vorlagen für E-Mail und SMS |
 
 Die Oberfläche wird Schritt für Schritt übersetzt (Englisch, Französisch, Italienisch, Spanisch, Niederländisch, Russisch, Finnisch, Kroatisch, Türkisch, Hausa, Yorùbá, Igbo, Arabisch, Hindi, Polnisch, Filipino, Chinesisch und Persisch sind fertig; Arabisch und Persisch rechts nach links); fehlende Texte erscheinen auf Englisch. Die Daten bleiben dabei unverändert, und die **Suche versteht alle Sprachen gleichzeitig** und ignoriert Akzente und Sonderzeichen (z. B. findet «workshop» oder «atelier» auch «Werkstatt», «cestina» auch «čeština»). *The interface is being translated step by step (English, French, Italian, Spanish, Dutch, Russian, Finnish, Croatian, Turkish, Hausa, Yorùbá, Igbo, Arabic, Hindi, Polish, Filipino, Chinese and Persian are done). Data stays unchanged, and search understands all languages at once and ignores accents.*
 
@@ -30,9 +30,9 @@ Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inklusive Mitarbe
 
 | Datei | Für |
 |---|---|
-| **[Davids-APP-2.18.0.apk](Davids-APP-2.18.0.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
-| **[Davids-APP-2.18.0-Setup.exe](Davids-APP-2.18.0-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
-| **[Davids-APP-2.18.0-Mac.dmg](Davids-APP-2.18.0-Mac.dmg)** | Mac mit Apple-Chip oder Intel, ab macOS 12 (Vorschau) |
+| **[Davids-APP-2.19.0.apk](Davids-APP-2.19.0.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
+| **[Davids-APP-2.19.0-Setup.exe](Davids-APP-2.19.0-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
+| **[Davids-APP-2.19.0-Mac.dmg](Davids-APP-2.19.0-Mac.dmg)** | Mac mit Apple-Chip oder Intel, ab macOS 12 (Vorschau) |
 
 Datei anklicken, dann rechts auf **Download** («Raw»). Ältere Versionen und die App als HTML-Datei: **[Releases](../../releases)**.
 
@@ -85,12 +85,28 @@ Alles läuft über die **eigene `sync.php`** auf dem eigenen Webspace, dieselbe 
 
 Zugangsdaten zu Shop und Mailserver liegen auf dem Server nur verschlüsselt; den Schlüssel hat nur die App. Für den Lagerbestand braucht es bei **WooCommerce** einen REST-API-Schlüssel mit «Lesen/Schreiben», bei **Shopify** eine App im Dev Dashboard mit den Rechten `read_products`, `read_locations` und `write_inventory` (Client-ID und geheimer Schlüssel) oder einen bestehenden Zugriffsschlüssel `shpat_…`.
 
+## 🎨 Grafische Elemente (neu in 2.19)
+
+<p align="center"><img src="bilder/grafik.svg" alt="Grafische Elemente: Logo im Kopf links oder rechts, Akzent- und Zierfarbe, Unterschrift oder Stempel beim Gruss, QR-Code mit Link, Partnerlogos und Zusatzzeile in der Fusszeile; Tabelle, was auf welcher Dokumentart erscheint" width="860"></p>
+
+Das eigene Erscheinungsbild auf allen Dokumenten: **Admin › Grafische Elemente** (Kachel nach «Bilanz & Firma»).
+
+| Element | So geht’s |
+|---|---|
+| **Logo** | PNG, JPG oder SVG. Breite und Höhe in mm (das Seitenverhältnis bleibt), im Kopf **links oder rechts**, Firmenname zusätzlich als Text oder nicht. Auf Formularen (Rapporte, Serviceauftrag) steht das Logo immer links, weil rechts der Titel steht. |
+| **Farben** | Akzentfarbe für den Firmennamen im Kopf und beim Gruss, Zierfarbe für die Raute in der Trennlinie; acht Vorschläge oder die Standardfarben. |
+| **Unterschrift oder Stempel** | Gescannt, am besten als PNG mit durchsichtigem Hintergrund. Erscheint in Briefen (Rechnung, Mahnung, Offerte, Zahlungseinladung) beim Gruss über dem Firmennamen. |
+| **Fusszeile** | Zusatzzeile (z. B. «Mitglied im Fachverband») und bis zu 4 Partnerlogos über der Fusszeile, Höhe in mm. |
+| **QR-Code mit Link** | Zum Beispiel zur Webseite oder zu Bewertungen, mit kurzem Text darunter. Auf Rechnungen steht er auf der ersten Seite beim Gruss, nie neben dem QR-Zahlteil. |
+
+**Wo erscheint was?** Pro Dokumentart ein- und ausschaltbar: Rechnung, Mahnung, Offerte und Kostenvoranschlag, Zahlungseinladung, Gutschrift, Infoblatt, Werkstattbericht, interne Blätter, Rapporte, Serviceauftrag. **«Muster-PDF ansehen»** zeigt die Einstellungen der Seite, bevor sie gespeichert sind; gültig werden sie erst mit **«Speichern»**. Gespeichert wird mit der Unterschrift des Admins: Wird die Einstellung ohne gültige Admin-Unterschrift verändert, nutzt die App sie nicht und meldet es. Solange nichts gespeichert ist, sehen die Dokumente aus wie bisher; ein vorhandenes Logo erscheint neu auch auf Servicerapport und Installationsrapport.
+
 ## ✉️ E-Mail & Kontakte (neu in 2.17)
 
 <p align="center"><img src="bilder/email.svg" alt="E-Mail: Mitarbeiterin und Team-Postfach schreiben über Neue E-Mail; gesendet wird über Mail-App, Teilen, Outlook-Datei oder SMS; alles steht im Postausgang" width="860"></p>
 
 - **Neue E-Mail von überall:** Briefsymbol oben in der Leiste; «E-Mail an Kunden» im Auftrag, beim Kunden und bei den Terminen. Empfänger suchen (Kunden, Kontakte, Team), Kopie und Blindkopie.
-- **Vorlagen** in der Sprache des Kunden (vorerst Deutsch und Englisch): Termin bestätigen, Erinnerung, Verschiebung, Gerät abholbereit, Rückfrage, Dank nach Abschluss. Platzhalter wie `{anrede}`, `{auftrag}`, `{datum}` füllt die App aus; eigene Fassungen unter **Admin › Kunden › E-Mail & Absender**.
+- **Vorlagen** in der Sprache des Kunden (alle 19 Sprachen, auch für SMS; ohne Kunde in der Sprache des Geräts): Termin bestätigen, Erinnerung, Verschiebung, Gerät abholbereit, Rückfrage, Dank nach Abschluss. Platzhalter wie `{anrede}`, `{auftrag}`, `{datum}` füllt die App aus; eigene Fassungen unter **Admin › Kunden › E-Mail & Absender**.
 - **Anhänge:** PDFs des Auftrags, Kalendereinladung (.ics), eigene Dateien.
 - **Senden** über das eigene E-Mail-Programm: Mail-App des Geräts; mit Anhang über «Teilen» (Handy) oder als E-Mail-Datei für Outlook und Thunderbird, die als Entwurf mit Anhang aufgeht. Dazu **SMS** mit Vorlagen. Neu in 2.18: **direkt senden** über den Mailserver der Firma, mit Anhängen (siehe oben).
 - **Absender pro Person:** Geschäfts-E-Mail, Funktion, Direktnummer und eigene Signatur (im Profil oder unter Admin › Benutzer). **Team-Postfächer** wie info@ oder service@. Antworten auf Rechnungen lassen sich an die Buchhaltung leiten.
@@ -115,7 +131,7 @@ Die Bedienung der App wählt jedes Gerät selbst (alle fertigen Sprachen). Die A
 
 ## 🧾 Steuern, E-Rechnung und Kasse je Land
 
-Kurzer Stand (Version 2.18.0). Die App rechnet und dokumentiert, meldet aber **nichts live an Behörden** und ist **keine zertifizierte Kasse**. Steuerfragen mit dem Treuhänder klären.
+Kurzer Stand (Version 2.19.0). Die App rechnet und dokumentiert, meldet aber **nichts live an Behörden** und ist **keine zertifizierte Kasse**. Steuerfragen mit dem Treuhänder klären.
 
 **Für alle Länder:** mehrere MWST-Sätze pro Rechnung (Satz pro Position, Normalsatz unter Admin › Firma, weitere unter Admin › Sprache & Währung), MWST-Abrechnung je Satz, E-Rechnung UBL 2.1 / Peppol BIS 3.0 (wird nach dem Erzeugen wieder eingelesen und nachgerechnet), Einlesen von Bankdateien (camt), Zahlungslisten (CSV), DSFinV-K und Antworten auf E-Rechnungen. Das «Land der Firma» (Admin › Sprache & Währung) steuert Rechtshinweise in Mahnungen und zeigt die Pflichten des Landes.
 
@@ -189,7 +205,7 @@ Service- und Reparaturbetriebe, Installation und Montage (Elektro, Multimedia, N
 ## 📁 Was liegt wo?
 
 ```
-├── Davids-APP-2.18.0.apk / -Setup.exe / -Mac.dmg   ← die Apps
+├── Davids-APP-2.19.0.apk / -Setup.exe / -Mac.dmg   ← die Apps
 ├── anleitungen/     ← Readme.txt, Anleitung.txt und alle PDFs (Deutsch)
 │   └── sprachen/    ← App-Anleitung als PDF je Sprache (DE, EN, FR, IT, RU, TR, HR, AR, HI, PL, TL, ZH, FA)
 ├── app-quellcode/   ← die App (www/index.html) und alles zum Bauen
@@ -215,7 +231,7 @@ node scripts/signieren.mjs www/index.html privat.pem
 GitHub-Secrets für signierte Builds: `ANDROID_KEYSTORE_BASE64` (`base64 -w0 release.p12`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`. Wer den Schlüssel wechselt, muss die App auf den Geräten neu installieren.
 </details>
 
-**Stichworte:** Firmensoftware, Software für neue Firmen, KMU, Auftragsverwaltung, Kundenservice, Reparaturverwaltung, Rechnungsprogramm, QR-Rechnung, Zeiterfassung, CRM, ERP, Schweiz, kostenlos, Open Source, offline, Android, Windows, Mac, macOS, Umstieg, Datenübernahme, Excel-Import, Outlook, Shopify, WooCommerce, Webshop-Anbindung, Kontaktformular, Lagerbestand, SMTP, E-Mail an Kunden, Terminerinnerung.
+**Stichworte:** Firmensoftware, Software für neue Firmen, KMU, Auftragsverwaltung, Kundenservice, Reparaturverwaltung, Rechnungsprogramm, QR-Rechnung, Zeiterfassung, CRM, ERP, Schweiz, kostenlos, Open Source, offline, Android, Windows, Mac, macOS, Umstieg, Datenübernahme, Excel-Import, Outlook, Shopify, WooCommerce, Webshop-Anbindung, Kontaktformular, Lagerbestand, SMTP, E-Mail an Kunden, Terminerinnerung, Firmenlogo, Briefpapier, Corporate Design, Stempel, Unterschrift.
 
 ## Lizenz
 
@@ -239,9 +255,9 @@ Customer service, sales, order management and business management including staf
 
 | File | For |
 |---|---|
-| **[Davids-APP-2.18.0.apk](Davids-APP-2.18.0.apk)** | Android phone or tablet (Android 7.0 or later) |
-| **[Davids-APP-2.18.0-Setup.exe](Davids-APP-2.18.0-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
-| **[Davids-APP-2.18.0-Mac.dmg](Davids-APP-2.18.0-Mac.dmg)** | Mac with Apple chip or Intel, macOS 12 or later (preview) |
+| **[Davids-APP-2.19.0.apk](Davids-APP-2.19.0.apk)** | Android phone or tablet (Android 7.0 or later) |
+| **[Davids-APP-2.19.0-Setup.exe](Davids-APP-2.19.0-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
+| **[Davids-APP-2.19.0-Mac.dmg](Davids-APP-2.19.0-Mac.dmg)** | Mac with Apple chip or Intel, macOS 12 or later (preview) |
 
 Click the file, then **Download** («Raw») on the right. Older versions and the app as an HTML file: **[Releases](../../releases)**. The guides and PDFs are in German.
 
@@ -258,17 +274,23 @@ Click the file, then **Download** («Raw») on the right. Older versions and the
 Everything runs through **your own `sync.php`** on your own web space, the same one used for sync and messenger: no Google, no third-party cloud, no cookies. The server stores **only encrypted data**; only the app can read it.
 
 - **Contact form** for your website with preferred date; the visitor's browser encrypts before sending. Embed code for WordPress, Wix, Jimdo, Squarespace and any other site, or a link that shows the form on a page of its own (e.g. for Instagram or Google). Spam protection without captcha.
-- **Orders** from WooCommerce and Shopify (signed webhook, encrypted on arrival). In the app: take over as purchase order or order, the customer is found or created, items are matched by item no. (SKU), book out of stock, confirm by email.
+- **Orders** from WooCommerce and Shopify (signed webhook, encrypted on arrival). In the app: take over as shop order or order, the customer is found or created, items are matched by item no. (SKU), book out of stock, confirm by email.
 - **Stock levels** back to the shop: comparison table, then «send» (matched by SKU, variants included).
 - **Email direct** via the company mail server (SMTP) or the web space, with attachments, without a mail program. Replies go to the person who writes.
 
 **Set up** (admin, once): download the new `sync.php` under **Admin › Sync & devices** and replace the old one; then **Admin › Switching & interfaces › Connect website, shop and email**. New entries arrive at every sync under **Email & contacts › Inbox**. Shop and mail server credentials are stored on the server only in encrypted form; only the app has the key.
 
+### Graphic elements (new in 2.19)
+
+<p align="center"><img src="bilder/grafik-en.svg" alt="Graphic elements: logo in the header left or right, accent and ornament colour, signature or stamp at the closing, QR code with link, partner logos and an extra line in the footer; table of what appears on which document type" width="860"></p>
+
+**Admin › Graphic elements:** your logo (PNG, JPG or SVG; width and height in mm, left or right in the header, company name as text or not), accent and ornament colours, a scanned **signature or stamp** at the closing of letters, a **footer** with an extra line and up to 4 partner logos, and a **QR code with link** (e.g. to your reviews; on invoices never next to the payment slip). Switch each element on or off per document type. «View sample PDF» shows the settings before saving; they apply only once you «Save» and are signed by the admin. Until then documents look as before.
+
 ### Email & contacts (new in 2.17)
 
 <p align="center"><img src="bilder/email-en.svg" alt="Email: staff member and team mailbox write a new email; it goes out via mail app, share, Outlook file or SMS; everything is in the outbox" width="860"></p>
 
-New email from anywhere (envelope at the top, «Email to customer» in orders, customers and appointments), templates in the customer's language (German and English for now), attachments (order PDFs, calendar invitation, own files), sending through your own mail app, with attachments via share or as an Outlook/Thunderbird email file, and SMS. Each person has their own business address, role, direct number and signature; team mailboxes such as info@ or service@; replies to invoices can go to accounts. «To notify» on the start page confirms appointments and sends reminders the day before; circulars go out as BCC in batches of 40. Since 2.18 emails can also go out directly via the company mail server (see above). Everything is logged in the outbox. The other 17 languages get these new texts with version 2.19 (until then they appear in English).
+New email from anywhere (envelope at the top, «Email to customer» in orders, customers and appointments), templates in the customer's language (all 19 languages, SMS included; without a customer, the device language), attachments (order PDFs, calendar invitation, own files), sending through your own mail app, with attachments via share or as an Outlook/Thunderbird email file, and SMS. Each person has their own business address, role, direct number and signature; team mailboxes such as info@ or service@; replies to invoices can go to accounts. «To notify» on the start page confirms appointments and sends reminders the day before; circulars go out as BCC in batches of 40. Since 2.18 emails can also go out directly via the company mail server (see above). Everything is logged in the outbox. Since 2.19 all of this is available in all 19 languages.
 
 ### Languages and currency
 
@@ -289,7 +311,7 @@ Each device chooses its own interface language (all finished languages). The app
 
 ### Tax, e-invoicing and tills by country
 
-Short status (version 2.18.0). The app calculates and documents but **reports nothing live to authorities** and is **not a certified till**. Check tax questions with your accountant.
+Short status (version 2.19.0). The app calculates and documents but **reports nothing live to authorities** and is **not a certified till**. Check tax questions with your accountant.
 
 **All countries:** several VAT rates per invoice (rate per item), VAT report per rate, e-invoice UBL 2.1 / Peppol BIS 3.0 (read back and recalculated after creation), import of bank files (camt), payment lists (CSV), DSFinV-K and e-invoice responses.
 

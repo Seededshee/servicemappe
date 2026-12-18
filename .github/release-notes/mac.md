@@ -1,3 +1,10 @@
+## Neu in 2.19.0
+- **Grafische Elemente** (Admin › Grafische Elemente, Kachel nach «Bilanz & Firma»): Logo mit Breite und Höhe in mm, im Kopf links oder rechts, Firmenname als Text ein oder aus; Akzent- und Zierfarbe; Unterschrift oder Stempel in Briefen beim Gruss; Fusszeile mit Zusatzzeile und bis zu 4 Partnerlogos; QR-Code mit Link (z. B. zu Bewertungen), auf Rechnungen nie neben dem QR-Zahlteil.
+- **Wo erscheint was?** Jedes Element pro Dokumentart ein- und ausschalten. «Muster-PDF ansehen» zeigt das Ergebnis vor dem Speichern. Gültig wird es erst mit «Speichern», geschützt mit der Unterschrift des Admins. Ohne gespeicherte Einstellungen bleiben die Dokumente wie bisher; ein vorhandenes Logo erscheint neu auch auf Servicerapport und Installationsrapport.
+- **Alle 19 Sprachen:** Die Texte aus 2.17 und 2.18 (Umsteigen, E-Mail & Kontakte, Webseite und Shop) und die neuen Seiten sind jetzt in allen Sprachen übersetzt.
+- **E-Mail- und SMS-Vorlagen in der Sprache des Kunden**, in allen 19 Sprachen, mit Anrede, Wochentag und Gruss der jeweiligen Sprache. Ohne Kunde gilt die Sprache des Geräts; Antworten auf das Kontaktformular gehen in der Sprache des Formulars.
+- Schnappschüsse der Dokumente speichern keine Zugangsdaten (Mailserver, Shops, Server-Schlüssel) mehr mit.
+
 ## Neu in 2.18.0
 - **Webseite und Shop anbinden** über die eigene sync.php (Admin › Umsteigen & Schnittstellen › «Webseite, Shop und E-Mail verbinden»). Auf dem Server liegt nur Verschlüsseltes; lesen kann es nur die App.
 - **Kontaktformular für die Webseite** mit Wunschtermin: Der Browser des Besuchers verschlüsselt, bevor er sendet. Einbau-Code für WordPress, Wix, Jimdo, Squarespace und jede andere Seite, dazu ein Link auf eine eigene Formularseite (z. B. für Instagram oder Google). Ohne Cookies, Spamschutz ohne Captcha.
@@ -21,7 +28,7 @@
 - Die neuen Texte gibt es vorerst auf Deutsch und Englisch; die übrigen 17 Sprachen folgen mit 2.19 (bis dahin auf Englisch).
 
 ## Installation auf dem Mac (Vorschau)
-Davids-APP-2.18.0-Mac.dmg für macOS 12 oder neuer, Apple-Chip (M1 und neuer) oder Intel.
+Davids-APP-2.19.0-Mac.dmg für macOS 12 oder neuer, Apple-Chip (M1 und neuer) oder Intel.
 
 1. DMG doppelklicken und «David’s APP» auf «Applications» (Programme) ziehen.
 2. Die App öffnen. Weil sie nicht bei Apple beglaubigt ist (dafür bräuchte es ein bezahltes Apple-Entwicklerkonto), öffnet macOS sie beim ersten Mal nicht: «Fertig» klicken.
