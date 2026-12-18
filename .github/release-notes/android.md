@@ -1,3 +1,15 @@
+## Neu in 2.17.0
+- **Umsteigen & Schnittstellen** (Admin, ganz vorne): Kunden, Artikel, Termine, offene Rechnungen und die Eröffnungsbilanz aus Excel, CSV, Outlook, Google Kontakte, vCard, bexio, Abacus, Sage, Winbiz, Shopify, WooCommerce oder der Kasse übernehmen. Die App erkennt den Inhalt selbst, zeigt eine Vorschau, überspringt Doppeltes und lässt jede Übernahme rückgängig machen.
+- Offene Rechnungen aus dem alten Programm: eigene Liste mit Fälligkeit; Zahlungen aus Bankdateien (camt) werden automatisch zugeordnet. Sie zählen nicht zu Umsatz und MWST der App.
+- **Daten hinausgeben:** Kunden als CSV oder vCard, Artikel für Shopify, WooCommerce und die Kasse, Termine als Kalenderdatei (.ics), Vorlagen für eigene Listen.
+- **E-Mail & Kontakte:** Briefsymbol oben für eine neue E-Mail von überall, «E-Mail an Kunden» im Auftrag, beim Kunden und bei den Terminen. Vorlagen (Termin bestätigen, Erinnerung, Verschiebung, abholbereit, Rückfrage, Dank) in der Sprache des Kunden, Anhänge (PDFs des Auftrags, Kalendereinladung, eigene Dateien), Senden über die Mail-App, mit Anhang über Teilen oder als E-Mail-Datei für Outlook, dazu SMS. Alles steht im Postausgang.
+- **Absender pro Person:** Geschäfts-E-Mail, Funktion, Direktnummer und eigene Signatur; Team-Postfächer (info@, service@); Antworten auf Rechnungen an die Buchhaltung.
+- Startseite: «Zu benachrichtigen» (Termine bestätigen, am Vortag erinnern). Rundschreiben als Blindkopie in Paketen zu 40 Adressen.
+- **Hinweis, wenn Firmenname oder Adresse fehlen:** im Admin, auf der Startseite und vor dem Erstellen eines Kundendokuments. Dokumente ohne Firmenname tragen nicht mehr «David’s APP» als Absender.
+- **Mac-Version** (Vorschau) für Apple-Chip und Intel.
+- Korrigiert: Der Abgleich-Text («abgeglichen … mit „Server“») erscheint jetzt in allen Sprachen übersetzt.
+- Die neuen Texte gibt es vorerst auf Deutsch und Englisch; die übrigen 17 Sprachen folgen mit 2.19 (bis dahin auf Englisch).
+
 ## Neu in 2.16.0
 - **Vier neue Sprachen (jetzt 19):** Polski, Filipino, 中文（繁體） und فارسی. Jeweils Oberfläche, Kundendokumente, E-Mails, Formulare SR/IA, Textvorlagen, App-Anleitung und Anleitung Messenger.
 - **Chinesisch (traditionell):** eigene Schrift in allen PDFs; Länder Taiwan, Hongkong und Macau (TWD, HKD, MOP).

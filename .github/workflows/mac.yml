@@ -1,0 +1,100 @@
+# Baut die Mac-App aus www/index.html als Disk-Image (DMG) für Apple-Chip und Intel (universal).
+# Vor dem Bauen wird geprüft, ob www/index.html unterschrieben ist; sonst unterschreibt der Schlüssel aus den Secrets sie hier.
+# Die App ist ad hoc signiert (ohne Apple-Entwicklerkonto): Beim ersten Öffnen fragt macOS einmal nach (siehe Release-Text).
+# Läuft bei jedem Push (ausser reinen Text- und Android-Änderungen) und von Hand: Actions › «Mac-App bauen» › Run workflow.
+# Ergebnis: Release «mac-v<Version>» mit Davids-APP-<Version>-Mac.dmg.
+name: Mac-App bauen
+
+on:
+  push:
+    branches: ['**']
+    paths-ignore: ['**.md', 'anleitungen/**', 'bilder/**', 'rechtliches/**', 'LICENSE', '*.apk', '*.exe', '*.dmg', 'app-quellcode/android-res/**', 'app-quellcode/scripts/android-anpassen.sh', 'app-quellcode/capacitor.config.json', 'app-quellcode/package.json', '.github/workflows/android.yml', '.github/workflows/windows.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mac-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dmg:
+    runs-on: macos-latest
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: bash
+        working-directory: app-quellcode
+    steps:
+      - name: Repository holen
+        uses: actions/checkout@v5
+
+      - name: Node 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Rust für Apple-Chip und Intel
+        run: |
+          rustup update stable --no-self-update && rustup default stable
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+
+      - name: Rust-Zwischenspeicher
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app-quellcode/src-tauri -> target
+
+      - name: Version lesen
+        id: ver
+        run: |
+          V=$(grep -o 'name="servicemappe-version" content="[^"]*"' www/index.html | head -1 | sed 's/.*content="//;s/"$//')
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          S="$V"; case "$S" in *.*.*) ;; *) S="$S.0";; esac
+          echo "semver=$S" >> "$GITHUB_OUTPUT"
+          echo "App-Version: $V"
+
+      - name: App-Datei prüfen (Unterschrift des Herausgebers)
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: bash scripts/app-unterschrift.sh
+
+      - name: Mac-App bauen
+        run: npx --yes @tauri-apps/cli@^2 build --target universal-apple-darwin --bundles app --config "{\"version\":\"${{ steps.ver.outputs.semver }}\"}"
+
+      - name: Disk-Image erstellen
+        run: |
+          V="${{ steps.ver.outputs.version }}"
+          APP=$(ls -d src-tauri/target/universal-apple-darwin/release/bundle/macos/*.app | head -1)
+          echo "App: $APP"
+          codesign --verify --verbose=2 "$APP"
+          lipo -archs "$APP/Contents/MacOS/"* || true
+          mkdir -p dmg-inhalt ausgabe
+          cp -R "$APP" dmg-inhalt/
+          ln -s /Applications dmg-inhalt/Applications
+          hdiutil create -volname "David’s APP" -srcfolder dmg-inhalt -ov -format UDZO "ausgabe/Davids-APP-$V-Mac.dmg"
+          ls -la ausgabe
+
+      - name: DMG zum Herunterladen ablegen
+        uses: actions/upload-artifact@v5
+        with:
+          name: Davids-APP-Mac-${{ steps.ver.outputs.version }}
+          path: app-quellcode/ausgabe/*.dmg
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Als Release ablegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.ver.outputs.version }}
+        run: |
+          TAG="mac-v$V"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" ausgabe/*.dmg ../anleitungen/Readme.txt ../anleitungen/Anleitung.txt --clobber
+            gh release edit "$TAG" --notes-file ../.github/release-notes/mac.md
+          else
+            gh release create "$TAG" ausgabe/*.dmg ../anleitungen/Readme.txt ../anleitungen/Anleitung.txt --target "$GITHUB_SHA" --title "David’s APP $V (Mac)" \
+              --notes-file ../.github/release-notes/mac.md
+          fi

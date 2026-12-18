@@ -1,9 +1,10 @@
-DAVID’S APP 2.16.0 – LIES MICH ZUERST
+DAVID’S APP 2.17.0 – LIES MICH ZUERST
 ==================================
 
-15 SPRACHEN
+19 SPRACHEN
 Deutsch, English, Français, Italiano, Español, Nederlands, Suomi,
-Hrvatski, Türkçe, Русский, العربية, हिन्दी, Hausa, Yorùbá, Igbo
+Hrvatski, Türkçe, Русский, العربية, हिन्दी, Hausa, Yorùbá, Igbo,
+Polski, Filipino, 中文（繁體）, فارسی
 Beim ersten Start wählt jedes Gerät seine Sprache. Sie schlägt die
 Währung vor (z. B. Türkçe → TRY), änderbar unter Einstellungen ›
 Sprache und Währung. Oberfläche und Kundendokumente gibt es in allen
@@ -18,7 +19,23 @@ anpassen: die Datei app-quellcode/www/index.html mit dem Wunsch an Claude geben
 die eigene Version.
 
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
-Mitarbeitende in einer App. Läuft auf Android, Windows und im Browser.
+Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
+Browser.
+
+NEU IN 2.17: UMSTEIGEN UND E-MAIL
+  Umsteigen   Admin › Umsteigen & Schnittstellen (ganz vorne):
+              Kunden, Artikel, Termine, offene Rechnungen und die
+              Eröffnungsbilanz aus Excel, Outlook, bexio, Abacus,
+              Sage, Winbiz, Shopify, WooCommerce oder der Kasse
+              übernehmen. Mit Vorschau, jede Übernahme lässt sich
+              rückgängig machen.
+  E-Mail      Briefsymbol oben: neue E-Mail an Kunden von überall,
+              mit Vorlagen, Anhängen und SMS. Jede Person schreibt
+              mit eigener Adresse und Signatur, dazu Team-Postfächer.
+              Termine bestätigen und erinnern auf der Startseite.
+  Mac         Neu als Vorschau (Davids-APP-…-Mac.dmg).
+  Neue Texte vorerst auf Deutsch und Englisch, die übrigen
+  Sprachen folgen mit 2.19.
 
 NEU IN 2.3: Kundendokumente und E-Mails auch auf Französisch und
 Italienisch (Sprache pro Kunde). Vor jedem Kunden-PDF lassen sich
@@ -61,9 +78,11 @@ eigenen freien Lizenzen, siehe rechtliches/THIRD_PARTY_NOTICES.md.)
 
 WELCHE DATEI BRAUCHE ICH?
 -------------------------
-  Davids-APP-2.16.0.apk          →  Android-Handy oder -Tablet
+  Davids-APP-2.17.0.apk          →  Android-Handy oder -Tablet
                                  (ab Android 7.0)
-  Davids-APP-2.16.0-Setup.exe    →  Windows 10 oder 11, 64 Bit
+  Davids-APP-2.17.0-Setup.exe    →  Windows 10 oder 11, 64 Bit
+  Davids-APP-2.17.0-Mac.dmg      →  Mac ab macOS 12, Apple-Chip
+                                 oder Intel (Vorschau)
   Davids-APP_v…_….html        →  PC im Browser (Chrome oder Edge)
 
 
@@ -75,6 +94,10 @@ IN 5 MINUTEN STARTKLAR
    Windows: Setup.exe doppelklicken. Kommt die blaue Warnung:
             «Weitere Informationen» › «Trotzdem ausführen».
             Keine Administratorrechte nötig.
+   Mac:     DMG öffnen, «David’s APP» in «Applications» ziehen.
+            Beim ersten Öffnen blockiert macOS die App (nicht bei
+            Apple beglaubigt): Systemeinstellungen › Datenschutz &
+            Sicherheit › «Dennoch öffnen», Passwort eingeben.
 
 2. App öffnen › «Neues Team gründen».
    Name und Admin-Passwort eingeben (mind. 8 Zeichen, ein
@@ -88,6 +111,10 @@ IN 5 MINUTEN STARTKLAR
 
 5. Firma eintragen: Admin › Bilanz & Firma › Firma
    (Name, Adresse, MWST, IBAN für die QR-Rechnung).
+   Ohne Firmenname und Adresse haben Rechnungen, Offerten und
+   Rapporte keinen korrekten Absender; die App weist darauf hin.
+   Daten aus dem bisherigen Programm übernehmen:
+   Admin › Umsteigen & Schnittstellen.
 
 6. Loslegen: «Neu erfassen» (am Handy das + oben rechts).
 
