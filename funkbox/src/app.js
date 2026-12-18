@@ -6,20 +6,20 @@ const APP_NAME = 'Funkbox', APP_VERSION = 4;
 const EMB = window.FUNKBOX_EMBED || null;
 const DBNAME = EMB && EMB.db ? 'funkbox-' + EMB.db : 'funkbox';   /* in der App: eigener Speicher pro Person */
 /* Sprache: in der App die Sprache der App, sonst die gespeicherte Wahl oder die Sprache des Handys */
-const LANGS = ['de', 'en', 'fr', 'it', 'es', 'nl', 'fi', 'hr', 'tr', 'ru', 'ar', 'hi', 'ha', 'yo', 'ig'];
-const LANG_NAMES = { de: 'Deutsch', en: 'English', fr: 'Français', it: 'Italiano', es: 'Español', nl: 'Nederlands', fi: 'Suomi', hr: 'Hrvatski', tr: 'Türkçe', ru: 'Русский', ar: 'العربية', hi: 'हिन्दी', ha: 'Hausa', yo: 'Yorùbá', ig: 'Igbo' };
+const LANGS = ['de', 'en', 'fr', 'it', 'es', 'nl', 'fi', 'hr', 'tr', 'ru', 'ar', 'hi', 'ha', 'yo', 'ig', 'pl', 'tl', 'fa', 'zh'];
+const LANG_NAMES = { de: 'Deutsch', en: 'English', fr: 'Français', it: 'Italiano', es: 'Español', nl: 'Nederlands', fi: 'Suomi', hr: 'Hrvatski', tr: 'Türkçe', ru: 'Русский', ar: 'العربية', hi: 'हिन्दी', ha: 'Hausa', yo: 'Yorùbá', ig: 'Igbo', pl: 'Polski', tl: 'Filipino', fa: 'فارسی', zh: '中文（繁體）' };
 const LANG = (() => {
-  const ok = l => { l = String(l || '').toLowerCase().slice(0, 2); return LANGS.includes(l) ? l : ''; };
+  const ok = l => { l = String(l || '').toLowerCase(); l = /^fil/.test(l) ? 'tl' : l.slice(0, 2); return LANGS.includes(l) ? l : ''; };
   if (EMB && ok(EMB.lang)) return ok(EMB.lang);
   try { const s = ok(localStorage.getItem('funkbox-lang')); if (s) return s; } catch (e) { }
   for (const l of (navigator.languages || [navigator.language])) if (ok(l)) return ok(l);
   return 'en';
 })();
-const LOC = { de: 'de-CH', en: 'en-GB', fr: 'fr-CH', it: 'it-CH', es: 'es-ES', nl: 'nl-NL', fi: 'fi-FI', hr: 'hr-HR', tr: 'tr-TR', ru: 'ru-RU', ar: 'ar', hi: 'hi-IN', ha: 'ha-NG', yo: 'yo-NG', ig: 'ig-NG' }[LANG];
+const LOC = { de: 'de-CH', en: 'en-GB', fr: 'fr-CH', it: 'it-CH', es: 'es-ES', nl: 'nl-NL', fi: 'fi-FI', hr: 'hr-HR', tr: 'tr-TR', ru: 'ru-RU', ar: 'ar', hi: 'hi-IN', ha: 'ha-NG', yo: 'yo-NG', ig: 'ig-NG', pl: 'pl-PL', tl: 'fil-PH', fa: 'fa-IR-u-nu-latn', zh: 'zh-TW' }[LANG];
 const L10N = (window.FUNKBOX_L10N || {})[LANG] || {};
 /* T('Text {0}', wert): Text in der gewählten Sprache; Deutsch ist die Vorlage */
 function T(s, ...a) { const t = (LANG !== 'de' && L10N[s]) || s; return a.length ? t.replace(/\{(\d)\}/g, (m, i) => a[i] != null ? a[i] : m) : t; }
-document.documentElement.lang = LANG; if (LANG === 'ar') document.documentElement.dir = 'rtl';
+document.documentElement.lang = LANG; if (LANG === 'ar' || LANG === 'fa') document.documentElement.dir = 'rtl';
 const $ = s => document.querySelector(s);
 const te = new TextEncoder(), td = new TextDecoder();
 const S = { me: null, contacts: new Map(), byHint: new Map(), chats: new Map(), cur: null, reply: null, urls: new Map(), dl: new Set(), acks: new Map(), reads: new Map(), net: true, uploading: new Set() };

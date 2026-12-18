@@ -1,4 +1,4 @@
-DAVID’S APP 2.15.1 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.16.0 – AUSFÜHRLICHE ANLEITUNG
 ========================================
 Stand: 16. Dezember 2026
 
@@ -116,7 +116,7 @@ PC im Büro verwenden.
 ---------------------------
 Die App kommt nicht aus dem Play Store, sondern als APK-Datei.
 
-  1. Davids-APP-2.15.1.apk aufs Gerät bringen: herunterladen, per
+  1. Davids-APP-2.16.0.apk aufs Gerät bringen: herunterladen, per
      USB-Kabel kopieren oder per Mail/Cloud schicken.
   2. Die Datei antippen (z. B. in «Dateien» › «Downloads»).
   3. Android fragt: «Aus Sicherheitsgründen ist die Installation
@@ -156,7 +156,7 @@ WICHTIG ZU VERSION 2.1:
 
 5. INSTALLATION AUF WINDOWS
 ---------------------------
-  1. Davids-APP-2.15.1-Setup.exe herunterladen.
+  1. Davids-APP-2.16.0-Setup.exe herunterladen.
   2. Doppelklicken.
   3. Windows SmartScreen zeigt evtl. eine blaue Warnung
      «Der Computer wurde durch Windows geschützt»:
@@ -359,7 +359,7 @@ Der Servicegang (digitales Formular)
 
 Sprache des Geräts und Währung
   Vor dem ersten Startbildschirm wählt jedes Gerät seine Sprache
-  (15 Sprachen). Sie schlägt die Währung vor, z. B. Türkçe → TRY.
+  (19 Sprachen). Sie schlägt die Währung vor, z. B. Türkçe → TRY.
   Die Währung gilt für die ganze Firma und lässt sich unter
   Einstellungen › Sprache und Währung oder unter Admin ›
   Sprache & Währung (eigene Kachel, ganz oben) ändern. Der Schweizer
