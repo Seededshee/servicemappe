@@ -1,6 +1,9 @@
+## Neu in 2.14.2
+- Israel aus der Länderliste gestrichen.
+
 ## Neu in 2.14.1
 - Sprachauswahl zeigt nur noch die 15 fertigen Sprachen (Deutsch, English, Français, Italiano, Español, Nederlands, Suomi, Hrvatski, Türkçe, Русский, العربية, हिन्दी, Hausa, Yorùbá, Igbo). Geräte, die eine noch nicht fertige Sprache gewählt hatten, zeigen English.
-- Land der Firma: Landessprachen für Dokumente jetzt für alle Länder geprüft und ergänzt, z. B. Australien, Grossbritannien, Irland, USA, Südafrika, Ghana, Kenia (English), Mexiko, Argentinien (Español), Deutschland, Österreich, Liechtenstein, Luxemburg, Frankreich, Italien, Finnland, Kroatien, Bosnien und Herzegowina, Türkei, Russland, Israel.
+- Land der Firma: Landessprachen für Dokumente jetzt für alle Länder geprüft und ergänzt, z. B. Australien, Grossbritannien, Irland, USA, Südafrika, Ghana, Kenia (English), Mexiko, Argentinien (Español), Deutschland, Österreich, Liechtenstein, Luxemburg, Frankreich, Italien, Finnland, Kroatien, Bosnien und Herzegowina, Türkei, Russland.
 - App-Anleitung auf Arabisch und Hindi.
 
 ## Neu in 2.14.0
