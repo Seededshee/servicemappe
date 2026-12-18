@@ -2,6 +2,10 @@
 
 # David’s APP
 
+**Umsteigen ohne Cloud:** Kunden, Artikel, Termine, offene Rechnungen und die Eröffnungsbilanz aus Excel, Outlook, bexio, Abacus, Sage, Winbiz, Shopify, WooCommerce oder der Kasse in einem Schritt übernehmen, mit Vorschau und rückgängig machbar. Danach läuft der ganze Betrieb in einer App: auf Android, Windows, Mac und im Browser, ohne Abo. *Switch from Excel, Outlook, bexio, Shopify and others in one step: no cloud, no subscription ([English](#english)).*
+
+<p align="center"><img src="bilder/umsteigen.svg" alt="Umsteigen: Excel, Outlook, bexio, Shopify, Kasse und Bank fliessen in David’s APP; heraus kommen PDF und E-Rechnung, Listen für Shop und Kasse, Kalender und vCard" width="860"></p>
+
 ## 🌐 19 Sprachen · 19 languages
 
 🇩🇪 Deutsch · 🇬🇧 English · 🇫🇷 Français · 🇮🇹 Italiano · 🇪🇸 Español · 🇳🇱 Nederlands · 🇫🇮 Suomi · 🇭🇷 Hrvatski · 🇹🇷 Türkçe · 🇷🇺 Русский · 🇸🇦 العربية · 🇮🇳 हिन्दी · 🇳🇬 Hausa · 🇳🇬 Yorùbá · 🇳🇬 Igbo · 🇵🇱 Polski · 🇵🇭 Filipino · 🇹🇼 中文（繁體） · 🇮🇷 فارسی
@@ -12,6 +16,7 @@ Beim ersten Start wählt jedes Gerät seine **Sprache**; sie schlägt die passen
 |---|---|
 | ✅ Oberfläche fertig | Deutsch, English, Français, Italiano, Español, Nederlands, Русский, Suomi, Hrvatski, Türkçe, Hausa, Yorùbá, Igbo, العربية (Arabisch), हिन्दी (Hindi), Polski, Filipino, 中文 (Chinesisch, traditionell), فارسی (Persisch) |
 | ✅ Kundendokumente und E-Mails fertig | Deutsch, English, Français, Italiano, Español, Nederlands, Русский, Suomi, Hrvatski, Türkçe, Hausa, Yorùbá, Igbo, العربية (Arabisch), हिन्दी (Hindi), Polski, Filipino, 中文 (Chinesisch, traditionell), فارسی (Persisch) |
+| 🕓 Neu in 2.17 (Umsteigen, E-Mail & Kontakte) | Deutsch und English; die übrigen 17 Sprachen folgen mit Version 2.19 (bis dahin erscheinen diese Texte auf Englisch) |
 
 Die Oberfläche wird Schritt für Schritt übersetzt (Englisch, Französisch, Italienisch, Spanisch, Niederländisch, Russisch, Finnisch, Kroatisch, Türkisch, Hausa, Yorùbá, Igbo, Arabisch, Hindi, Polnisch, Filipino, Chinesisch und Persisch sind fertig; Arabisch und Persisch rechts nach links); fehlende Texte erscheinen auf Englisch. Die Daten bleiben dabei unverändert, und die **Suche versteht alle Sprachen gleichzeitig** und ignoriert Akzente und Sonderzeichen (z. B. findet «workshop» oder «atelier» auch «Werkstatt», «cestina» auch «čeština»). *The interface is being translated step by step (English, French, Italian, Spanish, Dutch, Russian, Finnish, Croatian, Turkish, Hausa, Yorùbá, Igbo, Arabic, Hindi, Polish, Filipino, Chinese and Persian are done). Data stays unchanged, and search understands all languages at once and ignores accents.*
 
@@ -19,21 +24,54 @@ Die Oberfläche wird Schritt für Schritt übersetzt (Englisch, Französisch, It
 
 > **100 % mit KI erstellt – mit Claude AI von Anthropic.** Darum lässt sich die App einfach anpassen: `app-quellcode/www/index.html` zusammen mit dem eigenen Wunsch an Claude geben («füge ein Feld für … hinzu») – fertig ist die eigene Version.
 
-Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inklusive Mitarbeitende in einer App, für kleine Firmen mit Kundenservice und Verkauf. Die ganze App ist **eine einzige HTML-Datei** und läuft im Browser, auf Android und auf Windows. Ohne Abo, ohne Cloud: Die Daten bleiben verschlüsselt auf den eigenen Geräten.
+Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inklusive Mitarbeitende in einer App, für kleine Firmen mit Kundenservice und Verkauf. Die ganze App ist **eine einzige HTML-Datei** und läuft im Browser, auf Android, Windows und Mac. Ohne Abo, ohne Cloud: Die Daten bleiben verschlüsselt auf den eigenen Geräten.
 
 ## ⬇️ Herunterladen
 
 | Datei | Für |
 |---|---|
-| **[Davids-APP-2.16.0.apk](Davids-APP-2.16.0.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
-| **[Davids-APP-2.16.0-Setup.exe](Davids-APP-2.16.0-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
+| **[Davids-APP-2.17.0.apk](Davids-APP-2.17.0.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
+| **[Davids-APP-2.17.0-Setup.exe](Davids-APP-2.17.0-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
+| **[Davids-APP-2.17.0-Mac.dmg](Davids-APP-2.17.0-Mac.dmg)** | Mac mit Apple-Chip oder Intel, ab macOS 12 (Vorschau) |
 
 Datei anklicken, dann rechts auf **Download** («Raw»). Ältere Versionen und die App als HTML-Datei: **[Releases](../../releases)**.
+
+**Mac (Vorschau, ohne Apple-Zertifikat):** DMG öffnen und «David’s APP» in «Applications» (Programme) ziehen. Weil die App nicht bei Apple beglaubigt ist, öffnet macOS sie beim ersten Mal nicht: **Systemeinstellungen › Datenschutz & Sicherheit › «Dennoch öffnen»**, Passwort eingeben. Danach startet sie normal. Meldet macOS «beschädigt», hilft im Terminal `xattr -cr "/Applications/David’s APP.app"`. PDFs und Exporte landen im Ordner «Downloads».
 
 📘 **Erklär-PDFs:** [Was die App kann](anleitungen/Davids-APP_Was-die-App-kann.pdf) · [Sicherheit, Codes und Beispiele](anleitungen/Davids-APP_Sicherheit-Codes-Beispiele.pdf) · [Praxis-Guide für Mitarbeitende](anleitungen/Davids-APP_Praxis-Guide.pdf) · [Anleitung](anleitungen/Anleitung.pdf)
 
 📗 **App-Anleitung nach Sprache:** 🇩🇪 [Deutsch](anleitungen/sprachen/App-Anleitung_DE_Deutsch.pdf) · 🇬🇧 [English](anleitungen/sprachen/App-Anleitung_EN_English.pdf) · 🇫🇷 [Français](anleitungen/sprachen/App-Anleitung_FR_Francais.pdf) · 🇮🇹 [Italiano](anleitungen/sprachen/App-Anleitung_IT_Italiano.pdf) · 🇷🇺 [Русский](anleitungen/sprachen/App-Anleitung_RU_Russkij.pdf) · 🇹🇷 [Türkçe](anleitungen/sprachen/App-Anleitung_TR_Turkce.pdf) · 🇭🇷 [Hrvatski](anleitungen/sprachen/App-Anleitung_HR_Hrvatski.pdf) · 🇸🇦 [العربية](anleitungen/sprachen/App-Anleitung_AR_Arabiya.pdf) · 🇮🇳 [हिन्दी](anleitungen/sprachen/App-Anleitung_HI_Hindi.pdf) · 🇵🇱 [Polski](anleitungen/sprachen/App-Anleitung_PL_Polski.pdf) · 🇵🇭 [Filipino](anleitungen/sprachen/App-Anleitung_TL_Filipino.pdf) · 🇹🇼 [中文](anleitungen/sprachen/App-Anleitung_ZH_Zhongwen.pdf) · 🇮🇷 [فارسی](anleitungen/sprachen/App-Anleitung_FA_Farsi.pdf)  
 *In der App: Einstellungen › Anleitung zur App, automatisch in der Sprache des Geräts (sonst Englisch).*
+
+## 🔄 Umsteigen & Schnittstellen (neu in 2.17)
+
+Wer heute mit mehreren Programmen arbeitet (Excel-Listen, Outlook, bexio, Abacus, Sage, Winbiz, Webshop, Kasse), nimmt seine Daten in einem Schritt mit: **Admin › Umsteigen & Schnittstellen**, ganz vorne im Admin.
+
+1. Datei aus dem alten Programm wählen oder hineinziehen: Excel (.xlsx), CSV, vCard, Kalender (.ics), Bankdatei (camt), E-Rechnung (XML), Kassenexport (ZIP).
+2. Die App erkennt selbst, was drinsteht, ordnet die Spalten zu und zeigt eine **Vorschau**: neu, schon vorhanden (wird übersprungen), doppelt in der Datei, ohne Preis. Die Zuordnung lässt sich von Hand ändern.
+3. «Übernehmen». Unter **Letzte Übernahmen** lässt sich jede Übernahme **rückgängig machen**; was inzwischen verwendet oder geändert wurde, bleibt.
+
+| Was | Woher |
+|---|---|
+| Kunden und Kontakte | Excel, CSV, Outlook, Google Kontakte, Apple und Thunderbird (vCard), bexio, Abacus, Sage, Winbiz, Shopify |
+| Artikel und Preise | Excel, CSV, Shopify, WooCommerce, SumUp, Zettle, bexio (Varianten einzeln, Preise inkl. MWST) |
+| Termine | Kalenderdatei (.ics) aus Outlook, Apple, Thunderbird, auch wiederkehrende; Outlook-Kalender als Tabelle |
+| Offene Rechnungen | Liste aus dem alten Programm; Zahlungen aus Bankdateien werden automatisch zugeordnet. Sie zählen nicht zu Umsatz und MWST der App. |
+| Eröffnungsbilanz | Kontensalden (Konto und Betrag), mit Prüfung, ob Aktiven und Passiven ausgeglichen sind |
+| Zahlungen und Kasse | camt.053/054, Zahlungs- und Kassenlisten (CSV), DSFinV-K (ZIP), E-Rechnung |
+
+**Daten hinausgeben** für Webshop, Kasse und Kalender: Kunden als CSV oder vCard, Artikel für Shopify (als Entwurf), WooCommerce und die Kasse, Termine als Kalenderdatei (.ics), offene Rechnungen als CSV, dazu Vorlagen für eigene Listen. Geplant für die nächste Etappe (2.18): die eigene Webseite direkt über die eigene `sync.php` anbinden (Kontaktformular mit Terminwunsch, Bestellungen aus WooCommerce und Shopify, Lagerbestand zurück) und E-Mails direkt über den eigenen Server senden.
+
+## ✉️ E-Mail & Kontakte (neu in 2.17)
+
+<p align="center"><img src="bilder/email.svg" alt="E-Mail: Mitarbeiterin und Team-Postfach schreiben über Neue E-Mail; gesendet wird über Mail-App, Teilen, Outlook-Datei oder SMS; alles steht im Postausgang" width="860"></p>
+
+- **Neue E-Mail von überall:** Briefsymbol oben in der Leiste; «E-Mail an Kunden» im Auftrag, beim Kunden und bei den Terminen. Empfänger suchen (Kunden, Kontakte, Team), Kopie und Blindkopie.
+- **Vorlagen** in der Sprache des Kunden (vorerst Deutsch und Englisch): Termin bestätigen, Erinnerung, Verschiebung, Gerät abholbereit, Rückfrage, Dank nach Abschluss. Platzhalter wie `{anrede}`, `{auftrag}`, `{datum}` füllt die App aus; eigene Fassungen unter **Admin › Kunden › E-Mail & Absender**.
+- **Anhänge:** PDFs des Auftrags, Kalendereinladung (.ics), eigene Dateien.
+- **Senden** über das eigene E-Mail-Programm: Mail-App des Geräts; mit Anhang über «Teilen» (Handy) oder als E-Mail-Datei für Outlook und Thunderbird, die als Entwurf mit Anhang aufgeht. Dazu **SMS** mit Vorlagen.
+- **Absender pro Person:** Geschäfts-E-Mail, Funktion, Direktnummer und eigene Signatur (im Profil oder unter Admin › Benutzer). **Team-Postfächer** wie info@ oder service@. Antworten auf Rechnungen lassen sich an die Buchhaltung leiten.
+- **Zu benachrichtigen** auf der Startseite: Termine der nächsten 14 Tage bestätigen und am Vortag erinnern. **Rundschreiben** als Blindkopie in Paketen zu 40 Adressen. Alles steht im **Postausgang** und beim Auftrag.
 
 ## 🌐 Sprachen und Währung
 
@@ -54,7 +92,7 @@ Die Bedienung der App wählt jedes Gerät selbst (alle fertigen Sprachen). Die A
 
 ## 🧾 Steuern, E-Rechnung und Kasse je Land
 
-Kurzer Stand (Version 2.16.0). Die App rechnet und dokumentiert, meldet aber **nichts live an Behörden** und ist **keine zertifizierte Kasse**. Steuerfragen mit dem Treuhänder klären.
+Kurzer Stand (Version 2.17.0). Die App rechnet und dokumentiert, meldet aber **nichts live an Behörden** und ist **keine zertifizierte Kasse**. Steuerfragen mit dem Treuhänder klären.
 
 **Für alle Länder:** mehrere MWST-Sätze pro Rechnung (Satz pro Position, Normalsatz unter Admin › Firma, weitere unter Admin › Sprache & Währung), MWST-Abrechnung je Satz, E-Rechnung UBL 2.1 / Peppol BIS 3.0 (wird nach dem Erzeugen wieder eingelesen und nachgerechnet), Einlesen von Bankdateien (camt), Zahlungslisten (CSV), DSFinV-K und Antworten auf E-Rechnungen. Das «Land der Firma» (Admin › Sprache & Währung) steuert Rechtshinweise in Mahnungen und zeigt die Pflichten des Landes.
 
@@ -118,26 +156,27 @@ Service- und Reparaturbetriebe, Installation und Montage (Elektro, Multimedia, N
 
 1. App öffnen › **Neues Team gründen** (wer das tut, wird Admin).
 2. **Codes erzeugen** und von Hand auf Papier notieren.
-3. Firmenangaben unter **Admin › Bilanz & Firma › Firma** (Name, Adresse, MWST, IBAN).
+3. Firmenangaben unter **Admin › Bilanz & Firma › Firma** (Name, Adresse, MWST, IBAN). Ohne Firmenname und Adresse haben Rechnungen, Offerten und Rapporte keinen korrekten Absender; die App weist darauf hin.
+   Daten aus dem bisherigen Programm: **Admin › Umsteigen & Schnittstellen**.
 4. Weitere Geräte: **Admin › Abgleich & Geräte › Neuer Mitarbeiter einrichten**.
-5. **Ablageordner:** Alle PDFs, Backups und Listen landen auf Android in **Interner Speicher › Download › DavidsAPP** (am PC im Download-Ordner). «Ordner öffnen» zeigt ihn im Dateimanager. Einen anderen Ordner wählt der Admin unter **Admin › Daten & Archiv › Ablageordner**.
+5. **Ablageordner:** Alle PDFs, Backups und Listen landen auf Android in **Interner Speicher › Download › DavidsAPP** (am PC und Mac im Download-Ordner). «Ordner öffnen» zeigt ihn im Dateimanager. Einen anderen Ordner wählt der Admin unter **Admin › Daten & Archiv › Ablageordner**.
 
 > Es gibt keine Hintertür: Wer Admin-Passwort, Wiederherstellungscode und Codes verliert, kommt nicht mehr an die Daten. Regelmässig ein Backup erstellen (Admin › Daten & Archiv).
 
 ## 📁 Was liegt wo?
 
 ```
-├── Davids-APP-2.16.0.apk / -Setup.exe   ← die Apps
+├── Davids-APP-2.17.0.apk / -Setup.exe / -Mac.dmg   ← die Apps
 ├── anleitungen/     ← Readme.txt, Anleitung.txt und alle PDFs (Deutsch)
 │   └── sprachen/    ← App-Anleitung als PDF je Sprache (DE, EN, FR, IT, RU, TR, HR, AR, HI, PL, TL, ZH, FA)
 ├── app-quellcode/   ← die App (www/index.html) und alles zum Bauen
 ├── funkbox/         ← der Messenger einzeln (funkbox.php, Quellcode)
 │   └── anleitungen/ ← Anleitung Messenger als PDF je Sprache (19 Sprachen)
-├── bilder/          ← Logo
+├── bilder/          ← Logo und Schemas
 └── rechtliches/     ← Lizenzen der eingebauten fremden Bibliotheken
 ```
 
-**Selbst bauen:** GitHub Actions bauen APK (`android.yml`, Capacitor) und Setup-EXE (`windows.yml`, Tauri) bei jedem Push. Neue Version: in `app-quellcode/www/index.html` oben `servicemappe-build`, `-version` und `-stand` anpassen, pushen. Eigene Ausgabe mit eigenem Signierschlüssel:
+**Selbst bauen:** GitHub Actions bauen APK (`android.yml`, Capacitor), Setup-EXE (`windows.yml`, Tauri) und Mac-DMG (`mac.yml`, Tauri) bei jedem Push. Neue Version: in `app-quellcode/www/index.html` oben `servicemappe-build`, `-version` und `-stand` anpassen, pushen. Eigene Ausgabe mit eigenem Signierschlüssel:
 
 <details><summary>Schritte anzeigen</summary>
 
@@ -153,7 +192,7 @@ node scripts/signieren.mjs www/index.html privat.pem
 GitHub-Secrets für signierte Builds: `ANDROID_KEYSTORE_BASE64` (`base64 -w0 release.p12`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`. Wer den Schlüssel wechselt, muss die App auf den Geräten neu installieren.
 </details>
 
-**Stichworte:** Firmensoftware, Software für neue Firmen, KMU, Auftragsverwaltung, Kundenservice, Reparaturverwaltung, Rechnungsprogramm, QR-Rechnung, Zeiterfassung, CRM, ERP, Schweiz, kostenlos, Open Source, offline, Android, Windows.
+**Stichworte:** Firmensoftware, Software für neue Firmen, KMU, Auftragsverwaltung, Kundenservice, Reparaturverwaltung, Rechnungsprogramm, QR-Rechnung, Zeiterfassung, CRM, ERP, Schweiz, kostenlos, Open Source, offline, Android, Windows, Mac, macOS, Umstieg, Datenübernahme, Excel-Import, Outlook, Shopify, WooCommerce, E-Mail an Kunden, Terminerinnerung.
 
 ## Lizenz
 
@@ -165,18 +204,35 @@ GitHub-Secrets für signierte Builds: `ANDROID_KEYSTORE_BASE64` (`base64 -w0 rel
 
 ## 🇬🇧 English
 
+**Switch without the cloud:** bring customers, items, appointments, open invoices and the opening balance from Excel, Outlook, bexio, Abacus, Sage, Winbiz, Shopify, WooCommerce or your POS in one step, with a preview and undo. Then the whole business runs in one app on Android, Windows, Mac and in the browser, without a subscription.
+
+<p align="center"><img src="bilder/umsteigen-en.svg" alt="Switching: Excel, Outlook, bexio, Shopify, POS and bank files flow into David’s APP; out come PDF and e-invoice, lists for shop and POS, calendar and vCard" width="860"></p>
+
 > **100 % created with AI – with Claude AI by Anthropic.** That makes it easy to adapt: give `app-quellcode/www/index.html` to Claude together with your request («add a field for …») and you have your own version.
 
-Customer service, sales, order management and business management including staff in one app, for small companies with customer service and sales. The whole app is **a single HTML file** and runs in the browser, on Android and on Windows. No subscription, no cloud: data stays encrypted on your own devices.
+Customer service, sales, order management and business management including staff in one app, for small companies with customer service and sales. The whole app is **a single HTML file** and runs in the browser, on Android, Windows and Mac. No subscription, no cloud: data stays encrypted on your own devices.
 
 ### Download
 
 | File | For |
 |---|---|
-| **[Davids-APP-2.16.0.apk](Davids-APP-2.16.0.apk)** | Android phone or tablet (Android 7.0 or later) |
-| **[Davids-APP-2.16.0-Setup.exe](Davids-APP-2.16.0-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
+| **[Davids-APP-2.17.0.apk](Davids-APP-2.17.0.apk)** | Android phone or tablet (Android 7.0 or later) |
+| **[Davids-APP-2.17.0-Setup.exe](Davids-APP-2.17.0-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
+| **[Davids-APP-2.17.0-Mac.dmg](Davids-APP-2.17.0-Mac.dmg)** | Mac with Apple chip or Intel, macOS 12 or later (preview) |
 
 Click the file, then **Download** («Raw») on the right. Older versions and the app as an HTML file: **[Releases](../../releases)**. The guides and PDFs are in German.
+
+**Mac (preview, without Apple certificate):** open the DMG and drag «David’s APP» to «Applications». The app is not notarised by Apple, so macOS will not open it the first time: **System Settings › Privacy & Security › «Open Anyway»**, enter your password. After that it starts normally. If macOS says the app is «damaged», run `xattr -cr "/Applications/David’s APP.app"` in Terminal. PDFs and exports are saved in «Downloads».
+
+### Switching & interfaces (new in 2.17)
+
+**Admin › Switching & interfaces** (at the very front of Admin): choose or drop a file from your old program (Excel .xlsx, CSV, vCard, calendar .ics, bank file camt, e-invoice XML, POS export ZIP). The app recognises customers, items, appointments, open invoices, opening balances and payments, maps the columns and shows a **preview** (new, already there, duplicate). Every import can be **undone** under «Recent imports». Open invoices from the old program get their own list, and payments from bank files are matched to them automatically. **Export** customers as CSV or vCard, items for Shopify, WooCommerce and the POS, and appointments as a calendar file. Planned for 2.18: connect your own website through your own `sync.php` (contact form, WooCommerce and Shopify orders, stock back) and send emails directly through your own server.
+
+### Email & contacts (new in 2.17)
+
+<p align="center"><img src="bilder/email-en.svg" alt="Email: staff member and team mailbox write a new email; it goes out via mail app, share, Outlook file or SMS; everything is in the outbox" width="860"></p>
+
+New email from anywhere (envelope at the top, «Email to customer» in orders, customers and appointments), templates in the customer's language (German and English for now), attachments (order PDFs, calendar invitation, own files), sending through your own mail app, with attachments via share or as an Outlook/Thunderbird email file, and SMS. Each person has their own business address, role, direct number and signature; team mailboxes such as info@ or service@; replies to invoices can go to accounts. «To notify» on the start page confirms appointments and sends reminders the day before; circulars go out as BCC in batches of 40. Everything is logged in the outbox. The other 17 languages get these new texts with version 2.19 (until then they appear in English).
 
 ### Languages and currency
 
@@ -197,7 +253,7 @@ Each device chooses its own interface language (all finished languages). The app
 
 ### Tax, e-invoicing and tills by country
 
-Short status (version 2.16.0). The app calculates and documents but **reports nothing live to authorities** and is **not a certified till**. Check tax questions with your accountant.
+Short status (version 2.17.0). The app calculates and documents but **reports nothing live to authorities** and is **not a certified till**. Check tax questions with your accountant.
 
 **All countries:** several VAT rates per invoice (rate per item), VAT report per rate, e-invoice UBL 2.1 / Peppol BIS 3.0 (read back and recalculated after creation), import of bank files (camt), payment lists (CSV), DSFinV-K and e-invoice responses.
 
@@ -227,9 +283,9 @@ Service and repair businesses, installation and fitting (electrical, multimedia,
 
 1. Open the app › **Neues Team gründen** (create a new team; you become admin).
 2. **Generate the team codes** and write them down on paper.
-3. Enter company details under **Admin › Bilanz & Firma › Firma** (name, address, VAT, IBAN).
+3. Enter company details under **Admin › Bilanz & Firma › Firma** (name, address, VAT, IBAN). Without company name and address, invoices, quotes and reports have no correct sender; the app reminds you.
 4. More devices: **Admin › Abgleich & Geräte › Neuer Mitarbeiter einrichten**.
-5. **Storage folder:** on Android all PDFs, backups and lists go to **Internal storage › Download › DavidsAPP** (on a PC the Downloads folder). «Ordner öffnen» shows it in the file manager. The admin can choose another folder under **Admin › Daten & Archiv › Ablageordner**.
+5. **Storage folder:** on Android all PDFs, backups and lists go to **Internal storage › Download › DavidsAPP** (on a PC or Mac the Downloads folder). «Ordner öffnen» shows it in the file manager. The admin can choose another folder under **Admin › Daten & Archiv › Ablageordner**.
 
 > There is no back door: if you lose the admin password, recovery code and team codes, the data cannot be recovered. Make regular backups (Admin › Daten & Archiv).
 

@@ -1,4 +1,5 @@
-// David’s APP für Windows: zeigt www/index.html in einem eigenen Fenster (Microsoft Edge WebView2).
+// David’s APP für Windows und Mac: zeigt www/index.html in einem eigenen Fenster
+// (Windows: Microsoft Edge WebView2, Mac: WebKit wie Safari).
 // Links mit target="_blank" (Route, Postfach) öffnet das Opener-Plugin im Standardbrowser.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -20,6 +21,13 @@ fn main() {
             }
         }))
         .plugin(tauri_plugin_opener::init())
+        .setup(|_app| {
+            // Mac: Das Fenster wird hier gebaut (tauri.macos.conf.json: "create": false), weil WebKit
+            // Downloads nur mit eigenem Ablauf speichert. Windows erstellt das Fenster wie bisher selbst.
+            #[cfg(target_os = "macos")]
+            mac::fenster(_app)?;
+            Ok(())
+        })
         .on_window_event(|window, event| {
             // Vor dem Schliessen offene Änderungen speichern: Die App schreibt sonst erst nach 350 ms.
             if let WindowEvent::CloseRequested { api, .. } = event {
@@ -38,4 +46,71 @@ fn main() {
         })
         .run(tauri::generate_context!())
         .expect("David’s APP konnte nicht starten");
+}
+
+#[cfg(target_os = "macos")]
+mod mac {
+    use std::ffi::OsStr;
+    use std::path::{Path, PathBuf};
+    use tauri::webview::DownloadEvent;
+    use tauri::{App, Manager, WebviewWindowBuilder};
+
+    pub fn fenster(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
+        let cfg = app
+            .config()
+            .app
+            .windows
+            .iter()
+            .find(|w| w.label == "main")
+            .cloned()
+            .ok_or("Fensterangaben fehlen")?;
+        WebviewWindowBuilder::from_config(app.handle(), &cfg)?
+            // PDFs, Exporte und Sicherungen landen im Ordner «Downloads», nie über eine vorhandene Datei.
+            .on_download(|webview, event| {
+                if let DownloadEvent::Requested { destination, .. } = event {
+                    if let Ok(ordner) = webview.app_handle().path().download_dir() {
+                        let name = destination
+                            .file_name()
+                            .map(|n| n.to_os_string())
+                            .unwrap_or_else(|| "Download".into());
+                        *destination = frei(&ordner, &name);
+                    }
+                }
+                true
+            })
+            // E-Mail, Telefon und SMS öffnen die Programme des Macs (Mail, FaceTime, Nachrichten).
+            .on_navigation(|url| match url.scheme() {
+                "mailto" | "tel" | "sms" => {
+                    let _ = tauri_plugin_opener::open_url(url.as_str(), None::<&str>);
+                    false
+                }
+                _ => true,
+            })
+            .build()?;
+        Ok(())
+    }
+
+    /// Freier Name im Ordner: «Rechnung.pdf», sonst «Rechnung (2).pdf», «Rechnung (3).pdf» …
+    fn frei(ordner: &Path, name: &OsStr) -> PathBuf {
+        let ziel = ordner.join(name);
+        if !ziel.exists() {
+            return ziel;
+        }
+        let p = Path::new(name);
+        let stamm = p
+            .file_stem()
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_else(|| "Download".into());
+        let endung = p
+            .extension()
+            .map(|e| format!(".{}", e.to_string_lossy()))
+            .unwrap_or_default();
+        for i in 2..1000 {
+            let k = ordner.join(format!("{stamm} ({i}){endung}"));
+            if !k.exists() {
+                return k;
+            }
+        }
+        ziel
+    }
 }

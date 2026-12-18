@@ -1,13 +1,13 @@
-DAVID’S APP 2.16.0 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.17.0 – AUSFÜHRLICHE ANLEITUNG
 ========================================
-Stand: 16. Dezember 2026
+Stand: 18. Dezember 2026
 
 Inhalt
   1.  Was ist David’s APP? Für wen ist sie?
   2.  Lizenz: kein Copyright
   3.  Systemanforderungen
   4.  Installation auf Android
-  5.  Installation auf Windows
+  5.  Installation auf Windows und Mac
   6.  Nutzung im Browser (ohne Installation)
   7.  Erster Start: Team gründen
   8.  Die Codes des Teams
@@ -59,7 +59,8 @@ Alles in einer App:
 Vom Einmannbetrieb bis zum Team. Ohne Abo, ohne Cloud.
 
 Die ganze App ist eine einzige HTML-Datei. Sie läuft als Android-App,
-als Windows-App und im Browser – überall mit denselben Funktionen.
+als Windows-App, als Mac-App und im Browser – überall mit denselben
+Funktionen.
 Sie arbeitet auch ohne Internet.
 
 Das «Schweizer Modell»:
@@ -105,6 +106,12 @@ Windows
     einmal Internet nötig).
   • Keine Administratorrechte nötig.
 
+Mac (Vorschau)
+  • macOS 12 (Monterey) oder neuer, Apple-Chip (M1 und neuer) oder
+    Intel.
+  • Nicht bei Apple beglaubigt: beim ersten Öffnen einmal
+    bestätigen (Kapitel 5).
+
 Browser (PC, Mac, Linux)
   • Aktuelles Chrome oder Microsoft Edge.
 
@@ -116,7 +123,7 @@ PC im Büro verwenden.
 ---------------------------
 Die App kommt nicht aus dem Play Store, sondern als APK-Datei.
 
-  1. Davids-APP-2.16.0.apk aufs Gerät bringen: herunterladen, per
+  1. Davids-APP-2.17.0.apk aufs Gerät bringen: herunterladen, per
      USB-Kabel kopieren oder per Mail/Cloud schicken.
   2. Die Datei antippen (z. B. in «Dateien» › «Downloads»).
   3. Android fragt: «Aus Sicherheitsgründen ist die Installation
@@ -154,9 +161,10 @@ WICHTIG ZU VERSION 2.1:
   installieren, die Daten bleiben.
 
 
-5. INSTALLATION AUF WINDOWS
----------------------------
-  1. Davids-APP-2.16.0-Setup.exe herunterladen.
+5. INSTALLATION AUF WINDOWS UND MAC
+-----------------------------------
+Windows
+  1. Davids-APP-2.17.0-Setup.exe herunterladen.
   2. Doppelklicken.
   3. Windows SmartScreen zeigt evtl. eine blaue Warnung
      «Der Computer wurde durch Windows geschützt»:
@@ -180,6 +188,28 @@ Update auf Windows:
   Wegen der neuen Kennung ab 2.1 gilt einmalig dasselbe wie bei
   Android: vorher Backup, alte Version deinstallieren (Einstellungen
   › Apps), neue installieren, Backup wiederherstellen.
+
+Mac (Vorschau)
+  1. Davids-APP-2.17.0-Mac.dmg herunterladen und doppelklicken.
+  2. «David’s APP» auf «Applications» (Programme) ziehen.
+  3. Die App im Ordner Programme doppelklicken. macOS öffnet sie
+     beim ersten Mal nicht, weil sie nicht bei Apple beglaubigt ist
+     (dafür bräuchte es ein bezahltes Apple-Entwicklerkonto).
+     «Fertig» klicken.
+  4. Apple-Menü › Systemeinstellungen › Datenschutz & Sicherheit ›
+     im Bereich «Sicherheit» auf «Dennoch öffnen» klicken, Passwort
+     eingeben. Der Knopf erscheint nach dem Versuch, die App zu
+     öffnen, und bleibt etwa eine Stunde lang sichtbar.
+  5. Danach startet die App normal (Launchpad oder Dock).
+  Meldet macOS, die App sei «beschädigt»: im Terminal
+     xattr -cr "/Applications/David’s APP.app"
+  eingeben und die App erneut öffnen.
+  Am Mac speichert die App PDFs, Exporte und Backups im Ordner
+  «Downloads» (ein anderer Ablageordner lässt sich am Mac nicht
+  wählen). E-Mail-, Telefon- und SMS-Links öffnen Mail, FaceTime
+  bzw. Nachrichten.
+  Update: neue DMG öffnen und die App in «Applications» ersetzen;
+  die Daten bleiben.
 
 
 Update in der App (ohne Neuinstallation):
@@ -257,11 +287,38 @@ legen.
   • QR-Rechnung: IBAN oder QR-IBAN der Firma eintragen (Konten in
     der Schweiz und in Liechtenstein). Dann hat jede Rechnung einen
     Zahlteil mit QR-Code.
+  • Ohne Firmenname und Adresse haben Rechnungen, Offerten und
+    Rapporte keinen korrekten Absender. Die App weist im Admin und
+    auf der Startseite darauf hin und fragt vor dem Erstellen
+    eines Kundendokuments nach.
   • Logo: unter Einstellungen als PNG oder JPG. Erscheint oben
     rechts auf den Dokumenten.
   • Preise: Admin › Rechnungswesen › Preise
     Stundenansätze, Anfahrt je Ort, Pauschalen.
     Neue Preise gelten nur für Neues; fertige Rechnungen bleiben.
+
+Daten aus dem bisherigen Programm übernehmen (ab 2.17)
+  Admin › Umsteigen & Schnittstellen (ganz vorne im Admin).
+  1. «Datei wählen» oder die Datei ins Feld ziehen: Excel (.xlsx),
+     CSV, vCard (.vcf), Kalender (.ics), Bankdatei (camt),
+     E-Rechnung (XML) oder Kassenexport (ZIP).
+  2. Die App erkennt den Inhalt (Kunden, Artikel, Termine, offene
+     Rechnungen, Eröffnungsbilanz, Zahlungen) und zeigt eine
+     Vorschau: neu, schon vorhanden (wird übersprungen), doppelt,
+     ohne Preis. Passt die Erkennung nicht: «Anderer Inhalt?».
+     Unter «Spalten zuordnen» lässt sich jede Spalte von Hand
+     zuweisen.
+  3. «Übernehmen». Unter «Letzte Übernahmen» lässt sich jede
+     Übernahme rückgängig machen; was inzwischen verwendet oder
+     geändert wurde, bleibt.
+  Offene Rechnungen aus dem alten Programm kommen in eine eigene
+  Liste. Zahlungen aus Bankdateien werden ihnen automatisch
+  zugeordnet; sie zählen nicht zu Umsatz und MWST der App.
+  Die Eröffnungsbilanz kommt ins Formular «Eröffnungsbilanz» der
+  Bilanz und wird dort geprüft und gespeichert.
+  «Daten hinausgeben»: Kunden als CSV oder vCard, Artikel für
+  Shopify, WooCommerce und die Kasse, Termine als Kalenderdatei.
+  Für eigene Listen gibt es zu jeder Art eine Vorlage (CSV).
 
 
 10. MITARBEITENDE UND WEITERE GERÄTE
@@ -325,7 +382,8 @@ dem Kunden, dann «Was ist los?»:
 Kunden
   Erst suchen (Name, Telefon, Adresse, Kunden-Nr.), dann anlegen.
   Die Kundenkarte zeigt Kontakt, E-Mails und alle Aufträge.
-  Pro Kunde wählbar: Dokumentsprache Deutsch oder English.
+  Pro Kunde wählbar: Sprache der Dokumente und E-Mails (alle
+  fertigen Sprachen).
 
 Der Auftrag
   Die Klammer um alles: Kunde, Geräte, Termine, Dokumente,
@@ -367,12 +425,12 @@ Sprache des Geräts und Währung
   Rechnung. Bestehende Dokumente behalten ihre Währung.
 
 Sprache der Kundendokumente
-  Dokumente und E-Mails gibt es auf Deutsch, Englisch, Französisch
-  und Italienisch. Gewählt wird:
+  Dokumente und E-Mails gibt es in allen 19 Sprachen der App.
+  Gewählt wird:
     – pro Kunde: im Kunden «Sprache der Dokumente und E-Mails»,
     – pro Auftrag: abweichend «Wie Kunde» oder eine feste Sprache,
     – beim Senden: im Sende-Dialog für E-Mail und PDF.
-  Die Bedienung der App bleibt Deutsch.
+  Die Bedienung der App wählt jedes Gerät selbst.
 
 Texte vor dem PDF anpassen (Textmaske)
   Bevor ein Kunden-PDF entsteht, öffnet sich «Texte prüfen vor dem
@@ -386,6 +444,34 @@ Texte vor dem PDF anpassen (Textmaske)
   zurück» stellt die Vorschläge der App wieder her.
   Ausschalten pro Gerät: im Dialog das Häkchen entfernen oder unter
   Einstellungen «Texte vor jedem PDF prüfen».
+
+E-Mail und SMS an Kunden (ab 2.17)
+  • Neue E-Mail: Briefsymbol oben in der Leiste, oder «E-Mail an
+    Kunden» im Auftrag, beim Kunden und bei den Terminen.
+  • An: Name oder Adresse eintippen, die App schlägt Kunden,
+    Kontakte und das Team vor. Kopie und Blindkopie unter
+    «Kopie und Blindkopie».
+  • Von: eigene Geschäfts-E-Mail oder ein Team-Postfach. In der
+    Mail-App dasselbe Konto wählen.
+  • Vorlage: Termin bestätigen, Erinnerung, Verschiebung, Gerät
+    abholbereit, Rückfrage, Dank nach Abschluss. Die App setzt
+    Anrede, Auftrag, Datum und Signatur ein, in der Sprache des
+    Kunden (vorerst Deutsch und Englisch).
+  • Anhänge: PDFs des Auftrags, Kalendereinladung, eigene Dateien.
+  • Senden: «Mail-App öffnen» (ohne Anhang); mit Anhang «Senden
+    mit Anhang» (Handy) oder «Für Outlook» (speichert eine
+    E-Mail-Datei, die als Entwurf mit Anhang aufgeht). «SMS» öffnet
+    die SMS-App des Handys mit Text.
+  • Alles wird vermerkt: Menü «E-Mail & Kontakte» › Postausgang und
+    im Auftrag.
+  • Startseite «Zu benachrichtigen»: Termine der nächsten 14 Tage
+    bestätigen und am Vortag erinnern; «Erledigt», wenn schon
+    telefoniert.
+  • Rundschreiben: eine E-Mail an viele Kunden als Blindkopie in
+    Paketen zu 40 Adressen (Werbung nur an Kunden mit Zustimmung).
+  • Eigene Absenderangaben: Einstellungen › Profil (Funktion,
+    Direktnummer, Signatur). Team-Postfächer, Antwortadressen und
+    eigene Vorlagen: Admin › Kunden › E-Mail & Absender.
 
 Weitere Funktionen
   Kalender, Pendenzen (Rückruf, Support, Reklamation mit Frist),
@@ -468,6 +554,8 @@ weg. Es gibt keine Kopie bei einem Anbieter.
     («Zulassen?»).
   • Android/Windows: neue APK bzw. Setup.exe einfach darüber
     installieren – die Daten bleiben.
+  • Mac: neue DMG öffnen und die App in «Applications» ersetzen –
+    die Daten bleiben.
     Einmalige Ausnahme beim Wechsel auf 2.1 (neue Kennung):
     siehe Kapitel 4 und 5.
 
@@ -501,6 +589,16 @@ F: Windows blockiert die Setup.exe.
 A: «Weitere Informationen» › «Trotzdem ausführen». Blockiert ein
    Virenscanner, die Datei dort als vertrauenswürdig freigeben.
 
+F: Der Mac öffnet die App nicht («nicht geprüft» oder
+   «beschädigt»).
+A: Siehe Kapitel 5, Mac: Systemeinstellungen › Datenschutz &
+   Sicherheit › «Dennoch öffnen», oder im Terminal
+   xattr -cr "/Applications/David’s APP.app".
+
+F: Dokumente zeigen keinen oder einen falschen Absender.
+A: Firmenname und Adresse fehlen oder stehen noch auf dem Muster:
+   Admin › Bilanz & Firma › Firma.
+
 F: Die App startet auf Windows 10 mit leerem Fenster.
 A: WebView2 fehlt. Bei Microsoft «Edge WebView2 Runtime»
    installieren und die App neu starten.
@@ -528,6 +626,10 @@ A: Ja, ohne Bedingung. Siehe Kapitel 2.
     (oder Einstellungen › Apps › David’s APP).
   • Windows: Einstellungen › Apps › Installierte Apps ›
     David’s APP › «Deinstallieren».
+  • Mac: «David’s APP» aus dem Ordner Programme in den Papierkorb
+    ziehen. Die Daten liegen danach noch im Benutzerordner
+    (Library › WebKit › io.github.seededshee.servicemappe); wer sie
+    entfernen will, löscht diesen Ordner.
   • Browser: Datei löschen; Browserdaten der Seite löschen
     entfernt auch die gespeicherten Daten.
 
