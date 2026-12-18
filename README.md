@@ -25,8 +25,8 @@ Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inklusive Mitarbe
 
 | Datei | Für |
 |---|---|
-| **[Davids-APP-2.15.0.apk](Davids-APP-2.15.0.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
-| **[Davids-APP-2.15.0-Setup.exe](Davids-APP-2.15.0-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
+| **[Davids-APP-2.15.1.apk](Davids-APP-2.15.1.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
+| **[Davids-APP-2.15.1-Setup.exe](Davids-APP-2.15.1-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
 
 Datei anklicken, dann rechts auf **Download** («Raw»). Ältere Versionen und die App als HTML-Datei: **[Releases](../../releases)**.
 
@@ -54,7 +54,7 @@ Die Bedienung der App wählt jedes Gerät selbst (alle fertigen Sprachen). Die A
 
 ## 🧾 Steuern, E-Rechnung und Kasse je Land
 
-Kurzer Stand (Version 2.15.0). Die App rechnet und dokumentiert, meldet aber **nichts live an Behörden** und ist **keine zertifizierte Kasse**. Steuerfragen mit dem Treuhänder klären.
+Kurzer Stand (Version 2.15.1). Die App rechnet und dokumentiert, meldet aber **nichts live an Behörden** und ist **keine zertifizierte Kasse**. Steuerfragen mit dem Treuhänder klären.
 
 **Für alle Länder:** mehrere MWST-Sätze pro Rechnung (Satz pro Position, Normalsatz unter Admin › Firma, weitere unter Admin › Sprache & Währung), MWST-Abrechnung je Satz, E-Rechnung UBL 2.1 / Peppol BIS 3.0 (wird nach dem Erzeugen wieder eingelesen und nachgerechnet), Einlesen von Bankdateien (camt), Zahlungslisten (CSV), DSFinV-K und Antworten auf E-Rechnungen. Das «Land der Firma» (Admin › Sprache & Währung) steuert Rechtshinweise in Mahnungen und zeigt die Pflichten des Landes.
 
@@ -91,7 +91,10 @@ Ein sicherer Messenger wie WhatsApp ist eingebaut: Texte, Fotos und Videos in Or
 2. Darunter **«Messenger einschalten»**.
 3. Nach dem nächsten Abgleich sehen sich **alle im Team automatisch** (Menü **Messenger**, am Handy unter **Mehr**). Weitere Leute, z. B. mit iPhone, lädt man im Messenger per **QR-Code** ein; sie nutzen ihn im Browser.
 
-Der Messenger spricht alle 15 Sprachen der App. Er ist auch **einzeln** zu haben, als eine Datei für den eigenen Webspace: **[funkbox/](funkbox/)** mit [Erklär-PDF](funkbox/Funkbox-Anleitung.pdf).
+Der Messenger spricht alle 15 Sprachen der App. Er ist auch **einzeln** zu haben, als eine Datei für den eigenen Webspace: **[funkbox/](funkbox/)**.
+
+📙 **Anleitung Messenger (PDF) nach Sprache:** [🇩🇪 Deutsch](funkbox/anleitungen/Funkbox-Anleitung_DE_Deutsch.pdf) · [🇬🇧 English](funkbox/anleitungen/Funkbox-Anleitung_EN_English.pdf) · [🇫🇷 Français](funkbox/anleitungen/Funkbox-Anleitung_FR_Francais.pdf) · [🇮🇹 Italiano](funkbox/anleitungen/Funkbox-Anleitung_IT_Italiano.pdf) · [🇪🇸 Español](funkbox/anleitungen/Funkbox-Anleitung_ES_Espanol.pdf) · [🇳🇱 Nederlands](funkbox/anleitungen/Funkbox-Anleitung_NL_Nederlands.pdf) · [🇫🇮 Suomi](funkbox/anleitungen/Funkbox-Anleitung_FI_Suomi.pdf) · [🇭🇷 Hrvatski](funkbox/anleitungen/Funkbox-Anleitung_HR_Hrvatski.pdf) · [🇹🇷 Türkçe](funkbox/anleitungen/Funkbox-Anleitung_TR_Turkce.pdf) · [🇷🇺 Русский](funkbox/anleitungen/Funkbox-Anleitung_RU_Russkij.pdf) · [🇸🇦 العربية](funkbox/anleitungen/Funkbox-Anleitung_AR_Arabiya.pdf) · [🇮🇳 हिन्दी](funkbox/anleitungen/Funkbox-Anleitung_HI_Hindi.pdf) · [🇳🇬 Hausa](funkbox/anleitungen/Funkbox-Anleitung_HA_Hausa.pdf) · [🇳🇬 Yorùbá](funkbox/anleitungen/Funkbox-Anleitung_YO_Yoruba.pdf) · [🇳🇬 Igbo](funkbox/anleitungen/Funkbox-Anleitung_IG_Igbo.pdf)  
+*In der App: Messenger › «Anleitung Messenger» (am Handy auch unter Mehr), automatisch in der Sprache des Geräts.*
 
 ## Für wen?
 
@@ -120,11 +123,12 @@ Service- und Reparaturbetriebe, Installation und Montage (Elektro, Multimedia, N
 ## 📁 Was liegt wo?
 
 ```
-├── Davids-APP-2.15.0.apk / -Setup.exe   ← die Apps
+├── Davids-APP-2.15.1.apk / -Setup.exe   ← die Apps
 ├── anleitungen/     ← Readme.txt, Anleitung.txt und alle PDFs (Deutsch)
 │   └── sprachen/    ← App-Anleitung als PDF je Sprache (DE, EN, FR, IT, RU, TR, HR, AR, HI)
 ├── app-quellcode/   ← die App (www/index.html) und alles zum Bauen
-├── funkbox/         ← der Messenger einzeln (funkbox.php, Quellcode, Erklär-PDF)
+├── funkbox/         ← der Messenger einzeln (funkbox.php, Quellcode)
+│   └── anleitungen/ ← Anleitung Messenger als PDF je Sprache (15 Sprachen)
 ├── bilder/          ← Logo
 └── rechtliches/     ← Lizenzen der eingebauten fremden Bibliotheken
 ```
@@ -165,8 +169,8 @@ Customer service, sales, order management and business management including staf
 
 | File | For |
 |---|---|
-| **[Davids-APP-2.15.0.apk](Davids-APP-2.15.0.apk)** | Android phone or tablet (Android 7.0 or later) |
-| **[Davids-APP-2.15.0-Setup.exe](Davids-APP-2.15.0-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
+| **[Davids-APP-2.15.1.apk](Davids-APP-2.15.1.apk)** | Android phone or tablet (Android 7.0 or later) |
+| **[Davids-APP-2.15.1-Setup.exe](Davids-APP-2.15.1-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
 
 Click the file, then **Download** («Raw») on the right. Older versions and the app as an HTML file: **[Releases](../../releases)**. The guides and PDFs are in German.
 
@@ -189,7 +193,7 @@ Each device chooses its own interface language (all finished languages). The app
 
 ### Tax, e-invoicing and tills by country
 
-Short status (version 2.15.0). The app calculates and documents but **reports nothing live to authorities** and is **not a certified till**. Check tax questions with your accountant.
+Short status (version 2.15.1). The app calculates and documents but **reports nothing live to authorities** and is **not a certified till**. Check tax questions with your accountant.
 
 **All countries:** several VAT rates per invoice (rate per item), VAT report per rate, e-invoice UBL 2.1 / Peppol BIS 3.0 (read back and recalculated after creation), import of bank files (camt), payment lists (CSV), DSFinV-K and e-invoice responses.
 
@@ -205,7 +209,7 @@ Short status (version 2.15.0). The app calculates and documents but **reports no
 
 ### 💬 Messenger (new in 2.15)
 
-A secure WhatsApp-like messenger is built in: text, photos and videos in original size, voice notes, groups – **end-to-end encrypted**; the server only sees scrambled data. It runs over the **same `sync.php`** as the sync. Download the new `sync.php` under **Admin › Sync & devices**, replace the old one, then **Turn on messenger**. After the next sync everyone in the team sees each other automatically; others (e.g. iPhone users) are invited by QR code and use it in the browser. Also available on its own: **[funkbox/](funkbox/)** (guide in German).
+A secure WhatsApp-like messenger is built in: text, photos and videos in original size, voice notes, groups – **end-to-end encrypted**; the server only sees scrambled data. It runs over the **same `sync.php`** as the sync. Download the new `sync.php` under **Admin › Sync & devices**, replace the old one, then **Turn on messenger**. After the next sync everyone in the team sees each other automatically; others (e.g. iPhone users) are invited by QR code and use it in the browser. Also available on its own: **[funkbox/](funkbox/)**. Messenger guide in 15 languages, e.g. [English](funkbox/anleitungen/Funkbox-Anleitung_EN_English.pdf); in the app under Messenger › «Messenger guide».
 
 ### Who is it for?
 

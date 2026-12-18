@@ -8,7 +8,8 @@ Ein Messenger wie WhatsApp, aber auf **deinem** Webspace. Nachrichten, Fotos und
  Handy A ──verschlüsselt──▶ funkbox.php ──abholen──▶ Handy B
 ```
 
-📄 **Ausführliche Anleitung mit Bildern:** [Funkbox-Anleitung.pdf](Funkbox-Anleitung.pdf) (Teil C: Funkbox in David’s APP)
+📄 **Anleitung mit Bildern (10 Seiten) in 15 Sprachen:** [🇩🇪 Deutsch](anleitungen/Funkbox-Anleitung_DE_Deutsch.pdf) · [🇬🇧 English](anleitungen/Funkbox-Anleitung_EN_English.pdf) · [🇫🇷 Français](anleitungen/Funkbox-Anleitung_FR_Francais.pdf) · [🇮🇹 Italiano](anleitungen/Funkbox-Anleitung_IT_Italiano.pdf) · [🇪🇸 Español](anleitungen/Funkbox-Anleitung_ES_Espanol.pdf) · [🇳🇱 Nederlands](anleitungen/Funkbox-Anleitung_NL_Nederlands.pdf) · [🇫🇮 Suomi](anleitungen/Funkbox-Anleitung_FI_Suomi.pdf) · [🇭🇷 Hrvatski](anleitungen/Funkbox-Anleitung_HR_Hrvatski.pdf) · [🇹🇷 Türkçe](anleitungen/Funkbox-Anleitung_TR_Turkce.pdf) · [🇷🇺 Русский](anleitungen/Funkbox-Anleitung_RU_Russkij.pdf) · [🇸🇦 العربية](anleitungen/Funkbox-Anleitung_AR_Arabiya.pdf) · [🇮🇳 हिन्दी](anleitungen/Funkbox-Anleitung_HI_Hindi.pdf) · [🇳🇬 Hausa](anleitungen/Funkbox-Anleitung_HA_Hausa.pdf) · [🇳🇬 Yorùbá](anleitungen/Funkbox-Anleitung_YO_Yoruba.pdf) · [🇳🇬 Igbo](anleitungen/Funkbox-Anleitung_IG_Igbo.pdf)  
+*Teil A: Admin · Teil B: alle, die mitmachen · Teil C: Funkbox in David’s APP. In David’s APP: Messenger › «Anleitung Messenger», automatisch in der Sprache des Geräts.*
 
 **15 Sprachen:** Deutsch, English, Français, Italiano, Español, Nederlands, Suomi, Hrvatski, Türkçe, Русский, العربية, हिन्दी, Hausa, Yorùbá, Igbo – automatisch nach der Sprache des Handys, umstellbar unter *Einstellungen › Sprache*.
 
