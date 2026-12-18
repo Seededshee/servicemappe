@@ -10,8 +10,8 @@
      Versionsschutz: servicemappe-proto = Abgleich-Format, servicemappe-canon = Format der Admin-Unterschriften; nur erhöhen,
      wenn sich das Format ändert. Neue Datenarten immer in KINDS eintragen. -->
 <meta name="servicemappe-app" content="servicemappe">
-<meta name="servicemappe-build" content="247">
-<meta name="servicemappe-version" content="2.14.0">
+<meta name="servicemappe-build" content="248">
+<meta name="servicemappe-version" content="2.14.1">
 <meta name="servicemappe-stand" content="2026-12-16">
 <meta name="servicemappe-proto" content="2">
 <meta name="servicemappe-canon" content="1">
@@ -32968,22 +32968,19 @@ settingsDialog=function(){var r=settingsDialogTXM.apply(this,arguments);
 /* ===== 2.4: Sprache und Währung vor dem Start =====
    Beim ersten Start (auch nach einem Update) wählt man auf jedem Gerät zuerst die Sprache. Die Sprache schlägt die
    Währung vor; diese gilt für die Firma und lässt sich in den Einstellungen ändern. */
+/* Nur Sprachen, die fertig umgesetzt sind (Oberfläche und Kundendokumente). Neue Sprache: hier, in LAND_SPR (land.js) und im README ergänzen. */
 var APP_LANGS=[
  ['de','Deutsch','Deutsch','CHF'],['en','English','Englisch','EUR'],['fr','Français','Französisch','CHF'],['it','Italiano','Italienisch','CHF'],
- ['es','Español','Spanisch','EUR'],['nl','Nederlands','Niederländisch','EUR'],['sv','Svenska','Schwedisch','SEK'],['fi','Suomi','Finnisch','EUR'],
- ['is','Íslenska','Isländisch','ISK'],['pl','Polski','Polnisch','PLN'],['cs','Čeština','Tschechisch','CZK'],['sk','Slovenčina','Slowakisch','EUR'],
- ['hu','Magyar','Ungarisch','HUF'],['ro','Română','Rumänisch','RON'],['hr','Hrvatski','Kroatisch','EUR'],['bs','Bosanski','Bosnisch','BAM'],
- ['sr','Српски','Serbisch','RSD'],['sl','Slovenščina','Slowenisch','EUR'],['sq','Shqip','Albanisch','ALL'],['el','Ελληνικά','Griechisch','EUR'],
- ['tr','Türkçe','Türkisch','TRY'],['ru','Русский','Russisch','RUB'],['fa','فارسی','Persisch','IRR'],['hi','हिन्दी','Hindi','INR'],
- ['zh','中文','Chinesisch','CNY'],['ja','日本語','Japanisch','JPY'],['ko','한국어','Koreanisch','KRW'],['vi','Tiếng Việt','Vietnamesisch','VND'],['th','ไทย','Thai','THB'],
- ['ha','Hausa','Hausa','NGN'],['yo','Yorùbá','Yoruba','NGN'],['ig','Igbo','Igbo','NGN'],['ar','العربية','Arabisch','LYD']];
+ ['es','Español','Spanisch','EUR'],['nl','Nederlands','Niederländisch','EUR'],['fi','Suomi','Finnisch','EUR'],['hr','Hrvatski','Kroatisch','EUR'],
+ ['tr','Türkçe','Türkisch','TRY'],['ru','Русский','Russisch','RUB'],['ar','العربية','Arabisch','LYD'],['hi','हिन्दी','Hindi','INR'],
+ ['ha','Hausa','Hausa','NGN'],['yo','Yorùbá','Yoruba','NGN'],['ig','Igbo','Igbo','NGN']];
 var APP_CURS=[['CHF','Schweizer Franken'],['EUR','Euro'],['USD','US-Dollar'],['GBP','Britisches Pfund'],['SEK','Schwedische Krone'],['NOK','Norwegische Krone'],['DKK','Dänische Krone'],
  ['ISK','Isländische Krone'],['PLN','Polnischer Złoty'],['CZK','Tschechische Krone'],['HUF','Ungarischer Forint'],['RON','Rumänischer Leu'],['BAM','Bosnische Mark'],['RSD','Serbischer Dinar'],
  ['ALL','Albanischer Lek'],['TRY','Türkische Lira'],['RUB','Russischer Rubel'],['UAH','Ukrainische Hrywnja'],['IRR','Iranischer Rial'],['INR','Indische Rupie'],['CNY','Chinesischer Yuan'],
  ['JPY','Japanischer Yen'],['KRW','Südkoreanischer Won'],['VND','Vietnamesischer Dong'],['THB','Thailändischer Baht'],['AED','VAE-Dirham'],['CAD','Kanadischer Dollar'],['AUD','Australischer Dollar']];
 APP_CURS=APP_CURS.concat([['-','']],[['AFN',null],['AMD',null],['AOA',null],['ARS',null],['AWG',null],['AZN',null],['BBD',null],['BDT',null],['BGN',null],['BHD',null],['BIF',null],['BMD',null],['BND',null],['BOB',null],['BRL',null],['BSD',null],['BTN',null],['BWP',null],['BYN',null],['BZD',null],['CDF',null],['CLP',null],['COP',null],['CRC',null],['CUP',null],['CVE',null],['DJF',null],['DOP',null],['DZD',null],['EGP',null],['ERN',null],['ETB',null],['FJD',null],['FKP',null],['GEL',null],['GHS',null],['GIP',null],['GMD',null],['GNF',null],['GTQ',null],['GYD',null],['HKD',null],['HNL',null],['HTG',null],['IDR',null],['ILS',null],['IQD',null],['JMD',null],['JOD',null],['KES',null],['KGS',null],['KHR',null],['KMF',null],['KPW',null],['KWD',null],['KYD',null],['KZT',null],['LAK',null],['LBP',null],['LKR',null],['LRD',null],['LSL',null],['LYD',null],['MAD',null],['MDL',null],['MGA',null],['MKD',null],['MMK',null],['MNT',null],['MOP',null],['MRU',null],['MUR',null],['MVR',null],['MWK',null],['MXN',null],['MYR',null],['MZN',null],['NAD',null],['NGN',null],['NIO',null],['NPR',null],['NZD',null],['OMR',null],['PAB',null],['PEN',null],['PGK',null],['PHP',null],['PKR',null],['PYG',null],['QAR',null],['RWF',null],['SAR',null],['SBD',null],['SCR',null],['SDG',null],['SGD',null],['SHP',null],['SLE',null],['SOS',null],['SRD',null],['SSP',null],['STN',null],['SVC',null],['SYP',null],['SZL',null],['TJS',null],['TMT',null],['TND',null],['TOP',null],['TTD',null],['TWD',null],['TZS',null],['UGX',null],['UYU',null],['UZS',null],['VED',null],['VES',null],['VUV',null],['WST',null],['XAF',null],['XCD',null],['XCG',null],['XOF',null],['XPF',null],['YER',null],['ZAR',null],['ZMW',null],['ZWG',null]]);
 function langInfo(c){for(var i=0;i<APP_LANGS.length;i++)if(APP_LANGS[i][0]===c)return APP_LANGS[i];return null}
-function uiLang(){return lsGet('davidsapp.uilang')||null}
+function uiLang(){var l=lsGet('davidsapp.uilang')||null;if(l&&!langInfo(l))return 'en';return l}
 var CURC={v:null,at:0};
 function CUR(){var n=Date.now();if(CURC.v&&n-CURC.at<1500)return CURC.v;var w=null;try{w=Store.cases.get('settings')?settings().waehrung:null}catch(e){}
   CURC.v=w||lsGet('davidsapp.waehrung')||'CHF';CURC.at=n;return CURC.v}
@@ -33207,7 +33204,12 @@ var LAND_PFLICHT={DE:'E-Rechnung: Empfang Pflicht seit 2025, Ausstellen ab 2027/
   NG:'MWST 7,5 % (0 % für Grundnahrungsmittel, Medizin, Bildung). E-Rechnung über das MBS der NRS: grosse Firmen seit 2025/2026, mittlere ab 1.7.2026, kleine (unter ₦1 Mrd. Umsatz) ab 1.7.2027. Die App übermittelt nicht; ihre E-Rechnung (UBL, Peppol BIS) kann über einen zugelassenen Dienst eingereicht werden.',
   LY:'Keine MWST: Normalsatz 0 % setzen (Admin › Firma).',SA:'MWST 15 %. E-Rechnung über FATOORA (ZATCA) ist Pflicht, die Anbindung (Phase 2) folgt stufenweise. Die App ist nicht angebunden: Rechnungen mit zugelassener Software ausstellen.',AE:'MWST 5 %. E-Rechnung über Peppol mit einem zugelassenen Anbieter (ASP): ab 1.1.2027 (Umsatz ab AED 50 Mio.), ab 1.7.2027 alle übrigen. Die App übermittelt nicht.',EG:'MWST 14 %. E-Rechnung und E-Quittung über das Portal der ETA sind Pflicht. Die App ist nicht angebunden: Rechnungen mit zugelassener Software ausstellen.',OM:'MWST 5 %. E-Rechnung über Fawtara (Peppol): ab 1.4.2027 (Umsatz über OMR 5 Mio.), ab 1.10.2027 alle übrigen. Die App übermittelt nicht.',JO:'Allgemeine Umsatzsteuer 16 %. E-Rechnung über JoFotara ist Pflicht. Die App ist nicht angebunden.',MA:'MWST 20 % (reduziert 10 %). E-Rechnung über die Plattform der DGI wird ab 2026 schrittweise Pflicht. Die App übermittelt nicht.',DZ:'MWST 19 % (reduziert 9 %).',TN:'MWST 19 % (reduziert 13 % und 7 %). E-Rechnung über TTN (El Fatoora) für bestimmte Firmen Pflicht. Die App übermittelt nicht.',BH:'MWST 10 %.',LB:'MWST 11 %.',SD:'MWST 17 %.',MR:'MWST 16 %.',PS:'MWST 16 %.',QA:'Keine MWST: Normalsatz 0 % setzen (Admin › Firma).',KW:'Keine MWST: Normalsatz 0 % setzen (Admin › Firma).',IQ:'Keine MWST: Normalsatz 0 % setzen (Admin › Firma).'};
 /* 2.11: Landessprachen, die die App für Kundendokumente kennt */
-var LAND_SPR={IN:['hi','en'],NG:['en','ha','yo','ig'],LY:['ar','en'],SA:['ar','en'],AE:['ar','en'],EG:['ar','en'],OM:['ar','en'],JO:['ar','en'],MA:['ar','fr'],DZ:['ar','fr'],TN:['ar','fr'],BH:['ar','en'],LB:['ar','fr','en'],SD:['ar','en'],MR:['ar','fr'],PS:['ar','en'],QA:['ar','en'],KW:['ar','en'],IQ:['ar','en'],SY:['ar','en'],YE:['ar','en'],CH:['de','fr','it','en'],BE:['nl','fr','de'],ES:['es','en'],NL:['nl','en']};
+/* Landessprachen für Dokumente: nur Sprachen, die in der App fertig sind (APP_LANGS). Länder ohne fertige Landessprache haben keinen Eintrag. */
+var LAND_SPR={CH:['de','fr','it','en'],LI:['de'],DE:['de'],AT:['de'],LU:['fr','de'],BE:['nl','fr','de'],NL:['nl','en'],FR:['fr'],IT:['it'],ES:['es','en'],
+ GB:['en'],IE:['en'],US:['en','es'],AU:['en'],ZA:['en'],GH:['en'],KE:['en'],NG:['en','ha','yo','ig'],IN:['hi','en'],
+ MX:['es'],AR:['es'],FI:['fi'],HR:['hr'],BA:['hr'],TR:['tr'],RU:['ru'],
+ LY:['ar','en'],SA:['ar','en'],AE:['ar','en'],EG:['ar','en'],OM:['ar','en'],JO:['ar','en'],MA:['ar','fr'],DZ:['ar','fr'],TN:['ar','fr'],BH:['ar','en'],LB:['ar','fr','en'],
+ SD:['ar','en'],MR:['ar','fr'],PS:['ar','en'],QA:['ar','en'],KW:['ar','en'],IQ:['ar','en'],SY:['ar','en'],YE:['ar','en'],IL:['ar','en']};
 function landSprHint(cur){var L=LAND_SPR[cur];if(!L)return '';var n=L.filter(function(c){return typeof LANGNAME!=='undefined'&&LANGNAME[c]}).map(function(c){return LANGNAME[c]});return n.length?'<span class="fhint" style="display:block;margin-top:4px">'+esc('Landessprachen für Dokumente: ')+'<span class="notr">'+esc(n.join(', '))+'</span></span>':''}
 function landSelectHTML(){var cur=LAND(),loc=uiLang()||'de',dn=null,ad=isAdmin();try{dn=new Intl.DisplayNames([loc==='de'?'de-CH':loc],{type:'region'})}catch(e){}
   var L=TEL_CC.map(function(x){var nm=x[0];try{if(dn)nm=dn.of(x[0])}catch(e){}return [x[0],nm]}).sort(function(a,b){return a[0]==='CH'?-1:b[0]==='CH'?1:a[1].localeCompare(b[1],loc)});
