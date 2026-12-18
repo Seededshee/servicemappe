@@ -39,7 +39,7 @@ Ein Messenger wie WhatsApp, aber auf **deinem** Webspace. Nachrichten, Fotos und
 
 ## Teil C – In David’s APP (ab Version 2.15)
 
-Funkbox ist in [David’s APP](../README.md) eingebaut und heisst dort **Messenger**. Dann braucht es **keine** eigene `funkbox.php`: Die **`sync.php`** der App (ab 2.18 Version 4) ist Abgleich, Messenger und Eingang für Webseite und Shop in einer Datei.
+Funkbox ist in [David’s APP](../README.md) eingebaut und heisst dort **Messenger**. Dann braucht es **keine** eigene `funkbox.php`: Die **`sync.php`** der App (ab 2.20 Version 5) ist Abgleich, Messenger, Eingang für Webseite und Shop und die E-Mail-Konten in einer Datei.
 
 ```
  App (Admin) ─┐
@@ -49,6 +49,8 @@ Funkbox ist in [David’s APP](../README.md) eingebaut und heisst dort **Messeng
  Webseite ────┼──▶ ?a=formular  Kontaktformular (im Browser verschlüsselt)
  Shop ────────┘    ?a=shop      Bestellungen von WooCommerce und Shopify (Webhook)
 ```
+
+**Neu in Version 5 (David’s APP 2.20):** E-Mail-Konten mit Anmeldung beim Anbieter (IMAP oder POP3 und SMTP): prüfen, senden, Posteingang lesen. Passwörter liegen nur verschlüsselt auf dem Server (Schlüssel der App); Nachrichten werden nur durchgereicht, nie gespeichert. Gmail und Microsoft sind bewusst nicht eingebunden. Teil dafür: `src/sync-konten.php`, Test: `python3 tests/konten.py` (mit Test-Mailserver `tests/mailserver.py`).
 
 **Neu in Version 4 (David’s APP 2.18):** Kontaktformular für die Webseite, Bestellungen aus WooCommerce und Shopify, Lagerbestand zurück an den Shop und E-Mail-Versand über den Mailserver der Firma. Auf dem Server liegt nur Verschlüsseltes: Formulare verschlüsselt schon der Browser des Besuchers, Bestellungen die `sync.php` gleich beim Eingang, mit dem öffentlichen Schlüssel der App. Zugangsdaten zu Shop und Mailserver sind mit einem Schlüssel verschlüsselt, den nur die App hat.
 

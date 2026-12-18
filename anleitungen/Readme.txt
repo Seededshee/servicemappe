@@ -1,4 +1,4 @@
-DAVID’S APP 2.19.1 – LIES MICH ZUERST
+DAVID’S APP 2.20.0 – LIES MICH ZUERST
 ==================================
 
 19 SPRACHEN
@@ -22,6 +22,27 @@ Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
 
+NEU IN 2.20: E-MAIL-KONTEN UND POSTEINGANG
+  Konten      E-Mail › Einstellungen › Konten: E-Mail-Adresse,
+              Name und Passwort. Die App meldet sich beim Anbieter
+              an (IMAP oder POP3 und SMTP) und sendet und empfängt
+              danach direkt. Jede Person hat ihr Konto (auch ein
+              zweites), dazu gemeinsame Konten wie info@.
+  Posteingang Neue E-Mails werden abgeholt, gespeichert und selbst
+              zugeordnet: dem Kunden (Absender), dem Auftrag
+              (Antwort auf eine Mail aus der App oder Auftrags-
+              nummer im Betreff). Sie stehen im Protokoll von Kunde
+              und Auftrag. Antworten, weiterleiten, als Auftrag
+              übernehmen.
+  Einfacher   Alle Mail-Einstellungen an einem Ort: Konten,
+              Signatur, Vorlagen. Mit geprüftem Konto im
+              Schreibfenster nur noch «Senden».
+  Nicht dabei Gmail und Microsoft (eigene Anmeldeverfahren): solche
+              Adressen gehen über die Mail-App des Geräts.
+  Grafik      «Wo erscheint was?» in 4 Gruppen statt 11 Dokumenten.
+  Einrichten  Neue sync.php herunterladen (Admin › Abgleich &
+              Geräte) und auf dem Webspace ersetzen.
+
 NEU IN 2.19: GRAFISCHE ELEMENTE UND ALLE SPRACHEN
   Grafik      Admin › Grafische Elemente: Logo (Breite und Höhe
               in mm, links oder rechts), Akzent- und Zierfarbe,
@@ -42,8 +63,8 @@ NEU IN 2.18: WEBSEITE, SHOP UND E-MAIL DIREKT
               verschlüsselt in den Eingang: als Auftrag übernehmen,
               Lager abbuchen, bestätigen. Den Lagerbestand an den
               Shop zurücksenden.
-  E-Mail      «Senden» direkt über den Mailserver der Firma, mit
-              Anhängen, ohne Mail-Programm.
+  E-Mail      «Senden» direkt aus der App, mit Anhängen, ohne
+              Mail-Programm (seit 2.20 über die E-Mail-Konten).
   Einrichten  Neue sync.php herunterladen (Admin › Abgleich &
               Geräte) und auf dem Webspace ersetzen, dann Admin ›
               Umsteigen & Schnittstellen › «Webseite, Shop und
@@ -105,10 +126,10 @@ eigenen freien Lizenzen, siehe rechtliches/THIRD_PARTY_NOTICES.md.)
 
 WELCHE DATEI BRAUCHE ICH?
 -------------------------
-  Davids-APP-2.19.1.apk          →  Android-Handy oder -Tablet
+  Davids-APP-2.20.0.apk          →  Android-Handy oder -Tablet
                                  (ab Android 7.0)
-  Davids-APP-2.19.1-Setup.exe    →  Windows 10 oder 11, 64 Bit
-  Davids-APP-2.19.1-Mac.dmg      →  Mac ab macOS 12, Apple-Chip
+  Davids-APP-2.20.0-Setup.exe    →  Windows 10 oder 11, 64 Bit
+  Davids-APP-2.20.0-Mac.dmg      →  Mac ab macOS 12, Apple-Chip
                                  oder Intel (Vorschau)
   Davids-APP_v…_….html        →  PC im Browser (Chrome oder Edge)
 

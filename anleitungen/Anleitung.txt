@@ -1,4 +1,4 @@
-DAVID’S APP 2.19.1 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.20.0 – AUSFÜHRLICHE ANLEITUNG
 ========================================
 Stand: 18. Dezember 2026
 
@@ -123,7 +123,7 @@ PC im Büro verwenden.
 ---------------------------
 Die App kommt nicht aus dem Play Store, sondern als APK-Datei.
 
-  1. Davids-APP-2.19.1.apk aufs Gerät bringen: herunterladen, per
+  1. Davids-APP-2.20.0.apk aufs Gerät bringen: herunterladen, per
      USB-Kabel kopieren oder per Mail/Cloud schicken.
   2. Die Datei antippen (z. B. in «Dateien» › «Downloads»).
   3. Android fragt: «Aus Sicherheitsgründen ist die Installation
@@ -164,7 +164,7 @@ WICHTIG ZU VERSION 2.1:
 5. INSTALLATION AUF WINDOWS UND MAC
 -----------------------------------
 Windows
-  1. Davids-APP-2.19.1-Setup.exe herunterladen.
+  1. Davids-APP-2.20.0-Setup.exe herunterladen.
   2. Doppelklicken.
   3. Windows SmartScreen zeigt evtl. eine blaue Warnung
      «Der Computer wurde durch Windows geschützt»:
@@ -190,7 +190,7 @@ Update auf Windows:
   › Apps), neue installieren, Backup wiederherstellen.
 
 Mac (Vorschau)
-  1. Davids-APP-2.19.1-Mac.dmg herunterladen und doppelklicken.
+  1. Davids-APP-2.20.0-Mac.dmg herunterladen und doppelklicken.
   2. «David’s APP» auf «Applications» (Programme) ziehen.
   3. Die App im Ordner Programme doppelklicken. macOS öffnet sie
      beim ersten Mal nicht, weil sie nicht bei Apple beglaubigt ist
@@ -462,18 +462,20 @@ E-Mail und SMS an Kunden (ab 2.17)
   • An: Name oder Adresse eintippen, die App schlägt Kunden,
     Kontakte und das Team vor. Kopie und Blindkopie unter
     «Kopie und Blindkopie».
-  • Von: eigene Geschäfts-E-Mail oder ein Team-Postfach. In der
-    Mail-App dasselbe Konto wählen.
+  • Von: das eigene E-Mail-Konto oder ein gemeinsames Konto. Ist es
+    geprüft, geht die E-Mail mit «Senden» direkt hinaus; sonst in
+    der Mail-App dasselbe Konto wählen.
   • Vorlage: Termin bestätigen, Erinnerung, Verschiebung, Gerät
     abholbereit, Rückfrage, Dank nach Abschluss. Die App setzt
     Anrede, Auftrag, Datum und Signatur ein, in der Sprache des
     Kunden (alle 19 Sprachen, auch die SMS-Vorlagen). Ohne Kunde
     gilt die Sprache des Geräts.
   • Anhänge: PDFs des Auftrags, Kalendereinladung, eigene Dateien.
-  • Senden: «Mail-App öffnen» (ohne Anhang); mit Anhang «Senden
-    mit Anhang» (Handy) oder «Für Outlook» (speichert eine
-    E-Mail-Datei, die als Entwurf mit Anhang aufgeht). «SMS» öffnet
-    die SMS-App des Handys mit Text.
+  • Senden: Mit geprüftem Konto gibt es nur «Senden» (mit Anhängen,
+    eine Kopie liegt danach im Ordner «Gesendet»). Ohne geprüftes
+    Konto: «Mail-App öffnen» (ohne Anhang); mit Anhang «Senden mit
+    Anhang» (Handy) oder «Für Outlook» (speichert eine E-Mail-Datei,
+    die als Entwurf mit Anhang aufgeht). «SMS» öffnet die SMS-App.
   • Alles wird vermerkt: Menü «E-Mail & Kontakte» › Postausgang und
     im Auftrag.
   • Startseite «Zu benachrichtigen»: Termine der nächsten 14 Tage
@@ -481,15 +483,49 @@ E-Mail und SMS an Kunden (ab 2.17)
     telefoniert.
   • Rundschreiben: eine E-Mail an viele Kunden als Blindkopie in
     Paketen zu 40 Adressen (Werbung nur an Kunden mit Zustimmung).
-  • Eigene Absenderangaben: Einstellungen › Profil (Funktion,
-    Direktnummer, Signatur). Team-Postfächer, Antwortadressen und
-    eigene Vorlagen: Admin › Kunden › E-Mail & Absender.
-  • Direkt senden (ab 2.18): Ist «E-Mail direkt» eingerichtet
-    (Kapitel 15), steht im Schreibfenster der Knopf «Senden». Die
-    E-Mail geht mit Anhängen über den Mailserver der Firma, ohne
-    Mail-Programm. Absender ist das Firmenpostfach, Antworten gehen
-    an die Adresse unter «Von». Auf Wunsch geht eine Kopie an die
-    eigene Adresse.
+  • Alle Mail-Einstellungen an einem Ort: E-Mail › Einstellungen
+    mit den Seiten Konten, Signatur (Funktion, Direktnummer, eigene
+    Signatur) und Vorlagen (Admin).
+
+E-Mail-Konten (ab 2.20)
+  Ein Konto = E-Mail-Adresse, Name und Passwort. Die App meldet sich
+  damit beim Anbieter an, wie ein Mail-Programm: IMAP oder POP3 für
+  den Eingang, SMTP für den Versand. Erst wenn beides klappt, ist das
+  Konto «Geprüft». Das braucht die eigene sync.php (Kapitel 15).
+  • E-Mail › Einstellungen › Konten › «Mein Konto verbinden»:
+    Adresse, Name und Passwort eintragen, «Anmelden und prüfen».
+    Die Server sucht die App selbst; nur wenn nichts gefunden wird,
+    unter «Server-Einstellungen» die Angaben des Anbieters eintragen
+    (oft unter «E-Mail-Programm einrichten»).
+  • Jede Person verbindet ihr eigenes Konto, auf Wunsch ein zweites.
+    Der Admin legt gemeinsame Konten wie info@ oder service@ an und
+    wählt die Geschäftsadresse für die PDFs.
+  • Manche Anbieter verlangen ein App-spezifisches Passwort (z. B.
+    iCloud, Yahoo); bei GMX und WEB.DE zuerst IMAP/POP3 im Postfach
+    einschalten.
+  • Gmail und Microsoft (Outlook, Hotmail, Microsoft 365) sind nicht
+    eingebunden. Solche Adressen gehen über die Mail-App des Geräts.
+  • Das Passwort liegt nur verschlüsselt auf dem eigenen Server.
+  Ohne Server prüft die App nichts: Gesendet wird dann über die
+  Mail-App des Geräts.
+
+Posteingang (ab 2.20)
+  E-Mail › Posteingang zeigt die E-Mails der geprüften Konten (das
+  eigene und die gemeinsamen). Die App holt sie beim Öffnen und nach
+  jedem Abgleich ab, «Abrufen» sofort.
+  • Gespeichert wird jede E-Mail in der App (verschlüsselt, auf allen
+    Geräten). Anhänge und die Originalansicht lädt die App beim
+    Öffnen vom Anbieter; Bilder aus dem Internet erst auf Wunsch.
+  • Zuordnung: Die App ordnet selbst zu – dem Kunden über die
+    Absender-Adresse, dem Auftrag, wenn jemand auf eine Mail aus der
+    App antwortet oder die Auftragsnummer im Betreff steht. «Zuordnen»
+    ändert das von Hand; «Als Auftrag übernehmen» legt einen Auftrag
+    an (bei Bedarf auch den Kunden).
+  • Die E-Mails stehen im Protokoll des Kunden («E-Mail und SMS») und
+    im Verlauf des Auftrags, zusammen mit den gesendeten.
+  • Filter: Neu, Alle, Kunden, Nicht zugeordnet, Erledigt.
+  • Antworten, Allen antworten, Weiterleiten (mit Anhängen).
+  • IMAP: «gelesen» gilt auch auf dem Server. POP3: nur in der App.
 
 Eingang von Webseite und Shop (ab 2.18)
   Anfragen aus dem Kontaktformular der Webseite und Bestellungen aus
@@ -540,7 +576,9 @@ Weitere Funktionen
   E-Mails, Rechnungen senden, mahnen       ja     ja       nein
   Eingang (Webseite und Shop)              ja     ja       nein
   Preise, MWST, Zahlungen, Bilanz          ja     nein     nein
-  Webseite, Shop, Mailserver verbinden     ja     nein     nein
+  Webseite, Shop verbinden                 ja     nein     nein
+  Gemeinsame E-Mail-Konten                 ja     nein     nein
+  Eigenes E-Mail-Konto verbinden           ja     ja       nein
   Grafische Elemente (Logo, Farben …)      ja     nein     nein
   Benutzer, Firma, Backup, Archiv,
   Löschung, Protokoll                      ja     nein     nein
@@ -567,7 +605,7 @@ Messenger (ab 2.15)
   im Messenger per QR-Code ein; sie öffnen die sync.php im
   Browser. Alles ist Ende-zu-Ende-verschlüsselt.
 
-Webseite, Shop und E-Mail anbinden (ab 2.18)
+Webseite, Shop und E-Mail anbinden (ab 2.18, E-Mail-Konten ab 2.20)
   Auch das läuft über die eigene sync.php. Auf dem Server liegt nur
   Verschlüsseltes; lesen kann es nur die App.
   1. Neue sync.php: Admin › Abgleich & Geräte › «sync.php»
@@ -608,14 +646,12 @@ Webseite, Shop und E-Mail anbinden (ab 2.18)
     abweicht (Art.-Nr. in der App = SKU im Shop). «Bestände senden»
     überträgt die Zahlen der App. Artikel ohne Lagerbestand in der
     App bleiben im Shop unverändert.
-  E-Mail direkt
-    Angaben des Mail-Anbieters eintragen (meist unter «E-Mail-
-    Programm einrichten»): Mailserver, Verschlüsselung (SSL/TLS mit
-    Port 465 oder STARTTLS mit Port 587), Benutzer, Passwort,
-    Absender-Adresse und -Name. «Speichern und testen» sendet eine
-    Test-E-Mail. Alternativ «Webspace (PHP mail)»: einfacher, aber
-    solche E-Mails landen eher im Spam.
-  Zugangsdaten zu Shop und Mailserver liegen auf dem Server nur
+  E-Mail
+    Seit 2.20 über die E-Mail-Konten (E-Mail › Einstellungen ›
+    Konten, Kapitel 12): Adresse, Name, Passwort, «Anmelden und
+    prüfen». Ein früher eingerichteter Versand über den Server läuft
+    weiter, bis das Konto geprüft ist.
+  Zugangsdaten zu Shop und E-Mail-Konten liegen auf dem Server nur
   verschlüsselt; den Schlüssel hat nur die App. Abgeholte Einträge
   löscht der Server sofort, nicht abgeholte nach 60 Tagen.
 
@@ -715,9 +751,12 @@ A: Ist die neue sync.php hochgeladen? Sonst zeigt Admin ›
    und Geheimnis bzw. Signatur prüfen; der Shop zeigt beim Webhook,
    ob die Zustellung klappt.
 
-F: E-Mails über den Mailserver kommen nicht an.
-A: Die Absender-Adresse muss zum Postfach gehören, mit dem man sich
-   anmeldet. «Speichern und testen» zeigt die Meldung des Servers.
+F: Ein E-Mail-Konto lässt sich nicht prüfen.
+A: «Anmelden und prüfen» zeigt die Meldung des Anbieters. Häufig:
+   falsches Passwort, ein App-spezifisches Passwort nötig, IMAP/POP3
+   im Postfach ausgeschaltet (GMX, WEB.DE) oder der Webspace sperrt
+   ausgehende Verbindungen (Server und Port beim Anbieter
+   nachfragen). Gmail und Microsoft sind nicht eingebunden.
 
 F: Darf ich die App für meine Firma verwenden oder anpassen?
 A: Ja, ohne Bedingung. Siehe Kapitel 2.

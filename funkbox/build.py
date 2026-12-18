@@ -61,7 +61,7 @@ print('gebaut:', out, os.path.getsize(out) // 1024, 'KB')
 kombi = rd('sync-davidsapp.php').rstrip()
 # ab Version 4: Eingang (Formular der Webseite, Webhooks der Shops), Lagerbestand und E-Mail-Versand
 assert kombi.count('/*__EINGANG__*/') == 1
-eingang = rd('sync-eingang.php').rstrip() + '\nfunction formular_js() { return ' + nowdoc('FORM_JS_END', rd('formular.js')) + '; }'
+eingang = rd('sync-eingang.php').rstrip() + '\n\n' + rd('sync-konten.php').rstrip() + '\nfunction formular_js() { return ' + nowdoc('FORM_JS_END', rd('formular.js')) + '; }'
 kombi = kombi.replace('/*__EINGANG__*/', eingang)
 out = os.path.join(H, 'dist', 'sync-davidsapp.php'); open(out, 'w', encoding='utf-8').write(kombi + '\n' + app)
 print('gebaut:', out, os.path.getsize(out) // 1024, 'KB')

@@ -1,5 +1,5 @@
 <?php
-/* David’s APP: sync.php, Version 4 – Abgleich der App, Messenger (Funkbox), Eingang von Webseite und Shop
+/* David’s APP: sync.php, Version 5 – Abgleich der App, Messenger (Funkbox), Eingang von Webseite und Shop
    sowie E-Mail-Versand in einer Datei.
    Gemeinfrei (The Unlicense). Diese Datei erzeugt die App (Admin › Abgleich & Geräte › «sync.php»).
 
@@ -13,6 +13,9 @@
      Bestellungen aus WooCommerce und Shopify («?a=shop&s=woo», «?a=shop&s=shopify»). Gespeichert wird nur
      Verschlüsseltes; lesen kann es nur die App. Dazu Lagerbestand an den Shop und E-Mails über den Mailserver
      der Firma: deren Zugangsdaten liegen hier nur verschlüsselt (den Schlüssel hat die App).
+   - E-Mail-Konten (ab Version 5): Anmeldung beim Anbieter (IMAP oder POP3 und SMTP), Posteingang lesen und senden.
+     Passwörter liegen nur verschlüsselt hier; Nachrichten werden nur durchgereicht, nie gespeichert.
+     Gmail und Microsoft sind bewusst nicht eingebunden (eigene Anmeldeverfahren).
 
    Zugangscode der App: In dieser Datei steht nie der Code selbst, höchstens sein Fingerabdruck (SHA-256).
    Ist unten keiner eingetragen, übernimmt der Server beim ersten Verbinden den Code des Admin-Geräts,
@@ -297,11 +300,13 @@ $geraeteDatei = $ORDNER . '/geraete.json';
 
 if ($a === 'ping') {
   geraetMerken($ORDNER, $gerat, []);
-  antwort(['ok' => true, 'version' => 2, 'sync' => 4, 'seq' => letzteSeq(jsonLesen($indexDatei)), 'zeit' => time()]);
+  antwort(['ok' => true, 'version' => 2, 'sync' => 5, 'seq' => letzteSeq(jsonLesen($indexDatei)), 'zeit' => time()]);
 }
 
 /* Webseite, Shop und E-Mail (ab Version 4) */
 if (in_array($a, ['verbindungen', 'eingang-setup', 'eingang-nimm', 'eingang-weg', 'shop-setup', 'shop-test', 'shop-lesen', 'shop-schreiben', 'mail-setup', 'mail-senden'], true)) verbindungenAnfrage($a, $gerat);
+/* E-Mail-Konten und Posteingang (ab Version 5) */
+if (in_array($a, ['konto-erkennen', 'konto-pruefen', 'konto-loeschen', 'konten', 'post-liste', 'post-holen', 'post-markieren', 'ms-start', 'ms-abholen'], true)) kontenAnfrage($a);
 
 if ($a === 'list') {
   $nach = isset($_GET['nach']) ? max(0, (int)$_GET['nach']) : 0; $out = []; $idx = jsonLesen($indexDatei);
