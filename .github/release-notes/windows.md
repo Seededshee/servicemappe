@@ -1,3 +1,8 @@
+## Neu in 2.19.1
+- **Grafische Elemente auf dem Handy:** Die Seite passt jetzt auf den Bildschirm. Die Vorschau steht klein oben (Seitenbild links, Dokumentart und «Muster-PDF ansehen» rechts) und verdeckt die Einstellungen nicht mehr.
+- **Land der Firma:** Taiwan, Hongkong, Macau, Philippinen und Afghanistan sind jetzt wählbar (die Sprachen gab es schon).
+- Gekürzte Hinweise schneiden bei Abkürzungen wie «z. B.» nicht mehr mitten im Satz ab (zum Beispiel bei den Passwortregeln).
+
 ## Neu in 2.19.0
 - **Grafische Elemente** (Admin › Grafische Elemente, Kachel nach «Bilanz & Firma»): Logo mit Breite und Höhe in mm, im Kopf links oder rechts, Firmenname als Text ein oder aus; Akzent- und Zierfarbe; Unterschrift oder Stempel in Briefen beim Gruss; Fusszeile mit Zusatzzeile und bis zu 4 Partnerlogos; QR-Code mit Link (z. B. zu Bewertungen), auf Rechnungen nie neben dem QR-Zahlteil.
 - **Wo erscheint was?** Jedes Element pro Dokumentart ein- und ausschalten. «Muster-PDF ansehen» zeigt das Ergebnis vor dem Speichern. Gültig wird es erst mit «Speichern», geschützt mit der Unterschrift des Admins. Ohne gespeicherte Einstellungen bleiben die Dokumente wie bisher; ein vorhandenes Logo erscheint neu auch auf Servicerapport und Installationsrapport.

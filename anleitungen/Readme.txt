@@ -1,4 +1,4 @@
-DAVID’S APP 2.19.0 – LIES MICH ZUERST
+DAVID’S APP 2.19.1 – LIES MICH ZUERST
 ==================================
 
 19 SPRACHEN
@@ -105,10 +105,10 @@ eigenen freien Lizenzen, siehe rechtliches/THIRD_PARTY_NOTICES.md.)
 
 WELCHE DATEI BRAUCHE ICH?
 -------------------------
-  Davids-APP-2.19.0.apk          →  Android-Handy oder -Tablet
+  Davids-APP-2.19.1.apk          →  Android-Handy oder -Tablet
                                  (ab Android 7.0)
-  Davids-APP-2.19.0-Setup.exe    →  Windows 10 oder 11, 64 Bit
-  Davids-APP-2.19.0-Mac.dmg      →  Mac ab macOS 12, Apple-Chip
+  Davids-APP-2.19.1-Setup.exe    →  Windows 10 oder 11, 64 Bit
+  Davids-APP-2.19.1-Mac.dmg      →  Mac ab macOS 12, Apple-Chip
                                  oder Intel (Vorschau)
   Davids-APP_v…_….html        →  PC im Browser (Chrome oder Edge)
 
