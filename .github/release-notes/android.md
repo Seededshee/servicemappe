@@ -1,3 +1,7 @@
+## Neu in 2.15.1
+- **Anleitung Messenger** als PDF (10 Seiten, mit Bildern) in allen 15 Sprachen, direkt in der App: Messenger › «Anleitung Messenger» (am Handy auch unter Mehr), automatisch in der Sprache des Geräts. Anzeigen mit Suche oder als PDF herunterladen.
+- Die gleichen PDFs liegen auf GitHub im Ordner funkbox/anleitungen.
+
 ## Neu in 2.15.0
 - **Messenger** eingebaut (Funkbox): Texte, Fotos und Videos in Originalgrösse, Sprachnotizen, Gruppen, Ende-zu-Ende-verschlüsselt, in allen 15 Sprachen.
 - Läuft über dieselbe sync.php wie der Abgleich: Admin › Abgleich & Geräte › «sync.php» neu herunterladen und hochladen, dann «Messenger einschalten». Der Abgleich läuft unverändert weiter.
