@@ -1,4 +1,4 @@
-DAVID’S APP 2.17.0 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.18.0 – AUSFÜHRLICHE ANLEITUNG
 ========================================
 Stand: 18. Dezember 2026
 
@@ -123,7 +123,7 @@ PC im Büro verwenden.
 ---------------------------
 Die App kommt nicht aus dem Play Store, sondern als APK-Datei.
 
-  1. Davids-APP-2.17.0.apk aufs Gerät bringen: herunterladen, per
+  1. Davids-APP-2.18.0.apk aufs Gerät bringen: herunterladen, per
      USB-Kabel kopieren oder per Mail/Cloud schicken.
   2. Die Datei antippen (z. B. in «Dateien» › «Downloads»).
   3. Android fragt: «Aus Sicherheitsgründen ist die Installation
@@ -164,7 +164,7 @@ WICHTIG ZU VERSION 2.1:
 5. INSTALLATION AUF WINDOWS UND MAC
 -----------------------------------
 Windows
-  1. Davids-APP-2.17.0-Setup.exe herunterladen.
+  1. Davids-APP-2.18.0-Setup.exe herunterladen.
   2. Doppelklicken.
   3. Windows SmartScreen zeigt evtl. eine blaue Warnung
      «Der Computer wurde durch Windows geschützt»:
@@ -190,7 +190,7 @@ Update auf Windows:
   › Apps), neue installieren, Backup wiederherstellen.
 
 Mac (Vorschau)
-  1. Davids-APP-2.17.0-Mac.dmg herunterladen und doppelklicken.
+  1. Davids-APP-2.18.0-Mac.dmg herunterladen und doppelklicken.
   2. «David’s APP» auf «Applications» (Programme) ziehen.
   3. Die App im Ordner Programme doppelklicken. macOS öffnet sie
      beim ersten Mal nicht, weil sie nicht bei Apple beglaubigt ist
@@ -472,6 +472,30 @@ E-Mail und SMS an Kunden (ab 2.17)
   • Eigene Absenderangaben: Einstellungen › Profil (Funktion,
     Direktnummer, Signatur). Team-Postfächer, Antwortadressen und
     eigene Vorlagen: Admin › Kunden › E-Mail & Absender.
+  • Direkt senden (ab 2.18): Ist «E-Mail direkt» eingerichtet
+    (Kapitel 15), steht im Schreibfenster der Knopf «Senden». Die
+    E-Mail geht mit Anhängen über den Mailserver der Firma, ohne
+    Mail-Programm. Absender ist das Firmenpostfach, Antworten gehen
+    an die Adresse unter «Von». Auf Wunsch geht eine Kopie an die
+    eigene Adresse.
+
+Eingang von Webseite und Shop (ab 2.18)
+  Anfragen aus dem Kontaktformular der Webseite und Bestellungen aus
+  WooCommerce oder Shopify holt die App bei jedem Abgleich ab (sofort
+  mit «Jetzt abholen»). Sie stehen unter «E-Mail & Kontakte» ›
+  Eingang und auf der Startseite («Neu von Webseite und Shop»).
+  • Anfrage antippen: Anliegen, Wunschtermin und Kontaktangaben. Die
+    App sucht den passenden Kunden.
+  • «Als Auftrag übernehmen» legt den Auftrag an (Quelle Webseite),
+    wenn nötig auch den Kunden. «Als Rückruf (Pendenz)» erfasst eine
+    Pendenz. «Antworten» öffnet eine E-Mail mit Vorlage.
+  • Bestellung: «Als Bestellung übernehmen» legt einen Auftrag mit
+    den Artikeln an (Zuordnung über die Art.-Nr. = SKU im Shop).
+    «Vom Lager abbuchen» bucht die Mengen aus (nur Admin).
+    «Antworten» bestätigt die Bestellung per E-Mail.
+  • Erledigte Einträge stehen unter «Erledigt». «Löschen» entfernt
+    Werbung oder Tests auf allen Geräten.
+  Lehrlinge sehen den Eingang nicht.
 
 Weitere Funktionen
   Kalender, Pendenzen (Rückruf, Support, Reklamation mit Frist),
@@ -502,7 +526,9 @@ Weitere Funktionen
   Neu erfassen, Servicegang, Unterschrift  ja     ja       ja
   Eigene Zeit und Spesen                   ja     ja       ja
   E-Mails, Rechnungen senden, mahnen       ja     ja       nein
+  Eingang (Webseite und Shop)              ja     ja       nein
   Preise, MWST, Zahlungen, Bilanz          ja     nein     nein
+  Webseite, Shop, Mailserver verbinden     ja     nein     nein
   Benutzer, Firma, Backup, Archiv,
   Löschung, Protokoll                      ja     nein     nein
 
@@ -527,6 +553,58 @@ Messenger (ab 2.15)
   am Handy unter Mehr). Weitere Leute, z. B. mit iPhone, lädt man
   im Messenger per QR-Code ein; sie öffnen die sync.php im
   Browser. Alles ist Ende-zu-Ende-verschlüsselt.
+
+Webseite, Shop und E-Mail anbinden (ab 2.18)
+  Auch das läuft über die eigene sync.php. Auf dem Server liegt nur
+  Verschlüsseltes; lesen kann es nur die App.
+  1. Neue sync.php: Admin › Abgleich & Geräte › «sync.php»
+     herunterladen und auf dem Webspace die alte ersetzen.
+  2. Admin › Umsteigen & Schnittstellen › «Webseite, Shop und
+     E-Mail verbinden».
+  Kontaktformular
+    «Einschalten»: Überschrift, Text nach dem Senden, Link zur
+    Datenschutzerklärung, Farbe und Felder (Firma, Adresse,
+    Wunschtermin) wählen. Unter «Erlaubte Webseiten» die eigene
+    Domain eintragen, dann lässt sich das Formular nicht auf
+    fremden Seiten einbauen. «Einbau-Code» kopieren und in die
+    Webseite einfügen (WordPress: Block «Individuelles HTML»; Wix,
+    Jimdo, Squarespace: Element «HTML einbetten» bzw. «Code»). Ohne
+    eigene Webseite den Link darunter teilen; er zeigt das Formular
+    auf einer eigenen Seite. «Testseite öffnen» zum Ausprobieren.
+  WooCommerce
+    «Verbinden», Adresse des Shops eintragen. Im WordPress unter
+    WooCommerce › Einstellungen › Erweitert › Webhooks einen Webhook
+    hinzufügen: Status «Aktiv», Thema «Bestellung erstellt»,
+    Zustell-URL und Geheimnis aus der App kopieren. Für den
+    Lagerbestand unter «REST-API» einen Schlüssel mit
+    «Lesen/Schreiben» erstellen und Consumer Key (ck_…) und Consumer
+    Secret (cs_…) in der App eintragen.
+  Shopify
+    «Verbinden», Shopify-Adresse eintragen (mein-shop.myshopify.com).
+    Im Shopify-Admin unter Einstellungen › Benachrichtigungen ›
+    Webhooks einen Webhook erstellen: Ereignis
+    «Bestellungserstellung», Format JSON, URL aus der App. Den Wert
+    unter «Ihre Webhooks werden signiert mit …» in der App
+    eintragen. Für den Lagerbestand im Dev Dashboard von Shopify
+    eine App mit den Rechten read_products, read_locations und
+    write_inventory anlegen, im Shop installieren und Client-ID und
+    geheimen Schlüssel eintragen (oder den Zugriffsschlüssel shpat_…
+    einer älteren App).
+  Lagerbestand senden
+    Die App liest die Artikel des Shops und zeigt, wo der Bestand
+    abweicht (Art.-Nr. in der App = SKU im Shop). «Bestände senden»
+    überträgt die Zahlen der App. Artikel ohne Lagerbestand in der
+    App bleiben im Shop unverändert.
+  E-Mail direkt
+    Angaben des Mail-Anbieters eintragen (meist unter «E-Mail-
+    Programm einrichten»): Mailserver, Verschlüsselung (SSL/TLS mit
+    Port 465 oder STARTTLS mit Port 587), Benutzer, Passwort,
+    Absender-Adresse und -Name. «Speichern und testen» sendet eine
+    Test-E-Mail. Alternativ «Webspace (PHP mail)»: einfacher, aber
+    solche E-Mails landen eher im Spam.
+  Zugangsdaten zu Shop und Mailserver liegen auf dem Server nur
+  verschlüsselt; den Schlüssel hat nur die App. Abgeholte Einträge
+  löscht der Server sofort, nicht abgeholte nach 60 Tagen.
 
 
 16. BACKUP UND WIEDERHERSTELLUNG
@@ -571,6 +649,9 @@ weg. Es gibt keine Kopie bei einem Anbieter.
     Fall einer erzwungenen Eingabe, optionale Geräte-Zeitsperre
     (standardmässig aus). Details im Sicherheits-Merkblatt
     (Admin › Daten & Archiv).
+  • Webseite und Shop (ab 2.18): Der eigene Webspace speichert nur
+    Verschlüsseltes. Formulare verschlüsselt der Browser des
+    Besuchers, Bestellungen die sync.php gleich beim Eingang.
   • Nach Arbeit im Admin-Bereich immer «Jetzt sperren».
 
 
@@ -615,6 +696,16 @@ A: Das ist für deine Rolle gesperrt. Der Admin kann die Rolle
 F: Die Geräte zeigen nicht denselben Stand.
 A: Abgleich ausführen (Admin › Abgleich & Geräte).
 
+F: Vom Formular oder vom Shop kommt nichts in den Eingang.
+A: Ist die neue sync.php hochgeladen? Sonst zeigt Admin ›
+   Umsteigen & Schnittstellen einen Hinweis. Beim Shop Zustell-URL
+   und Geheimnis bzw. Signatur prüfen; der Shop zeigt beim Webhook,
+   ob die Zustellung klappt.
+
+F: E-Mails über den Mailserver kommen nicht an.
+A: Die Absender-Adresse muss zum Postfach gehören, mit dem man sich
+   anmeldet. «Speichern und testen» zeigt die Meldung des Servers.
+
 F: Darf ich die App für meine Firma verwenden oder anpassen?
 A: Ja, ohne Bedingung. Siehe Kapitel 2.
 
@@ -645,6 +736,11 @@ A: Ja, ohne Bedingung. Siehe Kapitel 2.
   Kulanz          Freiwillig gratis, ohne Garantiepflicht.
   Abgleich        Geräte des Teams tauschen ihre Änderungen aus.
   Gerät 1         Hauptgerät des Teams.
+  Eingang         Anfragen der Webseite und Bestellungen des Shops.
+  Webhook         Meldung des Shops an die sync.php bei jeder neuen
+                  Bestellung.
+  SKU             Artikelnummer im Shop; entspricht der Art.-Nr. in
+                  der App.
   Wiederherstellungscode   Persönlich, für ein vergessenes Passwort.
   Generalschlüssel         Team-Notfallschlüssel des Admins.
   Wiederherstellungsschlüssel  Öffnet Backups.

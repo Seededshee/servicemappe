@@ -1,3 +1,13 @@
+## Neu in 2.18.0
+- **Webseite und Shop anbinden** über die eigene sync.php (Admin › Umsteigen & Schnittstellen › «Webseite, Shop und E-Mail verbinden»). Auf dem Server liegt nur Verschlüsseltes; lesen kann es nur die App.
+- **Kontaktformular für die Webseite** mit Wunschtermin: Der Browser des Besuchers verschlüsselt, bevor er sendet. Einbau-Code für WordPress, Wix, Jimdo, Squarespace und jede andere Seite, dazu ein Link auf eine eigene Formularseite (z. B. für Instagram oder Google). Ohne Cookies, Spamschutz ohne Captcha.
+- **Bestellungen aus WooCommerce und Shopify** kommen über einen Webhook mit Signatur verschlüsselt herein. Neu unter E-Mail & Kontakte › **Eingang** und auf der Startseite: als Auftrag, Bestellung oder Rückruf übernehmen, Kunde wird gefunden oder angelegt, Lager abbuchen, mit Vorlage antworten.
+- **Lagerbestand an den Shop senden:** Vergleich App und Shop als Tabelle, Zuordnung über die Art.-Nr. (SKU), auch Varianten.
+- **E-Mail direkt senden** über den Mailserver der Firma (SMTP) oder den Webspace, mit Anhängen und ohne Mail-Programm. Antworten gehen an die Person, die schreibt.
+- Zugangsdaten zu Shop und Mailserver liegen auf dem Server nur verschlüsselt; den Schlüssel hat nur die App.
+- **Wichtig:** Für die neuen Funktionen unter Admin › Abgleich & Geräte die neue «sync.php» herunterladen und auf dem Webspace die alte ersetzen. Abgleich und Messenger laufen unverändert weiter.
+- Die neuen Texte gibt es vorerst auf Deutsch und Englisch; die übrigen 17 Sprachen folgen mit 2.19 (bis dahin auf Englisch).
+
 ## Neu in 2.17.0
 - **Umsteigen & Schnittstellen** (Admin, ganz vorne): Kunden, Artikel, Termine, offene Rechnungen und die Eröffnungsbilanz aus Excel, CSV, Outlook, Google Kontakte, vCard, bexio, Abacus, Sage, Winbiz, Shopify, WooCommerce oder der Kasse übernehmen. Die App erkennt den Inhalt selbst, zeigt eine Vorschau, überspringt Doppeltes und lässt jede Übernahme rückgängig machen.
 - Offene Rechnungen aus dem alten Programm: eigene Liste mit Fälligkeit; Zahlungen aus Bankdateien (camt) werden automatisch zugeordnet. Sie zählen nicht zu Umsatz und MWST der App.
