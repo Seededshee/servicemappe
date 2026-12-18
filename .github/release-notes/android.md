@@ -1,3 +1,8 @@
+## Neu in 2.14.1
+- Sprachauswahl zeigt nur noch die 15 fertigen Sprachen (Deutsch, English, Français, Italiano, Español, Nederlands, Suomi, Hrvatski, Türkçe, Русский, العربية, हिन्दी, Hausa, Yorùbá, Igbo). Geräte, die eine noch nicht fertige Sprache gewählt hatten, zeigen English.
+- Land der Firma: Landessprachen für Dokumente jetzt für alle Länder geprüft und ergänzt, z. B. Australien, Grossbritannien, Irland, USA, Südafrika, Ghana, Kenia (English), Mexiko, Argentinien (Español), Deutschland, Österreich, Liechtenstein, Luxemburg, Frankreich, Italien, Finnland, Kroatien, Bosnien und Herzegowina, Türkei, Russland, Israel.
+- App-Anleitung auf Arabisch und Hindi.
+
 ## Neu in 2.14.0
 - Arabisch (العربية): Oberfläche von rechts nach links, Kundendokumente, E-Mails, Formulare SR/IA und Textvorlagen. Die PDFs setzen die arabische Schrift richtig zusammen und richten sie rechts aus. Die App-Anleitung gibt es dafür auf Englisch.
 - Arabische Länder: Länderhinweise und MWST-Sätze für Saudi-Arabien, VAE, Ägypten, Oman, Jordanien, Marokko, Algerien, Tunesien, Bahrain, Libanon, Sudan, Mauretanien, Palästina, Katar, Kuwait, Irak, Syrien, Jemen und Libyen, mit Landessprachen für Dokumente und Ländervorwahlen.

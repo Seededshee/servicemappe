@@ -2,17 +2,16 @@
 
 # David’s APP
 
-## 🌐 29 Sprachen · 29 languages
+## 🌐 15 Sprachen · 15 languages
 
-🇩🇪 Deutsch · 🇬🇧 English · 🇫🇷 Français · 🇮🇹 Italiano · 🇪🇸 Español · 🇳🇱 Nederlands · 🇸🇪 Svenska · 🇫🇮 Suomi · 🇮🇸 Íslenska · 🇵🇱 Polski · 🇨🇿 Čeština · 🇸🇰 Slovenčina · 🇭🇺 Magyar · 🇷🇴 Română · 🇭🇷 Hrvatski · 🇧🇦 Bosanski · 🇷🇸 Српски · 🇸🇮 Slovenščina · 🇦🇱 Shqip · 🇬🇷 Ελληνικά · 🇹🇷 Türkçe · 🇷🇺 Русский · 🇮🇷 فارسی · 🇮🇳 हिन्दी · 🇨🇳 中文 · 🇯🇵 日本語 · 🇰🇷 한국어 · 🇻🇳 Tiếng Việt · 🇹🇭 ไทย · 🇳🇬 Hausa · 🇳🇬 Yorùbá · 🇳🇬 Igbo
+🇩🇪 Deutsch · 🇬🇧 English · 🇫🇷 Français · 🇮🇹 Italiano · 🇪🇸 Español · 🇳🇱 Nederlands · 🇫🇮 Suomi · 🇭🇷 Hrvatski · 🇹🇷 Türkçe · 🇷🇺 Русский · 🇸🇦 العربية · 🇮🇳 हिन्दी · 🇳🇬 Hausa · 🇳🇬 Yorùbá · 🇳🇬 Igbo
 
-Beim ersten Start wählt jedes Gerät seine **Sprache**; sie schlägt die passende **Währung** vor (z. B. Polski → PLN, 日本語 → JPY), die sich jederzeit ändern lässt. *On first start each device picks its language, which suggests the matching currency (changeable).*
+Beim ersten Start wählt jedes Gerät seine **Sprache**; sie schlägt die passende **Währung** vor (z. B. Türkçe → TRY, हिन्दी → INR), die sich jederzeit ändern lässt. *On first start each device picks its language, which suggests the matching currency (changeable).*
 
 | Stand | Sprachen |
 |---|---|
 | ✅ Oberfläche fertig | Deutsch, English, Français, Italiano, Español, Nederlands, Русский, Suomi, Hrvatski, Türkçe, Hausa, Yorùbá, Igbo, العربية (Arabisch), हिन्दी (Hindi) |
 | ✅ Kundendokumente und E-Mails fertig | Deutsch, English, Français, Italiano, Español, Nederlands, Русский, Suomi, Hrvatski, Türkçe, Hausa, Yorùbá, Igbo, العربية (Arabisch), हिन्दी (Hindi) |
-| 🔧 Übersetzung in Arbeit (Oberfläche und Dokumente) | alle übrigen 19 Sprachen |
 
 Die Oberfläche wird Schritt für Schritt übersetzt (Englisch, Französisch, Italienisch, Spanisch, Niederländisch, Russisch, Finnisch, Kroatisch, Türkisch, Hausa, Yorùbá, Igbo, Arabisch und Hindi sind fertig; Arabisch rechts nach links); fehlende Texte erscheinen auf Englisch. Die Daten bleiben dabei unverändert, und die **Suche versteht alle Sprachen gleichzeitig** und ignoriert Akzente und Sonderzeichen (z. B. findet «workshop» oder «atelier» auch «Werkstatt», «cestina» auch «čeština»). *The interface is being translated step by step (English, French, Italian, Spanish, Dutch, Russian, Finnish, Croatian, Turkish, Hausa, Yorùbá, Igbo, Arabic and Hindi are done). Data stays unchanged, and search understands all languages at once and ignores accents.*
 
@@ -26,8 +25,8 @@ Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inklusive Mitarbe
 
 | Datei | Für |
 |---|---|
-| **[Davids-APP-2.14.0.apk](Davids-APP-2.14.0.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
-| **[Davids-APP-2.14.0-Setup.exe](Davids-APP-2.14.0-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
+| **[Davids-APP-2.14.1.apk](Davids-APP-2.14.1.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
+| **[Davids-APP-2.14.1-Setup.exe](Davids-APP-2.14.1-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
 
 Datei anklicken, dann rechts auf **Download** («Raw»). Ältere Versionen und die App als HTML-Datei: **[Releases](../../releases)**.
 
@@ -55,7 +54,7 @@ Die Bedienung der App wählt jedes Gerät selbst (alle fertigen Sprachen). Die A
 
 ## 🧾 Steuern, E-Rechnung und Kasse je Land
 
-Kurzer Stand (Version 2.14.0). Die App rechnet und dokumentiert, meldet aber **nichts live an Behörden** und ist **keine zertifizierte Kasse**. Steuerfragen mit dem Treuhänder klären.
+Kurzer Stand (Version 2.14.1). Die App rechnet und dokumentiert, meldet aber **nichts live an Behörden** und ist **keine zertifizierte Kasse**. Steuerfragen mit dem Treuhänder klären.
 
 **Für alle Länder:** mehrere MWST-Sätze pro Rechnung (Satz pro Position, Normalsatz unter Admin › Firma, weitere unter Admin › Sprache & Währung), MWST-Abrechnung je Satz, E-Rechnung UBL 2.1 / Peppol BIS 3.0 (wird nach dem Erzeugen wieder eingelesen und nachgerechnet), Einlesen von Bankdateien (camt), Zahlungslisten (CSV), DSFinV-K und Antworten auf E-Rechnungen. Das «Land der Firma» (Admin › Sprache & Währung) steuert Rechtshinweise in Mahnungen und zeigt die Pflichten des Landes.
 
@@ -75,6 +74,8 @@ Kurzer Stand (Version 2.14.0). Die App rechnet und dokumentiert, meldet aber **n
 | 🇹🇷 Türkei | Rechnungen müssen elektronisch sein (e-Fatura / e-Arşiv), die App übermittelt nicht. Kasse: ÖKC. |
 | 🇵🇹 Portugal, 🇵🇱 Polen, 🇭🇺 Ungarn, 🇷🇴 Rumänien, 🇭🇷 Kroatien | Staatliche Pflichtsysteme (zertifizierte Software, KSeF, NAV, e-Factura, Fiskalizacija) deckt die App nicht ab; die App zeigt die kostenlose offizielle Lösung an. |
 | Übrige Länder | Rechnungen mit neutralen Rechtshinweisen und frei einstellbaren MWST-Sätzen. |
+
+Unter **Land der Firma** zeigt die App für jedes Land die fertigen Landessprachen für Dokumente, z. B. Australien, Grossbritannien, Irland, Südafrika, Ghana, Kenia: English; USA: English, Español; Mexiko, Argentinien: Español; Luxemburg: Français, Deutsch; Bosnien und Herzegowina: Hrvatski. Länder, deren Sprache noch fehlt (z. B. Schweden, Polen, China, Japan), erhalten Dokumente in einer der fertigen Sprachen, meist English.
 
 ## Für wen?
 
@@ -103,7 +104,7 @@ Service- und Reparaturbetriebe, Installation und Montage (Elektro, Multimedia, N
 ## 📁 Was liegt wo?
 
 ```
-├── Davids-APP-2.14.0.apk / -Setup.exe   ← die Apps
+├── Davids-APP-2.14.1.apk / -Setup.exe   ← die Apps
 ├── anleitungen/     ← Readme.txt, Anleitung.txt und alle PDFs (Deutsch)
 │   └── sprachen/    ← App-Anleitung als PDF je Sprache (DE, EN, FR, IT, RU, TR, HR, AR, HI)
 ├── app-quellcode/   ← die App (www/index.html) und alles zum Bauen
@@ -147,8 +148,8 @@ Customer service, sales, order management and business management including staf
 
 | File | For |
 |---|---|
-| **[Davids-APP-2.14.0.apk](Davids-APP-2.14.0.apk)** | Android phone or tablet (Android 7.0 or later) |
-| **[Davids-APP-2.14.0-Setup.exe](Davids-APP-2.14.0-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
+| **[Davids-APP-2.14.1.apk](Davids-APP-2.14.1.apk)** | Android phone or tablet (Android 7.0 or later) |
+| **[Davids-APP-2.14.1-Setup.exe](Davids-APP-2.14.1-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
 
 Click the file, then **Download** («Raw») on the right. Older versions and the app as an HTML file: **[Releases](../../releases)**. The guides and PDFs are in German.
 
@@ -171,7 +172,7 @@ Each device chooses its own interface language (all finished languages). The app
 
 ### Tax, e-invoicing and tills by country
 
-Short status (version 2.14.0). The app calculates and documents but **reports nothing live to authorities** and is **not a certified till**. Check tax questions with your accountant.
+Short status (version 2.14.1). The app calculates and documents but **reports nothing live to authorities** and is **not a certified till**. Check tax questions with your accountant.
 
 **All countries:** several VAT rates per invoice (rate per item), VAT report per rate, e-invoice UBL 2.1 / Peppol BIS 3.0 (read back and recalculated after creation), import of bank files (camt), payment lists (CSV), DSFinV-K and e-invoice responses.
 
