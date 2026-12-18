@@ -1,4 +1,4 @@
-DAVID’S APP 2.15.1 – LIES MICH ZUERST
+DAVID’S APP 2.16.0 – LIES MICH ZUERST
 ==================================
 
 15 SPRACHEN
@@ -7,7 +7,7 @@ Hrvatski, Türkçe, Русский, العربية, हिन्दी, Hausa, Y
 Beim ersten Start wählt jedes Gerät seine Sprache. Sie schlägt die
 Währung vor (z. B. Türkçe → TRY), änderbar unter Einstellungen ›
 Sprache und Währung. Oberfläche und Kundendokumente gibt es in allen
-15 Sprachen; weitere Sprachen folgen Schritt für Schritt.
+19 Sprachen; weitere Sprachen folgen Schritt für Schritt.
 
 
 100 % MIT KI ERSTELLT – MIT CLAUDE AI
@@ -61,9 +61,9 @@ eigenen freien Lizenzen, siehe rechtliches/THIRD_PARTY_NOTICES.md.)
 
 WELCHE DATEI BRAUCHE ICH?
 -------------------------
-  Davids-APP-2.15.1.apk          →  Android-Handy oder -Tablet
+  Davids-APP-2.16.0.apk          →  Android-Handy oder -Tablet
                                  (ab Android 7.0)
-  Davids-APP-2.15.1-Setup.exe    →  Windows 10 oder 11, 64 Bit
+  Davids-APP-2.16.0-Setup.exe    →  Windows 10 oder 11, 64 Bit
   Davids-APP_v…_….html        →  PC im Browser (Chrome oder Edge)
 
 

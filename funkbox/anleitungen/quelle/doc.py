@@ -17,7 +17,7 @@ def build(L):
     if L != 'de': T.update(json.load(open(f'{B}tr/{L}.json', encoding='utf-8')))
     miss = [k for k in DE if L != 'de' and k not in json.load(open(f'{B}tr/{L}.json', encoding='utf-8'))]
     if miss: print(L, 'fehlt:', miss)
-    rtl = L == 'ar'
+    rtl = L in ('ar', 'fa')
     t = lambda k: T[k]
     ph = lambda n, w=175: f'<img class="ph" style="width:{w}px" src="{img(L, n)}">'
     def step(n, h, body, col='o'): return f'<div class="st"><div class="n {col}">{n}</div><div class="sb"><h3>{t(h)}</h3>{body}</div></div>'

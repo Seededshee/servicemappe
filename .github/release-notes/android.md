@@ -1,3 +1,11 @@
+## Neu in 2.16.0
+- **Vier neue Sprachen (jetzt 19):** Polski, Filipino, 中文（繁體） und فارسی. Jeweils Oberfläche, Kundendokumente, E-Mails, Formulare SR/IA, Textvorlagen, App-Anleitung und Anleitung Messenger.
+- **Chinesisch (traditionell):** eigene Schrift in allen PDFs; Länder Taiwan, Hongkong und Macau (TWD, HKD, MOP).
+- **Persisch:** Oberfläche von rechts nach links; in den Dokumenten steht das Datum im persischen Kalender. Länder Iran und Afghanistan (IRR, AFN).
+- **Filipino:** Land Philippinen (PHP, MWST 12 %). **Polski:** Land Polen (PLN) mit Hinweis zu KSeF.
+- Land der Firma: neue Länderhinweise für Philippinen, Taiwan, Hongkong, Macau, Iran und Afghanistan.
+- Messenger in 19 Sprachen; alle Anleitungen Messenger aktualisiert.
+
 ## Neu in 2.15.1
 - **Anleitung Messenger** als PDF (10 Seiten, mit Bildern) in allen 15 Sprachen, direkt in der App: Messenger › «Anleitung Messenger» (am Handy auch unter Mehr), automatisch in der Sprache des Geräts. Anzeigen mit Suche oder als PDF herunterladen.
 - Die gleichen PDFs liegen auf GitHub im Ordner funkbox/anleitungen.
