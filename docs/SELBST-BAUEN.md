@@ -1,0 +1,30 @@
+# Was liegt wo, selbst bauen
+
+```
+├── Davids-APP-….apk / -Setup.exe / -Mac.dmg   ← die Apps
+├── anleitungen/     ← Readme.txt, Anleitung.txt und alle PDFs (Deutsch)
+│   └── sprachen/    ← App-Anleitung als PDF je Sprache (DE, EN, FR, IT, RU, TR, HR, AR, HI, PL, TL, ZH, FA)
+├── app-quellcode/   ← die App (www/index.html) und alles zum Bauen
+├── funkbox/         ← der Messenger einzeln (funkbox.php) und der Quellcode der sync.php
+│   └── anleitungen/ ← Anleitung Messenger als PDF je Sprache (19 Sprachen)
+├── bilder/          ← Logo und Schemas
+└── rechtliches/     ← Lizenzen der eingebauten fremden Bibliotheken
+```
+
+**Selbst bauen:** GitHub Actions bauen APK (`android.yml`, Capacitor), Setup-EXE (`windows.yml`, Tauri) und Mac-DMG (`mac.yml`, Tauri) bei jedem Push. Neue Version: in `app-quellcode/www/index.html` oben `servicemappe-build`, `-version` und `-stand` anpassen, pushen. Eigene Ausgabe mit eigenem Signierschlüssel:
+
+<details><summary>Schritte anzeigen</summary>
+
+```bash
+keytool -genkeypair -alias davidsapp -keyalg RSA -keysize 4096 -validity 10950 \
+        -storetype PKCS12 -keystore release.p12 -dname "CN=Meine Ausgabe"
+openssl pkcs12 -in release.p12 -nocerts -nodes -out privat.pem
+cd app-quellcode
+node scripts/schluessel-einsetzen.mjs www/index.html privat.pem
+node scripts/signieren.mjs www/index.html privat.pem
+```
+
+GitHub-Secrets für signierte Builds: `ANDROID_KEYSTORE_BASE64` (`base64 -w0 release.p12`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`. Wer den Schlüssel wechselt, muss die App auf den Geräten neu installieren.
+</details>
+
+[← zurück](../README.md)
