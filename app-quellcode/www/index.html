@@ -10,8 +10,8 @@
      Versionsschutz: servicemappe-proto = Abgleich-Format, servicemappe-canon = Format der Admin-Unterschriften; nur erhöhen,
      wenn sich das Format ändert. Neue Datenarten immer in KINDS eintragen. -->
 <meta name="servicemappe-app" content="servicemappe">
-<meta name="servicemappe-build" content="290">
-<meta name="servicemappe-version" content="2.19.0">
+<meta name="servicemappe-build" content="291">
+<meta name="servicemappe-version" content="2.19.1">
 <meta name="servicemappe-stand" content="2026-12-18">
 <meta name="servicemappe-proto" content="2">
 <meta name="servicemappe-canon" content="1">
@@ -29450,7 +29450,7 @@ document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closes
   confirmDialog('Mit dem Formular weiterfahren?','Der Servicegang wird zum «Service-Auftrag», wie auf Papier. Was schon erfasst ist, bleibt gespeichert.','Zum Formular',function(){sfWechseln(rec(e.id))})});
 /* Hilfetexte: eine kurze Zeile, mehr hinter dem «?» */
 function satzTeilen(t){t=String(t||'');var re=/([.!?])\s+(?=[A-ZÄÖÜ«„(])/g,m;
-  while((m=re.exec(t))){var w=(t.slice(0,m.index).match(/(\S+)$/)||['',''])[1];if(w.length<=1||/^(z|inkl|exkl|bzw|ca|nr|max|min|evtl|usw|etc|vgl|kap|std|resp|fr|st|tel)$/i.test(w))continue;return [t.slice(0,m.index+1),t.slice(m.index+1).trim()]}
+  while((m=re.exec(t))){var w=(t.slice(0,m.index).match(/(\S+)$/)||['',''])[1].replace(/^[(«„"'\[]+/,'');if(w.length<=1||/[.]/.test(w)||/^(z|inkl|exkl|bzw|ca|nr|max|min|evtl|usw|etc|vgl|kap|std|resp|fr|st|tel)$/i.test(w))continue;return [t.slice(0,m.index+1),t.slice(m.index+1).trim()]}
   return [t,'']}
 Object.keys(SCHEMA).forEach(function(k){var sc=SCHEMA[k];((sc&&sc.sections)||[]).forEach(function(s){if(!s||typeof s.d!=='string'||s.d.length<=90)return;var p=satzTeilen(s.d);if(!p[1]||p[0].length<15)return;s.d=p[0];s.tip=s.tip?p[1]+' '+s.tip:p[1]})});
 function hinweiseKuerzen(root){var L=(root||document).querySelectorAll('p.hint,span.fhint,p.lead');for(var i=0;i<L.length;i++){var el=L[i];if(el.dataset.kurz||el.children.length)continue;var t=el.textContent;if(t.length<130)continue;
@@ -33172,7 +33172,7 @@ settingsDialog=function(){var r=settingsDialogV24.apply(this,arguments);
 var TEL_CC=[['CH','41'],['DE','49'],['AT','43'],['LI','423'],['FR','33'],['IT','39'],['ES','34'],['PT','351'],['NL','31'],['BE','32'],['LU','352'],['GB','44'],['IE','353'],
   ['SE','46'],['NO','47'],['DK','45'],['FI','358'],['IS','354'],['PL','48'],['CZ','420'],['SK','421'],['HU','36'],['RO','40'],['HR','385'],['BA','387'],['RS','381'],['SI','386'],
   ['ME','382'],['MK','389'],['AL','355'],['XK','383'],['GR','30'],['TR','90'],['RU','7'],['UA','380'],['IR','98'],['IN','91'],['CN','86'],['JP','81'],['KR','82'],['VN','84'],
-  ['TH','66'],['US','1'],['AU','61'],['BR','55'],['MX','52'],['AR','54'],['ZA','27'],['AE','971'],['NG','234'],['GH','233'],['KE','254'],['LY','218'],['EG','20'],['MA','212'],['DZ','213'],['TN','216'],['SA','966'],['QA','974'],['KW','965'],['BH','973'],['OM','968'],['JO','962'],['LB','961'],['IQ','964'],['SY','963'],['YE','967'],['PS','970'],['SD','249'],['MR','222']];
+  ['TH','66'],['US','1'],['AU','61'],['BR','55'],['MX','52'],['AR','54'],['ZA','27'],['AE','971'],['NG','234'],['GH','233'],['KE','254'],['LY','218'],['EG','20'],['MA','212'],['DZ','213'],['TN','216'],['SA','966'],['QA','974'],['KW','965'],['BH','973'],['OM','968'],['JO','962'],['LB','961'],['IQ','964'],['SY','963'],['YE','967'],['PS','970'],['SD','249'],['MR','222'],['TW','886'],['HK','852'],['MO','853'],['PH','63'],['AF','93']];
 var TEL_KEEP0={'39':1,'378':1};/* Italien und San Marino behalten die 0 */
 function TELCC(){try{var s=settings();if(s&&s.telcc)return String(s.telcc)}catch(e){}return '41'}
 function telCCOf(d){var best='';TEL_CC.forEach(function(x){if(d.indexOf(x[1])===0&&x[1].length>best.length)best=x[1]});return best}
@@ -36833,8 +36833,14 @@ if(typeof makeDoc==='function'){var makeDocV219=makeDoc;makeDoc=function(){var d
 
 /* ---------- Admin: Kachel und Seite ---------- */
 (function(){try{var s=document.createElement('style');s.textContent=
-  '.grwrap{max-width:1200px}.grcols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}'+
-  '@media(max-width:900px){.grcols{grid-template-columns:1fr}.grside{order:-1}}.grside{position:sticky;top:12px}'+
+  '.grwrap{max-width:1200px;overflow-x:clip}.grcols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}'+
+  '.grcols>*,.grset>*,.grside>*{min-width:0}.grwrap select,.grwrap input,.grwrap textarea{max-width:100%}.grside{position:sticky;top:12px}'+
+  /* 2.19.1: Handy – Vorschau kompakt oben, Einstellungen bleiben sichtbar, nichts breiter als der Bildschirm */
+  '@media(max-width:900px){.grcols{grid-template-columns:minmax(0,1fr);gap:12px}.grside{order:-1;position:sticky;top:0;z-index:3}'+
+  '.grside>.card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;align-items:start;padding:10px 12px;margin:0;box-shadow:0 6px 16px rgba(0,0,0,.14)}'+
+  '.grside>.card>h2,.grside>.card>.hint{display:none}.grside .grvor{grid-column:1;grid-row:1/span 3;padding:6px}'+
+  '.grside .grvor svg{width:min(34vw,150px);max-width:none}.grside>.card>.fld{grid-column:2;grid-row:1;margin:0}'+
+  '.grside>.card>.grakt{grid-column:2;grid-row:2;margin:0}.grside>.card>.btn{grid-column:2;grid-row:3;justify-self:start;white-space:normal;text-align:left;max-width:100%}}'+
   '.grbild{min-height:64px;display:flex;align-items:center;padding:10px;border:1px dashed var(--line-strong);border-radius:10px;margin:0 0 10px;background:repeating-conic-gradient(#eef0f2 0 25%,#fff 0 50%) 0 0/16px 16px}'+
   '.grbild img{max-width:100%;max-height:96px;object-fit:contain}.grbild .hint{margin:0;color:#56636a}'+
   '.grbtns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}'+
