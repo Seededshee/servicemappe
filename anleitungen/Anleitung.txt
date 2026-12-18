@@ -1,4 +1,4 @@
-DAVID’S APP 2.18.0 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.19.0 – AUSFÜHRLICHE ANLEITUNG
 ========================================
 Stand: 18. Dezember 2026
 
@@ -123,7 +123,7 @@ PC im Büro verwenden.
 ---------------------------
 Die App kommt nicht aus dem Play Store, sondern als APK-Datei.
 
-  1. Davids-APP-2.18.0.apk aufs Gerät bringen: herunterladen, per
+  1. Davids-APP-2.19.0.apk aufs Gerät bringen: herunterladen, per
      USB-Kabel kopieren oder per Mail/Cloud schicken.
   2. Die Datei antippen (z. B. in «Dateien» › «Downloads»).
   3. Android fragt: «Aus Sicherheitsgründen ist die Installation
@@ -164,7 +164,7 @@ WICHTIG ZU VERSION 2.1:
 5. INSTALLATION AUF WINDOWS UND MAC
 -----------------------------------
 Windows
-  1. Davids-APP-2.18.0-Setup.exe herunterladen.
+  1. Davids-APP-2.19.0-Setup.exe herunterladen.
   2. Doppelklicken.
   3. Windows SmartScreen zeigt evtl. eine blaue Warnung
      «Der Computer wurde durch Windows geschützt»:
@@ -190,7 +190,7 @@ Update auf Windows:
   › Apps), neue installieren, Backup wiederherstellen.
 
 Mac (Vorschau)
-  1. Davids-APP-2.18.0-Mac.dmg herunterladen und doppelklicken.
+  1. Davids-APP-2.19.0-Mac.dmg herunterladen und doppelklicken.
   2. «David’s APP» auf «Applications» (Programme) ziehen.
   3. Die App im Ordner Programme doppelklicken. macOS öffnet sie
      beim ersten Mal nicht, weil sie nicht bei Apple beglaubigt ist
@@ -291,8 +291,19 @@ legen.
     Rapporte keinen korrekten Absender. Die App weist im Admin und
     auf der Startseite darauf hin und fragt vor dem Erstellen
     eines Kundendokuments nach.
-  • Logo: unter Einstellungen als PNG oder JPG. Erscheint oben
-    rechts auf den Dokumenten.
+  • Logo und Erscheinungsbild (ab 2.19): Admin › Grafische Elemente.
+    – Logo als PNG, JPG oder SVG, Breite und Höhe in mm, im Kopf
+      links oder rechts, Firmenname zusätzlich als Text oder nicht.
+    – Akzentfarbe (Firmenname) und Zierfarbe (Raute der Trennlinie).
+    – Unterschrift oder Stempel: erscheint in Briefen beim Gruss.
+    – Fusszeile: Zusatzzeile und bis zu 4 Partnerlogos.
+    – QR-Code mit Link, z. B. zu Bewertungen (auf Rechnungen nie
+      neben dem QR-Zahlteil).
+    – «Wo erscheint was?»: pro Dokumentart ein- und ausschalten.
+    «Muster-PDF ansehen» zeigt das Ergebnis vor dem Speichern.
+    Gültig wird alles erst mit «Speichern» (mit der Unterschrift
+    des Admins). Ohne gespeicherte Einstellungen bleibt alles wie
+    bisher: das Logo steht oben rechts.
   • Preise: Admin › Rechnungswesen › Preise
     Stundenansätze, Anfahrt je Ort, Pauschalen.
     Neue Preise gelten nur für Neues; fertige Rechnungen bleiben.
@@ -456,7 +467,8 @@ E-Mail und SMS an Kunden (ab 2.17)
   • Vorlage: Termin bestätigen, Erinnerung, Verschiebung, Gerät
     abholbereit, Rückfrage, Dank nach Abschluss. Die App setzt
     Anrede, Auftrag, Datum und Signatur ein, in der Sprache des
-    Kunden (vorerst Deutsch und Englisch).
+    Kunden (alle 19 Sprachen, auch die SMS-Vorlagen). Ohne Kunde
+    gilt die Sprache des Geräts.
   • Anhänge: PDFs des Auftrags, Kalendereinladung, eigene Dateien.
   • Senden: «Mail-App öffnen» (ohne Anhang); mit Anhang «Senden
     mit Anhang» (Handy) oder «Für Outlook» (speichert eine
@@ -529,6 +541,7 @@ Weitere Funktionen
   Eingang (Webseite und Shop)              ja     ja       nein
   Preise, MWST, Zahlungen, Bilanz          ja     nein     nein
   Webseite, Shop, Mailserver verbinden     ja     nein     nein
+  Grafische Elemente (Logo, Farben …)      ja     nein     nein
   Benutzer, Firma, Backup, Archiv,
   Löschung, Protokoll                      ja     nein     nein
 

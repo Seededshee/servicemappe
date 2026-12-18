@@ -1,4 +1,4 @@
-DAVID’S APP 2.18.0 – LIES MICH ZUERST
+DAVID’S APP 2.19.0 – LIES MICH ZUERST
 ==================================
 
 19 SPRACHEN
@@ -21,6 +21,18 @@ die eigene Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.19: GRAFISCHE ELEMENTE UND ALLE SPRACHEN
+  Grafik      Admin › Grafische Elemente: Logo (Breite und Höhe
+              in mm, links oder rechts), Akzent- und Zierfarbe,
+              Unterschrift oder Stempel für Briefe, Fusszeile mit
+              Zusatzzeile und bis zu 4 Partnerlogos, QR-Code mit
+              Link (z. B. zu Bewertungen). Pro Dokumentart ein-
+              und ausschaltbar, mit Muster-PDF vor dem Speichern.
+  Sprachen    Alle Texte aus 2.17 und 2.18 (Umsteigen, E-Mail,
+              Webseite und Shop) jetzt in allen 19 Sprachen,
+              ebenso die Vorlagen für E-Mail und SMS in der
+              Sprache des Kunden.
 
 NEU IN 2.18: WEBSEITE, SHOP UND E-MAIL DIREKT
   Webseite    Kontaktformular mit Wunschtermin für die eigene
@@ -50,8 +62,7 @@ NEU IN 2.17: UMSTEIGEN UND E-MAIL
               mit eigener Adresse und Signatur, dazu Team-Postfächer.
               Termine bestätigen und erinnern auf der Startseite.
   Mac         Neu als Vorschau (Davids-APP-…-Mac.dmg).
-  Neue Texte aus 2.17 und 2.18 vorerst auf Deutsch und Englisch,
-  die übrigen Sprachen folgen mit 2.19.
+  Seit 2.19 gibt es diese Texte in allen 19 Sprachen.
 
 NEU IN 2.3: Kundendokumente und E-Mails auch auf Französisch und
 Italienisch (Sprache pro Kunde). Vor jedem Kunden-PDF lassen sich
@@ -94,10 +105,10 @@ eigenen freien Lizenzen, siehe rechtliches/THIRD_PARTY_NOTICES.md.)
 
 WELCHE DATEI BRAUCHE ICH?
 -------------------------
-  Davids-APP-2.18.0.apk          →  Android-Handy oder -Tablet
+  Davids-APP-2.19.0.apk          →  Android-Handy oder -Tablet
                                  (ab Android 7.0)
-  Davids-APP-2.18.0-Setup.exe    →  Windows 10 oder 11, 64 Bit
-  Davids-APP-2.18.0-Mac.dmg      →  Mac ab macOS 12, Apple-Chip
+  Davids-APP-2.19.0-Setup.exe    →  Windows 10 oder 11, 64 Bit
+  Davids-APP-2.19.0-Mac.dmg      →  Mac ab macOS 12, Apple-Chip
                                  oder Intel (Vorschau)
   Davids-APP_v…_….html        →  PC im Browser (Chrome oder Edge)
 
