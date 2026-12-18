@@ -10,8 +10,8 @@
      Versionsschutz: servicemappe-proto = Abgleich-Format, servicemappe-canon = Format der Admin-Unterschriften; nur erhöhen,
      wenn sich das Format ändert. Neue Datenarten immer in KINDS eintragen. -->
 <meta name="servicemappe-app" content="servicemappe">
-<meta name="servicemappe-build" content="248">
-<meta name="servicemappe-version" content="2.14.1">
+<meta name="servicemappe-build" content="249">
+<meta name="servicemappe-version" content="2.14.2">
 <meta name="servicemappe-stand" content="2026-12-16">
 <meta name="servicemappe-proto" content="2">
 <meta name="servicemappe-canon" content="1">
@@ -33070,7 +33070,7 @@ settingsDialog=function(){var r=settingsDialogV24.apply(this,arguments);
 var TEL_CC=[['CH','41'],['DE','49'],['AT','43'],['LI','423'],['FR','33'],['IT','39'],['ES','34'],['PT','351'],['NL','31'],['BE','32'],['LU','352'],['GB','44'],['IE','353'],
   ['SE','46'],['NO','47'],['DK','45'],['FI','358'],['IS','354'],['PL','48'],['CZ','420'],['SK','421'],['HU','36'],['RO','40'],['HR','385'],['BA','387'],['RS','381'],['SI','386'],
   ['ME','382'],['MK','389'],['AL','355'],['XK','383'],['GR','30'],['TR','90'],['RU','7'],['UA','380'],['IR','98'],['IN','91'],['CN','86'],['JP','81'],['KR','82'],['VN','84'],
-  ['TH','66'],['US','1'],['AU','61'],['BR','55'],['MX','52'],['AR','54'],['ZA','27'],['AE','971'],['IL','972'],['NG','234'],['GH','233'],['KE','254'],['LY','218'],['EG','20'],['MA','212'],['DZ','213'],['TN','216'],['SA','966'],['QA','974'],['KW','965'],['BH','973'],['OM','968'],['JO','962'],['LB','961'],['IQ','964'],['SY','963'],['YE','967'],['PS','970'],['SD','249'],['MR','222']];
+  ['TH','66'],['US','1'],['AU','61'],['BR','55'],['MX','52'],['AR','54'],['ZA','27'],['AE','971'],['NG','234'],['GH','233'],['KE','254'],['LY','218'],['EG','20'],['MA','212'],['DZ','213'],['TN','216'],['SA','966'],['QA','974'],['KW','965'],['BH','973'],['OM','968'],['JO','962'],['LB','961'],['IQ','964'],['SY','963'],['YE','967'],['PS','970'],['SD','249'],['MR','222']];
 var TEL_KEEP0={'39':1,'378':1};/* Italien und San Marino behalten die 0 */
 function TELCC(){try{var s=settings();if(s&&s.telcc)return String(s.telcc)}catch(e){}return '41'}
 function telCCOf(d){var best='';TEL_CC.forEach(function(x){if(d.indexOf(x[1])===0&&x[1].length>best.length)best=x[1]});return best}
@@ -33209,7 +33209,7 @@ var LAND_SPR={CH:['de','fr','it','en'],LI:['de'],DE:['de'],AT:['de'],LU:['fr','d
  GB:['en'],IE:['en'],US:['en','es'],AU:['en'],ZA:['en'],GH:['en'],KE:['en'],NG:['en','ha','yo','ig'],IN:['hi','en'],
  MX:['es'],AR:['es'],FI:['fi'],HR:['hr'],BA:['hr'],TR:['tr'],RU:['ru'],
  LY:['ar','en'],SA:['ar','en'],AE:['ar','en'],EG:['ar','en'],OM:['ar','en'],JO:['ar','en'],MA:['ar','fr'],DZ:['ar','fr'],TN:['ar','fr'],BH:['ar','en'],LB:['ar','fr','en'],
- SD:['ar','en'],MR:['ar','fr'],PS:['ar','en'],QA:['ar','en'],KW:['ar','en'],IQ:['ar','en'],SY:['ar','en'],YE:['ar','en'],IL:['ar','en']};
+ SD:['ar','en'],MR:['ar','fr'],PS:['ar','en'],QA:['ar','en'],KW:['ar','en'],IQ:['ar','en'],SY:['ar','en'],YE:['ar','en']};
 function landSprHint(cur){var L=LAND_SPR[cur];if(!L)return '';var n=L.filter(function(c){return typeof LANGNAME!=='undefined'&&LANGNAME[c]}).map(function(c){return LANGNAME[c]});return n.length?'<span class="fhint" style="display:block;margin-top:4px">'+esc('Landessprachen für Dokumente: ')+'<span class="notr">'+esc(n.join(', '))+'</span></span>':''}
 function landSelectHTML(){var cur=LAND(),loc=uiLang()||'de',dn=null,ad=isAdmin();try{dn=new Intl.DisplayNames([loc==='de'?'de-CH':loc],{type:'region'})}catch(e){}
   var L=TEL_CC.map(function(x){var nm=x[0];try{if(dn)nm=dn.of(x[0])}catch(e){}return [x[0],nm]}).sort(function(a,b){return a[0]==='CH'?-1:b[0]==='CH'?1:a[1].localeCompare(b[1],loc)});
