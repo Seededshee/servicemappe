@@ -61,11 +61,20 @@ jobs:
           echo "semver=$S" >> "$GITHUB_OUTPUT"
           echo "App-Version: $V"
 
+      # Das Prüfskript ist für Linux und Windows geschrieben (GNU base64, OpenSSL 3).
+      # Der Mac hat BSD-base64 und LibreSSL; darum hier die GNU-Werkzeuge und OpenSSL 3 aus Homebrew.
+      - name: Werkzeuge für die Unterschrift (GNU base64, OpenSSL 3)
+        id: wz
+        run: |
+          for f in coreutils openssl@3; do brew list --versions "$f" >/dev/null 2>&1 || HOMEBREW_NO_AUTO_UPDATE=1 brew install "$f"; done
+          echo "pfad=$(brew --prefix coreutils)/libexec/gnubin:$(brew --prefix openssl@3)/bin" >> "$GITHUB_OUTPUT"
+          "$(brew --prefix openssl@3)/bin/openssl" version
+
       - name: App-Datei prüfen (Unterschrift des Herausgebers)
         env:
           KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-        run: bash scripts/app-unterschrift.sh
+        run: PATH="${{ steps.wz.outputs.pfad }}:$PATH" bash scripts/app-unterschrift.sh
 
       - name: Mac-App bauen
         run: npx --yes @tauri-apps/cli@^2 build --target universal-apple-darwin --bundles app --config "{\"version\":\"${{ steps.ver.outputs.semver }}\"}"
