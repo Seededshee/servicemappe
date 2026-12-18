@@ -1,4 +1,4 @@
-DAVID’S APP 2.14.2 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.15.0 – AUSFÜHRLICHE ANLEITUNG
 ========================================
 Stand: 16. Dezember 2026
 
@@ -116,7 +116,7 @@ PC im Büro verwenden.
 ---------------------------
 Die App kommt nicht aus dem Play Store, sondern als APK-Datei.
 
-  1. Davids-APP-2.14.2.apk aufs Gerät bringen: herunterladen, per
+  1. Davids-APP-2.15.0.apk aufs Gerät bringen: herunterladen, per
      USB-Kabel kopieren oder per Mail/Cloud schicken.
   2. Die Datei antippen (z. B. in «Dateien» › «Downloads»).
   3. Android fragt: «Aus Sicherheitsgründen ist die Installation
@@ -156,7 +156,7 @@ WICHTIG ZU VERSION 2.1:
 
 5. INSTALLATION AUF WINDOWS
 ---------------------------
-  1. Davids-APP-2.14.2-Setup.exe herunterladen.
+  1. Davids-APP-2.15.0-Setup.exe herunterladen.
   2. Doppelklicken.
   3. Windows SmartScreen zeigt evtl. eine blaue Warnung
      «Der Computer wurde durch Windows geschützt»:
@@ -432,6 +432,15 @@ haben, gleichen die Geräte ab (Admin › Abgleich & Geräte):
     verschlüsselte Pakete.
 Gerät 1 ist das Hauptgerät: Backups und Freigaben laufen dort
 zusammen. Am besten im Büro lassen.
+
+Messenger (ab 2.15)
+  Über dieselbe sync.php läuft auch ein sicherer Messenger
+  (Funkbox): Admin › Abgleich & Geräte › «sync.php» neu laden und
+  hochladen, dann «Messenger einschalten». Nach dem nächsten
+  Abgleich sehen sich alle im Team automatisch (Menü Messenger,
+  am Handy unter Mehr). Weitere Leute, z. B. mit iPhone, lädt man
+  im Messenger per QR-Code ein; sie öffnen die sync.php im
+  Browser. Alles ist Ende-zu-Ende-verschlüsselt.
 
 
 16. BACKUP UND WIEDERHERSTELLUNG

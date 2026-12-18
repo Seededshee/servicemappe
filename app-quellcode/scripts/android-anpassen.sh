@@ -59,10 +59,13 @@ else
   hinweis "styles.xml anders als erwartet: Android-12-Startbild bleibt Standard."
 fi
 
-echo "4. Manifest: Kamera, Speichern in «Documents», keine Google-Sicherung"
+echo "4. Manifest: Kamera, Mikrofon, Speichern in «Documents», keine Google-Sicherung"
 recht(){ grep -q "$1" "$MAN" || sed -i "s|</manifest>|    $2\n</manifest>|" "$MAN"; }
 recht 'android.permission.CAMERA"' '<uses-permission android:name="android.permission.CAMERA" />'
 recht 'android.hardware.camera"' '<uses-feature android:name="android.hardware.camera" android:required="false" />'
+recht 'android.permission.RECORD_AUDIO"' '<uses-permission android:name="android.permission.RECORD_AUDIO" />'   # Messenger: Sprachnotizen, Videos mit Ton
+recht 'MODIFY_AUDIO_SETTINGS' '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />'
+recht 'android.hardware.microphone"' '<uses-feature android:name="android.hardware.microphone" android:required="false" />'
 recht 'WRITE_EXTERNAL_STORAGE' '<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />'
 recht 'READ_EXTERNAL_STORAGE' '<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29" />'
 if grep -q 'android:allowBackup=' "$MAN"; then sed -i -E 's|android:allowBackup="[^"]*"|android:allowBackup="false"|' "$MAN"
@@ -83,7 +86,7 @@ else
 fi
 
 echo "6. Kontrolle"
-for x in 'android:allowBackup="false"' 'android:dataExtractionRules' 'android.permission.CAMERA' 'android.permission.INTERNET'; do
+for x in 'android:allowBackup="false"' 'android:dataExtractionRules' 'android.permission.CAMERA' 'android.permission.RECORD_AUDIO' 'android.permission.INTERNET'; do
   grep -q "$x" "$MAN" && echo "   ok: $x" || hinweis "fehlt im Manifest: $x"; done
 [ -f "$RES/mipmap-xxxhdpi/ic_launcher_foreground.png" ] && echo "   ok: App-Symbol" || hinweis "App-Symbol fehlt"
 [ -z "$(find "$RES" -name 'splash.png')" ] && echo "   ok: Startbild" || hinweis "alte splash.png gefunden"
