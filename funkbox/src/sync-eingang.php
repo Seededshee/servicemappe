@@ -277,7 +277,10 @@ function mailBauen($cfg, $m, &$empfaenger) {
   if (count($cc)) $k[] = 'Cc: ' . implode(', ', $cc);
   if ($antwort !== '' && strtolower($antwort) !== strtolower($von)) $k[] = 'Reply-To: ' . $antwort;
   $k[] = 'Subject: ' . kopfWort(mb_substr((string)(isset($m['betreff']) ? $m['betreff'] : ''), 0, 400));
-  $k[] = 'Message-ID: <' . bin2hex(random_bytes(16)) . '@' . $dom . '>'; $k[] = 'MIME-Version: 1.0'; $k[] = 'X-Mailer: Davids APP';
+  if (isset($m['bezug']) && preg_match('/^<[^<>\s]{3,250}>$/', (string)$m['bezug'])) $k[] = 'In-Reply-To: ' . $m['bezug'];   /* Antwort: im Verlauf des Empfängers einordnen */
+  $rv = isset($m['referenzen']) ? (is_array($m['referenzen']) ? implode(' ', array_map(function ($x) { return is_scalar($x) ? (string)$x : ''; }, $m['referenzen'])) : (string)$m['referenzen']) : '';
+  if ($rv !== '' && preg_match_all('/<[^<>\s]{3,250}>/', $rv, $rf)) $k[] = 'References: ' . implode(' ', array_slice($rf[0], -12));
+  $GLOBALS['MAIL_LETZTE_ID'] = '<' . bin2hex(random_bytes(16)) . '@' . $dom . '>'; $k[] = 'Message-ID: ' . $GLOBALS['MAIL_LETZTE_ID']; $k[] = 'MIME-Version: 1.0'; $k[] = 'X-Mailer: Davids APP';
   $text = str_replace(["\r\n", "\r"], "\n", (string)(isset($m['text']) ? $m['text'] : '')); $text = str_replace("\n", "\r\n", $text);
   $textTeil = "Content-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n" . quoted_printable_encode($text);
   $anh = isset($m['anhaenge']) && is_array($m['anhaenge']) ? $m['anhaenge'] : [];
@@ -361,7 +364,7 @@ function verbindungenAnfrage($a, $gerat) {
     $vb = vbLesen(); $e = isset($vb['eingang']) ? $vb['eingang'] : []; $d = egOrdner(); $shops = [];
     foreach (isset($vb['shops']) && is_array($vb['shops']) ? $vb['shops'] : [] as $t => $s) $shops[$t] = ['url' => txt($s, 'url', 200), 'webhook' => !empty($s['secret']), 'api' => !empty($s['api']), 'ort' => txt($s, 'ortName', 120), 'am' => isset($s['am']) ? $s['am'] : 0];
     $m = isset($vb['mail']) ? $vb['mail'] : [];
-    antwort(['ok' => true, 'sync' => 4, 'eingang' => ['aktiv' => !empty($e['aktiv']), 'kid' => txt($e, 'kid', 40), 'wartet' => count(glob($d . '/e/*.json') ?: []), 'tage' => $EINGANG_TAGE],
+    antwort(['ok' => true, 'sync' => 5, 'konten' => array_values(array_map('ktOeffentlich', ktAlle())), 'eingang' => ['aktiv' => !empty($e['aktiv']), 'kid' => txt($e, 'kid', 40), 'wartet' => count(glob($d . '/e/*.json') ?: []), 'tage' => $EINGANG_TAGE],
       'shops' => (object)$shops, 'mail' => ['aktiv' => !empty($m['aktiv']), 'art' => txt($m, 'art', 10), 'host' => txt($m, 'host', 200), 'absender' => txt($m, 'absender', 200)],
       'maxPost' => (string)ini_get('post_max_size'), 'maxMail' => $MAIL_MAX_MB, 'curl' => function_exists('curl_init'), 'shopifyApi' => $SHOPIFY_API, 'php' => PHP_VERSION]);
   }
@@ -499,8 +502,10 @@ function verbindungenAnfrage($a, $gerat) {
     antwort(['ok' => true]);
   }
   if ($a === 'mail-senden' && $post) {
-    $j = jsonBody(($MAIL_MAX_MB + 8) * 1048576); $vb = vbLesen(); $k = !empty($vb['mail']['art']) && $vb['mail']['art'] === 'smtp' ? appSchluessel() : null;
-    $n = mailVersenden($vb, $k, $j); antwort(['ok' => true, 'empfaenger' => $n]);
+    $j = jsonBody(($MAIL_MAX_MB + 8) * 1048576);
+    if (!empty($j['konto'])) { $r = ktSenden($j); antwort(['ok' => true, 'empfaenger' => $r['empfaenger'], 'gesendetOrdner' => $r['gesendetOrdner'], 'msgid' => isset($GLOBALS['MAIL_LETZTE_ID']) ? $GLOBALS['MAIL_LETZTE_ID'] : '']); }   /* ab Version 5: geprüftes Konto */
+    $vb = vbLesen(); $k = !empty($vb['mail']['art']) && $vb['mail']['art'] === 'smtp' ? appSchluessel() : null;
+    $n = mailVersenden($vb, $k, $j); antwort(['ok' => true, 'empfaenger' => $n, 'msgid' => isset($GLOBALS['MAIL_LETZTE_ID']) ? $GLOBALS['MAIL_LETZTE_ID'] : '']);
   }
   fehlerAntwort('anfrage', 400);
 }

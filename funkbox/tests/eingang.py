@@ -52,7 +52,7 @@ def auf(u):
     key = priv.decrypt(base64.b64decode(u['k']), OAEP); return json.loads(AESGCM(key).decrypt(base64.b64decode(u['iv']), base64.b64decode(u['c']), None))
 
 print('1. Version und Einrichtung')
-s, j = req('a=ping'); ok(s == 200 and j.get('sync') == 4, 'ping meldet sync 4')
+s, j = req('a=ping'); ok(s == 200 and j.get('sync') == 5, 'ping meldet sync 5')
 s, j = req('a=formular', token=False); ok(s == 200 and j.get('aktiv') is False, 'Formular aus, solange nicht eingerichtet')
 s, j = req('a=eingang-setup', 'POST', {'spki': SPKI, 'kid': KID, 'aktiv': True, 'origins': ['https://www.beispiel-firma.ch/kontakt'], 'form': {'titel': 'Kontakt', 'firma': 'Beispiel AG', 'felder': {'termin': True, 'adresse': True}, 'farbe': '#1d5f66', 'datenschutz': 'javascript:alert(1)'}})
 ok(s == 200 and j.get('ok'), 'Eingang eingerichtet')

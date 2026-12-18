@@ -1,3 +1,12 @@
+## Neu in 2.20.0
+- **E-Mail-Konten mit Anmeldung beim Anbieter:** Ein Konto ist E-Mail-Adresse, Name und Passwort. Die App meldet sich an wie ein Mail-Programm (IMAP oder POP3 und SMTP) und sendet und empfängt danach direkt. Die Server sucht die App selbst. Jede Person hat ihr Konto (auf Wunsch ein zweites), dazu gemeinsame Konten wie info@.
+- **Posteingang:** Neue E-Mails werden abgeholt, verschlüsselt gespeichert und selbst zugeordnet: dem Kunden über die Absender-Adresse, dem Auftrag bei Antworten auf Mails aus der App oder mit der Auftragsnummer im Betreff. Sie stehen im Protokoll von Kunde und Auftrag. Antworten, allen antworten, weiterleiten (mit Anhängen), als Auftrag übernehmen. Bilder aus dem Internet erst auf Wunsch.
+- **Aufgeräumt:** Alle Mail-Einstellungen an einem Ort (E-Mail › Einstellungen: Konten, Signatur, Vorlagen). Profil, Firma und Benutzer enthalten keine Mail-Felder mehr. Mit geprüftem Konto im Schreibfenster nur «Abbrechen» und «Senden».
+- **Empfänger suchen:** Im Feld «An» findet die Suche auch Aufträge; Adresse und Auftrag sind dann übernommen.
+- **Grafische Elemente:** «Wo erscheint was?» in 4 Gruppen statt 11 Dokumenten.
+- Gmail und Microsoft sind bewusst nicht eingebunden; solche Adressen gehen über die Mail-App des Geräts.
+- **Wichtig:** Für Konten und Posteingang die neue sync.php herunterladen (Admin › Abgleich & Geräte) und auf dem Webspace ersetzen.
+
 ## Neu in 2.19.1
 - **Grafische Elemente auf dem Handy:** Die Seite passt jetzt auf den Bildschirm. Die Vorschau steht klein oben (Seitenbild links, Dokumentart und «Muster-PDF ansehen» rechts) und verdeckt die Einstellungen nicht mehr.
 - **Land der Firma:** Taiwan, Hongkong, Macau, Philippinen und Afghanistan sind jetzt wählbar (die Sprachen gab es schon).
