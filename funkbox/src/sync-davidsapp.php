@@ -1,5 +1,6 @@
 <?php
-/* David’s APP: sync.php, Version 3 – Abgleich der App und Messenger (Funkbox) in einer Datei.
+/* David’s APP: sync.php, Version 4 – Abgleich der App, Messenger (Funkbox), Eingang von Webseite und Shop
+   sowie E-Mail-Versand in einer Datei.
    Gemeinfrei (The Unlicense). Diese Datei erzeugt die App (Admin › Abgleich & Geräte › «sync.php»).
 
    Was der Server macht:
@@ -8,6 +9,10 @@
    - Messenger: Er hält Postfächer mit verschlüsselten Nachrichten. Verschlüsselt wird auf den Handys,
      abgeholte Pakete löscht er sofort, alle anderen nach $FRIST_TAGE.
    - Im Browser geöffnet (ohne «?a=…») zeigt diese Datei die Messenger-App zum Installieren, z. B. fürs iPhone.
+   - Eingang (ab Version 4): Kontaktformular der eigenen Webseite («?a=formular-js», «?a=formular-seite») und
+     Bestellungen aus WooCommerce und Shopify («?a=shop&s=woo», «?a=shop&s=shopify»). Gespeichert wird nur
+     Verschlüsseltes; lesen kann es nur die App. Dazu Lagerbestand an den Shop und E-Mails über den Mailserver
+     der Firma: deren Zugangsdaten liegen hier nur verschlüsselt (den Schlüssel hat die App).
 
    Zugangscode der App: In dieser Datei steht nie der Code selbst, höchstens sein Fingerabdruck (SHA-256).
    Ist unten keiner eingetragen, übernimmt der Server beim ersten Verbinden den Code des Admin-Geräts,
@@ -35,7 +40,7 @@ $istMessenger = isset($_GET['fb']) || ($_SERVER['REQUEST_METHOD'] === 'GET' && !
 if ($istMessenger && !isset($_GET['a']) && $_SERVER['REQUEST_METHOD'] === 'GET') { funkbox_app(); exit; }
 
 header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Headers: X-Token, X-Dev, X-Einrichten, X-Admin, X-Join, X-Box, X-Key, X-Write, Content-Type');
+header('Access-Control-Allow-Headers: X-Token, X-Dev, X-Einrichten, X-Admin, X-Join, X-Box, X-Key, X-Write, X-Schluessel, Content-Type');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
@@ -234,6 +239,8 @@ if ($a === 'bput' && $post) {   /* hochladen in Teilen; nur wer ein Postfach bes
 fehler('anfrage', 400, 'Unbekannte Anfrage.');
 }
 
+/*__EINGANG__*/
+
 /* ====================== Abgleich der App ====================== */
 $ORDNER = $ORDNER_APP; $MAX_TEIL = $MAX_TEIL_APP;
 function fehlerAntwort($code, $status, $text = '') { antwort(['fehler' => $text !== '' ? $text : $code, 'code' => $code], $status); }
@@ -261,6 +268,9 @@ foreach (['pakete', 'teile'] as $u) if (!is_dir($ORDNER . '/' . $u)) @mkdir($ORD
 if (!file_exists($ORDNER . '/.htaccess')) @file_put_contents($ORDNER . '/.htaccess', "Require all denied\nDeny from all\n");
 if (!is_dir($ORDNER . '/pakete') || !is_writable($ORDNER . '/pakete')) fehlerAntwort('ordner', 500);
 
+/* Öffentlich (ohne Zugangscode): Formular der Webseite und Webhooks der Shops */
+if (in_array($a, ['formular', 'formular-js', 'formular-seite', 'shop'], true)) { eingangOeffentlich($a); fehlerAntwort('anfrage', 400); }
+
 /* Zugang: Fingerabdruck aus dieser Datei, sonst der beim Einrichten gespeicherte */
 $zugangDatei = $ORDNER . '/zugang.php';
 $soll = appZugangSoll();
@@ -287,8 +297,11 @@ $geraeteDatei = $ORDNER . '/geraete.json';
 
 if ($a === 'ping') {
   geraetMerken($ORDNER, $gerat, []);
-  antwort(['ok' => true, 'version' => 2, 'seq' => letzteSeq(jsonLesen($indexDatei)), 'zeit' => time()]);
+  antwort(['ok' => true, 'version' => 2, 'sync' => 4, 'seq' => letzteSeq(jsonLesen($indexDatei)), 'zeit' => time()]);
 }
+
+/* Webseite, Shop und E-Mail (ab Version 4) */
+if (in_array($a, ['verbindungen', 'eingang-setup', 'eingang-nimm', 'eingang-weg', 'shop-setup', 'shop-test', 'shop-lesen', 'shop-schreiben', 'mail-setup', 'mail-senden'], true)) verbindungenAnfrage($a, $gerat);
 
 if ($a === 'list') {
   $nach = isset($_GET['nach']) ? max(0, (int)$_GET['nach']) : 0; $out = []; $idx = jsonLesen($indexDatei);

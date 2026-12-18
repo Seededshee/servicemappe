@@ -2,7 +2,7 @@
 
 # David’s APP
 
-**Umsteigen ohne Cloud:** Kunden, Artikel, Termine, offene Rechnungen und die Eröffnungsbilanz aus Excel, Outlook, bexio, Abacus, Sage, Winbiz, Shopify, WooCommerce oder der Kasse in einem Schritt übernehmen, mit Vorschau und rückgängig machbar. Danach läuft der ganze Betrieb in einer App: auf Android, Windows, Mac und im Browser, ohne Abo. *Switch from Excel, Outlook, bexio, Shopify and others in one step: no cloud, no subscription ([English](#english)).*
+**Umsteigen ohne Cloud:** Kunden, Artikel, Termine, offene Rechnungen und die Eröffnungsbilanz aus Excel, Outlook, bexio, Abacus, Sage, Winbiz, Shopify, WooCommerce oder der Kasse in einem Schritt übernehmen, mit Vorschau und rückgängig machbar. Danach läuft der ganze Betrieb in einer App: auf Android, Windows, Mac und im Browser, ohne Abo. Webseite und Webshop (WooCommerce, Shopify) werden über die eigene `sync.php` angebunden, ohne fremde Dienste. *Switch from Excel, Outlook, bexio, Shopify and others in one step: no cloud, no subscription ([English](#english)).*
 
 <p align="center"><img src="bilder/umsteigen.svg" alt="Umsteigen: Excel, Outlook, bexio, Shopify, Kasse und Bank fliessen in David’s APP; heraus kommen PDF und E-Rechnung, Listen für Shop und Kasse, Kalender und vCard" width="860"></p>
 
@@ -16,7 +16,7 @@ Beim ersten Start wählt jedes Gerät seine **Sprache**; sie schlägt die passen
 |---|---|
 | ✅ Oberfläche fertig | Deutsch, English, Français, Italiano, Español, Nederlands, Русский, Suomi, Hrvatski, Türkçe, Hausa, Yorùbá, Igbo, العربية (Arabisch), हिन्दी (Hindi), Polski, Filipino, 中文 (Chinesisch, traditionell), فارسی (Persisch) |
 | ✅ Kundendokumente und E-Mails fertig | Deutsch, English, Français, Italiano, Español, Nederlands, Русский, Suomi, Hrvatski, Türkçe, Hausa, Yorùbá, Igbo, العربية (Arabisch), हिन्दी (Hindi), Polski, Filipino, 中文 (Chinesisch, traditionell), فارسی (Persisch) |
-| 🕓 Neu in 2.17 (Umsteigen, E-Mail & Kontakte) | Deutsch und English; die übrigen 17 Sprachen folgen mit Version 2.19 (bis dahin erscheinen diese Texte auf Englisch) |
+| 🕓 Neu in 2.17 und 2.18 (Umsteigen, E-Mail & Kontakte, Webseite und Shop) | Deutsch und English; die übrigen 17 Sprachen folgen mit Version 2.19 (bis dahin erscheinen diese Texte auf Englisch) |
 
 Die Oberfläche wird Schritt für Schritt übersetzt (Englisch, Französisch, Italienisch, Spanisch, Niederländisch, Russisch, Finnisch, Kroatisch, Türkisch, Hausa, Yorùbá, Igbo, Arabisch, Hindi, Polnisch, Filipino, Chinesisch und Persisch sind fertig; Arabisch und Persisch rechts nach links); fehlende Texte erscheinen auf Englisch. Die Daten bleiben dabei unverändert, und die **Suche versteht alle Sprachen gleichzeitig** und ignoriert Akzente und Sonderzeichen (z. B. findet «workshop» oder «atelier» auch «Werkstatt», «cestina» auch «čeština»). *The interface is being translated step by step (English, French, Italian, Spanish, Dutch, Russian, Finnish, Croatian, Turkish, Hausa, Yorùbá, Igbo, Arabic, Hindi, Polish, Filipino, Chinese and Persian are done). Data stays unchanged, and search understands all languages at once and ignores accents.*
 
@@ -30,9 +30,9 @@ Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inklusive Mitarbe
 
 | Datei | Für |
 |---|---|
-| **[Davids-APP-2.17.0.apk](Davids-APP-2.17.0.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
-| **[Davids-APP-2.17.0-Setup.exe](Davids-APP-2.17.0-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
-| **[Davids-APP-2.17.0-Mac.dmg](Davids-APP-2.17.0-Mac.dmg)** | Mac mit Apple-Chip oder Intel, ab macOS 12 (Vorschau) |
+| **[Davids-APP-2.18.0.apk](Davids-APP-2.18.0.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
+| **[Davids-APP-2.18.0-Setup.exe](Davids-APP-2.18.0-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
+| **[Davids-APP-2.18.0-Mac.dmg](Davids-APP-2.18.0-Mac.dmg)** | Mac mit Apple-Chip oder Intel, ab macOS 12 (Vorschau) |
 
 Datei anklicken, dann rechts auf **Download** («Raw»). Ältere Versionen und die App als HTML-Datei: **[Releases](../../releases)**.
 
@@ -60,7 +60,30 @@ Wer heute mit mehreren Programmen arbeitet (Excel-Listen, Outlook, bexio, Abacus
 | Eröffnungsbilanz | Kontensalden (Konto und Betrag), mit Prüfung, ob Aktiven und Passiven ausgeglichen sind |
 | Zahlungen und Kasse | camt.053/054, Zahlungs- und Kassenlisten (CSV), DSFinV-K (ZIP), E-Rechnung |
 
-**Daten hinausgeben** für Webshop, Kasse und Kalender: Kunden als CSV oder vCard, Artikel für Shopify (als Entwurf), WooCommerce und die Kasse, Termine als Kalenderdatei (.ics), offene Rechnungen als CSV, dazu Vorlagen für eigene Listen. Geplant für die nächste Etappe (2.18): die eigene Webseite direkt über die eigene `sync.php` anbinden (Kontaktformular mit Terminwunsch, Bestellungen aus WooCommerce und Shopify, Lagerbestand zurück) und E-Mails direkt über den eigenen Server senden.
+**Daten hinausgeben** für Webshop, Kasse und Kalender: Kunden als CSV oder vCard, Artikel für Shopify (als Entwurf), WooCommerce und die Kasse, Termine als Kalenderdatei (.ics), offene Rechnungen als CSV, dazu Vorlagen für eigene Listen. Webseite und Webshop direkt anbinden: siehe [nächster Abschnitt](#webseite-shop).
+
+<a id="webseite-shop"></a>
+
+## 🌍 Webseite, Shop und E-Mail anbinden (neu in 2.18)
+
+<p align="center"><img src="bilder/webseite-shop.svg" alt="Webseite und Shop schicken an die eigene sync.php, die nur Verschlüsseltes speichert; die App holt ab und entschlüsselt; der Lagerbestand geht zurück an den Shop; E-Mails gehen über den Mailserver der Firma an die Kunden" width="860"></p>
+
+Alles läuft über die **eigene `sync.php`** auf dem eigenen Webspace, dieselbe wie für Abgleich und Messenger: ohne Google, ohne fremde Cloud, ohne Cookies. Der Server speichert **nur Verschlüsseltes**; lesen kann es nur die App.
+
+| Was | So geht’s |
+|---|---|
+| **Kontaktformular** für die Webseite | Anfragen mit Wunschtermin (Datum, vormittags oder nachmittags). Der Browser des Besuchers verschlüsselt, bevor er sendet. Einbau-Code für WordPress, Wix, Jimdo, Squarespace und jede andere Seite; ohne eigene Webseite gibt es einen Link, der das Formular auf einer eigenen Seite zeigt (z. B. für Instagram oder Google). Spamschutz ohne Captcha. |
+| **Bestellungen** aus WooCommerce und Shopify | Der Shop meldet jede neue Bestellung mit Signatur (Webhook); die `sync.php` prüft sie und verschlüsselt sofort. In der App: als Bestellung oder Auftrag übernehmen, der Kunde wird gefunden oder angelegt, Artikel über die Art.-Nr. (SKU) zugeordnet, Lager abbuchen, Bestätigung per E-Mail. |
+| **Lagerbestand** zurück an den Shop | Vergleich App und Shop als Tabelle, dann «senden». Zugeordnet wird über die Art.-Nr. (= SKU im Shop), auch bei Varianten. |
+| **E-Mail direkt** | Über den Mailserver der Firma (SMTP) oder den Webspace, mit Anhängen, ohne Mail-Programm. Absender ist das Firmenpostfach, Antworten gehen an die Person, die schreibt; auf Wunsch mit Kopie an sich selbst. |
+
+**Einrichten** (Admin, einmal):
+
+1. **Admin › Abgleich & Geräte › «sync.php»** herunterladen und auf dem Webspace die alte ersetzen (Abgleich und Messenger laufen unverändert weiter).
+2. **Admin › Umsteigen & Schnittstellen › Webseite, Shop und E-Mail verbinden:** Formular einschalten und den **Einbau-Code** in die Webseite kopieren; **WooCommerce** oder **Shopify** verbinden (die App zeigt Schritt für Schritt, was im Shop einzutragen ist); **E-Mail direkt** mit den Angaben des Mail-Anbieters einrichten und testen.
+3. Neue Einträge holt die App bei jedem Abgleich ab: **E-Mail & Kontakte › Eingang** und auf der Startseite. Danach löscht der Server sie.
+
+Zugangsdaten zu Shop und Mailserver liegen auf dem Server nur verschlüsselt; den Schlüssel hat nur die App. Für den Lagerbestand braucht es bei **WooCommerce** einen REST-API-Schlüssel mit «Lesen/Schreiben», bei **Shopify** eine App im Dev Dashboard mit den Rechten `read_products`, `read_locations` und `write_inventory` (Client-ID und geheimer Schlüssel) oder einen bestehenden Zugriffsschlüssel `shpat_…`.
 
 ## ✉️ E-Mail & Kontakte (neu in 2.17)
 
@@ -69,7 +92,7 @@ Wer heute mit mehreren Programmen arbeitet (Excel-Listen, Outlook, bexio, Abacus
 - **Neue E-Mail von überall:** Briefsymbol oben in der Leiste; «E-Mail an Kunden» im Auftrag, beim Kunden und bei den Terminen. Empfänger suchen (Kunden, Kontakte, Team), Kopie und Blindkopie.
 - **Vorlagen** in der Sprache des Kunden (vorerst Deutsch und Englisch): Termin bestätigen, Erinnerung, Verschiebung, Gerät abholbereit, Rückfrage, Dank nach Abschluss. Platzhalter wie `{anrede}`, `{auftrag}`, `{datum}` füllt die App aus; eigene Fassungen unter **Admin › Kunden › E-Mail & Absender**.
 - **Anhänge:** PDFs des Auftrags, Kalendereinladung (.ics), eigene Dateien.
-- **Senden** über das eigene E-Mail-Programm: Mail-App des Geräts; mit Anhang über «Teilen» (Handy) oder als E-Mail-Datei für Outlook und Thunderbird, die als Entwurf mit Anhang aufgeht. Dazu **SMS** mit Vorlagen.
+- **Senden** über das eigene E-Mail-Programm: Mail-App des Geräts; mit Anhang über «Teilen» (Handy) oder als E-Mail-Datei für Outlook und Thunderbird, die als Entwurf mit Anhang aufgeht. Dazu **SMS** mit Vorlagen. Neu in 2.18: **direkt senden** über den Mailserver der Firma, mit Anhängen (siehe oben).
 - **Absender pro Person:** Geschäfts-E-Mail, Funktion, Direktnummer und eigene Signatur (im Profil oder unter Admin › Benutzer). **Team-Postfächer** wie info@ oder service@. Antworten auf Rechnungen lassen sich an die Buchhaltung leiten.
 - **Zu benachrichtigen** auf der Startseite: Termine der nächsten 14 Tage bestätigen und am Vortag erinnern. **Rundschreiben** als Blindkopie in Paketen zu 40 Adressen. Alles steht im **Postausgang** und beim Auftrag.
 
@@ -92,7 +115,7 @@ Die Bedienung der App wählt jedes Gerät selbst (alle fertigen Sprachen). Die A
 
 ## 🧾 Steuern, E-Rechnung und Kasse je Land
 
-Kurzer Stand (Version 2.17.0). Die App rechnet und dokumentiert, meldet aber **nichts live an Behörden** und ist **keine zertifizierte Kasse**. Steuerfragen mit dem Treuhänder klären.
+Kurzer Stand (Version 2.18.0). Die App rechnet und dokumentiert, meldet aber **nichts live an Behörden** und ist **keine zertifizierte Kasse**. Steuerfragen mit dem Treuhänder klären.
 
 **Für alle Länder:** mehrere MWST-Sätze pro Rechnung (Satz pro Position, Normalsatz unter Admin › Firma, weitere unter Admin › Sprache & Währung), MWST-Abrechnung je Satz, E-Rechnung UBL 2.1 / Peppol BIS 3.0 (wird nach dem Erzeugen wieder eingelesen und nachgerechnet), Einlesen von Bankdateien (camt), Zahlungslisten (CSV), DSFinV-K und Antworten auf E-Rechnungen. Das «Land der Firma» (Admin › Sprache & Währung) steuert Rechtshinweise in Mahnungen und zeigt die Pflichten des Landes.
 
@@ -145,7 +168,7 @@ Service- und Reparaturbetriebe, Installation und Montage (Elektro, Multimedia, N
 | Bereich | Was die App macht |
 |---|---|
 | **Kundenservice** | Kundenkartei, Anfragen, Reparaturannahme, Servicegänge mit Formular und Unterschrift, Pendenzen, Garantie und Kulanz |
-| **Verkauf** | Laden-Erfassung, Bestellungen, Erste Übersicht und Kostenvoranschlag, Produktkatalog |
+| **Verkauf** | Laden-Erfassung, Bestellungen (auch aus WooCommerce und Shopify), Erste Übersicht und Kostenvoranschlag, Produktkatalog |
 | **Aufträge** | Status, Termine, Kalender, Geräte, Dokumente und Verlauf pro Auftrag |
 | **Firma** | Rechnungen mit QR-Zahlteil, Mahnungen, Zahlungsabgleich (camt), MWST, Umsatz und Bilanz |
 | **Mitarbeitende** | Rollen Admin, Mitarbeiter, Lehrling; Zeiterfassung, Spesen, Abgleich im Team |
@@ -166,11 +189,11 @@ Service- und Reparaturbetriebe, Installation und Montage (Elektro, Multimedia, N
 ## 📁 Was liegt wo?
 
 ```
-├── Davids-APP-2.17.0.apk / -Setup.exe / -Mac.dmg   ← die Apps
+├── Davids-APP-2.18.0.apk / -Setup.exe / -Mac.dmg   ← die Apps
 ├── anleitungen/     ← Readme.txt, Anleitung.txt und alle PDFs (Deutsch)
 │   └── sprachen/    ← App-Anleitung als PDF je Sprache (DE, EN, FR, IT, RU, TR, HR, AR, HI, PL, TL, ZH, FA)
 ├── app-quellcode/   ← die App (www/index.html) und alles zum Bauen
-├── funkbox/         ← der Messenger einzeln (funkbox.php, Quellcode)
+├── funkbox/         ← der Messenger einzeln (funkbox.php) und der Quellcode der sync.php
 │   └── anleitungen/ ← Anleitung Messenger als PDF je Sprache (19 Sprachen)
 ├── bilder/          ← Logo und Schemas
 └── rechtliches/     ← Lizenzen der eingebauten fremden Bibliotheken
@@ -192,7 +215,7 @@ node scripts/signieren.mjs www/index.html privat.pem
 GitHub-Secrets für signierte Builds: `ANDROID_KEYSTORE_BASE64` (`base64 -w0 release.p12`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`. Wer den Schlüssel wechselt, muss die App auf den Geräten neu installieren.
 </details>
 
-**Stichworte:** Firmensoftware, Software für neue Firmen, KMU, Auftragsverwaltung, Kundenservice, Reparaturverwaltung, Rechnungsprogramm, QR-Rechnung, Zeiterfassung, CRM, ERP, Schweiz, kostenlos, Open Source, offline, Android, Windows, Mac, macOS, Umstieg, Datenübernahme, Excel-Import, Outlook, Shopify, WooCommerce, E-Mail an Kunden, Terminerinnerung.
+**Stichworte:** Firmensoftware, Software für neue Firmen, KMU, Auftragsverwaltung, Kundenservice, Reparaturverwaltung, Rechnungsprogramm, QR-Rechnung, Zeiterfassung, CRM, ERP, Schweiz, kostenlos, Open Source, offline, Android, Windows, Mac, macOS, Umstieg, Datenübernahme, Excel-Import, Outlook, Shopify, WooCommerce, Webshop-Anbindung, Kontaktformular, Lagerbestand, SMTP, E-Mail an Kunden, Terminerinnerung.
 
 ## Lizenz
 
@@ -204,7 +227,7 @@ GitHub-Secrets für signierte Builds: `ANDROID_KEYSTORE_BASE64` (`base64 -w0 rel
 
 ## 🇬🇧 English
 
-**Switch without the cloud:** bring customers, items, appointments, open invoices and the opening balance from Excel, Outlook, bexio, Abacus, Sage, Winbiz, Shopify, WooCommerce or your POS in one step, with a preview and undo. Then the whole business runs in one app on Android, Windows, Mac and in the browser, without a subscription.
+**Switch without the cloud:** bring customers, items, appointments, open invoices and the opening balance from Excel, Outlook, bexio, Abacus, Sage, Winbiz, Shopify, WooCommerce or your POS in one step, with a preview and undo. Then the whole business runs in one app on Android, Windows, Mac and in the browser, without a subscription. Your website and web shop (WooCommerce, Shopify) connect through your own `sync.php`, without third-party services.
 
 <p align="center"><img src="bilder/umsteigen-en.svg" alt="Switching: Excel, Outlook, bexio, Shopify, POS and bank files flow into David’s APP; out come PDF and e-invoice, lists for shop and POS, calendar and vCard" width="860"></p>
 
@@ -216,9 +239,9 @@ Customer service, sales, order management and business management including staf
 
 | File | For |
 |---|---|
-| **[Davids-APP-2.17.0.apk](Davids-APP-2.17.0.apk)** | Android phone or tablet (Android 7.0 or later) |
-| **[Davids-APP-2.17.0-Setup.exe](Davids-APP-2.17.0-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
-| **[Davids-APP-2.17.0-Mac.dmg](Davids-APP-2.17.0-Mac.dmg)** | Mac with Apple chip or Intel, macOS 12 or later (preview) |
+| **[Davids-APP-2.18.0.apk](Davids-APP-2.18.0.apk)** | Android phone or tablet (Android 7.0 or later) |
+| **[Davids-APP-2.18.0-Setup.exe](Davids-APP-2.18.0-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
+| **[Davids-APP-2.18.0-Mac.dmg](Davids-APP-2.18.0-Mac.dmg)** | Mac with Apple chip or Intel, macOS 12 or later (preview) |
 
 Click the file, then **Download** («Raw») on the right. Older versions and the app as an HTML file: **[Releases](../../releases)**. The guides and PDFs are in German.
 
@@ -226,13 +249,26 @@ Click the file, then **Download** («Raw») on the right. Older versions and the
 
 ### Switching & interfaces (new in 2.17)
 
-**Admin › Switching & interfaces** (at the very front of Admin): choose or drop a file from your old program (Excel .xlsx, CSV, vCard, calendar .ics, bank file camt, e-invoice XML, POS export ZIP). The app recognises customers, items, appointments, open invoices, opening balances and payments, maps the columns and shows a **preview** (new, already there, duplicate). Every import can be **undone** under «Recent imports». Open invoices from the old program get their own list, and payments from bank files are matched to them automatically. **Export** customers as CSV or vCard, items for Shopify, WooCommerce and the POS, and appointments as a calendar file. Planned for 2.18: connect your own website through your own `sync.php` (contact form, WooCommerce and Shopify orders, stock back) and send emails directly through your own server.
+**Admin › Switching & interfaces** (at the very front of Admin): choose or drop a file from your old program (Excel .xlsx, CSV, vCard, calendar .ics, bank file camt, e-invoice XML, POS export ZIP). The app recognises customers, items, appointments, open invoices, opening balances and payments, maps the columns and shows a **preview** (new, already there, duplicate). Every import can be **undone** under «Recent imports». Open invoices from the old program get their own list, and payments from bank files are matched to them automatically. **Export** customers as CSV or vCard, items for Shopify, WooCommerce and the POS, and appointments as a calendar file.
+
+### Website, shop and email (new in 2.18)
+
+<p align="center"><img src="bilder/webseite-shop-en.svg" alt="Website and shop send to your own sync.php, which stores only encrypted data; the app fetches and decrypts; stock levels go back to the shop; emails go to customers via the company mail server" width="860"></p>
+
+Everything runs through **your own `sync.php`** on your own web space, the same one used for sync and messenger: no Google, no third-party cloud, no cookies. The server stores **only encrypted data**; only the app can read it.
+
+- **Contact form** for your website with preferred date; the visitor's browser encrypts before sending. Embed code for WordPress, Wix, Jimdo, Squarespace and any other site, or a link that shows the form on a page of its own (e.g. for Instagram or Google). Spam protection without captcha.
+- **Orders** from WooCommerce and Shopify (signed webhook, encrypted on arrival). In the app: take over as purchase order or order, the customer is found or created, items are matched by item no. (SKU), book out of stock, confirm by email.
+- **Stock levels** back to the shop: comparison table, then «send» (matched by SKU, variants included).
+- **Email direct** via the company mail server (SMTP) or the web space, with attachments, without a mail program. Replies go to the person who writes.
+
+**Set up** (admin, once): download the new `sync.php` under **Admin › Sync & devices** and replace the old one; then **Admin › Switching & interfaces › Connect website, shop and email**. New entries arrive at every sync under **Email & contacts › Inbox**. Shop and mail server credentials are stored on the server only in encrypted form; only the app has the key.
 
 ### Email & contacts (new in 2.17)
 
 <p align="center"><img src="bilder/email-en.svg" alt="Email: staff member and team mailbox write a new email; it goes out via mail app, share, Outlook file or SMS; everything is in the outbox" width="860"></p>
 
-New email from anywhere (envelope at the top, «Email to customer» in orders, customers and appointments), templates in the customer's language (German and English for now), attachments (order PDFs, calendar invitation, own files), sending through your own mail app, with attachments via share or as an Outlook/Thunderbird email file, and SMS. Each person has their own business address, role, direct number and signature; team mailboxes such as info@ or service@; replies to invoices can go to accounts. «To notify» on the start page confirms appointments and sends reminders the day before; circulars go out as BCC in batches of 40. Everything is logged in the outbox. The other 17 languages get these new texts with version 2.19 (until then they appear in English).
+New email from anywhere (envelope at the top, «Email to customer» in orders, customers and appointments), templates in the customer's language (German and English for now), attachments (order PDFs, calendar invitation, own files), sending through your own mail app, with attachments via share or as an Outlook/Thunderbird email file, and SMS. Each person has their own business address, role, direct number and signature; team mailboxes such as info@ or service@; replies to invoices can go to accounts. «To notify» on the start page confirms appointments and sends reminders the day before; circulars go out as BCC in batches of 40. Since 2.18 emails can also go out directly via the company mail server (see above). Everything is logged in the outbox. The other 17 languages get these new texts with version 2.19 (until then they appear in English).
 
 ### Languages and currency
 
@@ -253,7 +289,7 @@ Each device chooses its own interface language (all finished languages). The app
 
 ### Tax, e-invoicing and tills by country
 
-Short status (version 2.17.0). The app calculates and documents but **reports nothing live to authorities** and is **not a certified till**. Check tax questions with your accountant.
+Short status (version 2.18.0). The app calculates and documents but **reports nothing live to authorities** and is **not a certified till**. Check tax questions with your accountant.
 
 **All countries:** several VAT rates per invoice (rate per item), VAT report per rate, e-invoice UBL 2.1 / Peppol BIS 3.0 (read back and recalculated after creation), import of bank files (camt), payment lists (CSV), DSFinV-K and e-invoice responses.
 

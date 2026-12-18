@@ -39,20 +39,24 @@ Ein Messenger wie WhatsApp, aber auf **deinem** Webspace. Nachrichten, Fotos und
 
 ## Teil C – In David’s APP (ab Version 2.15)
 
-Funkbox ist in [David’s APP](../README.md) eingebaut und heisst dort **Messenger**. Dann braucht es **keine** eigene `funkbox.php`: Die neue **`sync.php`** der App (Version 3) ist Abgleich und Messenger in einer Datei.
+Funkbox ist in [David’s APP](../README.md) eingebaut und heisst dort **Messenger**. Dann braucht es **keine** eigene `funkbox.php`: Die **`sync.php`** der App (ab 2.18 Version 4) ist Abgleich, Messenger und Eingang für Webseite und Shop in einer Datei.
 
 ```
  App (Admin) ─┐
  App (Team)  ─┼──▶ sync.php  ◀── iPhone/Browser (eingeladen, nur Messenger)
               │    ?a=…  Abgleich der App (unverändert)
               │    ?fb   Messenger
+ Webseite ────┼──▶ ?a=formular  Kontaktformular (im Browser verschlüsselt)
+ Shop ────────┘    ?a=shop      Bestellungen von WooCommerce und Shopify (Webhook)
 ```
+
+**Neu in Version 4 (David’s APP 2.18):** Kontaktformular für die Webseite, Bestellungen aus WooCommerce und Shopify, Lagerbestand zurück an den Shop und E-Mail-Versand über den Mailserver der Firma. Auf dem Server liegt nur Verschlüsseltes: Formulare verschlüsselt schon der Browser des Besuchers, Bestellungen die `sync.php` gleich beim Eingang, mit dem öffentlichen Schlüssel der App. Zugangsdaten zu Shop und Mailserver sind mit einem Schlüssel verschlüsselt, den nur die App hat.
 
 1. In der App **Admin › Abgleich & Geräte › «sync.php»** herunterladen und auf dem Webspace die alte ersetzen.
 2. Darunter **«Messenger einschalten»** (mit dem Zugangscode der App, ohne 3-Tage-Frist).
 3. Nach dem nächsten Abgleich sehen sich **alle im Team automatisch**. Weitere Leute lädt man per QR-Code ein; sie öffnen die Adresse der `sync.php` im Browser.
 
-`dist/sync-davidsapp.php` ist diese Datei (mit Platzhalter `__ZUGANG__`; die App setzt den Fingerabdruck des Zugangscodes ein), `dist/funkbox-embed.html` der Messenger zum Einbetten.
+`dist/sync-davidsapp.php` ist diese Datei (mit Platzhalter `__ZUGANG__`; die App setzt den Fingerabdruck des Zugangscodes ein), `dist/funkbox-embed.html` der Messenger zum Einbetten. Der Teil für Webseite, Shop und E-Mail steht in `src/sync-eingang.php`, das Formular für die Webseite in `src/formular.js`.
 
 ## Ausprobieren ohne Server
 
@@ -81,6 +85,7 @@ Funkbox ist in [David’s APP](../README.md) eingebaut und heisst dort **Messeng
 - **Einstellungen** (Frist 140 Tage, Speichergrenzen) stehen ganz oben in `src/relais.php`.
 - **Testen am Computer:** `php -S 127.0.0.1:8080`, dann `http://localhost:8080/funkbox.php`.
   Automatischer Test mit drei Handys: `python3 tests/e2e.py` (braucht `pip install playwright pillow`).
+  Test für Formular, Shop-Webhooks, Lagerbestand und E-Mail: `python3 tests/eingang.py` (braucht `pip install cryptography aiosmtpd`).
 - **Verschlüsselung:** ECDH P-256, HKDF-SHA-256, AES-GCM-256. Noch ohne «Forward Secrecy» (geplant).
 - **Nginx:** Den Ordner `funkbox-daten/` sperren (`location ~ /funkbox-daten/ { deny all; }`). Bei Apache macht das Funkbox selbst.
 - **Geplant:** Web-Push, App-Sperre mit PIN, Double Ratchet.

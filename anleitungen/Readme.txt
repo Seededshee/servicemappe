@@ -1,4 +1,4 @@
-DAVID’S APP 2.17.0 – LIES MICH ZUERST
+DAVID’S APP 2.18.0 – LIES MICH ZUERST
 ==================================
 
 19 SPRACHEN
@@ -22,6 +22,22 @@ Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
 
+NEU IN 2.18: WEBSEITE, SHOP UND E-MAIL DIREKT
+  Webseite    Kontaktformular mit Wunschtermin für die eigene
+              Webseite. Der Browser des Besuchers verschlüsselt;
+              die Anfrage landet unter E-Mail & Kontakte › Eingang.
+  Shop        Bestellungen aus WooCommerce und Shopify kommen
+              verschlüsselt in den Eingang: als Auftrag übernehmen,
+              Lager abbuchen, bestätigen. Den Lagerbestand an den
+              Shop zurücksenden.
+  E-Mail      «Senden» direkt über den Mailserver der Firma, mit
+              Anhängen, ohne Mail-Programm.
+  Einrichten  Neue sync.php herunterladen (Admin › Abgleich &
+              Geräte) und auf dem Webspace ersetzen, dann Admin ›
+              Umsteigen & Schnittstellen › «Webseite, Shop und
+              E-Mail verbinden». Alle Schritte: Anleitung.txt,
+              Kapitel 15.
+
 NEU IN 2.17: UMSTEIGEN UND E-MAIL
   Umsteigen   Admin › Umsteigen & Schnittstellen (ganz vorne):
               Kunden, Artikel, Termine, offene Rechnungen und die
@@ -34,14 +50,14 @@ NEU IN 2.17: UMSTEIGEN UND E-MAIL
               mit eigener Adresse und Signatur, dazu Team-Postfächer.
               Termine bestätigen und erinnern auf der Startseite.
   Mac         Neu als Vorschau (Davids-APP-…-Mac.dmg).
-  Neue Texte vorerst auf Deutsch und Englisch, die übrigen
-  Sprachen folgen mit 2.19.
+  Neue Texte aus 2.17 und 2.18 vorerst auf Deutsch und Englisch,
+  die übrigen Sprachen folgen mit 2.19.
 
 NEU IN 2.3: Kundendokumente und E-Mails auch auf Französisch und
 Italienisch (Sprache pro Kunde). Vor jedem Kunden-PDF lassen sich
 alle Texte in einer Maske von Hand anpassen.
 Die Daten bleiben verschlüsselt auf euren eigenen Geräten.
-Kein Konto, kein Server, kein Abo.
+Kein Konto, keine fremde Cloud, kein Abo.
 
 
 FÜR WEN IST DIE APP?
@@ -57,8 +73,8 @@ die ihren ganzen Betrieb an einem Ort führen wollen:
 Alles in einer App:
   Kundenservice     Kunden, Anfragen, Reparaturen, Servicegänge mit
                     Unterschrift, Pendenzen, Garantie und Kulanz
-  Verkauf           Laden, Bestellungen, Kostenvoranschlag,
-                    Produktkatalog
+  Verkauf           Laden, Bestellungen (auch aus dem Webshop),
+                    Kostenvoranschlag, Produktkatalog
   Aufträge          Erfassen, Termine, Kalender, Status, Dokumente
   Firmenmanagement  Rechnung mit QR, Mahnungen, Zahlungsabgleich,
                     MWST, Umsatz und Bilanz
@@ -78,10 +94,10 @@ eigenen freien Lizenzen, siehe rechtliches/THIRD_PARTY_NOTICES.md.)
 
 WELCHE DATEI BRAUCHE ICH?
 -------------------------
-  Davids-APP-2.17.0.apk          →  Android-Handy oder -Tablet
+  Davids-APP-2.18.0.apk          →  Android-Handy oder -Tablet
                                  (ab Android 7.0)
-  Davids-APP-2.17.0-Setup.exe    →  Windows 10 oder 11, 64 Bit
-  Davids-APP-2.17.0-Mac.dmg      →  Mac ab macOS 12, Apple-Chip
+  Davids-APP-2.18.0-Setup.exe    →  Windows 10 oder 11, 64 Bit
+  Davids-APP-2.18.0-Mac.dmg      →  Mac ab macOS 12, Apple-Chip
                                  oder Intel (Vorschau)
   Davids-APP_v…_….html        →  PC im Browser (Chrome oder Edge)
 
