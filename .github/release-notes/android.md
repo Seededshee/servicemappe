@@ -1,3 +1,9 @@
+## Neu in 2.15.0
+- **Messenger** eingebaut (Funkbox): Texte, Fotos und Videos in Originalgrösse, Sprachnotizen, Gruppen, Ende-zu-Ende-verschlüsselt, in allen 15 Sprachen.
+- Läuft über dieselbe sync.php wie der Abgleich: Admin › Abgleich & Geräte › «sync.php» neu herunterladen und hochladen, dann «Messenger einschalten». Der Abgleich läuft unverändert weiter.
+- Alle im Team sehen sich automatisch; weitere Leute (z. B. iPhone) per QR-Code einladen, sie nutzen den Messenger im Browser.
+- Android: Mikrofon-Berechtigung für Sprachnotizen und Videos mit Ton.
+
 ## Neu in 2.14.2
 - Israel aus der Länderliste gestrichen.
 

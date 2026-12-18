@@ -1,0 +1,18 @@
+{
+  "name": "Funkbox – sicherer Messenger",
+  "short_name": "Funkbox",
+  "description": "Ende-zu-Ende-verschlüsselter Messenger auf deinem eigenen Server.",
+  "lang": "de",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e7a68",
+  "theme_color": "#0e7a68",
+  "icons": [
+    { "src": "?icon=192", "sizes": "192x192", "type": "image/png" },
+    { "src": "?icon=512", "sizes": "512x512", "type": "image/png" },
+    { "src": "?icon=mask", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

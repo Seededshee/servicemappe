@@ -25,8 +25,8 @@ Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inklusive Mitarbe
 
 | Datei | Für |
 |---|---|
-| **[Davids-APP-2.14.2.apk](Davids-APP-2.14.2.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
-| **[Davids-APP-2.14.2-Setup.exe](Davids-APP-2.14.2-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
+| **[Davids-APP-2.15.0.apk](Davids-APP-2.15.0.apk)** | Android-Handy oder -Tablet (ab Android 7.0) |
+| **[Davids-APP-2.15.0-Setup.exe](Davids-APP-2.15.0-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
 
 Datei anklicken, dann rechts auf **Download** («Raw»). Ältere Versionen und die App als HTML-Datei: **[Releases](../../releases)**.
 
@@ -54,7 +54,7 @@ Die Bedienung der App wählt jedes Gerät selbst (alle fertigen Sprachen). Die A
 
 ## 🧾 Steuern, E-Rechnung und Kasse je Land
 
-Kurzer Stand (Version 2.14.2). Die App rechnet und dokumentiert, meldet aber **nichts live an Behörden** und ist **keine zertifizierte Kasse**. Steuerfragen mit dem Treuhänder klären.
+Kurzer Stand (Version 2.15.0). Die App rechnet und dokumentiert, meldet aber **nichts live an Behörden** und ist **keine zertifizierte Kasse**. Steuerfragen mit dem Treuhänder klären.
 
 **Für alle Länder:** mehrere MWST-Sätze pro Rechnung (Satz pro Position, Normalsatz unter Admin › Firma, weitere unter Admin › Sprache & Währung), MWST-Abrechnung je Satz, E-Rechnung UBL 2.1 / Peppol BIS 3.0 (wird nach dem Erzeugen wieder eingelesen und nachgerechnet), Einlesen von Bankdateien (camt), Zahlungslisten (CSV), DSFinV-K und Antworten auf E-Rechnungen. Das «Land der Firma» (Admin › Sprache & Währung) steuert Rechtshinweise in Mahnungen und zeigt die Pflichten des Landes.
 
@@ -76,6 +76,22 @@ Kurzer Stand (Version 2.14.2). Die App rechnet und dokumentiert, meldet aber **n
 | Übrige Länder | Rechnungen mit neutralen Rechtshinweisen und frei einstellbaren MWST-Sätzen. |
 
 Unter **Land der Firma** zeigt die App für jedes Land die fertigen Landessprachen für Dokumente, z. B. Australien, Grossbritannien, Irland, Südafrika, Ghana, Kenia: English; USA: English, Español; Mexiko, Argentinien: Español; Luxemburg: Français, Deutsch; Bosnien und Herzegowina: Hrvatski. Länder, deren Sprache noch fehlt (z. B. Schweden, Polen, China, Japan), erhalten Dokumente in einer der fertigen Sprachen, meist English.
+
+## 💬 Messenger (neu in 2.15)
+
+Ein sicherer Messenger wie WhatsApp ist eingebaut: Texte, Fotos und Videos in Originalgrösse, Sprachnotizen, Gruppen – **Ende-zu-Ende-verschlüsselt**, der Server sieht nur Datensalat. Er läuft über **dieselbe `sync.php`** wie der Abgleich, auf dem eigenen Webspace.
+
+```
+ App (Admin) ─┐
+ App (Team)  ─┼──▶ sync.php ◀── iPhone / Browser (eingeladen)
+              │    Abgleich der App  +  Messenger
+```
+
+1. **Admin › Abgleich & Geräte › «sync.php»** herunterladen und auf dem Webspace die alte ersetzen (der Abgleich läuft unverändert weiter).
+2. Darunter **«Messenger einschalten»**.
+3. Nach dem nächsten Abgleich sehen sich **alle im Team automatisch** (Menü **Messenger**, am Handy unter **Mehr**). Weitere Leute, z. B. mit iPhone, lädt man im Messenger per **QR-Code** ein; sie nutzen ihn im Browser.
+
+Der Messenger spricht alle 15 Sprachen der App. Er ist auch **einzeln** zu haben, als eine Datei für den eigenen Webspace: **[funkbox/](funkbox/)** mit [Erklär-PDF](funkbox/Funkbox-Anleitung.pdf).
 
 ## Für wen?
 
@@ -104,10 +120,11 @@ Service- und Reparaturbetriebe, Installation und Montage (Elektro, Multimedia, N
 ## 📁 Was liegt wo?
 
 ```
-├── Davids-APP-2.14.2.apk / -Setup.exe   ← die Apps
+├── Davids-APP-2.15.0.apk / -Setup.exe   ← die Apps
 ├── anleitungen/     ← Readme.txt, Anleitung.txt und alle PDFs (Deutsch)
 │   └── sprachen/    ← App-Anleitung als PDF je Sprache (DE, EN, FR, IT, RU, TR, HR, AR, HI)
 ├── app-quellcode/   ← die App (www/index.html) und alles zum Bauen
+├── funkbox/         ← der Messenger einzeln (funkbox.php, Quellcode, Erklär-PDF)
 ├── bilder/          ← Logo
 └── rechtliches/     ← Lizenzen der eingebauten fremden Bibliotheken
 ```
@@ -148,8 +165,8 @@ Customer service, sales, order management and business management including staf
 
 | File | For |
 |---|---|
-| **[Davids-APP-2.14.2.apk](Davids-APP-2.14.2.apk)** | Android phone or tablet (Android 7.0 or later) |
-| **[Davids-APP-2.14.2-Setup.exe](Davids-APP-2.14.2-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
+| **[Davids-APP-2.15.0.apk](Davids-APP-2.15.0.apk)** | Android phone or tablet (Android 7.0 or later) |
+| **[Davids-APP-2.15.0-Setup.exe](Davids-APP-2.15.0-Setup.exe)** | Windows 10 and 11 (64-bit), no admin rights needed |
 
 Click the file, then **Download** («Raw») on the right. Older versions and the app as an HTML file: **[Releases](../../releases)**. The guides and PDFs are in German.
 
@@ -172,7 +189,7 @@ Each device chooses its own interface language (all finished languages). The app
 
 ### Tax, e-invoicing and tills by country
 
-Short status (version 2.14.2). The app calculates and documents but **reports nothing live to authorities** and is **not a certified till**. Check tax questions with your accountant.
+Short status (version 2.15.0). The app calculates and documents but **reports nothing live to authorities** and is **not a certified till**. Check tax questions with your accountant.
 
 **All countries:** several VAT rates per invoice (rate per item), VAT report per rate, e-invoice UBL 2.1 / Peppol BIS 3.0 (read back and recalculated after creation), import of bank files (camt), payment lists (CSV), DSFinV-K and e-invoice responses.
 
@@ -185,6 +202,10 @@ Short status (version 2.14.2). The app calculates and documents but **reports no
 - **Arab countries:** Arabic done (with English or French); hints per country (Saudi Arabia FATOORA, UAE and Oman Peppol from 2027, Egypt ETA, Jordan JoFotara, Morocco, Algeria, Tunisia TTN; Libya, Qatar, Kuwait, Iraq without VAT). The app does not submit.
 - **India:** Hindi done (with English); GST rates 18 / 5 / 40 / 0 %. E-invoice (IRN) from ₹5 crore turnover; the app does not submit.
 - **Portugal, Poland, Hungary, Romania, Croatia, Turkey:** mandatory state systems not covered; the app points to the free official solution.
+
+### 💬 Messenger (new in 2.15)
+
+A secure WhatsApp-like messenger is built in: text, photos and videos in original size, voice notes, groups – **end-to-end encrypted**; the server only sees scrambled data. It runs over the **same `sync.php`** as the sync. Download the new `sync.php` under **Admin › Sync & devices**, replace the old one, then **Turn on messenger**. After the next sync everyone in the team sees each other automatically; others (e.g. iPhone users) are invited by QR code and use it in the browser. Also available on its own: **[funkbox/](funkbox/)** (guide in German).
 
 ### Who is it for?
 

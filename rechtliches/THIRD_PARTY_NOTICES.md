@@ -7,8 +7,9 @@ Sie stehen unter ihren eigenen, freien Lizenzen. Die Lizenztexte liegen im Ordne
 |---|---|---|---|---|
 | pdf-lib (mit pako und tslib) | 1.17.1 | PDF-Dokumente erzeugen | MIT; tslib: Apache-2.0, © Microsoft Corporation | https://github.com/Hopding/pdf-lib |
 | pdf.js | 6.2.108 | PDF-Dateien in der App anzeigen | Apache-2.0, © Mozilla Foundation | https://github.com/mozilla/pdf.js |
-| qrcode-generator | – | QR-Codes erzeugen (Abgleich, QR-Rechnung) | MIT, © 2009 Kazuhiko Arase | https://github.com/kazuhikoarase/qrcode-generator |
-| jsQR | 1.4.0 | QR-Codes lesen (Kamera, Bilder) | Apache-2.0, © Cosmo Wolfe | https://github.com/cozmo/jsQR |
+| qrcode-generator | – | QR-Codes erzeugen (Abgleich, QR-Rechnung, Messenger) | MIT, © 2009 Kazuhiko Arase | https://github.com/kazuhikoarase/qrcode-generator |
+| jsQR | 1.4.0 | QR-Codes lesen (Kamera, Bilder, Messenger) | Apache-2.0, © Cosmo Wolfe | https://github.com/cozmo/jsQR |
+| Unbounded (Schrift, im Messenger) | – | Schriftzug «Funkbox» im Messenger | SIL Open Font License 1.1 | https://github.com/googlefonts/unbounded |
 | Hanken Grotesk (Schrift) | – | Schrift der App | SIL Open Font License 1.1 | https://github.com/marcologous/hanken-grotesk |
 | Cardo (Schrift, Teilmenge) | – | Schrift in Rechnungen und Briefen | SIL Open Font License 1.1, © 2002–2011 David J. Perry | https://scripts.sil.org/cardo |
 | Carlito (Schrift, Teilmenge) | – | Schrift der Formularvorlagen | SIL Open Font License 1.1, © 2010–2013 tyPoland Łukasz Dziedzic | https://github.com/googlefonts/carlito |

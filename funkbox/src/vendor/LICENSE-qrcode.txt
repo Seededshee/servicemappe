@@ -1,0 +1,2 @@
+qrcode-generator (Kazuhiko Arase), MIT-Lizenz: http://www.opensource.org/licenses/mit-license.php
+Copyright (c) 2009 Kazuhiko Arase
