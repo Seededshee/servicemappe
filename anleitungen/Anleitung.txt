@@ -1,4 +1,4 @@
-DAVID’S APP 2.20.0 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.21.0 – AUSFÜHRLICHE ANLEITUNG
 ========================================
 Stand: 18. Dezember 2026
 
@@ -123,7 +123,7 @@ PC im Büro verwenden.
 ---------------------------
 Die App kommt nicht aus dem Play Store, sondern als APK-Datei.
 
-  1. Davids-APP-2.20.0.apk aufs Gerät bringen: herunterladen, per
+  1. Davids-APP-2.21.0.apk aufs Gerät bringen: herunterladen, per
      USB-Kabel kopieren oder per Mail/Cloud schicken.
   2. Die Datei antippen (z. B. in «Dateien» › «Downloads»).
   3. Android fragt: «Aus Sicherheitsgründen ist die Installation
@@ -164,7 +164,7 @@ WICHTIG ZU VERSION 2.1:
 5. INSTALLATION AUF WINDOWS UND MAC
 -----------------------------------
 Windows
-  1. Davids-APP-2.20.0-Setup.exe herunterladen.
+  1. Davids-APP-2.21.0-Setup.exe herunterladen.
   2. Doppelklicken.
   3. Windows SmartScreen zeigt evtl. eine blaue Warnung
      «Der Computer wurde durch Windows geschützt»:
@@ -190,7 +190,7 @@ Update auf Windows:
   › Apps), neue installieren, Backup wiederherstellen.
 
 Mac (Vorschau)
-  1. Davids-APP-2.20.0-Mac.dmg herunterladen und doppelklicken.
+  1. Davids-APP-2.21.0-Mac.dmg herunterladen und doppelklicken.
   2. «David’s APP» auf «Applications» (Programme) ziehen.
   3. Die App im Ordner Programme doppelklicken. macOS öffnet sie
      beim ersten Mal nicht, weil sie nicht bei Apple beglaubigt ist
@@ -428,7 +428,7 @@ Der Servicegang (digitales Formular)
 
 Sprache des Geräts und Währung
   Vor dem ersten Startbildschirm wählt jedes Gerät seine Sprache
-  (19 Sprachen). Sie schlägt die Währung vor, z. B. Türkçe → TRY.
+  (22 Sprachen). Sie schlägt die Währung vor, z. B. Türkçe → TRY.
   Die Währung gilt für die ganze Firma und lässt sich unter
   Einstellungen › Sprache und Währung oder unter Admin ›
   Sprache & Währung (eigene Kachel, ganz oben) ändern. Der Schweizer
@@ -436,7 +436,7 @@ Sprache des Geräts und Währung
   Rechnung. Bestehende Dokumente behalten ihre Währung.
 
 Sprache der Kundendokumente
-  Dokumente und E-Mails gibt es in allen 19 Sprachen der App.
+  Dokumente und E-Mails gibt es in allen 22 Sprachen der App.
   Gewählt wird:
     – pro Kunde: im Kunden «Sprache der Dokumente und E-Mails»,
     – pro Auftrag: abweichend «Wie Kunde» oder eine feste Sprache,
@@ -468,7 +468,7 @@ E-Mail und SMS an Kunden (ab 2.17)
   • Vorlage: Termin bestätigen, Erinnerung, Verschiebung, Gerät
     abholbereit, Rückfrage, Dank nach Abschluss. Die App setzt
     Anrede, Auftrag, Datum und Signatur ein, in der Sprache des
-    Kunden (alle 19 Sprachen, auch die SMS-Vorlagen). Ohne Kunde
+    Kunden (alle 22 Sprachen, auch die SMS-Vorlagen). Ohne Kunde
     gilt die Sprache des Geräts.
   • Anhänge: PDFs des Auftrags, Kalendereinladung, eigene Dateien.
   • Senden: Mit geprüftem Konto gibt es nur «Senden» (mit Anhängen,

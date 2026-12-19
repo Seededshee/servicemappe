@@ -1,3 +1,10 @@
+## Neu in 2.21.0
+- **Drei neue Sprachen: Svenska, Norsk (Bokmål) und Íslenska.** Oberfläche, Kundendokumente (Rechnung, Mahnungen, Offerte, Rapporte), die Formulare SR und IA, E-Mail- und SMS-Vorlagen in der Sprache des Kunden sowie der Messenger mit eigener Anleitung. Die App jetzt in 22 Sprachen; die App-Anleitung gibt es für die neuen Sprachen auf Englisch.
+- **Schweden, Norwegen und Island** als Land der Firma: Währung SEK, NOK oder ISK, MWST-Sätze zur Auswahl und die Pflichten des Landes (E-Rechnung über Peppol, Kasse). Im Umsteigen wird «Svenska», «Norsk» oder «Íslenska» in der Spalte Sprache erkannt.
+- Datum in Isländisch, Hausa, Yorùbá und Igbo auch im Messenger richtig, auch wo der Browser diese Sprachen nicht kennt.
+- Behoben: Die Antwort-Mail auf eine Offerte («Ich wähle …») hatte in einigen Sprachen die Offertnummer ohne Leerzeichen am Text.
+- Wer den Messenger im Browser nutzt (z. B. iPhone) und die neuen Sprachen dort will: neue sync.php herunterladen (Admin › Abgleich & Geräte) und auf dem Webspace ersetzen. Sonst ist nichts nötig.
+
 ## Neu in 2.20.0
 - **E-Mail-Konten mit Anmeldung beim Anbieter:** Ein Konto ist E-Mail-Adresse, Name und Passwort. Die App meldet sich an wie ein Mail-Programm (IMAP oder POP3 und SMTP) und sendet und empfängt danach direkt. Die Server sucht die App selbst. Jede Person hat ihr Konto (auf Wunsch ein zweites), dazu gemeinsame Konten wie info@.
 - **Posteingang:** Neue E-Mails werden abgeholt, verschlüsselt gespeichert und selbst zugeordnet: dem Kunden über die Absender-Adresse, dem Auftrag bei Antworten auf Mails aus der App oder mit der Auftragsnummer im Betreff. Sie stehen im Protokoll von Kunde und Auftrag. Antworten, allen antworten, weiterleiten (mit Anhängen), als Auftrag übernehmen. Bilder aus dem Internet erst auf Wunsch.

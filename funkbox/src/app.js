@@ -6,16 +6,16 @@ const APP_NAME = 'Funkbox', APP_VERSION = 4;
 const EMB = window.FUNKBOX_EMBED || null;
 const DBNAME = EMB && EMB.db ? 'funkbox-' + EMB.db : 'funkbox';   /* in der App: eigener Speicher pro Person */
 /* Sprache: in der App die Sprache der App, sonst die gespeicherte Wahl oder die Sprache des Handys */
-const LANGS = ['de', 'en', 'fr', 'it', 'es', 'nl', 'fi', 'hr', 'tr', 'ru', 'ar', 'hi', 'ha', 'yo', 'ig', 'pl', 'tl', 'fa', 'zh'];
-const LANG_NAMES = { de: 'Deutsch', en: 'English', fr: 'Français', it: 'Italiano', es: 'Español', nl: 'Nederlands', fi: 'Suomi', hr: 'Hrvatski', tr: 'Türkçe', ru: 'Русский', ar: 'العربية', hi: 'हिन्दी', ha: 'Hausa', yo: 'Yorùbá', ig: 'Igbo', pl: 'Polski', tl: 'Filipino', fa: 'فارسی', zh: '中文（繁體）' };
+const LANGS = ['de', 'en', 'fr', 'it', 'es', 'nl', 'fi', 'hr', 'tr', 'ru', 'ar', 'hi', 'ha', 'yo', 'ig', 'pl', 'tl', 'fa', 'zh', 'sv', 'nb', 'is'];
+const LANG_NAMES = { de: 'Deutsch', en: 'English', fr: 'Français', it: 'Italiano', es: 'Español', nl: 'Nederlands', fi: 'Suomi', hr: 'Hrvatski', tr: 'Türkçe', ru: 'Русский', ar: 'العربية', hi: 'हिन्दी', ha: 'Hausa', yo: 'Yorùbá', ig: 'Igbo', pl: 'Polski', tl: 'Filipino', fa: 'فارسی', zh: '中文（繁體）', sv: 'Svenska', nb: 'Norsk', is: 'Íslenska' };
 const LANG = (() => {
-  const ok = l => { l = String(l || '').toLowerCase(); l = /^fil/.test(l) ? 'tl' : l.slice(0, 2); return LANGS.includes(l) ? l : ''; };
+  const ok = l => { l = String(l || '').toLowerCase(); l = /^fil/.test(l) ? 'tl' : /^(no|nn)(-|$)/.test(l) ? 'nb' : l.slice(0, 2); return LANGS.includes(l) ? l : ''; };
   if (EMB && ok(EMB.lang)) return ok(EMB.lang);
   try { const s = ok(localStorage.getItem('funkbox-lang')); if (s) return s; } catch (e) { }
   for (const l of (navigator.languages || [navigator.language])) if (ok(l)) return ok(l);
   return 'en';
 })();
-const LOC = { de: 'de-CH', en: 'en-GB', fr: 'fr-CH', it: 'it-CH', es: 'es-ES', nl: 'nl-NL', fi: 'fi-FI', hr: 'hr-HR', tr: 'tr-TR', ru: 'ru-RU', ar: 'ar', hi: 'hi-IN', ha: 'ha-NG', yo: 'yo-NG', ig: 'ig-NG', pl: 'pl-PL', tl: 'fil-PH', fa: 'fa-IR-u-nu-latn', zh: 'zh-TW' }[LANG];
+const LOC = { de: 'de-CH', en: 'en-GB', fr: 'fr-CH', it: 'it-CH', es: 'es-ES', nl: 'nl-NL', fi: 'fi-FI', hr: 'hr-HR', tr: 'tr-TR', ru: 'ru-RU', ar: 'ar', hi: 'hi-IN', ha: 'ha-NG', yo: 'yo-NG', ig: 'ig-NG', pl: 'pl-PL', tl: 'fil-PH', fa: 'fa-IR-u-nu-latn', zh: 'zh-TW', sv: 'sv-SE', nb: 'nb-NO', is: 'is-IS' }[LANG];
 const L10N = (window.FUNKBOX_L10N || {})[LANG] || {};
 /* T('Text {0}', wert): Text in der gewählten Sprache; Deutsch ist die Vorlage */
 function T(s, ...a) { const t = (LANG !== 'de' && L10N[s]) || s; return a.length ? t.replace(/\{(\d)\}/g, (m, i) => a[i] != null ? a[i] : m) : t; }
@@ -40,14 +40,18 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const fmtSize = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(0) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
 const fmtDur = ms => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+// Tages- und Monatsnamen für Sprachen, die der Browser nicht kennt (Chrome hat z. B. kein Isländisch und kein Hausa)
+const DN = {"is": [["sunnudagur", "mánudagur", "þriðjudagur", "miðvikudagur", "fimmtudagur", "föstudagur", "laugardagur"], ["janúar", "febrúar", "mars", "apríl", "maí", "júní", "júlí", "ágúst", "september", "október", "nóvember", "desember"], ".", "."], "ha": [["Lahadi", "Litinin", "Talata", "Laraba", "Alhamis", "Juma'a", "Asabar"], ["Janairu", "Faburairu", "Maris", "Afirilu", "Mayu", "Yuni", "Yuli", "Agusta", "Satumba", "Oktoba", "Nuwamba", "Disamba"], "", "/"], "yo": [["Ọjọ Aiku", "Ọjọ Aje", "Ọjọ Iṣẹgun", "Ọjọru", "Ọjọbọ", "Ọjọ Ẹti", "Ọjọ Abamẹta"], ["Oṣu Kinni", "Oṣu Keji", "Oṣu Kẹta", "Oṣu Kẹrin", "Oṣu Karun", "Oṣu Kẹfa", "Oṣu Keje", "Oṣu Kẹjọ", "Oṣu Kẹsan", "Oṣu Kẹwa", "Oṣu Kọkanla", "Oṣu Kejila"], "", "/"], "ig": [["Sọndee", "Mọnde", "Tiuzdee", "Wenezdee", "Tọọzdee", "Fraịdee", "Satọdee"], ["Jenụwarị", "Febụwarị", "Maachị", "Eprel", "Mee", "Jun", "Julaị", "Ọgọọst", "Septemba", "Ọktoba", "Novemba", "Disemba"], "", "/"]};
+const DNX = (() => { try { return DN[LANG] && !Intl.DateTimeFormat.supportedLocalesOf([LOC]).length ? DN[LANG] : null; } catch (e) { return null; } })();
 const fmtTime = ts => new Date(ts).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
 function fmtDay(ts) {
   const d = new Date(ts), n = new Date(); const t0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
   if (ts >= t0) return T('Heute'); if (ts >= t0 - 864e5) return T('Gestern');
-  if (ts >= t0 - 6 * 864e5) return d.toLocaleDateString(LOC, { weekday: 'long' });
+  if (ts >= t0 - 6 * 864e5) return DNX ? DNX[0][d.getDay()] : d.toLocaleDateString(LOC, { weekday: 'long' });
+  if (DNX) return d.getDate() + DNX[2] + ' ' + DNX[1][d.getMonth()] + ' ' + d.getFullYear();
   return d.toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric' });
 }
-function fmtListTime(ts) { const d = fmtDay(ts); return d === T('Heute') ? fmtTime(ts) : d === T('Gestern') ? d : new Date(ts).toLocaleDateString(LOC, { day: '2-digit', month: '2-digit', year: '2-digit' }); }
+function fmtListTime(ts) { const d = fmtDay(ts); return d === T('Heute') ? fmtTime(ts) : d === T('Gestern') ? d : DNX ? (x => [x.getDate(), x.getMonth() + 1, x.getFullYear() % 100].map(v => String(v).padStart(2, '0')).join(DNX[3]))(new Date(ts)) : new Date(ts).toLocaleDateString(LOC, { day: '2-digit', month: '2-digit', year: '2-digit' }); }
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const COLORS = ['#0e7a68', '#7f77dd', '#d85a30', '#d4537e', '#378add', '#639922', '#ba7517', '#5e5e5e', '#993556', '#185fa5'];

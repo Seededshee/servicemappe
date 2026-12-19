@@ -1,116 +1,134 @@
 {
-"de": [
-"Hoi David 👋 Ich bin drin!",
-"Willkommen, Anna! Schick mal ein Foto.",
-"Gestern auf dem Berg ⛰️",
-"Super, danke! 😍"
-],
-"ar": [
-"مرحبا David 👋 أنا هنا!",
-"أهلاً Anna! أرسلي صورة.",
-"أمس على الجبل ⛰️",
-"رائع، شكرًا! 😍"
-],
-"en": [
-"Hi David 👋 I am in!",
-"Welcome, Anna! Send a photo.",
-"Yesterday on the mountain ⛰️",
-"Great, thanks! 😍"
-],
-"fr": [
-"Salut David 👋 je suis là !",
-"Bienvenue, Anna ! Envoie une photo.",
-"Hier à la montagne ⛰️",
-"Super, merci ! 😍"
-],
-"it": [
-"Ciao David 👋 ci sono!",
-"Benvenuta, Anna! Manda una foto.",
-"Ieri in montagna ⛰️",
-"Bello, grazie! 😍"
-],
-"es": [
-"Hola David 👋 ¡ya estoy!",
-"¡Bienvenida, Anna! Manda una foto.",
-"Ayer en la montaña ⛰️",
-"¡Genial, gracias! 😍"
-],
-"nl": [
-"Hoi David 👋 ik ben erbij!",
-"Welkom, Anna! Stuur eens een foto.",
-"Gisteren op de berg ⛰️",
-"Super, bedankt! 😍"
-],
-"fi": [
-"Moi David 👋 olen mukana!",
-"Tervetuloa, Anna! Lähetä kuva.",
-"Eilen vuorella ⛰️",
-"Mahtavaa, kiitos! 😍"
-],
-"hr": [
-"Bok David 👋 unutra sam!",
-"Dobro došla, Anna! Pošalji fotku.",
-"Jučer na planini ⛰️",
-"Super, hvala! 😍"
-],
-"tr": [
-"Merhaba David 👋 ben de buradayım!",
-"Hoş geldin Anna! Bir fotoğraf gönder.",
-"Dün dağda ⛰️",
-"Harika, teşekkürler! 😍"
-],
-"ru": [
-"Привет, David 👋 я здесь!",
-"Добро пожаловать, Anna! Пришли фото.",
-"Вчера в горах ⛰️",
-"Супер, спасибо! 😍"
-],
-"hi": [
-"नमस्ते David 👋 मैं जुड़ गई!",
-"स्वागत है, Anna! एक फ़ोटो भेजो।",
-"कल पहाड़ पर ⛰️",
-"बढ़िया, धन्यवाद! 😍"
-],
-"ha": [
-"Sannu David 👋 na shigo!",
-"Barka da zuwa, Anna! Aiko da hoto.",
-"Jiya a kan dutse ⛰️",
-"Madalla, na gode! 😍"
-],
-"yo": [
-"Báwo ni David 👋 mo ti wọlé!",
-"Káàbọ̀, Anna! Fi fọ́tò kan ránṣẹ́.",
-"Àná lórí òkè ⛰️",
-"Ó dára, ẹ ṣé! 😍"
-],
-"ig": [
-"Ndeewo David 👋 abatala m!",
-"Nnọọ, Anna! Ziga foto.",
-"Ụnyaahụ n'elu ugwu ⛰️",
-"Ọ dị mma, daalụ! 😍"
-],
-"pl": [
-"Cześć David 👋 już jestem!",
-"Witaj, Anna! Wyślij zdjęcie.",
-"Wczoraj w górach ⛰️",
-"Super, dzięki! 😍"
-],
-"tl": [
-"Kumusta David 👋 narito na ako!",
-"Maligayang pagdating, Anna! Magpadala ka ng larawan.",
-"Kahapon sa bundok ⛰️",
-"Ang ganda, salamat! 😍"
-],
-"fa": [
-"سلام David 👋 من اینجام!",
-"سلام Anna! یک عکس بفرست.",
-"دیروز روی کوه ⛰️",
-"عالی، ممنون! 😍"
-],
-"zh": [
-"嗨 David 👋 我在這裡！",
-"嗨 Anna！傳張照片來。",
-"昨天在山上 ⛰️",
-"太棒了，謝謝！😍"
-]
+ "de": [
+  "Hoi David 👋 Ich bin drin!",
+  "Willkommen, Anna! Schick mal ein Foto.",
+  "Gestern auf dem Berg ⛰️",
+  "Super, danke! 😍"
+ ],
+ "ar": [
+  "مرحبا David 👋 أنا هنا!",
+  "أهلاً Anna! أرسلي صورة.",
+  "أمس على الجبل ⛰️",
+  "رائع، شكرًا! 😍"
+ ],
+ "en": [
+  "Hi David 👋 I am in!",
+  "Welcome, Anna! Send a photo.",
+  "Yesterday on the mountain ⛰️",
+  "Great, thanks! 😍"
+ ],
+ "fr": [
+  "Salut David 👋 je suis là !",
+  "Bienvenue, Anna ! Envoie une photo.",
+  "Hier à la montagne ⛰️",
+  "Super, merci ! 😍"
+ ],
+ "it": [
+  "Ciao David 👋 ci sono!",
+  "Benvenuta, Anna! Manda una foto.",
+  "Ieri in montagna ⛰️",
+  "Bello, grazie! 😍"
+ ],
+ "es": [
+  "Hola David 👋 ¡ya estoy!",
+  "¡Bienvenida, Anna! Manda una foto.",
+  "Ayer en la montaña ⛰️",
+  "¡Genial, gracias! 😍"
+ ],
+ "nl": [
+  "Hoi David 👋 ik ben erbij!",
+  "Welkom, Anna! Stuur eens een foto.",
+  "Gisteren op de berg ⛰️",
+  "Super, bedankt! 😍"
+ ],
+ "fi": [
+  "Moi David 👋 olen mukana!",
+  "Tervetuloa, Anna! Lähetä kuva.",
+  "Eilen vuorella ⛰️",
+  "Mahtavaa, kiitos! 😍"
+ ],
+ "hr": [
+  "Bok David 👋 unutra sam!",
+  "Dobro došla, Anna! Pošalji fotku.",
+  "Jučer na planini ⛰️",
+  "Super, hvala! 😍"
+ ],
+ "tr": [
+  "Merhaba David 👋 ben de buradayım!",
+  "Hoş geldin Anna! Bir fotoğraf gönder.",
+  "Dün dağda ⛰️",
+  "Harika, teşekkürler! 😍"
+ ],
+ "ru": [
+  "Привет, David 👋 я здесь!",
+  "Добро пожаловать, Anna! Пришли фото.",
+  "Вчера в горах ⛰️",
+  "Супер, спасибо! 😍"
+ ],
+ "hi": [
+  "नमस्ते David 👋 मैं जुड़ गई!",
+  "स्वागत है, Anna! एक फ़ोटो भेजो।",
+  "कल पहाड़ पर ⛰️",
+  "बढ़िया, धन्यवाद! 😍"
+ ],
+ "ha": [
+  "Sannu David 👋 na shigo!",
+  "Barka da zuwa, Anna! Aiko da hoto.",
+  "Jiya a kan dutse ⛰️",
+  "Madalla, na gode! 😍"
+ ],
+ "yo": [
+  "Báwo ni David 👋 mo ti wọlé!",
+  "Káàbọ̀, Anna! Fi fọ́tò kan ránṣẹ́.",
+  "Àná lórí òkè ⛰️",
+  "Ó dára, ẹ ṣé! 😍"
+ ],
+ "ig": [
+  "Ndeewo David 👋 abatala m!",
+  "Nnọọ, Anna! Ziga foto.",
+  "Ụnyaahụ n'elu ugwu ⛰️",
+  "Ọ dị mma, daalụ! 😍"
+ ],
+ "pl": [
+  "Cześć David 👋 już jestem!",
+  "Witaj, Anna! Wyślij zdjęcie.",
+  "Wczoraj w górach ⛰️",
+  "Super, dzięki! 😍"
+ ],
+ "tl": [
+  "Kumusta David 👋 narito na ako!",
+  "Maligayang pagdating, Anna! Magpadala ka ng larawan.",
+  "Kahapon sa bundok ⛰️",
+  "Ang ganda, salamat! 😍"
+ ],
+ "fa": [
+  "سلام David 👋 من اینجام!",
+  "سلام Anna! یک عکس بفرست.",
+  "دیروز روی کوه ⛰️",
+  "عالی، ممنون! 😍"
+ ],
+ "zh": [
+  "嗨 David 👋 我在這裡！",
+  "嗨 Anna！傳張照片來。",
+  "昨天在山上 ⛰️",
+  "太棒了，謝謝！😍"
+ ],
+ "sv": [
+  "Hej David 👋 Jag är med!",
+  "Välkommen, Anna! Skicka ett foto.",
+  "Igår på berget ⛰️",
+  "Toppen, tack! 😍"
+ ],
+ "nb": [
+  "Hei David 👋 Jeg er med!",
+  "Velkommen, Anna! Send et bilde.",
+  "I går på fjellet ⛰️",
+  "Supert, takk! 😍"
+ ],
+ "is": [
+  "Hæ David 👋 Ég er komin inn!",
+  "Velkomin, Anna! Sendu mynd.",
+  "Í gær á fjallinu ⛰️",
+  "Frábært, takk! 😍"
+ ]
 }

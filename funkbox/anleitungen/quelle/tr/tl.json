@@ -151,6 +151,6 @@
 "d_flow": "i-scan ang QR code → buksan ang sync.php → sumali",
 "ci3H": "Safety number",
 "ci3P": "Kumpirmado ang nag-scan nang personal. Kung link (sa halip na QR code), ikumpara mamaya ang safety number.",
-"ciBox": "<b>Mabuting malaman:</b> sinasalita ng messenger sa app ang wika ng device (19 na wika). Ipinapadala ang mga larawan at video sa orihinal na laki; sine-save ang mga ito sa filing folder ng app. Bawat tao sa pinagsasaluhang device ay may sariling hiwalay na messenger.",
+"ciBox": "<b>Mabuting malaman:</b> sinasalita ng messenger sa app ang wika ng device (22 na wika). Ipinapadala ang mga larawan at video sa orihinal na laki; sine-save ang mga ito sa filing folder ng app. Bawat tao sa pinagsasaluhang device ay may sariling hiwalay na messenger.",
 "ciWarn": "<b>Na-set up muli ang server?</b> Kapag hindi na kilala ng server ang isang mailbox, muling irerehistro ito ng app gamit ang parehong key; mananatili ang mga contact at chat. Gayunpaman, para makatiyak: mag-backup nang regular."
 }

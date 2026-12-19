@@ -151,6 +151,6 @@
 "d_flow": "QR kodu tara → sync.php’yi aç → katıl",
 "ci3H": "Güvenlik numarası",
 "ci3P": "Yüz yüze tarayan onaylıdır. Bağlantıyla (QR kod yerine) güvenlik numarasını sonra karşılaştırırsınız.",
-"ciBox": "<b>Bilmekte fayda var:</b> uygulamadaki mesajlaşma cihazın dilini konuşur (19 dil). Fotoğraf ve videolar orijinal boyutta gider; uygulamanın kayıt klasörüne kaydedilir. Ortak bir cihazdaki her kişinin kendi, ayrı mesajlaşması vardır.",
+"ciBox": "<b>Bilmekte fayda var:</b> uygulamadaki mesajlaşma cihazın dilini konuşur (22 dil). Fotoğraf ve videolar orijinal boyutta gider; uygulamanın kayıt klasörüne kaydedilir. Ortak bir cihazdaki her kişinin kendi, ayrı mesajlaşması vardır.",
 "ciWarn": "<b>Sunucu yeniden mi kuruldu?</b> Sunucu bir posta kutusunu artık tanımıyorsa, uygulama onu aynı anahtarla yeniden kaydeder; kişiler ve sohbetler kalır. Yine de güvenlik için: düzenli yedek al."
 }
