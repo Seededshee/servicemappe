@@ -151,6 +151,6 @@
 "d_flow": "scan QR code → open sync.php → join",
 "ci3H": "Safety number",
 "ci3P": "Whoever scanned in person is confirmed. With a link (instead of a QR code) you compare the safety number later.",
-"ciBox": "<b>Good to know:</b> the messenger in the app speaks the device language (19 languages). Photos and videos go out in original size; they are saved in the app’s storage folder. Each person on a shared device has their own, separate messenger.",
+"ciBox": "<b>Good to know:</b> the messenger in the app speaks the device language (22 languages). Photos and videos go out in original size; they are saved in the app’s storage folder. Each person on a shared device has their own, separate messenger.",
 "ciWarn": "<b>Server set up again?</b> If the server no longer knows a mailbox, the app registers it again with the same key; contacts and chats remain. Still, to be safe: make a backup regularly."
 }
