@@ -1,4 +1,4 @@
-DAVID’S APP 2.21.1 – LIES MICH ZUERST
+DAVID’S APP 2.21.2 – LIES MICH ZUERST
 ==================================
 
 22 SPRACHEN
@@ -21,6 +21,32 @@ die eigene Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.21.2: GRAFISCHE ELEMENTE UNTER ECHTEN BEDINGUNGEN GEPRÜFT
+  Übersicht   Admin › Grafische Elemente zeigt zuoberst, was auf den
+              Dokumenten steht: den Firmennamen (Text aus Admin ›
+              Firma, mit «Ändern») und alle hochgeladenen Bilder.
+              Jedes Bild lässt sich löschen, auch alle auf einmal.
+  Bilder      Leere Ränder schneidet die App beim Hochladen ab. Bei
+              Unterschrift und Stempel verschwindet ein heller
+              Papierhintergrund. SVG wird scharf übernommen. Bei zu
+              wenig Auflösung für die gewählte Grösse kommt ein
+              Hinweis.
+  Logo        Oben rechts (und links) bis 30 mm hoch; Kopf und
+              Trennlinie rücken mit, das Adressfenster bleibt frei.
+  Farben      16 Akzent- und 12 Zierfarben; Warnung bei einer Farbe,
+              die für Schrift zu hell ist.
+  Zahlen      Bei jedem Feld steht der erlaubte Bereich, eine zu
+              grosse oder zu kleine Zahl ist schon beim Tippen rot.
+  Behoben     Langer Firmenname lief unter das Logo, in den Titel der
+              Rapporte und des Service-Auftrags und unter den QR-Code
+              beim Gruss: jetzt zwei Zeilen. Absenderzeile über der
+              Adresse passt ins Couvert-Fenster. QR-Zahlteil bricht
+              lange Namen und Adressen um; seine Kopfzeile lag 3 mm
+              unter dem Rand und steht jetzt über dem Zahlteil.
+              Partnerlogos zusammen nie breiter als die Seite.
+              Das Inhaberprotokoll stand auch auf Unterseiten des
+              Admins, jetzt nur noch auf der Admin-Startseite.
 
 NEU IN 2.21.1: UPDATE WIEDER MÖGLICH
   Update      2.21.0 war mit 64 MB zu gross für das Update älterer
@@ -143,10 +169,10 @@ eigenen freien Lizenzen, siehe rechtliches/THIRD_PARTY_NOTICES.md.)
 
 WELCHE DATEI BRAUCHE ICH?
 -------------------------
-  Davids-APP-2.21.1.apk          →  Android-Handy oder -Tablet
+  Davids-APP-2.21.2.apk          →  Android-Handy oder -Tablet
                                  (ab Android 7.0)
-  Davids-APP-2.21.1-Setup.exe    →  Windows 10 oder 11, 64 Bit
-  Davids-APP-2.21.1-Mac.dmg      →  Mac ab macOS 12, Apple-Chip
+  Davids-APP-2.21.2-Setup.exe    →  Windows 10 oder 11, 64 Bit
+  Davids-APP-2.21.2-Mac.dmg      →  Mac ab macOS 12, Apple-Chip
                                  oder Intel (Vorschau)
   Davids-APP_v…_….html        →  PC im Browser (Chrome oder Edge)
 

@@ -10,7 +10,7 @@ NUMS = {'ar': '٠١٢٣٤٥٦٧٨٩'}
 def img(L, n):
     from PIL import Image; import io
     im = Image.open(f'{B}img/{L}/{n}.png').convert('RGB'); im = im.resize((340, int(im.height * 340 / im.width)), Image.LANCZOS)
-    bio = io.BytesIO(); im.save(bio, 'JPEG', quality=60); return 'data:image/jpeg;base64,' + base64.b64encode(bio.getvalue()).decode()
+    bio = io.BytesIO(); im.save(bio, 'JPEG', quality=55, optimize=True); return 'data:image/jpeg;base64,' + base64.b64encode(bio.getvalue()).decode()
 
 def build(L):
     T = dict(DE)
