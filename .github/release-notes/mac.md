@@ -1,3 +1,10 @@
+## Neu in 2.22.2
+- **Zurück-Taste:** Die Zurück-Taste des Handys (und der Pfeil im Browser) geht zur Seite, die vorher offen war, z. B. von Mehr › Dokumente zurück zu «Mehr», nicht mehr immer zu «Heute». Ein Fenster mit noch nicht gespeicherten Eingaben bleibt beim ersten «Zurück» offen, erst das zweite verwirft die Eingaben.
+- **E-Mail wie eine Mail-App:** E-Mails nach Tagen mit Absender-Kreis, Zeit, Betreff, ersten Zeilen und Anhängen; ☰ öffnet die Ordner (Posteingang, Ungelesen, Mit Anhängen, Kunden, Nicht zugeordnet, Erledigt, Gesendet, Webseite und Shop), der Stift schreibt eine neue E-Mail. Die Suche findet auch Namen von Anhängen.
+- **Zuerst anmelden:** Ist noch kein Konto angemeldet, zeigt «E-Mail» zuerst «E-Mail anmelden» (Adresse, Name, Passwort, «Anmelden und prüfen»), danach den Posteingang.
+- **Yandex:** Hinweis mit den zwei Schritten (IMAP und «App passwords» einschalten, App-Passwort für «Mail» erstellen); klappt imap.yandex.com nicht, versucht die App imap.ya.ru.
+- **Kunde nur mit Telefonnummer:** Name, Firma oder Telefonnummer genügt für einen neuen Kunden. Zahlung auf Rechnung (Rechnung, Teilrechnung, Zahlungseinladung, im Laden «Auf Rechnung») geht erst, wenn ein Name oder eine Firma eingetragen ist.
+
 ## Neu in 2.22.1
 - **Kamera prüfen** testet nur noch die Live-Kamera (QR-Codes, Messenger). Fotos gehen über die Kamera-App des Geräts und brauchen keinen Test.
 - **Sprachwahl:** Die Namen von Sprachen, Ländern und Währungen bringt die App jetzt für alle 22 Sprachen selbst mit, auf jedem Gerät gleich und nie mehr in der Sprache des Geräts. Bei der ersten Sprachwahl stehen auch Währungen und Hinweis gleich in der gewählten Sprache.
