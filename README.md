@@ -4,7 +4,7 @@
 
 ## 🌐 22 Sprachen · 22 languages
 
-<p align="center">🇩🇪 Deutsch · 🇬🇧 English · 🇫🇷 Français · 🇮🇹 Italiano · 🇪🇸 Español · 🇳🇱 Nederlands · 🇫🇮 Suomi · 🇭🇷 Hrvatski · 🇹🇷 Türkçe · 🇷🇺 Русский · 🇸🇦 العربية · 🇮🇳 हिन्दी · 🇳🇬 Hausa · 🇳🇬 Yorùbá · 🇳🇬 Igbo · 🇵🇱 Polski · 🇵🇭 Filipino · 🇹🇼 中文（繁體） · 🇮🇷 فارسی · 🇸🇪 Svenska · 🇳🇴 Norsk · 🇮🇸 Íslenska</p>
+<p align="center">🇩🇪&nbsp;Deutsch · 🇬🇧&nbsp;English · 🇫🇷&nbsp;Français · 🇮🇹&nbsp;Italiano · 🇪🇸&nbsp;Español · 🇳🇱&nbsp;Nederlands · 🇫🇮&nbsp;Suomi · 🇭🇷&nbsp;Hrvatski · 🇹🇷&nbsp;Türkçe · 🇷🇺&nbsp;Русский · 🇸🇦&nbsp;العربية · 🇮🇳&nbsp;हिन्दी · 🇳🇬&nbsp;Hausa · 🇳🇬&nbsp;Yorùbá · 🇳🇬&nbsp;Igbo · 🇵🇱&nbsp;Polski · 🇵🇭&nbsp;Filipino · 🇹🇼&nbsp;中文 · 🇮🇷&nbsp;فارسی · 🇸🇪&nbsp;Svenska · 🇳🇴&nbsp;Norsk · 🇮🇸&nbsp;Íslenska</p>
 
 Oberfläche, Kundendokumente, E-Mail- und SMS-Vorlagen und Messenger in allen 22 Sprachen. Jedes Gerät wählt seine Sprache und schlägt die passende Währung vor (z. B. Svenska → SEK); Rechnungen, Offerten und Rapporte gehen in der Sprache des Kunden. *Interface, customer documents, email and SMS templates and messenger in all 22 languages.*
 
