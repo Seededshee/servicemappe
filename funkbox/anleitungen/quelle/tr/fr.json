@@ -151,6 +151,6 @@
 "d_flow": "scanner le code QR → ouvrir sync.php → rejoindre",
 "ci3H": "Numéro de sécurité",
 "ci3P": "Qui a scanné en personne est confirmé. Avec un lien (au lieu d’un code QR), vous comparez plus tard le numéro de sécurité.",
-"ciBox": "<b>Bon à savoir :</b> la messagerie de l’app parle la langue de l’appareil (22 langues). Photos et vidéos partent en taille originale ; elles sont enregistrées dans le dossier de stockage de l’app. Chaque personne sur un appareil partagé a sa propre messagerie, séparée.",
+"ciBox": "<b>Bon à savoir :</b> la messagerie de l’app parle la langue de l’appareil (26 langues). Photos et vidéos partent en taille originale ; elles sont enregistrées dans le dossier de stockage de l’app. Chaque personne sur un appareil partagé a sa propre messagerie, séparée.",
 "ciWarn": "<b>Serveur réinstallé ?</b> Si le serveur ne connaît plus une boîte, l’app la réinscrit avec la même clé ; contacts et chats restent. Par sécurité malgré tout : faire régulièrement une sauvegarde."
 }

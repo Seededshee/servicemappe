@@ -1,3 +1,10 @@
+## Neu in 2.23.0
+- **Vier neue Sprachen: Čeština, Slovenčina, Slovenščina und Македонски.** Oberfläche, Kundendokumente (Rechnung, Mahnungen, Offerte, Rapporte, Gutschrift), die Formulare SR und IA, E-Mail- und SMS-Vorlagen in der Sprache des Kunden sowie der Messenger mit eigener Anleitung. Die App jetzt in 26 Sprachen; die App-Anleitung gibt es für die neuen Sprachen auf Englisch.
+- **Tschechien, Slowakei, Slowenien und Nordmazedonien:** Sprache des Landes für die Dokumente, Währung CZK, EUR oder MKD, MWST-Sätze zur Auswahl (neu auch Nordmazedonien 18 / 10 / 5 / 0 %). Im Umsteigen wird «Čeština», «Slovenčina», «Slovenščina» oder «Македонски» in der Spalte Sprache erkannt.
+- Zahlen mit Mehrzahl (z. B. «15 zakázek», «3 zakázky») auf Tschechisch und Slowakisch je nach Zahl richtig; Datum auf Mazedonisch auch im Messenger, wo der Browser die Sprache nicht kennt.
+- Messenger-Anleitung: alle 26 Sprachen nennen jetzt «26 Sprachen».
+- Wer den Messenger im Browser nutzt (z. B. iPhone) und die neuen Sprachen dort will: neue sync.php herunterladen (Admin › Abgleich & Geräte) und auf dem Webspace ersetzen. Sonst ist nichts nötig.
+
 ## Neu in 2.22.2
 - **Zurück-Taste:** Die Zurück-Taste des Handys (und der Pfeil im Browser) geht zur Seite, die vorher offen war, z. B. von Mehr › Dokumente zurück zu «Mehr», nicht mehr immer zu «Heute». Ein Fenster mit noch nicht gespeicherten Eingaben bleibt beim ersten «Zurück» offen, erst das zweite verwirft die Eingaben.
 - **E-Mail wie eine Mail-App:** E-Mails nach Tagen mit Absender-Kreis, Zeit, Betreff, ersten Zeilen und Anhängen; ☰ öffnet die Ordner (Posteingang, Ungelesen, Mit Anhängen, Kunden, Nicht zugeordnet, Erledigt, Gesendet, Webseite und Shop), der Stift schreibt eine neue E-Mail. Die Suche findet auch Namen von Anhängen.

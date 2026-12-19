@@ -151,6 +151,6 @@
 "d_flow": "skeniraj QR kod → otvori sync.php → pridruži se",
 "ci3H": "Sigurnosni broj",
 "ci3P": "Tko je skenirao uživo, potvrđen je. Kod poveznice (umjesto QR koda) kasnije usporedite sigurnosni broj.",
-"ciBox": "<b>Dobro je znati:</b> messenger u aplikaciji govori jezikom uređaja (22 jezika). Fotografije i videozapisi šalju se u izvornoj veličini; spremaju se u mapu za pohranu aplikacije. Svaka osoba na zajedničkom uređaju ima vlastiti, odvojeni messenger.",
+"ciBox": "<b>Dobro je znati:</b> messenger u aplikaciji govori jezikom uređaja (26 jezika). Fotografije i videozapisi šalju se u izvornoj veličini; spremaju se u mapu za pohranu aplikacije. Svaka osoba na zajedničkom uređaju ima vlastiti, odvojeni messenger.",
 "ciWarn": "<b>Poslužitelj ponovno postavljen?</b> Ako poslužitelj više ne poznaje sandučić, aplikacija ga ponovno prijavljuje s istim ključem; kontakti i razgovori ostaju. Ipak, za svaki slučaj: redovito radi sigurnosnu kopiju."
 }

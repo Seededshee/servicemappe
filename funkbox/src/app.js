@@ -6,8 +6,8 @@ const APP_NAME = 'Funkbox', APP_VERSION = 4;
 const EMB = window.FUNKBOX_EMBED || null;
 const DBNAME = EMB && EMB.db ? 'funkbox-' + EMB.db : 'funkbox';   /* in der App: eigener Speicher pro Person */
 /* Sprache: in der App die Sprache der App, sonst die gespeicherte Wahl oder die Sprache des Handys */
-const LANGS = ['de', 'en', 'fr', 'it', 'es', 'nl', 'fi', 'hr', 'tr', 'ru', 'ar', 'hi', 'ha', 'yo', 'ig', 'pl', 'tl', 'fa', 'zh', 'sv', 'nb', 'is'];
-const LANG_NAMES = { de: 'Deutsch', en: 'English', fr: 'Français', it: 'Italiano', es: 'Español', nl: 'Nederlands', fi: 'Suomi', hr: 'Hrvatski', tr: 'Türkçe', ru: 'Русский', ar: 'العربية', hi: 'हिन्दी', ha: 'Hausa', yo: 'Yorùbá', ig: 'Igbo', pl: 'Polski', tl: 'Filipino', fa: 'فارسی', zh: '中文（繁體）', sv: 'Svenska', nb: 'Norsk', is: 'Íslenska' };
+const LANGS = ['de', 'en', 'fr', 'it', 'es', 'nl', 'fi', 'hr', 'tr', 'ru', 'ar', 'hi', 'ha', 'yo', 'ig', 'pl', 'tl', 'fa', 'zh', 'sv', 'nb', 'is', 'cs', 'sk', 'sl', 'mk'];
+const LANG_NAMES = { de: 'Deutsch', en: 'English', fr: 'Français', it: 'Italiano', es: 'Español', nl: 'Nederlands', fi: 'Suomi', hr: 'Hrvatski', tr: 'Türkçe', ru: 'Русский', ar: 'العربية', hi: 'हिन्दी', ha: 'Hausa', yo: 'Yorùbá', ig: 'Igbo', pl: 'Polski', tl: 'Filipino', fa: 'فارسی', zh: '中文（繁體）', sv: 'Svenska', nb: 'Norsk', is: 'Íslenska', cs: 'Čeština', sk: 'Slovenčina', sl: 'Slovenščina', mk: 'Македонски' };
 const LANG = (() => {
   const ok = l => { l = String(l || '').toLowerCase(); l = /^fil/.test(l) ? 'tl' : /^(no|nn)(-|$)/.test(l) ? 'nb' : l.slice(0, 2); return LANGS.includes(l) ? l : ''; };
   if (EMB && ok(EMB.lang)) return ok(EMB.lang);
@@ -15,7 +15,7 @@ const LANG = (() => {
   for (const l of (navigator.languages || [navigator.language])) if (ok(l)) return ok(l);
   return 'en';
 })();
-const LOC = { de: 'de-CH', en: 'en-GB', fr: 'fr-CH', it: 'it-CH', es: 'es-ES', nl: 'nl-NL', fi: 'fi-FI', hr: 'hr-HR', tr: 'tr-TR', ru: 'ru-RU', ar: 'ar', hi: 'hi-IN', ha: 'ha-NG', yo: 'yo-NG', ig: 'ig-NG', pl: 'pl-PL', tl: 'fil-PH', fa: 'fa-IR-u-nu-latn', zh: 'zh-TW', sv: 'sv-SE', nb: 'nb-NO', is: 'is-IS' }[LANG];
+const LOC = { de: 'de-CH', en: 'en-GB', fr: 'fr-CH', it: 'it-CH', es: 'es-ES', nl: 'nl-NL', fi: 'fi-FI', hr: 'hr-HR', tr: 'tr-TR', ru: 'ru-RU', ar: 'ar', hi: 'hi-IN', ha: 'ha-NG', yo: 'yo-NG', ig: 'ig-NG', pl: 'pl-PL', tl: 'fil-PH', fa: 'fa-IR-u-nu-latn', zh: 'zh-TW', sv: 'sv-SE', nb: 'nb-NO', is: 'is-IS', cs: 'cs-CZ', sk: 'sk-SK', sl: 'sl-SI', mk: 'mk-MK' }[LANG];
 const L10N = (window.FUNKBOX_L10N || {})[LANG] || {};
 /* T('Text {0}', wert): Text in der gewählten Sprache; Deutsch ist die Vorlage */
 function T(s, ...a) { const t = (LANG !== 'de' && L10N[s]) || s; return a.length ? t.replace(/\{(\d)\}/g, (m, i) => a[i] != null ? a[i] : m) : t; }
@@ -41,7 +41,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const fmtSize = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(0) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
 const fmtDur = ms => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 // Tages- und Monatsnamen für Sprachen, die der Browser nicht kennt (Chrome hat z. B. kein Isländisch und kein Hausa)
-const DN = {"is": [["sunnudagur", "mánudagur", "þriðjudagur", "miðvikudagur", "fimmtudagur", "föstudagur", "laugardagur"], ["janúar", "febrúar", "mars", "apríl", "maí", "júní", "júlí", "ágúst", "september", "október", "nóvember", "desember"], ".", "."], "ha": [["Lahadi", "Litinin", "Talata", "Laraba", "Alhamis", "Juma'a", "Asabar"], ["Janairu", "Faburairu", "Maris", "Afirilu", "Mayu", "Yuni", "Yuli", "Agusta", "Satumba", "Oktoba", "Nuwamba", "Disamba"], "", "/"], "yo": [["Ọjọ Aiku", "Ọjọ Aje", "Ọjọ Iṣẹgun", "Ọjọru", "Ọjọbọ", "Ọjọ Ẹti", "Ọjọ Abamẹta"], ["Oṣu Kinni", "Oṣu Keji", "Oṣu Kẹta", "Oṣu Kẹrin", "Oṣu Karun", "Oṣu Kẹfa", "Oṣu Keje", "Oṣu Kẹjọ", "Oṣu Kẹsan", "Oṣu Kẹwa", "Oṣu Kọkanla", "Oṣu Kejila"], "", "/"], "ig": [["Sọndee", "Mọnde", "Tiuzdee", "Wenezdee", "Tọọzdee", "Fraịdee", "Satọdee"], ["Jenụwarị", "Febụwarị", "Maachị", "Eprel", "Mee", "Jun", "Julaị", "Ọgọọst", "Septemba", "Ọktoba", "Novemba", "Disemba"], "", "/"]};
+const DN = {"is": [["sunnudagur", "mánudagur", "þriðjudagur", "miðvikudagur", "fimmtudagur", "föstudagur", "laugardagur"], ["janúar", "febrúar", "mars", "apríl", "maí", "júní", "júlí", "ágúst", "september", "október", "nóvember", "desember"], ".", "."], "ha": [["Lahadi", "Litinin", "Talata", "Laraba", "Alhamis", "Juma'a", "Asabar"], ["Janairu", "Faburairu", "Maris", "Afirilu", "Mayu", "Yuni", "Yuli", "Agusta", "Satumba", "Oktoba", "Nuwamba", "Disamba"], "", "/"], "yo": [["Ọjọ Aiku", "Ọjọ Aje", "Ọjọ Iṣẹgun", "Ọjọru", "Ọjọbọ", "Ọjọ Ẹti", "Ọjọ Abamẹta"], ["Oṣu Kinni", "Oṣu Keji", "Oṣu Kẹta", "Oṣu Kẹrin", "Oṣu Karun", "Oṣu Kẹfa", "Oṣu Keje", "Oṣu Kẹjọ", "Oṣu Kẹsan", "Oṣu Kẹwa", "Oṣu Kọkanla", "Oṣu Kejila"], "", "/"], "ig": [["Sọndee", "Mọnde", "Tiuzdee", "Wenezdee", "Tọọzdee", "Fraịdee", "Satọdee"], ["Jenụwarị", "Febụwarị", "Maachị", "Eprel", "Mee", "Jun", "Julaị", "Ọgọọst", "Septemba", "Ọktoba", "Novemba", "Disemba"], "", "/"], "mk": [["недела", "понеделник", "вторник", "среда", "четврток", "петок", "сабота"], ["јануари", "февруари", "март", "април", "мај", "јуни", "јули", "август", "септември", "октомври", "ноември", "декември"], "", "."]};
 const DNX = (() => { try { return DN[LANG] && !Intl.DateTimeFormat.supportedLocalesOf([LOC]).length ? DN[LANG] : null; } catch (e) { return null; } })();
 const fmtTime = ts => new Date(ts).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
 function fmtDay(ts) {
