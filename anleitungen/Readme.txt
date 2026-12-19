@@ -1,4 +1,4 @@
-DAVID’S APP 2.22.1 – LIES MICH ZUERST
+DAVID’S APP 2.22.2 – LIES MICH ZUERST
 ==================================
 
 22 SPRACHEN
@@ -21,6 +21,30 @@ die eigene Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.22.2: ZURÜCK-TASTE, E-MAIL WIE EINE MAIL-APP
+  Zurück      Die Zurück-Taste des Handys geht zur Seite, die vorher
+              offen war, z. B. von Mehr › Dokumente zurück zu «Mehr»,
+              nicht mehr immer zu «Heute». Ein Fenster mit noch nicht
+              gespeicherten Eingaben bleibt beim ersten «Zurück» offen
+              (Hinweis), erst das zweite verwirft die Eingaben.
+  E-Mail      Aufgebaut wie eine Mail-App: E-Mails nach Tagen, mit
+              Kreis für den Absender, Zeit, Betreff, ersten Zeilen
+              und Anhängen. ☰ öffnet die Ordner (Posteingang,
+              Ungelesen, Mit Anhängen, Kunden, Nicht zugeordnet,
+              Erledigt, Gesendet, Webseite und Shop), der Stift
+              schreibt eine neue E-Mail.
+  Anmelden    Ist noch kein Konto angemeldet, kommt zuerst «E-Mail
+              anmelden»: Adresse, Name und Passwort, «Anmelden und
+              prüfen», danach der Posteingang.
+  Yandex      Hinweis mit den zwei Schritten in Yandex (IMAP und «App
+              passwords» einschalten, App-Passwort für «Mail»
+              erstellen). Klappt imap.yandex.com nicht, versucht die
+              App imap.ya.ru.
+  Kunde       Für einen neuen Kunden genügt Name, Firma oder
+              Telefonnummer, z. B. für einen Auftrag am Telefon.
+              Zahlung auf Rechnung geht erst, wenn ein Name oder eine
+              Firma eingetragen ist.
 
 NEU IN 2.22.1: NACHBESSERUNGEN ZU 2.22.0
   Kamera      «Kamera prüfen» testet nur noch die Live-Kamera
@@ -225,10 +249,10 @@ eigenen freien Lizenzen, siehe rechtliches/THIRD_PARTY_NOTICES.md.)
 
 WELCHE DATEI BRAUCHE ICH?
 -------------------------
-  Davids-APP-2.22.1.apk          →  Android-Handy oder -Tablet
+  Davids-APP-2.22.2.apk          →  Android-Handy oder -Tablet
                                  (ab Android 7.0)
-  Davids-APP-2.22.1-Setup.exe    →  Windows 10 oder 11, 64 Bit
-  Davids-APP-2.22.1-Mac.dmg      →  Mac ab macOS 12, Apple-Chip
+  Davids-APP-2.22.2-Setup.exe    →  Windows 10 oder 11, 64 Bit
+  Davids-APP-2.22.2-Mac.dmg      →  Mac ab macOS 12, Apple-Chip
                                  oder Intel (Vorschau)
   Davids-APP_v…_….html        →  PC im Browser (Chrome oder Edge)
 

@@ -1,6 +1,6 @@
-DAVID’S APP 2.21.2 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.22.2 – AUSFÜHRLICHE ANLEITUNG
 ========================================
-Stand: 18. Dezember 2026
+Stand: 19. Dezember 2026
 
 Inhalt
   1.  Was ist David’s APP? Für wen ist sie?
@@ -382,6 +382,16 @@ Aufbau am Handy
   Unten die Leiste (Heute, Kalender, Aufträge, Kunden, Mehr),
   oben rechts + für «Neu erfassen».
 
+Zurück (ab 2.22.2)
+  Die Zurück-Taste des Handys (oder der Pfeil im Browser) geht zur
+  Seite, die vorher offen war, z. B. von Mehr › Dokumente zurück zu
+  «Mehr» oder vom Ordner «Gesendet» zurück zum Posteingang. Ein
+  offenes Fenster schliesst sie zuerst. Steht darin schon etwas, das
+  noch nicht gespeichert ist, bleibt es offen mit dem Hinweis
+  «Eingaben sind noch nicht gespeichert»; erst ein zweites «Zurück»
+  gleich danach verwirft die Eingaben. Ganz am Anfang führt «Zurück»
+  zu «Heute».
+
 Startseite «Heute»
   Suche, Bereich (Alle, Laden, Service, Büro), «Läuft gerade»
   (begonnene Servicegänge), Termine heute und morgen, Pendenzen
@@ -406,6 +416,12 @@ dem Kunden, dann «Was ist los?»:
 
 Kunden
   Erst suchen (Name, Telefon, Adresse, Kunden-Nr.), dann anlegen.
+  Für einen neuen Kunden genügt Name, Firma oder Telefonnummer
+  (ab 2.22.2), z. B. für einen Auftrag am Telefon; ohne Namen steht
+  überall die Nummer. Zahlung auf Rechnung (Rechnung, Teilrechnung,
+  Zahlungseinladung, im Laden «Auf Rechnung») geht erst, wenn beim
+  Kunden ein Name oder eine Firma eingetragen ist. Bar oder mit
+  Karte bezahlt lässt sich immer vermerken.
   Die Kundenkarte zeigt Kontakt, E-Mails und alle Aufträge.
   Pro Kunde wählbar: Sprache der Dokumente und E-Mails (alle
   fertigen Sprachen).
@@ -472,9 +488,14 @@ Texte vor dem PDF anpassen (Textmaske)
 
 E-Mail und SMS an Kunden (ab 2.17)
   • Alles zur E-Mail an einem Ort: Das Briefsymbol oben öffnet
-    «E-Mail» mit Eingang, Gesendet und Einstellungen; die Zahl am
-    Briefsymbol zeigt neue E-Mails.
-  • Neue E-Mail: dort «Neue E-Mail», oder «E-Mail an Kunden» im
+    «E-Mail»; die Zahl am Briefsymbol zeigt neue E-Mails.
+  • Aufbau wie in einer Mail-App (ab 2.22.2): Die E-Mails stehen nach
+    Tagen (Heute, Gestern, Datum) mit Absender, Zeit, Betreff, den
+    ersten Zeilen und den Anhängen. Oben links ☰ öffnet die Ordner:
+    Posteingang, Ungelesen, Mit Anhängen, Kunden, Nicht zugeordnet,
+    Erledigt, Gesendet, Webseite und Shop, dazu Rundschreiben, Konto
+    verbinden und Einstellungen. Oben rechts Suchen und Abrufen.
+  • Neue E-Mail: der Stift unten rechts, oder «E-Mail an Kunden» im
     Auftrag, beim Kunden und bei den Terminen.
   • An: Name oder Adresse eintippen, die App schlägt Kunden,
     Kontakte und das Team vor. Kopie und Blindkopie unter
@@ -528,9 +549,14 @@ E-Mail-Konten (ab 2.20, ohne Server ab 2.22)
   • Browser und iPhone: Hier geht die Anmeldung nur über die eigene
     sync.php; das Passwort liegt dort verschlüsselt. Ohne Server
     sendet die App über die Mail-App des Geräts.
-  • E-Mail › Einstellungen › «Mein Konto verbinden»:
-    Adresse, Name und Passwort eintragen, «Anmelden und prüfen».
-    Die Server sucht die App selbst; nur wenn nichts gefunden wird,
+  • Erst anmelden, dann lesen (ab 2.22.2): Ist auf dem Gerät noch
+    kein Konto angemeldet, zeigt «E-Mail» zuerst die Seite «E-Mail
+    anmelden»: Adresse, Name und Passwort eintragen, «Anmelden und
+    prüfen». Sobald es klappt, erscheint der Posteingang. Ein
+    weiteres Konto: ☰ › Konto verbinden oder E-Mail › Einstellungen ›
+    «Mein Konto verbinden». Wer sich nicht anmelden will: «Ohne
+    Anmeldung schreiben» geht über die Mail-App des Geräts.
+  • Die Server sucht die App selbst; nur wenn nichts gefunden wird,
     unter «Server-Einstellungen» die Angaben des Anbieters eintragen
     (oft unter «E-Mail-Programm einrichten»).
   • Jede Person verbindet ihr eigenes Konto, auf Wunsch ein zweites.
@@ -540,6 +566,15 @@ E-Mail-Konten (ab 2.20, ohne Server ab 2.22)
   • Manche Anbieter verlangen ein App-spezifisches Passwort (z. B.
     iCloud, Yahoo); bei GMX und WEB.DE zuerst IMAP/POP3 im Postfach
     einschalten.
+  • Yandex (ab 2.22.2 mit Hinweis in der App), zwei Schritte:
+    1. In Yandex Mail › Einstellungen › «Email clients» den Zugriff
+       «From the imap.yandex.com server via IMAP» und «App passwords
+       and OAuth tokens» einschalten.
+    2. Auf id.yandex.com › Sicherheit › App-Passwörter ein Passwort
+       für «Mail» erstellen und in der App eintragen, nicht das
+       normale Yandex-Passwort.
+    Die Server (imap.yandex.com, smtp.yandex.com) setzt die App
+    selbst; klappt der Eingang dort nicht, versucht sie imap.ya.ru.
   • Gmail und Microsoft (Outlook, Hotmail, Microsoft 365) sind nicht
     eingebunden. Solche Adressen gehen über die Mail-App des Geräts.
 
@@ -558,7 +593,9 @@ Eingang (ab 2.20)
     an (bei Bedarf auch den Kunden).
   • Die E-Mails stehen im Protokoll des Kunden («E-Mail und SMS») und
     im Verlauf des Auftrags, zusammen mit den gesendeten.
-  • Filter: Neu, Alle, Kunden, Nicht zugeordnet, Erledigt.
+  • Ordner (☰): Posteingang, Ungelesen, Mit Anhängen, Kunden, Nicht
+    zugeordnet, Erledigt; mit mehreren Konten oben im Menü ein Konto
+    wählen. Die Suche findet auch Namen von Anhängen.
   • Antworten, Allen antworten, Weiterleiten (mit Anhängen).
   • IMAP: «gelesen» gilt auch auf dem Server. POP3: nur in der App.
 
@@ -590,7 +627,9 @@ Weitere Funktionen
   • Aufwand: im Auftrag «Zum Aufwand» – Vorarbeit, Nacharbeit,
     Stundenansatz, Anfahrt, Material, weitere Kosten.
   • Rechnung: Auftrag abgeschlossen › Abrechnung › Rechnung prüfen
-    › per E-Mail mit PDF senden oder Versand vermerken.
+    › per E-Mail mit PDF senden oder Versand vermerken. Steht beim
+    Kunden nur eine Telefonnummer, geht das erst, wenn ein Name oder
+    eine Firma eingetragen ist («Kunde öffnen»).
     Mit hinterlegter IBAN: QR-Zahlteil.
   • Bezahlt: «Als bezahlt markieren».
     Überfällig: 1. oder 2. Mahnung wählen und senden.
@@ -791,7 +830,9 @@ A: «Anmelden und prüfen» zeigt die Meldung des Anbieters. Häufig:
    falsches Passwort, ein App-spezifisches Passwort nötig, IMAP/POP3
    im Postfach ausgeschaltet (GMX, WEB.DE) oder der Webspace sperrt
    ausgehende Verbindungen (Server und Port beim Anbieter
-   nachfragen). Gmail und Microsoft sind nicht eingebunden.
+   nachfragen). Yandex: IMAP und «App passwords» einschalten und
+   ein App-Passwort für «Mail» nehmen (Kapitel 12). Gmail und
+   Microsoft sind nicht eingebunden.
 
 F: Darf ich die App für meine Firma verwenden oder anpassen?
 A: Ja, ohne Bedingung. Siehe Kapitel 2.
