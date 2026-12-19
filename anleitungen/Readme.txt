@@ -1,14 +1,15 @@
-DAVID’S APP 2.22.2 – LIES MICH ZUERST
+DAVID’S APP 2.23.0 – LIES MICH ZUERST
 ==================================
 
-22 SPRACHEN
+26 SPRACHEN
 Deutsch, English, Français, Italiano, Español, Nederlands, Suomi,
 Hrvatski, Türkçe, Русский, العربية, हिन्दी, Hausa, Yorùbá, Igbo,
-Polski, Filipino, 中文（繁體）, فارسی, Svenska, Norsk, Íslenska
+Polski, Filipino, 中文（繁體）, فارسی, Svenska, Norsk, Íslenska,
+Čeština, Slovenčina, Slovenščina, Македонски
 Beim ersten Start wählt jedes Gerät seine Sprache. Sie schlägt die
 Währung vor (z. B. Türkçe → TRY), änderbar unter Einstellungen ›
 Sprache und Währung. Oberfläche und Kundendokumente gibt es in allen
-22 Sprachen; weitere Sprachen folgen Schritt für Schritt.
+26 Sprachen; weitere Sprachen folgen Schritt für Schritt.
 
 
 100 % MIT KI ERSTELLT – MIT CLAUDE AI
@@ -21,6 +22,23 @@ die eigene Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.23.0: VIER NEUE SPRACHEN
+  Sprachen    Čeština, Slovenčina, Slovenščina und Македонски:
+              Oberfläche, Kundendokumente (Rechnung, Mahnungen,
+              Offerte, Rapporte, Gutschrift), Formulare SR und IA,
+              E-Mail- und SMS-Vorlagen in der Sprache des Kunden
+              und der Messenger mit eigener Anleitung. Die App-
+              Anleitung gibt es für die neuen Sprachen auf Englisch.
+  Länder      Tschechien (CZK), Slowakei und Slowenien (EUR),
+              Nordmazedonien (MKD, Sätze 18 / 10 / 5 / 0 %).
+              Im Umsteigen wird die Sprache in der Spalte Sprache
+              erkannt (z. B. «Čeština»).
+  Mehrzahl    Zahlen mit Mehrzahl auf Tschechisch und Slowakisch
+              je nach Zahl richtig (z. B. «3 zakázky», «15 zakázek»).
+  Messenger   Wer ihn im Browser nutzt (z. B. iPhone): neue
+              sync.php herunterladen (Admin › Abgleich & Geräte)
+              und auf dem Webspace ersetzen.
 
 NEU IN 2.22.2: ZURÜCK-TASTE, E-MAIL WIE EINE MAIL-APP
   Zurück      Die Zurück-Taste des Handys geht zur Seite, die vorher
@@ -249,10 +267,10 @@ eigenen freien Lizenzen, siehe rechtliches/THIRD_PARTY_NOTICES.md.)
 
 WELCHE DATEI BRAUCHE ICH?
 -------------------------
-  Davids-APP-2.22.2.apk          →  Android-Handy oder -Tablet
+  Davids-APP-2.23.0.apk          →  Android-Handy oder -Tablet
                                  (ab Android 7.0)
-  Davids-APP-2.22.2-Setup.exe    →  Windows 10 oder 11, 64 Bit
-  Davids-APP-2.22.2-Mac.dmg      →  Mac ab macOS 12, Apple-Chip
+  Davids-APP-2.23.0-Setup.exe    →  Windows 10 oder 11, 64 Bit
+  Davids-APP-2.23.0-Mac.dmg      →  Mac ab macOS 12, Apple-Chip
                                  oder Intel (Vorschau)
   Davids-APP_v…_….html        →  PC im Browser (Chrome oder Edge)
 

@@ -2,11 +2,11 @@
 
 <p align="center"><b>Firmensoftware für kleine und neue Firmen</b><br>Kunden · Aufträge · Termine · Rechnungen · E-Mail · Team – in einer App, ohne Abo, ohne Cloud<br><i>Business software for small and new companies – <a href="#english">English below</a></i></p>
 
-## 🌐 22 Sprachen · 22 languages
+## 🌐 26 Sprachen · 26 languages
 
-<p align="center">🇩🇪&nbsp;Deutsch · 🇬🇧&nbsp;English · 🇫🇷&nbsp;Français · 🇮🇹&nbsp;Italiano · 🇪🇸&nbsp;Español · 🇳🇱&nbsp;Nederlands · 🇫🇮&nbsp;Suomi · 🇭🇷&nbsp;Hrvatski · 🇹🇷&nbsp;Türkçe · 🇷🇺&nbsp;Русский · 🇸🇦&nbsp;العربية · 🇮🇳&nbsp;हिन्दी · 🇳🇬&nbsp;Hausa · 🇳🇬&nbsp;Yorùbá · 🇳🇬&nbsp;Igbo · 🇵🇱&nbsp;Polski · 🇵🇭&nbsp;Filipino · 🇹🇼&nbsp;中文 · 🇮🇷&nbsp;فارسی · 🇸🇪&nbsp;Svenska · 🇳🇴&nbsp;Norsk · 🇮🇸&nbsp;Íslenska</p>
+<p align="center">🇩🇪&nbsp;Deutsch · 🇬🇧&nbsp;English · 🇫🇷&nbsp;Français · 🇮🇹&nbsp;Italiano · 🇪🇸&nbsp;Español · 🇳🇱&nbsp;Nederlands · 🇫🇮&nbsp;Suomi · 🇭🇷&nbsp;Hrvatski · 🇹🇷&nbsp;Türkçe · 🇷🇺&nbsp;Русский · 🇸🇦&nbsp;العربية · 🇮🇳&nbsp;हिन्दी · 🇳🇬&nbsp;Hausa · 🇳🇬&nbsp;Yorùbá · 🇳🇬&nbsp;Igbo · 🇵🇱&nbsp;Polski · 🇵🇭&nbsp;Filipino · 🇹🇼&nbsp;中文 · 🇮🇷&nbsp;فارسی · 🇸🇪&nbsp;Svenska · 🇳🇴&nbsp;Norsk · 🇮🇸&nbsp;Íslenska · 🇨🇿&nbsp;Čeština · 🇸🇰&nbsp;Slovenčina · 🇸🇮&nbsp;Slovenščina · 🇲🇰&nbsp;Македонски</p>
 
-Oberfläche, Kundendokumente, E-Mail- und SMS-Vorlagen und Messenger in allen 22 Sprachen. Jedes Gerät wählt seine Sprache und schlägt die passende Währung vor (z. B. Svenska → SEK); Rechnungen, Offerten und Rapporte gehen in der Sprache des Kunden. *Interface, customer documents, email and SMS templates and messenger in all 22 languages.*
+Oberfläche, Kundendokumente, E-Mail- und SMS-Vorlagen und Messenger in allen 26 Sprachen. Jedes Gerät wählt seine Sprache und schlägt die passende Währung vor (z. B. Svenska → SEK); Rechnungen, Offerten und Rapporte gehen in der Sprache des Kunden. *Interface, customer documents, email and SMS templates and messenger in all 26 languages.*
 
 > **100 % mit KI erstellt – mit Claude AI von Anthropic.** Darum lässt sich die App einfach anpassen: `app-quellcode/www/index.html` mit dem eigenen Wunsch an Claude geben («füge ein Feld für … hinzu») – fertig ist die eigene Version.
 
@@ -14,9 +14,9 @@ Oberfläche, Kundendokumente, E-Mail- und SMS-Vorlagen und Messenger in allen 22
 
 | | |
 |---|---|
-| **[Android](Davids-APP-2.22.2.apk)** | Handy oder Tablet, ab Android 7 |
-| **[Windows](Davids-APP-2.22.2-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
-| **[Mac](Davids-APP-2.22.2-Mac.dmg)** | Apple-Chip oder Intel, ab macOS 12; beim ersten Öffnen «Dennoch öffnen» |
+| **[Android](Davids-APP-2.23.0.apk)** | Handy oder Tablet, ab Android 7 |
+| **[Windows](Davids-APP-2.23.0-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
+| **[Mac](Davids-APP-2.23.0-Mac.dmg)** | Apple-Chip oder Intel, ab macOS 12; beim ersten Öffnen «Dennoch öffnen» |
 
 Datei anklicken, dann **Download**. Die App als HTML-Datei und ältere Stände: [Releases](../../releases).
 
@@ -47,7 +47,7 @@ Datei anklicken, dann **Download**. Die App als HTML-Datei und ältere Stände: 
 **App-Anleitung:** 🇩🇪 [Deutsch](anleitungen/sprachen/App-Anleitung_DE_Deutsch.pdf) · 🇬🇧 [English](anleitungen/sprachen/App-Anleitung_EN_English.pdf) · 🇫🇷 [Français](anleitungen/sprachen/App-Anleitung_FR_Francais.pdf) · 🇮🇹 [Italiano](anleitungen/sprachen/App-Anleitung_IT_Italiano.pdf) · 🇷🇺 [Русский](anleitungen/sprachen/App-Anleitung_RU_Russkij.pdf) · 🇹🇷 [Türkçe](anleitungen/sprachen/App-Anleitung_TR_Turkce.pdf) · 🇭🇷 [Hrvatski](anleitungen/sprachen/App-Anleitung_HR_Hrvatski.pdf) · 🇸🇦 [العربية](anleitungen/sprachen/App-Anleitung_AR_Arabiya.pdf) · 🇮🇳 [हिन्दी](anleitungen/sprachen/App-Anleitung_HI_Hindi.pdf) · 🇵🇱 [Polski](anleitungen/sprachen/App-Anleitung_PL_Polski.pdf) · 🇵🇭 [Filipino](anleitungen/sprachen/App-Anleitung_TL_Filipino.pdf) · 🇹🇼 [中文](anleitungen/sprachen/App-Anleitung_ZH_Zhongwen.pdf) · 🇮🇷 [فارسی](anleitungen/sprachen/App-Anleitung_FA_Farsi.pdf)  
 *In der App unter Einstellungen › Anleitung zur App, in der Sprache des Geräts (sonst Englisch).*
 
-**Messenger:** 🇩🇪 [Deutsch](funkbox/anleitungen/Funkbox-Anleitung_DE_Deutsch.pdf) · 🇬🇧 [English](funkbox/anleitungen/Funkbox-Anleitung_EN_English.pdf) · 🇫🇷 [Français](funkbox/anleitungen/Funkbox-Anleitung_FR_Francais.pdf) · 🇮🇹 [Italiano](funkbox/anleitungen/Funkbox-Anleitung_IT_Italiano.pdf) · 🇪🇸 [Español](funkbox/anleitungen/Funkbox-Anleitung_ES_Espanol.pdf) · 🇳🇱 [Nederlands](funkbox/anleitungen/Funkbox-Anleitung_NL_Nederlands.pdf) · 🇫🇮 [Suomi](funkbox/anleitungen/Funkbox-Anleitung_FI_Suomi.pdf) · 🇭🇷 [Hrvatski](funkbox/anleitungen/Funkbox-Anleitung_HR_Hrvatski.pdf) · 🇹🇷 [Türkçe](funkbox/anleitungen/Funkbox-Anleitung_TR_Turkce.pdf) · 🇷🇺 [Русский](funkbox/anleitungen/Funkbox-Anleitung_RU_Russkij.pdf) · 🇸🇦 [العربية](funkbox/anleitungen/Funkbox-Anleitung_AR_Arabiya.pdf) · 🇮🇳 [हिन्दी](funkbox/anleitungen/Funkbox-Anleitung_HI_Hindi.pdf) · 🇳🇬 [Hausa](funkbox/anleitungen/Funkbox-Anleitung_HA_Hausa.pdf) · 🇳🇬 [Yorùbá](funkbox/anleitungen/Funkbox-Anleitung_YO_Yoruba.pdf) · 🇳🇬 [Igbo](funkbox/anleitungen/Funkbox-Anleitung_IG_Igbo.pdf) · 🇵🇱 [Polski](funkbox/anleitungen/Funkbox-Anleitung_PL_Polski.pdf) · 🇵🇭 [Filipino](funkbox/anleitungen/Funkbox-Anleitung_TL_Filipino.pdf) · 🇹🇼 [中文](funkbox/anleitungen/Funkbox-Anleitung_ZH_Zhongwen.pdf) · 🇮🇷 [فارسی](funkbox/anleitungen/Funkbox-Anleitung_FA_Farsi.pdf) · 🇸🇪 [Svenska](funkbox/anleitungen/Funkbox-Anleitung_SV_Svenska.pdf) · 🇳🇴 [Norsk](funkbox/anleitungen/Funkbox-Anleitung_NB_Norsk.pdf) · 🇮🇸 [Íslenska](funkbox/anleitungen/Funkbox-Anleitung_IS_Islenska.pdf)
+**Messenger:** 🇩🇪 [Deutsch](funkbox/anleitungen/Funkbox-Anleitung_DE_Deutsch.pdf) · 🇬🇧 [English](funkbox/anleitungen/Funkbox-Anleitung_EN_English.pdf) · 🇫🇷 [Français](funkbox/anleitungen/Funkbox-Anleitung_FR_Francais.pdf) · 🇮🇹 [Italiano](funkbox/anleitungen/Funkbox-Anleitung_IT_Italiano.pdf) · 🇪🇸 [Español](funkbox/anleitungen/Funkbox-Anleitung_ES_Espanol.pdf) · 🇳🇱 [Nederlands](funkbox/anleitungen/Funkbox-Anleitung_NL_Nederlands.pdf) · 🇫🇮 [Suomi](funkbox/anleitungen/Funkbox-Anleitung_FI_Suomi.pdf) · 🇭🇷 [Hrvatski](funkbox/anleitungen/Funkbox-Anleitung_HR_Hrvatski.pdf) · 🇹🇷 [Türkçe](funkbox/anleitungen/Funkbox-Anleitung_TR_Turkce.pdf) · 🇷🇺 [Русский](funkbox/anleitungen/Funkbox-Anleitung_RU_Russkij.pdf) · 🇸🇦 [العربية](funkbox/anleitungen/Funkbox-Anleitung_AR_Arabiya.pdf) · 🇮🇳 [हिन्दी](funkbox/anleitungen/Funkbox-Anleitung_HI_Hindi.pdf) · 🇳🇬 [Hausa](funkbox/anleitungen/Funkbox-Anleitung_HA_Hausa.pdf) · 🇳🇬 [Yorùbá](funkbox/anleitungen/Funkbox-Anleitung_YO_Yoruba.pdf) · 🇳🇬 [Igbo](funkbox/anleitungen/Funkbox-Anleitung_IG_Igbo.pdf) · 🇵🇱 [Polski](funkbox/anleitungen/Funkbox-Anleitung_PL_Polski.pdf) · 🇵🇭 [Filipino](funkbox/anleitungen/Funkbox-Anleitung_TL_Filipino.pdf) · 🇹🇼 [中文](funkbox/anleitungen/Funkbox-Anleitung_ZH_Zhongwen.pdf) · 🇮🇷 [فارسی](funkbox/anleitungen/Funkbox-Anleitung_FA_Farsi.pdf) · 🇸🇪 [Svenska](funkbox/anleitungen/Funkbox-Anleitung_SV_Svenska.pdf) · 🇳🇴 [Norsk](funkbox/anleitungen/Funkbox-Anleitung_NB_Norsk.pdf) · 🇮🇸 [Íslenska](funkbox/anleitungen/Funkbox-Anleitung_IS_Islenska.pdf) · 🇨🇿 [Čeština](funkbox/anleitungen/Funkbox-Anleitung_CS_Cestina.pdf) · 🇸🇰 [Slovenčina](funkbox/anleitungen/Funkbox-Anleitung_SK_Slovencina.pdf) · 🇸🇮 [Slovenščina](funkbox/anleitungen/Funkbox-Anleitung_SL_Slovenscina.pdf) · 🇲🇰 [Македонски](funkbox/anleitungen/Funkbox-Anleitung_MK_Makedonski.pdf)
 
 **Mehr:** [Steuern, E-Rechnung und Kasse je Land](docs/LAENDER.md) · [Messenger einzeln](funkbox/) · [Selbst bauen](docs/SELBST-BAUEN.md)
 
@@ -63,9 +63,9 @@ Datei anklicken, dann **Download**. Die App als HTML-Datei und ältere Stände: 
 <a id="english"></a>
 ## 🇬🇧 English
 
-Business software for small and **new companies**: customers, orders, appointments, invoices, email and team in **one app**, for Android, Windows, Mac and the browser, in **22 languages** (see above). No subscription, no cloud: data stays encrypted on your own devices. Made 100 % with AI (Claude by Anthropic).
+Business software for small and **new companies**: customers, orders, appointments, invoices, email and team in **one app**, for Android, Windows, Mac and the browser, in **26 languages** (see above). No subscription, no cloud: data stays encrypted on your own devices. Made 100 % with AI (Claude by Anthropic).
 
-**Download:** [Android](Davids-APP-2.22.2.apk) · [Windows](Davids-APP-2.22.2-Setup.exe) · [Mac](Davids-APP-2.22.2-Mac.dmg) · [HTML file and older builds](../../releases) · [Manual (English)](anleitungen/sprachen/App-Anleitung_EN_English.pdf)
+**Download:** [Android](Davids-APP-2.23.0.apk) · [Windows](Davids-APP-2.23.0-Setup.exe) · [Mac](Davids-APP-2.23.0-Mac.dmg) · [HTML file and older builds](../../releases) · [Manual (English)](anleitungen/sprachen/App-Anleitung_EN_English.pdf)
 
 **First start:** open the app › **Create new team** (you become admin) › generate the codes and write them down › company details under **Admin › Balance sheet & company**.
 

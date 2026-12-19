@@ -151,6 +151,6 @@
 "d_flow": "skannaa QR-koodi → avaa sync.php → liity",
 "ci3H": "Turvanumero",
 "ci3P": "Kuka skannasi kasvokkain, on vahvistettu. Linkillä (QR-koodin sijaan) vertailette turvanumeroa myöhemmin.",
-"ciBox": "<b>Hyvä tietää:</b> sovelluksen viestit puhuvat laitteen kieltä (22 kieltä). Kuvat ja videot lähtevät alkuperäisessä koossa; ne tallennetaan sovelluksen tallennuskansioon. Jokaisella yhteisen laitteen käyttäjällä on oma, erillinen viestisovellus.",
+"ciBox": "<b>Hyvä tietää:</b> sovelluksen viestit puhuvat laitteen kieltä (26 kieltä). Kuvat ja videot lähtevät alkuperäisessä koossa; ne tallennetaan sovelluksen tallennuskansioon. Jokaisella yhteisen laitteen käyttäjällä on oma, erillinen viestisovellus.",
 "ciWarn": "<b>Palvelin asennettu uudelleen?</b> Jos palvelin ei enää tunne postilaatikkoa, sovellus rekisteröi sen uudelleen samalla avaimella; yhteystiedot ja keskustelut säilyvät. Varmuuden vuoksi silti: varmuuskopioi säännöllisesti."
 }

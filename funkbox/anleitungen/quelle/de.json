@@ -151,6 +151,6 @@
 "d_flow": "QR-Code scannen → sync.php öffnen → Beitreten",
 "ci3H": "Sicherheitsnummer",
 "ci3P": "Wer persönlich gescannt hat, ist bestätigt. Bei einem Link (statt QR-Code) vergleicht ihr später die Sicherheitsnummer.",
-"ciBox": "<b>Gut zu wissen:</b> Der Messenger in der App spricht die Sprache des Geräts (22 Sprachen). Fotos und Videos gehen in Originalgrösse; gespeichert wird im Ablageordner der App. Jede Person auf einem gemeinsamen Gerät hat ihren eigenen, getrennten Messenger.",
+"ciBox": "<b>Gut zu wissen:</b> Der Messenger in der App spricht die Sprache des Geräts (26 Sprachen). Fotos und Videos gehen in Originalgrösse; gespeichert wird im Ablageordner der App. Jede Person auf einem gemeinsamen Gerät hat ihren eigenen, getrennten Messenger.",
 "ciWarn": "<b>Server neu aufgesetzt?</b> Kennt der Server ein Postfach nicht mehr, meldet die App es mit demselben Schlüssel neu an; Kontakte und Chats bleiben. Sicher ist trotzdem: regelmässig ein Backup."
 }
