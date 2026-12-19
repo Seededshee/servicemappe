@@ -14,9 +14,9 @@ Oberfläche, Kundendokumente, E-Mail- und SMS-Vorlagen und Messenger in allen 22
 
 | | |
 |---|---|
-| **[Android](Davids-APP-2.21.0.apk)** | Handy oder Tablet, ab Android 7 |
-| **[Windows](Davids-APP-2.21.0-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
-| **[Mac](Davids-APP-2.21.0-Mac.dmg)** | Apple-Chip oder Intel, ab macOS 12; beim ersten Öffnen «Dennoch öffnen» |
+| **[Android](Davids-APP-2.21.1.apk)** | Handy oder Tablet, ab Android 7 |
+| **[Windows](Davids-APP-2.21.1-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
+| **[Mac](Davids-APP-2.21.1-Mac.dmg)** | Apple-Chip oder Intel, ab macOS 12; beim ersten Öffnen «Dennoch öffnen» |
 
 Datei anklicken, dann **Download**. Die App als HTML-Datei und ältere Stände: [Releases](../../releases).
 
@@ -65,7 +65,7 @@ Datei anklicken, dann **Download**. Die App als HTML-Datei und ältere Stände: 
 
 Business software for small and **new companies**: customers, orders, appointments, invoices, email and team in **one app**, for Android, Windows, Mac and the browser, in **22 languages** (see above). No subscription, no cloud: data stays encrypted on your own devices. Made 100 % with AI (Claude by Anthropic).
 
-**Download:** [Android](Davids-APP-2.21.0.apk) · [Windows](Davids-APP-2.21.0-Setup.exe) · [Mac](Davids-APP-2.21.0-Mac.dmg) · [HTML file and older builds](../../releases) · [Manual (English)](anleitungen/sprachen/App-Anleitung_EN_English.pdf)
+**Download:** [Android](Davids-APP-2.21.1.apk) · [Windows](Davids-APP-2.21.1-Setup.exe) · [Mac](Davids-APP-2.21.1-Mac.dmg) · [HTML file and older builds](../../releases) · [Manual (English)](anleitungen/sprachen/App-Anleitung_EN_English.pdf)
 
 **First start:** open the app › **Create new team** (you become admin) › generate the codes and write them down › company details under **Admin › Balance sheet & company**.
 
