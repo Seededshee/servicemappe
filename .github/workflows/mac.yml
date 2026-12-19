@@ -111,7 +111,9 @@ jobs:
           mkdir -p dmg-inhalt ausgabe
           cp -R "$APP" dmg-inhalt/
           ln -s /Applications dmg-inhalt/Applications
-          hdiutil create -volname "David’s APP" -srcfolder dmg-inhalt -ov -format UDZO "ausgabe/Davids-APP-$V-Mac.dmg"
+          # hdiutil schätzt die Grösse aus dem Ordner oft zu knapp («No space left on device»): Grösse mit Reserve vorgeben
+          SZ=$(du -sm dmg-inhalt | cut -f1)
+          hdiutil create -volname "David’s APP" -srcfolder dmg-inhalt -ov -format UDZO -size "$((SZ + SZ / 4 + 40))m" "ausgabe/Davids-APP-$V-Mac.dmg"
           ls -la ausgabe
 
       - name: DMG zum Herunterladen ablegen
