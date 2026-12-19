@@ -52,6 +52,8 @@ import com.getcapacitor.BridgeActivity;
  *    (MediaStore, ohne Berechtigung). «oeffnen» zeigt den Ordner im Dateimanager.
  * 4. Übersetzer (2.9.8): Plugin «Uebersetzer» mit Google ML Kit. Übersetzt auf dem Gerät (dieselben Modelle wie die
  *    Offline-Übersetzung von Google Übersetzer). Ein Sprachpaket (ca. 30 MB) wird einmal geladen, danach ohne Internet.
+ * 5. E-Mail ohne Server (2.22): Plugin «MailNetz», siehe unten.
+ * 6. Kamera-Erlaubnis (2.22): «Ablage.appEinstellungen» öffnet die Einstellungen der App bei Android.
  */
 public class MainActivity extends BridgeActivity {
 
@@ -66,6 +68,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(AblagePlugin.class);
         registerPlugin(UebersetzerPlugin.class);
+        registerPlugin(MailNetzPlugin.class);
         super.onCreate(savedInstanceState);
         WebView wv = smWebView();
         if (wv == null) {
@@ -211,6 +214,18 @@ public class MainActivity extends BridgeActivity {
             r.put("pfad", "Interner Speicher › Download › " + STD_ORDNER);
             r.put("name", STD_ORDNER);
             call.resolve(r);
+        }
+
+        @PluginMethod
+        public void appEinstellungen(PluginCall call) {
+            try {
+                Intent i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getContext().getPackageName(), null));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(i);
+                call.resolve();
+            } catch (Exception e) {
+                call.reject("Einstellungen liessen sich nicht öffnen: " + e.getMessage());
+            }
         }
 
         @PluginMethod
@@ -592,4 +607,292 @@ public class MainActivity extends BridgeActivity {
                 .addOnFailureListener(e -> { t.close(); call.reject("Übersetzung fehlgeschlagen: " + e.getMessage()); });
         }
     }
+
+    /**
+     * 5. E-Mail ohne Server (2.22): Plugin «MailNetz». Öffnet für die App eine Leitung zum Mailserver (TCP oder TLS),
+     *    liest und schreibt Bytes und schaltet auf Wunsch auf TLS um (STARTTLS). IMAP, POP3 und SMTP spricht die App selbst.
+     *    Zertifikat und Servername werden immer geprüft. Unverschlüsselt nur zu den Mail-Ports 25/110/143/587/2525
+     *    (für STARTTLS) und zum Gerät selbst. Jede Methode läuft auf einem eigenen Faden, damit andere Plugins nicht warten.
+     */
+    @CapacitorPlugin(name = "MailNetz")
+    public static class MailNetzPlugin extends Plugin {
+        private final java.util.concurrent.ExecutorService arbeiter = java.util.concurrent.Executors.newCachedThreadPool();
+
+        @Override
+        public void load() {
+            MailNetzKern.pruefer = javax.net.ssl.HttpsURLConnection.getDefaultHostnameVerifier();
+        }
+
+        private interface Arbeit { void tun() throws Exception; }
+
+        private void los(final PluginCall call, final Arbeit a) {
+            arbeiter.execute(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        a.tun();
+                    } catch (Throwable e) {
+                        call.reject(MailNetzKern.meldung(e));
+                    }
+                }
+            });
+        }
+
+        @PluginMethod
+        public void version(PluginCall call) {
+            JSObject r = new JSObject();
+            r.put("version", MailNetzKern.VERSION);
+            call.resolve(r);
+        }
+
+        @PluginMethod
+        public void oeffnen(final PluginCall call) {
+            final String host = call.getString("host", "");
+            final int port = call.getInt("port", 0);
+            final boolean tls = Boolean.TRUE.equals(call.getBoolean("tls", false));
+            final int warte = call.getInt("warte", 20000);
+            los(call, new Arbeit() {
+                public void tun() throws Exception {
+                    String[] o = MailNetzKern.oeffnen(host, port, tls, warte);
+                    JSObject r = new JSObject();
+                    r.put("id", Integer.parseInt(o[0]));
+                    r.put("lokal", o[1]);
+                    call.resolve(r);
+                }
+            });
+        }
+
+        @PluginMethod
+        public void senden(final PluginCall call) {
+            final int id = call.getInt("id", 0);
+            final String daten = call.getString("daten", "");
+            los(call, new Arbeit() {
+                public void tun() throws Exception {
+                    MailNetzKern.senden(id, Base64.decode(daten, Base64.DEFAULT));
+                    call.resolve();
+                }
+            });
+        }
+
+        @PluginMethod
+        public void lesen(final PluginCall call) {
+            final int id = call.getInt("id", 0);
+            final int max = call.getInt("max", 262144);
+            final int warte = call.getInt("warte", 45000);
+            los(call, new Arbeit() {
+                public void tun() throws Exception {
+                    MailNetzKern.Gelesen g = MailNetzKern.lesen(id, max, warte);
+                    JSObject r = new JSObject();
+                    r.put("daten", Base64.encodeToString(g.d, Base64.NO_WRAP));
+                    r.put("zu", g.zu);
+                    r.put("zeit", g.zeit);
+                    call.resolve(r);
+                }
+            });
+        }
+
+        @PluginMethod
+        public void tls(final PluginCall call) {
+            final int id = call.getInt("id", 0);
+            final String host = call.getString("host", "");
+            los(call, new Arbeit() {
+                public void tun() throws Exception {
+                    MailNetzKern.tls(id, host);
+                    call.resolve();
+                }
+            });
+        }
+
+        @PluginMethod
+        public void schliessen(final PluginCall call) {
+            MailNetzKern.schliessen(call.getInt("id", 0));
+            call.resolve();
+        }
+
+        @Override
+        protected void handleOnDestroy() {
+            MailNetzKern.alleZu();
+            arbeiter.shutdownNow();
+        }
+    }
+
+    // MAILNETZ-KERN-ANFANG (ohne Android, wird auch mit dem JDK getestet)
+    public static final class MailNetzKern {
+        public static final int VERSION = 1;
+        public static javax.net.ssl.SSLSocketFactory fabrik = (javax.net.ssl.SSLSocketFactory) javax.net.ssl.SSLSocketFactory.getDefault();
+        public static javax.net.ssl.HostnameVerifier pruefer = null;
+        private static final int MAX_LEITUNGEN = 24;
+        private static final long LEERLAUF_MS = 10L * 60L * 1000L;
+        private static final java.util.concurrent.ConcurrentHashMap<Integer, Leitung> LEITUNGEN = new java.util.concurrent.ConcurrentHashMap<>();
+        private static final java.util.concurrent.atomic.AtomicInteger NAECHSTE = new java.util.concurrent.atomic.AtomicInteger(1);
+
+        static final class Leitung {
+            volatile java.net.Socket s;
+            volatile java.io.InputStream ein;
+            volatile java.io.OutputStream aus;
+            String host;
+            int port;
+            volatile long zuletzt = System.currentTimeMillis();
+            final Object lesen = new Object();
+            final Object schreiben = new Object();
+        }
+
+        public static final class Gelesen {
+            public byte[] d = new byte[0];
+            public boolean zu;
+            public boolean zeit;
+        }
+
+        public static String meldung(Throwable e) {
+            String m = e.getMessage();
+            String t = e.getClass().getSimpleName() + (m != null && m.length() > 0 ? ": " + m : "");
+            Throwable c = e.getCause();
+            if (c != null && c != e && c.getMessage() != null && (m == null || !m.contains(c.getMessage()))) t += " (" + c.getMessage() + ")";
+            t = t.replace('\n', ' ').replace('\r', ' ');
+            return t.length() > 300 ? t.substring(0, 300) : t;
+        }
+
+        static boolean lokal(String h) {
+            return "localhost".equalsIgnoreCase(h) || "127.0.0.1".equals(h) || "::1".equals(h);
+        }
+
+        static boolean portErlaubt(String host, int port, boolean tls) {
+            if (tls || lokal(host)) return true;
+            return port == 25 || port == 110 || port == 143 || port == 587 || port == 2525;
+        }
+
+        private static boolean istIp(String h) {
+            return h.matches("^[0-9.]+$") || h.indexOf(':') >= 0;
+        }
+
+        private static Leitung hole(int id) throws java.io.IOException {
+            Leitung l = LEITUNGEN.get(id);
+            if (l == null) throw new java.io.IOException("Leitung " + id + " ist geschlossen");
+            l.zuletzt = System.currentTimeMillis();
+            return l;
+        }
+
+        private static void aufraeumen() {
+            long jetzt = System.currentTimeMillis();
+            for (java.util.Map.Entry<Integer, Leitung> e : LEITUNGEN.entrySet()) {
+                if (jetzt - e.getValue().zuletzt > LEERLAUF_MS) schliessen(e.getKey());
+            }
+        }
+
+        static javax.net.ssl.SSLSocket tlsAuf(java.net.Socket roh, String host, int port) throws java.io.IOException {
+            javax.net.ssl.SSLSocket s = (javax.net.ssl.SSLSocket) fabrik.createSocket(roh, host, port, true);
+            try {
+                javax.net.ssl.SSLParameters p = s.getSSLParameters();
+                try { p.setEndpointIdentificationAlgorithm("HTTPS"); } catch (Throwable x) { /* ältere Geräte: unten mit pruefer */ }
+                if (!istIp(host)) {
+                    try { p.setServerNames(java.util.Collections.<javax.net.ssl.SNIServerName>singletonList(new javax.net.ssl.SNIHostName(host))); } catch (Throwable x) { /* SNI kommt dann über createSocket */ }
+                }
+                s.setSSLParameters(p);
+            } catch (Throwable x) { /* Grundeinstellung behalten */ }
+            s.setSoTimeout(30000);
+            s.startHandshake();
+            if (pruefer != null && !pruefer.verify(host, s.getSession())) {
+                try { s.close(); } catch (Exception x) { /* egal */ }
+                throw new javax.net.ssl.SSLPeerUnverifiedException("Zertifikat passt nicht zu " + host);
+            }
+            return s;
+        }
+
+        /** Gibt {id, lokale Adresse} zurück. */
+        public static String[] oeffnen(String host, int port, boolean tls, int warteMs) throws java.io.IOException {
+            host = host == null ? "" : host.trim();
+            if (!host.matches("^[A-Za-z0-9.\\-:]{1,253}$")) throw new java.io.IOException("Ungültiger Servername");
+            if (port <= 0 || port > 65535) throw new java.io.IOException("Ungültiger Port");
+            if (!portErlaubt(host, port, tls)) throw new java.io.IOException("Port " + port + " geht nur verschlüsselt (SSL/TLS)");
+            aufraeumen();
+            if (LEITUNGEN.size() >= MAX_LEITUNGEN) throw new java.io.IOException("Zu viele offene Leitungen");
+            int warte = Math.max(1000, Math.min(60000, warteMs));
+            java.net.Socket roh = new java.net.Socket();
+            try {
+                roh.setTcpNoDelay(true);
+                roh.connect(new java.net.InetSocketAddress(host, port), warte);
+                java.net.Socket s = tls ? tlsAuf(roh, host, port) : roh;
+                Leitung l = new Leitung();
+                l.s = s;
+                l.ein = s.getInputStream();
+                l.aus = s.getOutputStream();
+                l.host = host;
+                l.port = port;
+                int id = NAECHSTE.getAndIncrement();
+                LEITUNGEN.put(id, l);
+                java.net.InetAddress la = roh.getLocalAddress();
+                return new String[]{String.valueOf(id), la != null ? la.getHostAddress() : ""};
+            } catch (java.io.IOException e) {
+                try { roh.close(); } catch (Exception x) { /* egal */ }
+                throw e;
+            }
+        }
+
+        public static void senden(int id, byte[] d) throws java.io.IOException {
+            Leitung l = hole(id);
+            synchronized (l.schreiben) {
+                l.aus.write(d);
+                l.aus.flush();
+            }
+        }
+
+        public static Gelesen lesen(int id, int max, int warteMs) throws java.io.IOException {
+            Leitung l = hole(id);
+            Gelesen r = new Gelesen();
+            int n = Math.max(1, Math.min(1048576, max));
+            byte[] puf = new byte[n];
+            synchronized (l.lesen) {
+                l.s.setSoTimeout(Math.max(100, Math.min(120000, warteMs)));
+                try {
+                    int k = l.ein.read(puf, 0, n);
+                    if (k < 0) {
+                        r.zu = true;
+                    } else {
+                        int ges = k;
+                        while (ges < n && l.ein.available() > 0) {
+                            int m = l.ein.read(puf, ges, Math.min(n - ges, l.ein.available()));
+                            if (m <= 0) break;
+                            ges += m;
+                        }
+                        r.d = java.util.Arrays.copyOf(puf, ges);
+                    }
+                } catch (java.net.SocketTimeoutException e) {
+                    r.zeit = true;
+                }
+            }
+            l.zuletzt = System.currentTimeMillis();
+            return r;
+        }
+
+        public static void tls(int id, String host) throws java.io.IOException {
+            Leitung l = hole(id);
+            if (host == null || !host.equalsIgnoreCase(l.host)) throw new java.io.IOException("STARTTLS nur zum selben Server");
+            synchronized (l.lesen) {
+                synchronized (l.schreiben) {
+                    if (l.s instanceof javax.net.ssl.SSLSocket) throw new java.io.IOException("Schon verschlüsselt");
+                    if (l.ein.available() > 0) throw new java.io.IOException("Unerwartete Daten vor STARTTLS");
+                    javax.net.ssl.SSLSocket s = tlsAuf(l.s, l.host, l.port);
+                    l.s = s;
+                    l.ein = s.getInputStream();
+                    l.aus = s.getOutputStream();
+                }
+            }
+        }
+
+        public static void schliessen(int id) {
+            Leitung l = LEITUNGEN.remove(id);
+            if (l != null) {
+                try { l.s.close(); } catch (Exception e) { /* egal */ }
+            }
+        }
+
+        public static void alleZu() {
+            for (Integer id : LEITUNGEN.keySet()) schliessen(id);
+        }
+
+        public static int offen() {
+            return LEITUNGEN.size();
+        }
+    }
+    // MAILNETZ-KERN-ENDE
 }

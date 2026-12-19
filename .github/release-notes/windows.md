@@ -1,3 +1,11 @@
+## Neu in 2.22.0
+- **E-Mail ohne Server:** Die App meldet sich selbst beim Anbieter an, wie ein Mail-Programm (IMAP oder POP3 und SMTP, immer verschlüsselt, Zertifikat geprüft). Das Passwort bleibt verschlüsselt auf dem Gerät; auf jedem weiteren Gerät einmal anmelden. Beim Start und danach alle 5 Minuten holt die App neue E-Mails. Dafür diese neue App installieren, das Update mit der HTML-Datei allein reicht nicht.
+- **E-Mail an einem Ort:** Der Briefumschlag oben öffnet «E-Mail» mit Eingang, Gesendet und Einstellungen, mit der Zahl neuer E-Mails. Im Schreibfenster gibt es nur noch einen Knopf zum Senden. Die Geschäftskontakte stehen unter Mehr › Kontakte.
+- **Kamera prüfen:** zwei klar erklärte Tests (Fotos, Live-Kamera) mit Grund und Hilfe, wenn etwas gesperrt ist.
+- **Aufgeräumt:** Admin › Firma enthält nur noch Firmenangaben; Ferientage unter Mitarbeiter › Arbeitszeit, Euro-Umrechnung unter Rechnungswesen › Preise. Alte Mail-Felder im Profil entfernt.
+- **Anleitung zur App** mit der Anleitung Messenger. **Schulungsunterlagen** kann jede Person hochladen.
+- Namen von Sprachen, Ländern und Währungen jetzt auch auf Hausa, Yoruba, Igbo und Isländisch.
+
 ## Neu in 2.21.2
 - **Grafische Elemente unter echten Bedingungen geprüft:** 12 Einstellungen wie im Alltag (breite, quadratische, hohe, sehr kleine Logos, JPG mit weissem Rand, SVG, gescannte Unterschrift, Stempel, bis 4 Partnerlogos, sehr lange Firmennamen, ohne Bilder) mit allen Dokumentarten in 6 Sprachen: 448 PDFs, automatisch auf Überlappungen geprüft und angeschaut. Alles Gefundene ist behoben.
 - **Übersicht zuoberst:** «Was auf den Dokumenten steht» zeigt den Firmennamen (Text aus Admin › Firma, mit «Ändern») und alle hochgeladenen Bilder. Jedes Bild lässt sich löschen, auch alle auf einmal.

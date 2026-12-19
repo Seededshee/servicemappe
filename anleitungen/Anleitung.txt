@@ -141,10 +141,12 @@ Die App kommt nicht aus dem Play Store, sondern als APK-Datei.
 
 Berechtigungen, die die App fragt:
   • Kamera – zum Scannen von QR-Codes (Abgleich, Einladungen)
-    und für Fotos. Nur wenn ihr das nutzt.
+    und für Fotos. Nur wenn ihr das nutzt. Mehr › «Kamera prüfen»
+    testet beides (Fotos und Live-Kamera) und sagt, was zu tun ist,
+    wenn etwas gesperrt ist.
   • Speicher – für Backups, PDFs und Import/Export von Dateien.
-  • Internet – nur für den optionalen Abgleich über euren eigenen
-    Webspace und für E-Mail-Versand.
+  • Internet – für den optionalen Abgleich über euren eigenen
+    Webspace und für E-Mail (Senden und Empfangen).
 
 WICHTIG ZU VERSION 2.1:
   Die App hat ab dieser Version eine neue Paketkennung
@@ -284,6 +286,10 @@ legen.
   • Firma: Admin › Bilanz & Firma › Firma › «Bearbeiten»
     Firmenname, Adresse, Telefon, MWST-Satz, MWST-Nummer.
     Erscheint oben auf allen Formularen, Rechnungen und Briefen.
+  • Ferientage pro Jahr (für alle): Admin › Mitarbeiter ›
+    Arbeitszeit; dort auch eigene Werte pro Person.
+  • Euro-Umrechnung bei der Bezahlung (Kurs, Aufschlag bei
+    Kreditkarte): Admin › Rechnungswesen › Preise.
   • QR-Rechnung: IBAN oder QR-IBAN der Firma eintragen (Konten in
     der Schweiz und in Liechtenstein). Dann hat jede Rechnung einen
     Zahlteil mit QR-Code.
@@ -464,62 +470,79 @@ Texte vor dem PDF anpassen (Textmaske)
   Einstellungen «Texte vor jedem PDF prüfen».
 
 E-Mail und SMS an Kunden (ab 2.17)
-  • Neue E-Mail: Briefsymbol oben in der Leiste, oder «E-Mail an
-    Kunden» im Auftrag, beim Kunden und bei den Terminen.
+  • Alles zur E-Mail an einem Ort: Das Briefsymbol oben öffnet
+    «E-Mail» mit Eingang, Gesendet und Einstellungen; die Zahl am
+    Briefsymbol zeigt neue E-Mails.
+  • Neue E-Mail: dort «Neue E-Mail», oder «E-Mail an Kunden» im
+    Auftrag, beim Kunden und bei den Terminen.
   • An: Name oder Adresse eintippen, die App schlägt Kunden,
     Kontakte und das Team vor. Kopie und Blindkopie unter
     «Kopie und Blindkopie».
   • Von: das eigene E-Mail-Konto oder ein gemeinsames Konto. Ist es
-    geprüft, geht die E-Mail mit «Senden» direkt hinaus; sonst in
-    der Mail-App dasselbe Konto wählen.
+    auf diesem Gerät angemeldet, geht die E-Mail mit «Senden» direkt
+    hinaus; sonst mit «Mit Mail-App senden».
   • Vorlage: Termin bestätigen, Erinnerung, Verschiebung, Gerät
     abholbereit, Rückfrage, Dank nach Abschluss. Die App setzt
     Anrede, Auftrag, Datum und Signatur ein, in der Sprache des
     Kunden (alle 22 Sprachen, auch die SMS-Vorlagen). Ohne Kunde
     gilt die Sprache des Geräts.
   • Anhänge: PDFs des Auftrags, Kalendereinladung, eigene Dateien.
-  • Senden: Mit geprüftem Konto gibt es nur «Senden» (mit Anhängen,
-    eine Kopie liegt danach im Ordner «Gesendet»). Ohne geprüftes
-    Konto: «Mail-App öffnen» (ohne Anhang); mit Anhang «Senden mit
-    Anhang» (Handy) oder «Für Outlook» (speichert eine E-Mail-Datei,
-    die als Entwurf mit Anhang aufgeht). «SMS» öffnet die SMS-App.
-  • Alles wird vermerkt: Menü «E-Mail & Kontakte» › Postausgang und
-    im Auftrag.
+  • Senden: Es gibt nur einen Knopf. Mit angemeldetem Konto
+    «Senden» (mit Anhängen, eine Kopie liegt danach im Ordner
+    «Gesendet»). Ohne angemeldetes Konto «Mit Mail-App senden»: ohne
+    Anhang öffnet sich die Mail-App, mit Anhang auf dem Handy die
+    Auswahl zum Teilen, am Computer eine E-Mail-Datei, die als
+    Entwurf mit Anhang aufgeht. SMS gibt es beim Kunden und im
+    Auftrag.
+  • Alles wird vermerkt: E-Mail › Gesendet und im Auftrag.
   • Startseite «Zu benachrichtigen»: Termine der nächsten 14 Tage
     bestätigen und am Vortag erinnern; «Erledigt», wenn schon
     telefoniert.
   • Rundschreiben: eine E-Mail an viele Kunden als Blindkopie in
     Paketen zu 40 Adressen (Werbung nur an Kunden mit Zustimmung).
-  • Alle Mail-Einstellungen an einem Ort: E-Mail › Einstellungen
-    mit den Seiten Konten, Signatur (Funktion, Direktnummer, eigene
-    Signatur) und Vorlagen (Admin).
+  • Alle Mail-Einstellungen auf einer Seite: E-Mail › Einstellungen
+    mit Konten, Geschäftsadresse (Admin), Signatur (Funktion,
+    Direktnummer, eigene Signatur) und Vorlagen (Admin).
+  • Geschäftskontakte (Lieferanten, Partner): Mehr › Kontakte.
 
-E-Mail-Konten (ab 2.20)
+E-Mail-Konten (ab 2.20, ohne Server ab 2.22)
   Ein Konto = E-Mail-Adresse, Name und Passwort. Die App meldet sich
   damit beim Anbieter an, wie ein Mail-Programm: IMAP oder POP3 für
-  den Eingang, SMTP für den Versand. Erst wenn beides klappt, ist das
-  Konto «Geprüft». Das braucht die eigene sync.php (Kapitel 15).
-  • E-Mail › Einstellungen › Konten › «Mein Konto verbinden»:
+  den Eingang, SMTP für den Versand, immer verschlüsselt. Erst wenn
+  beides klappt, ist das Konto angemeldet.
+  • Android-, Windows- und Mac-App (ab 2.22): Die App meldet sich
+    direkt an, ohne eigenen Server. Das Passwort bleibt verschlüsselt
+    auf dem Gerät und wird nicht abgeglichen. Auf jedem weiteren
+    Gerät einmal «Anmelden» (die Server-Angaben kommen mit dem
+    Abgleich). Beim Konto steht der Stand auf diesem Gerät:
+    «Angemeldet auf diesem Gerät», «Auf diesem Gerät anmelden» oder
+    «Angemeldet über den Server». Dafür die neue APK, EXE oder DMG
+    installieren; das Update mit der HTML-Datei allein reicht nicht.
+  • Browser und iPhone: Die Anmeldung geht über die eigene sync.php
+    (Kapitel 15); das Passwort liegt dort nur verschlüsselt. Ist ein
+    Server eingerichtet, hinterlegt die App ein direkt angemeldetes
+    Konto auch dort. Ohne Server sendet die App über die Mail-App des
+    Geräts.
+  • E-Mail › Einstellungen › «Mein Konto verbinden»:
     Adresse, Name und Passwort eintragen, «Anmelden und prüfen».
     Die Server sucht die App selbst; nur wenn nichts gefunden wird,
     unter «Server-Einstellungen» die Angaben des Anbieters eintragen
     (oft unter «E-Mail-Programm einrichten»).
   • Jede Person verbindet ihr eigenes Konto, auf Wunsch ein zweites.
     Der Admin legt gemeinsame Konten wie info@ oder service@ an und
-    wählt die Geschäftsadresse für die PDFs.
+    wählt die Geschäftsadresse für die PDFs. Für ein gemeinsames
+    Konto meldet sich jedes Gerät einmal mit dessen Passwort an.
   • Manche Anbieter verlangen ein App-spezifisches Passwort (z. B.
     iCloud, Yahoo); bei GMX und WEB.DE zuerst IMAP/POP3 im Postfach
     einschalten.
   • Gmail und Microsoft (Outlook, Hotmail, Microsoft 365) sind nicht
     eingebunden. Solche Adressen gehen über die Mail-App des Geräts.
-  • Das Passwort liegt nur verschlüsselt auf dem eigenen Server.
-  Ohne Server prüft die App nichts: Gesendet wird dann über die
-  Mail-App des Geräts.
 
-Posteingang (ab 2.20)
-  E-Mail › Posteingang zeigt die E-Mails der geprüften Konten (das
-  eigene und die gemeinsamen). Die App holt sie beim Öffnen und nach
-  jedem Abgleich ab, «Abrufen» sofort.
+Eingang (ab 2.20)
+  E-Mail › Eingang zeigt die E-Mails der angemeldeten Konten (das
+  eigene und die gemeinsamen). Die App holt sie beim Start, danach
+  alle 5 Minuten und nach jedem Abgleich ab, «Abrufen» sofort. Oben
+  steht jedes Konto mit seinem Stand auf diesem Gerät.
   • Gespeichert wird jede E-Mail in der App (verschlüsselt, auf allen
     Geräten). Anhänge und die Originalansicht lädt die App beim
     Öffnen vom Anbieter; Bilder aus dem Internet erst auf Wunsch.
@@ -537,8 +560,8 @@ Posteingang (ab 2.20)
 Eingang von Webseite und Shop (ab 2.18)
   Anfragen aus dem Kontaktformular der Webseite und Bestellungen aus
   WooCommerce oder Shopify holt die App bei jedem Abgleich ab (sofort
-  mit «Jetzt abholen»). Sie stehen unter «E-Mail & Kontakte» ›
-  Eingang und auf der Startseite («Neu von Webseite und Shop»).
+  mit «Jetzt abholen»). Sie stehen unter E-Mail › Eingang und auf
+  der Startseite («Neu von Webseite und Shop»).
   • Anfrage antippen: Anliegen, Wunschtermin und Kontaktangaben. Die
     App sucht den passenden Kunden.
   • «Als Auftrag übernehmen» legt den Auftrag an (Quelle Webseite),

@@ -13,6 +13,10 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
 tauri-plugin-single-instance = "2"
+# E-Mail ohne Server (2.22): TLS über das System (Windows SChannel, Mac Security.framework)
+native-tls = "0.2"
+base64 = "0.22"
+serde = { version = "1", features = ["derive"] }
 
 [profile.release]
 strip = true
