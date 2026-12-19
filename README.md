@@ -1,57 +1,72 @@
 <p align="center"><img src="bilder/logo/logo-wort.png" alt="David’s APP" width="520"></p>
 
-# David’s APP
+<p align="center"><b>Firmensoftware für kleine und neue Firmen</b><br>Kunden · Aufträge · Termine · Rechnungen · E-Mail · Team – in einer App, ohne Abo, ohne Cloud<br><i>Business software for small and new companies – <a href="#english">English below</a></i></p>
 
-Firmensoftware für kleine Firmen und **neue Firmen**: Kunden, Aufträge, Termine, Rechnungen, E-Mail und Team in **einer App**. Für Android, Windows, Mac und den Browser. Ohne Abo, ohne Cloud: Die Daten bleiben verschlüsselt auf den eigenen Geräten. *[English below](#english)*
+## 🌐 22 Sprachen · 22 languages
 
-> **100 % mit KI erstellt** (Claude von Anthropic). Eigene Wünsche: `app-quellcode/www/index.html` mit dem Wunsch an Claude geben.
+<p align="center">🇩🇪 Deutsch · 🇬🇧 English · 🇫🇷 Français · 🇮🇹 Italiano · 🇪🇸 Español · 🇳🇱 Nederlands · 🇫🇮 Suomi · 🇭🇷 Hrvatski · 🇹🇷 Türkçe · 🇷🇺 Русский · 🇸🇦 العربية · 🇮🇳 हिन्दी · 🇳🇬 Hausa · 🇳🇬 Yorùbá · 🇳🇬 Igbo · 🇵🇱 Polski · 🇵🇭 Filipino · 🇹🇼 中文（繁體） · 🇮🇷 فارسی · 🇸🇪 Svenska · 🇳🇴 Norsk · 🇮🇸 Íslenska</p>
 
-## Herunterladen
+Oberfläche, Kundendokumente, E-Mail- und SMS-Vorlagen und Messenger in allen 22 Sprachen. Jedes Gerät wählt seine Sprache und schlägt die passende Währung vor (z. B. Svenska → SEK); Rechnungen, Offerten und Rapporte gehen in der Sprache des Kunden. *Interface, customer documents, email and SMS templates and messenger in all 22 languages.*
+
+> **100 % mit KI erstellt – mit Claude AI von Anthropic.** Darum lässt sich die App einfach anpassen: `app-quellcode/www/index.html` mit dem eigenen Wunsch an Claude geben («füge ein Feld für … hinzu») – fertig ist die eigene Version.
+
+## ⬇️ Herunterladen
 
 | | |
 |---|---|
 | **[Android](Davids-APP-2.21.0.apk)** | Handy oder Tablet, ab Android 7 |
 | **[Windows](Davids-APP-2.21.0-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
-| **[Mac](Davids-APP-2.21.0-Mac.dmg)** | Apple-Chip oder Intel, ab macOS 12 |
+| **[Mac](Davids-APP-2.21.0-Mac.dmg)** | Apple-Chip oder Intel, ab macOS 12; beim ersten Öffnen «Dennoch öffnen» |
 
 Datei anklicken, dann **Download**. Die App als HTML-Datei und ältere Stände: [Releases](../../releases).
-Mac: Beim ersten Öffnen **Systemeinstellungen › Datenschutz & Sicherheit › «Dennoch öffnen»** (die App ist nicht bei Apple beglaubigt).
 
 ## Was sie kann
+
+<p align="center"><img src="bilder/umsteigen.svg" alt="Umsteigen: Excel, Outlook, bexio, Shopify, Kasse und Bank fliessen in David’s APP; heraus kommen PDF und E-Rechnung, Listen für Shop und Kasse, Kalender und vCard" width="860"></p>
 
 - **Kundenservice:** Kundenkartei, Anfragen, Reparaturannahme, Servicegänge mit Unterschrift, Pendenzen
 - **Verkauf und Aufträge:** Offerten, Bestellungen (auch aus WooCommerce und Shopify), Termine, Kalender
 - **Rechnungen:** QR-Rechnung, Mahnungen, MWST, E-Rechnung, Zahlungsabgleich, Bilanz
-- **E-Mail:** eigene Konten, Posteingang, Vorlagen, alles beim Kunden abgelegt
-- **Team:** Rollen, Zeiterfassung, Spesen, Messenger, Abgleich über den eigenen Webspace
-- **Umsteigen:** Daten aus Excel, Outlook, bexio, Abacus, Sage, Winbiz, Shopify oder der Kasse übernehmen
+- **E-Mail:** eigene Konten, Posteingang, Vorlagen in der Sprache des Kunden, alles beim Kunden und Auftrag abgelegt
+- **Team:** Rollen, Zeiterfassung, Spesen, Abgleich und Messenger (wie WhatsApp, Ende-zu-Ende-verschlüsselt) über den eigenen Webspace
+- **Umsteigen:** Daten aus Excel, Outlook, bexio, Abacus, Sage, Winbiz, Shopify oder der Kasse übernehmen, mit Vorschau und rückgängig machbar
 
-**Sprachen:** Deutsch, English, Français, Italiano, Español, Nederlands, Suomi, Hrvatski, Türkçe, Русский, العربية, हिन्दी, Hausa, Yorùbá, Igbo, Polski, Filipino, 中文, فارسی, Svenska, Norsk, Íslenska · Steuern je Land: [Übersicht](docs/LAENDER.md)
+**Für wen:** Service- und Reparaturbetriebe, Installation und Montage, Fachgeschäfte mit Laden und Service, Handwerk – und neue Firmen, die vom ersten Tag an eine kostenlose Firmensoftware brauchen.
+**Sicher:** alles verschlüsselt auf den eigenen Geräten, eigene Codes des Teams, keine Hintertür.
+
+<details><summary><b>Weitere Bilder:</b> Webseite und Shop anbinden · Grafische Elemente</summary>
+
+<p align="center"><img src="bilder/webseite-shop.svg" alt="Webseite und Shop schicken an die eigene sync.php, die nur Verschlüsseltes speichert; die App holt ab und entschlüsselt; der Lagerbestand geht zurück an den Shop" width="860"></p>
+<p align="center"><img src="bilder/grafik.svg" alt="Grafische Elemente: Logo, Farben, Unterschrift oder Stempel, QR-Code mit Link, Fusszeile; Tabelle, was auf welcher Dokumentart erscheint" width="860"></p>
+</details>
+
+## 📘 Anleitungen
+
+**Auf Deutsch:** [Anleitung](anleitungen/Anleitung.pdf) · [Was die App kann](anleitungen/Davids-APP_Was-die-App-kann.pdf) · [Sicherheit, Codes und Beispiele](anleitungen/Davids-APP_Sicherheit-Codes-Beispiele.pdf) · [Praxis-Guide](anleitungen/Davids-APP_Praxis-Guide.pdf)
+
+**App-Anleitung:** 🇩🇪 [Deutsch](anleitungen/sprachen/App-Anleitung_DE_Deutsch.pdf) · 🇬🇧 [English](anleitungen/sprachen/App-Anleitung_EN_English.pdf) · 🇫🇷 [Français](anleitungen/sprachen/App-Anleitung_FR_Francais.pdf) · 🇮🇹 [Italiano](anleitungen/sprachen/App-Anleitung_IT_Italiano.pdf) · 🇷🇺 [Русский](anleitungen/sprachen/App-Anleitung_RU_Russkij.pdf) · 🇹🇷 [Türkçe](anleitungen/sprachen/App-Anleitung_TR_Turkce.pdf) · 🇭🇷 [Hrvatski](anleitungen/sprachen/App-Anleitung_HR_Hrvatski.pdf) · 🇸🇦 [العربية](anleitungen/sprachen/App-Anleitung_AR_Arabiya.pdf) · 🇮🇳 [हिन्दी](anleitungen/sprachen/App-Anleitung_HI_Hindi.pdf) · 🇵🇱 [Polski](anleitungen/sprachen/App-Anleitung_PL_Polski.pdf) · 🇵🇭 [Filipino](anleitungen/sprachen/App-Anleitung_TL_Filipino.pdf) · 🇹🇼 [中文](anleitungen/sprachen/App-Anleitung_ZH_Zhongwen.pdf) · 🇮🇷 [فارسی](anleitungen/sprachen/App-Anleitung_FA_Farsi.pdf)  
+*In der App unter Einstellungen › Anleitung zur App, in der Sprache des Geräts (sonst Englisch).*
+
+**Messenger:** 🇩🇪 [Deutsch](funkbox/anleitungen/Funkbox-Anleitung_DE_Deutsch.pdf) · 🇬🇧 [English](funkbox/anleitungen/Funkbox-Anleitung_EN_English.pdf) · 🇫🇷 [Français](funkbox/anleitungen/Funkbox-Anleitung_FR_Francais.pdf) · 🇮🇹 [Italiano](funkbox/anleitungen/Funkbox-Anleitung_IT_Italiano.pdf) · 🇪🇸 [Español](funkbox/anleitungen/Funkbox-Anleitung_ES_Espanol.pdf) · 🇳🇱 [Nederlands](funkbox/anleitungen/Funkbox-Anleitung_NL_Nederlands.pdf) · 🇫🇮 [Suomi](funkbox/anleitungen/Funkbox-Anleitung_FI_Suomi.pdf) · 🇭🇷 [Hrvatski](funkbox/anleitungen/Funkbox-Anleitung_HR_Hrvatski.pdf) · 🇹🇷 [Türkçe](funkbox/anleitungen/Funkbox-Anleitung_TR_Turkce.pdf) · 🇷🇺 [Русский](funkbox/anleitungen/Funkbox-Anleitung_RU_Russkij.pdf) · 🇸🇦 [العربية](funkbox/anleitungen/Funkbox-Anleitung_AR_Arabiya.pdf) · 🇮🇳 [हिन्दी](funkbox/anleitungen/Funkbox-Anleitung_HI_Hindi.pdf) · 🇳🇬 [Hausa](funkbox/anleitungen/Funkbox-Anleitung_HA_Hausa.pdf) · 🇳🇬 [Yorùbá](funkbox/anleitungen/Funkbox-Anleitung_YO_Yoruba.pdf) · 🇳🇬 [Igbo](funkbox/anleitungen/Funkbox-Anleitung_IG_Igbo.pdf) · 🇵🇱 [Polski](funkbox/anleitungen/Funkbox-Anleitung_PL_Polski.pdf) · 🇵🇭 [Filipino](funkbox/anleitungen/Funkbox-Anleitung_TL_Filipino.pdf) · 🇹🇼 [中文](funkbox/anleitungen/Funkbox-Anleitung_ZH_Zhongwen.pdf) · 🇮🇷 [فارسی](funkbox/anleitungen/Funkbox-Anleitung_FA_Farsi.pdf) · 🇸🇪 [Svenska](funkbox/anleitungen/Funkbox-Anleitung_SV_Svenska.pdf) · 🇳🇴 [Norsk](funkbox/anleitungen/Funkbox-Anleitung_NB_Norsk.pdf) · 🇮🇸 [Íslenska](funkbox/anleitungen/Funkbox-Anleitung_IS_Islenska.pdf)
+
+**Mehr:** [Steuern, E-Rechnung und Kasse je Land](docs/LAENDER.md) · [Messenger einzeln](funkbox/) · [Selbst bauen](docs/SELBST-BAUEN.md)
 
 ## Erster Start
 
 1. App öffnen › **Neues Team gründen** (wer das tut, ist Admin).
 2. **Codes erzeugen** und auf Papier notieren. Es gibt keine Hintertür.
-3. Firmenangaben unter **Admin › Bilanz & Firma › Firma**.
+3. Firmenangaben unter **Admin › Bilanz & Firma › Firma**; Daten aus dem bisherigen Programm unter **Admin › Umsteigen & Schnittstellen**.
 4. Weitere Geräte: **Admin › Abgleich & Geräte**.
-
-📘 Anleitungen: [Anleitung](anleitungen/Anleitung.pdf) · [Was die App kann](anleitungen/Davids-APP_Was-die-App-kann.pdf) · [Sicherheit](anleitungen/Davids-APP_Sicherheit-Codes-Beispiele.pdf) · [Andere Sprachen](anleitungen/sprachen/) · [Messenger](funkbox/) · [Selbst bauen](docs/SELBST-BAUEN.md)
-
-## Lizenz
-
-Gemeinfrei ([The Unlicense](LICENSE)): frei nutzen, ändern, weitergeben. Fremde Bibliotheken: [rechtliches](rechtliches/THIRD_PARTY_NOTICES.md).
-
-<sub>Firmensoftware · Software für neue Firmen · KMU · Auftragsverwaltung · Rechnungsprogramm · QR-Rechnung · CRM · Zeiterfassung · offline · kostenlos · Open Source · Android · Windows · Mac</sub>
 
 ---
 
 <a id="english"></a>
-## English
+## 🇬🇧 English
 
-Business software for small and **new companies**: customers, orders, appointments, invoices, email and team in **one app**, for Android, Windows, Mac and the browser. No subscription, no cloud: data stays encrypted on your own devices. Made 100 % with AI (Claude by Anthropic).
+Business software for small and **new companies**: customers, orders, appointments, invoices, email and team in **one app**, for Android, Windows, Mac and the browser, in **22 languages** (see above). No subscription, no cloud: data stays encrypted on your own devices. Made 100 % with AI (Claude by Anthropic).
 
 **Download:** [Android](Davids-APP-2.21.0.apk) · [Windows](Davids-APP-2.21.0-Setup.exe) · [Mac](Davids-APP-2.21.0-Mac.dmg) · [HTML file and older builds](../../releases) · [Manual (English)](anleitungen/sprachen/App-Anleitung_EN_English.pdf)
 
 **First start:** open the app › **Create new team** (you become admin) › generate the codes and write them down › company details under **Admin › Balance sheet & company**.
 
-Public domain ([The Unlicense](LICENSE)).
+<sub>Gemeinfrei · public domain ([The Unlicense](LICENSE)) · fremde Bibliotheken: [rechtliches](rechtliches/THIRD_PARTY_NOTICES.md) · Firmensoftware · KMU · Auftragsverwaltung · Rechnungsprogramm · QR-Rechnung · CRM · Zeiterfassung · offline · kostenlos · Open Source</sub>
