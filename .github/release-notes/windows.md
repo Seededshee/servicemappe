@@ -1,3 +1,10 @@
+## Neu in 2.22.1
+- **Kamera prüfen** testet nur noch die Live-Kamera (QR-Codes, Messenger). Fotos gehen über die Kamera-App des Geräts und brauchen keinen Test.
+- **Sprachwahl:** Die Namen von Sprachen, Ländern und Währungen bringt die App jetzt für alle 22 Sprachen selbst mit, auf jedem Gerät gleich und nie mehr in der Sprache des Geräts. Bei der ersten Sprachwahl stehen auch Währungen und Hinweis gleich in der gewählten Sprache.
+- **Ferientage** nur noch pro Person unter Admin › Mitarbeiter › Arbeitszeit.
+- **E-Mail über den eigenen Server** nur noch freiwillig (Häkchen beim Konto): gut für Mailings auf allen Geräten, auch Browser und iPhone. Ohne Häkchen bleibt das Passwort nur auf dem Gerät.
+- Die Zahl beim Briefumschlag und bei «E-Mail» zählt nur noch neue E-Mails und neue Anfragen von Webseite und Shop.
+
 ## Neu in 2.22.0
 - **E-Mail ohne Server:** Die App meldet sich selbst beim Anbieter an, wie ein Mail-Programm (IMAP oder POP3 und SMTP, immer verschlüsselt, Zertifikat geprüft). Das Passwort bleibt verschlüsselt auf dem Gerät; auf jedem weiteren Gerät einmal anmelden. Beim Start und danach alle 5 Minuten holt die App neue E-Mails. Dafür diese neue App installieren, das Update mit der HTML-Datei allein reicht nicht.
 - **E-Mail an einem Ort:** Der Briefumschlag oben öffnet «E-Mail» mit Eingang, Gesendet und Einstellungen, mit der Zahl neuer E-Mails. Im Schreibfenster gibt es nur noch einen Knopf zum Senden. Die Geschäftskontakte stehen unter Mehr › Kontakte.
