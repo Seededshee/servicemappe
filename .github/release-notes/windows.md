@@ -1,3 +1,11 @@
+## Neu in 2.24.0
+- **Zwei neue Sprachen: 日本語 (Japanisch) und ไทย (Thai).** Oberfläche, Kundendokumente (Rechnung, Mahnungen, Offerte, Rapporte, Gutschrift) mit eigener Schrift, die Formulare SR und IA, E-Mail- und SMS-Vorlagen in der Sprache des Kunden sowie der Messenger mit eigener Anleitung. Japanisch mit «Name 様» und Datum 2026年12月19日, Thai mit «เรียน คุณ …» und dem Jahr im buddhistischen Kalender (2569). Die App jetzt in 28 Sprachen; die App-Anleitung gibt es für die neuen Sprachen auf Englisch.
+- **Japan und Thailand:** Sprache des Landes für die Dokumente, Währung JPY (ohne Nachkommastellen) oder THB, MWST-Sätze zur Auswahl (Japan 10 / 8 %, Thailand 7 %), Länderhinweise zu qualifizierter Rechnung bzw. Steuerrechnung. Im Umsteigen wird «日本語» oder «ไทย» in der Spalte Sprache erkannt.
+- **Tschechien:** Hinweis zur Kasse jetzt EET 2.0 ab 1.1.2027 (Gesetz 180/2026 Sb.), in allen Sprachen: Zahlungen vor Ort werden gemeldet, Überweisungen auf Rechnung nicht; die App meldet nicht.
+- **Hinweise mit «?»:** Lässt sich ein Teil eines gekürzten Hinweises in der gewählten Sprache nicht einzeln übersetzen, steht der ganze Hinweis übersetzt da (vorher blieb er Deutsch).
+- **Meldung nach dem Update** («bitte einmal mit dem Gerät … abgleichen») in allen Sprachen als ganzer, richtiger Satz.
+- Wer den Messenger im Browser nutzt (z. B. iPhone) und die neuen Sprachen dort will: neue sync.php herunterladen (Admin › Abgleich & Geräte) und auf dem Webspace ersetzen. Sonst ist nichts nötig.
+
 ## Neu in 2.23.0
 - **Vier neue Sprachen: Čeština, Slovenčina, Slovenščina und Македонски.** Oberfläche, Kundendokumente (Rechnung, Mahnungen, Offerte, Rapporte, Gutschrift), die Formulare SR und IA, E-Mail- und SMS-Vorlagen in der Sprache des Kunden sowie der Messenger mit eigener Anleitung. Die App jetzt in 26 Sprachen; die App-Anleitung gibt es für die neuen Sprachen auf Englisch.
 - **Tschechien, Slowakei, Slowenien und Nordmazedonien:** Sprache des Landes für die Dokumente, Währung CZK, EUR oder MKD, MWST-Sätze zur Auswahl (neu auch Nordmazedonien 18 / 10 / 5 / 0 %). Im Umsteigen wird «Čeština», «Slovenčina», «Slovenščina» oder «Македонски» in der Spalte Sprache erkannt.

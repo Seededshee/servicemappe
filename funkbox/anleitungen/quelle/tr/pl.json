@@ -151,6 +151,6 @@
 "d_flow": "skanuj kod QR → otwórz sync.php → dołącz",
 "ci3H": "Numer bezpieczeństwa",
 "ci3P": "Kto skanował osobiście, jest potwierdzony. Przy linku (zamiast kodu QR) porównujecie później numer bezpieczeństwa.",
-"ciBox": "<b>Dobrze wiedzieć:</b> komunikator w aplikacji mówi w języku urządzenia (26 języków). Zdjęcia i filmy wychodzą w oryginalnym rozmiarze; są zapisywane w folderze archiwum aplikacji. Każda osoba na wspólnym urządzeniu ma własny, oddzielny komunikator.",
+"ciBox": "<b>Dobrze wiedzieć:</b> komunikator w aplikacji mówi w języku urządzenia (28 języków). Zdjęcia i filmy wychodzą w oryginalnym rozmiarze; są zapisywane w folderze archiwum aplikacji. Każda osoba na wspólnym urządzeniu ma własny, oddzielny komunikator.",
 "ciWarn": "<b>Serwer skonfigurowany od nowa?</b> Jeśli serwer nie zna już skrzynki, aplikacja rejestruje ją ponownie z tym samym kluczem; kontakty i czaty zostają. Mimo to dla pewności: regularnie twórz kopię zapasową."
 }

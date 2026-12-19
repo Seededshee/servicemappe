@@ -151,6 +151,6 @@
 "d_flow": "Skanna QR-kod → öppna sync.php → Gå med",
 "ci3H": "Säkerhetsnummer",
 "ci3P": "Den som har skannat personligen är bekräftad. Vid en länk (i stället för QR-kod) jämför ni säkerhetsnumret senare.",
-"ciBox": "<b>Bra att veta:</b> Chatten i appen talar enhetens språk (26 språk). Foton och videor skickas i originalstorlek; de sparas i appens lagringsmapp. Varje person på en gemensam enhet har sin egen, separata chatt.",
+"ciBox": "<b>Bra att veta:</b> Chatten i appen talar enhetens språk (28 språk). Foton och videor skickas i originalstorlek; de sparas i appens lagringsmapp. Varje person på en gemensam enhet har sin egen, separata chatt.",
 "ciWarn": "<b>Har servern satts upp på nytt?</b> Om servern inte längre känner till en postlåda registrerar appen den på nytt med samma nyckel; kontakter och chattar finns kvar. Säkrast är ändå: regelbundet en säkerhetskopia."
 }

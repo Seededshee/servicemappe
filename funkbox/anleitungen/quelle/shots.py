@@ -1,7 +1,7 @@
 # Bildschirmfotos für die Funkbox-Anleitung, je Sprache: python3 shots.py de
 import asyncio, os, sys, subprocess, shutil, json
 from playwright.async_api import async_playwright
-L = sys.argv[1]; PORT = 8090 + 'de en fr it es nl fi hr tr ru ar hi ha yo ig pl tl zh fa sv nb is cs sk sl mk'.split().index(L)
+L = sys.argv[1]; PORT = 8090 + 'de en fr it es nl fi hr tr ru ar hi ha yo ig pl tl zh fa sv nb is cs sk sl mk ja th'.split().index(L)
 OUT = f'/home/claude/fbdoc/img/{L}/'; os.makedirs(OUT, exist_ok=True)
 CH = json.load(open('/home/claude/fbdoc/chat.json', encoding='utf-8'))[L]
 SRV = f'/tmp/fbdoc_srv_{L}'

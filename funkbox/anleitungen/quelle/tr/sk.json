@@ -151,6 +151,6 @@
 "d_flow": "Naskenovať QR kód → otvoriť sync.php → Pripojiť sa",
 "ci3H": "Bezpečnostné číslo",
 "ci3P": "Kto skenoval osobne, je potvrdený. Pri odkaze (namiesto QR kódu) neskôr porovnáte bezpečnostné číslo.",
-"ciBox": "<b>Dobré vedieť:</b> Messenger v aplikácii hovorí jazykom zariadenia (26 jazykov). Fotky a videá sa posielajú v pôvodnej veľkosti; ukladajú sa do priečinka úložiska aplikácie. Každá osoba na spoločnom zariadení má svoj vlastný, oddelený Messenger.",
+"ciBox": "<b>Dobré vedieť:</b> Messenger v aplikácii hovorí jazykom zariadenia (28 jazykov). Fotky a videá sa posielajú v pôvodnej veľkosti; ukladajú sa do priečinka úložiska aplikácie. Každá osoba na spoločnom zariadení má svoj vlastný, oddelený Messenger.",
 "ciWarn": "<b>Server nastavený nanovo?</b> Ak server už nejakú schránku nepozná, aplikácia ju znova zaregistruje s rovnakým kľúčom; kontakty a chaty zostanú. Istota je napriek tomu: pravidelná záloha."
 }

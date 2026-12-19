@@ -151,6 +151,6 @@
 "d_flow": "Skanna QR-kóða → opna sync.php → Taka þátt",
 "ci3H": "Öryggisnúmer",
 "ci3P": "Sá sem hefur skannað í eigin persónu er staðfestur. Við tengil (í stað QR-kóða) berið þið öryggisnúmerið saman síðar.",
-"ciBox": "<b>Gott að vita:</b> Spjallið í forritinu talar tungumál tækisins (26 tungumál). Myndir og myndskeið fara út í upprunalegri stærð; þau eru vistuð í vistunarmöppu forritsins. Hver manneskja á sameiginlegu tæki er með sitt eigið, aðskilda spjall.",
+"ciBox": "<b>Gott að vita:</b> Spjallið í forritinu talar tungumál tækisins (28 tungumál). Myndir og myndskeið fara út í upprunalegri stærð; þau eru vistuð í vistunarmöppu forritsins. Hver manneskja á sameiginlegu tæki er með sitt eigið, aðskilda spjall.",
 "ciWarn": "<b>Var þjónninn settur upp að nýju?</b> Ef þjónninn þekkir ekki lengur pósthólf skráir forritið það aftur með sama lykli; tengiliðir og spjöll haldast. Öruggast er samt: reglulegt afrit."
 }

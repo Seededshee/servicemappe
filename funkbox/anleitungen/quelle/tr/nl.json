@@ -151,6 +151,6 @@
 "d_flow": "QR-code scannen → sync.php openen → lid worden",
 "ci3H": "Veiligheidsnummer",
 "ci3P": "Wie persoonlijk heeft gescand, is bevestigd. Bij een link (in plaats van een QR-code) vergelijken jullie later het veiligheidsnummer.",
-"ciBox": "<b>Goed om te weten:</b> de messenger in de app spreekt de taal van het apparaat (26 talen). Foto’s en video’s gaan in originele grootte weg; ze worden bewaard in de opslagmap van de app. Elke persoon op een gedeeld apparaat heeft een eigen, aparte messenger.",
+"ciBox": "<b>Goed om te weten:</b> de messenger in de app spreekt de taal van het apparaat (28 talen). Foto’s en video’s gaan in originele grootte weg; ze worden bewaard in de opslagmap van de app. Elke persoon op een gedeeld apparaat heeft een eigen, aparte messenger.",
 "ciWarn": "<b>Server opnieuw ingericht?</b> Kent de server een postbus niet meer, dan meldt de app hem met dezelfde sleutel opnieuw aan; contacten en chats blijven. Toch voor de zekerheid: regelmatig een back-up."
 }

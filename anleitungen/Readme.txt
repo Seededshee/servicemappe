@@ -1,15 +1,15 @@
-DAVID’S APP 2.23.0 – LIES MICH ZUERST
+DAVID’S APP 2.24.0 – LIES MICH ZUERST
 ==================================
 
-26 SPRACHEN
+28 SPRACHEN
 Deutsch, English, Français, Italiano, Español, Nederlands, Suomi,
 Hrvatski, Türkçe, Русский, العربية, हिन्दी, Hausa, Yorùbá, Igbo,
 Polski, Filipino, 中文（繁體）, فارسی, Svenska, Norsk, Íslenska,
-Čeština, Slovenčina, Slovenščina, Македонски
+Čeština, Slovenčina, Slovenščina, Македонски, 日本語, ไทย
 Beim ersten Start wählt jedes Gerät seine Sprache. Sie schlägt die
 Währung vor (z. B. Türkçe → TRY), änderbar unter Einstellungen ›
 Sprache und Währung. Oberfläche und Kundendokumente gibt es in allen
-26 Sprachen; weitere Sprachen folgen Schritt für Schritt.
+28 Sprachen.
 
 
 100 % MIT KI ERSTELLT – MIT CLAUDE AI
@@ -22,6 +22,34 @@ die eigene Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.24.0: JAPANISCH UND THAI
+  Sprachen    日本語 (Japanisch) und ไทย (Thai): Oberfläche,
+              Kundendokumente (Rechnung, Mahnungen, Offerte,
+              Rapporte, Gutschrift) mit eigener Schrift, Formulare
+              SR und IA, E-Mail- und SMS-Vorlagen in der Sprache
+              des Kunden und der Messenger mit eigener Anleitung.
+              Japanisch mit «Name 様» und Datum 2026年12月19日,
+              Thai mit «เรียน คุณ …» und dem Jahr im buddhistischen
+              Kalender (2569). Die App-Anleitung gibt es für die
+              neuen Sprachen auf Englisch.
+  Länder      Japan (JPY ohne Nachkommastellen, MWST 10 / 8 %,
+              Registrierungsnummer T… bei «MWST-Nr. (UID)») und
+              Thailand (THB, MWST 7 % bis 30.9.2027).
+  Tschechien  Hinweis zur Kasse: EET 2.0 ab 1.1.2027 (Gesetz
+              180/2026 Sb.), in allen Sprachen. Zahlungen vor Ort
+              (bar, Karte, QR-Code, Gutschein) werden gemeldet,
+              Überweisungen auf Rechnung nicht. Die App meldet nicht.
+  Hinweise    Lange Hinweise zeigt die App gekürzt mit «?». Lässt
+              sich ein Teil in der gewählten Sprache nicht einzeln
+              übersetzen, steht jetzt der ganze Hinweis übersetzt da
+              (vorher blieb er Deutsch).
+  Abgleich    Die Meldung nach einem Update («bitte einmal mit dem
+              Gerät … abgleichen») ist jetzt in allen Sprachen ein
+              ganzer, richtiger Satz.
+  Messenger   Wer ihn im Browser nutzt (z. B. iPhone): neue
+              sync.php herunterladen (Admin › Abgleich & Geräte)
+              und auf dem Webspace ersetzen.
 
 NEU IN 2.23.0: VIER NEUE SPRACHEN
   Sprachen    Čeština, Slovenčina, Slovenščina und Македонски:
@@ -267,10 +295,10 @@ eigenen freien Lizenzen, siehe rechtliches/THIRD_PARTY_NOTICES.md.)
 
 WELCHE DATEI BRAUCHE ICH?
 -------------------------
-  Davids-APP-2.23.0.apk          →  Android-Handy oder -Tablet
+  Davids-APP-2.24.0.apk          →  Android-Handy oder -Tablet
                                  (ab Android 7.0)
-  Davids-APP-2.23.0-Setup.exe    →  Windows 10 oder 11, 64 Bit
-  Davids-APP-2.23.0-Mac.dmg      →  Mac ab macOS 12, Apple-Chip
+  Davids-APP-2.24.0-Setup.exe    →  Windows 10 oder 11, 64 Bit
+  Davids-APP-2.24.0-Mac.dmg      →  Mac ab macOS 12, Apple-Chip
                                  oder Intel (Vorschau)
   Davids-APP_v…_….html        →  PC im Browser (Chrome oder Edge)
 

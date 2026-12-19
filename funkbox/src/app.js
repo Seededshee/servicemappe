@@ -6,8 +6,8 @@ const APP_NAME = 'Funkbox', APP_VERSION = 4;
 const EMB = window.FUNKBOX_EMBED || null;
 const DBNAME = EMB && EMB.db ? 'funkbox-' + EMB.db : 'funkbox';   /* in der App: eigener Speicher pro Person */
 /* Sprache: in der App die Sprache der App, sonst die gespeicherte Wahl oder die Sprache des Handys */
-const LANGS = ['de', 'en', 'fr', 'it', 'es', 'nl', 'fi', 'hr', 'tr', 'ru', 'ar', 'hi', 'ha', 'yo', 'ig', 'pl', 'tl', 'fa', 'zh', 'sv', 'nb', 'is', 'cs', 'sk', 'sl', 'mk'];
-const LANG_NAMES = { de: 'Deutsch', en: 'English', fr: 'Français', it: 'Italiano', es: 'Español', nl: 'Nederlands', fi: 'Suomi', hr: 'Hrvatski', tr: 'Türkçe', ru: 'Русский', ar: 'العربية', hi: 'हिन्दी', ha: 'Hausa', yo: 'Yorùbá', ig: 'Igbo', pl: 'Polski', tl: 'Filipino', fa: 'فارسی', zh: '中文（繁體）', sv: 'Svenska', nb: 'Norsk', is: 'Íslenska', cs: 'Čeština', sk: 'Slovenčina', sl: 'Slovenščina', mk: 'Македонски' };
+const LANGS = ['de', 'en', 'fr', 'it', 'es', 'nl', 'fi', 'hr', 'tr', 'ru', 'ar', 'hi', 'ha', 'yo', 'ig', 'pl', 'tl', 'fa', 'zh', 'sv', 'nb', 'is', 'cs', 'sk', 'sl', 'mk', 'ja', 'th'];
+const LANG_NAMES = { de: 'Deutsch', en: 'English', fr: 'Français', it: 'Italiano', es: 'Español', nl: 'Nederlands', fi: 'Suomi', hr: 'Hrvatski', tr: 'Türkçe', ru: 'Русский', ar: 'العربية', hi: 'हिन्दी', ha: 'Hausa', yo: 'Yorùbá', ig: 'Igbo', pl: 'Polski', tl: 'Filipino', fa: 'فارسی', zh: '中文（繁體）', sv: 'Svenska', nb: 'Norsk', is: 'Íslenska', cs: 'Čeština', sk: 'Slovenčina', sl: 'Slovenščina', mk: 'Македонски', ja: '日本語', th: 'ไทย' };
 const LANG = (() => {
   const ok = l => { l = String(l || '').toLowerCase(); l = /^fil/.test(l) ? 'tl' : /^(no|nn)(-|$)/.test(l) ? 'nb' : l.slice(0, 2); return LANGS.includes(l) ? l : ''; };
   if (EMB && ok(EMB.lang)) return ok(EMB.lang);
@@ -15,7 +15,7 @@ const LANG = (() => {
   for (const l of (navigator.languages || [navigator.language])) if (ok(l)) return ok(l);
   return 'en';
 })();
-const LOC = { de: 'de-CH', en: 'en-GB', fr: 'fr-CH', it: 'it-CH', es: 'es-ES', nl: 'nl-NL', fi: 'fi-FI', hr: 'hr-HR', tr: 'tr-TR', ru: 'ru-RU', ar: 'ar', hi: 'hi-IN', ha: 'ha-NG', yo: 'yo-NG', ig: 'ig-NG', pl: 'pl-PL', tl: 'fil-PH', fa: 'fa-IR-u-nu-latn', zh: 'zh-TW', sv: 'sv-SE', nb: 'nb-NO', is: 'is-IS', cs: 'cs-CZ', sk: 'sk-SK', sl: 'sl-SI', mk: 'mk-MK' }[LANG];
+const LOC = { de: 'de-CH', en: 'en-GB', fr: 'fr-CH', it: 'it-CH', es: 'es-ES', nl: 'nl-NL', fi: 'fi-FI', hr: 'hr-HR', tr: 'tr-TR', ru: 'ru-RU', ar: 'ar', hi: 'hi-IN', ha: 'ha-NG', yo: 'yo-NG', ig: 'ig-NG', pl: 'pl-PL', tl: 'fil-PH', fa: 'fa-IR-u-nu-latn', zh: 'zh-TW', sv: 'sv-SE', nb: 'nb-NO', is: 'is-IS', cs: 'cs-CZ', sk: 'sk-SK', sl: 'sl-SI', mk: 'mk-MK', ja: 'ja-JP', th: 'th-TH' }[LANG];
 const L10N = (window.FUNKBOX_L10N || {})[LANG] || {};
 /* T('Text {0}', wert): Text in der gewählten Sprache; Deutsch ist die Vorlage */
 function T(s, ...a) { const t = (LANG !== 'de' && L10N[s]) || s; return a.length ? t.replace(/\{(\d)\}/g, (m, i) => a[i] != null ? a[i] : m) : t; }
