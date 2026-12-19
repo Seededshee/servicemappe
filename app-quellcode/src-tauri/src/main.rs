@@ -3,6 +3,9 @@
 // Links mit target="_blank" (Route, Postfach) öffnet das Opener-Plugin im Standardbrowser.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod mailnetz;
+mod mailnetz_kern;
+
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 use tauri::{Manager, WindowEvent};
@@ -21,6 +24,15 @@ fn main() {
             }
         }))
         .plugin(tauri_plugin_opener::init())
+        // E-Mail ohne Server (2.22): Leitung zum Mailserver für die App
+        .invoke_handler(tauri::generate_handler![
+            mailnetz::mn_version,
+            mailnetz::mn_oeffnen,
+            mailnetz::mn_senden,
+            mailnetz::mn_lesen,
+            mailnetz::mn_tls,
+            mailnetz::mn_schliessen
+        ])
         .setup(|_app| {
             // Mac: Das Fenster wird hier gebaut (tauri.macos.conf.json: "create": false), weil WebKit
             // Downloads nur mit eigenem Ablauf speichert. Windows erstellt das Fenster wie bisher selbst.
@@ -36,6 +48,7 @@ fn main() {
                     if let Some(w) = window.get_webview_window("main") {
                         let _ = w.eval("try{Local.flushAll()}catch(e){}");
                     }
+                    mailnetz::alle_zu();
                     let fenster = window.clone();
                     std::thread::spawn(move || {
                         std::thread::sleep(Duration::from_millis(800));

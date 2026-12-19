@@ -1,4 +1,4 @@
-DAVID’S APP 2.21.2 – LIES MICH ZUERST
+DAVID’S APP 2.22.0 – LIES MICH ZUERST
 ==================================
 
 22 SPRACHEN
@@ -21,6 +21,42 @@ die eigene Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.22.0: E-MAIL OHNE SERVER, NEU AUFGEBAUT
+  Direkt      Die Android-, Windows- und Mac-App melden sich selbst
+              beim Anbieter an, wie ein Mail-Programm (IMAP oder
+              POP3 und SMTP, immer verschlüsselt). Ein eigener
+              Server ist dafür nicht mehr nötig. Das Passwort bleibt
+              verschlüsselt auf dem Gerät; auf jedem weiteren Gerät
+              einmal anmelden. Beim Start und danach alle 5 Minuten
+              holt die App neue E-Mails. Im Browser und auf dem
+              iPhone geht es wie bisher über die eigene sync.php.
+              Wichtig: dafür die neue APK, EXE oder DMG installieren,
+              das Update mit der HTML-Datei allein reicht nicht.
+  Ein Ort     Der Briefumschlag oben öffnet «E-Mail» mit Eingang,
+              Gesendet und Einstellungen, mit der Zahl neuer
+              E-Mails. Die Geschäftskontakte haben eine eigene Seite:
+              Mehr › Kontakte.
+  Einfacher   Einstellungen auf einer Seite: Konten mit ihrem Stand
+              auf diesem Gerät, Geschäftsadresse, Signatur,
+              Vorlagen. Im Schreibfenster nur noch ein Knopf:
+              «Senden» oder ohne angemeldetes Konto «Mit Mail-App
+              senden». «Gesendet» zeigt nur Gesendetes.
+  Kamera      «Kamera prüfen» erklärt die zwei Tests: Fotos (Kamera-
+              App des Geräts) und Live-Kamera (QR-Code, Messenger),
+              mit Grund und Hilfe, wenn etwas gesperrt ist.
+  Aufgeräumt  Admin › Firma enthält nur noch Firmenangaben. Die
+              Ferientage stehen unter Mitarbeiter › Arbeitszeit, die
+              Euro-Umrechnung unter Rechnungswesen › Preise. Im
+              Profil fallen die alten Mail-Felder weg.
+  Anleitungen «Anleitung zur App» enthält jetzt auch die Anleitung
+              Messenger.
+  Schulung    Schulungsunterlagen kann jede Person hochladen, direkt
+              unter Mehr › Schulungsunterlagen. Löschen kann der
+              Admin alle, die anderen ihre eigenen.
+  Sprachen    Namen von Sprachen, Ländern und Währungen jetzt auch
+              auf Hausa, Yoruba, Igbo und Isländisch (vorher stand
+              dort die Sprache des Geräts).
 
 NEU IN 2.21.2: GRAFISCHE ELEMENTE UNTER ECHTEN BEDINGUNGEN GEPRÜFT
   Übersicht   Admin › Grafische Elemente zeigt zuoberst, was auf den
@@ -101,7 +137,7 @@ NEU IN 2.19: GRAFISCHE ELEMENTE UND ALLE SPRACHEN
 NEU IN 2.18: WEBSEITE, SHOP UND E-MAIL DIREKT
   Webseite    Kontaktformular mit Wunschtermin für die eigene
               Webseite. Der Browser des Besuchers verschlüsselt;
-              die Anfrage landet unter E-Mail & Kontakte › Eingang.
+              die Anfrage landet unter E-Mail › Eingang.
   Shop        Bestellungen aus WooCommerce und Shopify kommen
               verschlüsselt in den Eingang: als Auftrag übernehmen,
               Lager abbuchen, bestätigen. Den Lagerbestand an den
@@ -169,10 +205,10 @@ eigenen freien Lizenzen, siehe rechtliches/THIRD_PARTY_NOTICES.md.)
 
 WELCHE DATEI BRAUCHE ICH?
 -------------------------
-  Davids-APP-2.21.2.apk          →  Android-Handy oder -Tablet
+  Davids-APP-2.22.0.apk          →  Android-Handy oder -Tablet
                                  (ab Android 7.0)
-  Davids-APP-2.21.2-Setup.exe    →  Windows 10 oder 11, 64 Bit
-  Davids-APP-2.21.2-Mac.dmg      →  Mac ab macOS 12, Apple-Chip
+  Davids-APP-2.22.0-Setup.exe    →  Windows 10 oder 11, 64 Bit
+  Davids-APP-2.22.0-Mac.dmg      →  Mac ab macOS 12, Apple-Chip
                                  oder Intel (Vorschau)
   Davids-APP_v…_….html        →  PC im Browser (Chrome oder Edge)
 
