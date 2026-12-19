@@ -1,4 +1,4 @@
-DAVID’S APP 2.22.0 – LIES MICH ZUERST
+DAVID’S APP 2.22.1 – LIES MICH ZUERST
 ==================================
 
 22 SPRACHEN
@@ -21,6 +21,26 @@ die eigene Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.22.1: NACHBESSERUNGEN ZU 2.22.0
+  Kamera      «Kamera prüfen» testet nur noch die Live-Kamera
+              (QR-Codes, Messenger). Fotos gehen über die Kamera-App
+              des Geräts und brauchen keinen Test.
+  Sprachen    Die Namen von Sprachen, Ländern und Währungen bringt
+              die App jetzt für alle 22 Sprachen selbst mit. So sieht
+              die Sprachwahl auf Android, Windows, Mac und im Browser
+              gleich aus, nie mehr in der Sprache des Geräts. Bei der
+              ersten Sprachwahl stehen auch die Währungen und der
+              Hinweis gleich in der gewählten Sprache.
+  Ferientage  Nur noch pro Person unter Admin › Mitarbeiter ›
+              Arbeitszeit (das zweite Feld für alle fällt weg).
+  E-Mail      Über den eigenen Server nur noch freiwillig: Häkchen
+              «Auch über den eigenen Server» beim Konto. Gut für
+              Mailings auf allen Geräten, auch Browser und iPhone.
+              Ohne Häkchen bleibt das Passwort nur auf dem Gerät.
+  Zahl        Die Zahl beim Briefumschlag und bei «E-Mail» zählt nur
+              noch neue E-Mails und neue Anfragen von Webseite und
+              Shop. «Zu benachrichtigen» steht auf «Heute».
 
 NEU IN 2.22.0: E-MAIL OHNE SERVER, NEU AUFGEBAUT
   Direkt      Die Android-, Windows- und Mac-App melden sich selbst
@@ -205,10 +225,10 @@ eigenen freien Lizenzen, siehe rechtliches/THIRD_PARTY_NOTICES.md.)
 
 WELCHE DATEI BRAUCHE ICH?
 -------------------------
-  Davids-APP-2.22.0.apk          →  Android-Handy oder -Tablet
+  Davids-APP-2.22.1.apk          →  Android-Handy oder -Tablet
                                  (ab Android 7.0)
-  Davids-APP-2.22.0-Setup.exe    →  Windows 10 oder 11, 64 Bit
-  Davids-APP-2.22.0-Mac.dmg      →  Mac ab macOS 12, Apple-Chip
+  Davids-APP-2.22.1-Setup.exe    →  Windows 10 oder 11, 64 Bit
+  Davids-APP-2.22.1-Mac.dmg      →  Mac ab macOS 12, Apple-Chip
                                  oder Intel (Vorschau)
   Davids-APP_v…_….html        →  PC im Browser (Chrome oder Edge)
 

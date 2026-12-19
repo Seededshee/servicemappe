@@ -142,8 +142,9 @@ Die App kommt nicht aus dem Play Store, sondern als APK-Datei.
 Berechtigungen, die die App fragt:
   • Kamera – zum Scannen von QR-Codes (Abgleich, Einladungen)
     und für Fotos. Nur wenn ihr das nutzt. Mehr › «Kamera prüfen»
-    testet beides (Fotos und Live-Kamera) und sagt, was zu tun ist,
-    wenn etwas gesperrt ist.
+    testet die Live-Kamera (QR-Codes, Messenger) und sagt, was zu tun
+    ist, wenn sie gesperrt ist. Fotos gehen über die Kamera-App des
+    Geräts und brauchen keinen Test.
   • Speicher – für Backups, PDFs und Import/Export von Dateien.
   • Internet – für den optionalen Abgleich über euren eigenen
     Webspace und für E-Mail (Senden und Empfangen).
@@ -286,8 +287,8 @@ legen.
   • Firma: Admin › Bilanz & Firma › Firma › «Bearbeiten»
     Firmenname, Adresse, Telefon, MWST-Satz, MWST-Nummer.
     Erscheint oben auf allen Formularen, Rechnungen und Briefen.
-  • Ferientage pro Jahr (für alle): Admin › Mitarbeiter ›
-    Arbeitszeit; dort auch eigene Werte pro Person.
+  • Ferientage pro Jahr: pro Person unter Admin › Mitarbeiter ›
+    Arbeitszeit. Leer = der grau angezeigte Standard.
   • Euro-Umrechnung bei der Bezahlung (Kurs, Aufschlag bei
     Kreditkarte): Admin › Rechnungswesen › Preise.
   • QR-Rechnung: IBAN oder QR-IBAN der Firma eintragen (Konten in
@@ -518,11 +519,15 @@ E-Mail-Konten (ab 2.20, ohne Server ab 2.22)
     «Angemeldet auf diesem Gerät», «Auf diesem Gerät anmelden» oder
     «Angemeldet über den Server». Dafür die neue APK, EXE oder DMG
     installieren; das Update mit der HTML-Datei allein reicht nicht.
-  • Browser und iPhone: Die Anmeldung geht über die eigene sync.php
-    (Kapitel 15); das Passwort liegt dort nur verschlüsselt. Ist ein
-    Server eingerichtet, hinterlegt die App ein direkt angemeldetes
-    Konto auch dort. Ohne Server sendet die App über die Mail-App des
-    Geräts.
+  • Freiwillig auch über den eigenen Server (ab 2.22.1): Häkchen
+    «Auch über den eigenen Server» beim Konto. Gut für Mailings auf
+    allen Geräten: Jedes Gerät sendet und empfängt dann mit diesem
+    Konto, auch Browser und iPhone, ohne eigene Anmeldung. Das
+    Passwort liegt dafür verschlüsselt auf dem Server (sync.php,
+    Kapitel 15). Häkchen weg = das Konto wird dort wieder entfernt.
+  • Browser und iPhone: Hier geht die Anmeldung nur über die eigene
+    sync.php; das Passwort liegt dort verschlüsselt. Ohne Server
+    sendet die App über die Mail-App des Geräts.
   • E-Mail › Einstellungen › «Mein Konto verbinden»:
     Adresse, Name und Passwort eintragen, «Anmelden und prüfen».
     Die Server sucht die App selbst; nur wenn nichts gefunden wird,
