@@ -1,4 +1,4 @@
-DAVID’S APP 2.21.1 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.21.2 – AUSFÜHRLICHE ANLEITUNG
 ========================================
 Stand: 18. Dezember 2026
 
@@ -123,7 +123,7 @@ PC im Büro verwenden.
 ---------------------------
 Die App kommt nicht aus dem Play Store, sondern als APK-Datei.
 
-  1. Davids-APP-2.21.1.apk aufs Gerät bringen: herunterladen, per
+  1. Davids-APP-2.21.2.apk aufs Gerät bringen: herunterladen, per
      USB-Kabel kopieren oder per Mail/Cloud schicken.
   2. Die Datei antippen (z. B. in «Dateien» › «Downloads»).
   3. Android fragt: «Aus Sicherheitsgründen ist die Installation
@@ -164,7 +164,7 @@ WICHTIG ZU VERSION 2.1:
 5. INSTALLATION AUF WINDOWS UND MAC
 -----------------------------------
 Windows
-  1. Davids-APP-2.21.1-Setup.exe herunterladen.
+  1. Davids-APP-2.21.2-Setup.exe herunterladen.
   2. Doppelklicken.
   3. Windows SmartScreen zeigt evtl. eine blaue Warnung
      «Der Computer wurde durch Windows geschützt»:
@@ -190,7 +190,7 @@ Update auf Windows:
   › Apps), neue installieren, Backup wiederherstellen.
 
 Mac (Vorschau)
-  1. Davids-APP-2.21.1-Mac.dmg herunterladen und doppelklicken.
+  1. Davids-APP-2.21.2-Mac.dmg herunterladen und doppelklicken.
   2. «David’s APP» auf «Applications» (Programme) ziehen.
   3. Die App im Ordner Programme doppelklicken. macOS öffnet sie
      beim ersten Mal nicht, weil sie nicht bei Apple beglaubigt ist
@@ -292,10 +292,17 @@ legen.
     auf der Startseite darauf hin und fragt vor dem Erstellen
     eines Kundendokuments nach.
   • Logo und Erscheinungsbild (ab 2.19): Admin › Grafische Elemente.
-    – Logo als PNG, JPG oder SVG, Breite und Höhe in mm, im Kopf
-      links oder rechts, Firmenname zusätzlich als Text oder nicht.
+    – Zuoberst «Was auf den Dokumenten steht»: der Firmenname (Text
+      aus Admin › Firma) und alle hochgeladenen Bilder, jedes einzeln
+      oder alle auf einmal löschbar (gilt mit «Speichern»).
+    – Logo als PNG, JPG oder SVG, Breite und Höhe in mm (bis 30 mm
+      hoch, der Kopf wächst mit), im Kopf links oder rechts,
+      Firmenname zusätzlich als Text oder nicht. Leere Ränder
+      schneidet die App beim Hochladen ab; bei zu wenig Auflösung
+      für die Grösse kommt ein Hinweis.
     – Akzentfarbe (Firmenname) und Zierfarbe (Raute der Trennlinie).
     – Unterschrift oder Stempel: erscheint in Briefen beim Gruss.
+      Ein heller Papierhintergrund (Scan, Foto) wird entfernt.
     – Fusszeile: Zusatzzeile und bis zu 4 Partnerlogos.
     – QR-Code mit Link, z. B. zu Bewertungen (auf Rechnungen nie
       neben dem QR-Zahlteil).

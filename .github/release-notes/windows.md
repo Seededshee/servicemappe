@@ -1,3 +1,12 @@
+## Neu in 2.21.2
+- **Grafische Elemente unter echten Bedingungen geprüft:** 12 Einstellungen wie im Alltag (breite, quadratische, hohe, sehr kleine Logos, JPG mit weissem Rand, SVG, gescannte Unterschrift, Stempel, bis 4 Partnerlogos, sehr lange Firmennamen, ohne Bilder) mit allen Dokumentarten in 6 Sprachen: 448 PDFs, automatisch auf Überlappungen geprüft und angeschaut. Alles Gefundene ist behoben.
+- **Übersicht zuoberst:** «Was auf den Dokumenten steht» zeigt den Firmennamen (Text aus Admin › Firma, mit «Ändern») und alle hochgeladenen Bilder. Jedes Bild lässt sich löschen, auch alle auf einmal.
+- **Bilder wie aus dem Alltag:** Leere Ränder werden beim Hochladen abgeschnitten, bei Unterschrift und Stempel verschwindet ein heller Papierhintergrund, SVG wird scharf übernommen. Hinweis, wenn ein Bild für die gewählte Grösse zu wenig Auflösung hat.
+- **Logo mit mehr Platz:** bis 30 mm hoch; Kopf und Trennlinie rücken mit, das Adressfenster bleibt frei.
+- **Mehr Farben:** 16 Akzent- und 12 Zierfarben, Warnung bei einer zu hellen Farbe für Schrift. Bei Zahlenfeldern steht der erlaubte Bereich, eine falsche Zahl ist schon beim Tippen rot.
+- **Behoben:** Ein langer Firmenname lief unter das Logo, in den Titel von Rapport und Service-Auftrag und beim Gruss unter den QR-Code (jetzt zwei Zeilen). Die Absenderzeile über der Adresse passt ins Couvert-Fenster. Der QR-Zahlteil bricht lange Namen und Adressen um, seine Kopfzeile lag 3 mm unter dem Seitenrand und steht jetzt über dem Zahlteil. Das Inhaberprotokoll erscheint nur noch auf der Admin-Startseite.
+- Die Anleitungen (PDF) sind kleiner, mit unverändertem Inhalt.
+
 ## Neu in 2.21.1
 - **Update wieder möglich:** 2.21.0 war mit 64 MB grösser, als ältere Versionen beim Update annehmen (60 MB), deshalb kam «Falsche Datei.». Die Übersetzungen der Oberfläche liegen jetzt gepackt in der App (jeder Originaltext nur einmal), die App-Datei ist dadurch 53,6 MB statt 67,2 MB. Es fällt nichts weg.
 - Ab dieser Version nimmt das Update Dateien bis 250 MB an, damit weitere Sprachen Platz haben.
