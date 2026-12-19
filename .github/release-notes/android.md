@@ -1,3 +1,8 @@
+## Neu in 2.21.1
+- **Update wieder möglich:** 2.21.0 war mit 64 MB grösser, als ältere Versionen beim Update annehmen (60 MB), deshalb kam «Falsche Datei.». Die Übersetzungen der Oberfläche liegen jetzt gepackt in der App (jeder Originaltext nur einmal), die App-Datei ist dadurch 53,6 MB statt 67,2 MB. Es fällt nichts weg.
+- Ab dieser Version nimmt das Update Dateien bis 250 MB an, damit weitere Sprachen Platz haben.
+- Die Überschrift «Verpasste Termine» auf der Startseite ist jetzt in allen Sprachen übersetzt.
+
 ## Neu in 2.21.0
 - **Drei neue Sprachen: Svenska, Norsk (Bokmål) und Íslenska.** Oberfläche, Kundendokumente (Rechnung, Mahnungen, Offerte, Rapporte), die Formulare SR und IA, E-Mail- und SMS-Vorlagen in der Sprache des Kunden sowie der Messenger mit eigener Anleitung. Die App jetzt in 22 Sprachen; die App-Anleitung gibt es für die neuen Sprachen auf Englisch.
 - **Schweden, Norwegen und Island** als Land der Firma: Währung SEK, NOK oder ISK, MWST-Sätze zur Auswahl und die Pflichten des Landes (E-Rechnung über Peppol, Kasse). Im Umsteigen wird «Svenska», «Norsk» oder «Íslenska» in der Spalte Sprache erkannt.

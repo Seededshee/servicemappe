@@ -1,4 +1,4 @@
-DAVID’S APP 2.21.0 – LIES MICH ZUERST
+DAVID’S APP 2.21.1 – LIES MICH ZUERST
 ==================================
 
 22 SPRACHEN
@@ -21,6 +21,12 @@ die eigene Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.21.1: UPDATE WIEDER MÖGLICH
+  Update      2.21.0 war mit 64 MB zu gross für das Update älterer
+              Versionen («Falsche Datei.»). Die Übersetzungen liegen
+              jetzt gepackt in der App: 53,6 MB, nichts fällt weg.
+              Neu nimmt das Update Dateien bis 250 MB an.
 
 NEU IN 2.21: SCHWEDISCH, NORWEGISCH UND ISLÄNDISCH
   Sprachen    Svenska, Norsk (Bokmål) und Íslenska: Oberfläche,
@@ -137,10 +143,10 @@ eigenen freien Lizenzen, siehe rechtliches/THIRD_PARTY_NOTICES.md.)
 
 WELCHE DATEI BRAUCHE ICH?
 -------------------------
-  Davids-APP-2.21.0.apk          →  Android-Handy oder -Tablet
+  Davids-APP-2.21.1.apk          →  Android-Handy oder -Tablet
                                  (ab Android 7.0)
-  Davids-APP-2.21.0-Setup.exe    →  Windows 10 oder 11, 64 Bit
-  Davids-APP-2.21.0-Mac.dmg      →  Mac ab macOS 12, Apple-Chip
+  Davids-APP-2.21.1-Setup.exe    →  Windows 10 oder 11, 64 Bit
+  Davids-APP-2.21.1-Mac.dmg      →  Mac ab macOS 12, Apple-Chip
                                  oder Intel (Vorschau)
   Davids-APP_v…_….html        →  PC im Browser (Chrome oder Edge)
 
