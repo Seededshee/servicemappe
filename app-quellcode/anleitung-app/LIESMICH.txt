@@ -1,18 +1,23 @@
-Anleitung zur App – Quelle für die Übersetzungen (EN, IT, FR)
+Anleitung zur App – Quelle für alle 28 Sprachen
 
-Die deutsche Anleitung in der App ist das bisherige PDF. Für Englisch,
-Italienisch und Französisch wird dasselbe Layout hier aus Texten neu erzeugt.
-Die Bilder (img/) stammen aus der deutschen Anleitung und zeigen die
-deutsche Oberfläche.
+Die Anleitung entsteht aus Texten: de.py ist die deutsche Vorlage, jede weitere
+Sprache hat ihre eigene Datei (en.py, fr.py, ja.py …). Die Bilder (img/) zeigen
+die deutsche Oberfläche und sind für alle Sprachen gleich.
 
-Erzeugen (Python 3 mit Playwright und Chromium, Schrift Inter installiert):
-  python3 gen.py en 2.8.6 && python3 topdf.py en     -> ANL_en.pdf
-  (gleich für it und fr; de.py ist die deutsche Textvorlage)
+Erzeugen (Python 3, Playwright mit Chromium, fontTools, qpdf; Schrift Inter,
+für Japanisch und Chinesisch Noto Sans CJK, für Thai Noto Sans Thai):
+  ./alle.sh 2.24.1    -> ANL_xx.pdf (ganz, für anleitungen/sprachen/)
+                         ANLT_xx.pdf und ANLT_xx.json (ohne Bilder, für die App)
+  ./appdaten.sh       -> app/: verdichtete PDFs ohne Bilder, Lage der Bilder,
+                         die Bilder einmal
 
-Texte ändern: nur in de.py / en.py / it.py / fr.py.
-  **fett**, [[dunkler Knopf]], [(heller Knopf)]
+Texte ändern: nur in den Sprachdateien.
+  **fett**, [[dunkler Knopf]], [(heller Knopf)], {{Admin › Menü › Seite}}
+  Knöpfe und Menüs auf Deutsch schreiben: gen.py setzt die Beschriftung der App
+  in der jeweiligen Sprache ein (aus ui_anleitung.json). So stimmt die
+  Anleitung immer mit der App überein.
 
-Die App zeigt die Anleitung in der Sprache des Geräts (Deutsch, Englisch,
-Französisch, Italienisch). Für alle weiteren Sprachen, auch Russisch,
-erscheint die englische Fassung. Weitere Übersetzungen der Anleitung sind
-nicht vorgesehen.
+In der App: Pro Sprache steckt das PDF ohne Bilder in der App, die Bilder nur
+einmal. Beim Anzeigen oder Herunterladen setzt die App die Bilder mit pdf-lib
+an ihren Platz (spart rund 25 MB). Der Dateiname trägt das Wort für
+«Anleitung» in der jeweiligen Sprache, z. B. Guide_EN_App-2.24.1_2026-12-20.pdf.

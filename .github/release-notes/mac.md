@@ -1,3 +1,13 @@
+## Neu in 2.24.1
+- **Anleitung zur App in allen 28 Sprachen:** 14 Seiten mit Bildern, neu mit einer Seite zur E-Mail und am Schluss «Dein Land» mit dem, was die App in den Ländern der Sprache kann. In der App unter Mehr › Anleitung zur App (in der Sprache des Geräts, zum Lesen mit Suche oder als PDF), auf GitHub im Ordner anleitungen/sprachen. Der Dateiname trägt das Wort der Sprache, z. B. «Guide_EN_…» oder «取扱説明書_JA_…».
+- **E-Mails nach Kunde und Auftrag:** Die Suche findet E-Mails auch über den Kunden (Name, Firma, Kundennummer) und den Auftrag (Nummer). Unter dem Suchfeld stehen passende Kunden und Aufträge; antippen zeigt alle ihre E-Mails, «Alle zuordnen» ordnet die noch freien zu. Automatisch zugeordnet wird jetzt auch rückwirkend (Antwort auf eine E-Mail der App, Adresse eines Kunden, Auftragsnummer im Betreff). In einer E-Mail: Kunde oder Auftrag suchen oder einen Vorschlag antippen, danach gleich den Auftrag wählen.
+- **Aufgeräumte Ordner:** Links nur noch Posteingang, Ungelesen, Mit Anhängen, Gesendet, Webseite und Shop, dazu Rundschreiben, Konto verbinden und Einstellungen. Ein leerer Ordner zeigt «Der Ordner ist leer.».
+- **Ohne verbundenes Konto** fällt beim Schreiben das Feld «Von» weg: Die Mail-App des Geräts sendet mit ihrer eigenen Adresse.
+- **Rundschreiben:** Jedes Paket (40 Adressen als Blindkopie) geht wahlweise direkt über das Konto oder mit der Mail-App.
+- **Japanische Namen:** Familienname zuerst nur bei japanischen Namen, bei anderen Namen der Vorname.
+- **Slowenien:** Hinweis zur Kasse mit Fiskalisierung (FURS) und E-Rechnung zwischen Firmen ab 1.1.2028, in allen Sprachen.
+- Letzte deutsche Reste übersetzt (Hinweis «Gerät gesperrt», Zeiterfassung «Sollzeit»).
+
 ## Neu in 2.24.0
 - **Zwei neue Sprachen: 日本語 (Japanisch) und ไทย (Thai).** Oberfläche, Kundendokumente (Rechnung, Mahnungen, Offerte, Rapporte, Gutschrift) mit eigener Schrift, die Formulare SR und IA, E-Mail- und SMS-Vorlagen in der Sprache des Kunden sowie der Messenger mit eigener Anleitung. Japanisch mit «Name 様» und Datum 2026年12月19日, Thai mit «เรียน คุณ …» und dem Jahr im buddhistischen Kalender (2569). Die App jetzt in 28 Sprachen; die App-Anleitung gibt es für die neuen Sprachen auf Englisch.
 - **Japan und Thailand:** Sprache des Landes für die Dokumente, Währung JPY (ohne Nachkommastellen) oder THB, MWST-Sätze zur Auswahl (Japan 10 / 8 %, Thailand 7 %), Länderhinweise zu qualifizierter Rechnung bzw. Steuerrechnung. Im Umsteigen wird «日本語» oder «ไทย» in der Spalte Sprache erkannt.

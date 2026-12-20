@@ -1,6 +1,6 @@
-DAVID’S APP 2.24.0 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.24.1 – AUSFÜHRLICHE ANLEITUNG
 ========================================
-Stand: 19. Dezember 2026
+Stand: 20. Dezember 2026
 
 Inhalt
   1.  Was ist David’s APP? Für wen ist sie?
@@ -400,6 +400,9 @@ Startseite «Heute»
 Hilfe in der App
   Das kleine ? neben Texten erklärt, was gemeint ist.
   ⋯ oben rechts öffnet weitere Funktionen.
+  Mehr › Anleitung zur App: die bebilderte Anleitung (14 Seiten)
+  und die Anleitung zum Messenger, in der Sprache des Geräts (ab
+  2.24.1 in allen 28 Sprachen), zum Lesen mit Suche oder als PDF.
   Was du nicht siehst, ist für deine Rolle gesperrt – Absicht,
   kein Fehler.
 
@@ -492,9 +495,11 @@ E-Mail und SMS an Kunden (ab 2.17)
   • Aufbau wie in einer Mail-App (ab 2.22.2): Die E-Mails stehen nach
     Tagen (Heute, Gestern, Datum) mit Absender, Zeit, Betreff, den
     ersten Zeilen und den Anhängen. Oben links ☰ öffnet die Ordner:
-    Posteingang, Ungelesen, Mit Anhängen, Kunden, Nicht zugeordnet,
-    Erledigt, Gesendet, Webseite und Shop, dazu Rundschreiben, Konto
-    verbinden und Einstellungen. Oben rechts Suchen und Abrufen.
+    Posteingang, Ungelesen, Mit Anhängen, Gesendet, Webseite und
+    Shop, dazu Rundschreiben, Konto verbinden und Einstellungen (ab
+    2.24.1 ohne «Kunden», «Nicht zugeordnet» und «Erledigt»). Ein
+    leerer Ordner zeigt «Der Ordner ist leer.». Oben rechts Suchen
+    und Abrufen.
   • Neue E-Mail: der Stift unten rechts, oder «E-Mail an Kunden» im
     Auftrag, beim Kunden und bei den Terminen.
   • An: Name oder Adresse eintippen, die App schlägt Kunden,
@@ -502,7 +507,9 @@ E-Mail und SMS an Kunden (ab 2.17)
     «Kopie und Blindkopie».
   • Von: das eigene E-Mail-Konto oder ein gemeinsames Konto. Ist es
     auf diesem Gerät angemeldet, geht die E-Mail mit «Senden» direkt
-    hinaus; sonst mit «Mit Mail-App senden».
+    hinaus; sonst mit «Mit Mail-App senden». Ist auf dem Gerät kein
+    Konto angemeldet, fehlt das Feld «Von» (ab 2.24.1): Die Mail-App
+    des Geräts sendet mit ihrer eigenen Adresse.
   • Vorlage: Termin bestätigen, Erinnerung, Verschiebung, Gerät
     abholbereit, Rückfrage, Dank nach Abschluss. Die App setzt
     Anrede, Auftrag, Datum und Signatur ein, in der Sprache des
@@ -522,6 +529,9 @@ E-Mail und SMS an Kunden (ab 2.17)
     telefoniert.
   • Rundschreiben: eine E-Mail an viele Kunden als Blindkopie in
     Paketen zu 40 Adressen (Werbung nur an Kunden mit Zustimmung).
+    Jedes Paket geht mit «Senden» direkt über das angemeldete Konto
+    (Kopie im Ordner «Gesendet») oder mit «Mit Mail-App senden»
+    (ab 2.24.1 beides). Mit mehreren Konten oben «Von» wählen.
   • Alle Mail-Einstellungen auf einer Seite: E-Mail › Einstellungen
     mit Konten, Geschäftsadresse (Admin), Signatur (Funktion,
     Direktnummer, eigene Signatur) und Vorlagen (Admin).
@@ -587,14 +597,27 @@ Eingang (ab 2.20)
     Geräten). Anhänge und die Originalansicht lädt die App beim
     Öffnen vom Anbieter; Bilder aus dem Internet erst auf Wunsch.
   • Zuordnung: Die App ordnet selbst zu – dem Kunden über die
-    Absender-Adresse, dem Auftrag, wenn jemand auf eine Mail aus der
-    App antwortet oder die Auftragsnummer im Betreff steht. «Zuordnen»
-    ändert das von Hand; «Als Auftrag übernehmen» legt einen Auftrag
-    an (bei Bedarf auch den Kunden).
+    Absender- oder Antwortadresse, dem Auftrag, wenn jemand auf eine
+    Mail aus der App antwortet oder die Auftragsnummer im Betreff
+    steht (beim bekannten Kunden auch im Text). Ab 2.24.1 auch
+    rückwirkend: Kommt ein Kunde, eine Adresse oder ein Auftrag dazu,
+    ordnet die App ältere E-Mails nach. Was jemand von Hand zugeordnet
+    oder gelöst hat, bleibt so.
+  • Von Hand: in der E-Mail «Zuordnen», dann Kunde oder Auftrag
+    suchen oder einen Vorschlag antippen (gleiche Firmen-Domain, Name,
+    Auftragsnummer im Text); nach dem Kunden stehen gleich seine
+    Aufträge zum Antippen. «Als Auftrag übernehmen» legt einen
+    Auftrag an (bei Bedarf auch den Kunden).
+  • Nach Kunde oder Auftrag suchen (ab 2.24.1): Die Suche oben findet
+    E-Mails auch über den Kunden (Name, Firma, Kundennummer) und den
+    Auftrag (Nummer). Unter dem Suchfeld stehen passende Kunden und
+    Aufträge mit der Zahl ihrer E-Mails. Antippen zeigt alle, auch
+    die noch nicht zugeordneten von der Adresse des Kunden oder mit
+    der Auftragsnummer; «Alle zuordnen» ordnet diese zu.
   • Die E-Mails stehen im Protokoll des Kunden («E-Mail und SMS») und
     im Verlauf des Auftrags, zusammen mit den gesendeten.
-  • Ordner (☰): Posteingang, Ungelesen, Mit Anhängen, Kunden, Nicht
-    zugeordnet, Erledigt; mit mehreren Konten oben im Menü ein Konto
+  • Ordner (☰): Posteingang, Ungelesen, Mit Anhängen, Gesendet,
+    Webseite und Shop; mit mehreren Konten oben im Menü ein Konto
     wählen. Die Suche findet auch Namen von Anhängen.
   • Antworten, Allen antworten, Weiterleiten (mit Anhängen).
   • IMAP: «gelesen» gilt auch auf dem Server. POP3: nur in der App.
@@ -613,7 +636,8 @@ Eingang von Webseite und Shop (ab 2.18)
     den Artikeln an (Zuordnung über die Art.-Nr. = SKU im Shop).
     «Vom Lager abbuchen» bucht die Mengen aus (nur Admin).
     «Antworten» bestätigt die Bestellung per E-Mail.
-  • Erledigte Einträge stehen unter «Erledigt». «Löschen» entfernt
+  • Erledigte Einträge stehen im Ordner Webseite und Shop unter
+    «Erledigt». «Löschen» entfernt
     Werbung oder Tests auf allen Geräten.
   Lehrlinge sehen den Eingang nicht.
 

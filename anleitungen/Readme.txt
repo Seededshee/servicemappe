@@ -1,4 +1,4 @@
-DAVID’S APP 2.24.0 – LIES MICH ZUERST
+DAVID’S APP 2.24.1 – LIES MICH ZUERST
 ==================================
 
 28 SPRACHEN
@@ -22,6 +22,43 @@ die eigene Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.24.1: ANLEITUNG IN 28 SPRACHEN, E-MAILS NACH KUNDE
+  Anleitung   Die Anleitung zur App gibt es jetzt in allen 28
+              Sprachen: 14 Seiten mit Bildern, neu mit einer Seite
+              zur E-Mail und am Schluss einer Seite «Dein Land» mit
+              dem, was die App in den Ländern dieser Sprache kann.
+              In der App unter Mehr › Anleitung zur App (in der
+              Sprache des Geräts), auf GitHub im Ordner
+              anleitungen/sprachen. Der Dateiname trägt das Wort
+              der Sprache, z. B. Guide_EN_… oder 取扱説明書_JA_….
+  E-Mail      Links stehen nur noch Ordner, die etwas Eigenes
+              zeigen: Posteingang, Ungelesen, Mit Anhängen,
+              Gesendet, Webseite und Shop, dazu Rundschreiben,
+              Konto verbinden und Einstellungen. «Kunden», «Nicht
+              zugeordnet» und «Erledigt» sind weg; erledigte
+              E-Mails stehen wieder im Posteingang. Ein leerer
+              Ordner zeigt «Der Ordner ist leer.».
+  Zuordnen    Die Suche findet E-Mails auch über den Kunden (Name,
+              Firma, Kundennummer) und den Auftrag (Nummer). Unter
+              dem Suchfeld stehen passende Kunden und Aufträge:
+              antippen zeigt alle ihre E-Mails, «Alle zuordnen»
+              ordnet die noch freien zu. Automatisch zugeordnet
+              wird auch rückwirkend: Antwort auf eine E-Mail der
+              App, Adresse eines Kunden, Auftragsnummer im Betreff.
+              In einer E-Mail: Kunde oder Auftrag suchen oder einen
+              Vorschlag antippen, danach gleich den Auftrag wählen.
+  Senden      Ohne verbundenes Konto fällt das Feld «Von» weg: die
+              Mail-App des Geräts sendet mit ihrer eigenen Adresse.
+  Rundschreiben
+              Jedes Paket (40 Adressen als Blindkopie) lässt sich
+              direkt über das Konto oder mit der Mail-App senden.
+  Namen       Auf Japanisch steht bei japanischen Namen der
+              Familienname zuerst, bei anderen Namen der Vorname.
+  Slowenien   Hinweis zur Kasse: Fiskalisierung (FURS); E-Rechnung
+              zwischen Firmen Pflicht ab 1.1.2028.
+  Sprachen    Letzte deutsche Reste übersetzt (Hinweis «Gerät
+              gesperrt», Zeiterfassung «Sollzeit»).
 
 NEU IN 2.24.0: JAPANISCH UND THAI
   Sprachen    日本語 (Japanisch) und ไทย (Thai): Oberfläche,
@@ -295,10 +332,10 @@ eigenen freien Lizenzen, siehe rechtliches/THIRD_PARTY_NOTICES.md.)
 
 WELCHE DATEI BRAUCHE ICH?
 -------------------------
-  Davids-APP-2.24.0.apk          →  Android-Handy oder -Tablet
+  Davids-APP-2.24.1.apk          →  Android-Handy oder -Tablet
                                  (ab Android 7.0)
-  Davids-APP-2.24.0-Setup.exe    →  Windows 10 oder 11, 64 Bit
-  Davids-APP-2.24.0-Mac.dmg      →  Mac ab macOS 12, Apple-Chip
+  Davids-APP-2.24.1-Setup.exe    →  Windows 10 oder 11, 64 Bit
+  Davids-APP-2.24.1-Mac.dmg      →  Mac ab macOS 12, Apple-Chip
                                  oder Intel (Vorschau)
   Davids-APP_v…_….html        →  PC im Browser (Chrome oder Edge)
 

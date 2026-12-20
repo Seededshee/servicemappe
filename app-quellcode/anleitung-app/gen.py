@@ -2,20 +2,51 @@ import html, re, sys, importlib, base64, os
 ROOT = os.path.dirname(os.path.abspath(__file__))
 IMG = ROOT + '/img/'
 
+CHIP = {}
+MISS = set()
+VALS = set()
+def uimap(t):
+    if not CHIP: return t
+    if t in CHIP: return CHIP[t]
+    if t not in VALS and t.replace('’', "'") not in VALS and re.search('[A-Za-zÄÖÜäöü]', t): MISS.add(t)
+    return t
+def chipmap(m, cls):
+    t = html.unescape(m.group(1))
+    return '<span class="%s">%s</span>' % (cls, html.escape(uimap(t), quote=False))
+def pathmap(m):
+    t = html.unescape(m.group(1))
+    return html.escape(' › '.join(uimap(x) for x in t.split(' › ')), quote=False)
+
 def md(s):
     s = html.escape(s, quote=False).replace('&lt;br&gt;', '<br>')
     s = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', s)
-    s = re.sub(r'\[\[(.+?)\]\]', r'<span class="chip">\1</span>', s)
-    s = re.sub(r'\[\((.+?)\)\]', r'<span class="chip2">\1</span>', s)
+    s = re.sub(r'\[\[(.+?)\]\]', lambda m: chipmap(m, 'chip'), s)
+    s = re.sub(r'\[\((.+?)\)\]', lambda m: chipmap(m, 'chip2'), s)
+    s = re.sub(r'\{\{(.+?)\}\}', pathmap, s)
     return s
 
+_UI = None
+def ui_dict(lg):
+    # Beschriftungen der App (Knöpfe, Menüs) in der Sprache der Anleitung
+    global _UI
+    lg = lg.split('-')[0]
+    if lg == 'de': return {}
+    if _UI is None:
+        import json
+        f = ROOT + '/ui_anleitung.json'
+        if not os.path.exists(f): f = '/home/claude/i18n/ui_all.json'
+        j = json.load(open(f, encoding='utf-8'))
+        _UI = j.get('d', j)
+    return _UI.get(lg, {})
+
 def img(name):
-    return 'data:image/jpeg;base64,' + base64.b64encode(open(IMG + name, 'rb').read()).decode()
+    # data-n: Name des Bildes, damit die App die Bilder einmal mitführt und in die Seiten setzt (Option A)
+    return 'data:image/jpeg;base64,' + base64.b64encode(open(IMG + name, 'rb').read()).decode() + '" data-n="' + name
 
 CSS = """
-@font-face{font-family:I;src:url(file:///usr/share/fonts/opentype/inter/Inter-Regular.otf);font-weight:400}
-@font-face{font-family:I;src:url(file:///usr/share/fonts/opentype/inter/Inter-SemiBold.otf);font-weight:600}
-@font-face{font-family:I;src:url(file:///usr/share/fonts/opentype/inter/Inter-Bold.otf);font-weight:700}
+@font-face{font-family:I;src:url(file://FONTDIR/Inter-Regular.ttf);font-weight:400}
+@font-face{font-family:I;src:url(file://FONTDIR/Inter-SemiBold.ttf);font-weight:600}
+@font-face{font-family:I;src:url(file://FONTDIR/Inter-Bold.ttf);font-weight:700}
 @page{size:595.28pt 841.89pt;margin:0}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:I,'DejaVu Sans',sans-serif;color:#0c2a2f;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -41,7 +72,7 @@ ol.st li:before{content:counter(s);position:absolute;left:0;top:1pt;width:12.5pt
 .box p{font-size:9pt;line-height:1.5}
 .box.warn{border-color:#d9962b;background:#fbefdc}.box.warn .k{color:#a76712}
 .box.tip{border-color:#25684a;background:#e5f1e8}.box.tip .k{color:#25684a}
-.shot{border-radius:5pt;box-shadow:0 1pt 5pt rgba(12,42,47,.22);border:0.6pt solid #c9dbdd;display:block}
+.shot{border-radius:5pt;box-shadow:0 1.2pt 0 rgba(12,42,47,.13);border:0.6pt solid #c3d6d9;display:block}
 .cap{font-size:7.3pt;color:#6b8a8e;text-align:center;margin-top:5pt}
 .abs{position:absolute}
 table.t{border-collapse:collapse;width:100%}
@@ -62,9 +93,20 @@ table.t td{font-size:8.6pt;line-height:1.45;padding:5pt 6pt;border-bottom:0.6pt 
 .cover h1{position:absolute;left:51pt;top:186pt;margin:0;font-size:44pt;line-height:1.1;color:#fff;letter-spacing:-0.5pt}
 .cover .sub{position:absolute;left:51pt;top:298pt;font-size:15pt;color:#cfe7e9}
 .cover .in{position:absolute;left:51pt;top:345pt;width:345pt;font-size:10.5pt;line-height:1.6;color:#e3f1f2}
-.cover .ph{position:absolute;width:142pt;border-radius:7pt;box-shadow:0 6pt 18pt rgba(0,0,0,.35)}
+.cover .ph{position:absolute;width:142pt;border-radius:7pt;box-shadow:0 4pt 0 rgba(0,0,0,.22)}
 .cover .bt{position:absolute;bottom:24pt;left:51pt;right:51pt;font-size:7.8pt;line-height:1.45;color:#bfdde0;display:flex;justify-content:space-between;align-items:flex-start;gap:16pt;border-top:0.6pt solid rgba(255,255,255,.25);padding-top:8pt}.cover .bt span:first-child{white-space:nowrap}.cover .bt span:last-child{text-align:right;max-width:290pt}
 """
+
+RTL_CSS = '.steps,.boxes2{direction:rtl;text-align:right}'
+
+def cjk_css(lang):
+    # ja/zh: eigene Teilmenge der Noto-CJK-Schrift (siehe cjkfont.py), sonst die installierte Schrift
+    lg = lang.split('-')[0]
+    f = ROOT + '/fonts/CJK_%s-Regular.ttf' % lg
+    if lg not in ('ja', 'zh') or not os.path.exists(f): return ''
+    return ('@font-face{font-family:CJK;src:url(file://%s/fonts/CJK_%s-Regular.ttf);font-weight:400 500}'
+            '@font-face{font-family:CJK;src:url(file://%s/fonts/CJK_%s-Bold.ttf);font-weight:600 900}'
+            'body{font-family:I,CJK,sans-serif}') % (ROOT, lg, ROOT, lg)
 
 def page(L, v, n, sec, body):
     return ('<div class="pg"><div class="hd"><b>%s</b><span>%s</span></div>%s'
@@ -86,18 +128,22 @@ def two_shots(p, caps, top=159, h=316):
 def title(L, k): return '<h1>%s</h1><div class="lead">%s</div>' % (md(L[k + '_t']), md(L[k + '_l']))
 
 def build(L, v):
+    global CHIP, VALS
+    CHIP = dict(ui_dict(L.get('ui', L['lang'])))
+    CHIP.update(L.get('ui_extra', {}))
+    VALS = set(CHIP.values())
     P = []
     # 1 Titelseite
-    icon = 'data:image/png;base64,' + base64.b64encode(open(IMG + 'icon.png', 'rb').read()).decode()
+    icon = 'data:image/png;base64,' + base64.b64encode(open(IMG + 'icon.png', 'rb').read()).decode() + '" data-n="icon.png'
     P.append('<div class="pg cover"><img class="ic" src="%s"><div class="lab">DAVID’S APP</div><h1>%s</h1><div class="sub">%s</div><div class="in">%s</div>'
-             '<img class="ph" src="%s" style="left:250pt;top:405pt"><img class="ph" src="%s" style="left:408pt;top:468pt">'
+             '<img class="ph ph1" src="%s" style="left:250pt;top:405pt"><img class="ph ph2" src="%s" style="left:408pt;top:468pt">'
              '<div class="bt"><span>%s</span><span>%s</span></div></div>' % (
                  icon, L['c_title'], md(L['c_sub']), md(L['c_intro']), img('p1_0.jpg'), img('p1_1.jpg'),
                  L['c_ver'].format(v=v, d=L['date']), md(L['c_note'])))
     # 2
-    fl = ''.join(('<div class="a">›</div>' if i else '') + '<div class="f"><b>%s</b><span>%s</span></div>' % (md(a), md(b)) for i, (a, b) in enumerate(L['p2_flow']))
+    fl = ''.join(('<div class="a">%s</div>' % L.get('arrow','›') if i else '') + '<div class="f"><b>%s</b><span>%s</span></div>' % (md(a), md(b)) for i, (a, b) in enumerate(L['p2_flow']))
     toc = ''
-    cols = [L['toc'][0:1], L['toc'][1:3]]
+    cols = [L['toc'][0:1], L['toc'][1:]]
     for col in cols:
         toc += '<div style="flex:1">'
         for i, (h, items) in enumerate(col):
@@ -158,7 +204,19 @@ def build(L, v):
     b += '<div class="abs" style="left:43pt;top:159pt;width:325pt"><h3>%s</h3>%s<h3 style="margin-top:10pt">%s</h3>%s<h3 style="margin-top:10pt">%s</h3><p>%s</p><h3 style="margin-top:10pt">%s</h3><p>%s</p>%s</div>' % (
         md(L['p10_h1']), ul(L['p10_li']), md(L['p10_h2']), ol(L['p10_steps']), md(L['p10_h3']), md(L['p10_p3']), md(L['p10_h4']), md(L['p10_p4']), box(L, 'MERKE', L['p10_merke']))
     P.append(page(L, v, 10, 'sec_arb', b))
-    # 11
+    # 11 E-Mail
+    if 'pm_t' in L:
+        b = title(L, 'pm') + ('<div class="abs" style="left:43pt;top:159pt;width:146pt"><img class="shot" src="%s" style="width:146pt"><div class="cap">%s</div></div>'
+             '<div class="abs" style="left:211pt;top:159pt;width:146pt"><img class="shot" src="%s" style="width:146pt"><div class="cap">%s</div></div>') % (
+             img('pm_0.jpg'), md(L['pm_cap'][0]), img('pm_1.jpg'), md(L['pm_cap'][1]))
+        b += '<div class="abs" id="rm" style="left:373pt;top:159pt;width:179pt">%s%s</div>' % (ol(L['pm_steps']), box(L, 'MERKE', L['pm_merke']))
+        b += '<div class="abs" data-after="rm" style="left:43pt;top:532pt;width:245pt"><h3>%s</h3><p>%s</p><h3 style="margin-top:10pt">%s</h3><p>%s</p></div>' % (
+            md(L['pm_h1']), md(L['pm_p1']), md(L['pm_h2']), md(L['pm_p2']))
+        b += '<div class="abs" data-after="rm" style="left:307pt;top:532pt;width:245pt"><h3>%s</h3><p>%s</p>%s</div>' % (
+            md(L['pm_h3']), md(L['pm_p3']), box(L, 'TIPP', L['pm_tipp']) if L.get('pm_tipp') else '')
+        P.append(page(L, v, 11, 'sec_arb', b))
+    NR = len(P) + 1
+    # 12 (früher 11)
     ck = lambda x: '<td class="ck">✔</td>' if x else '<td class="cx">✖</td>'
     rows = ''.join('<tr><td>%s</td>%s%s%s</tr>' % (md(a), ck(x), ck(y), ck(z)) for a, x, y, z in L['p11_rows'])
     th = L['p11_th']
@@ -166,18 +224,28 @@ def build(L, v):
     b += '<div class="abs" style="left:43pt;top:143pt;width:325pt"><table class="t"><tr><th>%s</th><th style="text-align:center;width:12%%">%s</th><th style="text-align:center;width:17%%">%s</th><th style="text-align:center;width:14%%">%s</th></tr>%s</table>' % (th[0], th[1], th[2], th[3], rows)
     b += '<h3 style="margin-top:14pt">%s</h3><p>%s</p><h3 style="margin-top:10pt">%s</h3><p>%s</p><h3 style="margin-top:10pt">%s</h3><p>%s</p>%s</div>' % (
         md(L['p11_h1']), md(L['p11_p1']), md(L['p11_h2']), md(L['p11_p2']), md(L['p11_h3']), md(L['p11_p3']), box(L, 'MERKE', L['p11_merke']))
-    P.append(page(L, v, 11, 'sec_adm', b))
-    # 12
+    P.append(page(L, v, NR, 'sec_adm', b))
+    # 13 (früher 12)
     rows = ''.join('<tr><td style="width:118pt"><b>%s</b></td><td>%s</td></tr>' % (md(a), md(c)) for a, c in L['p12_rows'])
     b = title(L, 'p12') + '<table class="t" style="margin-top:16pt">%s</table>' % rows
-    b += '<div style="display:flex;gap:20pt;margin-top:22pt"><div class="box" style="flex:1"><div class="k">%s</div><p>%s</p></div><div class="box tip" style="flex:1"><div class="k">%s</div><p>%s</p></div></div>' % (
+    boxes = '<div class="boxes2" style="display:flex;gap:20pt;margin-top:22pt"><div class="box" style="flex:1"><div class="k">%s</div><p>%s</p></div><div class="box tip" style="flex:1"><div class="k">%s</div><p>%s</p></div></div>' % (
         L['p12_b1h'], md(L['p12_b1']), L['p12_b2h'], md(L['p12_b2']))
-    P.append(page(L, v, 12, 'sec_adm', b))
+    if 'pl_t' not in L: b += boxes
+    P.append(page(L, v, NR + 1, 'sec_adm', b))
+    # 14 Land
+    if 'pl_t' in L:
+        rows = ''.join('<tr><td style="width:118pt"><b>%s</b></td><td>%s</td></tr>' % (md(a), md(c)) for a, c in L['pl_rows'])
+        b = title(L, 'pl') + '<table class="t" style="margin-top:16pt"><tr><th style="width:118pt">%s</th><th>%s</th></tr>%s</table>' % (L['pl_th'][0], L['pl_th'][1], rows)
+        b += '<div class="box warn" style="margin-top:14pt"><div class="k">%s</div><p>%s</p></div>' % (L['ACHTUNG'] if 'pl_k' not in L else L['pl_k'], md(L['pl_box']))
+        if L.get('pl_steps'):
+            b += '<div class="steps"><h3 style="margin-top:20pt">%s</h3><div style="columns:2;column-gap:22pt">%s</div></div>' % (md(L['pl_h']), ol(L['pl_steps']).replace('<li>', '<li style="break-inside:avoid">'))
+        b += boxes
+        P.append(page(L, v, NR + 2, 'sec_land' if 'sec_land' in L else 'sec_adm', b))
     return '<!DOCTYPE html><html lang="%s"><head><meta charset="utf-8"><title>%s</title><style>%s</style></head><body>%s</body></html>' % (
-        L['lang'], html.escape(L['doc_title']), CSS, ''.join(P))
+        L['lang'], html.escape(L['doc_title']), CSS.replace('FONTDIR', ROOT + '/fonts') + L.get('css','') + cjk_css(L['lang']) + (RTL_CSS if L['lang'] in ('ar', 'fa') else ''), ''.join(P))
 
 if __name__ == '__main__':
     lg, v = sys.argv[1], sys.argv[2]
     L = importlib.import_module(lg).L
     open(ROOT + '/out_%s.html' % lg, 'w', encoding='utf-8').write(build(L, v))
-    print('ok', lg)
+    print('ok', lg, ('FEHLT IM UI: ' + ' | '.join(sorted(MISS))) if MISS else '')
