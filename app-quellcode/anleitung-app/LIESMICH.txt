@@ -1,4 +1,4 @@
-Anleitung zur App – Quelle für alle 28 Sprachen
+Anleitung zur App – Quelle für alle 32 Sprachen
 
 Die Anleitung entsteht aus Texten: de.py ist die deutsche Vorlage, jede weitere
 Sprache hat ihre eigene Datei (en.py, fr.py, ja.py …). Die Bilder (img/) zeigen
@@ -6,7 +6,7 @@ die deutsche Oberfläche und sind für alle Sprachen gleich.
 
 Erzeugen (Python 3, Playwright mit Chromium, fontTools, qpdf; Schrift Inter,
 für Japanisch und Chinesisch Noto Sans CJK, für Thai Noto Sans Thai):
-  ./alle.sh 2.24.1    -> ANL_xx.pdf (ganz, für anleitungen/sprachen/)
+  ./alle.sh 2.25.1    -> ANL_xx.pdf (ganz, für anleitungen/sprachen/)
                          ANLT_xx.pdf und ANLT_xx.json (ohne Bilder, für die App)
   ./appdaten.sh       -> app/: verdichtete PDFs ohne Bilder, Lage der Bilder,
                          die Bilder einmal
@@ -20,4 +20,4 @@ Texte ändern: nur in den Sprachdateien.
 In der App: Pro Sprache steckt das PDF ohne Bilder in der App, die Bilder nur
 einmal. Beim Anzeigen oder Herunterladen setzt die App die Bilder mit pdf-lib
 an ihren Platz (spart rund 25 MB). Der Dateiname trägt das Wort für
-«Anleitung» in der jeweiligen Sprache, z. B. Guide_EN_App-2.24.1_2026-12-20.pdf.
+«Anleitung» in der jeweiligen Sprache, z. B. Guide_EN_App-2.25.1_2026-12-23.pdf.

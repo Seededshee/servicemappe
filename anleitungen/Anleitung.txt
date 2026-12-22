@@ -1,6 +1,6 @@
-DAVID’S APP 2.25.0 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.25.1 – AUSFÜHRLICHE ANLEITUNG
 ========================================
-Stand: 22. Dezember 2026
+Stand: 23. Dezember 2026
 
 Inhalt
   1.  Was ist David’s APP? Für wen ist sie?
@@ -401,9 +401,8 @@ Hilfe in der App
   Das kleine ? neben Texten erklärt, was gemeint ist.
   ⋯ oben rechts öffnet weitere Funktionen.
   Mehr › Anleitung zur App: die bebilderte Anleitung (14 Seiten)
-  und die Anleitung zum Messenger, in der Sprache des Geräts (in 28
-  Sprachen; Afrikaans, isiZulu, Sesotho und isiXhosa vorerst auf
-  Englisch), zum Lesen mit Suche oder als PDF.
+  und die Anleitung zum Messenger, in der Sprache des Geräts (in
+  allen 32 Sprachen), zum Lesen mit Suche oder als PDF.
   Was du nicht siehst, ist für deine Rolle gesperrt – Absicht,
   kein Fehler.
 

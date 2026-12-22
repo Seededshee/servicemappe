@@ -3,7 +3,7 @@ L = {
 'doc_title': 'David’s APP – Upute za aplikaciju',
 'hdr': 'DAVID’S APP · UPUTE',
 'foot': 'David’s APP · Upute za aplikaciju · Verzija {v} · Stanje {d}',
-'date': '20. prosinca 2026.',
+'date': '23. prosinca 2026.',
 'sec_ueb': 'PREGLED',
 'sec_grund': 'OSNOVE',
 'sec_arb': 'RAD',

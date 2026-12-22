@@ -3,7 +3,7 @@ L = {
 'doc_title': 'David’s APP – Itọsọna ohun elo',
 'hdr': 'DAVID’S APP · ITỌSỌNA',
 'foot': 'David’s APP · Itọsọna ohun elo · Ẹya {v} · Titi di {d}',
-'date': '20 Oṣu Kejila 2026',
+'date': '23 Oṣu Kejila 2026',
 'sec_ueb': 'AKOPỌ',
 'sec_grund': 'IPILẸ',
 'sec_arb': 'IṢẸ',

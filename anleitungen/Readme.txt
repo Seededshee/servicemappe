@@ -1,4 +1,4 @@
-DAVID’S APP 2.25.0 – LIES MICH ZUERST
+DAVID’S APP 2.25.1 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -9,8 +9,8 @@ Polski, Filipino, 中文（繁體）, فارسی, Svenska, Norsk, Íslenska,
 isiZulu, Sesotho, isiXhosa
 Beim ersten Start wählt jedes Gerät seine Sprache. Sie schlägt die
 Währung vor (z. B. Türkçe → TRY), änderbar unter Einstellungen ›
-Sprache und Währung. Oberfläche und Kundendokumente gibt es in allen
-32 Sprachen.
+Sprache und Währung. Oberfläche, Kundendokumente, Messenger und
+Anleitungen gibt es in allen 32 Sprachen.
 
 
 100 % MIT KI ERSTELLT – MIT CLAUDE AI
@@ -23,6 +23,20 @@ die eigene Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.25.1: ALLES AUCH AUF AFRIKAANS, ISIZULU, SESOTHO, ISIXHOSA
+  Sprachen    Messenger (mit eigener Anleitung), Anleitung zur App und
+              Formulare SR und IA jetzt auch auf Afrikaans, isiZulu,
+              Sesotho und isiXhosa. Alles in allen 32 Sprachen.
+  Anrede      Vor Kundennamen steht in der Oberfläche die Anrede der
+              eingestellten Sprache (z. B. «Ms Beispiel» statt «Frau
+              Beispiel»). Notizen bleiben, wie sie geschrieben wurden.
+  Messenger   Zeiten für selbstlöschende Nachrichten übersetzt (vorher
+              in allen Sprachen Deutsch).
+  Korrekturen Sesotho «laden» = «laisha», «aus» = «e timilwe»;
+              isiXhosa «Leeren» = «Sula».
+  Browser     Wer den Messenger im Browser nutzt: neue sync.php unter
+              Admin › Abgleich & Geräte herunterladen und ersetzen.
 
 NEU IN 2.25.0: SÜDAFRIKA, KATALOG MIT DIENSTLEISTUNGEN
   Sprachen    Afrikaans, isiZulu, Sesotho und isiXhosa: Oberfläche,

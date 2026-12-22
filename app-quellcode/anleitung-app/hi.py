@@ -3,7 +3,7 @@ L = {
 'doc_title': 'David’s APP – ऐप गाइड',
 'hdr': 'DAVID’S APP · गाइड',
 'foot': 'David’s APP · ऐप गाइड · संस्करण {v} · स्थिति {d}',
-'date': '20 दिसंबर 2026',
+'date': '23 दिसंबर 2026',
 'sec_ueb': 'अवलोकन',
 'sec_grund': 'मूल बातें',
 'sec_arb': 'काम',

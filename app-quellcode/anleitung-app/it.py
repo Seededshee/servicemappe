@@ -3,7 +3,7 @@ L = {
 'doc_title': 'David’s APP – Guida all’app',
 'hdr': 'DAVID’S APP · GUIDA',
 'foot': 'David’s APP · Guida all’app · Versione {v} · Stato {d}',
-'date': '20 dicembre 2026',
+'date': '23 dicembre 2026',
 'sec_ueb': 'PANORAMICA',
 'sec_grund': 'BASI',
 'sec_arb': 'LAVORO',

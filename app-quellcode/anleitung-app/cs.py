@@ -3,7 +3,7 @@ L = {
 'doc_title': 'David’s APP – Návod k aplikaci',
 'hdr': 'DAVID’S APP · NÁVOD',
 'foot': 'David’s APP · Návod k aplikaci · Verze {v} · Stav {d}',
-'date': '20. prosince 2026',
+'date': '23. prosince 2026',
 'sec_ueb': 'PŘEHLED',
 'sec_grund': 'ZÁKLADY',
 'sec_arb': 'PRÁCE',

@@ -3,7 +3,7 @@ L = {
 'doc_title': 'David’s APP – Gabay sa app',
 'hdr': 'DAVID’S APP · GABAY',
 'foot': 'David’s APP · Gabay sa app · Bersyon {v} · Hanggang {d}',
-'date': 'Disyembre 20, 2026',
+'date': 'Disyembre 23, 2026',
 'sec_ueb': 'BUOD',
 'sec_grund': 'MGA BATAYAN',
 'sec_arb': 'PAGTATRABAHO',

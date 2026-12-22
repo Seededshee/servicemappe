@@ -3,7 +3,7 @@ L = {
 'doc_title': 'David’s APP – Ntuziaka ngwa',
 'hdr': 'DAVID’S APP · NTUZIAKA',
 'foot': 'David’s APP · Ntuziaka ngwa · Ụdị {v} · Ruo {d}',
-'date': '20 Disemba 2026',
+'date': '23 Disemba 2026',
 'sec_ueb': 'NCHỊKỌTA',
 'sec_grund': 'NTỌALA',
 'sec_arb': 'ỌRỤ',

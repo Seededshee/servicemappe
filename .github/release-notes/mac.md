@@ -1,3 +1,12 @@
+## Neu in 2.25.1
+- **Afrikaans, isiZulu, Sesotho und isiXhosa jetzt überall:** der Messenger (Oberfläche und eigene Anleitung mit Bildern), die Anleitung zur App (14 Seiten, unter «Dein Land» Südafrika) und die Formulare SR und IA. Damit gibt es Oberfläche, Kundendokumente, Formulare, Messenger und Anleitungen in allen 32 Sprachen.
+- **Anrede vor Namen:** In der Oberfläche steht vor einem Kundennamen die Anrede der eingestellten Sprache, z. B. «Ms Beispiel», «Beispiel 様» oder «Nkk. Beispiel» statt «Frau Beispiel». Notizen bleiben, wie sie geschrieben wurden; Dokumente gehen wie bisher in der Sprache des Kunden.
+- **Messenger:** Die Zeiten für selbstlöschende Nachrichten (Aus, 1 Stunde, 24 Stunden, 7 Tage, 90 Tage) standen in allen Sprachen auf Deutsch; jetzt sind sie übersetzt. Auf Afrikaans, isiZulu, Sesotho und isiXhosa nennt die Anleitung fürs iPhone die englischen Knöpfe («Share», «Add to Home Screen»), weil iOS diese Sprachen nicht anbietet.
+- **Korrekturen:** Sesotho «laden» heisst jetzt richtig «laisha» (vorher «laela», das bedeutet «befehlen»), «aus» im Formular IA richtig «e timilwe» (vorher stand «eingeschaltet»), Kontakte einheitlich «dikhontaka»; isiXhosa «Leeren» heisst «Sula» (vorher «nichts»).
+- Anleitungen auf Stand 23. Dezember 2026.
+- Für den Mac ist das die erste Version mit allem aus 2.25.0 (siehe unten).
+- Wer den Messenger im Browser nutzt (z. B. iPhone) und die neuen Sprachen oder Zeitangaben dort will: neue sync.php herunterladen (Admin › Abgleich & Geräte) und auf dem Webspace ersetzen. Sonst ist nichts nötig.
+
 ## Neu in 2.25.0
 - **Vier neue Sprachen: Afrikaans, isiZulu, Sesotho und isiXhosa.** Oberfläche, Kundendokumente (Rechnung, Mahnungen, Offerte, Rapporte, Gutschrift) sowie E-Mail- und SMS-Vorlagen in der Sprache des Kunden. Die App jetzt in 32 Sprachen; Messenger und App-Anleitung gibt es für die neuen Sprachen vorerst auf Englisch.
 - **Südafrika** als Land der Firma: Dokumente auf English, Afrikaans, isiZulu, Sesotho oder isiXhosa, Währung ZAR, MWST 15 % mit 0 % zur Auswahl, Hinweis zur E-Rechnung (gesetzliche Grundlage seit April 2026, noch keine Pflicht; die App übermittelt nicht).

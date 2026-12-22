@@ -3,7 +3,7 @@ L = {
 'doc_title': 'David’s APP – Leiðbeiningar fyrir appið',
 'hdr': 'DAVID’S APP · LEIÐBEININGAR',
 'foot': 'David’s APP · Leiðbeiningar fyrir appið · Útgáfa {v} · Staða {d}',
-'date': '20. desember 2026',
+'date': '23. desember 2026',
 'sec_ueb': 'YFIRLIT',
 'sec_grund': 'GRUNNATRIÐI',
 'sec_arb': 'VINNA',

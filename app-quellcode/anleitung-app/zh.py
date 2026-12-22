@@ -3,7 +3,7 @@ L = {
 'doc_title': 'David’s APP – App 使用指南',
 'hdr': 'DAVID’S APP · 使用指南',
 'foot': 'David’s APP · App 使用指南 · 版本 {v} · 截至 {d}',
-'date': '2026 年 12 月 20 日',
+'date': '2026 年 12 月 23 日',
 'sec_ueb': '概覽',
 'sec_grund': '基礎',
 'sec_arb': '工作',

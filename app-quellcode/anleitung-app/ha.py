@@ -3,7 +3,7 @@ L = {
 'doc_title': 'David’s APP – Jagorar manhaja',
 'hdr': 'DAVID’S APP · JAGORA',
 'foot': 'David’s APP · Jagorar manhaja · Siga {v} · Zuwa {d}',
-'date': '20 ga Disamba 2026',
+'date': '23 ga Disamba 2026',
 'sec_ueb': 'TAƘAITAWA',
 'sec_grund': 'MUHIMMAN ABUBUWA',
 'sec_arb': 'AIKI',

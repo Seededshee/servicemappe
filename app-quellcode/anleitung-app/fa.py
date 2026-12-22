@@ -3,7 +3,7 @@ L = {
 'doc_title': 'David’s APP – راهنمای برنامه',
 'hdr': 'DAVID’S APP · راهنما',
 'foot': 'David’s APP · راهنمای برنامه · نسخهٔ {v} · وضعیت {d}',
-'date': '29 آذر 1405',
+'date': '2 دی 1405',
 'sec_ueb': 'نمای کلی',
 'sec_grund': 'مبانی',
 'sec_arb': 'کار',
