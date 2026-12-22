@@ -1,15 +1,16 @@
-DAVID’S APP 2.24.1 – LIES MICH ZUERST
+DAVID’S APP 2.25.0 – LIES MICH ZUERST
 ==================================
 
-28 SPRACHEN
+32 SPRACHEN
 Deutsch, English, Français, Italiano, Español, Nederlands, Suomi,
 Hrvatski, Türkçe, Русский, العربية, हिन्दी, Hausa, Yorùbá, Igbo,
 Polski, Filipino, 中文（繁體）, فارسی, Svenska, Norsk, Íslenska,
-Čeština, Slovenčina, Slovenščina, Македонски, 日本語, ไทย
+Čeština, Slovenčina, Slovenščina, Македонски, 日本語, ไทย, Afrikaans,
+isiZulu, Sesotho, isiXhosa
 Beim ersten Start wählt jedes Gerät seine Sprache. Sie schlägt die
 Währung vor (z. B. Türkçe → TRY), änderbar unter Einstellungen ›
 Sprache und Währung. Oberfläche und Kundendokumente gibt es in allen
-28 Sprachen.
+32 Sprachen.
 
 
 100 % MIT KI ERSTELLT – MIT CLAUDE AI
@@ -22,6 +23,49 @@ die eigene Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.25.0: SÜDAFRIKA, KATALOG MIT DIENSTLEISTUNGEN
+  Sprachen    Afrikaans, isiZulu, Sesotho und isiXhosa: Oberfläche,
+              Kundendokumente (Rechnung, Mahnungen, Offerte,
+              Rapporte, Gutschrift), E-Mail- und SMS-Vorlagen in der
+              Sprache des Kunden. Die App jetzt in 32 Sprachen;
+              Messenger und Anleitung zur App gibt es für die neuen
+              Sprachen vorerst auf Englisch.
+  Südafrika   Land der Firma mit Dokumenten auf English, Afrikaans,
+              isiZulu, Sesotho oder isiXhosa, Währung ZAR, MWST 15 %
+              und 0 %, Hinweis zur E-Rechnung (gesetzliche Grundlage
+              seit April 2026, noch keine Pflicht).
+  Katalog     Der Produktkatalog heisst jetzt «Katalog» und nimmt
+              auch Dienstleistungen mit Einheit auf. In der Rechnung
+              zeigt jede Position «Dienstleistung» oder «Produkt»;
+              getrennte Rechnung und Kostenvoranschlag teilen in
+              «Dienstleistungen» und «Produkte».
+  Wartungsverträge
+              Betrag, Intervall, Start und MWST je Vertrag. Fällige
+              Vertragsrechnungen stehen in einem eigenen Kasten und
+              entstehen mit einem Tipp (nach langer Pause bis zu
+              12 Zeiträume auf einmal).
+  Treuhänder  Paket mit allen Buchungen eines Geschäftsjahres: für
+              Banana, Abacus, bexio und andere Programme, dazu
+              Journal und Kontenplan als Excel, Bilanz und
+              Erfolgsrechnung als PDF.
+  Personen    Wie viele Personen im Einsatz waren, steht in einem
+              eigenen Schritt vor der Rechnung; die Arbeitszeit
+              lässt sich pro Person verrechnen.
+  Probieren   Probierfirma mit Beispielaufträgen passend zur Branche
+              mit einem Klick laden und wieder löschen.
+  Ansicht     Allein unterwegs? «Was machst du?» zeigt nur die
+              passenden Bereiche. Ausgeblendetes steht unter «Mehr»
+              und lässt sich wieder einblenden.
+  Arbeiten    Arbeiten zum Antippen je Branche im Service-Auftrag.
+  Hilfe       Notfall-Blatt (Gerät weg oder kaputt) und Webspace
+              Schritt für Schritt für gängige Hoster.
+  Übersetzung Rund 40 Hinweise waren in den bisherigen Sprachen noch
+              halb deutsch oder falsch zusammengesetzt (z. B. Anfahrt
+              je angebrochene Stunde, Zahlungsfrist, Warnung beim
+              Abgleich, Backup und Abgleich erklärt, Neue Codes
+              erzeugen). Jetzt sind es in allen Sprachen ganze,
+              richtige Sätze.
 
 NEU IN 2.24.1: ANLEITUNG IN 28 SPRACHEN, E-MAILS NACH KUNDE
   Anleitung   Die Anleitung zur App gibt es jetzt in allen 28
@@ -312,7 +356,8 @@ Alles in einer App:
   Kundenservice     Kunden, Anfragen, Reparaturen, Servicegänge mit
                     Unterschrift, Pendenzen, Garantie und Kulanz
   Verkauf           Laden, Bestellungen (auch aus dem Webshop),
-                    Kostenvoranschlag, Produktkatalog
+                    Kostenvoranschlag, Katalog mit Produkten und
+                    Dienstleistungen
   Aufträge          Erfassen, Termine, Kalender, Status, Dokumente
   Firmenmanagement  Rechnung mit QR, Mahnungen, Zahlungsabgleich,
                     MWST, Umsatz und Bilanz

@@ -1,3 +1,15 @@
+## Neu in 2.25.0
+- **Vier neue Sprachen: Afrikaans, isiZulu, Sesotho und isiXhosa.** Oberfläche, Kundendokumente (Rechnung, Mahnungen, Offerte, Rapporte, Gutschrift) sowie E-Mail- und SMS-Vorlagen in der Sprache des Kunden. Die App jetzt in 32 Sprachen; Messenger und App-Anleitung gibt es für die neuen Sprachen vorerst auf Englisch.
+- **Südafrika** als Land der Firma: Dokumente auf English, Afrikaans, isiZulu, Sesotho oder isiXhosa, Währung ZAR, MWST 15 % mit 0 % zur Auswahl, Hinweis zur E-Rechnung (gesetzliche Grundlage seit April 2026, noch keine Pflicht; die App übermittelt nicht).
+- **Katalog mit Dienstleistungen:** Der Produktkatalog heisst jetzt «Katalog» und nimmt auch Dienstleistungen mit Einheit auf. In der Rechnung zeigt jede Position «Dienstleistung» oder «Produkt»; getrennte Rechnung und Kostenvoranschlag teilen in «Dienstleistungen» und «Produkte».
+- **Wartungsverträge mit Rechnung:** Betrag, Intervall, Start und MWST je Vertrag. Fällige Vertragsrechnungen stehen in einem eigenen Kasten und entstehen mit einem Tipp (nach langer Pause bis zu 12 Zeiträume auf einmal).
+- **Paket für den Treuhänder:** alle Buchungen eines Geschäftsjahres für Banana, Abacus, bexio und andere Programme, dazu Journal und Kontenplan als Excel, Bilanz und Erfolgsrechnung als PDF.
+- **Personen im Einsatz:** Wie viele Personen im Einsatz waren, steht in einem eigenen Schritt vor der Rechnung; die Arbeitszeit lässt sich pro Person verrechnen.
+- **Probierfirma:** Beispielaufträge passend zur Branche mit einem Klick laden und wieder löschen.
+- **Ansicht:** Allein unterwegs? «Was machst du?» zeigt nur die passenden Bereiche; Ausgeblendetes steht unter «Mehr» und lässt sich wieder einblenden. Arbeiten zum Antippen je Branche im Service-Auftrag.
+- **Hilfe:** Notfall-Blatt (Gerät weg oder kaputt) und Webspace Schritt für Schritt für gängige Hoster.
+- **Übersetzungen:** Rund 40 Hinweise waren in den bisherigen Sprachen noch halb deutsch oder falsch zusammengesetzt, z. B. Anfahrt «je angebrochene Stunde», Zahlungsfrist, Warnung beim Abgleich, Erklärungen zu Backup und Abgleich, «Neue Codes erzeugen». Jetzt sind es in allen Sprachen ganze, richtige Sätze; fett gedruckte Wörter bleiben fett.
+
 ## Neu in 2.24.1
 - **Anleitung zur App in allen 28 Sprachen:** 14 Seiten mit Bildern, neu mit einer Seite zur E-Mail und am Schluss «Dein Land» mit dem, was die App in den Ländern der Sprache kann. In der App unter Mehr › Anleitung zur App (in der Sprache des Geräts, zum Lesen mit Suche oder als PDF), auf GitHub im Ordner anleitungen/sprachen. Der Dateiname trägt das Wort der Sprache, z. B. «Guide_EN_…» oder «取扱説明書_JA_…».
 - **E-Mails nach Kunde und Auftrag:** Die Suche findet E-Mails auch über den Kunden (Name, Firma, Kundennummer) und den Auftrag (Nummer). Unter dem Suchfeld stehen passende Kunden und Aufträge; antippen zeigt alle ihre E-Mails, «Alle zuordnen» ordnet die noch freien zu. Automatisch zugeordnet wird jetzt auch rückwirkend (Antwort auf eine E-Mail der App, Adresse eines Kunden, Auftragsnummer im Betreff). In einer E-Mail: Kunde oder Auftrag suchen oder einen Vorschlag antippen, danach gleich den Auftrag wählen.
