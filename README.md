@@ -25,9 +25,9 @@ Oberfläche, Kundendokumente, E-Mail- und SMS-Vorlagen, Messenger und Anleitunge
 
 | | |
 |---|---|
-| **[Android](https://github.com/Seededshee/servicemappe/releases/download/android-v2.25.1/Davids-APP-2.25.1.apk)** | Handy oder Tablet, ab Android 7 |
-| **[Windows](https://github.com/Seededshee/servicemappe/releases/download/windows-v2.25.1/Davids-APP-2.25.1-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
-| **[Mac](https://github.com/Seededshee/servicemappe/releases/download/mac-v2.24.1/Davids-APP-2.24.1-Mac.dmg)** | Apple-Chip oder Intel, ab macOS 12; beim ersten Öffnen «Dennoch öffnen» (noch 2.24.1; Update auf 2.25.1 mit der HTML-Datei aus den [Releases](../../releases)) |
+| **[Android](https://github.com/Seededshee/servicemappe/releases/download/android-v2.26.0/Davids-APP-2.26.0.apk)** | Handy oder Tablet, ab Android 7 |
+| **[Windows](https://github.com/Seededshee/servicemappe/releases/download/windows-v2.26.0/Davids-APP-2.26.0-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
+| **[Mac](https://github.com/Seededshee/servicemappe/releases/download/mac-v2.24.1/Davids-APP-2.24.1-Mac.dmg)** | Apple-Chip oder Intel, ab macOS 12; beim ersten Öffnen «Dennoch öffnen» (noch 2.24.1; Update auf 2.26.0 mit der HTML-Datei aus den [Releases](../../releases)) |
 
 Anklicken, der Download startet. Die App als HTML-Datei und ältere Stände: [Releases](../../releases).
 
@@ -36,8 +36,8 @@ Anklicken, der Download startet. Die App als HTML-Datei und ältere Stände: [Re
 <p align="center"><img src="bilder/umsteigen.svg" alt="Umsteigen: Excel, Outlook, bexio, Shopify, Kasse und Bank fliessen in David’s APP; heraus kommen PDF und E-Rechnung, Listen für Shop und Kasse, Kalender und vCard" width="860"></p>
 
 - **Kundenservice:** Kundenkartei, Anfragen, Reparaturannahme, Servicegänge mit Unterschrift, Pendenzen
-- **Verkauf und Aufträge:** Offerten, Bestellungen (auch aus WooCommerce und Shopify), Katalog mit Produkten und Dienstleistungen, Termine, Kalender
-- **Rechnungen:** QR-Rechnung, Mahnungen, MWST, E-Rechnung, Zahlungsabgleich, Rechnungen aus Wartungsverträgen, Bilanz, Paket für den Treuhänder
+- **Verkauf und Aufträge:** Offerten, Bestellungen (auch aus WooCommerce und Shopify), Katalog mit Produkten und Dienstleistungen, Termine, Kalender, Online-Termine über die eigene Webseite (gelten erst mit Bestätigung)
+- **Rechnungen:** QR-Rechnung, Mahnungen, MWST, E-Rechnung, Zahlungsabgleich, Zahlungslink und Kryptowährung als QR-Code, Rechnungen aus Wartungsverträgen, Bilanz, Paket für den Treuhänder
 - **E-Mail:** eigene Konten direkt in der App, auch ohne Server; Eingang, Vorlagen in der Sprache des Kunden, alles beim Kunden und Auftrag abgelegt
 - **Team:** Rollen, Zeiterfassung, Spesen, Abgleich und Messenger (wie WhatsApp, Ende-zu-Ende-verschlüsselt) über den eigenen Webspace
 - **Umsteigen:** Daten aus Excel, Outlook, bexio, Abacus, Sage, Winbiz, Shopify oder der Kasse übernehmen, mit Vorschau und rückgängig machbar
@@ -65,7 +65,7 @@ Anklicken, der Download startet. Die App als HTML-Datei und ältere Stände: [Re
 
 Business software for small and **new companies**: customers, orders, appointments, invoices, email and team in **one app**, for Android, Windows, Mac and the browser, in **32 languages** (see above). No subscription, no cloud: data stays encrypted on your own devices. Made 100 % with AI (Claude by Anthropic).
 
-**Download:** [Android](https://github.com/Seededshee/servicemappe/releases/download/android-v2.25.1/Davids-APP-2.25.1.apk) · [Windows](https://github.com/Seededshee/servicemappe/releases/download/windows-v2.25.1/Davids-APP-2.25.1-Setup.exe) · [Mac (2.24.1)](https://github.com/Seededshee/servicemappe/releases/download/mac-v2.24.1/Davids-APP-2.24.1-Mac.dmg) · [HTML file and older builds](../../releases) · [Guide (English)](anleitungen/sprachen/App-Anleitung_EN_English.pdf) · [guides in 28 languages](#-anleitungen--guides)
+**Download:** [Android](https://github.com/Seededshee/servicemappe/releases/download/android-v2.26.0/Davids-APP-2.26.0.apk) · [Windows](https://github.com/Seededshee/servicemappe/releases/download/windows-v2.26.0/Davids-APP-2.26.0-Setup.exe) · [Mac (2.24.1)](https://github.com/Seededshee/servicemappe/releases/download/mac-v2.24.1/Davids-APP-2.24.1-Mac.dmg) · [HTML file and older builds](../../releases) · [Guide (English)](anleitungen/sprachen/App-Anleitung_EN_English.pdf) · [guides in 32 languages](#-anleitungen--guides)
 
 **First start:** open the app › **Create new team** (also if you work alone) › generate the codes and write them down › company details under **Admin › Balance sheet & company**.
 

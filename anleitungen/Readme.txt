@@ -1,4 +1,4 @@
-DAVID’S APP 2.25.1 – LIES MICH ZUERST
+DAVID’S APP 2.26.0 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -23,6 +23,24 @@ die eigene Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.26.0: ONLINE-TERMINE, ONLINE BEZAHLEN UND KRYPTO
+  Termine     Besucher der Webseite wählen im Kontaktformular einen
+              freien Termin. Die App rechnet die freien Zeiten aus
+              Öffnungszeiten, Dauer und Kalender. Im Eingang
+              «Termin bestätigen» (Auftrag und Einsatz entstehen,
+              Bestätigung per E-Mail) oder «Anderen Termin
+              vorschlagen». Admin › Umsteigen & Schnittstellen ›
+              Webseite, Shop und E-Mail › Online-Termine.
+  Bezahlen    Zahlungslink (z. B. Stripe, PayPal, SumUp, Payrexx) und
+              Krypto-Adresse als QR-Code auf Rechnung, Mahnung und
+              Zahlungseinladung, eine Zeile in der E-Mail.
+              Admin › Bilanz & Firma › Firma, unter der IBAN.
+  Fehler      Wer Firmenangaben, Preise oder Fristen änderte, verlor
+              andere Einstellungen (Land, Währung, E-Mail-Konten,
+              Grafik, Messenger, Webseite und Shop). Behoben.
+  sync.php    Für Online-Termine die neue sync.php unter Admin ›
+              Abgleich & Geräte herunterladen und ersetzen.
 
 NEU IN 2.25.1: ALLES AUCH AUF AFRIKAANS, ISIZULU, SESOTHO, ISIXHOSA
   Sprachen    Messenger (mit eigener Anleitung), Anleitung zur App und

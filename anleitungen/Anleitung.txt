@@ -1,4 +1,4 @@
-DAVID’S APP 2.25.1 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.26.0 – AUSFÜHRLICHE ANLEITUNG
 ========================================
 Stand: 23. Dezember 2026
 
@@ -294,6 +294,17 @@ legen.
   • QR-Rechnung: IBAN oder QR-IBAN der Firma eintragen (Konten in
     der Schweiz und in Liechtenstein). Dann hat jede Rechnung einen
     Zahlteil mit QR-Code.
+  • Online bezahlen und Kryptowährung (ab 2.26, freiwillig): gleich
+    unter der IBAN. Zahlungslink, z. B. von Stripe, PayPal, SumUp
+    oder Payrexx; Platzhalter {betrag}, {waehrung}, {rechnung} und
+    {referenz} ersetzt die App pro Rechnung. Dazu oder statt dessen
+    eine Krypto-Adresse (Bitcoin, Ethereum, USDC, USDT, Litecoin,
+    Solana oder andere; bei USDC und USDT das Netz angeben).
+    Rechnung, Mahnung und Zahlungseinladung zeigen dann über dem
+    QR-Zahlteil je einen QR-Code mit kurzem Text, die E-Mail zur
+    Rechnung eine Zeile. Die App kennt keine Tageskurse: Der
+    Krypto-Code enthält nur die Adresse; Kryptozahlungen zum Kurs am
+    Zahltag verbuchen.
   • Ohne Firmenname und Adresse haben Rechnungen, Offerten und
     Rapporte keinen korrekten Absender. Die App weist im Admin und
     auf der Startseite darauf hin und fragt vor dem Erstellen
@@ -629,6 +640,12 @@ Eingang von Webseite und Shop (ab 2.18)
   der Startseite («Neu von Webseite und Shop»).
   • Anfrage antippen: Anliegen, Wunschtermin und Kontaktangaben. Die
     App sucht den passenden Kunden.
+  • Terminanfrage (ab 2.26): zeigt den gewählten Termin und was an
+    dem Tag schon im Kalender steht. «Termin bestätigen» legt
+    Kunde, Auftrag und Einsatz zu dieser Zeit an und öffnet die
+    Terminbestätigung als E-Mail. «Anderen Termin vorschlagen»
+    schreibt eine E-Mail mit den nächsten drei freien Zeiten, in
+    der Sprache des Kunden. Ohne E-Mail-Adresse: anrufen.
   • «Als Auftrag übernehmen» legt den Auftrag an (Quelle Webseite),
     wenn nötig auch den Kunden. «Als Rückruf (Pendenz)» erfasst eine
     Pendenz. «Antworten» öffnet eine E-Mail mit Vorlage.
@@ -720,6 +737,22 @@ Webseite, Shop und E-Mail anbinden (ab 2.18, E-Mail-Konten ab 2.20)
     Jimdo, Squarespace: Element «HTML einbetten» bzw. «Code»). Ohne
     eigene Webseite den Link darunter teilen; er zeigt das Formular
     auf einer eigenen Seite. «Testseite öffnen» zum Ausprobieren.
+  Online-Termine (ab 2.26)
+    Besucher wählen im Kontaktformular einen freien Tag und eine
+    Uhrzeit. Der Termin gilt erst, wenn ihr ihn in der App bestätigt.
+    «Einrichten»: Öffnungszeiten je Wochentag (z. B. 08:00–12:00,
+    13:30–17:00; leer = keine Termine), Dauer eines Termins, wie
+    viele gleichzeitig möglich sind, frühestens wie viele Stunden im
+    Voraus, wie viele Tage im Voraus buchbar, Feiertage sperren,
+    gesperrte Tage (Ferien) und ein Hinweis für Besucher. Die
+    Vorschau zeigt die nächsten freien Termine.
+    Frei ist, was in den Öffnungszeiten liegt und im Kalender nicht
+    belegt ist (Einsätze, Vorschläge und Kalendereinträge mit
+    Uhrzeit). Die App schickt nur diese Zeiten an die sync.php,
+    keine Namen. Eine Anfrage hält ihren Termin, bis sie erledigt
+    ist; wählen zwei Besucher dieselbe Zeit, bekommt der zweite
+    gleich die übrigen zur Auswahl. Das Formular auf der Webseite
+    gibt es auf Deutsch, Englisch, Französisch und Italienisch.
   WooCommerce
     «Verbinden», Adresse des Shops eintragen. Im WordPress unter
     WooCommerce › Einstellungen › Erweitert › Webhooks einen Webhook

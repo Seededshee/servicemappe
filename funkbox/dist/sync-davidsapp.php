@@ -1,6 +1,6 @@
 <?php
-/* David’s APP: sync.php, Version 5 – Abgleich der App, Messenger (Funkbox), Eingang von Webseite und Shop
-   sowie E-Mail-Versand in einer Datei.
+/* David’s APP: sync.php, Version 6 – Abgleich der App, Messenger (Funkbox), Eingang von Webseite und Shop,
+   Online-Termine sowie E-Mail-Versand in einer Datei.
    Gemeinfrei (The Unlicense). Diese Datei erzeugt die App (Admin › Abgleich & Geräte › «sync.php»).
 
    Was der Server macht:
@@ -16,6 +16,8 @@
    - E-Mail-Konten (ab Version 5): Anmeldung beim Anbieter (IMAP oder POP3 und SMTP), Posteingang lesen und senden.
      Passwörter liegen nur verschlüsselt hier; Nachrichten werden nur durchgereicht, nie gespeichert.
      Gmail und Microsoft sind bewusst nicht eingebunden (eigene Anmeldeverfahren).
+   - Online-Termine (ab Version 6): Die App schickt nur die freien Zeitfenster (ohne Namen). Das Formular der
+     Webseite zeigt sie; eine Anfrage hält ihr Fenster, bis die App sie erledigt hat. Der Termin gilt erst mit Bestätigung.
 
    Zugangscode der App: In dieser Datei steht nie der Code selbst, höchstens sein Fingerabdruck (SHA-256).
    Ist unten keiner eingetragen, übernimmt der Server beim ersten Verbinden den Code des Admin-Geräts,
@@ -311,7 +313,7 @@ function egAufraeumen() {
   $grenze = time() - $EINGANG_TAGE * 86400;
   foreach (glob($d . '/e/*.json') ?: [] as $f) if (filemtime($f) < $grenze) @unlink($f);
 }
-function egAblegen($art, $u, $einmal = '') {
+function egAblegen($art, $u, $einmal = '', $pruefen = null) {
   global $EINGANG_MAX, $ORDNER_APP; $d = egOrdner(); egAufraeumen();
   $s = sperren($ORDNER_APP);
   if (count(glob($d . '/e/*.json') ?: []) >= $EINGANG_MAX) { entsperren($s); return 'voll'; }
@@ -322,8 +324,42 @@ function egAblegen($art, $u, $einmal = '') {
     jsonSchreiben($d . '/gesehen.json', $g);
   }
   $id = date('YmdHis') . '-' . bin2hex(random_bytes(6));
+  if ($pruefen) { $f = $pruefen($id, $d); if ($f !== '') { entsperren($s); return $f; } }   /* z. B. Termin noch frei? (unter derselben Sperre) */
   jsonSchreiben($d . '/e/' . $id . '.json', ['id' => $id, 'art' => $art, 'am' => time(), 'u' => $u]);
   entsperren($s); return $id;
+}
+
+/* ---------- Online-Termine (ab Version 6) ----------
+   Die App veröffentlicht die freien Zeitfenster (Schlüssel «JJJJ-MM-TTTHH:MM» in der Ortszeit der Firma, Zeitstempel, freie Plätze).
+   Eine Terminanfrage hält ihr Fenster, bis die App sie kennt und erledigt hat; so kann es nicht zweimal angefragt werden.
+   Der Termin gilt erst, wenn die Firma ihn bestätigt. Gespeichert wird nur die Uhrzeit, kein Name. */
+function tmDaten() { $vb = vbLesen(); return isset($vb['termine']) && is_array($vb['termine']) ? $vb['termine'] : []; }
+function tmHalte($d, $jetzt) {
+  $h = jsonLesen($d . '/halte.json'); $neu = [];
+  foreach ($h as $sid => $x) {
+    if (!is_array($x) || !isset($x['ts'], $x['bis'])) continue;
+    if ((int)$x['bis'] < $jetzt) continue;                                        /* Termin vorbei */
+    if (!empty($x['los']) && (int)$x['los'] < $jetzt - 1800) continue;           /* von der App erledigt: nach 30 Minuten frei */
+    if (isset($x['am']) && (int)$x['am'] < $jetzt - 120 * 86400) continue;
+    $neu[(string)$sid] = $x;
+  }
+  return $neu;
+}
+function tmFreie($t, $halte, $jetzt) {
+  $out = []; if (empty($t['aktiv'])) return $out;
+  $vor = max(0, (int)(isset($t['vorlauf']) ? $t['vorlauf'] : 24)) * 3600; $dauer = max(5, (int)(isset($t['dauer']) ? $t['dauer'] : 60)) * 60;
+  foreach (isset($t['slots']) && is_array($t['slots']) ? $t['slots'] : [] as $z) {
+    if (!is_array($z) || count($z) < 3) continue; $k = (string)$z[0]; $ts = (int)$z[1]; $frei = (int)$z[2];
+    if ($ts <= $jetzt + $vor) continue;
+    foreach ($halte as $x) if ((int)$x['ts'] < $ts + $dauer && (int)$x['bis'] > $ts) $frei--;
+    if ($frei > 0) $out[$k] = $ts;
+  }
+  return $out;
+}
+function tmOeffentlich($jetzt) {   /* für das Formular: nur freie Zeitfenster, ohne Namen */
+  $t = tmDaten(); if (empty($t['aktiv'])) return null;
+  $fr = tmFreie($t, tmHalte(egOrdner(), $jetzt), $jetzt);
+  return ['dauer' => (int)$t['dauer'], 'hinweis' => txt($t, 'hinweis', 400), 'slots' => array_keys($fr)];
 }
 function ipZaehlen($max) {   /* je Stunde und Internet-Anschluss; gespeichert wird nur ein Fingerabdruck, der täglich wechselt */
   global $ORDNER_APP; $d = egOrdner(); $f = $d . '/ips.json'; $h = hash('sha256', date('Ymd') . '|' . (isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : ''));
@@ -403,7 +439,8 @@ function eingangOeffentlich($a) {
   }
   if ($a === 'formular' && $_SERVER['REQUEST_METHOD'] !== 'POST') {
     if (!$aktiv) antwort(['ok' => true, 'aktiv' => false]);
-    antwort(['ok' => true, 'aktiv' => true, 'kid' => $e['kid'], 'spki' => $e['spki'], 'form' => isset($e['form']) && is_array($e['form']) ? $e['form'] : (object)[]]);
+    $tm = tmOeffentlich(time());
+    antwort(['ok' => true, 'aktiv' => true, 'kid' => $e['kid'], 'spki' => $e['spki'], 'form' => isset($e['form']) && is_array($e['form']) ? $e['form'] : (object)[]] + ($tm ? ['termine' => $tm] : []));
   }
   if ($a === 'formular') {
     if (!$aktiv) fehlerAntwort('aus', 403, 'Das Formular ist ausgeschaltet.');
@@ -412,9 +449,22 @@ function eingangOeffentlich($a) {
     $j = json_decode($roh, true); if (!is_array($j) || !isset($j['u'])) fehlerAntwort('anfrage', 400);
     if (!istUmschlag($j['u'], $e['kid'])) fehlerAntwort('schluessel', 409, 'Das Formular ist veraltet: Seite neu laden.');
     if ((isset($j['hp']) && $j['hp'] !== '') || (isset($j['t']) && (int)$j['t'] < 2500)) antwort(['ok' => true]);   /* Roboter: still verwerfen */
+    $slot = isset($j['slot']) && is_string($j['slot']) ? $j['slot'] : '';
+    if ($slot !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $slot)) fehlerAntwort('anfrage', 400);
     if (!ipZaehlen($FORMULAR_PRO_STUNDE)) fehlerAntwort('zuviel', 429, 'Zu viele Anfragen. Bitte später nochmals.');
-    $id = egAblegen('formular', $j['u']); if ($id === 'voll') fehlerAntwort('voll', 507, 'Der Eingang ist voll.');
-    antwort(['ok' => true]);
+    $pruefen = null;
+    if ($slot !== '') {
+      $t = tmDaten(); if (empty($t['aktiv'])) fehlerAntwort('vergeben', 409, 'Online-Termine sind zurzeit nicht möglich.');
+      $pruefen = function ($id, $d) use ($t, $slot) {
+        $jetzt = time(); $h = tmHalte($d, $jetzt); $fr = tmFreie($t, $h, $jetzt);
+        if (!isset($fr[$slot])) return 'vergeben';
+        $h[$id] = ['k' => $slot, 'ts' => $fr[$slot], 'bis' => $fr[$slot] + max(5, (int)$t['dauer']) * 60, 'am' => $jetzt];
+        jsonSchreiben($d . '/halte.json', $h, JSON_FORCE_OBJECT); return '';
+      };
+    }
+    $id = egAblegen('formular', $j['u'], '', $pruefen); if ($id === 'voll') fehlerAntwort('voll', 507, 'Der Eingang ist voll.');
+    if ($id === 'vergeben') fehlerAntwort('vergeben', 409, 'Dieser Termin ist inzwischen vergeben.');
+    antwort(['ok' => true] + ($slot !== '' ? ['slot' => $slot] : []));
   }
   if ($a === 'shop') {   /* Webhooks: «?a=shop&s=woo» bzw. «?a=shop&s=shopify» */
     $typ = isset($_GET['s']) ? (string)$_GET['s'] : '';
@@ -608,7 +658,8 @@ function verbindungenAnfrage($a, $gerat) {
     $vb = vbLesen(); $e = isset($vb['eingang']) ? $vb['eingang'] : []; $d = egOrdner(); $shops = [];
     foreach (isset($vb['shops']) && is_array($vb['shops']) ? $vb['shops'] : [] as $t => $s) $shops[$t] = ['url' => txt($s, 'url', 200), 'webhook' => !empty($s['secret']), 'api' => !empty($s['api']), 'ort' => txt($s, 'ortName', 120), 'am' => isset($s['am']) ? $s['am'] : 0];
     $m = isset($vb['mail']) ? $vb['mail'] : [];
-    antwort(['ok' => true, 'sync' => 5, 'konten' => array_values(array_map('ktOeffentlich', ktAlle())), 'eingang' => ['aktiv' => !empty($e['aktiv']), 'kid' => txt($e, 'kid', 40), 'wartet' => count(glob($d . '/e/*.json') ?: []), 'tage' => $EINGANG_TAGE],
+    $tm = tmDaten(); $jetzt = time(); $hl = tmHalte($d, $jetzt);
+    antwort(['ok' => true, 'sync' => 6, 'termine' => ['aktiv' => !empty($tm['aktiv']), 'am' => isset($tm['am']) ? (int)$tm['am'] : 0, 'frei' => count(tmFreie($tm, $hl, $jetzt)), 'halte' => count($hl)], 'konten' => array_values(array_map('ktOeffentlich', ktAlle())), 'eingang' => ['aktiv' => !empty($e['aktiv']), 'kid' => txt($e, 'kid', 40), 'wartet' => count(glob($d . '/e/*.json') ?: []), 'tage' => $EINGANG_TAGE],
       'shops' => (object)$shops, 'mail' => ['aktiv' => !empty($m['aktiv']), 'art' => txt($m, 'art', 10), 'host' => txt($m, 'host', 200), 'absender' => txt($m, 'absender', 200)],
       'maxPost' => (string)ini_get('post_max_size'), 'maxMail' => $MAIL_MAX_MB, 'curl' => function_exists('curl_init'), 'shopifyApi' => $SHOPIFY_API, 'php' => PHP_VERSION]);
   }
@@ -624,6 +675,22 @@ function verbindungenAnfrage($a, $gerat) {
     $form['felder'] = []; foreach (['firma', 'adresse', 'termin'] as $k) $form['felder'][$k] = !empty($f['felder'][$k]);
     vbAendern(function ($d) use ($spki, $kid, $origins, $form, $j) { $d['eingang'] = ['aktiv' => !empty($j['aktiv']), 'spki' => $spki, 'kid' => $kid, 'origins' => $origins, 'form' => $form, 'am' => time()]; return $d; });
     antwort(['ok' => true]);
+  }
+  if ($a === 'termine-setup' && $post) {   /* freie Zeitfenster veröffentlichen; erledigte Anfragen geben ihr Fenster frei */
+    $j = jsonBody(524288); $slots = [];
+    foreach (isset($j['slots']) && is_array($j['slots']) ? array_slice($j['slots'], 0, 2000) : [] as $z) {
+      if (!is_array($z) || count($z) < 3) continue; $k = (string)$z[0]; if (!preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $k)) continue;
+      $slots[] = [$k, (int)$z[1], max(0, min(99, (int)$z[2]))];
+    }
+    $t = ['aktiv' => !empty($j['aktiv']), 'dauer' => max(5, min(600, (int)(isset($j['dauer']) ? $j['dauer'] : 60))), 'vorlauf' => max(0, min(2160, (int)(isset($j['vorlauf']) ? $j['vorlauf'] : 24))),
+      'hinweis' => txt($j, 'hinweis', 400), 'slots' => $slots, 'am' => time()];
+    if (empty($j['aktiv'])) $t['slots'] = [];
+    vbAendern(function ($d) use ($t) { $d['termine'] = $t; return $d; });
+    $fertig = isset($j['fertig']) && is_array($j['fertig']) ? array_map('strval', array_slice($j['fertig'], 0, 5000)) : [];
+    $d = egOrdner(); $s = sperren($ORDNER_APP); $jetzt = time(); $h = tmHalte($d, $jetzt);
+    foreach ($fertig as $sid) if (isset($h[$sid]) && empty($h[$sid]['los'])) $h[$sid]['los'] = $jetzt;
+    jsonSchreiben($d . '/halte.json', $h, JSON_FORCE_OBJECT); entsperren($s);
+    antwort(['ok' => true, 'aktiv' => $t['aktiv'], 'frei' => count(tmFreie($t, $h, $jetzt)), 'halte' => count($h)]);
   }
   if ($a === 'eingang-nimm' && $post) {   /* bis zu 25 Einträge für dieses Gerät reservieren (10 Minuten) und ausliefern */
     $j0 = jsonBody(65536); $kids = isset($j0['kids']) && is_array($j0['kids']) ? array_map('strval', array_slice($j0['kids'], 0, 10)) : null;   /* nur, was das Gerät lesen kann */
@@ -1148,22 +1215,34 @@ function formular_js() { return <<<'FORM_JS_END'
       egal: 'egal', vorm: 'vormittags', nachm: 'nachmittags', opt: 'freiwillig', einw: 'Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage gespeichert werden.', ds: 'Datenschutz',
       senden: 'Absenden', sendet: 'Wird verschlüsselt gesendet …', dank: 'Vielen Dank! Ihre Anfrage ist bei uns angekommen. Wir melden uns so bald wie möglich.',
       fName: 'Bitte Ihren Namen eintragen.', fKontakt: 'Bitte E-Mail oder Telefon angeben.', fMail: 'Die E-Mail-Adresse stimmt nicht.', fText: 'Bitte Ihr Anliegen beschreiben.', fEinw: 'Bitte das Einverständnis bestätigen.',
-      fNetz: 'Das Senden hat nicht geklappt. Bitte später nochmals versuchen oder anrufen.', fAus: 'Das Formular ist zurzeit nicht verfügbar.', fHttps: 'Das Formular braucht eine sichere Verbindung (https).', sicher: 'Verschlüsselt übertragen' },
+      fNetz: 'Das Senden hat nicht geklappt. Bitte später nochmals versuchen oder anrufen.', fAus: 'Das Formular ist zurzeit nicht verfügbar.', fHttps: 'Das Formular braucht eine sichere Verbindung (https).', sicher: 'Verschlüsselt übertragen',
+      waehle: 'Termin wählen', tag: 'Tag', uhr: 'Uhrzeit', dauer: 'Dauer etwa {min} Minuten.', gilt: 'Der Termin gilt, sobald wir ihn bestätigen.', gewaehlt: 'Gewählt:', aufheben: 'Auswahl aufheben',
+      keine: 'Zurzeit sind keine Online-Termine frei. Schreiben Sie uns gerne Ihren Wunschtermin.', fVergeben: 'Dieser Termin ist inzwischen vergeben. Bitte wählen Sie einen anderen.',
+      dankT: 'Vielen Dank! Ihre Terminanfrage für {termin} ist bei uns angekommen. Der Termin gilt, sobald wir ihn bestätigen.' },
     en: { name: 'Name', firma: 'Company', email: 'Email', tel: 'Phone', strasse: 'Street and no.', plz: 'Postcode', ort: 'City', anliegen: 'Your request', termin: 'Preferred date', zeit: 'Time of day',
       egal: 'any time', vorm: 'morning', nachm: 'afternoon', opt: 'optional', einw: 'I agree that my details are stored to handle this request.', ds: 'Privacy policy',
       senden: 'Send', sendet: 'Sending encrypted …', dank: 'Thank you! Your request has reached us. We will get back to you as soon as possible.',
       fName: 'Please enter your name.', fKontakt: 'Please give an email address or phone number.', fMail: 'The email address is not valid.', fText: 'Please describe your request.', fEinw: 'Please confirm your consent.',
-      fNetz: 'Sending did not work. Please try again later or call us.', fAus: 'The form is not available at the moment.', fHttps: 'The form needs a secure connection (https).', sicher: 'Sent encrypted' },
+      fNetz: 'Sending did not work. Please try again later or call us.', fAus: 'The form is not available at the moment.', fHttps: 'The form needs a secure connection (https).', sicher: 'Sent encrypted',
+      waehle: 'Choose an appointment', tag: 'Day', uhr: 'Time', dauer: 'Takes about {min} minutes.', gilt: 'The appointment is booked once we confirm it.', gewaehlt: 'Selected:', aufheben: 'Clear selection',
+      keine: 'No online appointments are free at the moment. Feel free to tell us your preferred date.', fVergeben: 'This appointment has just been taken. Please choose another one.',
+      dankT: 'Thank you! Your appointment request for {termin} has reached us. The appointment is booked once we confirm it.' },
     fr: { name: 'Nom', firma: 'Entreprise', email: 'E-mail', tel: 'Téléphone', strasse: 'Rue et n°', plz: 'NPA', ort: 'Localité', anliegen: 'Votre demande', termin: 'Date souhaitée', zeit: 'Moment',
       egal: 'peu importe', vorm: 'le matin', nachm: 'l’après-midi', opt: 'facultatif', einw: 'J’accepte que mes données soient enregistrées pour traiter cette demande.', ds: 'Protection des données',
       senden: 'Envoyer', sendet: 'Envoi chiffré …', dank: 'Merci ! Votre demande nous est bien parvenue. Nous vous répondrons dès que possible.',
       fName: 'Veuillez indiquer votre nom.', fKontakt: 'Veuillez indiquer un e-mail ou un téléphone.', fMail: 'L’adresse e-mail n’est pas valable.', fText: 'Veuillez décrire votre demande.', fEinw: 'Veuillez confirmer votre accord.',
-      fNetz: 'L’envoi n’a pas fonctionné. Veuillez réessayer plus tard ou nous appeler.', fAus: 'Le formulaire n’est pas disponible pour le moment.', fHttps: 'Le formulaire nécessite une connexion sécurisée (https).', sicher: 'Transmis de façon chiffrée' },
+      fNetz: 'L’envoi n’a pas fonctionné. Veuillez réessayer plus tard ou nous appeler.', fAus: 'Le formulaire n’est pas disponible pour le moment.', fHttps: 'Le formulaire nécessite une connexion sécurisée (https).', sicher: 'Transmis de façon chiffrée',
+      waehle: 'Choisir un rendez-vous', tag: 'Jour', uhr: 'Heure', dauer: 'Durée : environ {min} minutes.', gilt: 'Le rendez-vous est fixé dès que nous l’avons confirmé.', gewaehlt: 'Choisi :', aufheben: 'Annuler le choix',
+      keine: 'Aucun rendez-vous en ligne n’est libre pour le moment. Indiquez-nous volontiers la date souhaitée.', fVergeben: 'Ce rendez-vous vient d’être pris. Veuillez en choisir un autre.',
+      dankT: 'Merci ! Votre demande de rendez-vous pour le {termin} nous est bien parvenue. Le rendez-vous est fixé dès que nous l’avons confirmé.' },
     it: { name: 'Nome', firma: 'Ditta', email: 'E-mail', tel: 'Telefono', strasse: 'Via e n.', plz: 'NPA', ort: 'Località', anliegen: 'La sua richiesta', termin: 'Data desiderata', zeit: 'Momento',
       egal: 'indifferente', vorm: 'mattina', nachm: 'pomeriggio', opt: 'facoltativo', einw: 'Acconsento che i miei dati vengano salvati per trattare la richiesta.', ds: 'Protezione dei dati',
       senden: 'Invia', sendet: 'Invio cifrato …', dank: 'Grazie! La sua richiesta ci è arrivata. La contatteremo al più presto.',
       fName: 'Indichi il suo nome.', fKontakt: 'Indichi un’e-mail o un telefono.', fMail: 'L’indirizzo e-mail non è valido.', fText: 'Descriva la sua richiesta.', fEinw: 'Confermi il suo consenso.',
-      fNetz: 'L’invio non è riuscito. Riprovi più tardi o ci chiami.', fAus: 'Il modulo non è disponibile al momento.', fHttps: 'Il modulo richiede una connessione sicura (https).', sicher: 'Trasmesso in modo cifrato' }
+      fNetz: 'L’invio non è riuscito. Riprovi più tardi o ci chiami.', fAus: 'Il modulo non è disponibile al momento.', fHttps: 'Il modulo richiede una connessione sicura (https).', sicher: 'Trasmesso in modo cifrato',
+      waehle: 'Scegliere un appuntamento', tag: 'Giorno', uhr: 'Ora', dauer: 'Durata: circa {min} minuti.', gilt: 'L’appuntamento è fissato non appena lo confermiamo.', gewaehlt: 'Scelto:', aufheben: 'Annulla la scelta',
+      keine: 'Al momento non ci sono appuntamenti online liberi. Ci indichi pure la data desiderata.', fVergeben: 'Questo appuntamento è appena stato preso. Ne scelga un altro.',
+      dankT: 'Grazie! La sua richiesta di appuntamento per {termin} ci è arrivata. L’appuntamento è fissato non appena lo confermiamo.' }
   };
   function sprache(el) {
     var l = String(el.getAttribute('data-sprache') || document.documentElement.lang || navigator.language || 'de').slice(0, 2).toLowerCase();
@@ -1188,7 +1267,16 @@ function formular_js() { return <<<'FORM_JS_END'
     '.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:14px}.chk input{width:auto;margin-top:4px}' +
     'button{margin-top:16px;background:var(--fa,#1d5f66);color:#fff;border:0;border-radius:999px;padding:12px 24px;font:inherit;font-weight:600;cursor:pointer}button[disabled]{opacity:.6;cursor:default}' +
     '.st{margin-top:12px;min-height:1.2em}.err{color:#a3311f}.ok{padding:14px 16px;border-radius:12px;background:#e7f4ec;color:#145c33}.sic{font-size:.85em;opacity:.7;margin-top:10px}' +
-    '.hp{position:absolute!important;left:-10000px!important;width:1px;height:1px;overflow:hidden}a{color:var(--fa,#1d5f66)}';
+    '.hp{position:absolute!important;left:-10000px!important;width:1px;height:1px;overflow:hidden}a{color:var(--fa,#1d5f66)}' +
+    'fieldset.tm{border:0;padding:0;margin:14px 0 0;min-width:0}fieldset.tm legend{font-weight:600;padding:0;margin:0 0 2px}fieldset.tm legend small{font-weight:400;opacity:.7}.tm .sub{font-size:.9em;opacity:.75;margin:8px 0 0;font-weight:600}' +
+    '.tm .reihe{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tm button.c{margin:0;background:#fff;color:#16323a;border:1px solid #b6c6c9;border-radius:10px;padding:7px 11px;font-weight:500;line-height:1.25;text-align:center;min-width:64px}' +
+    '.tm button.c small{display:block;font-size:.8em;opacity:.75}.tm button.c[aria-pressed="true"]{background:var(--fa,#1d5f66);color:#fff;border-color:transparent}.tm button.c[aria-pressed="true"] small{opacity:.9}' +
+    '.tm .tmh{font-size:.9em;opacity:.8;margin:8px 0 0}.tm .gw{margin:8px 0 0}.tm .gw button{margin:0 0 0 8px;background:none;color:var(--fa,#1d5f66);padding:0;border-radius:0;font-weight:400;text-decoration:underline}';
+  function tagText(iso, l, lang) {   /* «Mo» + «28.12.» bzw. «Montag, 28. Dezember» – Kalendertag ohne Zeitzone */
+    var p = iso.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]);
+    try { return lang ? d.toLocaleDateString(l, { weekday: 'long', day: 'numeric', month: 'long' }) : [d.toLocaleDateString(l, { weekday: 'short' }), d.toLocaleDateString(l, { day: 'numeric', month: 'numeric' })]; }
+    catch (e) { return lang ? iso : [iso.slice(8, 10) + '.', iso.slice(5, 7) + '.']; }
+  }
   function baue(el) {
     if (el.__davidsapp) return; el.__davidsapp = true;
     var t = T[sprache(el)], root = el.attachShadow ? el.attachShadow({ mode: 'open' }) : el, t0 = Date.now();
@@ -1198,7 +1286,11 @@ function formular_js() { return <<<'FORM_JS_END'
       if (!cfg || !cfg.aktiv) { zeige('<p>' + esc(t.fAus) + '</p>'); return; }
       var f = cfg.form || {}, fe = f.felder || {}, heute = new Date(); heute.setDate(heute.getDate() + 1);
       var min = heute.getFullYear() + '-' + String(heute.getMonth() + 1).padStart(2, '0') + '-' + String(heute.getDate()).padStart(2, '0');
-      var opt = ' <small>(' + esc(t.opt) + ')</small>';
+      var opt = ' <small>(' + esc(t.opt) + ')</small>', tm = cfg.termine && Array.isArray(cfg.termine.slots) ? cfg.termine : null, lg = sprache(el), wahl = '', tagWahl = '';
+      var datumFeld = '<div class="z"><label>' + esc(t.termin) + opt + '<input name="datum" type="date" min="' + min + '"></label><label>' + esc(t.zeit) + '<select name="zeit"><option value="">' + esc(t.egal) + '</option><option value="vormittags">' + esc(t.vorm) + '</option><option value="nachmittags">' + esc(t.nachm) + '</option></select></label></div>';
+      var terminTeil = tm && tm.slots.length ? '<fieldset class="tm"><legend>' + esc(t.waehle) + opt + '</legend><div class="sub">' + esc(t.tag) + '</div><div class="reihe tage" role="group" aria-label="' + esc(t.tag) + '"></div><div class="uz" hidden><div class="sub">' + esc(t.uhr) + '</div><div class="reihe zeiten" role="group" aria-label="' + esc(t.uhr) + '"></div></div>' +
+          '<p class="gw" role="status" aria-live="polite" hidden></p><p class="tmh">' + esc(String(t.dauer).replace('{min}', String(tm.dauer || 60))) + ' ' + esc(t.gilt) + (tm.hinweis ? ' ' + esc(tm.hinweis) : '') + '</p></fieldset>'
+        : (tm ? '<p class="tmh" style="margin:14px 0 0">' + esc(t.keine) + '</p>' + datumFeld : (fe.termin ? datumFeld : ''));
       zeige((f.titel ? '<h3>' + esc(f.titel) + '</h3>' : '') + (f.text ? '<p class="intro">' + esc(f.text) + '</p>' : '') +
         '<form novalidate>' +
         '<label>' + esc(t.name) + '<input name="name" autocomplete="name" required maxlength="120"></label>' +
@@ -1206,12 +1298,29 @@ function formular_js() { return <<<'FORM_JS_END'
         '<div class="z"><label>' + esc(t.email) + '<input name="email" type="email" autocomplete="email" maxlength="160"></label><label>' + esc(t.tel) + '<input name="telefon" type="tel" autocomplete="tel" maxlength="40"></label></div>' +
         (fe.adresse ? '<div class="z3"><label>' + esc(t.strasse) + opt + '<input name="strasse" autocomplete="street-address" maxlength="160"></label><label>' + esc(t.plz) + '<input name="plz" autocomplete="postal-code" maxlength="12"></label><label>' + esc(t.ort) + '<input name="ort" autocomplete="address-level2" maxlength="80"></label></div>' : '') +
         '<label>' + esc(t.anliegen) + '<textarea name="anliegen" required maxlength="4000"></textarea></label>' +
-        (fe.termin ? '<div class="z"><label>' + esc(t.termin) + opt + '<input name="datum" type="date" min="' + min + '"></label><label>' + esc(t.zeit) + '<select name="zeit"><option value="">' + esc(t.egal) + '</option><option value="vormittags">' + esc(t.vorm) + '</option><option value="nachmittags">' + esc(t.nachm) + '</option></select></label></div>' : '') +
+        terminTeil +
         '<div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>' +
         '<label class="chk"><input type="checkbox" name="einw"><span>' + esc(t.einw) + (f.datenschutz ? ' <a href="' + esc(f.datenschutz) + '" target="_blank" rel="noopener">' + esc(t.ds) + '</a>' : '') + '</span></label>' +
         '<button type="submit">' + esc(t.senden) + '</button><div class="st" role="status" aria-live="polite"></div><div class="sic">🔒 ' + esc(t.sicher) + '</div></form>');
       if (f.farbe) root.querySelector('.f').style.setProperty('--fa', f.farbe);
-      var form = root.querySelector('form'), st = root.querySelector('.st'), knopf = root.querySelector('button');
+      var form = root.querySelector('form'), st = root.querySelector('.st'), knopf = root.querySelector('button[type="submit"]');
+      function terminText(k) { return tagText(k.slice(0, 10), lg, true) + ', ' + k.slice(11); }
+      function zeichneTermine() {
+        var fs = root.querySelector('fieldset.tm'); if (!fs || !tm) return;
+        var tage = [], proTag = {}; tm.slots.forEach(function (k) { var d = k.slice(0, 10); if (!proTag[d]) { proTag[d] = []; tage.push(d); } proTag[d].push(k); });
+        if (tagWahl && !proTag[tagWahl]) tagWahl = ''; if (wahl && tm.slots.indexOf(wahl) < 0) wahl = '';
+        fs.querySelector('.tage').innerHTML = tage.map(function (d) { var x = tagText(d, lg); return '<button type="button" class="c" data-tag="' + d + '" aria-pressed="' + (d === tagWahl) + '">' + esc(x[0]) + '<small>' + esc(x[1]) + '</small></button>'; }).join('');
+        var uz = fs.querySelector('.uz'); uz.hidden = !tagWahl;
+        fs.querySelector('.zeiten').innerHTML = tagWahl ? proTag[tagWahl].map(function (k) { return '<button type="button" class="c" data-slot="' + k + '" aria-pressed="' + (k === wahl) + '">' + esc(k.slice(11)) + '</button>'; }).join('') : '';
+        var gw = fs.querySelector('.gw'); gw.hidden = !wahl; gw.innerHTML = wahl ? esc(t.gewaehlt) + ' <b>' + esc(terminText(wahl)) + '</b><button type="button" class="auf">' + esc(t.aufheben) + '</button>' : '';
+      }
+      root.addEventListener('click', function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest('button') : null; if (!b || !root.contains(b)) return;
+        if (b.getAttribute('data-tag')) { tagWahl = b.getAttribute('data-tag') === tagWahl ? '' : b.getAttribute('data-tag'); zeichneTermine(); }
+        else if (b.getAttribute('data-slot')) { wahl = b.getAttribute('data-slot') === wahl ? '' : b.getAttribute('data-slot'); zeichneTermine(); }
+        else if (b.className === 'auf') { wahl = ''; zeichneTermine(); }
+      });
+      zeichneTermine();
       form.addEventListener('submit', async function (ev) {
         ev.preventDefault(); var v = function (n) { var x = form.elements[n]; return x ? String(x.value || '').trim() : ''; };
         var fehl = !v('name') ? t.fName : (!v('email') && !v('telefon') ? t.fKontakt : (v('email') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email')) ? t.fMail : (!v('anliegen') ? t.fText : (!form.elements.einw.checked ? t.fEinw : ''))));
@@ -1219,11 +1328,18 @@ function formular_js() { return <<<'FORM_JS_END'
         knopf.disabled = true; st.className = 'st'; st.textContent = t.sendet;
         try {
           var daten = { art: 'formular', am: new Date().toISOString(), seite: String(location.href).slice(0, 300), sprache: sprache(el),
-            felder: { name: v('name'), firma: v('firma'), email: v('email'), telefon: v('telefon'), strasse: v('strasse'), plz: v('plz'), ort: v('ort'), anliegen: v('anliegen'), datum: v('datum'), zeit: v('zeit') }, einwilligung: true };
-          var u = await umschlag(cfg.spki, cfg.kid, daten);
-          var r = await fetch(SRV + '?a=formular', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ u: u, hp: v('website'), t: Date.now() - t0 }) });
-          if (!r.ok) { var j = null; try { j = await r.json(); } catch (e) {} throw new Error(j && j.fehler ? j.fehler : 'http ' + r.status); }
-          zeige('<div class="ok" role="status">' + esc(f.dank || t.dank) + '</div>');
+            felder: { name: v('name'), firma: v('firma'), email: v('email'), telefon: v('telefon'), strasse: v('strasse'), plz: v('plz'), ort: v('ort'), anliegen: v('anliegen'), datum: wahl ? wahl.slice(0, 10) : v('datum'), zeit: wahl ? wahl.slice(11) : v('zeit') }, einwilligung: true };
+          if (wahl) { daten.felder.slot = wahl; daten.felder.dauer = tm.dauer || 60; }
+          var u = await umschlag(cfg.spki, cfg.kid, daten), gesendet = wahl;
+          var r = await fetch(SRV + '?a=formular', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ u: u, hp: v('website'), t: Date.now() - t0, slot: wahl || undefined }) });
+          if (!r.ok) { var j = null; try { j = await r.json(); } catch (e) {}
+            if (r.status === 409 && j && j.code === 'vergeben' && gesendet) {   /* inzwischen vergeben: frische Liste holen, andere Wahl anbieten */
+              tm.slots = tm.slots.filter(function (k) { return k !== gesendet; }); wahl = '';
+              try { var c2 = await (await fetch(SRV + '?a=formular', { cache: 'no-store' })).json(); if (c2 && c2.termine && Array.isArray(c2.termine.slots)) tm.slots = c2.termine.slots; } catch (e2) {}
+              zeichneTermine(); knopf.disabled = false; st.className = 'st err'; st.textContent = t.fVergeben; return;
+            }
+            throw new Error(j && j.fehler ? j.fehler : 'http ' + r.status); }
+          zeige('<div class="ok" role="status">' + (gesendet ? esc(t.dankT.replace('{termin}', terminText(gesendet))) + (f.dank ? '<br><br>' + esc(f.dank) : '') : esc(f.dank || t.dank)) + '</div>');
         } catch (e) { knopf.disabled = false; st.className = 'st err'; st.textContent = t.fNetz; if (window.console) console.warn('Formular', e); }
       });
     }).catch(function () { zeige('<p class="err">' + esc(t.fNetz) + '</p>'); });
@@ -1290,11 +1406,11 @@ $geraeteDatei = $ORDNER . '/geraete.json';
 
 if ($a === 'ping') {
   geraetMerken($ORDNER, $gerat, []);
-  antwort(['ok' => true, 'version' => 2, 'sync' => 5, 'seq' => letzteSeq(jsonLesen($indexDatei)), 'zeit' => time()]);
+  antwort(['ok' => true, 'version' => 2, 'sync' => 6, 'seq' => letzteSeq(jsonLesen($indexDatei)), 'zeit' => time()]);
 }
 
 /* Webseite, Shop und E-Mail (ab Version 4) */
-if (in_array($a, ['verbindungen', 'eingang-setup', 'eingang-nimm', 'eingang-weg', 'shop-setup', 'shop-test', 'shop-lesen', 'shop-schreiben', 'mail-setup', 'mail-senden'], true)) verbindungenAnfrage($a, $gerat);
+if (in_array($a, ['verbindungen', 'eingang-setup', 'termine-setup', 'eingang-nimm', 'eingang-weg', 'shop-setup', 'shop-test', 'shop-lesen', 'shop-schreiben', 'mail-setup', 'mail-senden'], true)) verbindungenAnfrage($a, $gerat);
 /* E-Mail-Konten und Posteingang (ab Version 5) */
 if (in_array($a, ['konto-erkennen', 'konto-pruefen', 'konto-loeschen', 'konten', 'post-liste', 'post-holen', 'post-markieren', 'ms-start', 'ms-abholen'], true)) kontenAnfrage($a);
 

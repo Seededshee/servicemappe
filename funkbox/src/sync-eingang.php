@@ -67,7 +67,7 @@ function egAufraeumen() {
   $grenze = time() - $EINGANG_TAGE * 86400;
   foreach (glob($d . '/e/*.json') ?: [] as $f) if (filemtime($f) < $grenze) @unlink($f);
 }
-function egAblegen($art, $u, $einmal = '') {
+function egAblegen($art, $u, $einmal = '', $pruefen = null) {
   global $EINGANG_MAX, $ORDNER_APP; $d = egOrdner(); egAufraeumen();
   $s = sperren($ORDNER_APP);
   if (count(glob($d . '/e/*.json') ?: []) >= $EINGANG_MAX) { entsperren($s); return 'voll'; }
@@ -78,8 +78,42 @@ function egAblegen($art, $u, $einmal = '') {
     jsonSchreiben($d . '/gesehen.json', $g);
   }
   $id = date('YmdHis') . '-' . bin2hex(random_bytes(6));
+  if ($pruefen) { $f = $pruefen($id, $d); if ($f !== '') { entsperren($s); return $f; } }   /* z. B. Termin noch frei? (unter derselben Sperre) */
   jsonSchreiben($d . '/e/' . $id . '.json', ['id' => $id, 'art' => $art, 'am' => time(), 'u' => $u]);
   entsperren($s); return $id;
+}
+
+/* ---------- Online-Termine (ab Version 6) ----------
+   Die App veröffentlicht die freien Zeitfenster (Schlüssel «JJJJ-MM-TTTHH:MM» in der Ortszeit der Firma, Zeitstempel, freie Plätze).
+   Eine Terminanfrage hält ihr Fenster, bis die App sie kennt und erledigt hat; so kann es nicht zweimal angefragt werden.
+   Der Termin gilt erst, wenn die Firma ihn bestätigt. Gespeichert wird nur die Uhrzeit, kein Name. */
+function tmDaten() { $vb = vbLesen(); return isset($vb['termine']) && is_array($vb['termine']) ? $vb['termine'] : []; }
+function tmHalte($d, $jetzt) {
+  $h = jsonLesen($d . '/halte.json'); $neu = [];
+  foreach ($h as $sid => $x) {
+    if (!is_array($x) || !isset($x['ts'], $x['bis'])) continue;
+    if ((int)$x['bis'] < $jetzt) continue;                                        /* Termin vorbei */
+    if (!empty($x['los']) && (int)$x['los'] < $jetzt - 1800) continue;           /* von der App erledigt: nach 30 Minuten frei */
+    if (isset($x['am']) && (int)$x['am'] < $jetzt - 120 * 86400) continue;
+    $neu[(string)$sid] = $x;
+  }
+  return $neu;
+}
+function tmFreie($t, $halte, $jetzt) {
+  $out = []; if (empty($t['aktiv'])) return $out;
+  $vor = max(0, (int)(isset($t['vorlauf']) ? $t['vorlauf'] : 24)) * 3600; $dauer = max(5, (int)(isset($t['dauer']) ? $t['dauer'] : 60)) * 60;
+  foreach (isset($t['slots']) && is_array($t['slots']) ? $t['slots'] : [] as $z) {
+    if (!is_array($z) || count($z) < 3) continue; $k = (string)$z[0]; $ts = (int)$z[1]; $frei = (int)$z[2];
+    if ($ts <= $jetzt + $vor) continue;
+    foreach ($halte as $x) if ((int)$x['ts'] < $ts + $dauer && (int)$x['bis'] > $ts) $frei--;
+    if ($frei > 0) $out[$k] = $ts;
+  }
+  return $out;
+}
+function tmOeffentlich($jetzt) {   /* für das Formular: nur freie Zeitfenster, ohne Namen */
+  $t = tmDaten(); if (empty($t['aktiv'])) return null;
+  $fr = tmFreie($t, tmHalte(egOrdner(), $jetzt), $jetzt);
+  return ['dauer' => (int)$t['dauer'], 'hinweis' => txt($t, 'hinweis', 400), 'slots' => array_keys($fr)];
 }
 function ipZaehlen($max) {   /* je Stunde und Internet-Anschluss; gespeichert wird nur ein Fingerabdruck, der täglich wechselt */
   global $ORDNER_APP; $d = egOrdner(); $f = $d . '/ips.json'; $h = hash('sha256', date('Ymd') . '|' . (isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : ''));
@@ -159,7 +193,8 @@ function eingangOeffentlich($a) {
   }
   if ($a === 'formular' && $_SERVER['REQUEST_METHOD'] !== 'POST') {
     if (!$aktiv) antwort(['ok' => true, 'aktiv' => false]);
-    antwort(['ok' => true, 'aktiv' => true, 'kid' => $e['kid'], 'spki' => $e['spki'], 'form' => isset($e['form']) && is_array($e['form']) ? $e['form'] : (object)[]]);
+    $tm = tmOeffentlich(time());
+    antwort(['ok' => true, 'aktiv' => true, 'kid' => $e['kid'], 'spki' => $e['spki'], 'form' => isset($e['form']) && is_array($e['form']) ? $e['form'] : (object)[]] + ($tm ? ['termine' => $tm] : []));
   }
   if ($a === 'formular') {
     if (!$aktiv) fehlerAntwort('aus', 403, 'Das Formular ist ausgeschaltet.');
@@ -168,9 +203,22 @@ function eingangOeffentlich($a) {
     $j = json_decode($roh, true); if (!is_array($j) || !isset($j['u'])) fehlerAntwort('anfrage', 400);
     if (!istUmschlag($j['u'], $e['kid'])) fehlerAntwort('schluessel', 409, 'Das Formular ist veraltet: Seite neu laden.');
     if ((isset($j['hp']) && $j['hp'] !== '') || (isset($j['t']) && (int)$j['t'] < 2500)) antwort(['ok' => true]);   /* Roboter: still verwerfen */
+    $slot = isset($j['slot']) && is_string($j['slot']) ? $j['slot'] : '';
+    if ($slot !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $slot)) fehlerAntwort('anfrage', 400);
     if (!ipZaehlen($FORMULAR_PRO_STUNDE)) fehlerAntwort('zuviel', 429, 'Zu viele Anfragen. Bitte später nochmals.');
-    $id = egAblegen('formular', $j['u']); if ($id === 'voll') fehlerAntwort('voll', 507, 'Der Eingang ist voll.');
-    antwort(['ok' => true]);
+    $pruefen = null;
+    if ($slot !== '') {
+      $t = tmDaten(); if (empty($t['aktiv'])) fehlerAntwort('vergeben', 409, 'Online-Termine sind zurzeit nicht möglich.');
+      $pruefen = function ($id, $d) use ($t, $slot) {
+        $jetzt = time(); $h = tmHalte($d, $jetzt); $fr = tmFreie($t, $h, $jetzt);
+        if (!isset($fr[$slot])) return 'vergeben';
+        $h[$id] = ['k' => $slot, 'ts' => $fr[$slot], 'bis' => $fr[$slot] + max(5, (int)$t['dauer']) * 60, 'am' => $jetzt];
+        jsonSchreiben($d . '/halte.json', $h, JSON_FORCE_OBJECT); return '';
+      };
+    }
+    $id = egAblegen('formular', $j['u'], '', $pruefen); if ($id === 'voll') fehlerAntwort('voll', 507, 'Der Eingang ist voll.');
+    if ($id === 'vergeben') fehlerAntwort('vergeben', 409, 'Dieser Termin ist inzwischen vergeben.');
+    antwort(['ok' => true] + ($slot !== '' ? ['slot' => $slot] : []));
   }
   if ($a === 'shop') {   /* Webhooks: «?a=shop&s=woo» bzw. «?a=shop&s=shopify» */
     $typ = isset($_GET['s']) ? (string)$_GET['s'] : '';
@@ -364,7 +412,8 @@ function verbindungenAnfrage($a, $gerat) {
     $vb = vbLesen(); $e = isset($vb['eingang']) ? $vb['eingang'] : []; $d = egOrdner(); $shops = [];
     foreach (isset($vb['shops']) && is_array($vb['shops']) ? $vb['shops'] : [] as $t => $s) $shops[$t] = ['url' => txt($s, 'url', 200), 'webhook' => !empty($s['secret']), 'api' => !empty($s['api']), 'ort' => txt($s, 'ortName', 120), 'am' => isset($s['am']) ? $s['am'] : 0];
     $m = isset($vb['mail']) ? $vb['mail'] : [];
-    antwort(['ok' => true, 'sync' => 5, 'konten' => array_values(array_map('ktOeffentlich', ktAlle())), 'eingang' => ['aktiv' => !empty($e['aktiv']), 'kid' => txt($e, 'kid', 40), 'wartet' => count(glob($d . '/e/*.json') ?: []), 'tage' => $EINGANG_TAGE],
+    $tm = tmDaten(); $jetzt = time(); $hl = tmHalte($d, $jetzt);
+    antwort(['ok' => true, 'sync' => 6, 'termine' => ['aktiv' => !empty($tm['aktiv']), 'am' => isset($tm['am']) ? (int)$tm['am'] : 0, 'frei' => count(tmFreie($tm, $hl, $jetzt)), 'halte' => count($hl)], 'konten' => array_values(array_map('ktOeffentlich', ktAlle())), 'eingang' => ['aktiv' => !empty($e['aktiv']), 'kid' => txt($e, 'kid', 40), 'wartet' => count(glob($d . '/e/*.json') ?: []), 'tage' => $EINGANG_TAGE],
       'shops' => (object)$shops, 'mail' => ['aktiv' => !empty($m['aktiv']), 'art' => txt($m, 'art', 10), 'host' => txt($m, 'host', 200), 'absender' => txt($m, 'absender', 200)],
       'maxPost' => (string)ini_get('post_max_size'), 'maxMail' => $MAIL_MAX_MB, 'curl' => function_exists('curl_init'), 'shopifyApi' => $SHOPIFY_API, 'php' => PHP_VERSION]);
   }
@@ -380,6 +429,22 @@ function verbindungenAnfrage($a, $gerat) {
     $form['felder'] = []; foreach (['firma', 'adresse', 'termin'] as $k) $form['felder'][$k] = !empty($f['felder'][$k]);
     vbAendern(function ($d) use ($spki, $kid, $origins, $form, $j) { $d['eingang'] = ['aktiv' => !empty($j['aktiv']), 'spki' => $spki, 'kid' => $kid, 'origins' => $origins, 'form' => $form, 'am' => time()]; return $d; });
     antwort(['ok' => true]);
+  }
+  if ($a === 'termine-setup' && $post) {   /* freie Zeitfenster veröffentlichen; erledigte Anfragen geben ihr Fenster frei */
+    $j = jsonBody(524288); $slots = [];
+    foreach (isset($j['slots']) && is_array($j['slots']) ? array_slice($j['slots'], 0, 2000) : [] as $z) {
+      if (!is_array($z) || count($z) < 3) continue; $k = (string)$z[0]; if (!preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $k)) continue;
+      $slots[] = [$k, (int)$z[1], max(0, min(99, (int)$z[2]))];
+    }
+    $t = ['aktiv' => !empty($j['aktiv']), 'dauer' => max(5, min(600, (int)(isset($j['dauer']) ? $j['dauer'] : 60))), 'vorlauf' => max(0, min(2160, (int)(isset($j['vorlauf']) ? $j['vorlauf'] : 24))),
+      'hinweis' => txt($j, 'hinweis', 400), 'slots' => $slots, 'am' => time()];
+    if (empty($j['aktiv'])) $t['slots'] = [];
+    vbAendern(function ($d) use ($t) { $d['termine'] = $t; return $d; });
+    $fertig = isset($j['fertig']) && is_array($j['fertig']) ? array_map('strval', array_slice($j['fertig'], 0, 5000)) : [];
+    $d = egOrdner(); $s = sperren($ORDNER_APP); $jetzt = time(); $h = tmHalte($d, $jetzt);
+    foreach ($fertig as $sid) if (isset($h[$sid]) && empty($h[$sid]['los'])) $h[$sid]['los'] = $jetzt;
+    jsonSchreiben($d . '/halte.json', $h, JSON_FORCE_OBJECT); entsperren($s);
+    antwort(['ok' => true, 'aktiv' => $t['aktiv'], 'frei' => count(tmFreie($t, $h, $jetzt)), 'halte' => count($h)]);
   }
   if ($a === 'eingang-nimm' && $post) {   /* bis zu 25 Einträge für dieses Gerät reservieren (10 Minuten) und ausliefern */
     $j0 = jsonBody(65536); $kids = isset($j0['kids']) && is_array($j0['kids']) ? array_map('strval', array_slice($j0['kids'], 0, 10)) : null;   /* nur, was das Gerät lesen kann */
