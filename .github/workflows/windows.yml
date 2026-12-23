@@ -7,7 +7,7 @@ name: Windows-App bauen
 on:
   push:
     branches: ['**']
-    paths-ignore: ['**.md', 'anleitungen/**', 'bilder/**', 'rechtliches/**', 'LICENSE', '*.apk', '*.exe', '*.dmg', 'app-quellcode/android-res/**', 'app-quellcode/scripts/android-anpassen.sh', 'app-quellcode/capacitor.config.json', 'app-quellcode/package.json', '.github/workflows/android.yml', '.github/workflows/mac.yml', 'app-quellcode/src-tauri/tauri.macos.conf.json']
+    paths-ignore: ['**.md', 'anleitungen/**', 'infos/**', 'LICENSE', '*.apk', '*.exe', '*.dmg', 'app-quellcode/android-res/**', 'app-quellcode/scripts/android-anpassen.sh', 'app-quellcode/capacitor.config.json', 'app-quellcode/package.json', '.github/workflows/android.yml', '.github/workflows/mac.yml', 'app-quellcode/src-tauri/tauri.macos.conf.json']
   workflow_dispatch:
 
 permissions:

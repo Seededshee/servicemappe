@@ -1,15 +1,17 @@
 # Was liegt wo, selbst bauen
 
 ```
-├── Davids-APP-….apk / -Setup.exe / -Mac.dmg   ← die Apps
 ├── anleitungen/     ← Readme.txt, Anleitung.txt und alle PDFs (Deutsch)
-│   └── sprachen/    ← App-Anleitung als PDF je Sprache (DE, EN, FR, IT, RU, TR, HR, AR, HI, PL, TL, ZH, FA)
+│   └── sprachen/    ← App-Anleitung als PDF in 32 Sprachen
 ├── app-quellcode/   ← die App (www/index.html) und alles zum Bauen
 ├── funkbox/         ← der Messenger einzeln (funkbox.php) und der Quellcode der sync.php
-│   └── anleitungen/ ← Anleitung Messenger als PDF je Sprache (19 Sprachen)
-├── bilder/          ← Logo und Schemas
-└── rechtliches/     ← Lizenzen der eingebauten fremden Bibliotheken
+│   └── anleitungen/ ← Anleitung Messenger als PDF in 32 Sprachen
+└── infos/           ← Video, Steuern je Land, diese Seite
+    ├── bilder/      ← Logo und Schemas fürs README
+    └── rechtliches/ ← Lizenzen der eingebauten fremden Bibliotheken
 ```
+
+Die fertigen Apps (APK, Setup-EXE, Mac-DMG) und die App als HTML-Datei liegen unter [Releases](https://github.com/Seededshee/servicemappe/releases).
 
 **Selbst bauen:** GitHub Actions bauen APK (`android.yml`, Capacitor), Setup-EXE (`windows.yml`, Tauri) und Mac-DMG (`mac.yml`, Tauri) bei jedem Push. Neue Version: in `app-quellcode/www/index.html` oben `servicemappe-build`, `-version` und `-stand` anpassen, pushen. Eigene Ausgabe mit eigenem Signierschlüssel:
 

@@ -1,6 +1,6 @@
-<p align="center"><img src="bilder/logo/logo-wort.png" alt="David’s APP" width="520"></p>
+<p align="center"><img src="infos/bilder/logo/logo-wort.png" alt="David’s APP" width="520"></p>
 
-<p align="center"><b>Firmensoftware für kleine und neue Firmen</b><br>Kunden · Aufträge · Termine · Rechnungen · E-Mail · Team – in einer App, ohne Abo, ohne Cloud<br><i>Business software for small and new companies – <a href="#english">English below</a></i></p>
+<p align="center"><b>Firmensoftware für kleine und neue Firmen</b><br>Kunden · Aufträge · Termine · Rechnungen · E-Mail · Team – in einer App, ohne Abo, ohne Cloud<br>▶ <a href="#was-sie-kann">Video: Was die App kann (24 Sekunden)</a><br><i>Business software for small and new companies – <a href="#english">English below</a></i></p>
 
 ## 📘 Anleitungen · Guides
 
@@ -11,7 +11,7 @@
 
 **Ausführlich auf Deutsch:** [Anleitung](anleitungen/Anleitung.pdf) · [Was die App kann](anleitungen/Davids-APP_Was-die-App-kann.pdf) · [Sicherheit, Codes und Beispiele](anleitungen/Davids-APP_Sicherheit-Codes-Beispiele.pdf) · [Praxis-Guide](anleitungen/Davids-APP_Praxis-Guide.pdf)
 
-**Mehr:** [Steuern, E-Rechnung und Kasse je Land](docs/LAENDER.md) · [Messenger einzeln](funkbox/) · [Selbst bauen](docs/SELBST-BAUEN.md)
+**Mehr:** [Steuern, E-Rechnung und Kasse je Land](infos/LAENDER.md) · [Messenger einzeln](funkbox/) · [Selbst bauen](infos/SELBST-BAUEN.md)
 
 ## 🌐 32 Sprachen · 32 languages
 
@@ -33,7 +33,9 @@ Anklicken, der Download startet. Die App als HTML-Datei und ältere Stände: [Re
 
 ## Was sie kann
 
-<p align="center"><img src="bilder/umsteigen.svg" alt="Umsteigen: Excel, Outlook, bexio, Shopify, Kasse und Bank fliessen in David’s APP; heraus kommen PDF und E-Rechnung, Listen für Shop und Kasse, Kalender und vCard" width="860"></p>
+<p align="center"><a href="infos/Davids-APP_Video.mp4"><img src="infos/bilder/video-vorschau.gif" alt="Video, 24 Sekunden: David’s APP – Kunden, Aufträge und Termine; Rechnungen mit QR-Code, Mahnungen und Online-Zahlung; E-Mail und Team verschlüsselt über den eigenen Webspace; kostenlos, ohne Abo, 32 Sprachen, Android, Windows, Mac" width="860"></a><br><sub>Video in voller Grösse (MP4, 24 Sekunden): <a href="infos/Davids-APP_Video.mp4">Davids-APP_Video.mp4</a></sub></p>
+
+<p align="center"><img src="infos/bilder/umsteigen.svg" alt="Umsteigen: Excel, Outlook, bexio, Shopify, Kasse und Bank fliessen in David’s APP; heraus kommen PDF und E-Rechnung, Listen für Shop und Kasse, Kalender und vCard" width="860"></p>
 
 - **Kundenservice:** Kundenkartei, Anfragen, Reparaturannahme, Servicegänge mit Unterschrift, Pendenzen
 - **Verkauf und Aufträge:** Offerten, Bestellungen (auch aus WooCommerce und Shopify), Katalog mit Produkten und Dienstleistungen, Termine, Kalender, Online-Termine über die eigene Webseite (gelten erst mit Bestätigung)
@@ -47,8 +49,8 @@ Anklicken, der Download startet. Die App als HTML-Datei und ältere Stände: [Re
 
 <details><summary><b>Weitere Bilder:</b> Webseite und Shop anbinden · Grafische Elemente</summary>
 
-<p align="center"><img src="bilder/webseite-shop.svg" alt="Webseite und Shop schicken an die eigene sync.php, die nur Verschlüsseltes speichert; die App holt ab und entschlüsselt; der Lagerbestand geht zurück an den Shop" width="860"></p>
-<p align="center"><img src="bilder/grafik.svg" alt="Grafische Elemente: Logo, Farben, Unterschrift oder Stempel, QR-Code mit Link, Fusszeile; Tabelle, was auf welcher Dokumentart erscheint" width="860"></p>
+<p align="center"><img src="infos/bilder/webseite-shop.svg" alt="Webseite und Shop schicken an die eigene sync.php, die nur Verschlüsseltes speichert; die App holt ab und entschlüsselt; der Lagerbestand geht zurück an den Shop" width="860"></p>
+<p align="center"><img src="infos/bilder/grafik.svg" alt="Grafische Elemente: Logo, Farben, Unterschrift oder Stempel, QR-Code mit Link, Fusszeile; Tabelle, was auf welcher Dokumentart erscheint" width="860"></p>
 </details>
 
 ## Erster Start
@@ -65,8 +67,8 @@ Anklicken, der Download startet. Die App als HTML-Datei und ältere Stände: [Re
 
 Business software for small and **new companies**: customers, orders, appointments, invoices, email and team in **one app**, for Android, Windows, Mac and the browser, in **32 languages** (see above). No subscription, no cloud: data stays encrypted on your own devices. Made 100 % with AI (Claude by Anthropic).
 
-**Download:** [Android](https://github.com/Seededshee/servicemappe/releases/download/android-v2.26.0/Davids-APP-2.26.0.apk) · [Windows](https://github.com/Seededshee/servicemappe/releases/download/windows-v2.26.0/Davids-APP-2.26.0-Setup.exe) · [Mac](https://github.com/Seededshee/servicemappe/releases/download/mac-v2.26.0/Davids-APP-2.26.0-Mac.dmg) · [HTML file and older builds](../../releases) · [Guide (English)](anleitungen/sprachen/App-Anleitung_EN_English.pdf) · [guides in 32 languages](#-anleitungen--guides)
+**Download:** [Android](https://github.com/Seededshee/servicemappe/releases/download/android-v2.26.0/Davids-APP-2.26.0.apk) · [Windows](https://github.com/Seededshee/servicemappe/releases/download/windows-v2.26.0/Davids-APP-2.26.0-Setup.exe) · [Mac](https://github.com/Seededshee/servicemappe/releases/download/mac-v2.26.0/Davids-APP-2.26.0-Mac.dmg) · [HTML file and older builds](../../releases) · [Guide (English)](anleitungen/sprachen/App-Anleitung_EN_English.pdf) · [guides in 32 languages](#-anleitungen--guides) · [video, 24 s (German)](infos/Davids-APP_Video.mp4)
 
 **First start:** open the app › **Create new team** (also if you work alone) › generate the codes and write them down › company details under **Admin › Balance sheet & company**.
 
-<sub>Gemeinfrei · public domain ([The Unlicense](LICENSE)) · fremde Bibliotheken: [rechtliches](rechtliches/THIRD_PARTY_NOTICES.md) · Firmensoftware · KMU · Auftragsverwaltung · Rechnungsprogramm · QR-Rechnung · CRM · Zeiterfassung · offline · kostenlos · Open Source</sub>
+<sub>Gemeinfrei · public domain ([The Unlicense](LICENSE)) · fremde Bibliotheken: [rechtliches](infos/rechtliches/THIRD_PARTY_NOTICES.md) · Firmensoftware · KMU · Auftragsverwaltung · Rechnungsprogramm · QR-Rechnung · CRM · Zeiterfassung · offline · kostenlos · Open Source</sub>

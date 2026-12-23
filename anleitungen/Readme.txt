@@ -404,7 +404,8 @@ Jeder darf sie ohne Bedingung nutzen, kopieren, ändern, weitergeben
 und verkaufen, privat und gewerblich, ohne Namensnennung.
 Es gibt keine Gewähr und keine Haftung.
 (Nur die eingebauten fremden Bibliotheken und Schriften haben ihre
-eigenen freien Lizenzen, siehe rechtliches/THIRD_PARTY_NOTICES.md.)
+eigenen freien Lizenzen, siehe
+infos/rechtliches/THIRD_PARTY_NOTICES.md.)
 
 
 WELCHE DATEI BRAUCHE ICH?

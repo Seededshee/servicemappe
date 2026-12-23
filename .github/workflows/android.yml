@@ -8,7 +8,7 @@ name: Android-App bauen
 on:
   push:
     branches: ['**']
-    paths-ignore: ['**.md', 'anleitungen/**', 'bilder/**', 'rechtliches/**', 'LICENSE', '*.apk', '*.exe', '*.dmg', 'app-quellcode/src-tauri/**', '.github/workflows/windows.yml', '.github/workflows/mac.yml']
+    paths-ignore: ['**.md', 'anleitungen/**', 'infos/**', 'LICENSE', '*.apk', '*.exe', '*.dmg', 'app-quellcode/src-tauri/**', '.github/workflows/windows.yml', '.github/workflows/mac.yml']
   workflow_dispatch:
 
 permissions:

@@ -89,7 +89,8 @@ Garantie und keine Haftung für Schäden oder Datenverlust.
 Ausnahme: Einige eingebaute fremde Bausteine (z. B. pdf-lib,
 qrcode-generator, jsQR, die Schrift Hanken Grotesk) stehen unter
 ihren eigenen freien Lizenzen (MIT, Apache 2.0, OFL). Details in
-rechtliches/THIRD_PARTY_NOTICES.md und im Ordner rechtliches/LICENSES.
+infos/rechtliches/THIRD_PARTY_NOTICES.md und im Ordner
+infos/rechtliches/LICENSES.
 
 
 3. SYSTEMANFORDERUNGEN

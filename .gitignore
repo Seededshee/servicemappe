@@ -21,5 +21,3 @@ ausgabe/
 .DS_Store
 Thumbs.db
 
-# Aktuelle Installationsdateien liegen bewusst im Hauptordner
-!/Davids-APP-*.apk
