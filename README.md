@@ -33,7 +33,7 @@ Anklicken, der Download startet. Die App als HTML-Datei und ältere Stände: [Re
 
 ## Was sie kann
 
-<p align="center"><a href="infos/Davids-APP_Video.mp4"><img src="infos/bilder/video-vorschau.gif" alt="Video, 24 Sekunden: David’s APP – Kunden, Aufträge und Termine; Rechnungen mit QR-Code, Mahnungen und Online-Zahlung; E-Mail und Team verschlüsselt über den eigenen Webspace; kostenlos, ohne Abo, 32 Sprachen, Android, Windows, Mac" width="860"></a><br><sub>Video in voller Grösse (MP4, 24 Sekunden): <a href="infos/Davids-APP_Video.mp4">Davids-APP_Video.mp4</a></sub></p>
+<p align="center"><a href="https://github.com/Seededshee/servicemappe/raw/main/infos/Davids-APP_Video.mp4"><img src="infos/bilder/video-vorschau.gif" alt="Video, 24 Sekunden: David’s APP – Kunden, Aufträge und Termine; Rechnungen mit QR-Code, Mahnungen und Online-Zahlung; E-Mail und Team verschlüsselt über den eigenen Webspace; kostenlos, ohne Abo, 32 Sprachen, Android, Windows, Mac" width="860"></a><br><sub>Video in voller Grösse zum Herunterladen: <a href="https://github.com/Seededshee/servicemappe/raw/main/infos/Davids-APP_Video.mp4">Davids-APP_Video.mp4</a> (MP4, 24 Sekunden, 3 MB)</sub></p>
 
 <p align="center"><img src="infos/bilder/umsteigen.svg" alt="Umsteigen: Excel, Outlook, bexio, Shopify, Kasse und Bank fliessen in David’s APP; heraus kommen PDF und E-Rechnung, Listen für Shop und Kasse, Kalender und vCard" width="860"></p>
 
@@ -67,7 +67,7 @@ Anklicken, der Download startet. Die App als HTML-Datei und ältere Stände: [Re
 
 Business software for small and **new companies**: customers, orders, appointments, invoices, email and team in **one app**, for Android, Windows, Mac and the browser, in **32 languages** (see above). No subscription, no cloud: data stays encrypted on your own devices. Made 100 % with AI (Claude by Anthropic).
 
-**Download:** [Android](https://github.com/Seededshee/servicemappe/releases/download/android-v2.26.0/Davids-APP-2.26.0.apk) · [Windows](https://github.com/Seededshee/servicemappe/releases/download/windows-v2.26.0/Davids-APP-2.26.0-Setup.exe) · [Mac](https://github.com/Seededshee/servicemappe/releases/download/mac-v2.26.0/Davids-APP-2.26.0-Mac.dmg) · [HTML file and older builds](../../releases) · [Guide (English)](anleitungen/sprachen/App-Anleitung_EN_English.pdf) · [guides in 32 languages](#-anleitungen--guides) · [video, 24 s (German)](infos/Davids-APP_Video.mp4)
+**Download:** [Android](https://github.com/Seededshee/servicemappe/releases/download/android-v2.26.0/Davids-APP-2.26.0.apk) · [Windows](https://github.com/Seededshee/servicemappe/releases/download/windows-v2.26.0/Davids-APP-2.26.0-Setup.exe) · [Mac](https://github.com/Seededshee/servicemappe/releases/download/mac-v2.26.0/Davids-APP-2.26.0-Mac.dmg) · [HTML file and older builds](../../releases) · [Guide (English)](anleitungen/sprachen/App-Anleitung_EN_English.pdf) · [guides in 32 languages](#-anleitungen--guides) · [video, 24 s (German)](https://github.com/Seededshee/servicemappe/raw/main/infos/Davids-APP_Video.mp4)
 
 **First start:** open the app › **Create new team** (also if you work alone) › generate the codes and write them down › company details under **Admin › Balance sheet & company**.
 
