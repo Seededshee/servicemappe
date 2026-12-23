@@ -2,7 +2,7 @@
 # Vor dem Bauen wird geprüft, ob www/index.html unterschrieben ist; sonst unterschreibt der Schlüssel aus den Secrets sie hier.
 # Die App ist ad hoc signiert (ohne Apple-Entwicklerkonto): Beim ersten Öffnen fragt macOS einmal nach (siehe Release-Text).
 # Läuft bei jedem Push (ausser reinen Text- und Android-Änderungen) und von Hand: Actions › «Mac-App bauen» › Run workflow.
-# Gebaut wird auf einem Intel-Mac von GitHub (macos-15-intel, bis August 2027); die Mac mit Apple-Chip sind oft ausgebucht.
+# Gebaut wird auf einem Intel-Mac von GitHub (macos-26-intel; macos-15-intel bekam im Dezember 2026 oft keinen Rechner).
 # Von Hand lässt sich ein anderer Rechner wählen (z. B. macos-latest).
 # Ergebnis: Release «mac-v<Version>» mit Davids-APP-<Version>-Mac.dmg.
 name: Mac-App bauen
@@ -14,8 +14,8 @@ on:
   workflow_dispatch:
     inputs:
       runner:
-        description: 'Mac-Rechner bei GitHub (macos-15-intel oder macos-latest)'
-        default: 'macos-15-intel'
+        description: 'Mac-Rechner bei GitHub (macos-26-intel, macos-15-intel oder macos-latest)'
+        default: 'macos-26-intel'
 
 permissions:
   contents: write
@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   dmg:
-    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    runs-on: ${{ inputs.runner || 'macos-26-intel' }}
     timeout-minutes: 75
     defaults:
       run:
