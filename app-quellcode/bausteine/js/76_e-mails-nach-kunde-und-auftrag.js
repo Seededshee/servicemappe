@@ -13,7 +13,7 @@
    nummer im Text); nach dem Kunden gleich dessen Aufträge zum Antippen. */
 (function(){var st=document.createElement('style');st.textContent=
   '.mzvor{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}'+
-  '.mzchip{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:36px;padding:5px 12px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;text-align:left}'+
+  '.mzchip{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:36px;padding:5px 12px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;text-align:start}'+
   '.mzchip:hover{background:var(--surface-2)}.mzchip.on{background:var(--accent);border-color:var(--accent);color:var(--surface)}'+
   '.mzchip svg{width:17px;height:17px;flex:none}.mzchip>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
   '.mzchip i{font-style:normal;font-size:12px;font-weight:600;min-width:20px;padding:1px 6px;border-radius:999px;background:var(--surface-2);color:var(--ink-2);text-align:center}'+

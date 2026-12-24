@@ -220,8 +220,8 @@ function bilZPruefen(z){
   return ''}
 function bilBuchungErzeugen(d){
   var gj=bilGjOf(d.datum);
-  return bilNew('buchung',{gj:gj,datum:d.datum,nr:bilNextNr(gj),text:String(d.text||'').slice(0,200),beleg:String(d.beleg||'').slice(0,60),
-    z:d.z.map(function(l){return {k:l.k,s:bc(l.s)/100,h:bc(l.h)/100}}),mw:d.mw||null,storno:d.storno||null,korrektur:d.korrektur||null,by:Auth.user?Auth.user.name:''})}
+  return bilNew('buchung',buFelder({gj:gj,datum:d.datum,nr:bilNextNr(gj),text:String(d.text||'').slice(0,200),beleg:String(d.beleg||'').slice(0,60),
+    z:d.z.map(function(l){return {k:l.k,s:bc(l.s)/100,h:bc(l.h)/100}}),mw:d.mw||null,storno:d.storno||null,korrektur:d.korrektur||null,by:Auth.user?Auth.user.name:''},d))}
 function bilStornoErzeugen(orig,datum,grund){
   return bilBuchungErzeugen({datum:datum,text:'Storno '+(orig.nr||'')+': '+(orig.text||''),beleg:orig.beleg,
     z:(orig.z||[]).map(function(l){return {k:l.k,s:l.h||0,h:l.s||0}}),storno:{von:orig.id,grund:String(grund||'').slice(0,200)}})}
@@ -286,17 +286,17 @@ function bilKopfHTML(gj){
   var cur=bilGjOf(todayISO()),first=bilFirstGj()||cur,last=cur,ys=[],g=bilGjRec(gj),zu=!!(g&&g.closed);
   bilRecs('gjahr').concat(bilRecs('buchung')).forEach(function(r){if(r.gj&&r.gj>last)last=r.gj});
   for(var y=(bilHatDaten()?Math.min(first,cur):cur-2);y<=last;y++)ys.push(y);
-  var h='<div class="grid bilg" style="margin:0 0 10px"><label class="fld"><span class="lab">Geschäftsjahr</span><select data-bil="gj">'+ys.map(function(y){return '<option value="'+y+'"'+(y===gj?' selected':'')+'>'+esc(bilGjLabel(y))+'</option>'}).join('')+'</select></label>'+
+  var h=BIL.tab==='vorschlag'?'':'<div class="grid bilg" style="margin:0 0 10px"><label class="fld"><span class="lab">Geschäftsjahr</span><select data-bil="gj">'+ys.map(function(y){return '<option value="'+y+'"'+(y===gj?' selected':'')+'>'+esc(bilGjLabel(y))+'</option>'}).join('')+'</select></label>'+
     '<div class="fld"><span class="lab">Zeitraum und Stand</span><div style="min-height:54px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">'+fmtDate(bilVon(gj))+' – '+fmtDate(bilBis(gj))+(zu?'<span class="pill ok">abgeschlossen '+esc(fmtDate(isoOf(g.closed.at)))+'</span>':'<span class="pill gold">offen</span>')+'</div></div></div>';
-  h+='<div class="seg" role="tablist" style="margin:0 0 14px">'+[['uebersicht','Übersicht'],['buchungen','Buchungen'],['konten','Konten'],['abschluss','Abschluss und Archiv']].map(function(o){return '<button type="button" data-act="bil-tab" data-v="'+o[0]+'" aria-pressed="'+(BIL.tab===o[0])+'">'+o[1]+'</button>'}).join('')+'</div>';
+  h+='<div class="seg" role="tablist" style="margin:0 0 14px">'+[['uebersicht','Übersicht'],['vorschlag','Vorschläge'],['buchungen','Buchungen'],['konten','Konten'],['abschluss','Abschluss und Archiv']].map(function(o){return '<button type="button" data-act="bil-tab" data-v="'+o[0]+'" aria-pressed="'+(BIL.tab===o[0])+'">'+o[1]+(o[0]==='vorschlag'?buAnzahlHTML():'')+'</button>'}).join('')+'</div>';
   return h}
 /* ---- Übersicht ---- */
 function bilUebersichtHTML(gj){
   var z=bilZeilen(gj),m=z.m,g=bilGjRec(gj),zu=!!(g&&g.closed),h='';
   if(!bilHatDaten()){
-    return '<div class="note" style="margin-bottom:14px"><b>So fängst du an</b><ol class="howto" style="margin:8px 0 0"><li><b>Eröffnungsbilanz erfassen:</b> die Salden am Anfang des Geschäftsjahres (Bank, Forderungen, Lager, Anlagen, Schulden, Aktienkapital …). Sie müssen aufgehen: Aktiven = Passiven.</li><li><b>Buchungen erfassen:</b> Einnahmen, Ausgaben und Verschiebungen. Vorlagen füllen die Konten vor.</li><li><b>Am Jahresende abschliessen:</b> Das Jahr wird gesperrt und mit Prüfsumme archiviert. Die Salden gehen automatisch ins neue Jahr.</li></ol></div>'+
+    return buHinweisHTML()+'<div class="note" style="margin-bottom:14px"><b>So fängst du an</b><ol class="howto" style="margin:8px 0 0"><li><b>Eröffnungsbilanz erfassen:</b> die Salden am Anfang des Geschäftsjahres (Bank, Forderungen, Lager, Anlagen, Schulden, Aktienkapital …). Sie müssen aufgehen: Aktiven = Passiven.</li><li><b>Vorschläge übernehmen:</b> Rechnungen, Zahlungen, Spesen, Belege und Bankauszüge bereitet die App zum Buchen vor. Alles andere erfasst du von Hand.</li><li><b>Am Jahresende abschliessen:</b> Das Jahr wird gesperrt und mit Prüfsumme archiviert. Die Salden gehen automatisch ins neue Jahr.</li></ol></div>'+
       '<div class="actions"><button class="btn primary" data-act="bil-eroeff">Eröffnungsbilanz erfassen</button><button class="btn" data-act="bil-neu">Buchung erfassen</button></div>'}
-  h+=bilHinweise(m,gj).map(function(x){return '<div class="note'+(x.lvl==='info'?'':' warn')+'" style="margin-bottom:10px">'+esc(x.t)+'</div>'}).join('');
+  h+=buHinweisHTML()+bilHinweise(m,gj).map(function(x){return '<div class="note'+(x.lvl==='info'?'':' warn')+'" style="margin-bottom:10px">'+esc(x.t)+'</div>'}).join('');
   h+='<div class="kzgrid" style="margin:0 0 14px">'+[['Bilanzsumme',m.aktiva],['Flüssige Mittel',m.G.fm||0],['Eigenkapital',bilEk(m)],['Ergebnis '+bilGjLabel(gj),m.res]].map(function(x){return '<div><span>'+esc(x[0])+'</span><b>CHF '+bilFmt(x[1])+'</b></div>'}).join('')+'</div>';
   var ersrc=m.op.src==='abschluss'?'Eröffnung aus dem abgeschlossenen Vorjahr':(m.op.src==='vorjahr'?'Eröffnung aus dem Vorjahr (vorläufig)':(m.op.src==='manuell'?'Eröffnung manuell erfasst':'Keine Eröffnung erfasst'));
   h+='<div class="actions" style="margin:0 0 14px"><button type="button" class="btn" data-act="bil-detail" aria-pressed="'+BIL.detail+'">'+(BIL.detail?'Kontendetails ausblenden':'Kontendetails zeigen')+'</button>'+
@@ -314,7 +314,7 @@ function bilRgKontrolleHTML(gj,m){
   var d=null;try{d=steuerDaten(gj,'vereinbart')}catch(e){return ''}
   if(!d||!d.n)return '';
   var erl=m.G.erl||0,mw=0;Object.keys(m.rows).forEach(function(k){if(k==='2200')mw=-m.rows[k].m});
-  return '<details class="qshelp" style="margin-top:14px"><summary>Kontrolle gegen die Rechnungen in der App</summary><p class="hint" style="margin:8px 0">Nur zur Information: Die App kennt '+d.n+' Rechnungen des Jahres '+gj+' (nach Rechnungsdatum). Gebucht werden sie hier von Hand.</p>'+
+  return '<details class="qshelp" style="margin-top:14px"><summary>Kontrolle gegen die Rechnungen in der App</summary><p class="hint" style="margin:8px 0">Nur zur Information: Die App kennt '+d.n+' Rechnungen des Jahres '+gj+' (nach Rechnungsdatum).</p>'+
     '<table class="mini"><thead><tr><th></th><th class="num">Rechnungen der App</th><th class="num">Gebucht</th><th class="num">Differenz</th></tr></thead><tbody>'+
     '<tr><td>Umsatz netto (ohne MWST)</td><td class="num">'+chf(d.netto)+'</td><td class="num">'+bilFmt(erl)+'</td><td class="num">'+chf(d.netto-erl/100)+'</td></tr>'+
     '<tr><td>Umsatzsteuer (Konto 2200, Habenbuchungen)</td><td class="num">'+chf(d.mwst)+'</td><td class="num">'+bilFmt(mw)+'</td><td class="num">'+chf(d.mwst-mw/100)+'</td></tr></tbody></table>'+
@@ -405,7 +405,8 @@ function bilanzHTML(){
   var lk=bilLockHTML();if(lk)return lk;
   var cur=bilGjOf(todayISO());if(!BIL.gj)BIL.gj=cur;
   var gj=BIL.gj,h='<div class="card" id="bilCard"><h2>Bilanz und Erfolgsrechnung</h2><p class="hint" style="margin:0 0 12px">Hilfsmittel für die Buchhaltung, keine Beratung.'+qh('Doppelte Buchhaltung für die AG (OR 957 ff.), als Hilfsmittel. Den Abschluss prüfen und verantworten Verwaltungsrat, Treuhänder und Revisionsstelle. Keine Rechts- oder Steuerberatung.')+'</p>'+bilKeyBarHTML()+bilKopfHTML(gj);
-  if(BIL.tab==='buchungen')h+=bilJournalHTML(gj);
+  if(BIL.tab==='vorschlag')h+=buSeiteHTML(gj);
+  else if(BIL.tab==='buchungen')h+=bilJournalHTML(gj);
   else if(BIL.tab==='konten')h+=bilKontenHTML(gj);
   else if(BIL.tab==='abschluss')h+=bilAbschlussHTML(gj);
   else h+=bilUebersichtHTML(gj);
@@ -487,9 +488,9 @@ function bilBuchSpeichern(){
     if(!orig||bilStornoMap()[orig.id])return fail('Die ursprüngliche Buchung wurde inzwischen verändert. Bitte Details neu öffnen.');
     var sd=bilStornoDatum(orig);if(!bilGjOffen(bilGjOf(sd)))return fail('Für die Stornobuchung gibt es kein offenes Geschäftsjahr.');
     bilStornoErzeugen(orig,sd,'Korrektur');
-    var nb=bilBuchungErzeugen({datum:d.datum,text:text,beleg:d.beleg,z:z,mw:mw,korrektur:{von:orig.id}});
+    var nb=bilBuchungErzeugen({datum:d.datum,text:text,beleg:d.beleg,z:z,mw:mw,korrektur:{von:orig.id},quelle:orig.quelle,kred:orig.kred,kz:orig.kz,bb:orig.bb,bbi:orig.bbi});
     audit('Bilanz: Buchung '+orig.nr+' korrigiert (neu '+nb.nr+')');closeDialog();toast('Korrigiert: '+nb.nr)}
-  else{var nr=bilBuchungErzeugen({datum:d.datum,text:text,beleg:d.beleg,z:z,mw:mw});closeDialog();toast('Gebucht: '+nr.nr)}
+  else{var nr=bilBuchungErzeugen({datum:d.datum,text:text,beleg:d.beleg,z:z,mw:mw,quelle:d.quelle,kz:d.kz});buNachBuchung(d,nr);closeDialog();toast('Gebucht: '+nr.nr)}
   BIL.draft=null;stay();return true}
 function bilStornoDatum(orig){return bilGjOffen(orig.gj)?orig.datum:todayISO()}
 function bilBuchDetail(id){
@@ -503,7 +504,7 @@ function bilBuchDetail(id){
     (st?'<tr><td>Storniert</td><td><b>Ja</b>, durch '+esc(st.nr)+' am '+esc(fmtDate(st.datum))+'</td></tr>':'')+'</tbody></table>'+
     '<div class="tblwrap" style="margin-top:12px"><table class="mini"><thead><tr><th>Konto</th><th class="num">Soll CHF</th><th class="num">Haben CHF</th></tr></thead><tbody>'+(r.z||[]).map(function(l){tot+=bc(l.s);return '<tr><td>'+esc(l.k+'  '+((K[l.k]||{}).name||''))+'</td><td class="num">'+(bc(l.s)?bilFmt(bc(l.s)):'')+'</td><td class="num">'+(bc(l.h)?bilFmt(bc(l.h)):'')+'</td></tr>'}).join('')+'</tbody></table></div>';
   var kann=!r.storno&&!st;
-  h+='<div class="foot"><button class="btn" data-act="dlg-close">Schliessen</button>'+(kann?'<button class="btn" data-act="bil-storno" data-id="'+esc(r.id)+'">Stornieren</button><button class="btn primary" data-act="bil-korr" data-id="'+esc(r.id)+'">Korrigieren</button>':'')+'</div>';
+  h+=buDetailHTML(r);h+='<div class="foot"><button class="btn" data-act="dlg-close">Schliessen</button>'+(kann?'<button class="btn" data-act="bil-storno" data-id="'+esc(r.id)+'">Stornieren</button><button class="btn primary" data-act="bil-korr" data-id="'+esc(r.id)+'">Korrigieren</button>':'')+'</div>';
   openDialog(h,{wide:true})}
 function bilStornoDialog(id){
   var r=bilRec(id);if(!r)return;
@@ -692,7 +693,7 @@ async function bilExport(art,gj){
     else if(art==='kto'){await saveFile(fnJoin('KTO',bilGjLabel(gj),fnD())+'.xlsx',new Blob([await bilKontenBytes(gj)],{type:bilXlsMime()}),bilXlsMime());audit('Kontenplan und Salden '+bilGjLabel(gj)+' exportiert')}
     else if(art==='abs'){
       var g=bilGjRec(gj),z=new ZipW(),lb=bilGjLabel(gj),d=fnD();
-      await z.add(fnJoin('BIL',lb,d)+'.pdf',await bilPdfBytes(gj));await z.add(fnJoin('JOU',lb,d)+'.xlsx',await bilJournalBytes(gj));await z.add(fnJoin('KTO',lb,d)+'.xlsx',await bilKontenBytes(gj));
+      await z.add(fnJoin('BIL',lb,d)+'.pdf',await bilPdfBytes(gj));await z.add(fnJoin('JOU',lb,d)+'.xlsx',await bilJournalBytes(gj));await z.add(fnJoin('KTO',lb,d)+'.xlsx',await bilKontenBytes(gj));await buBelegeZip(z,gj);
       var c=g&&g.closed,m=bilModellFuer(gj);
       await z.add('LIESMICH.txt','ARCHIV GESCHÄFTSJAHR '+lb+(firmaName()?' · '+firmaName():'')+'\r\nErstellt am '+fmtStamp(Date.now())+'\r\nZeitraum: '+fmtDate(bilVon(gj))+' bis '+fmtDate(bilBis(gj))+'\r\nStand: '+(c?'abgeschlossen am '+fmtStamp(c.at)+' durch '+(c.by||'')+'\r\nPrüfsumme der Zahlen (SHA-256): '+c.sha+'\r\nPrüfsumme der Buchungen (SHA-256): '+c.buchSha+'\r\nAnzahl Buchungen: '+c.n:'vorläufig, das Geschäftsjahr ist noch offen')+
         '\r\nJahresergebnis: CHF '+bilFmt(m.res)+' · Bilanzsumme: CHF '+bilFmt(m.aktiva)+'\r\n\r\nInhalt\r\n- BIL_…pdf: Bilanz und Erfolgsrechnung mit Konten (Gliederung nach OR 959a und 959b)\r\n- JOU_…xlsx: Journal, alle Buchungen inklusive Stornobuchungen\r\n- KTO_…xlsx: Kontenplan mit Salden, Bilanz, Erfolgsrechnung\r\n\r\nAufbewahrung\r\n- Gesetzlich: Buchungen, Buchungsbelege und Geschäftsbericht mindestens 10 Jahre (OR 958f), die Frist läuft ab dem Ende des Geschäftsjahres, hier bis '+fmtDate(bilAufbBis(gj,10))+'.\r\n- In dieser App: 20 Jahre, bis '+fmtDate(bilAufbBis(gj))+'. Bis dahin wird nichts gelöscht.\r\n- Die Belege selbst (Rechnungen, Quittungen) gehören getrennt dazu.\r\n\r\nHinweise\r\n- Dieses Archiv ist ein Hilfsmittel und nicht geprüft. Den Jahresabschluss verantworten Verwaltungsrat, Treuhänder und Revisionsstelle.\r\n- Die Datei ist nicht verschlüsselt und enthält Geschäftsdaten.\r\n\r\n'+fnLegendText());

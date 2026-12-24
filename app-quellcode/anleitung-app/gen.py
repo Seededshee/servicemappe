@@ -202,7 +202,7 @@ def build(L, v):
     # 10
     b = title(L, 'p10') + '<div class="abs" style="left:389pt;top:159pt;width:163pt"><img class="shot" src="%s" style="width:163pt"><div class="cap">%s</div></div>' % (img('p10_0.jpg'), md(L['p10_cap']))
     b += '<div class="abs" style="left:43pt;top:159pt;width:325pt"><h3>%s</h3>%s<h3 style="margin-top:10pt">%s</h3>%s<h3 style="margin-top:10pt">%s</h3><p>%s</p><h3 style="margin-top:10pt">%s</h3><p>%s</p>%s</div>' % (
-        md(L['p10_h1']), ul(L['p10_li']), md(L['p10_h2']), ol(L['p10_steps']), md(L['p10_h3']), md(L['p10_p3']), md(L['p10_h4']), md(L['p10_p4']), box(L, 'MERKE', L['p10_merke']))
+        md(L['p10_h1']), ul(L['p10_li']), md(L['p10_h2']), ol(L['p10_steps']) + ('<p>%s</p>' % md(L['p10_direkt']) if L.get('p10_direkt') else ''), md(L['p10_h3']), md(L['p10_p3']), md(L['p10_h4']), md(L['p10_p4']), box(L, 'MERKE', L['p10_merke']))
     P.append(page(L, v, 10, 'sec_arb', b))
     # 11 E-Mail
     if 'pm_t' in L:
@@ -215,8 +215,19 @@ def build(L, v):
         b += '<div class="abs" data-after="rm" style="left:307pt;top:532pt;width:245pt"><h3>%s</h3><p>%s</p>%s</div>' % (
             md(L['pm_h3']), md(L['pm_p3']), box(L, 'TIPP', L['pm_tipp']) if L.get('pm_tipp') else '')
         P.append(page(L, v, 11, 'sec_arb', b))
+    # 12 Buchhaltung (2.28)
+    if 'bu_t' in L:
+        b = title(L, 'bu') + ('<div class="abs" style="left:43pt;top:148pt;width:146pt"><img class="shot" src="%s" style="width:146pt"><div class="cap">%s</div></div>'
+             '<div class="abs" style="left:211pt;top:148pt;width:146pt"><img class="shot" src="%s" style="width:146pt"><div class="cap">%s</div></div>') % (
+             img('bu_0.jpg'), md(L['bu_cap'][0]), img('bu_1.jpg'), md(L['bu_cap'][1]))
+        b += '<div class="abs" id="rb" style="left:373pt;top:148pt;width:179pt">%s%s</div>' % (ol(L['bu_steps']), box(L, 'MERKE', L['bu_merke']))
+        b += '<div class="abs" data-after="rb" style="left:43pt;top:512pt;width:245pt"><h3>%s</h3><p>%s</p><h3 style="margin-top:10pt">%s</h3><p>%s</p></div>' % (
+            md(L['bu_h1']), md(L['bu_p1']), md(L['bu_h2']), md(L['bu_p2']))
+        b += '<div class="abs" data-after="rb" style="left:307pt;top:512pt;width:245pt"><h3>%s</h3><p>%s</p>%s</div>' % (
+            md(L['bu_h3']), md(L['bu_p3']), box(L, 'TIPP', L['bu_tipp']))
+        P.append(page(L, v, 12, 'sec_arb', b))
     NR = len(P) + 1
-    # 12 (früher 11)
+    # 13 (früher 11)
     ck = lambda x: '<td class="ck">✔</td>' if x else '<td class="cx">✖</td>'
     rows = ''.join('<tr><td>%s</td>%s%s%s</tr>' % (md(a), ck(x), ck(y), ck(z)) for a, x, y, z in L['p11_rows'])
     th = L['p11_th']
@@ -225,14 +236,14 @@ def build(L, v):
     b += '<h3 style="margin-top:14pt">%s</h3><p>%s</p><h3 style="margin-top:10pt">%s</h3><p>%s</p><h3 style="margin-top:10pt">%s</h3><p>%s</p>%s</div>' % (
         md(L['p11_h1']), md(L['p11_p1']), md(L['p11_h2']), md(L['p11_p2']), md(L['p11_h3']), md(L['p11_p3']), box(L, 'MERKE', L['p11_merke']))
     P.append(page(L, v, NR, 'sec_adm', b))
-    # 13 (früher 12)
+    # 14 (früher 12)
     rows = ''.join('<tr><td style="width:118pt"><b>%s</b></td><td>%s</td></tr>' % (md(a), md(c)) for a, c in L['p12_rows'])
     b = title(L, 'p12') + '<table class="t" style="margin-top:16pt">%s</table>' % rows
     boxes = '<div class="boxes2" style="display:flex;gap:20pt;margin-top:22pt"><div class="box" style="flex:1"><div class="k">%s</div><p>%s</p></div><div class="box tip" style="flex:1"><div class="k">%s</div><p>%s</p></div></div>' % (
         L['p12_b1h'], md(L['p12_b1']), L['p12_b2h'], md(L['p12_b2']))
     if 'pl_t' not in L: b += boxes
     P.append(page(L, v, NR + 1, 'sec_adm', b))
-    # 14 Land
+    # 15 Land
     if 'pl_t' in L:
         rows = ''.join('<tr><td style="width:118pt"><b>%s</b></td><td>%s</td></tr>' % (md(a), md(c)) for a, c in L['pl_rows'])
         b = title(L, 'pl') + '<table class="t" style="margin-top:16pt"><tr><th style="width:118pt">%s</th><th>%s</th></tr>%s</table>' % (L['pl_th'][0], L['pl_th'][1], rows)

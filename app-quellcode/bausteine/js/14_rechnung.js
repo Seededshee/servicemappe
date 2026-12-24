@@ -150,6 +150,7 @@ function reStorno(a,grund){
   a.rechnungStorniert.push({nr:re.nr||'',datum:re.datum||'',total:t.total,mwstTotal:t.mwstTotal,at:Date.now(),by:userName(),grund:grund||'',warBezahlt:reBezahlt(re),snap:JSON.parse(JSON.stringify(re))});
   var n=a.rechnungStorniert.length,base=(re.nr||'').replace(/-K\d+$/,'');
   delete re.versandLog;delete re.mahnAt;re.mahnstufe=0;delete re.bezahltAt;delete re.bezahltAm;
+  re.versandt=0;re.status='entwurf';delete re.versandAt;delete re.verrechnetAt;delete re.teilBezahlt;
   delete re.firstExportAt;delete re.lastExportAt;re.changedAfterExport=false;re.showChangeNote=false;re.datum=todayISO();re.nr=base+'-K'+n;
   logEvent(a,'Rechnung '+(a.rechnungStorniert[n-1].nr||'')+' storniert'+(grund?': '+grund:'')+'. Korrigierte Nummer: '+re.nr);
   touch(a,{now:true,meta:true});

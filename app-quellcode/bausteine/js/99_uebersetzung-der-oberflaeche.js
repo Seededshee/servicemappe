@@ -100,11 +100,13 @@ function uiText0(t,l){var r=uiLook(t,l);if(r!=null)return r;
     if(da2!=null){var fd2=/\uff1a$/.test(da2);return da2.replace(/[:\uff1a]$/,'').replace(/\s+$/,'')+(fd2?'\uff1a':l==='fr'?' : ':': ')+db2}}}
   if(/\d/.test(t)){var nums=t.match(/\d+(?:[.,:'’]\d+)*/g),k=t.replace(/\d+(?:[.,:'’]\d+)*/g,'#');r=uiLook(k,l);
     if(r!=null){var i=0;return uiPl(r.replace(/#/g,function(){return nums[i++]||''}),l)}
+    var ko=/^(\d{4}) (\D.{3,})$/.exec(t);if(ko){var kn=uiLook(ko[2],l);if(kn!=null)return ko[1]+' '+kn}   /* 2.28: Konto mit Nummer */
     var dd=uiDate(t,l);if(dd)return dd;
     var pq=/^(.+?) (\([\d.,:\s–-]+\))$/.exec(t);if(pq){var hq=uiText0(pq[1],l);if(hq!=null)return hq+' '+pq[2]}
     var pd=/^(\S+(?: \S+)?) (\d{1,2}\.\s?\S+ \d{4}.*)$/.exec(t);if(pd){var pa=uiLook(pd[1],l),pb=uiDate(pd[2],l);if(pa!=null&&pb)return pa+' '+pb}
     /* 2.25: «Rechnung R-BSP-1», «Auftrag BSP-2»: das Wort übersetzen, die Nummer stehen lassen */
-    var pc=/^(\S+(?: \S+)?) ([A-Za-z]{1,8}(?:-[A-Za-z0-9]+)+)$/.exec(t);if(pc&&/\d/.test(pc[2])){var hc=uiLook(pc[1],l);if(hc!=null)return hc+' '+pc[2]}}
+    var pc=/^(\S+(?: \S+)?) ([A-Za-z]{1,8}\d{0,4}(?:-[A-Za-z0-9]+)+)$/.exec(t);if(pc&&/\d/.test(pc[2])){var hd=uiLook(pc[1]+' @',l);if(hd!=null&&hd.split('@').length===2)return hd.replace('@',function(){return pc[2]});   /* 2.28: «Beleg zu B26-0001», auch wenn die Nummer vorne steht */
+      var hc=uiLook(pc[1],l);if(hc!=null)return hc+' '+pc[2]}}
   if(t.indexOf(' · ')<0){var sz=uiSatz2(t,l);if(sz!=null)return sz}   /* 2.27: Sätze mit Werten mittendrin (satz227.js) */
   var sp=uiSent(t,l);if(sp!=null)return sp;   /* ein Teil eines bekannten Hinweises: genau, darum vor den Ersetzungen */
   /* 2.17: Namen in Anführungszeichen („Server“, «Datei.csv») bleiben stehen, übersetzt wird der Rest (Schlüssel mit @) */
@@ -163,20 +165,33 @@ function uiSatz(de){var a=[].slice.call(arguments,1),l=null,r=null;try{l=uiL()}c
   if(r==null||n(r,'@')!==n(de,'@')||n(r,'*')!==n(de,'*'))r=de;
   var i=0;return '<span class="notr">'+esc(r).replace(/\*([^*]+)\*/g,'<b>$1</b>').replace(/@/g,function(){return a[i++]})+'</span>'}
 function uiWort(t){try{var l=uiL();if(l&&t){var r=uiText(t,l);if(r!=null)return r}}catch(e){}return t}
+/* 2.28: In der Buchhaltung ist «Kasse» das Konto für Bargeld, sonst die Ladenkasse */
+function uiWortKonto(l){var r=uiLook('# Kasse',l);return r==null?uiText('Kasse',l):r.replace(/#\s*/,'').trim()}
 var UIL={busy:false};
 function uiNode(n,l){var v=n.nodeValue;if(!v||!/[A-Za-zÄÖÜäöü]{2}/.test(v))return;var p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName))return;
   if(p.closest&&p.closest('.notr,[contenteditable="true"],.ProseMirror'))return;
   if(n.__uiDe!=null&&n.__uiOut===v)return;
-  var m=/^(\s*)([\s\S]*?)(\s*)$/.exec(v),core=m[2].replace(/\s+/g,' ');var r=uiText(core,l);
+  var m=/^(\s*)([\s\S]*?)(\s*)$/.exec(v),core=m[2].replace(/\s+/g,' ');var r=core==='Kasse'&&p.closest('#bilCard,.bilk')?uiWortKonto(l):uiText(core,l);
   if(r!=null&&r!==core){if(p.tagName==='OPTION'&&!p.hasAttribute('value'))p.setAttribute('value',core);n.__uiDe=v;var out=(m[1]&&uiPunktAnfang(r,l)?'':m[1])+r+m[3];n.__uiOut=out;n.nodeValue=out}}
+/* 2.28: Arabisch und Persisch: Beträge (1'351.25), Telefonnummern (079 456 78 90), Nummern (00041-I) und Zeitangaben (0:30 h · CHF 25.00)
+   setzt der Browser sonst stückweise von rechts nach links («351.25'1», «90 78 456 079»). Zwei unsichtbare Zeichen (LRI, PDI) halten sie zusammen. */
+var UI_LTR_RX=/[+\-−(]?[A-Za-z0-9](?:[A-Za-z0-9À-ÖØ-öø-ÿ.'’\/\-−+%@_()# \u00a0]|[,:](?=\d))*[A-Za-z0-9%)]/g,UI_LTR_RY=/[+\-−]?[A-Za-z0-9](?:[A-Za-z0-9À-ÖØ-öø-ÿ.'’\/\-−+%@_# \u00a0]|[,:](?=\d))*[A-Za-z0-9%]/g;
+function uiLtrTeil(x){if(!/\d/.test(x)||!(/\d['’]\d{3}|\d[ \u00a0][A-Za-z0-9]|\d[\/\-−][A-Za-z0-9]|[A-Za-z][\/\-−]\d|^[+\-−]\d/.test(x)))return x;
+  if((x.match(/\(/g)||[]).length!==(x.match(/\)/g)||[]).length)return x.replace(UI_LTR_RY,function(y){return uiLtrTeil(y)});return '\u2066'+x+'\u2069'}
+function uiLtr(v){if(!/\d/.test(v)||v.indexOf('\u2066')>=0)return v;
+  if(/[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/.test(v))return v.replace(UI_LTR_RX,uiLtrTeil);
+  var m=/^([\s·,;:(„“«»–—]*)([\s\S]*?)([\s·,;:)„“«»–—]*)$/.exec(v);if(!m||!m[2]||/^\d+(?:[.,:]\d+)*$/.test(m[2]))return v;
+  if(m[3].charAt(0)===')'&&m[2].split('(').length>m[2].split(')').length){m[2]+=')';m[3]=m[3].slice(1)}return m[1]+'\u2066'+m[2]+'\u2069'+m[3]}
+function uiRtl(n){var v=n.nodeValue,p=n.parentNode;if(!v||!p||/^(SCRIPT|STYLE|TEXTAREA|TITLE)$/.test(p.tagName)||(p.closest&&p.closest('[contenteditable="true"],.ProseMirror')))return;
+  var o=uiLtr(v);if(o===v)return;if(p.tagName==='OPTION'&&!p.hasAttribute('value'))p.setAttribute('value',v.trim());if(n.__uiDe!=null)n.__uiOut=o;n.nodeValue=o}
 /* 2.27: data-l sind die Feldnamen der Tabellen auf dem Handy («Menge», «Preis CHF», «Position 2») */
 function uiAttr(e,l){['placeholder','title','aria-label','data-l'].forEach(function(a){var v=e.getAttribute&&e.getAttribute(a);if(!v||(a==='data-l'&&e.tagName!=='TD'))return;var r=uiText(v.trim(),l);
   if(r==null&&a==='aria-label'&&/^\S.* entfernen$/.test(v))r=uiLook('Entfernen',l);
   if(r==null&&a==='data-l'){var m=/^(\S+) (\d+)$/.exec(v.trim()),w=m?uiLook(m[1],l):null;if(w!=null)r=w+' '+m[2]}
   if(r!=null&&r!==v)e.setAttribute(a,r)})}
-function uiApply(root){var l=uiL();if(!l||!root)return;
-  try{if(root.nodeType===3){uiNode(root,l);return}
-    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n;while((n=w.nextNode()))uiNode(n,l);
+function uiApply(root){var l=uiL();if(!l||!root)return;var re=/^(fa|ar)$/.test(l);
+  try{if(root.nodeType===3){uiNode(root,l);if(re)uiRtl(root);return}
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n;while((n=w.nextNode())){uiNode(n,l);if(re)uiRtl(n)}
     if(root.nodeType===1){uiAttr(root,l);root.querySelectorAll('[placeholder],[title],[aria-label],td[data-l]').forEach(function(e){uiAttr(e,l)})}}catch(e){}}
 function uiRefresh(){try{var l=uiLang()||'de';document.documentElement.lang=l;document.documentElement.dir=/^(fa|ar)$/.test(l)?'rtl':'ltr'}catch(e){}
   try{if(typeof Auth!=='undefined'&&Auth.unlocked&&typeof stay==='function')stay();else if(typeof renderLock==='function')renderLock()}catch(e){}uiApply(document.body)}
@@ -220,4 +235,5 @@ document.addEventListener('input',function(ev){var t=ev.target;if(!t||!/^(INPUT|
   'html:not([lang="de"]) body{overflow-wrap:break-word;word-break:normal}'+
   'html:not([lang="de"]) .tile b,html:not([lang="de"]) .lab,html:not([lang="de"]) h1,html:not([lang="de"]) h2,html:not([lang="de"]) h3{overflow-wrap:break-word;min-width:0}'+
   'html:not([lang="de"]) table,html:not([lang="de"]) th,html:not([lang="de"]) td{overflow-wrap:normal}'+
+  ['input[type="tel"]','input[type="email"]','input[type="url"]','input[type="number"]','input[inputmode="decimal"]','input[inputmode="numeric"]','input[inputmode="tel"]','input[inputmode="email"]','input[inputmode="url"]'].map(function(x){return 'html[dir="rtl"] '+x}).join(',')+'{direction:ltr;text-align:right}'+
   'html[dir="rtl"] .lab,html[dir="rtl"] .hint,html[dir="rtl"] p{text-align:right}';document.head.appendChild(st)}catch(e){}})();

@@ -2,7 +2,8 @@
 /* ===== 2.22: E-Mail ohne Server – direkt aus der Android-, Windows- und Mac-App =====
    Die App spricht selbst mit dem Mailserver, wie ein Mail-Programm: IMAP oder POP3 für den Eingang, SMTP für den Versand.
    Der Programmteil der App (Android: Plugin «MailNetz», Windows/Mac: Befehle mn_*) öffnet nur die Leitung: TCP oder TLS mit
-   Prüfung von Zertifikat und Servername, dazu STARTTLS. Unverschlüsselt nur für STARTTLS (Mail-Ports) und zum Gerät selbst (Test).
+   Prüfung von Zertifikat und Servername, dazu STARTTLS. Unverschlüsselt nur für STARTTLS (Mail-Ports), zum Gerät selbst (Test)
+   und zu einem Rechner im eigenen Netz (eigene KI, siehe ki228.js).
    Das Passwort liegt nur auf diesem Gerät, verschlüsselt mit dem Schlüssel der App, und wird nicht abgeglichen.
    Bei jedem Start meldet sich die App im Hintergrund an und holt neue Post, danach alle 5 Minuten, solange sie offen ist.
    Browser und iPhone haben keine eigene Leitung: Dort geht alles wie bisher über die eigene sync.php.

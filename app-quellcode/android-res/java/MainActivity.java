@@ -612,7 +612,8 @@ public class MainActivity extends BridgeActivity {
      * 5. E-Mail ohne Server (2.22): Plugin «MailNetz». Öffnet für die App eine Leitung zum Mailserver (TCP oder TLS),
      *    liest und schreibt Bytes und schaltet auf Wunsch auf TLS um (STARTTLS). IMAP, POP3 und SMTP spricht die App selbst.
      *    Zertifikat und Servername werden immer geprüft. Unverschlüsselt nur zu den Mail-Ports 25/110/143/587/2525
-     *    (für STARTTLS) und zum Gerät selbst. Jede Methode läuft auf einem eigenen Faden, damit andere Plugins nicht warten.
+     *    (für STARTTLS), zum Gerät selbst und (2.28) zu einem Rechner im eigenen Netz, etwa 192.168.1.20 (eigene KI mit Ollama).
+     *    Jede Methode läuft auf einem eigenen Faden, damit andere Plugins nicht warten.
      */
     @CapacitorPlugin(name = "MailNetz")
     public static class MailNetzPlugin extends Plugin {
@@ -756,8 +757,18 @@ public class MainActivity extends BridgeActivity {
             return "localhost".equalsIgnoreCase(h) || "127.0.0.1".equals(h) || "::1".equals(h);
         }
 
+        /** Eigenes Netz (10.x, 172.16–31.x, 192.168.x) als Zahlenadresse: für eine eigene KI auf einem Rechner im Haus */
+        static boolean hausnetz(String h) {
+            if (h == null || !h.matches("^[0-9]{1,3}(\\.[0-9]{1,3}){3}$")) return false;
+            String[] t = h.split("\\.");
+            int[] z = new int[4];
+            for (int i = 0; i < 4; i++) { z[i] = Integer.parseInt(t[i]); if (z[i] > 255) return false; }
+            return z[0] == 10 || (z[0] == 172 && z[1] >= 16 && z[1] <= 31) || (z[0] == 192 && z[1] == 168);
+        }
+
         static boolean portErlaubt(String host, int port, boolean tls) {
             if (tls || lokal(host)) return true;
+            if (port >= 1024 && hausnetz(host)) return true;
             return port == 25 || port == 110 || port == 143 || port == 587 || port == 2525;
         }
 

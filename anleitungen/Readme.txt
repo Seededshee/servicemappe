@@ -1,4 +1,4 @@
-DAVID’S APP 2.27.0 – LIES MICH ZUERST
+DAVID’S APP 2.28.0 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -24,6 +24,32 @@ Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.28.0: BUCHHALTUNG MIT VORSCHLÄGEN, BELEGE LESEN
+  Vorschläge  Admin › Bilanz & Firma › Bilanz: Aus Rechnungen,
+              Zahlungen und Spesen schlägt die App die Buchungen
+              vor. Prüfen, antippen, gebucht. Ändert sich eine
+              Rechnung später, kommt die Korrektur als Vorschlag.
+  Belege      Rechnung oder Quittung fotografieren, als Datei wählen
+              oder aus der E-Mail übernehmen. QR-Rechnungen,
+              E-Rechnungen, Kassenbelege mit Code und viele PDF liest
+              die App ohne Internet. Der Beleg bleibt verschlüsselt
+              bei der Buchung. Offene Lieferantenrechnungen stehen
+              in einer Liste, Skonto rechnet die App mit.
+  Bankauszug  camt.053 einlesen: Zahlungen von Kunden und an
+              Lieferanten werden erkannt, der Banksaldo geprüft.
+  KI          Freiwillig: Quittungen ohne Code liest eine KI, auf dem
+              eigenen Rechner (Ollama) oder mit eigenem Schlüssel
+              bei einem Anbieter. Von Haus aus ausgeschaltet.
+  Geräte      «App für andere Geräte»: direkte Downloads für
+              Android, Windows und Mac, fürs Handy als QR-Code.
+              Einstellungen › App-Version.
+  Anleitung   In allen 32 Sprachen erneuert, mit einer Seite zur
+              Buchhaltung.
+  Fehler      Wurde eine teilweise bezahlte Rechnung storniert, galt
+              die neue schon als teilweise bezahlt. Behoben.
+              In Arabisch und Persisch standen Telefonnummern und
+              grosse Beträge auf dem Bildschirm verdreht. Behoben.
 
 NEU IN 2.27.0: SCHNELLER, BACKUP AB DEM ERSTEN TAG, RECHNUNG DIREKT
   Tempo       Aufträge, Kunden, Rechnungen und die Suche öffnen auch
@@ -439,12 +465,12 @@ infos/rechtliches/THIRD_PARTY_NOTICES.md.)
 
 WELCHE DATEI BRAUCHE ICH?
 -------------------------
-  Davids-APP-2.24.1.apk          →  Android-Handy oder -Tablet
-                                 (ab Android 7.0)
-  Davids-APP-2.24.1-Setup.exe    →  Windows 10 oder 11, 64 Bit
-  Davids-APP-2.24.1-Mac.dmg      →  Mac ab macOS 12, Apple-Chip
-                                 oder Intel (Vorschau)
-  Davids-APP_v…_….html        →  PC im Browser (Chrome oder Edge)
+  Davids-APP.apk        →  Android-Handy oder -Tablet (ab 7.0)
+  Davids-APP-Setup.exe  →  Windows 10 oder 11, 64 Bit
+  Davids-APP-Mac.dmg    →  Mac ab macOS 12, Apple-Chip oder Intel
+  Davids-APP.html       →  PC im Browser (Chrome oder Edge)
+Immer die neueste Version: github.com/Seededshee/servicemappe,
+«Herunterladen».
 
 
 IN 5 MINUTEN STARTKLAR

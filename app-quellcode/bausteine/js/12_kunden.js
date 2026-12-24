@@ -35,7 +35,7 @@ function einstHTML(){
     '<div class="grp"><span class="lab">Automatisch sperren nach</span><div class="seg">'+[5,15,30,60].map(function(m){return '<button type="button" data-act="lockmin" data-m="'+m+'" aria-pressed="'+(m===lm)+'">'+m+' Min.</button>'}).join('')+'</div></div></div>';
   h+='<div class="card"><h2>Abgleich &amp; Backup</h2><p class="hint" style="margin:0 0 10px">Geräte auf denselben Stand bringen und ein Backup erstellen.</p><div class="menu"><button data-act="sync">'+I.sync+'<div>Abgleich &amp; Backup öffnen<span>'+esc(syncSummary())+'</span></div></button>'+'</div>'+exbInfoHTML()+'</div>';
   h+=anlCardHTML();
-  h+='<div class="card"><h2>App-Version</h2><div class="menu"><button data-act="app-upd">'+I.upload+'<div>Neue Version installieren<span>Installiert: Version '+esc(APP_VERSION)+(bootFromStore()?' (aus dem Browser-Speicher)':'')+'</span></div></button></div>'+bootCardHTML()+'</div>';
+  h+='<div class="card"><h2>App-Version</h2><div class="menu"><button data-act="app-upd">'+I.upload+'<div>Neue Version installieren<span>Installiert: Version '+esc(APP_VERSION)+(bootFromStore()?' (aus dem Browser-Speicher)':'')+'</span></div></button><button data-act="gw-open">'+I.phone+'<div>App für andere Geräte<span>Android, Windows und Mac, gratis</span></div></button></div>'+bootCardHTML()+'</div>';
   return h+'</div><p class="ver" data-gate>Version '+verLabel()+' · Stand '+APP_STAND+'</p>';
 }
 /* Einstellungen sofort speichern; IBAN und E-Mail nur, wenn sie gültig sind */

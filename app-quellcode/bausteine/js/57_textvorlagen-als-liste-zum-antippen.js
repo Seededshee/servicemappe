@@ -7,7 +7,7 @@
 (function(){var st=document.createElement('style');st.textContent=
   '.vlchips{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}'+
   '.vlchips .vlhead{font-size:13px;color:var(--ink-3);margin:2px 0 2px}'+
-  '.vlchip{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:10px 12px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;line-height:1.35;cursor:pointer;width:100%}'+
+  '.vlchip{display:flex;gap:10px;align-items:flex-start;text-align:start;padding:10px 12px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;line-height:1.35;cursor:pointer;width:100%}'+
   '.vlchip::before{content:"+";flex:0 0 22px;height:22px;border-radius:50%;border:1px solid var(--line-strong);display:flex;align-items:center;justify-content:center;font-weight:700;line-height:1;color:var(--ink-3)}'+
   '.vlchip[aria-pressed="true"]{border-color:var(--btn);background:var(--surface-2)}'+
   '.vlchip[aria-pressed="true"]::before{content:"✓";background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}'+

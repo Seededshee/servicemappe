@@ -4,7 +4,7 @@
 #   python3 app-quellcode/tests/pruefen.py --nur backup       nur eine Prüfung
 # Braucht: pip install playwright und Google Chrome (oder «playwright install chromium»).
 # GitHub führt das vor jeder neuen Version aus (.github/workflows/pruefen.yml). Schlägt etwas fehl, entsteht keine Version.
-import asyncio, functools, http.server, json, os, re, shutil, sys, tempfile, threading, time
+import asyncio, datetime, functools, http.server, json, os, re, shutil, sys, tempfile, threading, time
 from playwright.async_api import async_playwright
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -35,12 +35,14 @@ URL = 'http://127.0.0.1:%d/app.html' % server.server_port
 KLICK = "s=>{var e=[...document.querySelectorAll(s)].filter(x=>x.offsetParent)[0];if(!e)throw new Error('nicht sichtbar: '+s);e.scrollIntoView({block:'center'});e.click()}"
 class Geraet:
     """Ein Handy mit leerer App. Jede Prüfung bekommt eigene Geräte."""
+    hinweis = False      # True: Das Fenster «App für andere Geräte» darf von selbst erscheinen
     def __init__(self, p, ordner): self.p, self.ordner, self.fehler, self.dateien = p, ordner, [], {}
     async def an(self, breite=412):
         o = dict(args=['--no-sandbox', '--disable-features=PasswordLeakDetection'], viewport={'width': breite, 'height': 900}, locale='de-CH', timezone_id='Europe/Zurich', accept_downloads=True)
         try: self.ctx = await self.p.chromium.launch_persistent_context(self.ordner, channel='chrome', **o)
         except Exception: self.ctx = await self.p.chromium.launch_persistent_context(self.ordner, **o)
         await self.ctx.route(re.compile(r'^https?://(?!127\.0\.0\.1)'), lambda r: r.abort())      # nichts geht ins Internet
+        if not self.hinweis: await self.ctx.add_init_script("try{localStorage.setItem('servicemappe.geraete','{\"nie\":1}')}catch(e){}")
         self.pg = self.ctx.pages[0]
         self.pg.on('pageerror', lambda e: self.fehler.append(str(e)[:300]))
         self.pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
@@ -125,6 +127,49 @@ async def einstellungen(neu):
     s = await g.js("settings()"); soll(s['firma'] == 'Neuer Name GmbH', 'Der neue Firmenname ist gespeichert')
     for k, v in extra.items(): soll(s.get(k) == v, '%s ist geblieben' % k)
 
+async def buchhaltung(neu):
+    'Buchhaltung: Vorschläge, QR-Rechnung vom Foto, E-Rechnung und Bankauszug; die Bilanz geht auf'
+    h = datetime.date.today(); iso, wort = h.isoformat(), 'Pruefung Schluesselwort 2026'; g = await neu(); await g.firma_gruenden(); await g.js("w=>bilSetup(w,w,'')", wort)
+    total = await g.js("""iso=>{var s=settings();Object.assign(s,{firma:'Muster AG',mwst:8.1,steuerMethode:'vereinbart',iban:'CH9300762011623852957',kStrasse:'Hauptstrasse 1',kPlz:'8000',kOrt:'Zürich',uid:'CHE-106.017.086 MWST'});saveSettings(s);
+      var k=newRec('kunde',{vorname:'Eva',nachname:'Beispiel',strasse:'Weg 1',plz:'8000',ort:'Zürich'}),a=newRec('auftrag',{kundeId:k.id,art:'service',status:'offen',nr:'A-1',docs:[]});window.PA=a.id;
+      a.rechnung={status:'verrechnet',versandt:1,versandAt:Date.now(),verrechnetAt:Date.now(),positionen:[{text:'Beratung',menge:2,einheit:'Std.',preis:140,mw:'leist',kat:'d'}],rabatt:0,datum:iso,nr:'2026-0001'};touch(a,{now:true});
+      BIL.tab='vorschlag';S.stack=[];S.view='home';S.tab='admin';S.admSub='bilanz';render();return totals(a.rechnung).total}""", iso)
+    zeilen = "x=>x.z.map(l=>l.k+(l.s?' S':' H')+(+(l.s||l.h)).toFixed(2)).join(' | ')"; letzte = "()=>(%s)(bilRecs('buchung').sort((a,b)=>b.createdAt-a.createdAt)[0])" % zeilen
+    v = await g.js("()=>{BU.P=null;return buVorschlaege().map(p=>[bilZPruefen(p.z),(%s)(p)])}" % zeilen); soll(len(v) == 1 and v[0][0] == '' and v[0][1].startswith('1100 S%.2f' % total), 'Die Rechnung wird zur Buchung vorgeschlagen: %s' % v[0][1])
+    await g.tippe('[data-act="bu-buchen"]'); await g.warte("bilRecs('buchung').length===1"); soll(await g.js("bilModell(bilGjOf(todayISO())).diff") == 0, 'Gebucht, die Bilanz geht auf')
+    # Foto einer QR-Rechnung: etwas schief und verrauscht, mit Schweizerkreuz in der Mitte
+    spc = '\n'.join(['SPC', '0200', '1', 'CH4431999123000889012', 'S', 'Elektromaterial Müller AG', 'Industriestrasse', '12', '8005', 'Zürich', 'CH', '', '', '', '', '', '', '', '1351.25', 'CHF', 'S', 'Muster AG', 'Weg', '1', '8000', 'Zürich', 'CH', 'QRR', '210000000003139471430009017', 'Auftrag 4711', 'EPD', '//S1/10/X.66711\\/8824/11/%s/30/106017086/32/8.1/40/0:30' % h.strftime('%y%m%d')])
+    await g.js("""async t=>{var c=document.createElement('canvas');c.width=1240;c.height=1754;var x=c.getContext('2d');x.fillStyle='#fdfcf8';x.fillRect(0,0,1240,1754);x.fillStyle='#222';x.font='22px sans-serif';for(var i=0;i<18;i++)x.fillText('Zeile '+i+' mit Text und Betrag 12.50',90,120+i*34);
+      var q=qrcode(0,'M');q.addData(unescape(encodeURIComponent(t)));q.make();var n=q.getModuleCount(),m=n*2,k=n*0.3;x.translate(700,1250);x.rotate(0.035);x.fillStyle='#fff';x.fillRect(-16,-16,(n+8)*4,(n+8)*4);x.fillStyle='#000';for(var r=0;r<n;r++)for(var s=0;s<n;s++)if(q.isDark(r,s))x.fillRect(s*4,r*4,4.3,4.3);
+      x.fillStyle='#fff';x.fillRect(m-k-3,m-k-3,2*k+6,2*k+6);x.fillStyle='#000';x.fillRect(m-k,m-k,2*k,2*k);x.fillStyle='#fff';x.fillRect(m-k*0.2,m-k*0.65,k*0.4,k*1.3);x.fillRect(m-k*0.65,m-k*0.2,k*1.3,k*0.4);
+      var d=x.getImageData(0,0,1240,1754);for(var j=0;j<d.data.length;j+=4){var z=(j*7919%41)-30;d.data[j]+=z;d.data[j+1]+=z;d.data[j+2]+=z}x.putImageData(d,0,0);await buDatei(new File([await new Promise(r=>c.toBlob(r,'image/jpeg',0.8))],'foto.jpg',{type:'image/jpeg'}))}""", spc)
+    feld = "()=>['#bbName','#bbNr','#bbDat','#bbBez'].map(s=>(document.querySelector(s)||{}).value).concat([...document.querySelectorAll('[data-bb=\"b\"],[data-bb=\"mw\"],[data-bb=\"k\"]')].map(e=>e.value))"
+    f = await g.js(feld); soll(f[:4] == ['Elektromaterial Müller AG', 'X.66711/8824', iso, 'offen'] and '1351.25' in f and '8.1' in f and '4000' in f, 'QR-Rechnung vom Foto gelesen, Konto vorgeschlagen: %s' % f)
+    await g.tippe('[data-act="bb-ok"]'); await g.warte("bilRecs('buchung').length===2"); z = await g.js(letzte); soll(z == '4000 S1250.00 | 1170 S101.25 | 2000 H1351.25', 'Aufwand, Vorsteuer und offene Rechnung: %s' % z)
+    x = await g.js("()=>{var a=rec(PA),u=sbUbl(a,sbParts(a)[0]);return u.xml||u}"); await g.js("async t=>{await buDatei(new File([t],'rechnung.xml'))}", x); f = await g.js(feld); soll(f[0] == 'Muster AG' and '%.2f' % total in f, 'E-Rechnung (XML) gelesen: %s' % f); await g.js("closeDialog()")
+    eintrag = lambda cd, betrag, wer, wem, zweck: '<Ntry><NtryRef>%s</NtryRef><Amt Ccy="CHF">%.2f</Amt><CdtDbtInd>%s</CdtDbtInd><Sts>BOOK</Sts><BookgDt><Dt>%s</Dt></BookgDt><NtryDtls><TxDtls><RltdPties><%s><Nm>%s</Nm></%s></RltdPties><RmtInf>%s</RmtInf></TxDtls></NtryDtls></Ntry>' % (wer, betrag, cd, iso, wer, wem, wer, zweck)
+    camt = '<?xml version="1.0" encoding="UTF-8"?><Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.04"><BkToCstmrStmt><Stmt><Id>1</Id><Acct><Id><IBAN>CH9300762011623852957</IBAN></Id><Ccy>CHF</Ccy></Acct><Bal><Tp><CdOrPrtry><Cd>CLBD</Cd></CdOrPrtry></Tp><Amt Ccy="CHF">%.2f</Amt><CdtDbtInd>DBIT</CdtDbtInd><Dt><Dt>%s</Dt></Dt></Bal>' % (1351.25 - total, iso)
+    camt += eintrag('CRDT', total, 'Dbtr', 'Eva Beispiel', '<Ustrd>Rechnung 2026-0001</Ustrd>') + eintrag('DBIT', 1351.25, 'Cdtr', 'Elektromaterial Mueller AG', '<Strd><CdtrRefInf><Ref>210000000003139471430009017</Ref></CdtrRefInf></Strd>') + '</Stmt></BkToCstmrStmt></Document>'
+    await g.js("async t=>{await buDatei(new File([t],'camt053.xml'))}", camt); soll(await g.js("reBezahlt(rec(PA).rechnung)"), 'Bankauszug gelesen, die Kundenrechnung gilt als bezahlt')
+    await g.js("()=>{closeDialog();BU.P=null;stay()}"); await g.tippe('[data-act="bu-buchen"]'); await g.warte("bilRecs('buchung').length===4")
+    s = await g.js("()=>[bilModell(bilGjOf(todayISO())).diff,buOffeneLief().filter(x=>x.c>0).length,buSaldo('1020',todayISO())/100,buVorschlaege().length]"); soll(s[:2] == [0, 0] and abs(s[2] - total + 1351.25) < 0.006 and s[3] == 0, 'Beide Zahlungen gebucht, nichts mehr offen, Bank CHF %.2f' % s[2])
+    await g.js("bilFlush()"); await g.pg.wait_for_timeout(600); await g.pg.reload(); await g.anmelden(); await g.js("w=>bilUnlock(w)", wort); soll(await g.js("bilRecs('buchung').length") == 4 and await g.js("async()=>{var r=bilRecs('buchung').filter(r=>r.bb)[0],o=await buBelegHolen(r.bb);return !!o&&o.data.length>1000}"), 'Nach dem Neustart sind Buchungen und Beleg da')
+
+async def andere_geraete(neu):
+    'Fenster «App für andere Geräte»: erscheint von selbst, führt zu den Downloads und bleibt auf Wunsch weg'
+    g = await neu(hinweis=True); await g.firma_gruenden(); await g.beispiele(); await g.js("()=>{lsSet('servicemappe.remindDay',isoOf(Date.now()))}")
+    async def kommt():
+        await g.pg.reload(); await g.anmelden()
+        for _ in range(30):
+            await g.pg.wait_for_timeout(1000)
+            if await g.js("!!document.querySelector('#scrim .gwl')"): return True
+            if await g.js("!!document.querySelector('#scrim')"): await g.js("closeDialog()")
+            elif not await g.js("gwFaellig()"): return False
+        return False
+    soll(await kommt(), 'Nach dem Anmelden erscheint das Fenster'); L = await g.js("[...document.querySelectorAll('#scrim .gwl a')].map(a=>a.href)"); soll([x.split('/aktuell/')[-1] for x in L] == ['Davids-APP.apk', 'Davids-APP-Setup.exe', 'Davids-APP-Mac.dmg'], 'Direkte Downloads für Android, Windows und Mac')
+    await g.tippe('#scrim .foot [data-act="dlg-close"]'); soll(not await kommt(), '«Jetzt nicht»: beim nächsten Mal bleibt es weg'); await g.js("gwMerken({bis:1})"); soll(await kommt(), 'Nach der Pause kommt es wieder')
+    await g.tippe('[data-act="gw-nie"]'); soll(not await kommt(), '«Nicht mehr anzeigen» gilt für immer')
+
 async def tempo(neu):
     '2000 Aufträge: Listen und Suche bleiben schnell'
     g = await neu(); await g.firma_gruenden()
@@ -165,9 +210,13 @@ async def sprachen(neu):
     # Sätze mit Werten («Die Zahlung ist seit @ Tagen überfällig.») aus dem Programm, auch solche, die gerade auf keiner Seite stehen
     z = await g.js("""()=>UI_SAETZE.filter(g=>{var t=g.replace(/¦/g,'').replace(/@/g,'3');try{return uiText(t,'en')==null}catch(e){return true}})""")
     n = await g.js("UI_SAETZE.length"); soll(n > 1000 and len(z) < n * 0.04, 'Zusammengesetzte Sätze: %d von %d sind übersetzt' % (n - len(z), n))
-    if len(z) > n * 0.035: [print('::warning::Satz ohne Übersetzung: «%s»' % x.replace('¦', '')[:140]) for x in z[:60]]
+    if len(z) > n * 0.037: [print('::warning::Satz ohne Übersetzung: «%s»' % x.replace('¦', '')[:140]) for x in z[:60]]
     for l in ('en', 'ar', 'ja', 'xh'): await g.js("l=>{lsSet('davidsapp.uilang',l);uiRefresh()}", l); await runde(False); soll(not g.fehler, 'Alle Seiten auf «%s» ohne Fehler' % l)
     soll(await g.js("()=>{lsSet('davidsapp.uilang','ar');uiRefresh();return document.documentElement.dir}") == 'rtl', 'Arabisch läuft von rechts nach links')
+    # Telefonnummern und Beträge: Die Ziffern stehen auf dem Bildschirm von links nach rechts, auch mitten in arabischem Text
+    z = await g.js("""async()=>{var W=["1'351.25",'079 456 78 90','-12.50','00041-I'],d=document.createElement('div');d.innerHTML=W.concat(W.map(x=>'الرصيد '+x)).map(x=>'<p>'+x+'</p>').join('');document.body.appendChild(d);await new Promise(r=>setTimeout(r,250));
+      var o=[...d.children].map((e,j)=>{var n=e.firstChild,t=n.nodeValue,L=[],R=document.createRange();for(var i=0;i<t.length;i++){if(!/[0-9A-Z.' -]/.test(t[i]))continue;R.setStart(n,i);R.setEnd(n,i+1);L.push([R.getBoundingClientRect().left,t[i]])}return L.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('').trim()===W[j%W.length]});d.remove();return o}""")
+    soll(all(z) and len(z) == 8, 'Arabisch: Telefonnummern und Beträge stehen richtig herum')
 
 async def boese_eingaben(neu):
     'Fremder Text (Name, Betreff, Webseite) führt nichts aus'
@@ -179,7 +228,7 @@ async def boese_eingaben(neu):
     for t in ('dash', 'alle', 'kunden', 'rech', 'mail'): await g.js("t=>navTo(t)", t); await rein('Seite ' + t)
     await g.js("()=>{S.stack=[];S.view='kunde';S.id=recs('kunde')[0].id;render()}"); await rein('Kundenseite')
 
-PRUEFUNGEN = [rechnung, backup, alte_daten, einstellungen, tempo, sprachen, boese_eingaben]
+PRUEFUNGEN = [rechnung, buchhaltung, backup, alte_daten, einstellungen, andere_geraete, tempo, sprachen, boese_eingaben]
 async def main():
     schlecht, t0 = [], time.time(); shutil.rmtree(BILDER, ignore_errors=True); print('Geprüft wird', APP, '\n')
     async with async_playwright() as p:
@@ -187,7 +236,7 @@ async def main():
             if NUR and f.__name__ != NUR: continue
             for versuch in (1, 2):                       # ein zweiter Versuch, falls der Rechner gerade langsam war
                 print('■ %s%s' % (f.__doc__, '' if versuch == 1 else ' (zweiter Versuch)'), flush=True); geraete, basis = [], tempfile.mkdtemp(prefix='pruefung_'); t = time.time()
-                async def neu(breite=412): g = Geraet(p, os.path.join(basis, 'g%d' % len(geraete))); geraete.append(g); return await g.an(breite)
+                async def neu(breite=412, hinweis=False): g = Geraet(p, os.path.join(basis, 'g%d' % len(geraete))); g.hinweis = hinweis; geraete.append(g); return await g.an(breite)
                 try:
                     await f(neu); js = [x for g in geraete for x in g.fehler]; soll(not js, 'Keine Programmfehler' if not js else 'Programmfehler: ' + ' | '.join(js[:3])); gut = True
                 except Exception as e:

@@ -31,7 +31,7 @@
   '.yxvor{font-size:14px;color:var(--ink-3);line-height:1.38;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}'+
   '.yxtags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.yxtags>span{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--surface-2);color:var(--ink-2)}'+
   '.yxanh{display:flex;gap:8px;margin-top:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.yxanh::-webkit-scrollbar{display:none}.yxanh.wrap{flex-wrap:wrap;overflow:visible;margin:14px 0 4px}'+
-  '.yxchip{flex:none;display:inline-flex;align-items:center;gap:8px;max-width:220px;min-height:42px;padding:5px 12px 5px 5px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);color:var(--ink);font-size:13.5px;cursor:pointer;text-align:left}'+
+  '.yxchip{flex:none;display:inline-flex;align-items:center;gap:8px;max-width:220px;min-height:42px;padding:5px 12px 5px 5px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);color:var(--ink);font-size:13.5px;cursor:pointer;text-align:start}'+
   '.yxchip:hover{background:var(--surface-2)}.yxchip .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
   '.yxtyp{flex:none;width:31px;height:31px;border-radius:7px;display:grid;place-items:center;font-size:9.5px;font-weight:800;color:#fff;letter-spacing:.02em}'+
   '.yxtyp.pdf{background:#E5484D}.yxtyp.doc{background:#2F6FDB}.yxtyp.xls{background:#2E9D5B}.yxtyp.img{background:#8E4EC6}.yxtyp.zip{background:#7A6A55}.yxtyp.aud,.yxtyp.vid{background:#D9480F}.yxtyp.x{background:#64748B}'+
@@ -50,9 +50,9 @@
   '.yxnb{position:absolute;top:-6px;left:48px;min-width:28px;height:28px;padding:0 7px;border-radius:14px;background:var(--accent);color:#fff;font-style:normal;font-weight:700;font-size:13.5px;display:grid;place-items:center;border:2px solid var(--surface)}'+
   '.yxplus{width:46px;height:46px;border-radius:50%;border:0;background:var(--surface-2);color:var(--ink);display:grid;place-items:center;cursor:pointer}.yxplus svg{width:22px;height:22px}'+
   '.yxdrkopf>b{font-size:19px;font-weight:600}.yxdrkopf>span{font-size:14px;color:var(--ink-3);overflow-wrap:anywhere}'+
-  '.yxkonten{display:flex;flex-direction:column;gap:2px;margin:0 0 8px}.yxkonto{min-height:40px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:var(--ink-2);text-align:left;font-size:14px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+  '.yxkonten{display:flex;flex-direction:column;gap:2px;margin:0 0 8px}.yxkonto{min-height:40px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:var(--ink-2);text-align:start;font-size:14px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
   '.yxkonto.on{background:var(--surface-2);color:var(--ink);font-weight:600}'+
-  '.yxord{width:100%;display:flex;align-items:center;gap:16px;min-height:52px;padding:0 14px;border:0;border-radius:12px;background:transparent;color:var(--ink);font-size:16.5px;text-align:left;cursor:pointer}'+
+  '.yxord{width:100%;display:flex;align-items:center;gap:16px;min-height:52px;padding:0 14px;border:0;border-radius:12px;background:transparent;color:var(--ink);font-size:16.5px;text-align:start;cursor:pointer}'+
   '.yxord:hover{background:var(--surface-2)}.yxord svg{width:23px;height:23px;flex:none;color:var(--ink-2)}.yxord>span:not(.n){flex:1;min-width:0}'+
   '.yxord .n{margin-left:auto;font-size:14.5px;color:var(--ink-3);font-weight:600}'+
   '.yxord.on{background:var(--accent-soft);color:var(--accent)}.yxord.on svg{color:var(--accent)}'+
@@ -315,7 +315,7 @@ peZeige=function(id){var m=rec(id);if(!m||m.kind!=='mailin')return;if(!pMail()){
     '<details class="yxan"><summary><span>An:</span> <span class="notr">'+esc(an)+'</span></summary><dl class="pekv"><dt>Von</dt><dd class="notr">'+esc(adr([m.von]))+'</dd><dt>An</dt><dd class="notr">'+esc(adr(m.an)||m.kadr||'')+'</dd>'+
       ((m.cc||[]).length?'<dt>Kopie</dt><dd class="notr">'+esc(adr(m.cc))+'</dd>':'')+'<dt>Datum</dt><dd class="notr">'+esc(fmtStamp(m.datum||m.am))+'</dd></dl></details>'+
     peZuHTML(m)+'<div id="peInhalt"><div class="pebody notr">'+esc(m.text||'')+'</div></div>'+(m.gekuerzt?'<p class="hint">Die Nachricht ist sehr gross; gezeigt wird nur der Anfang.</p>':'')+
-    ((m.anh||[]).length?'<div class="yxanh wrap">'+m.anh.map(function(x,i){return yxChip(m,x,i)}).join('')+'</div>':'')+
+    ((m.anh||[]).length?'<div class="yxanh wrap">'+m.anh.map(function(x,i){return yxChip(m,x,i)}).join('')+'</div>':'')+(typeof buMailKnopf==='function'?buMailKnopf(m):'')+
     '<div class="foot">'+(m.html?'<button type="button" class="btn" data-act="pe-original" data-id="'+esc(m.id)+'">Originalansicht</button>':'')+
       '<button type="button" class="btn" data-act="pe-weiter" data-id="'+esc(m.id)+'">'+YI.weiter+'Weiterleiten</button>'+(viele?'<button type="button" class="btn" data-act="pe-antwort" data-id="'+esc(m.id)+'" data-alle="1">'+YI.alle+'Allen antworten</button>':'')+
       '<button type="button" class="btn primary" data-act="pe-antwort" data-id="'+esc(m.id)+'">'+YI.antw+'Antworten</button></div></div>',{wide:true})};

@@ -12,7 +12,7 @@ var KM_SMS_MAX=480;
 (function(){try{var s=document.createElement('style');s.textContent=
   '.kmbtn{margin-right:2px}.kmtop{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}.kmtop .btn{min-height:46px}'+
   '.kmhits{border:1px solid var(--line);border-radius:10px;margin:4px 0 0;max-height:220px;overflow:auto;background:var(--surface)}'+
-  '.kmhits button{display:flex;flex-direction:column;align-items:flex-start;width:100%;padding:7px 10px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}'+
+  '.kmhits button{display:flex;flex-direction:column;align-items:flex-start;width:100%;padding:7px 10px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;text-align:start;cursor:pointer;color:var(--ink)}'+
   '.kmhits button:hover{background:var(--surface-2)}.kmhits small{color:var(--muted)}'+
   '.kmanh{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}.kmanh label{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;cursor:pointer;background:var(--surface)}'+
   '.kmanh label.on{border-color:var(--accent);background:var(--accent-soft)}.kmanh input{margin:0}'+

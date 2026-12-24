@@ -1,13 +1,13 @@
 # Bausteine der App
 
-Die App ist eine einzige Datei von 66 MB. Zum Ändern liegt sie hier in Teilen; `bauen.py` setzt sie wieder zusammen. Es braucht nur Python 3.
+Die App ist eine einzige Datei von rund 70 MB. Zum Ändern liegt sie hier in Teilen; `bauen.py` setzt sie wieder zusammen. Es braucht nur Python 3.
 
 ## Etwas ändern
 
 1. In [`js/INHALT.md`](js/INHALT.md) steht, welche Datei wofür zuständig ist (Rechnungen, Kalender, Backup …).
 2. Diese Datei ändern. **Mit KI:** genau diese Datei mit dem Wunsch an Claude geben («füge ein Feld für … hinzu») und durch die Antwort ersetzen.
 3. Zusammensetzen und ausprobieren: `python3 app-quellcode/bausteine/bauen.py`, dann `app-quellcode/www/index.html` im Browser öffnen.
-4. Durchprüfen: `python3 app-quellcode/tests/pruefen.py` spielt Rechnung, Backup, alle Sprachen und mehr von selbst durch (einmal `pip install playwright`, dazu Google Chrome).
+4. Durchprüfen: `python3 app-quellcode/tests/pruefen.py` spielt Rechnung, Buchhaltung, Backup, alle Sprachen und mehr von selbst durch (einmal `pip install playwright`, dazu Google Chrome).
 5. Neue Version: oben in `gerippe.html` `servicemappe-build`, `-version` und `-stand` erhöhen und pushen. GitHub prüft zuerst und baut dann Android, Windows und Mac.
 
 ## Was liegt wo?
@@ -15,7 +15,7 @@ Die App ist eine einzige Datei von 66 MB. Zum Ändern liegt sie hier in Teilen; 
 | Ordner | Inhalt |
 |---|---|
 | `gerippe.html` | Grundgerüst der Seite; Marken wie `⟦text js/…⟧` sagen, was wohin kommt |
-| `js/` | das Programm in 93 Teilen, der Reihe nach |
+| `js/` | das Programm in 99 Teilen, der Reihe nach |
 | `texte/oberflaeche/` | Oberfläche: je Sprache eine Datei, deutscher Text → Übersetzung |
 | `texte/dokumente/` | dasselbe für Rechnungen, Briefe und E-Mails an Kunden |
 | `stil/`, `schriften/`, `formulare/`, `anleitung/` | Aussehen, Schriften für PDF, Vorlagen SR und IA, Anleitung in 32 Sprachen |
@@ -37,4 +37,4 @@ Die Prüfung nennt Texte ohne Übersetzung.
 
 ---
 
-*English: the app is one 66 MB file. Edit the parts here (`js/` for the program, `texte/` for the 32 languages), then run `bauen.py` to build `app-quellcode/www/index.html` and `tests/pruefen.py` to check it.*
+*English: the app is one 70 MB file. Edit the parts here (`js/` for the program, `texte/` for the 32 languages), then run `bauen.py` to build `app-quellcode/www/index.html` and `tests/pruefen.py` to check it.*

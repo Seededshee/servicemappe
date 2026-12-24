@@ -23,7 +23,7 @@ function thCsvF(v){v=String(v==null?'':v);return /[;"\r\n]/.test(v)?'"'+v.replac
 function thCsv(gj){return '\ufeff'+[['Datum','Beleg-Nr.','Referenz','Text','Soll','Haben','Betrag','Währung','Status']].concat(thZeilen(gj).map(function(x){return [x.d,x.nr,x.ref,x.t,x.soll,x.haben,thAmt(x.c),'CHF',x.st]})).map(function(r){return r.map(thCsvF).join(';')}).join('\r\n')+'\r\n'}
 function thBytes(s){return new TextEncoder().encode(s)}
 var TH_INTRO='Dieses Paket enthält alle Buchungen eines Geschäftsjahres aus der Buchhaltung der App. Die Kontennummern folgen dem Kontenrahmen KMU.';
-var TH_TEILE=[['Was im Paket ist',['Banana_….txt: alle Buchungen für Banana Buchhaltung.','Buchungen_….csv: alle Buchungen mit Soll, Haben und Betrag, für Abacus, bexio und andere Programme.','JOU_….xlsx: das Journal mit allen Buchungen, auch Stornos.','KTO_….xlsx: Kontenplan mit Salden, Bilanz und Erfolgsrechnung.','BIL_….pdf: Bilanz und Erfolgsrechnung.']],
+var TH_TEILE=[['Was im Paket ist',['Banana_….txt: alle Buchungen für Banana Buchhaltung.','Buchungen_….csv: alle Buchungen mit Soll, Haben und Betrag, für Abacus, bexio und andere Programme.','JOU_….xlsx: das Journal mit allen Buchungen, auch Stornos.','KTO_….xlsx: Kontenplan mit Salden, Bilanz und Erfolgsrechnung.','BIL_….pdf: Bilanz und Erfolgsrechnung.','Belege: Rechnungen und Quittungen der Lieferanten, soweit sie in der App erfasst sind.']],
   ['In Banana einlesen',['In Banana: Aktionen › In Buchhaltung importieren › Buchungen. Die Bezeichnungen können je nach Version leicht abweichen.','Als Format «Textdatei mit Spaltenüberschriften» wählen und die Datei Banana_….txt angeben.','Die Konten müssen in Banana schon bestehen. Fehlende Konten zuerst anlegen.','Die MWST steht als eigene Zeile auf den MWST-Konten (z. B. 2200 und 1170), nicht über MWST-Codes.']],
   ['Für Abacus, bexio und andere',['Die CSV-Datei hat pro Zeile Datum, Beleg-Nr., Text, Soll-Konto, Haben-Konto und Betrag.','Trennzeichen ist der Strichpunkt, das Datum steht als JJJJ-MM-TT, Beträge mit Punkt.','Beim Einlesen die Spalten zuordnen. Mehrteilige Buchungen haben dieselbe Beleg-Nr.']],
   ['Gut zu wissen',['Stornos stehen als eigene Buchung im Journal. Die ursprüngliche Buchung bleibt sichtbar.','Alle Beträge in CHF. Die Belege selbst (Rechnungen, Quittungen) liegen in der App und gehören zur Buchhaltung.','Fragen zu den Zahlen beantwortet die Firma, die das Paket geschickt hat.']]];
@@ -47,7 +47,7 @@ async function thExport(art,gj){gj=gj||BIL.gj;if(!isAdmin())return;var lb=bilGjL
     else if(art==='zip'){var z=new ZipW();
       await z.add(fnJoin('Banana',lb,d)+'.txt',thBytes(thBanana(gj)));await z.add(fnJoin('Buchungen',lb,d)+'.csv',thBytes(thCsv(gj)));
       await z.add(fnJoin('JOU',lb,d)+'.xlsx',await bilJournalBytes(gj));await z.add(fnJoin('KTO',lb,d)+'.xlsx',await bilKontenBytes(gj));
-      await z.add(fnJoin('BIL',lb,d)+'.pdf',await bilPdfBytes(gj));await z.add(fnJoin('Treuhaender',lb,d)+'.pdf',await thMerkblattBytes(gj));
+      await z.add(fnJoin('BIL',lb,d)+'.pdf',await bilPdfBytes(gj));await z.add(fnJoin('Treuhaender',lb,d)+'.pdf',await thMerkblattBytes(gj));await buBelegeZip(z,gj);
       await saveFile(fnJoin('Treuhaender',lb,fnS())+'.zip',z.blob(),'application/zip');audit('Paket für den Treuhänder '+lb+' exportiert')}
     closeDialog();toast('Datei gespeichert')}
   catch(e){console.error(e);toast('Die Datei konnte nicht gespeichert werden.')}}

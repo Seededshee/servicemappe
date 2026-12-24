@@ -142,6 +142,7 @@ jobs:
             gh release upload "$TAG" ausgabe/*.dmg ../anleitungen/Readme.txt ../anleitungen/Anleitung.txt --clobber
             gh release edit "$TAG" --notes-file ../.github/release-notes/mac.md
           else
-            gh release create "$TAG" ausgabe/*.dmg ../anleitungen/Readme.txt ../anleitungen/Anleitung.txt --target "$GITHUB_SHA" --title "David’s APP $V (Mac)" \
+            gh release create "$TAG" --latest=false ausgabe/*.dmg ../anleitungen/Readme.txt ../anleitungen/Anleitung.txt --target "$GITHUB_SHA" --title "David’s APP $V (Mac)" \
               --notes-file ../.github/release-notes/mac.md
           fi
+          bash scripts/aktuell.sh "ausgabe/Davids-APP-$V-Mac.dmg" Davids-APP-Mac.dmg

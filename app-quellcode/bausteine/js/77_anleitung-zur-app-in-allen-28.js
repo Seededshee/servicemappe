@@ -3,7 +3,7 @@
    Pro Sprache ein PDF ohne Bilder (anlT_xx), die Bilder nur einmal (anlBild) und ihre Lage auf den Seiten (anlLage).
    Beim Anzeigen oder Herunterladen setzt die App die Bilder mit pdf-lib ein. So bleibt die App-Datei klein.
    Dateiname mit dem Wort für «Anleitung» in der jeweiligen Sprache. */
-ANL_STAND='2026-12-23';ANL_SEITEN=14;
+ANL_STAND='2026-12-24';ANL_SEITEN=15;
 var ANL_WORT={de:'Anleitung',en:'Guide',fr:'Guide',it:'Guida',es:'Guía',nl:'Handleiding',fi:'Käyttöohje',hr:'Upute',tr:'Kılavuz',ru:'Руководство',ar:'دليل',hi:'गाइड',ha:'Jagora',yo:'Itọsọna',ig:'Ntuziaka',pl:'Instrukcja',tl:'Gabay',zh:'使用指南',fa:'راهنما',sv:'Handbok',nb:'Brukerveiledning',is:'Leiðbeiningar',cs:'Návod',sk:'Návod',sl:'Navodila',mk:'Упатство',ja:'取扱説明書',th:'คู่มือ',af:'Handleiding',zu:'Umhlahlandlela',st:'Tataiso',xh:'Isikhokelo'};
 var ANL_CACHE={},ANL_B=null,ANL_L=null;
 function anlLg(){var l='';try{l=uiLang()||''}catch(e){}if(!l)l='de';return document.getElementById('anlT_'+l)?l:(document.getElementById('anlT_en')?'en':'de')}

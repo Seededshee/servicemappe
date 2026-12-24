@@ -183,7 +183,9 @@ jobs:
             gh release upload "$TAG" "Davids-APP-$V.apk" ../anleitungen/Readme.txt ../anleitungen/Anleitung.txt --clobber
             gh release edit "$TAG" --notes-file ../.github/release-notes/android.md
           else
-            gh release create "$TAG" "Davids-APP-$V.apk" ../anleitungen/Readme.txt ../anleitungen/Anleitung.txt --target "$GITHUB_SHA" --title "David’s APP $V (Android)" \
+            gh release create "$TAG" --latest=false "Davids-APP-$V.apk" ../anleitungen/Readme.txt ../anleitungen/Anleitung.txt --target "$GITHUB_SHA" --title "David’s APP $V (Android)" \
               --notes-file ../.github/release-notes/android.md
           fi
-          if [ "${{ steps.html.outputs.unterschrieben }}" = "1" ]; then gh release upload "$TAG" app-datei/*.html --clobber; fi
+          if [ "${{ steps.html.outputs.unterschrieben }}" = "1" ]; then gh release upload "$TAG" app-datei/*.html --clobber; bash scripts/aktuell.sh app-datei/*.html Davids-APP.html; fi
+          bash scripts/aktuell.sh "Davids-APP-$V.apk" Davids-APP.apk
+          bash scripts/aktuell.sh --mac-ergaenzen || true

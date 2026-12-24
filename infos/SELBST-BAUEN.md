@@ -13,11 +13,11 @@
     └── rechtliches/ ← Lizenzen der eingebauten fremden Bibliotheken
 ```
 
-Die fertigen Apps (APK, Setup-EXE, Mac-DMG) und die App als HTML-Datei liegen unter [Releases](https://github.com/Seededshee/servicemappe/releases).
+Die fertigen Apps (APK, Setup-EXE, Mac-DMG) und die App als HTML-Datei liegen unter [Releases](https://github.com/Seededshee/servicemappe/releases), die neueste immer unter [«aktuell»](https://github.com/Seededshee/servicemappe/releases/tag/aktuell).
 
 **Etwas ändern:** Die App liegt in Teilen unter [`app-quellcode/bausteine`](../app-quellcode/bausteine/). Dort steht, welche Datei wofür ist; `python3 app-quellcode/bausteine/bauen.py` macht daraus die fertige `app-quellcode/www/index.html`.
 
-**Selbst bauen:** Bei jedem Push prüft GitHub zuerst die App (`pruefen.yml`: Rechnung, Backup, alte Daten, Tempo, alle Sprachen). Ist alles in Ordnung, entstehen APK (`android.yml`, Capacitor), Setup-EXE (`windows.yml`, Tauri) und Mac-DMG (`mac.yml`, Tauri). Neue Version: oben in `app-quellcode/bausteine/gerippe.html` `servicemappe-build`, `-version` und `-stand` anpassen, pushen. Eigene Ausgabe mit eigenem Signierschlüssel:
+**Selbst bauen:** Bei jedem Push prüft GitHub zuerst die App (`pruefen.yml`: Rechnung, Buchhaltung, Backup, alte Daten, Tempo, alle Sprachen). Ist alles in Ordnung, entstehen APK (`android.yml`, Capacitor), Setup-EXE (`windows.yml`, Tauri) und Mac-DMG (`mac.yml`, Tauri). Neue Version: oben in `app-quellcode/bausteine/gerippe.html` `servicemappe-build`, `-version` und `-stand` anpassen, pushen. Eigene Ausgabe mit eigenem Signierschlüssel:
 
 <details><summary>Schritte anzeigen</summary>
 

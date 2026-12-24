@@ -94,6 +94,7 @@ jobs:
             gh release upload "$TAG" ausgabe/*.exe ../anleitungen/Readme.txt ../anleitungen/Anleitung.txt --clobber
             gh release edit "$TAG" --notes-file ../.github/release-notes/windows.md
           else
-            gh release create "$TAG" ausgabe/*.exe ../anleitungen/Readme.txt ../anleitungen/Anleitung.txt --target "$GITHUB_SHA" --title "David’s APP $V (Windows)" \
+            gh release create "$TAG" --latest=false ausgabe/*.exe ../anleitungen/Readme.txt ../anleitungen/Anleitung.txt --target "$GITHUB_SHA" --title "David’s APP $V (Windows)" \
               --notes-file ../.github/release-notes/windows.md
           fi
+          bash scripts/aktuell.sh "ausgabe/Davids-APP-$V-Setup.exe" Davids-APP-Setup.exe

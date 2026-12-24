@@ -8,6 +8,8 @@ Sie stehen unter ihren eigenen, freien Lizenzen. Die Lizenztexte liegen im Ordne
 | pdf-lib (mit pako und tslib) | 1.17.1 | PDF-Dokumente erzeugen | MIT; tslib: Apache-2.0, © Microsoft Corporation | https://github.com/Hopding/pdf-lib |
 | pdf.js | 6.2.108 | PDF-Dateien in der App anzeigen | Apache-2.0, © Mozilla Foundation | https://github.com/mozilla/pdf.js |
 | qrcode-generator | – | QR-Codes erzeugen (Abgleich, QR-Rechnung, Messenger) | MIT, © 2009 Kazuhiko Arase | https://github.com/kazuhikoarase/qrcode-generator |
+| zxing-wasm | 3.1.9 | QR-Codes auf Fotos und in PDF lesen (Belege, Einladung) | MIT, © 2023 Ze-Zheng Wu | https://github.com/Sec-ant/zxing-wasm |
+| zxing-cpp (darin enthalten) | – | dasselbe | Apache-2.0, © ZXing authors, Axel Waggershauser und weitere | https://github.com/zxing-cpp/zxing-cpp |
 | jsQR | 1.4.0 | QR-Codes lesen (Kamera, Bilder, Messenger) | Apache-2.0, © Cosmo Wolfe | https://github.com/cozmo/jsQR |
 | Unbounded (Schrift, im Messenger) | – | Schriftzug «Funkbox» im Messenger | SIL Open Font License 1.1 | https://github.com/googlefonts/unbounded |
 | Hanken Grotesk (Schrift) | – | Schrift der App | SIL Open Font License 1.1 | https://github.com/marcologous/hanken-grotesk |

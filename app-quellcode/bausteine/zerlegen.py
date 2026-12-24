@@ -7,7 +7,7 @@ SRC = sys.argv[1]
 ZIEL = os.path.abspath(sys.argv[2] if len(sys.argv) > 2 else os.path.dirname(__file__))
 REPO = os.path.abspath(os.path.join(ZIEL, '..', '..'))
 s = open(SRC, encoding='utf-8', newline='').read()
-for n in ('js', 'texte', 'formulare', 'schriften', 'anleitung', 'bilder', 'bibliotheken', 'stil'): shutil.rmtree(os.path.join(ZIEL, n), ignore_errors=True)
+for n in ('js', 'texte', 'formulare', 'schriften', 'anleitung', 'bilder', 'bibliotheken', 'daten', 'stil'): shutil.rmtree(os.path.join(ZIEL, n), ignore_errors=True)
 def schreib(pfad, inhalt):
     p = os.path.join(ZIEL, pfad); os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p, 'wb') as f: f.write(inhalt if isinstance(inhalt, bytes) else inhalt.encode())
@@ -66,10 +66,11 @@ for m in re.finditer(r'[A-Za-z0-9+/]{12000,}={0,2}', s):
         except Exception: pass
     x = x or re.search(r'TEMPLATE_B64\.(\w+)="$', vor) or re.search(r'"([\w.]+)"\s*:\s*"$', vor) or re.search(r'(\w+)\s*[:=]\s*[\'"`](?:Z1:|data:[\w/+.-]+;base64,)?$', vor)
     n = x.group(1) if x else 'daten'; k = roh[:4]
-    e_ = '.js' if n.startswith('pdfjs') else '' if n.endswith(('.jpg', '.png')) else '.pdf' if k == b'%PDF' else '.png' if k == b'\x89PNG' else '.jpg' if k[:2] == b'\xff\xd8' else '.woff2' if k == b'wOF2' else '.ttf' if k in (b'\0\1\0\0', b'true') else '.bin'
+    n = {'zxingJs': 'zxing-reader', 'zxingWasm': 'zxing_reader'}.get(n, n)
+    e_ = '.js' if n.startswith('pdfjs') or n == 'zxing-reader' else '.wasm' if k == b'\0asm' else '' if n.endswith(('.jpg', '.png')) else '.pdf' if k == b'%PDF' else '.png' if k == b'\x89PNG' else '.jpg' if k[:2] == b'\xff\xd8' else '.woff2' if k == b'wOF2' else '.ttf' if k in (b'\0\1\0\0', b'true') else '.bin'
     if n in ('SR', 'IA'): n += '_DE'
     if e_ in ('.ttf', '.woff2'): n = (e_ == '.ttf' and schriftname(roh)) or ('oberflaeche' if e_ == '.woff2' else n)
-    o = 'formulare' if re.match(r'(SR|IA)_[A-Z]{2}$', n) else 'schriften' if e_ in ('.ttf', '.woff2') else 'anleitung' if n.startswith('anl') or re.match(r'p\w\d*_\d|icon', n) else 'bibliotheken' if n.startswith('pdfjs') else 'bilder' if e_ in ('.png', '.jpg') else 'daten'
+    o = 'formulare' if re.match(r'(SR|IA)_[A-Z]{2}$', n) else 'schriften' if e_ in ('.ttf', '.woff2') else 'anleitung' if n.startswith('anl') or re.match(r'p\w\d*_\d|icon', n) else 'bibliotheken' if n.startswith(('pdfjs', 'zxing')) else 'bilder' if e_ in ('.png', '.jpg') else 'daten'
     v = VORHANDEN.get(hashlib.sha256(roh).hexdigest())
     if not v:
         z = zahl[(o, n)] = zahl.get((o, n), 0) + 1; v = '%s/%s%s%s' % (o, n, '' if z == 1 else '_%d' % z, e_); schreib(v, roh)

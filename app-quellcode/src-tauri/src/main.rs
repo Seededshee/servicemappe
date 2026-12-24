@@ -12,6 +12,26 @@ use tauri::{Manager, WindowEvent};
 
 static SCHLIESST: AtomicBool = AtomicBool::new(false);
 
+/// Woher kommt die App? «store» = aus dem Microsoft Store (als MSIX-Paket installiert), sonst leer.
+/// Dann hält der Store sie aktuell, und die App nimmt selbst keine neue Version an (bausteine/js/97_…).
+#[tauri::command]
+fn app_quelle() -> &'static str {
+    #[cfg(windows)]
+    {
+        #[link(name = "kernel32")]
+        extern "system" {
+            fn GetCurrentPackageFullName(laenge: *mut u32, name: *mut u16) -> i32;
+        }
+        const KEIN_PAKET: i32 = 15700; // APPMODEL_ERROR_NO_PACKAGE
+        let mut laenge: u32 = 0;
+        // Ohne Puffer: Die Antwort sagt nur, ob es ein Paket gibt
+        if unsafe { GetCurrentPackageFullName(&mut laenge, std::ptr::null_mut()) } != KEIN_PAKET {
+            return "store";
+        }
+    }
+    ""
+}
+
 fn main() {
     tauri::Builder::default()
         // Nur einmal offen: Ein zweiter Start öffnet kein zweites Fenster, sondern holt das offene nach vorne
@@ -26,6 +46,7 @@ fn main() {
         .plugin(tauri_plugin_opener::init())
         // E-Mail ohne Server (2.22): Leitung zum Mailserver für die App
         .invoke_handler(tauri::generate_handler![
+            app_quelle,
             mailnetz::mn_version,
             mailnetz::mn_oeffnen,
             mailnetz::mn_senden,

@@ -9,7 +9,7 @@ Alle Dateien in `js/` ergeben hintereinander das Programm. Die Reihenfolge zähl
 - **`05_arbeitszeit-und-kosten.js`** (51 KB): Arbeitszeit und Kosten (Berechnung) · Verschlüsselung · Speicher (IndexedDB, Fallback localStorage), nur verschlüsselte Datensätze · Anmeldung, Benutzer und Sperre
 - **`06_geraet-hinzufuegen-neues-geraet-oder.js`** (55 KB): Gerät hinzufügen (Anmeldung oder Startseite): neues Gerät oder bereits benutztes Gerät mit Update · Admin-Signatur (ECDSA P-256)
 - **`07_versionsschutz-abgleich-zwischen-geraeten.js`** (51 KB): Versionsschutz: Abgleich zwischen Geräten mit verschiedenen App-Versionen · Unterschrift im Vollbild · Abgleich ohne Netzwerk: QR-Codes oder verschlüsselte Datei (Quick Share) · Hauptgerät (Gerät 1) und wöchentliche Sicherung
-- **`08_extra-backup-alle-2-monate.js`** (49 KB): Extra-Backup alle 2 Monate (Gerät 1 und Gerät 2) · Modul QRS: QR-Code Schritt für Schritt und Datei (Quick Share) · Dateien
+- **`08_extra-backup-alle-2-monate.js`** (50 KB): Extra-Backup alle 2 Monate (Gerät 1 und Gerät 2) · Modul QRS: QR-Code Schritt für Schritt und Datei (Quick Share) · Dateien
 - **`09_totalexport-zip-mit-ordner-pro-kunde.js`** (54 KB): Totalexport: ZIP mit Ordner pro Kunde, Excel-Dateien und Restposten · Ordner-Backup: alles Wichtige in einer Ordnerstruktur · Dateinamen: ein einheitliches, kurzes Schema · Anleitung zur App: PDF in der App abgelegt. Anzeige und Download für alle Rollen (Admin, Mitarbeiter, Lehrlinge) · Schweizer QR-Rechnung (Implementation Guidelines v2.3, strukturierte Adressen)
 - **`10_pdf-formulare-sr-01-ia-01.js`** (59 KB): PDF: Formulare SR-01/IA-01 (Rev. 2) und Berichte · Zustand und Navigation · Eigene Auswahlmenüs (Dropdowns im Servicegang) · Scrollstand beim Neuaufbau halten (ab Version 1.28) · Rahmen: Seitenleiste (Desktop), untere Leiste (Handy), Kopfzeilen · Startseite und Hauptbereiche · Kostenvoranschlag: noch nicht verschickt (oben bei Aufträgen) und ohne Antwort (bei Rechnungen)
 - **`11_garantie-und-kulanz-kein.js`** (43 KB): Garantie und Kulanz: kein Kostenvoranschlag nötig. Wird trotzdem ein Dokument gewünscht, wird es ohne Kosten angepasst · Suche · Kalender · Dokumente: alle PDFs, E-Mails und Unterlagen aller Aufträge, nach Zeit · Notizen pro Auftrag (im Verlauf) · Notizen und Kundenanfrage (ab 1.29)
@@ -93,5 +93,11 @@ Alle Dateien in `js/` ergeben hintereinander das Programm. Die Reihenfolge zähl
 - **`89_backup-vom-ersten-tag-an-brauchbar.js`** (21 KB): Backup vom ersten Tag an brauchbar · Backup erstellen: beim ersten Mal den Code prüfen · Startseite: Aus Backup wiederherstellen (Code oder Schlüssel, je nach Datei) · Nach dem Wiederherstellen: Welches Gerät ist jetzt das Hauptgerät? · Ein neuer Wiederherstellungscode wird nur einmal gezeigt
 - **`90_rechnung-schreiben-direkt.js`** (20 KB): «Rechnung schreiben» – direkt, ohne Servicegang · Anlegen · «+» und Seite Rechnungen · Seite · Dokument: eine Rechnung, eine Nummer, passender Text
 - **`91_ruhiger-start-fuer-neue-firmen.js`** (5 KB): ruhiger Start für neue Firmen
-- **`92_zusammengesetzte-saetze-uebersetzen.js`** (9 KB): Zusammengesetzte Sätze übersetzen
-- **`93_uebersetzung-der-oberflaeche.js`** (28 KB): Übersetzung der Oberfläche
+- **`92_qr-codes-in-bildern-sicher-lesen.js`** (3 KB): QR-Codes in Bildern sicher lesen
+- **`93_buchhaltung-mit-vorschlaegen.js`** (25 KB): Buchhaltung mit Vorschlägen · Rechnung zerlegen (Rappen): Total, MWST, Erlös Dienstleistung und Ware · Vorgänge eines Auftrags · Alle Vorschläge · Buchen · Anzeige · Einstellungen · Klicks
+- **`94_belege-lesen-lieferantenrechnungen.js`** (61 KB): Belege lesen – Lieferantenrechnungen, Quittungen, Bankauszug · Kleine Helfer · QR-Codes verstehen · E-Rechnung (XML) · Text im PDF: nur, was eindeutig dasteht · Datei oder Foto einlesen · Lieferanten: Gelerntes und Stichworte · Formular «Beleg erfassen» · Bild und PDF zum Beleg (Tresor) · Offene Lieferantenrechnungen · Bankauszug · Kopf der Seite, Klicks
+- **`95_ki-fuer-quittungen.js`** (15 KB): KI für Quittungen (freiwillig, ab Werk aus) · Anfrage: eigene Leitung der App, sonst fetch · Beleg lesen · Einstellungen (nur dieses Gerät)
+- **`96_david-s-app-fuer-andere-geraete.js`** (6 KB): David’s APP für andere Geräte
+- **`97_windows-version-aus-dem-microsoft-store.js`** (1 KB): Windows-Version aus dem Microsoft Store
+- **`98_zusammengesetzte-saetze-uebersetzen.js`** (9 KB): Zusammengesetzte Sätze übersetzen
+- **`99_uebersetzung-der-oberflaeche.js`** (30 KB): Übersetzung der Oberfläche

@@ -80,7 +80,7 @@ function backupReminder(){
 }
 function backupDialog(grund){
   var pn=primaryName(),pid=primaryId(),body;
-  if(grund==='export'){body='<p><b>Dieses Gerät ist das Hauptgerät (Gerät 1).</b> Das letzte Backup ist über eine Woche her. Bitte jetzt „Backup erstellen“ (Backup_….json) und sicher ablegen.</p>';}
+  if(grund==='export'){body='<p><b>Dieses Gerät ist das Hauptgerät (Gerät 1).</b> '+(lastExportAt()?'Das letzte Backup ist über eine Woche her. Bitte jetzt „Backup erstellen“ (Backup_….json) und sicher ablegen.':'Auf diesem Gerät wurde noch kein Backup erstellt. Bitte jetzt „Backup erstellen“ (Backup_….json) und sicher ablegen.')+'</p>';}
   else{var _l=SyncLog.list(),_last=_l.length?'Zuletzt abgeglichen mit „'+esc(_l[0].name)+'“ am '+esc(fmtStamp(_l[0].last))+'. ':'';
     body='<p><b>Seit über einer Woche kein Abgleich mit dem Hauptgerät'+(pn?' „'+esc(pn)+'“':' (Gerät 1)')+'.</b></p><p>'+_last+'Ein Abgleich mit einem anderen Gerät zählt dafür nicht — bitte mit dem Hauptgerät'+(pn?' „'+esc(pn)+'“':' (Gerät 1)')+' abgleichen, damit alles gesichert ist.</p>';}
   openDialog('<h2>⚠ Backup</h2>'+body+'<p class="hint">Abgleich und Backup enthalten alle Daten.'+qh('Abgleich und Backup umfassen alle Daten, auch Zeiterfassung, Spesen, Benutzer, Einstellungen und Admin-Entscheide.')+'</p>'+

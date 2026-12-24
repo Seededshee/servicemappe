@@ -419,7 +419,7 @@ var Scan={resolve:null,pref:['SMPI1'],
   msg:function(t){var m=$('#scanMsg');if(m)m.textContent=t},
   /* öffnet direkt den Fotoapparat; sperrt der Browser das ohne Fingertipp, genügt der Knopf „Fotoapparat öffnen“ */
   start:function(){try{var f=$('#scanFile');if(f)f.click()}catch(e){}},
-  fromFile:async function(file){
+  fromFile:async function(file){var self=this;
     if(!file)return;
     this.prev(file);
     this.msg('Foto wird gelesen …');
@@ -431,7 +431,8 @@ var Scan={resolve:null,pref:['SMPI1'],
       var txt=null;
       /* 1. Codeleser des Geräts, falls vorhanden (robuster als jsQR) */
       try{if('BarcodeDetector' in window){var fm=await BarcodeDetector.getSupportedFormats();if(fm.indexOf('qr_code')>=0){var rr=await new BarcodeDetector({formats:['qr_code']}).detect(bmp);if(rr&&rr[0]&&rr[0].rawValue)txt=rr[0].rawValue}}}catch(e){}
-      /* 2. jsQR in mehreren Auflösungen */
+      /* 2. zxing (ab 2.28), 3. jsQR in mehreren Auflösungen */
+      if(!txt)try{var zt=await qrCodes(bmp,function(t){return self.ok(t)});txt=zt.filter(function(t){return self.ok(t)})[0]||zt[0]||null}catch(e){}
       if(!txt&&window.jsQR){
         var W=bmp.width,H=bmp.height,sizes=[1400,900,2200,600,1800],cv=document.createElement('canvas'),ctx=cv.getContext('2d',{willReadFrequently:true});
         for(var i=0;i<sizes.length&&!txt;i++){

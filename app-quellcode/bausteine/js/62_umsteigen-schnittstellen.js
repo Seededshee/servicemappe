@@ -21,13 +21,13 @@ I.umstieg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
   '.umitem{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface);display:flex;flex-direction:column;gap:4px}'+
   '.umitem b{display:flex;align-items:center;gap:8px}.umitem b svg{width:20px;height:20px;color:var(--accent);flex:none}'+
   '.umitem small{color:var(--muted);font-size:12.5px;line-height:1.4}.umitem .linkbtn{align-self:flex-start;margin-top:auto}'+
-  '.umtab{width:100%;border-collapse:collapse;font-size:13px}.umtab th,.umtab td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}'+
+  '.umtab{width:100%;border-collapse:collapse;font-size:13px}.umtab th,.umtab td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}'+
   '.umtab th{font-weight:600;color:var(--ink-2)}.umtab td.num,.umtab th.num{text-align:right;white-space:nowrap}.umtab tr.weg td{color:var(--muted)}'+
   '.umtab .pill{white-space:nowrap}@media(max-width:640px){.umtab .umopt{display:none}.umtab{font-size:12.5px}.umtab th,.umtab td{padding:5px 4px}.umtab .pill{font-size:11.5px;padding:2px 7px}.umtab td.umnr{white-space:nowrap}}.umsum{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.umsum span{padding:4px 10px;border-radius:999px;background:var(--surface-2);font-size:13px}'+
   '.umsum span.ok{background:var(--ok-soft);color:var(--ok)}.umsum span.warn{background:var(--warn-soft);color:var(--warn)}'+
   '.ummap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:6px 12px;align-items:center;font-size:13px;margin:8px 0}'+
   '.ummap .umcol b{display:block}.ummap .umcol small{color:var(--muted)}.ummap select{width:100%}'+
-  '.umexp{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}.umexp .btn{justify-content:flex-start;text-align:left;white-space:normal;min-height:48px}'+
+  '.umexp{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}.umexp .btn{justify-content:flex-start;text-align:start;white-space:normal;min-height:48px}'+
   '.umexp .btn small{display:block;font-weight:400;color:var(--muted);font-size:12px}'+
   '.umfirma{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 16px}.umfirma span{flex:1 1 260px}'+
   '.umheute .actions{margin-top:6px}';

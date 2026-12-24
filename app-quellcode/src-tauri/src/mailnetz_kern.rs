@@ -2,7 +2,7 @@
 //! Öffnet TCP oder TLS, liest und schreibt Bytes und schaltet auf Wunsch auf TLS um (STARTTLS).
 //! IMAP, POP3 und SMTP spricht die App selbst (mailnetz.js). Zertifikat und Servername prüft immer das System
 //! (Windows: SChannel, Mac: Security.framework). Unverschlüsselt nur zu den Mail-Ports 25/110/143/587/2525
-//! (für STARTTLS) und zum Gerät selbst.
+//! (für STARTTLS), zum Gerät selbst und (2.28) zu einem Rechner im eigenen Netz, etwa 192.168.1.20 (eigene KI mit Ollama).
 
 use native_tls::{Certificate, TlsConnector, TlsStream};
 use std::collections::HashMap;
@@ -54,8 +54,13 @@ fn lokal(h: &str) -> bool {
     h.eq_ignore_ascii_case("localhost") || h == "127.0.0.1" || h == "::1"
 }
 
+/// Eigenes Netz (10.x, 172.16–31.x, 192.168.x) als Zahlenadresse: für eine eigene KI auf einem Rechner im Haus
+fn hausnetz(h: &str) -> bool {
+    h.parse::<std::net::Ipv4Addr>().map(|a| a.is_private()).unwrap_or(false)
+}
+
 fn port_erlaubt(host: &str, port: u32, tls: bool) -> bool {
-    tls || lokal(host) || matches!(port, 25 | 110 | 143 | 587 | 2525)
+    tls || lokal(host) || (port >= 1024 && hausnetz(host)) || matches!(port, 25 | 110 | 143 | 587 | 2525)
 }
 
 fn host_ok(h: &str) -> bool {

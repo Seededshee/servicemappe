@@ -1,3 +1,17 @@
+## Neu in 2.28.0
+- **Buchhaltung mit Vorschlägen:** Unter Admin › Bilanz & Firma › Bilanz schlägt die App aus Rechnungen, Zahlungen und Spesen die Buchungen vor. Prüfen, antippen, gebucht. Ändert sich eine Rechnung später, kommt die Korrektur als Vorschlag.
+- **Belege lesen:** Rechnung oder Quittung fotografieren, als Datei wählen oder aus der E-Mail übernehmen («In die Buchhaltung»). QR-Rechnungen, GiroCodes, Kassenbelege mit Code, E-Rechnungen (UBL, CII, ZUGFeRD, FatturaPA) und den Text vieler PDF-Rechnungen liest die App ohne Internet; sie merkt sich Lieferant und Konto. Der Beleg bleibt verschlüsselt bei der Buchung.
+- **Offene Lieferantenrechnungen** mit Fälligkeit in einer Liste; Skonto samt anteiliger Vorsteuer rechnet die App mit.
+- **Bankauszug (camt.053):** Zahlungen von Kunden und an Lieferanten werden erkannt, für den Rest schlägt die App ein Konto vor. Der Saldo der Bank wird mit der Buchhaltung verglichen.
+- **KI für Quittungen (freiwillig, von Haus aus ausgeschaltet):** auf dem eigenen Rechner mit Ollama oder mit eigenem Schlüssel bei Claude oder einem anderen Anbieter. Gebucht wird nur, was du bestätigst.
+- **App für andere Geräte:** direkte Downloads für Android, Windows und Mac, fürs Handy als QR-Code. Einstellungen › App-Version; beim Admin auch einmal von selbst («Jetzt nicht», «Nicht mehr anzeigen»).
+- **Anleitung** in allen 32 Sprachen erneuert, mit einer Seite zur Buchhaltung.
+- **QR-Codes** auf Fotos erkennt die App deutlich zuverlässiger, auch schief oder klein.
+- **Arabisch und Persisch:** Telefonnummern und Beträge ab 1000 stehen auf dem Bildschirm jetzt in der richtigen Reihenfolge, Kacheln und Listen rechtsbündig.
+- **Behoben:** Wurde eine teilweise bezahlte Rechnung storniert, galt die neue schon als teilweise bezahlt. In den anderen Sprachen sind rund 200 weitere Meldungen übersetzt.
+- Einfach darüber installieren, die Daten bleiben. Der Abgleich mit Geräten auf 2.26 und 2.27 läuft weiter, die sync.php ist unverändert.
+- Für den Mac ist das die erste Version seit 2.26.0, mit allem aus 2.27.0 (siehe unten).
+
 ## Neu in 2.27.0
 - **Schneller:** Aufträge, Kunden, Rechnungen und die Suche öffnen auch mit Tausenden Einträgen ohne Warten. Gemessen auf einem nachgestellten langsamen Handy: Die Liste mit 1200 Aufträgen öffnet in 0,2 statt 6 Sekunden, mit 6000 Aufträgen in 0,3. Lange Listen laden beim Blättern von selbst nach.
 - **Backup vom ersten Tag an:** Schon das erste Backup bringt auf einem neuen Gerät alles zurück. Es braucht dafür nur die Datei Backup_….json und den Wiederherstellungscode (20 Zeichen), den die App beim Einrichten zeigt. Eigene Codes sind dafür nicht mehr nötig; wer sie hat, macht weiter wie bisher. Beim Wiederherstellen sagt die App, welchen Code sie braucht, und fragt danach, ob das neue Gerät das Hauptgerät wird.
@@ -97,64 +111,4 @@
 - Ab dieser Version nimmt das Update Dateien bis 250 MB an, damit weitere Sprachen Platz haben.
 - Die Überschrift «Verpasste Termine» auf der Startseite ist jetzt in allen Sprachen übersetzt.
 
-## Neu in 2.21.0
-- **Drei neue Sprachen: Svenska, Norsk (Bokmål) und Íslenska.** Oberfläche, Kundendokumente (Rechnung, Mahnungen, Offerte, Rapporte), die Formulare SR und IA, E-Mail- und SMS-Vorlagen in der Sprache des Kunden sowie der Messenger mit eigener Anleitung. Die App jetzt in 22 Sprachen; die App-Anleitung gibt es für die neuen Sprachen auf Englisch.
-- **Schweden, Norwegen und Island** als Land der Firma: Währung SEK, NOK oder ISK, MWST-Sätze zur Auswahl und die Pflichten des Landes (E-Rechnung über Peppol, Kasse). Im Umsteigen wird «Svenska», «Norsk» oder «Íslenska» in der Spalte Sprache erkannt.
-- Datum in Isländisch, Hausa, Yorùbá und Igbo auch im Messenger richtig, auch wo der Browser diese Sprachen nicht kennt.
-- Behoben: Die Antwort-Mail auf eine Offerte («Ich wähle …») hatte in einigen Sprachen die Offertnummer ohne Leerzeichen am Text.
-- Wer den Messenger im Browser nutzt (z. B. iPhone) und die neuen Sprachen dort will: neue sync.php herunterladen (Admin › Abgleich & Geräte) und auf dem Webspace ersetzen. Sonst ist nichts nötig.
-
-## Neu in 2.20.0
-- **E-Mail-Konten mit Anmeldung beim Anbieter:** Ein Konto ist E-Mail-Adresse, Name und Passwort. Die App meldet sich an wie ein Mail-Programm (IMAP oder POP3 und SMTP) und sendet und empfängt danach direkt. Die Server sucht die App selbst. Jede Person hat ihr Konto (auf Wunsch ein zweites), dazu gemeinsame Konten wie info@.
-- **Posteingang:** Neue E-Mails werden abgeholt, verschlüsselt gespeichert und selbst zugeordnet: dem Kunden über die Absender-Adresse, dem Auftrag bei Antworten auf Mails aus der App oder mit der Auftragsnummer im Betreff. Sie stehen im Protokoll von Kunde und Auftrag. Antworten, allen antworten, weiterleiten (mit Anhängen), als Auftrag übernehmen. Bilder aus dem Internet erst auf Wunsch.
-- **Aufgeräumt:** Alle Mail-Einstellungen an einem Ort (E-Mail › Einstellungen: Konten, Signatur, Vorlagen). Profil, Firma und Benutzer enthalten keine Mail-Felder mehr. Mit geprüftem Konto im Schreibfenster nur «Abbrechen» und «Senden».
-- **Empfänger suchen:** Im Feld «An» findet die Suche auch Aufträge; Adresse und Auftrag sind dann übernommen.
-- **Grafische Elemente:** «Wo erscheint was?» in 4 Gruppen statt 11 Dokumenten.
-- Gmail und Microsoft sind bewusst nicht eingebunden; solche Adressen gehen über die Mail-App des Geräts.
-- **Wichtig:** Für Konten und Posteingang die neue sync.php herunterladen (Admin › Abgleich & Geräte) und auf dem Webspace ersetzen.
-
-## Neu in 2.19.1
-- **Grafische Elemente auf dem Handy:** Die Seite passt jetzt auf den Bildschirm. Die Vorschau steht klein oben (Seitenbild links, Dokumentart und «Muster-PDF ansehen» rechts) und verdeckt die Einstellungen nicht mehr.
-- **Land der Firma:** Taiwan, Hongkong, Macau, Philippinen und Afghanistan sind jetzt wählbar (die Sprachen gab es schon).
-- Gekürzte Hinweise schneiden bei Abkürzungen wie «z. B.» nicht mehr mitten im Satz ab (zum Beispiel bei den Passwortregeln).
-
-## Neu in 2.19.0
-- **Grafische Elemente** (Admin › Grafische Elemente, Kachel nach «Bilanz & Firma»): Logo mit Breite und Höhe in mm, im Kopf links oder rechts, Firmenname als Text ein oder aus; Akzent- und Zierfarbe; Unterschrift oder Stempel in Briefen beim Gruss; Fusszeile mit Zusatzzeile und bis zu 4 Partnerlogos; QR-Code mit Link (z. B. zu Bewertungen), auf Rechnungen nie neben dem QR-Zahlteil.
-- **Wo erscheint was?** Jedes Element pro Dokumentart ein- und ausschalten. «Muster-PDF ansehen» zeigt das Ergebnis vor dem Speichern. Gültig wird es erst mit «Speichern», geschützt mit der Unterschrift des Admins. Ohne gespeicherte Einstellungen bleiben die Dokumente wie bisher; ein vorhandenes Logo erscheint neu auch auf Servicerapport und Installationsrapport.
-- **Alle 19 Sprachen:** Die Texte aus 2.17 und 2.18 (Umsteigen, E-Mail & Kontakte, Webseite und Shop) und die neuen Seiten sind jetzt in allen Sprachen übersetzt.
-- **E-Mail- und SMS-Vorlagen in der Sprache des Kunden**, in allen 19 Sprachen, mit Anrede, Wochentag und Gruss der jeweiligen Sprache. Ohne Kunde gilt die Sprache des Geräts; Antworten auf das Kontaktformular gehen in der Sprache des Formulars.
-- Schnappschüsse der Dokumente speichern keine Zugangsdaten (Mailserver, Shops, Server-Schlüssel) mehr mit.
-
-## Neu in 2.18.0
-- **Webseite und Shop anbinden** über die eigene sync.php (Admin › Umsteigen & Schnittstellen › «Webseite, Shop und E-Mail verbinden»). Auf dem Server liegt nur Verschlüsseltes; lesen kann es nur die App.
-- **Kontaktformular für die Webseite** mit Wunschtermin: Der Browser des Besuchers verschlüsselt, bevor er sendet. Einbau-Code für WordPress, Wix, Jimdo, Squarespace und jede andere Seite, dazu ein Link auf eine eigene Formularseite (z. B. für Instagram oder Google). Ohne Cookies, Spamschutz ohne Captcha.
-- **Bestellungen aus WooCommerce und Shopify** kommen über einen Webhook mit Signatur verschlüsselt herein. Neu unter E-Mail & Kontakte › **Eingang** und auf der Startseite: als Auftrag, Bestellung oder Rückruf übernehmen, Kunde wird gefunden oder angelegt, Lager abbuchen, mit Vorlage antworten.
-- **Lagerbestand an den Shop senden:** Vergleich App und Shop als Tabelle, Zuordnung über die Art.-Nr. (SKU), auch Varianten.
-- **E-Mail direkt senden** über den Mailserver der Firma (SMTP) oder den Webspace, mit Anhängen und ohne Mail-Programm. Antworten gehen an die Person, die schreibt.
-- Zugangsdaten zu Shop und Mailserver liegen auf dem Server nur verschlüsselt; den Schlüssel hat nur die App.
-- **Wichtig:** Für die neuen Funktionen unter Admin › Abgleich & Geräte die neue «sync.php» herunterladen und auf dem Webspace die alte ersetzen. Abgleich und Messenger laufen unverändert weiter.
-- Die neuen Texte gibt es vorerst auf Deutsch und Englisch; die übrigen 17 Sprachen folgen mit 2.19 (bis dahin auf Englisch).
-
-## Neu in 2.17.0
-- **Umsteigen & Schnittstellen** (Admin, ganz vorne): Kunden, Artikel, Termine, offene Rechnungen und die Eröffnungsbilanz aus Excel, CSV, Outlook, Google Kontakte, vCard, bexio, Abacus, Sage, Winbiz, Shopify, WooCommerce oder der Kasse übernehmen. Die App erkennt den Inhalt selbst, zeigt eine Vorschau, überspringt Doppeltes und lässt jede Übernahme rückgängig machen.
-- Offene Rechnungen aus dem alten Programm: eigene Liste mit Fälligkeit; Zahlungen aus Bankdateien (camt) werden automatisch zugeordnet. Sie zählen nicht zu Umsatz und MWST der App.
-- **Daten hinausgeben:** Kunden als CSV oder vCard, Artikel für Shopify, WooCommerce und die Kasse, Termine als Kalenderdatei (.ics), Vorlagen für eigene Listen.
-- **E-Mail & Kontakte:** Briefsymbol oben für eine neue E-Mail von überall, «E-Mail an Kunden» im Auftrag, beim Kunden und bei den Terminen. Vorlagen (Termin bestätigen, Erinnerung, Verschiebung, abholbereit, Rückfrage, Dank) in der Sprache des Kunden, Anhänge (PDFs des Auftrags, Kalendereinladung, eigene Dateien), Senden über die Mail-App, mit Anhang über Teilen oder als E-Mail-Datei für Outlook, dazu SMS. Alles steht im Postausgang.
-- **Absender pro Person:** Geschäfts-E-Mail, Funktion, Direktnummer und eigene Signatur; Team-Postfächer (info@, service@); Antworten auf Rechnungen an die Buchhaltung.
-- Startseite: «Zu benachrichtigen» (Termine bestätigen, am Vortag erinnern). Rundschreiben als Blindkopie in Paketen zu 40 Adressen.
-- **Hinweis, wenn Firmenname oder Adresse fehlen:** im Admin, auf der Startseite und vor dem Erstellen eines Kundendokuments. Dokumente ohne Firmenname tragen nicht mehr «David’s APP» als Absender.
-- **Mac-Version** (Vorschau) für Apple-Chip und Intel.
-- Korrigiert: Der Abgleich-Text («abgeglichen … mit „Server“») erscheint jetzt in allen Sprachen übersetzt.
-- Die neuen Texte gibt es vorerst auf Deutsch und Englisch; die übrigen 17 Sprachen folgen mit 2.19 (bis dahin auf Englisch).
-
-## Installation auf dem Mac (Vorschau)
-Davids-APP-2.19.0-Mac.dmg für macOS 12 oder neuer, Apple-Chip (M1 und neuer) oder Intel.
-
-1. DMG doppelklicken und «David’s APP» auf «Applications» (Programme) ziehen.
-2. Die App öffnen. Weil sie nicht bei Apple beglaubigt ist (dafür bräuchte es ein bezahltes Apple-Entwicklerkonto), öffnet macOS sie beim ersten Mal nicht: «Fertig» klicken.
-3. **Apple-Menü › Systemeinstellungen › Datenschutz & Sicherheit**, im Bereich «Sicherheit» auf **«Dennoch öffnen»** klicken und das Passwort eingeben. Der Knopf bleibt nach dem Öffnungsversuch etwa eine Stunde lang sichtbar.
-4. Danach startet die App normal.
-
-Meldet macOS, die App sei «beschädigt»: im Terminal `xattr -cr "/Applications/David’s APP.app"` eingeben und die App erneut öffnen.
-
-Am Mac landen PDFs, Exporte und Backups im Ordner «Downloads». E-Mail-, Telefon- und SMS-Links öffnen Mail, FaceTime bzw. Nachrichten. Eine neue Version: DMG öffnen und die App in «Applications» ersetzen, die Daten bleiben. Dieselbe App wie auf Android und Windows; der Abgleich mit den anderen Geräten läuft wie gewohnt (Admin › Abgleich & Geräte).
+Frühere Versionen: siehe die jeweilige Ausgabe unter [Releases](https://github.com/Seededshee/servicemappe/releases).

@@ -56,7 +56,10 @@ function uiSzStuecke(k,w,l){var o='',p=0,A=k.split('¦');function dazu(x,roh){va
         if(r==null)r=uiSzStueck(x,l);if(r==null)return null;dazu(r,r===x);if(j<T.length-1)dazu(z[j],z[j]===w[p-n+j])}}
   return o}
 /* Anführungszeichen: Anfang und Ende gehören zusammen, auch wenn sie aus zwei Textstücken stammen */
-function uiSzZeichen(s,l){return s.replace(/„([^“”„«»]{0,120})([”»])/g,function(m,a,c){return c==='»'?'«'+a+c:/^(?:pl|hr|nl|af)$/.test(l)?m:'“'+a+c})
+function uiSzZeichen(s,l){
+  /* 2.28: Japanisch und Chinesisch: ein Paar «…» oder „…“ wird 「…」, eine Klammer bleibt breit; Punkt und Komma am Satzende ebenso */
+  if(/^(?:ja|zh)$/.test(l))return s.replace(/\s*[„«“「]([^„“”«»「」]{0,120})[“”»」]\s*/g,'「$1」').replace(/（\s*([^（）()]*)\)/g,'（$1）').replace(/\(([^（）()]*)）/g,'（$1）').replace(/([」）])\s*\.(?=\s|$)/g,'$1。').replace(/([」）])\s*,\s*/g,l==='ja'?'$1、':'$1，').replace(/([」）])\s*;\s*/g,'$1；').replace(/\s+(（)/g,'$1');
+  return s.replace(/„([^“”„«»]{0,120})([”»])/g,function(m,a,c){return c==='»'?'«'+a+c:/^(?:pl|hr|nl|af)$/.test(l)?m:'“'+a+c})
   .replace(/(^|[^\S\n]|[(])“([^“”„«»]{1,120})“/g,'$1“$2”').replace(/«([^“”„«»]{0,120})“/g,'«$1»')}
 function uiSzBau(g,v,l){var r=uiSzGanz(g,v,l);if(r!=null)return r;var S=uiSzSaetze(g),o=[],p=0;
   for(var i=0;o&&S.length>1&&i<S.length;i++){var s=S[i],n=(s.match(/@/g)||[]).length,w=v.slice(p,p+n),e=/¦?\s*¦?$/.exec(s)[0],k=s.slice(0,s.length-e.length);p+=n;
@@ -65,7 +68,7 @@ function uiSzBau(g,v,l){var r=uiSzGanz(g,v,l);if(r!=null)return r;var S=uiSzSaet
   return uiSzZeichen(uiPunkt(o.join(''),l),l)}
 function uiSatz2(t,l){if(t.length<6||t.length>700)return null;var I=uiSzIdx(),w=t.match(/[A-Za-zÄÖÜäöüß]{2,}/g)||[],K=[],da={};
   w.forEach(function(x){if(da[x])return;da[x]=1;(I[x]||[]).forEach(function(G){var v=uiSzPass(t,G.t);if(v)K.push({G:G,v:v})})});
-  K.sort(function(a,b){return b.G.n-a.G.n||a.v.length-b.v.length});
+  K.sort(function(a,b){return b.G.n-a.G.n||a.v.length-b.v.length||b.G.t.join('').length-a.G.t.join('').length});   /* 2.28: «Saldo am @:» vor «Saldo am @» */
   for(var i=0;i<K.length&&i<12;i++){var G=K[i].G,v=[],ok=true;K[i].v.forEach(function(x){if(!ok)return;var y=uiSzWert(x,l,G.s);if(y==null)ok=false;else v.push(y)});if(!ok)continue;var r=uiSzBau(G.g,v,l);if(r!=null&&r!==t)return r}
   return null}
 
