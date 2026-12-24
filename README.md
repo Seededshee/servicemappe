@@ -27,11 +27,11 @@ Oberfläche, Kundendokumente, E-Mail- und SMS-Vorlagen, Messenger und Anleitunge
 
 | | |
 |---|---|
-| **[Android](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP.apk)** | Handy oder Tablet, ab Android 7 |
-| **[Windows](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
+| **[Android](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP.apk)** | Handy oder Tablet, ab Android 7; beim ersten Mal «Installation aus dieser Quelle erlauben» |
+| **[Windows](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte; bei der blauen Warnung «Weitere Informationen» › «Trotzdem ausführen» |
 | **[Mac](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP-Mac.dmg)** | Apple-Chip oder Intel, ab macOS 12; beim ersten Öffnen «Dennoch öffnen» |
 
-Anklicken, der Download startet. Die App als HTML-Datei und ältere Stände: [Releases](../../releases).
+Anklicken, der Download startet. Windows und Mac fragen beim ersten Öffnen nach, weil die App ohne gekauftes Zertifikat kommt; der ganze Quellcode liegt hier offen. Die App als HTML-Datei und ältere Stände: [Releases](../../releases).
 
 ## 🆕 Neu in 2.28 und 2.29
 
@@ -81,6 +81,7 @@ Anklicken, der Download startet. Die App als HTML-Datei und ältere Stände: [Re
 Business software for small and **new companies**: customers, orders, appointments, invoices, bookkeeping, email and team in **one app**, for Android, Windows, Mac and the browser, in **32 languages** (see above). Free, no subscription, no cloud: data stays encrypted on your own devices. Made 100 % with AI (Claude by Anthropic).
 
 **Download:** [Android](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP.apk) · [Windows](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP-Setup.exe) · [Mac](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP-Mac.dmg) · [HTML file and older builds](../../releases) · [Guide (English)](anleitungen/sprachen/App-Anleitung_EN_English.pdf) · [guides in 32 languages](#-anleitungen--guides) · [video, 24 s (German)](https://github.com/Seededshee/servicemappe/raw/main/infos/Davids-APP_Video.mp4)
+<br><sub>The first time, Android asks to allow this source, Windows shows a blue warning (“More info” › “Run anyway”) and Mac needs “Open Anyway”: the app comes without a paid certificate, its whole source code is open here.</sub>
 
 **New in 2.28 and 2.29:** invoices, quotations and reminders go out straight from the app through your own email account; bookkeeping with ready-made suggestions; the app reads QR-bills, e-invoices, PDFs and receipts from a photo or an email, and matches the bank statement (camt.053), all offline. Optional AI for receipts, on your own computer or with your own key.
 
