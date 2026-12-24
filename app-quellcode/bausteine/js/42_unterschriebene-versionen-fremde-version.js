@@ -510,7 +510,7 @@ docCreate=async function(a,typ,e,download,opt){
   if(!download||typ==='rechnung')return docCreateV180.apply(this,arguments);
   var d=await docCreateV180.call(this,a,typ,e,false,Object.assign({},opt||{},{silent:true}));
   if(d){DC={a:a.id,d:d.id};openDialog('<h2>'+esc(docTitel(d)||d.title||'PDF')+'</h2><p>Das PDF ist erstellt und im Auftrag unter Administrativ/Docs abgelegt.</p>'+
-    '<div class="foot"><button class="btn" data-act="dc-ansehen">'+I.eye+'Ansehen</button><button class="btn" data-act="dc-laden">'+I.pdf+'Laden</button><button class="btn primary" data-act="dc-senden">'+(sendenTeilen()?I.share:I.mail)+esc(sendenLabel(false))+'</button></div>',{center:true})}
+    '<div class="foot"><button class="btn" data-act="dc-ansehen">'+I.eye+'Ansehen</button><button class="btn" data-act="dc-laden">'+I.pdf+'Herunterladen</button><button class="btn primary" data-act="dc-senden">'+(sendenTeilen()?I.share:I.mail)+esc(sendenLabel(false))+'</button></div>',{center:true})}
   return d};
 async function kvmOutlook(){if(!KVM)return;try{await KVM.ready}catch(e){toast('Das PDF konnte nicht erstellt werden.');return}
   if(!KVM.file){toast('Das PDF wird noch vorbereitet');return}if(!kvmFormOk())return;

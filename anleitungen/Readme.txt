@@ -1,4 +1,4 @@
-DAVID’S APP 2.29.0 – LIES MICH ZUERST
+DAVID’S APP 2.29.1 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -24,6 +24,16 @@ Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.29.1: ANDERE SPRACHEN AUFGERÄUMT
+  Knöpfe      «Laden» beim PDF hiess in den anderen Sprachen «Shop».
+              Er heisst jetzt überall «Herunterladen».
+  Kalender    Tag und Monat stehen ganz in der gewählten Sprache,
+              auch in Tabellen und Auswahlen.
+  Briefe      Rechnungsbrief, Mahnung und E-Mails an Kunden sind in
+              den anderen Sprachen neu in ganzen Sätzen geschrieben,
+              ohne deutsche Wörter dazwischen. Das gilt auch für
+              Gutschrift und Beiblatt.
 
 NEU IN 2.29.0: RECHNUNGEN UND PDFS DIREKT PER E-MAIL
   Senden      Rechnung, Mahnung, Kostenvoranschlag und jedes andere

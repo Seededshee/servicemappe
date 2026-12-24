@@ -137,7 +137,7 @@ letterDoc=async function(lg,st,mail){
     p.drawText(fl[0],{x:w.L,y:14*mm,size:6.8,font:fr,color:w.grey});p.drawText(fl[1],{x:w.L,y:10.5*mm,size:6.8,font:fr,color:w.grey});
     var pg=w.clean(w.EN?'Page '+(i+1)+' of '+n:t_('Seite ')+(i+1)+t_(' von ')+n);p.drawText(pg,{x:w.R-fr.widthOfTextAtSize(pg,6.8),y:10.5*mm,size:6.8,font:fr,color:w.grey})})};
   /* Bezeichnung in gesperrten Versalien (Spaltenköpfe, Angaben) */
-  w.label=function(t,x,y,right){return smSpaced(w.page,w.clean(String(t).toUpperCase()),x,y,6.4,w.FS.r,w.steD,1.1,right)};
+  w.label=function(t,x,y,right,max){var s=w.clean(String(t).toUpperCase()),z=6.4,c=1.1;if(max)while(z>4.6&&w.FS.r.widthOfTextAtSize(s,z)+c*Math.max(0,s.length-1)>max){z-=0.1;c=Math.max(0.2,c-0.06)}return smSpaced(w.page,s,x,y,z,w.FS.r,w.steD,c,right)};
   /* Gruss: Firmenname in Gold, nie ein Mitarbeitername */
   w.sign=function(){var f=firmaKopf(),z=w.clean(f),s=9.6,c=1.5;while(s>6.5&&w.FS.b.widthOfTextAtSize(z,s)+c*Math.max(0,z.length-1)>w.R-w.L){s-=0.25;c*=0.96}w.need(20);smSpaced(w.page,f,w.L,w.y,s,w.FS.b,w.goldS,c);w.y-=14};
   /* Betragszeile: Bezeichnung links, Betrag rechtsbündig, gleich gross wie alle Preise, Stahlgrau */

@@ -117,7 +117,7 @@ function calMap(){
   return map;
 }
 function calRow(x){return x.e?orderRow(x.a,{e:x.e,cls:x.cls==='red'?'red':'',pill:x.cls==='ok'?'<span class="pill ok">Erledigt</span>':(x.cls==='red'?'<span class="pill red">Verpasst</span>':null)}):orderRow(x.a,{extra:'Kundenanfrage'})}
-function tagLang(iso){var d=new Date(iso+'T12:00:00');return ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'][d.getDay()]+', '+datumLang(iso)}
+function tagLang(iso){var d=new Date(iso+'T12:00:00');return ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'][d.getDay()]+', '+datumLang(iso,'de')}
 function calDayDialog(iso){
   var items=calMap()[iso]||[];if(!items.length)return;
   openDialog('<h2>'+esc(tagLang(iso))+'</h2><p>'+items.length+(items.length===1?' Eintrag':' Einträge')+'. Antippen öffnet den Auftrag.</p><div class="daylist">'+items.map(calRow).join('')+'</div>'+
@@ -201,7 +201,7 @@ function docViewHTML(x,mode,back){
   var k=kundeOf(x.a),st=docStale(x),act=[],alt=x.kind==='doc'&&!docAktiv(x.x);
   if(back)act.push('<button class="btn" data-act="verlauf" data-id="'+esc(back)+'">'+I.back+'Zurück zum Verlauf</button>');
   if(mode==='pane'&&x.kind!=='mail')act.push('<button class="btn" data-act="dv-pop" data-k="'+esc(x.key)+'">'+I.eye+'Gross anzeigen</button>');
-  if(x.kind!=='mail')act.push('<button class="btn" data-act="dv-dl" data-k="'+esc(x.key)+'">'+I.pdf+'Laden</button>');
+  if(x.kind!=='mail')act.push('<button class="btn" data-act="dv-dl" data-k="'+esc(x.key)+'">'+I.pdf+'Herunterladen</button>');
   if(x.kind==='doc')act.push('<button class="btn" data-act="dv-share" data-k="'+esc(x.key)+'">'+(sendenTeilen()?I.share:I.mail)+esc(sendenLabel(false))+'</button>');
   if(st)act.push('<button class="btn" data-act="dv-refresh" data-k="'+esc(x.key)+'">'+I.sync+'Aktualisieren</button>');
   if(x.kind==='mail'){var att=x.x.docId?(x.a.docs||[]).filter(function(d){return d.id===x.x.docId})[0]:null;

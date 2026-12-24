@@ -371,7 +371,7 @@ var FN_LEGENDE=[
 ];
 function fnLegendHTML(){
   return '<div class="card" id="fnLegende"><h2>Dateinamen</h2><p class="hint" style="margin:0 0 10px">Alle Dateien der App heissen nach demselben Schema: <b>Art, Bezug, Datum</b>. Das Datum steht als JJJJ-MM-TT, darum ordnet jede Dateiliste von selbst nach Datum. Kundennamen stehen nicht im Dateinamen, die Auftrags- oder Rechnungs-Nr. genügt.</p>'+
-    FN_LEGENDE.map(function(g){return '<details class="qshelp"><summary>'+esc(g[0])+' <small style="opacity:.7">· '+esc(g[2])+'</small></summary><p class="hint" style="margin:6px 0">Aufbau: '+esc(g[1])+'</p><table class="mini"><tbody>'+g[3].map(function(r){return '<tr><td data-l="Kürzel"><b>'+esc(r[0])+'</b></td><td data-l="Bedeutung">'+esc(r[1])+'</td></tr>'}).join('')+'</tbody></table></details>'}).join('')+
+    FN_LEGENDE.map(function(g){return '<details class="qshelp"><summary>'+esc(g[0])+' <small style="opacity:.7">· '+esc(g[2])+'</small></summary><p class="hint" style="margin:6px 0">Aufbau: '+esc(g[1])+'</p><table class="mini"><tbody>'+g[3].map(function(r){return '<tr><td data-l="Kürzel"><b>'+esc(r[0])+'</b></td><td data-l="Beschreibung">'+esc(r[1])+'</td></tr>'}).join('')+'</tbody></table></details>'}).join('')+
     '<p class="hint" style="margin:10px 0 0">Im Totalexport: <b>Kunden/Nachname_Kunden-Nr./Auftrags-Nr./</b> mit allen Dokumenten des Auftrags; ersetzte Fassungen liegen im Ordner «Alt».</p></div>'}
 function fnLegendText(){
   var o='Dateinamen: ART_BEZUG_DATUM, Datum als JJJJ-MM-TT.\r\n';

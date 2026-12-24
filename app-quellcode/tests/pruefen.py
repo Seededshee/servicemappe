@@ -230,36 +230,63 @@ TEXTE = """()=>{var o=[],W=document.createTreeWalker(document.body,NodeFilter.SH
     var t=z(n.nodeValue),q=n.nextSibling;if(t.length>1)o.push([t,q&&q.dataset&&q.dataset.qh?t+' '+z(q.dataset.qh):''])}
   document.querySelectorAll('[placeholder],td[data-l],[data-qh]').forEach(e=>['placeholder','data-l','data-qh'].forEach(a=>{var v=e.getAttribute(a),v0=e.previousSibling;if(v)o.push([z(v),a==='data-qh'&&v0&&v0.nodeType===3?z(v0.nodeValue)+' '+z(v):''])}));return o}"""
 AUFTRAG = """([i,s])=>{closeDialog();S.stack=[];S.view='auftrag';S.id=i;S.asec=s;render()}"""
+ADMIN = ['ablage', 'auswertung', 'benutzer', 'bestellliste', 'codes', 'daten', 'finanzen', 'firma', 'geraete', 'grafik', 'kundeninfo', 'loeschen', 'mailcfg', 'mitarbeiter', 'newsletter', 'offene', 'personen', 'preise', 'produkte', 'protokoll', 'rechnungswesen', 'schulung', 'sprache', 'teamanlegen', 'umstieg']
+# Wörter, die auf Englisch gleich heissen wie auf Deutsch. Steht dort sonst noch etwas auf Deutsch, fehlt die Übersetzung in allen Sprachen
+GLEICH = set('Messenger|Admin|Service|Installation|Digital|Smart|Name|Sand|Aluminium|Rosé|Apricot|App|Code|Codes|Total|Status|Start|Newsletter|Post|Logo|Link|Person|Text|Goodwill|Reminder|Backup|Bank 2|https://…/{betrag}|April|August|September|November|Nov|sync.php|WooCommerce|Shopify|David’s APP'.split('|'))
 async def sprachen(neu):
     'Alle 32 Sprachen: jede Seite baut sich auf, keine deutschen Reste'
-    g = await neu(); await g.firma_gruenden(); await g.beispiele(); wo, ganz = {}, {}
-    async def runde(sammeln):
+    g = await neu(); await g.firma_gruenden(); await g.beispiele(); wo, ganz, en = {}, {}, {}
+    async def runde(sammeln, voll=True):
         async def nimm(ort):
-            if sammeln:
+            if sammeln == 'en': en.update(dict.fromkeys(x for x, y in await g.js(TEXTE.replace(",'data-qh'", ''))))   # das «?» übersetzt seinen Text erst beim Antippen
+            elif sammeln:
                 for x, y in await g.js(TEXTE): wo.setdefault(x, ort); ganz[x] = ganz.get(x) or y
         for t in SEITEN: await g.js("t=>{closeDialog();navTo(t)}", t); await g.pg.wait_for_timeout(60); await nimm(t)
         for i in await g.js("recs('auftrag').map(a=>a.id)"):
             for s in ('ueb', 'termine', 'arbeit', 'docs', 'rech', 'verlauf'): await g.js(AUFTRAG, [i, s]); await nimm('Auftrag ' + s)
         for f in ('newDialog', 'nfbDialog', 'ordnerBackupDialog'): await g.js("f=>{closeDialog();window[f]()}", f); await nimm(f)
+        if voll:
+            for x in ADMIN: await g.js("s=>{closeDialog();S.stack=[];S.view='home';S.tab='admin';S.admDir=null;S.admSub=s;render()}", x); await g.pg.wait_for_timeout(60); await nimm('Admin ' + x)
+            for x in ('ueb', 'vorschlag', 'journal', 'konten', 'abschluss', 'bilanz', 'erfolg'): await g.js("t=>{closeDialog();BIL.tab=t;S.stack=[];S.view='home';S.tab='admin';S.admDir='fin';S.admSub='bilanz';render()}", x); await g.pg.wait_for_timeout(100); await nimm('Bilanz ' + x)
         await g.js("()=>{closeDialog();S.stack=[];S.view='home';S.tab='dash';render()}")
-    await runde(True); soll(len(wo) > 400, '%d deutsche Texte auf %d Seiten gesammelt' % (len(wo), len(SEITEN) + 27))
+    await g.js("async()=>{await bilSetup('ein langes schluesselwort 1','ein langes schluesselwort 1','')}"); await runde(True); soll(len(wo) > 1000, '%d deutsche Texte gesammelt' % len(wo))
     daten = await g.js("JSON.stringify(allLive())+JSON.stringify(settings())")
+    await g.js("()=>{lsSet('davidsapp.uilang','en');uiRefresh()}"); await runde('en'); ohne = lambda t: re.sub(r'\b(CHF|EUR|Standard)\b', '', t)
     L = [[t, ganz[t]] for t in wo if re.search('[A-Za-zÄÖÜäöüß]{3}', t) and json.dumps(t, ensure_ascii=False)[1:-1] not in daten and not re.search(r', \d{4} [A-ZÄÖÜ]', t)]
     r = await g.js("""L=>{var S=APP_LANGS.map(x=>x[0]).filter(l=>l!=='de'),u=(t,l)=>{try{return !t||uiText(t,l)==null}catch(e){return true}};return {n:S.length+1,o:L.map(x=>[x[0],S.filter(l=>u(x[0],l)&&u(x[1],l)&&!/^\\S+ \\d+$/.test(x[0]))]).filter(x=>x[1].length)}}""", L)
-    deutsch = re.compile(r'[äöüß]|\b(der|die|das|und|ist|nicht|dein|mit|für|oder|wird|eine?|bitte|noch|kein|von|zum|zur|Rechnung|Auftrag|Kunde|Gerät|Datum|Seite|Betrag)\b', re.I); fehlt = [x for x in r['o'] if len(x[1]) < 25 or deutsch.search(x[0])]
+    deutsch = re.compile(r'[äöüß]|\b(der|die|das|und|ist|nicht|dein|mit|für|oder|wird|eine?|bitte|noch|kein|von|zum|zur|Rechnung|Auftrag|Kunde|Gerät|Datum|Seite|Betrag)\b', re.I); fehlt = [x for x in r['o'] if (len(x[1]) < 25 or deutsch.search(x[0])) and ('en' not in x[1] or x[0] in en) and x[0] not in GLEICH]   # was auf Englisch schon anders dasteht, übersetzt die Seite selbst
     soll(r['n'] == 32, '32 Sprachen sind da')
     for t, l in fehlt[:40]: print('::warning::Ohne Übersetzung (%s): «%s» in %s' % (wo[t], t[:120], 'allen Sprachen' if len(l) > 30 else ', '.join(l)))
     soll(len(fehlt) < 40, 'Fast alles ist übersetzt (offen: %d von %d Texten)' % (len(fehlt), len(L)))
+    # Was auf Englisch noch genau gleich dasteht: Namen, Beträge und Dateinamen sind in Ordnung, der Rest ist vergessen gegangen
+    gleich = [t for t in wo if t in en and t not in GLEICH and re.search('[A-Za-zÄÖÜäöüß]{3}', ohne(t)) and json.dumps(t, ensure_ascii=False)[1:-1] not in daten and not re.search(r', \d{4} [A-ZÄÖÜ]|\.(json|pdf|zip)$|^[A-Z]{2,4}\d*$|\([A-Z]{3,4}\)$|bexio|https?:|BSP|@|_|\d\d\.\d\d\.\)?$|^(Beat|Petra|Anna|Paul|Muster) ', t)]
+    for t in gleich[:40]: print('::warning::Steht auf Englisch noch auf Deutsch (%s): «%s»' % (wo[t], t[:120]))
+    soll(len(gleich) < 4, 'Auf Englisch steht nichts mehr auf Deutsch (%d mit %d Texten verglichen, offen: %d)' % (len(en), len(wo), len(gleich)))
     # Sätze mit Werten («Die Zahlung ist seit @ Tagen überfällig.») aus dem Programm, auch solche, die gerade auf keiner Seite stehen
     z = await g.js("""()=>UI_SAETZE.filter(g=>{var t=g.replace(/¦/g,'').replace(/@/g,'3');try{return uiText(t,'en')==null}catch(e){return true}})""")
     n = await g.js("UI_SAETZE.length"); soll(n > 1000 and len(z) < n * 0.04, 'Zusammengesetzte Sätze: %d von %d sind übersetzt' % (n - len(z), n))
     if len(z) > n * 0.037: [print('::warning::Satz ohne Übersetzung: «%s»' % x.replace('¦', '')[:140]) for x in z[:60]]
-    for l in ('en', 'ar', 'ja', 'xh'): await g.js("l=>{lsSet('davidsapp.uilang',l);uiRefresh()}", l); await runde(False); soll(not g.fehler, 'Alle Seiten auf «%s» ohne Fehler' % l)
+    for l in ('ar', 'ja', 'xh'): await g.js("l=>{lsSet('davidsapp.uilang',l);uiRefresh()}", l); await runde(False); u = await g.js("UI_FEHLER"); soll(not g.fehler and not u, 'Alle Seiten auf «%s» ohne Fehler%s' % (l, ': ' + ' | '.join(u[:3]) if u else ''))
     soll(await g.js("()=>{lsSet('davidsapp.uilang','ar');uiRefresh();return document.documentElement.dir}") == 'rtl', 'Arabisch läuft von rechts nach links')
     # Telefonnummern und Beträge: Die Ziffern stehen auf dem Bildschirm von links nach rechts, auch mitten in arabischem Text
     z = await g.js("""async()=>{var W=["1'351.25",'079 456 78 90','-12.50','00041-I'],d=document.createElement('div');d.innerHTML=W.concat(W.map(x=>'الرصيد '+x)).map(x=>'<p>'+x+'</p>').join('');document.body.appendChild(d);await new Promise(r=>setTimeout(r,250));
       var o=[...d.children].map((e,j)=>{var n=e.firstChild,t=n.nodeValue,L=[],R=document.createRange();for(var i=0;i<t.length;i++){if(!/[0-9A-Z.' -]/.test(t[i]))continue;R.setStart(n,i);R.setEnd(n,i+1);L.push([R.getBoundingClientRect().left,t[i]])}return L.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('').trim()===W[j%W.length]});d.remove();return o}""")
     soll(all(z) and len(z) == 8, 'Arabisch: Telefonnummern und Beträge stehen richtig herum')
+
+async def briefe(neu):
+    'Briefe, Mahnungen und E-Mails an Kunden in allen Sprachen'
+    g = await neu(); await g.firma_gruenden(); await g.beispiele()
+    r = await g.js("""()=>{var st=settings(),a=recs('auftrag').filter(a=>a.rechnung)[0],k=rec(a.kundeId),re=a.rechnung,P0=JSON.stringify(re.positionen),e=einsaetzeOf(a).slice(-1)[0],alt=DOCLG,R=[];
+      APP_LANGS.map(x=>x[0]).forEach(l=>{k.sprache=l;touch(k,{now:true});a.lang='';DOCLG=l;var t0=n=>{try{return String(n())}catch(x){return '!! '+x}};
+        [0,1].forEach(m=>{re.positionen=JSON.parse(P0);if(!m)re.positionen=re.positionen.filter(x=>posKat(x)==='d');re.mahnAt={1:Date.now()-2e9,2:Date.now()-1e9};a.geraete=m?[{name:'X200'}]:[];e.f.datum=m?'2026-12-23':'';var t=totals(re),o=[];
+          o.push(t0(()=>briefVorschlag(a,re,t,st)));e.f.ergebnis_behoben=true;o.push(t0(()=>briefVorschlag(a,re,t,st)));e.f.ergebnis_behoben=false;o.push(t0(()=>leistPhrase(leistContext(a),l==='en').pruef));
+          [1,2,3].forEach(s=>{o.push(t0(()=>mahnVorschlag(a,re,t,st,s,'2027-01-15')))});[0,1,2,3].forEach(s=>{o.push(t0(()=>rechnungMailText(a,s)))});
+          o.push(t0(()=>brGutschrift('R-1')));R.push([l,m,o])})});re.positionen=JSON.parse(P0);DOCLG=alt;return R}""")
+    soll(len(r) == 64, 'Je zwei Fälle in 32 Sprachen')
+    platz = [(l, x[:120]) for l, m, o in r for x in o if re.search(r'[{}\[\]|]|undefined|NaN|^!! ', x)]; soll(not platz, 'Keine Platzhalter übrig %s' % platz[:2])
+    de = re.compile(r'\b(insgesamt|und|der|die|das|wurde|ist|sind|von|Rechnung|Rechnungen|Mahnung|Gutschrift|Zahlung|Restbetrag|Ihre?|Ihnen|wir|Wir|nicht|bitte)\b')
+    rest = [(l, de.search(x).group(0), x[max(0, de.search(x).start() - 40):de.search(x).end() + 40]) for l, m, o in r if l not in ('de', 'nl', 'af') for x in o if de.search(x) and not (l in ('sv', 'nb', 'en') and de.search(x).group(0) in ('die',))]
+    soll(not rest, 'Kein Deutsch in Briefen und E-Mails der anderen Sprachen %s' % rest[:3])
 
 async def boese_eingaben(neu):
     'Fremder Text (Name, Betreff, Webseite) führt nichts aus'
@@ -271,7 +298,7 @@ async def boese_eingaben(neu):
     for t in ('dash', 'alle', 'kunden', 'rech', 'mail'): await g.js("t=>navTo(t)", t); await rein('Seite ' + t)
     await g.js("()=>{S.stack=[];S.view='kunde';S.id=recs('kunde')[0].id;render()}"); await rein('Kundenseite')
 
-PRUEFUNGEN = [rechnung, senden, laden, zeit, buchhaltung, backup, neustart, alte_daten, einstellungen, andere_geraete, tempo, sprachen, boese_eingaben]
+PRUEFUNGEN = [rechnung, briefe, senden, laden, zeit, buchhaltung, backup, neustart, alte_daten, einstellungen, andere_geraete, tempo, sprachen, boese_eingaben]
 async def main():
     schlecht, t0 = [], time.time(); shutil.rmtree(BILDER, ignore_errors=True); print('Geprüft wird', APP, '\n')
     async with async_playwright() as p:

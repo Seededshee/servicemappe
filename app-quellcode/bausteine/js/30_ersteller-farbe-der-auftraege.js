@@ -29,7 +29,7 @@ function admTilesHTML(head,T){
 function admProtItems(){var pr=((Store.cases.get('protokoll')||{}).items||[]).slice().reverse(),d=S.admProtDate||'',q=String(S.admProtQ||'').toLowerCase();
   return {all:pr.length,list:pr.filter(function(x){return (!d||isoOf(x.at)===d)&&(!q||suchHat(String((x.t||'')+' '+(x.by||'')).toLowerCase(),q))})}}
 function admProtListHTML(){var r=admProtItems();
-  return '<p class="hint" style="margin:0 0 8px">'+r.list.length+' von '+r.all+' Einträgen</p><div class="protpage">'+(r.list.length?r.list.slice(0,800).map(function(x){return '<div><span>'+esc(fmtStamp(x.at))+'</span> <b>'+esc(x.by||'')+'</b> · '+esc(x.t)+(x.dev?' <small>('+esc(x.dev)+')</small>':'')+'</div>'}).join(''):'<div class="emptyline">Keine Einträge für diese Auswahl.</div>')+'</div>'}
+  return '<p class="hint" style="margin:0 0 8px">'+r.list.length+' von '+r.all+' Einträgen</p><div class="protpage">'+(r.list.length?r.list.slice(0,800).map(function(x){return '<div><span>'+esc(fmtStamp(x.at))+'</span> <b>'+esc(x.by||'')+'</b> · '+esc(x.t)+(x.dev?' <small>(<span>'+esc(x.dev)+'</span>)</small>':'')+'</div>'}).join(''):'<div class="emptyline">Keine Einträge für diese Auswahl.</div>')+'</div>'}
 function admProtHTML(){return '<div class="card"><div class="protfilter"><label class="fld"><span class="lab">Datum</span><input type="date" id="admProtDate" value="'+esc(S.admProtDate||'')+'"></label>'+
   '<label class="fld"><span class="lab">Suche</span><input type="search" id="admProtQ" value="'+esc(S.admProtQ||'')+'" placeholder="Text oder Name" autocomplete="off"></label>'+
   '<button type="button" class="btn" data-act="adm-prot-clear">Alle zeigen</button></div><div id="admProtList">'+admProtListHTML()+'</div></div>'}

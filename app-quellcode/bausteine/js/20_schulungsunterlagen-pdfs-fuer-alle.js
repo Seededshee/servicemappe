@@ -218,7 +218,7 @@ function adminHTML(){
   /* Protokoll */
   var pr=(Store.cases.get('protokoll')||{}).items||[];
   var sPr=h.length;
-  h+='<div class="card"><h2>Protokoll <span class="cnt">'+pr.length+'</span></h2><div class="protlist">'+(pr.length?pr.slice(-40).reverse().map(function(x){return '<div><span>'+esc(fmtStamp(x.at))+'</span> <b>'+esc(x.by||'')+'</b> · '+esc(x.t)+(x.dev?' <small>('+esc(x.dev)+')</small>':'')+'</div>'}).join(''):'<div class="emptyline">Noch keine Einträge.</div>')+'</div></div>';
+  h+='<div class="card"><h2>Protokoll <span class="cnt">'+pr.length+'</span></h2><div class="protlist">'+(pr.length?pr.slice(-40).reverse().map(function(x){return '<div><span>'+esc(fmtStamp(x.at))+'</span> <b>'+esc(x.by||'')+'</b> · '+esc(x.t)+(x.dev?' <small>(<span>'+esc(x.dev)+'</span>)</small>':'')+'</div>'}).join(''):'<div class="emptyline">Noch keine Einträge.</div>')+'</div></div>';
   var cProt=h.slice(sPr);
   var sK=h.length;
   h+='<div class="card"><h2>Mein Admin-Konto</h2><p class="hint" style="margin:0">Dein Passwort, der Wiederherstellungscode und das Abmelden sind unter <button class="linkbtn inline" data-act="profil">Einstellungen → Mein Profil</button>.</p></div>';

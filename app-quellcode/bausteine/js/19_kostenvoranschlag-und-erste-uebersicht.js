@@ -39,9 +39,9 @@ function pauschaleSchalterHTML(a,kind){var p=pauschaleZeile(a);if(!p.length)retu
 /* Zeile in der Kostenaufstellung: Bestellpauschale wird aus der Bestellung übernommen (nicht editierbar) */
 function pauschaleKvRow(h){var z=pauschaleZeile(h);if(!z.length||!pauschaleAn(h,'kv'))return '';return '<tr class="pos-sub"><td colspan="5"><i>Bestellpauschale (aus der Bestellung, wird übernommen)</i></td><td class="amt">'+rowAmtHTML(z[0])+'</td><td></td></tr>'}
 /* Begründung: fester Standardtext auf dem PDF der Schlussrechnung */
-function aufschlagTextDE(){return 'Wegen der bereits getätigten Leistungen, konnten wir die Preisanpassung erst jetzt implementieren. Wir bitten um Ihr Verständnis.'}
+function aufschlagTextDE(){return 'Wegen der bereits getätigten Leistungen konnten wir die Preisanpassung erst jetzt implementieren. Wir bitten um Ihr Verständnis.'}
 function aufschlagTextEN(){return 'Due to the services already carried out, we were only able to implement the price adjustment now. We thank you for your understanding.'}
-function aufschlagReNote(re,EN){return EN?aufschlagTextEN():aufschlagTextDE()}
+function aufschlagReNote(re,EN,lg){if(EN)return aufschlagTextEN();var t=aufschlagTextDE();try{return (lg&&lg!=='de'&&uiText(t,lg))||t}catch(e){return t}}
 /* Materialaufschlag wählen: Stufen 1–10 %, 0 = aus (Standard) */
 function aufschlagBlockHTML(a,ctx){
   var re=a.rechnung||{},p=Math.max(0,Math.min(10,Math.round(+re.aufschlagPct||0)));

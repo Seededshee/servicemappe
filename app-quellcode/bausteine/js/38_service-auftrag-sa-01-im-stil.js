@@ -115,7 +115,7 @@ buildServiceAuftragPdf=async function(inp){
   y=100;sect('Zeiten',L,R,y);
   var TC=[L,L+92,L+176,L+260,R],tt=y+12,th=18,ZT=inp.zeiten||[];
   pg.drawRectangle({x:L,y:H-(tt+th),width:R-L,height:th,color:P.rgb(0.965,0.97,0.978)});
-  ['Datum','Vorarbeit hh:mm','Vor Ort hh:mm','Techniker'].forEach(function(s,i){T(s,TC[i]+6,tt+12.5,{b:1,s:8,c:GREY})});
+  ['Datum','Vorarbeit hh:mm','Vor Ort hh:mm','Techniker'].forEach(function(s,i){T(s,TC[i]+6,tt+12.5,{b:1,s:8,c:GREY,fit:TC[i+1]-TC[i]-9,min:5.5})});
   for(var r0=0;r0<=4;r0++)hl(L,R,tt+th+r0*th,r0===0?0.7:0.5,r0===0?BOX:LINE);
   TC.slice(1,4).forEach(function(x){vl(x,tt,tt+5*th)});
   for(var zj=0;zj<4;zj++){var zr=ZT[zj];if(!zr)continue;var zyy=tt+th*(zj+1)+13;T(zr.datum,TC[0]+6,zyy,{s:9.5,c:VAL});T(zr.vor,TC[1]+6,zyy,{s:9.5,c:VAL});T(zr.ort,TC[2]+6,zyy,{s:9.5,c:VAL});T(zr.tech,TC[3]+6,zyy,{s:9.5,c:VAL,fit:TC[4]-TC[3]-10})}
@@ -133,7 +133,7 @@ buildServiceAuftragPdf=async function(inp){
       if(hv.widthOfTextAtSize(s,size)<=w)pg.drawText(s,{x:x,y:H-base,size:size,font:hv,color:VAL});else TW(s,x,RT+i*RH+8,w,2,{s:7,min:6,c:VAL,lh:8.2})}}
   var V=A.v||[],WA=A.a||[];
   zeile(0,!!(V[0]&&V[0].x),V[0]?V[0].t:'','Vorarbeiten:');zeile(1,!!(V[1]&&V[1].x),V[1]?V[1].t:'');zeile(2,!!(V[2]&&V[2].x),V[2]?V[2].t:'');
-  zeile(3,!!A.fahrt,'');T('Fahrt zum Kunden (Servicegang, Wegpauschale)',LX+4,RT+3*RH+RH-6,{s:9});
+  zeile(3,!!A.fahrt,'');T('Fahrt zum Kunden (Servicegang, Wegpauschale)',LX+4,RT+3*RH+RH-6,{s:9,fit:LR-LX-6,min:5.5});
   for(var wi=0;wi<16;wi++){var wz=WA[wi];zeile(4+wi,!!(wz&&wz.x),wz?wz.t:'')}
   zeile(20,!!A.test,'');T('Allgemeine Funktionskontrolle und Testlauf durchgeführt',LX+4,RT+20*RH+RH-6,{s:9});
   zeile(21,!!A.ueber,'');var vw2=T('Funktionstüchtig übergeben · Visum',LX+4,RT+21*RH+RH-6,{s:9});

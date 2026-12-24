@@ -136,7 +136,7 @@ function briefVorschlagEn(a,re,t,st){
   var k=kundeOf(a),es=einsaetzeOf(a),last=es[es.length-1],art=auftragArt(a),geraet=reGeraet(a),datum=last&&last.f&&last.f.datum?datumLang(last.f.datum,'en'):'';
   var qr=st.iban&&QRB.ibanValid(st.iban),p=[anredeZeile(k,DOCLG)+','];
   var dank='Thank you very much for your order and for the trust you place in us.';
-  if(art==='installation')p.push(dank+' It was a pleasure to install and set up '+(geraet?geraet:'your new system')+' for you'+(datum?' on '+datum:'')+'. We hope you enjoy it.');
+  if(art==='installation')p.push(dank+' It was a pleasure to install and set up your new system'+(geraet?' ('+geraet+')':'')+' for you'+(datum?' on '+datum:'')+'. We hope you enjoy it.');
   else if(art==='reparatur'||art==='werkstatt'){var ok=last&&last.f&&last.f.ergebnis_behoben,ctxE=leistContext(a),lpE=leistPhrase(ctxE,true),objE=(lpE.obj||'your device'),whereE=ctxE.ort==='vorort'?' on site':(ctxE.ort==='werkstatt'?' in our workshop':'');objE=objE.charAt(0).toUpperCase()+objE.slice(1);
     p.push(dank+' '+objE+(ok?' is ready for use again, and we hope it will serve you well for a long time.':(datum?' was checked and looked after by us'+whereE+' on '+datum+'.':' was checked and looked after by us'+whereE+'.')))}
   else p.push(dank+' We are delighted to have delivered the right product to you and wish you great enjoyment with it.');
@@ -187,7 +187,8 @@ function rechnungMailText(a,stf){
   var k=kundeOf(a),re=ensureRechnung(a),st=settings(),t=totals(re),qr=st.iban&&QRB.ibanValid(st.iban),art=auftragArt(a),L=[anredeZeile(k,DOCLG)+',',''];
   if(!stf){
     L.push((art==='bestellung'?t_('herzlichen Dank für Ihre Bestellung und das Vertrauen, das Sie uns entgegenbringen.'):t_('herzlichen Dank für Ihren Auftrag und das Vertrauen, das Sie uns entgegenbringen.'))+
-      t_(' Im Anhang finden Sie unsere ')+reNrWort(a,re,false)+t_(' für ')+reWas(a)+t_(' über ')+(reNrListe(a,re).length>1?t_('insgesamt '):'')+t_('CHF ')+chf(t.total)+(qr?(reNrListe(a,re).length>1?t_(', die Zahlteile mit QR-Code finden Sie im PDF'):t_(', den Zahlteil mit QR-Code finden Sie im PDF')):'')+'.','');
+      (function(){var qz=qr?(reNrListe(a,re).length>1?t_(', die Zahlteile mit QR-Code finden Sie im PDF'):t_(', den Zahlteil mit QR-Code finden Sie im PDF')):'',z=brMahn('m0',{nrs:reNrListe(a,re),b:t.total,g:reWas(a),q:qz});if(z)return brLuecke()+z;
+      return t_(' Im Anhang finden Sie unsere ')+reNrWort(a,re,false)+t_(' für ')+reWas(a)+t_(' über ')+(reNrListe(a,re).length>1?t_('insgesamt '):'')+t_('CHF ')+chf(t.total)+qz+'.'})(),'');
     L.push(t_('Für Ihre Zahlung bis zum ')+fmtDate(faelligISO(re,st))+t_(' danken wir Ihnen.'),'',t_('Haben Sie Fragen zur Rechnung? Wir sind gerne für Sie da.'),'');
   }else{var md=mahnDaten(a,re,t,st,stf);
     if(stf===1)L.push(t_('unsere Rechnung ')+reNrMitKennung(re)+t_(' vom ')+fmtDate(re.datum)+t_(' über ')+mahnBetragText(a,re,t,false)+t_(' ist leider noch offen. Im Anhang finden Sie die 1. Mahnung mit allen Positionen')+(qr?t_(' und dem QR-Zahlteil'):'')+'.','',

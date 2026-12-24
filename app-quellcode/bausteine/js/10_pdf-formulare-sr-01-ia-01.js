@@ -216,7 +216,7 @@ async function buildGutschriftPdf(snap){
   if(o.amount){o.amount(T('Betrag inkl. MWST','Amount incl. VAT'),'CHF '+chf(s.total||0),true);o.amount(T('davon MWST','VAT included'),'CHF '+chf(s.mwstTotal||0));o.y-=8}
   else o.kv([[T('Betrag inkl. MWST','Amount incl. VAT'),'CHF '+chf(s.total||0)],[T('davon MWST','VAT included'),'CHF '+chf(s.mwstTotal||0)]],2);
   o.para(T('Die oben genannte Rechnung wurde storniert. Der Betrag wird Ihnen gutgeschrieben bzw. nicht in Rechnung gestellt. Falls bereits bezahlt, erstatten wir ihn zurück.','The above invoice has been cancelled. The amount is credited to you or not charged. If already paid, it will be refunded.'),9.5);
-  o.footer(T('Gutschrift zur stornierten Rechnung '+(s.nr||'')+'.','Credit note for cancelled invoice '+(s.nr||'')+'.'));
+  o.footer(EN?'Credit note for cancelled invoice '+(s.nr||'')+'.':brGutschrift(s.nr));
   o.doc.setTitle('Gutschrift '+(s.nr||''));o.doc.setAuthor(firmaName());
   return await o.doc.save();
 }

@@ -213,7 +213,7 @@ function kmAufgaben(alle){var heute=todayISO(),mo=new Date();mo.setDate(mo.getDa
     if(t.datum===morgen&&!kom.erinnerung&&!(kom.termin&&Date.now()-kom.termin<36*3600000))out.push({e:e,a:a,k:k,art:'erinnerung'});else if(t.datum>morgen&&!kom.termin&&!kom.erinnerung)out.push({e:e,a:a,k:k,art:'termin'})});
   return out.sort(function(x,y){var p=x.e.termin.datum+(x.e.termin.zeit||''),q=y.e.termin.datum+(y.e.termin.zeit||'');return p<q?-1:p>q?1:0})}
 function kmAufgabeRow(x){var e=x.e,k=x.k,c='data-a="'+esc(x.a.id)+'" data-e="'+esc(e.id)+'" data-v="'+x.art+'"';
-  return '<div class="kmrow"><span><b class="notr">'+esc(kShort(k))+'</b> · '+esc(terminLabel(e))+'<small>'+esc(x.art==='erinnerung'?'Morgen: Erinnerung senden':'Termin noch nicht bestätigt')+(x.a.nr?' · '+esc(x.a.nr):'')+'</small></span>'+
+  return '<div class="kmrow"><span><b'+(/^(Frau|Herr|Familie) /.test(kShort(k))?'':' class="notr"')+'>'+esc(kShort(k))+'</b> · '+esc(terminLabel(e))+'<small>'+esc(x.art==='erinnerung'?'Morgen: Erinnerung senden':'Termin noch nicht bestätigt')+(x.a.nr?' · '+esc(x.a.nr):'')+'</small></span>'+
     '<div class="actions">'+(k.email?'<button type="button" class="btn sm primary" data-act="km-auf-mail" '+c+'>'+I.mail+'E-Mail</button>':'')+(k.mobil?'<button type="button" class="btn sm" data-act="km-auf-sms" '+c+'>SMS</button>':'')+
     '<button type="button" class="btn sm ghost" data-act="km-auf-ok" '+c+' title="Schon erledigt, z. B. telefonisch">'+I.check+'Erledigt</button></div></div>'}
 function kmAufgabenHTML(max){var L=kmAufgaben(false);if(!L.length||!pMail())return '';var n=max||6;

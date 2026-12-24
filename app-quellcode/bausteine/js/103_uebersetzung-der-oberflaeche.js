@@ -67,8 +67,14 @@ function uiPl(s,l){if(s.indexOf('{')<0)return s;var PR;try{PR=new Intl.PluralRul
   return s.replace(/\{([^{}]*\|[^{}]*)\}/g,function(m,g,off){var f=g.split('|'),pre=s.slice(0,off).match(/(\d+(?:[.,]\d+)?)\D*$/),n=pre?parseFloat(pre[1].replace(',','.')):5,c=PR?PR.select(n):'other';
     var nm=false;try{nm=PR&&PR.resolvedOptions().pluralCategories.indexOf('many')<0}catch(e){}
     return f[c==='one'?0:c==='few'?1:c==='many'?2:(f.length>3?3:(f.length===3&&nm?2:1))]||f[f.length-1]})}
-var UI_DT={};
-function uiDate(t,l){var WD=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'],MN=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+var UI_DT={},UI_FEHLER=[];
+/* 2.29.1: Monatsnamen allein («Januar» in einer Auswahl, «Nov» in einer Tabelle, «Dez 2026»). Nur in Auswahl, Tabelle und Grafik, denn Jan, Mai und August sind auch Vornamen */
+var UI_MN=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],UI_MK=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+function uiMonat(t,l){var i=UI_MN.indexOf(t),kurz=i<0;if(kurz)i=UI_MK.indexOf(t);if(i<0)return null;
+  if(/^(hi|ar|ha|yo|ig|is|mk|af|zu|st|xh)$/.test(l)){var v=uiDate(UI_MN[i]+' 2026',l);return v?v.replace(/\s*2026$/,''):null}
+  try{return new Intl.DateTimeFormat(l==='en'?'en-GB':l,{month:kurz?'short':'long'}).format(new Date(2026,i,15))}catch(e){return null}}
+function uiDate(t,l){var mk=/^(\S{3}) (\d{4})$/.exec(t);if(mk&&mk[1]!=='Mai'&&UI_MK.indexOf(mk[1])>=0){var mz=uiMonat(mk[1],l);if(mz)return mz+' '+mk[2]}
+  var WD=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'],MN=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
   var m=/^(?:(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag), )?(\d{1,2})\. (Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember) (\d{4})(.*)$/.exec(t);
   var loc=l==='en'?'en-GB':l;
   var CD={hi:[['रविवार','सोमवार','मंगलवार','बुधवार','गुरुवार','शुक्रवार','शनिवार'],['जनवरी','फ़रवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर']],ar:[['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']],ha:[['Lahadi','Litinin','Talata','Laraba','Alhamis',"Juma'a",'Asabar'],['Janairu','Faburairu','Maris','Afirilu','Mayu','Yuni','Yuli','Agusta','Satumba','Oktoba','Nuwamba','Disamba']],yo:[['Ọjọ Aiku','Ọjọ Aje','Ọjọ Iṣẹgun','Ọjọru','Ọjọbọ','Ọjọ Ẹti','Ọjọ Abamẹta'],['Oṣu Kinni','Oṣu Keji','Oṣu Kẹta','Oṣu Kẹrin','Oṣu Karun','Oṣu Kẹfa','Oṣu Keje','Oṣu Kẹjọ','Oṣu Kẹsan','Oṣu Kẹwa','Oṣu Kọkanla','Oṣu Kejila']],ig:[['Sọndee','Mọnde','Tiuzdee','Wenezdee','Tọọzdee','Fraịdee','Satọdee'],['Jenụwarị','Febụwarị','Maachị','Eprel','Mee','Jun','Julaị','Ọgọọst','Septemba','Ọktoba','Novemba','Disemba']],is:[['sunnudagur','mánudagur','þriðjudagur','miðvikudagur','fimmtudagur','föstudagur','laugardagur'],['janúar','febrúar','mars','apríl','maí','júní','júlí','ágúst','september','október','nóvember','desember'],'.',', '],mk:[['недела','понеделник','вторник','среда','четврток','петок','сабота'],['јануари','февруари','март','април','мај','јуни','јули','август','септември','октомври','ноември','декември']],af:[['Sondag', 'Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrydag', 'Saterdag'],['Januarie', 'Februarie', 'Maart', 'April', 'Mei', 'Junie', 'Julie', 'Augustus', 'September', 'Oktober', 'November', 'Desember']],zu:[['iSonto', 'uMsombuluko', 'uLwesibili', 'uLwesithathu', 'uLwesine', 'uLwesihlanu', 'uMgqibelo'],['Januwari', 'Februwari', 'Mashi', 'Ephreli', 'Meyi', 'Juni', 'Julayi', 'Agasti', 'Septhemba', 'Okthoba', 'Novemba', 'Disemba']],st:[['Sontaha', 'Mantaha', 'Labobedi', 'Laboraro', 'Labone', 'Labohlano', 'Moqebelo'],['Pherekgong', 'Hlakola', 'Hlakubele', 'Mmesa', 'Motsheanong', 'Phupjane', 'Phupu', 'Phato', 'Lwetse', 'Mphalane', 'Pudungwana', 'Tshitwe']],xh:[['iCawe', 'uMvulo', 'uLwesibini', 'uLwesithathu', 'uLwesine', 'uLwesihlanu', 'uMgqibelo'],['Janyuwari', 'Februwari', 'Matshi', 'Epreli', 'Meyi', 'Juni', 'Julayi', 'Agasti', 'Septemba', 'Okthobha', 'Novemba', 'Disemba']]}[l];
@@ -171,7 +177,7 @@ var UIL={busy:false};
 function uiNode(n,l){var v=n.nodeValue;if(!v||!/[A-Za-zÄÖÜäöü]{2}/.test(v))return;var p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName))return;
   if(p.closest&&p.closest('.notr,[contenteditable="true"],.ProseMirror'))return;
   if(n.__uiDe!=null&&n.__uiOut===v)return;
-  var m=/^(\s*)([\s\S]*?)(\s*)$/.exec(v),core=m[2].replace(/\s+/g,' ');var r=core==='Kasse'&&p.closest('#bilCard,.bilk')?uiWortKonto(l):uiText(core,l);
+  var m=/^(\s*)([\s\S]*?)(\s*)$/.exec(v),core=m[2].replace(/\s+/g,' ');var r=core==='Kasse'&&p.closest('#bilCard,.bilk')?uiWortKonto(l):/^(OPTION|TD|TH|text)$/.test(p.tagName)&&(UI_MN.indexOf(core)>=0||UI_MK.indexOf(core)>=0)?uiMonat(core,l):uiText(core,l);
   if(r!=null&&r!==core){if(p.tagName==='OPTION'&&!p.hasAttribute('value'))p.setAttribute('value',core);n.__uiDe=v;var out=(m[1]&&uiPunktAnfang(r,l)?'':m[1])+r+m[3];n.__uiOut=out;n.nodeValue=out}}
 /* 2.28: Arabisch und Persisch: Beträge (1'351.25), Telefonnummern (079 456 78 90), Nummern (00041-I) und Zeitangaben (0:30 h · CHF 25.00)
    setzt der Browser sonst stückweise von rechts nach links («351.25'1», «90 78 456 079»). Zwei unsichtbare Zeichen (LRI, PDI) halten sie zusammen. */
@@ -187,12 +193,15 @@ function uiRtl(n){var v=n.nodeValue,p=n.parentNode;if(!v||!p||/^(SCRIPT|STYLE|TE
 /* 2.27: data-l sind die Feldnamen der Tabellen auf dem Handy («Menge», «Preis CHF», «Position 2») */
 function uiAttr(e,l){['placeholder','title','aria-label','data-l'].forEach(function(a){var v=e.getAttribute&&e.getAttribute(a);if(!v||(a==='data-l'&&e.tagName!=='TD'))return;var r=uiText(v.trim(),l);
   if(r==null&&a==='aria-label'&&/^\S.* entfernen$/.test(v))r=uiLook('Entfernen',l);
+  if(r==null&&a==='placeholder'&&v.indexOf('\n')>0){var zl=v.split('\n'),z0=uiLook(zl[0].trim(),l);if(z0!=null){zl[0]=z0;r=zl.join('\n')}}   /* mehrzeilige Beispiele: die erste Zeile erklärt, der Rest sind Orte */
   if(r==null&&a==='data-l'){var m=/^(\S+) (\d+)$/.exec(v.trim()),w=m?uiLook(m[1],l):null;if(w!=null)r=w+' '+m[2]}
   if(r!=null&&r!==v)e.setAttribute(a,r)})}
 function uiApply(root){var l=uiL();if(!l||!root)return;var re=/^(fa|ar)$/.test(l);
-  try{if(root.nodeType===3){uiNode(root,l);if(re)uiRtl(root);return}
-    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n;while((n=w.nextNode())){uiNode(n,l);if(re)uiRtl(n)}
-    if(root.nodeType===1){uiAttr(root,l);root.querySelectorAll('[placeholder],[title],[aria-label],td[data-l]').forEach(function(e){uiAttr(e,l)})}}catch(e){}}
+  /* Ein Fehler bei einem Text darf die übrigen nicht aufhalten (die Prüfung vor jeder Version zählt UI_FEHLER) */
+  var eins=function(n){try{uiNode(n,l);if(re)uiRtl(n)}catch(e){UI_FEHLER.push(String(e&&e.message||e).slice(0,80)+' · '+String(n.nodeValue).slice(0,60))}};
+  try{if(root.nodeType===3){eins(root);return}
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n;while((n=w.nextNode()))eins(n);
+    if(root.nodeType===1){uiAttr(root,l);root.querySelectorAll('[placeholder],[title],[aria-label],td[data-l]').forEach(function(e){uiAttr(e,l)})}}catch(e){UI_FEHLER.push(String(e&&e.message||e).slice(0,80))}}
 function uiRefresh(){try{var l=uiLang()||'de';document.documentElement.lang=l;document.documentElement.dir=/^(fa|ar)$/.test(l)?'rtl':'ltr'}catch(e){}
   try{if(typeof Auth!=='undefined'&&Auth.unlocked&&typeof stay==='function')stay();else if(typeof renderLock==='function')renderLock()}catch(e){}uiApply(document.body)}
 try{new MutationObserver(function(ms){if(UIL.busy||!uiL())return;UIL.busy=true;try{ms.forEach(function(m){

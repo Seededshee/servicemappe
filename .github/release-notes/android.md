@@ -1,3 +1,10 @@
+## Neu in 2.29.1
+- **Andere Sprachen aufgeräumt:** Der Knopf zum Herunterladen eines PDFs hiess in allen anderen Sprachen «Shop», und der Tag im Kalender mischte Deutsch mit der Sprache des letzten Dokuments. Beides ist behoben. Auch Monate in Tabellen und Auswahlen, Anreden, Auftragsnummern, freie Tage, die Art des Versands und die Hinweise zur Bilanz stehen jetzt in der gewählten Sprache.
+- **Briefe, Mahnungen und E-Mails an Kunden** sind in allen 30 weiteren Sprachen neu in ganzen Sätzen geschrieben. Bisher setzte die App sie aus Stücken zusammen: «notre factures», falsche Endungen und einzelne deutsche Wörter («insgesamt») waren die Folge. Auch die Gutschrift, die Zeile «Versand / Rücksendung», der Satz zum Materialaufschlag und das Beiblatt zum Service-Auftrag stehen jetzt in der Sprache des Kunden.
+- **Dokumente:** In keiner der 32 Sprachen läuft mehr eine Überschrift in die Nachbarspalte. Im Brief nach einer Installation heisst es jetzt «Ihre neue Anlage «Heimkino»».
+- **Deutsch:** «Laden» beim PDF heisst jetzt «Herunterladen».
+- Einfach darüber installieren, die Daten bleiben. Der Abgleich mit Geräten auf 2.26 bis 2.29 läuft weiter, die sync.php ist unverändert.
+
 ## Neu in 2.29.0
 - **Rechnungen und PDFs direkt per E-Mail:** Ist ein E-Mail-Konto angemeldet, gehen Rechnung, Mahnung, Kostenvoranschlag, Zahlungseinladung und jedes andere PDF direkt aus der App hinaus: «Von» prüfen, «Senden», fertig. Bisher brauchte es dafür immer die Mail-App oder eine E-Mail-Datei. Die App schlägt das Konto vor, dessen Adresse auf dem Dokument steht.
 - **Danach stimmt alles:** Die Rechnung gilt als verschickt und die Zahlungsfrist läuft. Die E-Mail steht einmal beim Auftrag, beim Kunden und unter «Gesendet». Antwortet der Kunde darauf, landet seine E-Mail beim gleichen Auftrag. Klappt der Versand nicht, bleibt das Fenster offen und nichts ist vermerkt.
