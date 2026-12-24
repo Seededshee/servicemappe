@@ -1,0 +1,78 @@
+# Datenschutz
+
+[English below](#privacy) · gilt für David’s APP auf Android, Windows, Mac und im Browser · Stand: 24. Dezember 2026
+
+**Kurz gesagt:** Kein Konto, keine Cloud des Herausgebers, keine Werbung, keine Statistik. Was du eingibst, liegt verschlüsselt auf deinen eigenen Geräten. Der Herausgeber bekommt nichts und kann nichts davon sehen.
+
+## Was die App speichert
+Deine Eingaben: Kunden, Aufträge, Termine, Rechnungen, Belege, E-Mails, Zeiten und Fotos. Sie liegen verschlüsselt (AES-GCM) auf deinem Gerät. Den Schlüssel hast nur du: dein Passwort und dein Wiederherstellungscode. Auch Backup-Dateien sind verschlüsselt.
+
+## Wann die App ins Internet geht
+Von sich aus sendet die App nichts an den Herausgeber. Verbindungen entstehen nur für Funktionen, die du einschaltest oder antippst:
+
+| Funktion | Wohin | Was übertragen wird |
+|---|---|---|
+| Abgleich zwischen Geräten, Messenger, Webseite und Shop | zu deinem eigenen Webspace (Datei «sync.php») | nur verschlüsselte Pakete; auch dein Webhoster kann sie nicht lesen |
+| E-Mail | zu deinem E-Mail-Anbieter | deine E-Mails und die Anmeldung, über eine verschlüsselte Verbindung |
+| Server-Suche beim Einrichten der E-Mail | zu deinem E-Mail-Anbieter (Adresse); zu autoconfig.thunderbird.net (Mozilla) und dns.quad9.net (Quad9) | dort nur der Teil nach dem @ |
+| Tageskurs im Währungsrechner | api.frankfurter.dev | nur die zwei Währungen |
+| KI für Quittungen (von Haus aus ausgeschaltet) | zu deinem eigenen Rechner oder zum Anbieter, den du einträgst, z. B. Anthropic oder OpenAI | das Bild oder der Text des Belegs; es gelten die Regeln dieses Anbieters |
+| Karte, Telefon, Mail-App, Downloads | öffnet die passende App oder den Browser, z. B. Google Maps oder GitHub | was für den Aufruf nötig ist, etwa die Adresse des Kunden |
+
+Wie bei jeder Internetverbindung sieht die Gegenstelle dabei die IP-Adresse.
+
+## Kamera, Mikrofon, Dateien
+Die Kamera nur für Fotos, QR-Codes und Videos im Messenger, das Mikrofon nur für Sprachnachrichten und Videos. Dateien liest die App nur, wenn du sie auswählst.
+
+## Löschen und mitnehmen
+Einträge löschst du in der App; Kundendaten lassen sich als Liste oder ZIP ausgeben. Wird die App entfernt oder das Gerät in der App zurückgesetzt, sind die Daten auf diesem Gerät weg. Darum vorher ein Backup machen.
+
+## Daten deiner Kunden
+Für die Angaben über deine Kunden und Mitarbeitenden ist deine Firma verantwortlich, wie bei einer Kartei auf Papier. Der Herausgeber der App verarbeitet sie nicht.
+
+## Kinder
+Die App ist für Firmen gemacht und richtet sich nicht an Kinder.
+
+## Herausgeber und Fragen
+D.F.R.E., Schweiz. Fragen: [github.com/Seededshee/servicemappe/issues](https://github.com/Seededshee/servicemappe/issues) (öffentlich, bitte keine Kundendaten hineinschreiben). Der ganze Quellcode liegt offen im selben Repository. Ändert sich etwas an diesen Angaben, steht es hier, mit neuem Datum.
+
+---
+
+<a id="privacy"></a>
+# Privacy
+
+Applies to David’s APP on Android, Windows, Mac and in the browser · as of 24 December 2026
+
+**In short:** no account, no cloud run by the publisher, no advertising, no statistics. What you enter is stored encrypted on your own devices. The publisher receives nothing and cannot see any of it.
+
+## What the app stores
+What you enter: customers, orders, appointments, invoices, receipts, emails, working hours and photos. It is stored encrypted (AES-GCM) on your device. Only you hold the key: your password and your recovery code. Backup files are encrypted too.
+
+## When the app uses the internet
+The app never sends anything to the publisher on its own. Connections are made only for functions you switch on or tap:
+
+| Function | Where to | What is sent |
+|---|---|---|
+| Sync between devices, messenger, website and shop | your own web space (the file “sync.php”) | encrypted packages only; your hosting provider cannot read them either |
+| Email | your email provider | your emails and login, over an encrypted connection |
+| Looking up the servers when you set up email | your email provider (address); autoconfig.thunderbird.net (Mozilla) and dns.quad9.net (Quad9) | there only the part after the @ |
+| Daily rate in the currency converter | api.frankfurter.dev | only the two currencies |
+| AI for receipts (switched off by default) | your own computer or the provider you enter, e.g. Anthropic or OpenAI | the picture or text of the receipt; that provider’s rules apply |
+| Map, phone, mail app, downloads | opens the matching app or the browser, e.g. Google Maps or GitHub | what the call needs, such as the customer’s address |
+
+As with any internet connection, the other side sees the IP address.
+
+## Camera, microphone, files
+The camera is used only for photos, QR codes and videos in the messenger, the microphone only for voice messages and videos. The app reads files only when you select them.
+
+## Deleting and taking data with you
+You delete entries in the app; customer data can be exported as a list or ZIP file. If the app is removed, or the device is reset in the app, the data on that device is gone, so make a backup first.
+
+## Your customers’ data
+Your company is responsible for the data about its customers and staff, as with a paper file. The publisher of the app does not process it.
+
+## Children
+The app is made for companies and is not aimed at children.
+
+## Publisher and questions
+D.F.R.E., Switzerland. Questions: [github.com/Seededshee/servicemappe/issues](https://github.com/Seededshee/servicemappe/issues) (public, please do not post customer data). The complete source code is open in the same repository. If anything here changes, this page will say so, with a new date.

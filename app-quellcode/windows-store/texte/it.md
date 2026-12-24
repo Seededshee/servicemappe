@@ -1,0 +1,85 @@
+# Scheda del Microsoft Store: italiano
+
+Ogni sezione va nel campo con lo stesso nome (Partner Center › Scheda dello Store › Italiano).
+
+## Descrizione
+
+David’s APP gestisce la tua piccola ditta in un solo posto: clienti, ordini, appuntamenti, fatture, contabilità, e-mail e team. Gratuita, senza abbonamento, senza account e senza pubblicità.
+
+Per chi?
+Ditte di assistenza e riparazione, installazione e montaggio, artigianato, negozi con servizio clienti, consulenza e chi sta aprendo una ditta. Dalla persona sola al team.
+
+Una giornata di lavoro
+• Creare il cliente, registrare l’ordine, fissare l’appuntamento
+• Misurare il tempo sul posto e far firmare sullo schermo
+• Trasformare il lavoro in fattura e inviarla come PDF, in Svizzera con la sezione di pagamento QR
+• Abbinare i pagamenti con il file della banca, inviare un sollecito se serve
+• Controllare le registrazioni proposte dall’app e accettarle con un clic
+
+Lettura delle ricevute
+Scegli una fattura o una ricevuta come immagine o PDF: l’app legge QR-fatture, fatture elettroniche e molti scontrini senza Internet. Tu controlli e registri.
+
+I tuoi dati restano da te
+Tutto è salvato cifrato sul tuo computer. L’editore non gestisce alcun cloud e non ha porte nascoste. Più dispositivi si sincronizzano con codice QR, con un file o con il tuo spazio web, dove tutto resta cifrato.
+
+32 lingue
+L’app e i documenti per i clienti, dall’italiano e dal tedesco al turco, all’arabo, al giapponese e all’isiZulu.
+
+Cambiare programma
+Riprendi clienti, articoli, appuntamenti e fatture aperte da Excel, Outlook e molti programmi, con anteprima e possibilità di annullare.
+
+Per provare, l’app carica dati di esempio e li cancella di nuovo.
+
+L’app è di pubblico dominio e il codice sorgente è completamente aperto. È uno strumento e non sostituisce una consulenza fiscale o legale. Fai regolarmente un backup: se l’app viene rimossa, i dati su questo computer vanno persi.
+
+## Novità di questa versione
+
+Contabilità con proposte: l’app propone le registrazioni da fatture, pagamenti e spese. Lettura delle ricevute: QR-fatture, fatture elettroniche, PDF e scontrini, anche direttamente dall’e-mail. Importazione dell’estratto conto (camt.053). Guida rinnovata in 32 lingue.
+
+## Caratteristiche del prodotto
+
+- Schede clienti con tutti gli ordini, apparecchi, e-mail e documenti
+- Ordini con appuntamenti, calendario, stato e firma sullo schermo
+- Fatture, offerte e solleciti in PDF, con sezione di pagamento QR svizzera
+- Abbinamento dei pagamenti con il file della banca (camt.053 e camt.054)
+- Contabilità con proposte, bilancio e conto economico
+- Lettura di ricevute e fatture dei fornitori, anche senza Internet
+- Fattura elettronica (UBL, ZUGFeRD, FatturaPA)
+- Il tuo account e-mail nell’app, modelli nella lingua del cliente
+- Orari di lavoro, spese e ruoli per il team
+- Sincronizzazione cifrata con telefono, tablet e altri computer
+- Messenger cifrato per il team tramite il proprio spazio web
+- Ripresa dei dati da Excel, Outlook, negozio online e cassa
+- 32 lingue per l’app e per i documenti
+- Funziona senza Internet
+
+## Descrizione breve
+
+Clienti, ordini, appuntamenti, fatture, contabilità e team per piccole ditte: una sola app, gratuita, senza abbonamento. Tutto resta cifrato sul tuo computer.
+
+## Termini di ricerca
+
+software per PMI
+fatturazione
+QR-fattura
+gestione ordini
+CRM
+orari di lavoro
+contabilità
+
+## Copyright e marchi
+
+Pubblico dominio (The Unlicense). Librerie di terzi con le proprie licenze libere.
+
+## Sviluppato da
+
+D.F.R.E.
+
+## Didascalie delle immagini
+
+1. La giornata a colpo d’occhio: appuntamenti, lavori in corso, punti aperti
+2. Scheda cliente con contatti, e-mail e tutti gli ordini
+3. Fattura con sezione di pagamento QR svizzera
+4. Contabilità: controllare e accettare le proposte
+5. Calendario con appuntamenti e interventi
+6. La stessa app in 32 lingue
