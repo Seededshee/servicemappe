@@ -10,9 +10,10 @@ $z = New-SelfSignedCertificate -Type Custom -Subject $a.publisher -KeyUsage Digi
 $cer = Join-Path ([IO.Path]::GetTempPath()) 'store-test.cer'; Export-Certificate -Cert $z -FilePath $cer | Out-Null
 Import-Certificate -FilePath $cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
 & "$sdk\signtool.exe" sign /fd SHA256 /sha1 $z.Thumbprint $kopie; if ($LASTEXITCODE) { throw 'Unterschreiben hat nicht geklappt' }
-# Eine offene Tür für das Prüfprogramm (nur auf diesem Testrechner): die Fernsteuerung von WebView2
-[Environment]::SetEnvironmentVariable('WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS', '--remote-debugging-port=9333', 'User')
-$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9333'
+# Eine offene Tür für das Prüfprogramm (nur auf diesem Testrechner): die Fernsteuerung von WebView2, eingeschaltet über die Registrierung,
+# weil eine App aus einem Paket die Umgebungsvariablen dieses Fensters nicht sieht
+$tuer = 'HKCU:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments', 'HKLM:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+foreach ($t in $tuer) { New-Item $t -Force | Out-Null; Set-ItemProperty $t -Name 'DavidsAPP.exe' -Value '--remote-debugging-port=9333 --remote-allow-origins=*' }
 Import-Module Appx -UseWindowsPowerShell -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
 # WebView2 gehört zu Windows 10 und 11; fehlt es auf dem Testrechner, kommt es von Microsoft
 if (-not (Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue).pv) {
@@ -37,7 +38,7 @@ try {
   Get-Process DavidsAPP -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 3
 } finally {
   if ($pk) { Remove-AppxPackage -Package $pk.PackageFullName -ErrorAction SilentlyContinue }
-  [Environment]::SetEnvironmentVariable('WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS', $null, 'User')
+  foreach ($t in $tuer) { Remove-Item $t -Recurse -Force -ErrorAction SilentlyContinue }
   Remove-Item "Cert:\CurrentUser\My\$($z.Thumbprint)" -ErrorAction SilentlyContinue
 }
 Write-Host 'Installieren, starten, bedienen, entfernen: in Ordnung.'

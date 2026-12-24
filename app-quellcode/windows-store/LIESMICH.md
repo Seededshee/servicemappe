@@ -19,7 +19,7 @@ Alles, was es für den Store braucht: das Paket (MSIX), die Bilder und die Texte
 
 ## Bei jeder Version
 
-1. **Paket bauen:** GitHub › Actions › «Paket für den Microsoft Store» › «Run workflow». Nach etwa 30 Minuten liegt unten auf der Seite des Laufs «Store-Paket-…». Der Lauf installiert das Paket, bedient die App und prüft sie mit dem Programm von Microsoft.
+1. **Paket bauen:** GitHub › Actions › «Paket für den Microsoft Store» › «Run workflow». Nach etwa 30 Minuten liegt es unter [Releases](https://github.com/Seededshee/servicemappe/releases) als Entwurf «Paket für den Microsoft Store» (nur für dich sichtbar). Der Lauf installiert das Paket, bedient die App und prüft sie mit dem Programm von Microsoft.
 2. **Einreichen:** Partner Center › David’s APP › «Übermittlung starten» (beim zweiten Mal «Aktualisieren»):
 
 | Seite | Was hinein kommt |

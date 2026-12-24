@@ -1,13 +1,14 @@
 # Baut das Paket (MSIX) für den Microsoft Store, installiert es auf einem frischen Windows, bedient die App darin und prüft es mit
 # dem Prüfprogramm von Microsoft (Windows App Certification Kit). Startet nur von Hand: Actions › «Paket für den Microsoft Store» › Run workflow.
-# Ergebnis: das Artefakt «Store-Paket-<Version>» am Ende des Laufs. Hochladen und einreichen: app-quellcode/windows-store/LIESMICH.md.
+# Ergebnis: ein Entwurf unter Releases («Paket für den Microsoft Store»). Entwürfe sieht nur, wer in diesem Repository schreiben darf.
+# Hochladen und einreichen: app-quellcode/windows-store/LIESMICH.md.
 name: Paket für den Microsoft Store
 
 on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   msix:
@@ -66,14 +67,13 @@ jobs:
         timeout-minutes: 20
         run: ./windows-store/zertifizierung.ps1 -Paket "ausgabe/Davids-APP-${{ steps.ver.outputs.version }}-Store.msix"
 
-      - name: Paket ablegen
+      - name: Paket ablegen (Entwurf, nicht öffentlich)
         if: always()
-        uses: actions/upload-artifact@v5
-        with:
-          name: Store-Paket-${{ steps.ver.outputs.version }}
-          path: |
-            app-quellcode/ausgabe/*.msix
-            app-quellcode/ausgabe/bilder/*
-            app-quellcode/ausgabe/*.xml
-            app-quellcode/ausgabe/*.html
-          retention-days: 30
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          T=windows-store-paket
+          gh release view "$T" >/dev/null 2>&1 || gh release create "$T" --draft --target "$GITHUB_SHA" --title "Paket für den Microsoft Store (Entwurf, nicht veröffentlichen)" \
+            --notes "Nur für das Partner Center: Das Paket ist nicht unterschrieben und lässt sich so nicht installieren. Der Store unterschreibt es. Anleitung: app-quellcode/windows-store/LIESMICH.md"
+          shopt -s nullglob; D=(ausgabe/*.msix ausgabe/bilder/*.png ausgabe/*.xml); ls -la "${D[@]}"
+          gh release upload "$T" "${D[@]}" --clobber
