@@ -1,6 +1,6 @@
-DAVID’S APP 2.26.0 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.27.0 – AUSFÜHRLICHE ANLEITUNG
 ========================================
-Stand: 23. Dezember 2026
+Stand: 24. Dezember 2026
 
 Inhalt
   1.  Was ist David’s APP? Für wen ist sie?
@@ -243,10 +243,12 @@ gründet das Team und wird Admin.
   3. Vor- und Nachname eintragen und zweimal ein Admin-Passwort:
      mindestens 8 Zeichen, ein Grossbuchstabe, ein Sonderzeichen.
   4. «Admin einrichten». Die App zeigt deinen persönlichen
-     Wiederherstellungscode. Aufschreiben oder ausdrucken, dann
-     «Ist gesichert».
+     Wiederherstellungscode (20 Zeichen). Aufschreiben oder
+     ausdrucken, dann «Ist gesichert». Er setzt ein vergessenes
+     Passwort neu und öffnet deine Backups (Kapitel 16).
   5. Fertig: Du bist als Admin angemeldet. Dieses Gerät ist
-     «Gerät 1», das Hauptgerät des Teams.
+     «Gerät 1», das Hauptgerät des Teams. Die Seite «Heute» zeigt
+     drei erste Schritte zum Abhaken (ab 2.27).
 
 Zu einem bestehenden Team kommst du stattdessen über
 «Aus Backup wiederherstellen», «QR-Code vom Admin-Gerät» oder
@@ -255,7 +257,9 @@ Zu einem bestehenden Team kommst du stattdessen über
 
 8. DIE CODES DES TEAMS
 ----------------------
-Nach dem Gründen erzeugst du einmal zwei Codes für das ganze Team:
+Freiwillig, für Teams sinnvoll: Du erzeugst einmal zwei Codes für das
+ganze Team. Wer allein arbeitet, braucht sie nicht; dann genügt der
+Wiederherstellungscode aus Kapitel 7.
 
   Generalschlüssel (20 Zeichen)
     Notfall: neues Admin-Passwort setzen («Notfall mit
@@ -428,6 +432,7 @@ dem Kunden, dann «Was ist los?»:
   • Kalendereintrag – kurz notieren, später ein Auftrag
   • Erste Übersicht – unverbindliche Kostenschätzung
   • Aus Foto / Aus Datei – vorhandenes Auftragsblatt übernehmen
+Nur eine Rechnung? + › «Rechnung schreiben» (Kapitel 13).
 
 Kunden
   Erst suchen (Name, Telefon, Adresse, Kunden-Nr.), dann anlegen.
@@ -666,6 +671,11 @@ Weitere Funktionen
 
 13. BÜRO: AUFWAND, RECHNUNG, ZAHLUNGEN
 -------------------------------------
+  • Rechnung ohne Auftrag (ab 2.27): + › «Rechnung schreiben» ›
+    Kunde wählen oder neu anlegen › Positionen mit Menge und Preis
+    eintragen › PDF erstellen und senden. Betreff, Datum, Rabatt und
+    Bemerkung stehen unter den Positionen. Für Beratung, Kurse,
+    Gartenarbeit und alles, was keinen Servicegang braucht.
   • Aufwand: im Auftrag «Zum Aufwand» – Vorarbeit, Nacharbeit,
     Stundenansatz, Anfahrt, Material, weitere Kosten.
   • Rechnung: Auftrag abgeschlossen › Abrechnung › Rechnung prüfen
@@ -792,14 +802,24 @@ Webseite, Shop und E-Mail anbinden (ab 2.18, E-Mail-Konten ab 2.20)
 --------------------------------
 Backup erstellen
   Admin › Daten & Archiv › «Backup erstellen».
+  Beim ersten Mal fragt die App nach dem Wiederherstellungscode (20
+  Zeichen, beim Einrichten der Firma gezeigt) und prüft ihn. Danach
+  genügt ein Tipp.
   Regelmässig, z. B. jede Woche. Die Datei Backup_….json ausser
-  Haus aufbewahren (USB-Stick, zweiter Ort).
+  Haus aufbewahren (USB-Stick, zweiter Ort). Sie ist verschlüsselt;
+  der Code steht nicht darin.
+  Code verlegt? Solange du angemeldet bist: Einstellungen › «Neuen
+  Wiederherstellungscode erstellen», danach ein neues Backup machen.
 
 Wiederherstellen
   Auf einem leeren Gerät: «Aus Backup wiederherstellen», Datei
-  wählen, Wiederherstellungsschlüssel eingeben.
+  wählen, Wiederherstellungscode eingeben (bei Teams mit eigenen
+  Codes den Wiederherstellungsschlüssel, 16 Ziffern; die App sagt,
+  welcher es ist). Danach anmelden wie bisher. Die App fragt, ob das
+  bisherige Hauptgerät noch da ist; wenn nicht, übernimmt dieses
+  Gerät seine Aufgabe.
 
-Ohne Backup und ohne Codes sind die Daten bei Verlust des Geräts
+Ohne Backup oder ohne Code sind die Daten bei Verlust des Geräts
 weg. Es gibt keine Kopie bei einem Anbieter.
 
 
@@ -869,6 +889,11 @@ F: Passwort vergessen.
 A: Anmeldeseite › «Passwort vergessen?» mit dem
    Wiederherstellungscode. Sonst hilft der Admin. Admin-Passwort
    weg: «Notfall mit Generalschlüssel».
+
+F: Handy verloren oder kaputt.
+A: Neues Gerät: App installieren, «Aus Backup wiederherstellen»,
+   Backup-Datei und Wiederherstellungscode (Kapitel 16). Gibt es noch
+   ein zweites Gerät im Team, stattdessen «QR-Code vom Admin-Gerät».
 
 F: Ein Menü fehlt.
 A: Das ist für deine Rolle gesperrt. Der Admin kann die Rolle

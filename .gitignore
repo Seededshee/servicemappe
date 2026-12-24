@@ -6,6 +6,10 @@ ios/
 *.aab
 app-datei/
 ausgabe/
+# Die fertige App-Datei entsteht aus app-quellcode/bausteine (bauen.py)
+app-quellcode/www/index.html
+app-quellcode/tests/fehlerbilder/
+__pycache__/
 # Signierschlüssel und Passwörter gehören NIE ins Repository
 *.p12
 *.jks

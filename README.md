@@ -19,14 +19,14 @@
 
 Oberfläche, Kundendokumente, E-Mail- und SMS-Vorlagen, Messenger und Anleitungen in allen 32 Sprachen. Jedes Gerät wählt seine Sprache und schlägt die passende Währung vor (z. B. Svenska → SEK); Rechnungen, Offerten und Rapporte gehen in der Sprache des Kunden. *Interface, customer documents, email and SMS templates, messenger and guides in all 32 languages.*
 
-> **100 % mit KI erstellt – mit Claude AI von Anthropic.** Darum lässt sich die App einfach anpassen: `app-quellcode/www/index.html` mit dem eigenen Wunsch an Claude geben («füge ein Feld für … hinzu») – fertig ist die eigene Version.
+> **100 % mit KI erstellt – mit Claude AI von Anthropic.** Darum lässt sich die App einfach anpassen: Sie liegt in [Bausteinen](app-quellcode/bausteine/) bereit. Den passenden Baustein mit dem eigenen Wunsch an Claude geben («füge ein Feld für … hinzu») – fertig ist die eigene Version.
 
 ## ⬇️ Herunterladen
 
 | | |
 |---|---|
-| **[Android](https://github.com/Seededshee/servicemappe/releases/download/android-v2.26.0/Davids-APP-2.26.0.apk)** | Handy oder Tablet, ab Android 7 |
-| **[Windows](https://github.com/Seededshee/servicemappe/releases/download/windows-v2.26.0/Davids-APP-2.26.0-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
+| **[Android](https://github.com/Seededshee/servicemappe/releases/download/android-v2.27.0/Davids-APP-2.27.0.apk)** | Handy oder Tablet, ab Android 7 |
+| **[Windows](https://github.com/Seededshee/servicemappe/releases/download/windows-v2.27.0/Davids-APP-2.27.0-Setup.exe)** | Windows 10 und 11 (64 Bit), ohne Administratorrechte |
 | **[Mac](https://github.com/Seededshee/servicemappe/releases/download/mac-v2.26.0/Davids-APP-2.26.0-Mac.dmg)** | Apple-Chip oder Intel, ab macOS 12; beim ersten Öffnen «Dennoch öffnen» |
 
 Anklicken, der Download startet. Die App als HTML-Datei und ältere Stände: [Releases](../../releases).
@@ -39,7 +39,7 @@ Anklicken, der Download startet. Die App als HTML-Datei und ältere Stände: [Re
 
 - **Kundenservice:** Kundenkartei, Anfragen, Reparaturannahme, Servicegänge mit Unterschrift, Pendenzen
 - **Verkauf und Aufträge:** Offerten, Bestellungen (auch aus WooCommerce und Shopify), Katalog mit Produkten und Dienstleistungen, Termine, Kalender, Online-Termine über die eigene Webseite (gelten erst mit Bestätigung)
-- **Rechnungen:** QR-Rechnung, Mahnungen, MWST, E-Rechnung, Zahlungsabgleich, Zahlungslink und Kryptowährung als QR-Code, Rechnungen aus Wartungsverträgen, Bilanz, Paket für den Treuhänder
+- **Rechnungen:** direkt schreiben oder aus dem Auftrag, QR-Rechnung, Mahnungen, MWST, E-Rechnung, Zahlungsabgleich, Zahlungslink und Kryptowährung als QR-Code, Rechnungen aus Wartungsverträgen, Bilanz, Paket für den Treuhänder
 - **E-Mail:** eigene Konten direkt in der App, auch ohne Server; Eingang, Vorlagen in der Sprache des Kunden, alles beim Kunden und Auftrag abgelegt
 - **Team:** Rollen, Zeiterfassung, Spesen, Abgleich und Messenger (wie WhatsApp, Ende-zu-Ende-verschlüsselt) über den eigenen Webspace
 - **Umsteigen:** Daten aus Excel, Outlook, bexio, Abacus, Sage, Winbiz, Shopify oder der Kasse übernehmen, mit Vorschau und rückgängig machbar
@@ -56,7 +56,7 @@ Anklicken, der Download startet. Die App als HTML-Datei und ältere Stände: [Re
 ## Erster Start
 
 1. App öffnen › **Neues Team gründen** (auch wenn du allein arbeitest).
-2. **Codes erzeugen** und auf Papier notieren. Es gibt keine Hintertür.
+2. **Wiederherstellungscode** auf Papier notieren. Mit ihm und einer Backup-Datei ist auf einem neuen Gerät alles wieder da; eine Hintertür gibt es nicht.
 3. Firmenangaben unter **Admin › Bilanz & Firma › Firma**; Daten aus dem bisherigen Programm unter **Admin › Umsteigen & Schnittstellen**.
 4. Weitere Geräte: **Admin › Abgleich & Geräte**.
 
@@ -67,8 +67,8 @@ Anklicken, der Download startet. Die App als HTML-Datei und ältere Stände: [Re
 
 Business software for small and **new companies**: customers, orders, appointments, invoices, email and team in **one app**, for Android, Windows, Mac and the browser, in **32 languages** (see above). No subscription, no cloud: data stays encrypted on your own devices. Made 100 % with AI (Claude by Anthropic).
 
-**Download:** [Android](https://github.com/Seededshee/servicemappe/releases/download/android-v2.26.0/Davids-APP-2.26.0.apk) · [Windows](https://github.com/Seededshee/servicemappe/releases/download/windows-v2.26.0/Davids-APP-2.26.0-Setup.exe) · [Mac](https://github.com/Seededshee/servicemappe/releases/download/mac-v2.26.0/Davids-APP-2.26.0-Mac.dmg) · [HTML file and older builds](../../releases) · [Guide (English)](anleitungen/sprachen/App-Anleitung_EN_English.pdf) · [guides in 32 languages](#-anleitungen--guides) · [video, 24 s (German)](https://github.com/Seededshee/servicemappe/raw/main/infos/Davids-APP_Video.mp4)
+**Download:** [Android](https://github.com/Seededshee/servicemappe/releases/download/android-v2.27.0/Davids-APP-2.27.0.apk) · [Windows](https://github.com/Seededshee/servicemappe/releases/download/windows-v2.27.0/Davids-APP-2.27.0-Setup.exe) · [Mac](https://github.com/Seededshee/servicemappe/releases/download/mac-v2.26.0/Davids-APP-2.26.0-Mac.dmg) · [HTML file and older builds](../../releases) · [Guide (English)](anleitungen/sprachen/App-Anleitung_EN_English.pdf) · [guides in 32 languages](#-anleitungen--guides) · [video, 24 s (German)](https://github.com/Seededshee/servicemappe/raw/main/infos/Davids-APP_Video.mp4)
 
-**First start:** open the app › **Create new team** (also if you work alone) › generate the codes and write them down › company details under **Admin › Balance sheet & company**.
+**First start:** open the app › **Create new team** (also if you work alone) › write down the recovery code (with it and a backup file, everything is back on a new device) › company details under **Admin › Balance sheet & company**.
 
 <sub>Gemeinfrei · public domain ([The Unlicense](LICENSE)) · fremde Bibliotheken: [rechtliches](infos/rechtliches/THIRD_PARTY_NOTICES.md) · Firmensoftware · KMU · Auftragsverwaltung · Rechnungsprogramm · QR-Rechnung · CRM · Zeiterfassung · offline · kostenlos · Open Source</sub>

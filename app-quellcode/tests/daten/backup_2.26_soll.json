@@ -1,0 +1,34 @@
+{
+ "kunden": 3,
+ "auftraege": 4,
+ "servicegaenge": 4,
+ "firma": "Muster Service GmbH",
+ "iban": "CH4431999123000889012",
+ "rechnungen": [
+  [
+   "R-BSP-1",
+   416.2,
+   3,
+   false
+  ],
+  [
+   "R-BSP-3",
+   132.95,
+   2,
+   false
+  ],
+  [
+   "R-BSP-4",
+   232.4,
+   3,
+   true
+  ]
+ ],
+ "namen": [
+  "Anna Muster",
+  "Beat Beispiel Beispiel GmbH",
+  "Paul Probe"
+ ],
+ "schluessel": "9052-3693-9947-5648",
+ "passwort": "Demo-Pass1!"
+}

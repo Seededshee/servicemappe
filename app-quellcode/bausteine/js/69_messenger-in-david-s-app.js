@@ -1,0 +1,111 @@
+/* ⟪Baustein messenger⟫ */
+
+/* ===== 2.15.0: Messenger (Funkbox) in David's APP =====
+   Der Messenger läuft in einem eigenen Fenster (iframe) über der Seite «Messenger» und bleibt im Hintergrund geladen,
+   damit Nachrichten auch ankommen, wenn eine andere Seite offen ist. Server ist dieselbe sync.php wie der Abgleich
+   (mit «?fb»). Verschlüsselt wird im Messenger selbst (Ende-zu-Ende); der Server sieht nur Datensalat.
+   Teamkollegen sehen sich automatisch: Jede Person legt ihre öffentliche Karte (Postfach + öffentlicher Schlüssel)
+   als Datensatz «fbxkarte» ab, der mit dem Abgleich der App (verschlüsselt) zu allen Geräten geht.
+   Eingeladene ohne App (z. B. iPhone) nutzen die Seite der sync.php im Browser und kommen per QR-Code dazu. */
+var FBX_HTML=⟦jstext ../../funkbox/dist/funkbox-embed.html⟧;
+SRV_PHP=⟦jstext ../../funkbox/dist/sync-davidsapp.php⟧;   /* sync.php Version 3: Abgleich und Messenger in einer Datei */
+KINDS.fbxkarte=1;
+I.msg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5.5h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4.5 3.5v-3.5h-1a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/></svg>';
+(function(){var i=NAVS_ALL.map(function(x){return x[0]}).indexOf('mail');NAVS_ALL.splice(i<0?NAVS_ALL.length:i+1,0,['msg','Messenger','msg'])})();
+TITEL.msg='Messenger';
+var FBX={frame:null,host:null,lang:'',user:'',unread:0,sig:'',timer:null};
+function fbxConf(){var st=settings();return st.fbx&&st.fbx.join?st.fbx:null}
+function fbxServer(){var c=srvConf();return c.url?c.url+(c.url.indexOf('?')>=0?'&':'?')+'fb':''}
+function fbxCode(){var a=new Uint8Array(24);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
+/* Karten der Teamkollegen (nur aktive Benutzer, ohne mich) */
+function fbxTeam(){var ids={};try{benutzer().forEach(function(u){if(!u.deleted)ids[u.id]=1})}catch(e){}
+  return recs('fbxkarte').filter(function(r){return r.card&&r.uid!==meId()&&(!Object.keys(ids).length||ids[r.uid])}).map(function(r){var c=JSON.parse(JSON.stringify(r.card));c.n=r.name||c.n;return c})}
+function fbxSaveCard(card){if(!card||!card.b||!Auth.user)return;var id='fbxk_'+meId(),r=Store.cases.get(id);
+  if(r&&!r.deleted&&r.card&&r.card.b===card.b&&r.card.p===card.p&&r.card.w===card.w&&r.card.s===card.s&&r.name===userName())return;
+  if(!r||r.deleted){var now=Date.now();r={id:id,kind:'fbxkarte',createdAt:now,updatedAt:now,dataChangedAt:now,createdBy:Auth.user.id,createdByName:Auth.user.name};Store.cases.set(id,r)}
+  r.uid=meId();r.name=userName();r.card=card;r.deleted=false;touch(r,{now:true})}
+function fbxVisible(){return !!(Auth.unlocked&&S.view==='home'&&S.tab==='msg'&&!$('#scrim'))}
+function fbxPlace(){var h=FBX.host;if(!h)return;var m=fbxVisible()&&document.querySelector('.shell-main .main');
+  if(!m){h.style.visibility='hidden';h.style.pointerEvents='none';return}
+  var r=m.getBoundingClientRect(),bar=document.querySelector('.fbxbar'),t=r.top;if(bar){var br=bar.getBoundingClientRect();if(br.height)t=Math.max(r.top,br.bottom+4)}h.style.left=r.left+'px';h.style.top=t+'px';h.style.width=r.width+'px';h.style.height=Math.max(0,r.bottom-t)+'px';
+  var was=h.style.visibility==='visible';h.style.visibility='visible';h.style.pointerEvents='auto';
+  if(!was){try{FBX.frame.contentWindow.funkboxShown&&FBX.frame.contentWindow.funkboxShown()}catch(e){}}}
+function fbxDestroy(){if(FBX.host)FBX.host.remove();FBX.host=FBX.frame=null;FBX.user='';FBX.unread=0}
+function fbxStart(){
+  if(!Auth.unlocked||!Auth.user)return;var lang=(typeof uiLang==='function'&&uiLang())||'de';
+  if(FBX.host&&FBX.user===meId()&&FBX.lang===lang)return;
+  fbxDestroy();var cf=fbxConf()||{};
+  window.FBX_EMBED={lang:lang,db:meId(),name:userName(),server:fbxServer(),join:cf.join||'',admin:isAdmin()?(cf.admin||''):'',team:fbxTeam(),
+    hidden:function(){return !fbxVisible()},
+    onCard:function(c){try{fbxSaveCard(c)}catch(e){}},
+    onJoin:function(j){if(!isAdmin())return;var st=settings();st.fbx=Object.assign({},st.fbx||{},{join:j,am:Date.now()});saveSettings(st)},
+    onUnread:function(n){if(FBX.unread!==n){FBX.unread=n;try{fbxBadge()}catch(e){}}},
+    onNotify:function(t,x){if(!fbxVisible())toast(t+': '+x)},
+    saveFile:function(f){return saveFile(f.name||'Datei',f,f.type||'application/octet-stream')}};
+  var h=document.createElement('div');h.id='fbxHost';h.style.cssText='position:fixed;z-index:30;visibility:hidden;pointer-events:none;background:#0b1114;left:0;top:0;width:0;height:0';
+  var f=document.createElement('iframe');f.title='Messenger';f.setAttribute('allow','camera; microphone; clipboard-write; fullscreen');
+  f.style.cssText='border:0;width:100%;height:100%;display:block';f.srcdoc=FBX_HTML;h.appendChild(f);document.body.appendChild(h);
+  FBX.host=h;FBX.frame=f;FBX.user=meId();FBX.lang=lang;FBX.sig=JSON.stringify(window.FBX_EMBED.team);fbxPlace()}
+/* Neue Karten aus dem Abgleich an den Messenger geben */
+function fbxTick(){if(!Auth.unlocked){if(FBX.host)fbxDestroy();return}
+  if(!FBX.host||FBX.user!==meId()){fbxStart();return}
+  var cf=fbxConf()||{},E=window.FBX_EMBED,lang=(typeof uiLang==='function'&&uiLang())||'de';
+  if(E&&((!E.join&&cf.join)||(!E.server&&fbxServer())||FBX.lang!==lang)){fbxDestroy();fbxStart();return}
+  if(E&&cf.join)E.join=cf.join;if(E)E.admin=isAdmin()?(cf.admin||''):'';
+  var t=fbxTeam(),sg=JSON.stringify(t);if(sg!==FBX.sig){FBX.sig=sg;try{FBX.frame.contentWindow.funkboxTeam(t)}catch(e){}}}
+function fbxBadge(){try{var b=document.querySelectorAll('[data-act="nav"][data-t="msg"],[data-act="nav"][data-t="mehr"],[data-act="tab"][data-t="mehr"]');b.forEach(function(x){var i=x.querySelector('i.fbxnb');if(!FBX.unread){if(i)i.remove();return}if(!i){i=document.createElement('i');i.className='nb fbxnb';x.appendChild(i)}i.textContent=FBX.unread})}catch(e){}}
+var renderV215=render;render=function(){var r=renderV215.apply(this,arguments);try{if(Auth.unlocked&&!FBX.host)fbxStart();fbxPlace();fbxBadge()}catch(e){}return r};
+var renderHomeBodyV215=renderHomeBody;renderHomeBody=function(){
+  if(S.tab==='msg'){var el=$('#homeBody');if(!el)return;var pg=el.closest('.page');if(pg)pg.classList.add('wide');
+    el.innerHTML=srvBereit()?'<div class="fbxbar" style="display:flex;justify-content:flex-end;margin:-6px 0 6px"><button type="button" class="btn" style="display:inline-flex;flex-direction:row;align-items:center;gap:6px;min-height:0;padding:6px 14px" data-act="fbxdoc-dlg">'+I.pdf+'Anleitung Messenger</button></div><div class="fbxslot" style="min-height:60vh"></div>':'<div class="card"><h2>Messenger</h2><p class="hint">Der Messenger läuft über die sync.php des Abgleichs. Zuerst richtet der Admin den Abgleich über Server ein (Admin › Abgleich & Geräte).</p><div class="actions"><button type="button" class="btn" data-act="fbxdoc-dlg">'+I.pdf+'Anleitung Messenger</button></div></div>';
+    setTimeout(fbxPlace,0);return}
+  return renderHomeBodyV215.apply(this,arguments)};
+var mehrHTMLV215=mehrHTML;mehrHTML=function(){var h=mehrHTMLV215.apply(this,arguments);
+  var row='<button class="mrow" data-act="nav" data-t="msg">'+I.msg+'<span><b>Messenger</b><small>Sicher schreiben im Team und mit Eingeladenen</small></span>'+nbHTML(FBX.unread?{n:FBX.unread,red:false}:null)+I.chevR+'</button>';
+  return h.replace('<div class="mlist">','<div class="mlist">'+row)};
+var navBadgesV215=navBadges;navBadges=function(){var o=navBadgesV215.apply(this,arguments);if(FBX.unread)o.msg={n:FBX.unread,red:false};return o};
+window.addEventListener('resize',function(){fbxPlace()});
+document.addEventListener('click',function(){setTimeout(fbxPlace,0)},true);
+setInterval(function(){try{fbxTick();fbxPlace()}catch(e){}},4000);
+/* Zurück-Taste: zuerst im Messenger (offenes Fenster, offener Chat) */
+var zrSchrittV215=zrSchritt;zrSchritt=function(){if(fbxVisible()){try{if(FBX.frame.contentWindow.funkboxBack())return true}catch(e){}}return zrSchrittV215.apply(this,arguments)};
+/* Admin › Abgleich & Geräte: Messenger einschalten */
+var srvKarteHTMLV215=srvKarteHTML;srvKarteHTML=function(){var h=srvKarteHTMLV215.apply(this,arguments);if(!isAdmin())return h;var cf=fbxConf();
+  return h+'<div class="card" id="fbxCard"><h2>Messenger</h2><p class="hint" style="margin:0 0 8px">'+(cf?'Eingeschaltet. Alle im Team sehen sich im Messenger automatisch. Weitere Personen (z. B. mit iPhone) lädt man im Messenger per QR-Code ein; sie öffnen dann die Adresse der sync.php im Browser.':'Noch nicht eingeschaltet.')+
+    qh('Der Messenger braucht die neue sync.php (Version 3): oben «sync.php» herunterladen und auf dem Webspace die alte ersetzen. Nachrichten, Fotos und Sprachnotizen sind Ende-zu-Ende-verschlüsselt; der Server sieht nur Datensalat und löscht ihn spätestens nach 140 Tagen.')+'</p>'+
+    '<div class="actions"><button type="button" class="btn'+(cf?'':' primary')+'" data-act="fbx-setup"'+(srvBereit()?'':' disabled')+'>'+I.msg+'<span>'+(cf?'Neu einrichten':'Messenger einschalten')+'</span></button><button type="button" class="btn" data-act="fbxdoc-dlg">'+I.pdf+'Anleitung Messenger</button></div></div>'};
+async function fbxSetup(){
+  var c=srvConf(),url=fbxServer();if(!c.url||!c.token){toast('Zuerst den Abgleich über Server einrichten.');return}
+  var adm=fbxCode(),join=fbxCode();
+  try{
+    var p=await fetch(url+'&a=ping',{cache:'no-store'}),pj=null;try{pj=await p.json()}catch(e){}
+    if(!pj||!pj.app)throw new Error('alt');
+    var r=await fetch(url+'&a=setup',{method:'POST',cache:'no-store',headers:{'X-Token':c.token,'X-Admin':adm}});if(!r.ok){var j=null;try{j=await r.json()}catch(e){}throw new Error(j&&j.code==='app'?'zugang':'http '+r.status)}
+    r=await fetch(url+'&a=join',{method:'POST',cache:'no-store',headers:{'X-Admin':adm},body:join});if(!r.ok)throw new Error('http '+r.status);
+    var st=settings();st.fbx={admin:adm,join:join,am:Date.now()};saveSettings(st);audit('Messenger eingeschaltet');
+    toast('Messenger eingeschaltet. Die anderen Geräte sind nach dem nächsten Abgleich dabei.');fbxTick();render();
+  }catch(e){var m=e&&e.message;console.warn('Messenger',e);toast(m==='alt'?'Auf dem Server läuft noch die alte sync.php. Bitte oben «sync.php» herunterladen und auf dem Webspace ersetzen.':m==='zugang'?'Der Server kennt diesen Zugangscode nicht. sync.php neu herunterladen und hochladen.':'Das hat nicht geklappt. Bitte die Verbindung zum Server prüfen.');render()}
+}
+document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="fbx-setup"]');if(!b||b.disabled||!Auth.unlocked||!isAdmin())return;
+  if(fbxConf()){confirmDialog('Messenger neu einrichten?','Bestehende Chats bleiben. Neue Personen brauchen danach eine neue Einladung.','Neu einrichten',function(){fbxSetup()});return}
+  b.disabled=true;fbxSetup()});
+
+/* 2.15.1: Anleitung zum Messenger (Funkbox) als PDF in allen 15 Sprachen, nach Gerätesprache */
+var FBXDOC_NAMES={de:'DE_Deutsch',en:'EN_English',fr:'FR_Francais',it:'IT_Italiano',es:'ES_Espanol',nl:'NL_Nederlands',fi:'FI_Suomi',hr:'HR_Hrvatski',tr:'TR_Turkce',ru:'RU_Russkij',ar:'AR_Arabiya',hi:'HI_Hindi',ha:'HA_Hausa',yo:'YO_Yoruba',ig:'IG_Igbo',th:'TH_Thai',ja:'JA_Nihongo',mk:'MK_Makedonski',sl:'SL_Slovenscina',sk:'SK_Slovencina',cs:'CS_Cestina',is:'IS_Islenska',nb:'NB_Norsk',sv:'SV_Svenska',fa:'FA_Farsi',zh:'ZH_Zhongwen',tl:'TL_Filipino',pl:'PL_Polski'};
+function fbxDocLg(){var l=(typeof uiLang==='function'&&uiLang())||'de';return document.getElementById('fbxPdf_'+l)?l:(document.getElementById('fbxPdf_en')?'en':'de')}
+function fbxDocB64(){var el=document.getElementById('fbxPdf_'+fbxDocLg());return el?String(el.textContent||'').replace(/\s+/g,''):''}
+function fbxDocName(){return 'Funkbox-Anleitung_'+FBXDOC_NAMES[fbxDocLg()]+'.pdf'}
+function fbxDocDialog(){var b=fbxDocB64();if(!b){toast('Die Anleitung ist in dieser Version nicht enthalten.');return}
+  openDialog('<h2>Anleitung Messenger</h2><p class="hint">Einrichten, einladen, Fotos, Sprachnotizen und Sicherheit, mit Bildern. A4, 10 Seiten, '+(b.length*0.75/1048576).toFixed(1).replace('.',',')+' MB.</p>'+
+    '<div class="menu"><button data-act="fbxdoc-open">'+I.eye+'<div>Anzeigen<span>Direkt in der App lesen, mit Suche</span></div></button><button data-act="fbxdoc-dl">'+I.pdf+'<div>Herunterladen (PDF)<span class="notr">'+esc(fbxDocName())+'</span></div></button></div>'+
+    '<div class="foot"><button class="btn" data-act="dlg-close">Schliessen</button></div>',{center:true})}
+document.addEventListener('click',async function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act^="fbxdoc-"]');if(!b||!Auth.unlocked)return;var a=b.dataset.act,d=fbxDocB64();
+  if(a==='fbxdoc-dlg'){fbxDocDialog();return}
+  if(!d){toast('Die Anleitung ist in dieser Version nicht enthalten.');return}
+  if(a==='fbxdoc-open'){closeDialog();infoPdfView({name:'Anleitung Messenger',data:d,search:true});try{PV_NAME=fbxDocName()}catch(e){}return}
+  if(a==='fbxdoc-dl'){try{if(await saveFile(fbxDocName(),b64d(d),'application/pdf'))toast('PDF geladen: '+fbxDocName())}catch(e){console.error(e);toast('Die Anleitung konnte nicht gespeichert werden.')}}
+});
+var mehrHTMLV2151=mehrHTML;mehrHTML=function(){var h=mehrHTMLV2151.apply(this,arguments);
+  var row='<button class="mrow" data-act="fbxdoc-dlg">'+I.pdf+'<span><b>Anleitung Messenger</b><small>Kurz erklärt, mit Bildern (PDF)</small></span>'+I.chevR+'</button>';
+  var k='data-act="anl-dlg"',i=h.indexOf(k);if(i<0)return h;var j=h.indexOf('</button>',i)+9;return h.slice(0,j)+row+h.slice(j)};
+

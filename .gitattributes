@@ -1,6 +1,9 @@
 # Die App-Datei ist unterschrieben (Prüfsumme und Unterschrift gelten für die Datei mit LF-Zeilenenden).
 # Darum beim Auschecken nie umwandeln, auch nicht auf Windows (sonst passt die Unterschrift in der Windows-App nicht).
 *.html -text
+# Bausteine der App: bauen.py muss überall genau dieselbe Datei ergeben
+app-quellcode/bausteine/** -text
+*.py text eol=lf
 *.mjs text eol=lf
 *.sh text eol=lf
 *.apk binary

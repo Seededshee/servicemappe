@@ -1,4 +1,4 @@
-DAVID’S APP 2.26.0 – LIES MICH ZUERST
+DAVID’S APP 2.27.0 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -16,13 +16,42 @@ Anleitungen gibt es in allen 32 Sprachen.
 100 % MIT KI ERSTELLT – MIT CLAUDE AI
 Die ganze App wurde vollständig mit Claude AI (Anthropic) generiert.
 Darum lässt sie sich einfach an eigene Bedürfnisse und Anforderungen
-anpassen: die Datei app-quellcode/www/index.html mit dem Wunsch an Claude geben
-(«füge ein Feld für … hinzu», «passe das Formular an») – fertig ist
-die eigene Version.
+anpassen: den passenden Baustein aus dem Ordner
+app-quellcode/bausteine mit dem Wunsch an Claude geben («füge ein
+Feld für … hinzu», «passe das Formular an») – fertig ist die eigene
+Version.
 
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.27.0: SCHNELLER, BACKUP AB DEM ERSTEN TAG, RECHNUNG DIREKT
+  Tempo       Aufträge, Kunden, Rechnungen und die Suche öffnen auch
+              mit Tausenden Einträgen ohne Warten. Gemessen auf einem
+              nachgestellten langsamen Handy: Die Liste mit 1200
+              Aufträgen öffnet in 0,2 statt 6 Sekunden, mit 6000
+              Aufträgen in 0,3. Auch die erste Suche stockt nicht
+              mehr.
+  Backup      Schon das erste Backup bringt auf einem neuen Gerät
+              alles zurück. Es braucht dafür nur die Datei
+              Backup_….json und den Wiederherstellungscode (20
+              Zeichen), den die App beim Einrichten zeigt. Eigene
+              Codes sind dafür nicht mehr nötig; wer sie hat, macht
+              weiter wie bisher. Danach fragt die App, ob das neue
+              Gerät das Hauptgerät wird.
+  Rechnung    + › «Rechnung schreiben»: Kunde wählen, Positionen
+              eintragen, PDF. Ohne Auftrag und ohne Servicegang.
+              Zahlung, Mahnung und Bilanz laufen wie gewohnt mit.
+  Start       Neue Firmen beginnen auf «Heute» mit drei Schritten
+              zum Abhaken statt mit einer vollen Seite.
+  Sprachen    Auf dem Handy standen Feldnamen wie «Menge» und
+              «Betrag» in allen Sprachen auf Deutsch, ebenso Sätze
+              mit einem Datum oder einer Zahl mittendrin («Termin am
+              …», «seit … Tagen überfällig») und viele Meldungen.
+              Jetzt ist alles in allen 32 Sprachen übersetzt.
+  Quellcode   Die App liegt auf GitHub neu in Bausteinen. Vor jeder
+              Version bedient GitHub die App von selbst und rechnet
+              nach; erst danach entstehen Android, Windows und Mac.
 
 NEU IN 2.26.0: ONLINE-TERMINE, ONLINE BEZAHLEN UND KRYPTO
   Termine     Besucher der Webseite wählen im Kontaktformular einen

@@ -1,0 +1,205 @@
+#!/usr/bin/env python3
+# Prüft die fertige App in einem unsichtbaren Chrome, so wie ein Mensch sie bedient:
+#   python3 app-quellcode/tests/pruefen.py [App-Datei]        alles prüfen
+#   python3 app-quellcode/tests/pruefen.py --nur backup       nur eine Prüfung
+# Braucht: pip install playwright und Google Chrome (oder «playwright install chromium»).
+# GitHub führt das vor jeder neuen Version aus (.github/workflows/pruefen.yml). Schlägt etwas fehl, entsteht keine Version.
+import asyncio, functools, http.server, json, os, re, shutil, sys, tempfile, threading, time
+from playwright.async_api import async_playwright
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+ARG = [a for a in sys.argv[1:] if not a.startswith('--')]
+NUR = sys.argv[sys.argv.index('--nur') + 1] if '--nur' in sys.argv else None
+if NUR in ARG: ARG.remove(NUR)
+APP = os.path.abspath(ARG[0] if ARG else os.path.join(HIER, '..', 'www', 'index.html'))
+BILDER = os.path.join(HIER, 'fehlerbilder')
+PASSWORT = 'Demo-Pass1!'
+class Fehler(Exception): pass
+def soll(wahr, text):
+    print(('    ✓ ' if wahr else '    ✗ ') + text, flush=True)
+    if not wahr: raise Fehler(text)
+
+# ---------- kleiner Webserver nur für diese Prüfung ----------
+class Ablage(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if self.path.split('?')[0] != '/app.html': self.send_response(404); self.end_headers(); return
+        with open(APP, 'rb') as f: b = f.read()
+        self.send_response(200); self.send_header('Content-Type', 'text/html; charset=utf-8'); self.send_header('Content-Length', str(len(b))); self.end_headers()
+        try: self.wfile.write(b)
+        except (BrokenPipeError, ConnectionResetError): pass
+    def log_message(self, *a): pass
+server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Ablage); threading.Thread(target=server.serve_forever, daemon=True).start()
+URL = 'http://127.0.0.1:%d/app.html' % server.server_port
+
+# ---------- Bedienung ----------
+KLICK = "s=>{var e=[...document.querySelectorAll(s)].filter(x=>x.offsetParent)[0];if(!e)throw new Error('nicht sichtbar: '+s);e.scrollIntoView({block:'center'});e.click()}"
+class Geraet:
+    """Ein Handy mit leerer App. Jede Prüfung bekommt eigene Geräte."""
+    def __init__(self, p, ordner): self.p, self.ordner, self.fehler, self.dateien = p, ordner, [], {}
+    async def an(self, breite=412):
+        o = dict(args=['--no-sandbox', '--disable-features=PasswordLeakDetection'], viewport={'width': breite, 'height': 900}, locale='de-CH', timezone_id='Europe/Zurich', accept_downloads=True)
+        try: self.ctx = await self.p.chromium.launch_persistent_context(self.ordner, channel='chrome', **o)
+        except Exception: self.ctx = await self.p.chromium.launch_persistent_context(self.ordner, **o)
+        await self.ctx.route(re.compile(r'^https?://(?!127\.0\.0\.1)'), lambda r: r.abort())      # nichts geht ins Internet
+        self.pg = self.ctx.pages[0]
+        self.pg.on('pageerror', lambda e: self.fehler.append(str(e)[:300]))
+        self.pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
+        self.pg.on('download', lambda d: asyncio.ensure_future(self._datei(d)))
+        await self.pg.goto(URL); await self.pg.wait_for_selector('#sprOk, #lgName, [data-act="oeff-neu-team"]', timeout=90000)
+        if await self.pg.locator('#sprOk').count():
+            await self.pg.click('[data-spr="de"]'); await self.pg.click('#sprOk'); await self.pg.wait_for_selector('[data-act="oeff-neu-team"]', timeout=60000)
+        return self
+    async def _datei(self, d):
+        z = os.path.join(self.ordner, 'dl_%d_%s' % (len(self.dateien), d.suggested_filename)); await d.save_as(z); self.dateien[d.suggested_filename] = z
+    async def aus(self): await self.ctx.close()
+    async def js(self, code, arg=None): return await self.pg.evaluate(code, arg) if arg is not None else await self.pg.evaluate(code)
+    async def warte(self, bedingung, sekunden=60): await self.pg.wait_for_function(bedingung, timeout=sekunden * 1000)
+    async def tippe(self, sel):
+        await self.pg.wait_for_function("s=>[...document.querySelectorAll(s)].some(x=>x.offsetParent)", arg=sel, timeout=30000); await self.pg.evaluate(KLICK, sel); await self.pg.wait_for_timeout(250)
+    async def text(self): return re.sub(r'\s+', ' ', await self.js("(document.querySelector('#scrim')||document.body).innerText"))
+    async def firma_gruenden(self):
+        await self.tippe('[data-act="oeff-neu-team"]'); await self.pg.wait_for_selector('#mkVor')
+        for f, w in (('#mkVor', 'Petra'), ('#mkNach', 'Muster'), ('#mkPw', PASSWORT), ('#mkPw2', PASSWORT)): await self.pg.fill(f, w)
+        await self.tippe('[data-act="mk-ok2"]'); await self.pg.wait_for_selector('#rcOk', timeout=90000)
+        self.code = await self.js("(document.querySelector('#scrim').innerText.match(/[A-Z0-9]{4}(-[A-Z0-9]{4}){4}/)||[''])[0]")
+        await self.tippe('#rcOk'); await self.pg.wait_for_timeout(600); await self.js("()=>{if(document.querySelector('#scrim'))closeDialog()}")
+    async def anmelden(self, pw=PASSWORT):
+        await self.pg.wait_for_selector('#pw')
+        if await self.js("document.querySelector('#lgName').tagName") == 'SELECT': await self.pg.select_option('#lgName', index=1 if await self.js("document.querySelector('#lgName').options[0].value===''") else 0)
+        elif not await self.pg.input_value('#lgName'): await self.pg.fill('#lgName', 'Admin')
+        await self.pg.fill('#pw', pw); await self.pg.press('#pw', 'Enter'); await self.warte("typeof Auth!=='undefined'&&Auth.unlocked&&!!document.querySelector('[data-act=\"nav\"]')", 120); await self.pg.wait_for_timeout(500)
+    async def beispiele(self): await self.js("probeLaden()"); await self.warte("recs('auftrag').length>=4"); await self.pg.wait_for_timeout(800); await self.js("()=>{if(document.querySelector('#scrim'))closeDialog()}")
+STAND = """()=>({kunden:recs('kunde').length,auftraege:recs('auftrag').length,servicegaenge:recs('einsatz').length,firma:settings().firma,iban:settings().iban,
+  rechnungen:recs('auftrag').filter(a=>a.rechnung).map(a=>[a.rechnung.nr,totals(a.rechnung).total,(a.rechnung.positionen||[]).length,!!a.rechnung.bezahltAt]).sort((x,y)=>String(x[0]).localeCompare(String(y[0]))),
+  namen:recs('kunde').map(k=>[k.vorname,k.nachname,k.firma].filter(Boolean).join(' ')).sort()})"""
+
+# ---------- Prüfungen ----------
+async def rechnung(neu):
+    'Neue Firma, erste Rechnung ohne Auftrag, PDF, verschickt, bezahlt'
+    g = await neu(); await g.firma_gruenden(); soll(re.fullmatch(r'([A-Z0-9]{4}-){4}[A-Z0-9]{4}', g.code), 'Der Wiederherstellungscode erscheint beim Einrichten')
+    soll(await g.js("S.tab") == 'dash', 'Die App beginnt auf «Heute»')
+    await g.js("()=>{var s=settings();s.firma='Muster Service GmbH';s.adresse='Bahnhofstrasse 12, 8400 Winterthur';s.iban='CH4431999123000889012';saveSettings(s);newDialog()}")
+    await g.tippe('#scrim [data-act="nf-rechnung"]')
+    feld = """([k,v])=>{var e=[...document.querySelectorAll('#scrim input')].filter(x=>x.dataset.nk===k)[0];e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}"""
+    for k, v in (('vorname', 'Anna'), ('nachname', 'Beispiel'), ('strasse', 'Dorfstrasse 5'), ('plz', '8400'), ('ort', 'Winterthur')): await g.js(feld, [k, v])
+    await g.tippe('[data-act="nk-save"]'); await g.warte("S.view==='auftrag'&&!!document.querySelector('.dirpos [data-rf=\"text\"]')")
+    pos = """([i,k,v])=>{var e=document.querySelectorAll('.dirpos [data-rf="'+k+'"]')[i];e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}"""
+    for i, k, v in ((0, 'text', 'Hecke schneiden'), (0, 'menge', '3,5'), (0, 'preis', '85')): await g.js(pos, [i, k, v])
+    await g.tippe('[data-act="rp-add"]')
+    for i, k, v in ((1, 'text', 'Grünabfuhr'), (1, 'menge', '1'), (1, 'preis', '60')): await g.js(pos, [i, k, v])
+    t = await g.js("()=>{var t=totals(A().rechnung);return [t.total,Math.round(t.mwstTotal*100)/100]}"); soll(t == [357.5, 26.79], 'Total CHF 357.50, darin MWST 26.79 (%s)' % t)
+    n = await g.js("""async()=>{var d=await docCreateV180(A(),'rechnung',null,false),b=await docBytes(d);return [String.fromCharCode(...b.slice(0,5)),b.length,(new TextDecoder('latin1').decode(b).match(/\\/Type\\s*\\/Page[^s]/g)||[]).length]}""")
+    soll(n[0] == '%PDF-' and n[1] > 20000, 'Das PDF entsteht (%d KB)' % (n[1] // 1000))
+    await g.js("()=>{var a=A(),r=a.rechnung;r.versandt=1;r.versandAt=Date.now();r.versandLog=[{at:Date.now(),stufe:0,via:'Per Post'}];touch(a,{now:true});navTo('rech')}"); await g.pg.wait_for_timeout(500)
+    soll(await g.js("dashData().zahlung.length") == 1 and 'Beispiel' in await g.text(), 'Die offene Zahlung steht in der Liste')
+    await g.js("()=>{var a=recs('auftrag')[0];a.rechnung.bezahltAt=Date.now();a.rechnung.bezahltAm=todayISO();touch(a,{now:true});navTo('rech')}"); soll(await g.js("dashData().zahlung.length") == 0, 'Nach der Zahlung ist nichts mehr offen')
+
+async def backup(neu):
+    'Handy verloren: Backup-Datei und Code genügen auf einem neuen Gerät'
+    g = await neu(); await g.firma_gruenden(); await g.beispiele(); await g.js("()=>{var s=settings();s.firma='Muster Service GmbH';saveSettings(s)}"); ist = await g.js(STAND)
+    await g.js("exportJson()"); await g.pg.wait_for_selector('#bkcIn'); await g.pg.fill('#bkcIn', 'ABCD-EFGH-JKLM-NPQR-STUV'); await g.tippe('#bkcGo'); await g.pg.wait_for_timeout(1500); soll('stimmt nicht' in await g.text(), 'Ein falscher Code wird beim Einrichten gemeldet')
+    await g.pg.fill('#bkcIn', g.code); await g.tippe('#bkcGo')
+    for _ in range(60):
+        if any(n.startswith('Backup_') for n in g.dateien): break
+        await g.pg.wait_for_timeout(500)
+    datei = [z for n, z in g.dateien.items() if n.startswith('Backup_')]; soll(bool(datei), 'Die Backup-Datei ist da'); roh = open(datei[0], encoding='utf-8').read()
+    soll(g.code not in roh and 'Muster Service' not in roh, 'Weder Code noch Daten stehen lesbar in der Datei'); code = g.code; await g.aus()
+    h = await neu(); await h.tippe('[data-act="add-used"]'); await h.pg.set_input_files('#updBk', datei[0]); await h.pg.wait_for_timeout(600)
+    await h.pg.fill('#updRc', 'ABCD-EFGH-JKLM-NPQR-STUV'); await h.tippe('[data-act="upd-go"]'); await h.warte("/passt nicht/.test((document.querySelector('#updErr')||{}).innerText||'')"); soll(True, 'Ein falscher Code öffnet nichts')
+    await h.pg.fill('#updRc', code); await h.tippe('[data-act="upd-go"]'); await h.warte("/Backup eingespielt/.test(document.body.innerText)"); await h.anmelden(); soll(await h.js(STAND) == ist, 'Auf dem neuen Gerät ist alles da: %d Kunden, %d Aufträge, %d Rechnungen' % (ist['kunden'], ist['auftraege'], len(ist['rechnungen'])))
+
+async def alte_daten(neu):
+    'Ein Backup aus Version 2.26 öffnet sich mit denselben Zahlen'
+    d = os.path.join(HIER, 'daten', 'backup_2.26'); s = json.load(open(d + '_soll.json', encoding='utf-8'))
+    g = await neu(); await g.tippe('[data-act="add-used"]'); await g.pg.set_input_files('#updBk', d + '.json'); await g.pg.wait_for_timeout(600); soll('16 Ziffern' in await g.js("document.querySelector('#updRcLab').innerText"), 'Die App erkennt, welchen Schlüssel dieses Backup braucht')
+    await g.pg.fill('#updRc', s['schluessel']); await g.tippe('[data-act="upd-go"]'); await g.warte("/Backup eingespielt/.test(document.body.innerText)"); await g.anmelden(s['passwort']); ist = await g.js(STAND)
+    for k in ist: soll(ist[k] == s[k], '%s stimmt (%s)' % (k, ist[k] if not isinstance(ist[k], list) else len(ist[k])))
+
+async def einstellungen(neu):
+    'Eine Firmenangabe ändern lässt alle anderen Einstellungen stehen'
+    g = await neu(); await g.firma_gruenden()
+    extra = {'land': 'AT', 'waehrung': 'EUR', 'iban': 'AT611904300234573201', 'zahlungsfrist': 14, 'pruefungA': {'x': [1, 2]}, 'pruefungB': 'bleibt'}
+    await g.js("x=>{var s=settings();Object.assign(s,x);saveSettings(s)}", extra); await g.js("()=>{navTo('admin')}"); await g.pg.wait_for_timeout(400)
+    await g.js("()=>{var b=document.querySelector('[data-act=um-firma]');if(b)b.click()}"); await g.pg.wait_for_function("!!document.querySelector('[data-set=\"firma\"]')", timeout=20000)
+    await g.js("()=>{var e=document.querySelector('[data-set=\"firma\"]');e.value='Neuer Name GmbH';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}"); await g.pg.wait_for_timeout(600)
+    s = await g.js("settings()"); soll(s['firma'] == 'Neuer Name GmbH', 'Der neue Firmenname ist gespeichert')
+    for k, v in extra.items(): soll(s.get(k) == v, '%s ist geblieben' % k)
+
+async def tempo(neu):
+    '2000 Aufträge: Listen und Suche bleiben schnell'
+    g = await neu(); await g.firma_gruenden()
+    await g.js("""async()=>{for(var i=0;i<1000;i++){var k=newRec('kunde',{anrede:'Frau',vorname:'Anna'+i,nachname:'Beispiel'+i,strasse:'Dorfstrasse '+i,plz:'8400',ort:'Winterthur',kundenNr:'K-'+(1000+i)});
+      for(var j=0;j<2;j++){var a=newRec('auftrag',{kundeId:k.id,art:j?'werkstatt':'reparatur',nr:String(10000+2*i+j),status:'offen'});for(var e=1;e<3;e++)newRec('einsatz',{auftragId:a.id,type:j?'WR':'SR',lauf:e,status:'geplant'})}
+      if(i%200===199)await new Promise(r=>setTimeout(r,0))}await Local.flushAll()}""")
+    M = """async t=>{var a=performance.now();navTo(t);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return Math.round(performance.now()-a)}"""
+    for t, n in (('alle', 'Aufträge'), ('kunden', 'Kunden'), ('dash', 'Heute')): ms = await g.js(M, t); soll(ms < 2500, '%s öffnet in %d ms (Grenze 2500)' % (n, ms))
+    await g.js("navTo('alle')"); ms = await g.js("""async()=>{var e=document.getElementById('q'),a=performance.now();e.value='Beispiel77';e.dispatchEvent(new Event('input',{bubbles:true}));await new Promise(r=>setTimeout(r,0));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return Math.round(performance.now()-a)}"""); soll(ms < 2500, 'Suche antwortet in %d ms (Grenze 2500)' % ms)
+    await g.pg.wait_for_timeout(700); n = await g.js("document.querySelectorAll('#homeBody .orow').length"); soll(n >= 22, 'Die Suche findet die richtigen Aufträge (%d)' % n)
+
+SEITEN = ['dash', 'kal', 'alle', 'kunden', 'rech', 'docs', 'mail', 'spesen', 'zeit', 'katalog', 'einst', 'admin']
+# Alle sichtbaren Texte einer Seite. Hinweise mit «?» sind nur auf Deutsch in zwei Teile geteilt: beide gelten als ein Text
+TEXTE = """()=>{var o=[],W=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n,z=x=>x.replace(/\\s+/g,' ').trim();while((n=W.nextNode())){var p=n.parentElement;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)||p.closest('.notr,[contenteditable="true"]')||(!p.offsetParent&&!p.closest('details,select')))continue;
+    var t=z(n.nodeValue),q=n.nextSibling;if(t.length>1)o.push([t,q&&q.dataset&&q.dataset.qh?t+' '+z(q.dataset.qh):''])}
+  document.querySelectorAll('[placeholder],td[data-l],[data-qh]').forEach(e=>['placeholder','data-l','data-qh'].forEach(a=>{var v=e.getAttribute(a),v0=e.previousSibling;if(v)o.push([z(v),a==='data-qh'&&v0&&v0.nodeType===3?z(v0.nodeValue)+' '+z(v):''])}));return o}"""
+AUFTRAG = """([i,s])=>{closeDialog();S.stack=[];S.view='auftrag';S.id=i;S.asec=s;render()}"""
+async def sprachen(neu):
+    'Alle 32 Sprachen: jede Seite baut sich auf, keine deutschen Reste'
+    g = await neu(); await g.firma_gruenden(); await g.beispiele(); wo, ganz = {}, {}
+    async def runde(sammeln):
+        async def nimm(ort):
+            if sammeln:
+                for x, y in await g.js(TEXTE): wo.setdefault(x, ort); ganz[x] = ganz.get(x) or y
+        for t in SEITEN: await g.js("t=>{closeDialog();navTo(t)}", t); await g.pg.wait_for_timeout(60); await nimm(t)
+        for i in await g.js("recs('auftrag').map(a=>a.id)"):
+            for s in ('ueb', 'termine', 'arbeit', 'docs', 'rech', 'verlauf'): await g.js(AUFTRAG, [i, s]); await nimm('Auftrag ' + s)
+        for f in ('newDialog', 'nfbDialog', 'ordnerBackupDialog'): await g.js("f=>{closeDialog();window[f]()}", f); await nimm(f)
+        await g.js("()=>{closeDialog();S.stack=[];S.view='home';S.tab='dash';render()}")
+    await runde(True); soll(len(wo) > 400, '%d deutsche Texte auf %d Seiten gesammelt' % (len(wo), len(SEITEN) + 27))
+    daten = await g.js("JSON.stringify(allLive())+JSON.stringify(settings())")
+    L = [[t, ganz[t]] for t in wo if re.search('[A-Za-zÄÖÜäöüß]{3}', t) and json.dumps(t, ensure_ascii=False)[1:-1] not in daten and not re.search(r', \d{4} [A-ZÄÖÜ]', t)]
+    r = await g.js("""L=>{var S=APP_LANGS.map(x=>x[0]).filter(l=>l!=='de'),u=(t,l)=>{try{return !t||uiText(t,l)==null}catch(e){return true}};return {n:S.length+1,o:L.map(x=>[x[0],S.filter(l=>u(x[0],l)&&u(x[1],l)&&!/^\\S+ \\d+$/.test(x[0]))]).filter(x=>x[1].length)}}""", L)
+    deutsch = re.compile(r'[äöüß]|\b(der|die|das|und|ist|nicht|dein|mit|für|oder|wird|eine?|bitte|noch|kein|von|zum|zur|Rechnung|Auftrag|Kunde|Gerät|Datum|Seite|Betrag)\b', re.I); fehlt = [x for x in r['o'] if len(x[1]) < 25 or deutsch.search(x[0])]
+    soll(r['n'] == 32, '32 Sprachen sind da')
+    for t, l in fehlt[:40]: print('::warning::Ohne Übersetzung (%s): «%s» in %s' % (wo[t], t[:120], 'allen Sprachen' if len(l) > 30 else ', '.join(l)))
+    soll(len(fehlt) < 40, 'Fast alles ist übersetzt (offen: %d von %d Texten)' % (len(fehlt), len(L)))
+    # Sätze mit Werten («Die Zahlung ist seit @ Tagen überfällig.») aus dem Programm, auch solche, die gerade auf keiner Seite stehen
+    z = await g.js("""()=>UI_SAETZE.filter(g=>{var t=g.replace(/¦/g,'').replace(/@/g,'3');try{return uiText(t,'en')==null}catch(e){return true}})""")
+    n = await g.js("UI_SAETZE.length"); soll(n > 1000 and len(z) < n * 0.04, 'Zusammengesetzte Sätze: %d von %d sind übersetzt' % (n - len(z), n))
+    if len(z) > n * 0.035: [print('::warning::Satz ohne Übersetzung: «%s»' % x.replace('¦', '')[:140]) for x in z[:60]]
+    for l in ('en', 'ar', 'ja', 'xh'): await g.js("l=>{lsSet('davidsapp.uilang',l);uiRefresh()}", l); await runde(False); soll(not g.fehler, 'Alle Seiten auf «%s» ohne Fehler' % l)
+    soll(await g.js("()=>{lsSet('davidsapp.uilang','ar');uiRefresh();return document.documentElement.dir}") == 'rtl', 'Arabisch läuft von rechts nach links')
+
+async def boese_eingaben(neu):
+    'Fremder Text (Name, Betreff, Webseite) führt nichts aus'
+    g = await neu(); await g.firma_gruenden(); P = """<img src=x onerror="window.__xss=1">"'><svg onload="window.__xss=1">"""
+    await g.js("""p=>{var k=newRec('kunde',{anrede:'Frau',vorname:p,nachname:p,firma:p,strasse:p,plz:p,ort:p,email:'a@b.ch'+p,mobil:p,kundenNr:p});NF={kind:'rechnung',kundeId:k.id};nfDetails();var a=A(),r=a.rechnung;a.titel=p;r.nr=p;r.positionen[0].text=p;r.positionen[0].einheit=p;r.bemerkung=p;touch(a,{now:true});stay();
+      try{egSpeichern({id:'pruef-1',am:Date.now()/1000},{art:'formular',seite:p,felder:{name:p,firma:p,email:'a@b.ch'+p,telefon:p,anliegen:p}})}catch(e){}}""", P)
+    async def rein(w): await g.pg.wait_for_timeout(250); soll(not await g.js("window.__xss||document.querySelectorAll('img[src=\"x\"],svg[onload]').length"), w + ' bleibt harmlos')
+    await rein('Rechnung')
+    for t in ('dash', 'alle', 'kunden', 'rech', 'mail'): await g.js("t=>navTo(t)", t); await rein('Seite ' + t)
+    await g.js("()=>{S.stack=[];S.view='kunde';S.id=recs('kunde')[0].id;render()}"); await rein('Kundenseite')
+
+PRUEFUNGEN = [rechnung, backup, alte_daten, einstellungen, tempo, sprachen, boese_eingaben]
+async def main():
+    schlecht, t0 = [], time.time(); shutil.rmtree(BILDER, ignore_errors=True); print('Geprüft wird', APP, '\n')
+    async with async_playwright() as p:
+        for f in PRUEFUNGEN:
+            if NUR and f.__name__ != NUR: continue
+            for versuch in (1, 2):                       # ein zweiter Versuch, falls der Rechner gerade langsam war
+                print('■ %s%s' % (f.__doc__, '' if versuch == 1 else ' (zweiter Versuch)'), flush=True); geraete, basis = [], tempfile.mkdtemp(prefix='pruefung_'); t = time.time()
+                async def neu(breite=412): g = Geraet(p, os.path.join(basis, 'g%d' % len(geraete))); geraete.append(g); return await g.an(breite)
+                try:
+                    await f(neu); js = [x for g in geraete for x in g.fehler]; soll(not js, 'Keine Programmfehler' if not js else 'Programmfehler: ' + ' | '.join(js[:3])); gut = True
+                except Exception as e:
+                    gut = False; print('    ✗ %s' % (str(e).split('\n')[0][:400])); os.makedirs(BILDER, exist_ok=True)
+                    for i, g in enumerate(geraete):
+                        try: await g.pg.screenshot(path=os.path.join(BILDER, '%s_%d_%d.png' % (f.__name__, versuch, i)))
+                        except Exception: pass
+                for g in geraete:
+                    try: await g.aus()
+                    except Exception: pass
+                shutil.rmtree(basis, ignore_errors=True); print('    %.0f s\n' % (time.time() - t), flush=True)
+                if gut: break
+            if not gut: schlecht.append(f.__doc__); print('::error::Prüfung fehlgeschlagen: ' + f.__doc__)
+    print('%s nach %.0f s' % ('Alles in Ordnung' if not schlecht else 'FEHLGESCHLAGEN: ' + ' · '.join(schlecht), time.time() - t0)); return 1 if schlecht else 0
+if __name__ == '__main__': sys.exit(asyncio.run(main()))
