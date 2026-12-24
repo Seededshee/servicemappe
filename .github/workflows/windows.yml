@@ -90,11 +90,5 @@ jobs:
           V: ${{ steps.ver.outputs.version }}
         run: |
           TAG="windows-v$V"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" ausgabe/*.exe ../anleitungen/Readme.txt ../anleitungen/Anleitung.txt --clobber
-            gh release edit "$TAG" --notes-file ../.github/release-notes/windows.md
-          else
-            gh release create "$TAG" --latest=false ausgabe/*.exe ../anleitungen/Readme.txt ../anleitungen/Anleitung.txt --target "$GITHUB_SHA" --title "David’s APP $V (Windows)" \
-              --notes-file ../.github/release-notes/windows.md
-          fi
+          bash scripts/ausgabe.sh "$TAG" "David’s APP $V (Windows)" ../.github/release-notes/windows.md ausgabe/*.exe ../anleitungen/Readme.txt ../anleitungen/Anleitung.txt
           bash scripts/aktuell.sh "ausgabe/Davids-APP-$V-Setup.exe" Davids-APP-Setup.exe

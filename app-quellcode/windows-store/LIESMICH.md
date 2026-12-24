@@ -39,5 +39,6 @@ Zu **runFullTrust** fragt der Store nach dem Grund: *“This is a packaged Win32
 
 - Die Version aus dem Store und die aus der Setup-Datei sind zwei getrennte Apps mit eigenen Daten (eigene Kennung `io.github.seededshee.servicemappe.store`). Umziehen mit einem Backup.
 - Wird die App aus dem Store entfernt, löscht Windows auch ihre Daten. Vorher ein Backup machen.
+- Das Prüfprogramm von Microsoft meldet «PASS». Ein freiwilliger Punkt bleibt offen («Blocked executables»): Er zählt nur für Windows im S-Modus und findet kurze Buchstabenfolgen wie «cmd» zufällig in den gepackten Daten.
 - Aus dem Store installiert, nimmt die App keine neue Version über den Abgleich oder aus einer Datei an; sie kommt dort nur aus dem Store.
 - Regel 10.8.3 des Stores: Private Konten dürfen keine App einreichen, die Finanzangaben *verlangt*. Hier sind IBAN, MWST-Nummer, Zahlungslink und KI-Schlüssel freiwillig; so steht es in den Hinweisen für die Prüfer.
