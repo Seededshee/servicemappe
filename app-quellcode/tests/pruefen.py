@@ -233,6 +233,7 @@ AUFTRAG = """([i,s])=>{closeDialog();S.stack=[];S.view='auftrag';S.id=i;S.asec=s
 ADMIN = ['ablage', 'auswertung', 'benutzer', 'bestellliste', 'codes', 'daten', 'finanzen', 'firma', 'geraete', 'grafik', 'kundeninfo', 'loeschen', 'mailcfg', 'mitarbeiter', 'newsletter', 'offene', 'personen', 'preise', 'produkte', 'protokoll', 'rechnungswesen', 'schulung', 'sprache', 'teamanlegen', 'umstieg']
 # Wörter, die auf Englisch gleich heissen wie auf Deutsch. Steht dort sonst noch etwas auf Deutsch, fehlt die Übersetzung in allen Sprachen
 GLEICH = set('Messenger|Admin|Service|Installation|Digital|Smart|Name|Sand|Aluminium|Rosé|Apricot|App|Code|Codes|Total|Status|Start|Newsletter|Post|Logo|Link|Person|Text|Goodwill|Reminder|Backup|Bank 2|https://…/{betrag}|April|August|September|November|Nov|sync.php|WooCommerce|Shopify|David’s APP'.split('|'))
+MARKEN = {'sync.php', 'WooCommerce', 'Shopify', 'David’s APP', 'https://…/{betrag}'}
 async def sprachen(neu):
     'Alle 32 Sprachen: jede Seite baut sich auf, keine deutschen Reste'
     g = await neu(); await g.firma_gruenden(); await g.beispiele(); wo, ganz, en = {}, {}, {}
@@ -254,7 +255,7 @@ async def sprachen(neu):
     await g.js("()=>{lsSet('davidsapp.uilang','en');uiRefresh()}"); await runde('en'); ohne = lambda t: re.sub(r'\b(CHF|EUR|Standard)\b', '', t)
     L = [[t, ganz[t]] for t in wo if re.search('[A-Za-zÄÖÜäöüß]{3}', t) and json.dumps(t, ensure_ascii=False)[1:-1] not in daten and not re.search(r', \d{4} [A-ZÄÖÜ]', t)]
     r = await g.js("""L=>{var S=APP_LANGS.map(x=>x[0]).filter(l=>l!=='de'),u=(t,l)=>{try{return !t||uiText(t,l)==null}catch(e){return true}};return {n:S.length+1,o:L.map(x=>[x[0],S.filter(l=>u(x[0],l)&&u(x[1],l)&&!/^\\S+ \\d+$/.test(x[0]))]).filter(x=>x[1].length)}}""", L)
-    deutsch = re.compile(r'[äöüß]|\b(der|die|das|und|ist|nicht|dein|mit|für|oder|wird|eine?|bitte|noch|kein|von|zum|zur|Rechnung|Auftrag|Kunde|Gerät|Datum|Seite|Betrag)\b', re.I); fehlt = [x for x in r['o'] if (len(x[1]) < 25 or deutsch.search(x[0])) and ('en' not in x[1] or x[0] in en) and x[0] not in GLEICH]   # was auf Englisch schon anders dasteht, übersetzt die Seite selbst
+    deutsch = re.compile(r'[äöüß]|\b(der|die|das|und|ist|nicht|dein|mit|für|oder|wird|eine?|bitte|noch|kein|von|zum|zur|Rechnung|Auftrag|Kunde|Gerät|Datum|Seite|Betrag)\b', re.I); fehlt = [x for x in r['o'] if (len(x[1]) < 25 or deutsch.search(x[0])) and ('en' not in x[1] or x[0] in en) and x[0] not in MARKEN and not (x[1] == ['en'] and x[0] in GLEICH)]   # was auf Englisch schon anders dasteht, übersetzt die Seite selbst
     soll(r['n'] == 32, '32 Sprachen sind da')
     for t, l in fehlt[:40]: print('::warning::Ohne Übersetzung (%s): «%s» in %s' % (wo[t], t[:120], 'allen Sprachen' if len(l) > 30 else ', '.join(l)))
     soll(len(fehlt) < 40, 'Fast alles ist übersetzt (offen: %d von %d Texten)' % (len(fehlt), len(L)))
@@ -287,6 +288,7 @@ async def briefe(neu):
     de = re.compile(r'\b(insgesamt|und|der|die|das|wurde|ist|sind|von|Rechnung|Rechnungen|Mahnung|Gutschrift|Zahlung|Restbetrag|Ihre?|Ihnen|wir|Wir|nicht|bitte)\b')
     rest = [(l, de.search(x).group(0), x[max(0, de.search(x).start() - 40):de.search(x).end() + 40]) for l, m, o in r if l not in ('de', 'nl', 'af') for x in o if de.search(x) and not (l in ('sv', 'nb', 'en') and de.search(x).group(0) in ('die',))]
     soll(not rest, 'Kein Deutsch in Briefen und E-Mails der anderen Sprachen %s' % rest[:3])
+    t = await g.js("()=>{DOCLG='it';var t=[tagLang('2026-12-15'),datumLang('2026-12-15','de')];DOCLG='de';return t}"); soll(t == ['Dienstag, 15. Dezember 2026', '15. Dezember 2026'], 'Das Datum in der App bleibt deutsch, auch nach einem italienischen Dokument %s' % t)
 
 async def boese_eingaben(neu):
     'Fremder Text (Name, Betreff, Webseite) führt nichts aus'

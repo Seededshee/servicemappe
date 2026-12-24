@@ -174,10 +174,13 @@ function uiWort(t){try{var l=uiL();if(l&&t){var r=uiText(t,l);if(r!=null)return 
 /* 2.28: In der Buchhaltung ist «Kasse» das Konto für Bargeld, sonst die Ladenkasse */
 function uiWortKonto(l){var r=uiLook('# Kasse',l);return r==null?uiText('Kasse',l):r.replace(/#\s*/,'').trim()}
 var UIL={busy:false};
+/* 2.29.2: «Von» heisst bei einem Zeitraum etwas anderes als bei einer E-Mail (Französisch «Du … au …» und «De») */
+var UI_VON={en:'From',fr:'De',es:'De',it:'Da',nl:'Van',fi:'Lähettäjä',hr:'Od',tr:'Gönderen',ru:'От кого',ar:'من',hi:'प्रेषक',ha:'Daga',yo:'Lati',ig:'Site na',pl:'Od',tl:'Mula kay',zh:'寄件人',fa:'از',sv:'Från',nb:'Fra',is:'Frá',cs:'Od',sk:'Od',sl:'Od',mk:'Од',ja:'差出人',th:'จาก',af:'Van',zu:'Kusuka ku',st:'Ho tswa ho',xh:'Ukusuka ku'},UI_VONW={fr:'De',es:'De',fi:'Lähtövaluutta',ja:'変換元',ru:'Из',tr:'Kaynak'};
+function uiVon(p,l){var e=p.closest&&p.closest('label,dl,table');if(e){if(e.querySelector('#dsVon,#kmFrom,#mcFrom,#kmRsVon')||/(^| )(pekv|srvpakete)( |$)/.test(e.className)||e.closest('.mailview'))return UI_VON[l]||uiLook('Absender',l);if(e.querySelector('#wrVon')&&UI_VONW[l])return UI_VONW[l]}return uiText('Von',l)}
 function uiNode(n,l){var v=n.nodeValue;if(!v||!/[A-Za-zÄÖÜäöü]{2}/.test(v))return;var p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName))return;
   if(p.closest&&p.closest('.notr,[contenteditable="true"],.ProseMirror'))return;
   if(n.__uiDe!=null&&n.__uiOut===v)return;
-  var m=/^(\s*)([\s\S]*?)(\s*)$/.exec(v),core=m[2].replace(/\s+/g,' ');var r=core==='Kasse'&&p.closest('#bilCard,.bilk')?uiWortKonto(l):/^(OPTION|TD|TH|text)$/.test(p.tagName)&&(UI_MN.indexOf(core)>=0||UI_MK.indexOf(core)>=0)?uiMonat(core,l):uiText(core,l);
+  var m=/^(\s*)([\s\S]*?)(\s*)$/.exec(v),core=m[2].replace(/\s+/g,' ');var r=core==='Kasse'&&p.closest('#bilCard,.bilk')?uiWortKonto(l):core==='Von'?uiVon(p,l):/^(OPTION|TD|TH|text)$/.test(p.tagName)&&(UI_MN.indexOf(core)>=0||UI_MK.indexOf(core)>=0)?uiMonat(core,l):uiText(core,l);
   if(r!=null&&r!==core){if(p.tagName==='OPTION'&&!p.hasAttribute('value'))p.setAttribute('value',core);n.__uiDe=v;var out=(m[1]&&uiPunktAnfang(r,l)?'':m[1])+r+m[3];n.__uiOut=out;n.nodeValue=out}}
 /* 2.28: Arabisch und Persisch: Beträge (1'351.25), Telefonnummern (079 456 78 90), Nummern (00041-I) und Zeitangaben (0:30 h · CHF 25.00)
    setzt der Browser sonst stückweise von rechts nach links («351.25'1», «90 78 456 079»). Zwei unsichtbare Zeichen (LRI, PDI) halten sie zusammen. */

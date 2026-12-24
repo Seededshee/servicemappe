@@ -161,7 +161,7 @@ async function pdfRender(bytes,box){
       var c=document.createElement('canvas');c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);c.className='pvpage';c.setAttribute('role','img');c.setAttribute('aria-label','Seite '+i+' von '+doc.numPages);
       box.appendChild(c);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}
     try{doc.destroy()}catch(e){}
-  }catch(e){console.error(e);if(box.dataset.tok===tok)box.innerHTML='<div class="note warn">Die Vorschau lässt sich hier nicht anzeigen'+(e&&e.message==='alt'?', der Browser ist zu alt':'')+'. Mit „Laden“ öffnest du das PDF in der PDF-App.</div>'}
+  }catch(e){console.error(e);if(box.dataset.tok===tok)box.innerHTML='<div class="note warn">Die Vorschau lässt sich hier nicht anzeigen'+(e&&e.message==='alt'?', der Browser ist zu alt':'')+'. Mit „Herunterladen“ öffnest du das PDF in der PDF-App.</div>'}
 }
 var DOC_CAT={servicerapport:'auftrag',infoblatt:'auftrag',zwischenbericht:'auftrag',gutschrift:'rechnung',teilrechnung:'rechnung',telefon:'auftrag',kv:'kv',eu:'kv',rechnung:'rechnung',auftragsinfos:'auftrag'};
 var DOC_FILTER=[['alle','Alle'],['auftrag','Aufträge'],['kv','KV und Erste Übersichten'],['rechnung','Rechnungen'],['mahnung','Mahnungen'],['mail','E-Mails'],['anlage','Unterlagen']];

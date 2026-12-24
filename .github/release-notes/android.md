@@ -1,3 +1,8 @@
+## Neu in 2.29.2
+- **Datum:** Nach einem Dokument in einer anderen Sprache standen die Monate auf «Heute», im Kalender und im Verlauf in jener Sprache («Donnerstag, 24. dicembre 2026»), auch in der deutschen App. Behoben. Ebenso stehen die Antwort-Knöpfe beim Kostenvoranschlag jetzt in der Sprache der App und nicht mehr in der des Kunden.
+- **Hinweise in anderen Sprachen** nennen die Knöpfe jetzt genau so, wie sie heissen (rund 490 Stellen). «Von» heisst beim Schreiben einer E-Mail nicht mehr gleich wie bei einem Zeitraum.
+- Einfach darüber installieren, die Daten bleiben. Der Abgleich mit Geräten auf 2.26 bis 2.29 läuft weiter, die sync.php ist unverändert.
+
 ## Neu in 2.29.1
 - **Andere Sprachen aufgeräumt:** Der Knopf zum Herunterladen eines PDFs hiess in allen anderen Sprachen «Shop», und der Tag im Kalender mischte Deutsch mit der Sprache des letzten Dokuments. Beides ist behoben. Auch Monate in Tabellen und Auswahlen, Anreden, Auftragsnummern, freie Tage, die Art des Versands und die Hinweise zur Bilanz stehen jetzt in der gewählten Sprache.
 - **Briefe, Mahnungen und E-Mails an Kunden** sind in allen 30 weiteren Sprachen neu in ganzen Sätzen geschrieben. Bisher setzte die App sie aus Stücken zusammen: «notre factures», falsche Endungen und einzelne deutsche Wörter («insgesamt») waren die Folge. Auch die Gutschrift, die Zeile «Versand / Rücksendung», der Satz zum Materialaufschlag und das Beiblatt zum Service-Auftrag stehen jetzt in der Sprache des Kunden.

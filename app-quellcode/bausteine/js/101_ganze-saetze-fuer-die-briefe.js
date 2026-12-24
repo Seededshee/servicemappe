@@ -367,4 +367,6 @@ var BR_BEI={en:['SUPPLEMENT','Further material','# more items: supplement page 3
 /* kürzere Überschriften im Service-Auftrag, damit sie in ihre Spalte passen; «Nr.» im Kopf */
 (function(){try{var V={it:'Preparazione hh:mm',st:'Boitokisetso hh:mm',tl:'Paghahanda hh:mm',xh:'Amalungiselelo hh:mm',zu:'Amalungiselelo hh:mm'};Object.keys(V).forEach(function(l){if(DOC_I18N[l])DOC_I18N[l]['Vorarbeit hh:mm']=V[l]});
   Object.keys(BR_BEI).forEach(function(l){var D=DOC_I18N[l];if(D&&!Object.prototype.hasOwnProperty.call(D,'Nr.'))D['Nr.']=BR_BEI[l][3].trim()})}catch(e){}})();
+/* 2.29.2: Beschriftungen der App selbst: nicht in der Sprache des Kunden (Knöpfe «Ausführung», «Verwertung» beim Kostenvoranschlag) */
+function aufDe(f){var l=DOCLG;DOCLG='de';try{return f()}finally{DOCLG=l}}
 

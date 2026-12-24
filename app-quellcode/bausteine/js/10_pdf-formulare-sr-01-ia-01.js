@@ -189,6 +189,7 @@ function datumLang(iso,lg){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||'');if(!m
   if(lg==='tr'){var mt=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];return (+m[3])+' '+mt[+m[2]-1]+' '+m[1]}
   if(lg==='it'){var mi=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];return (+m[3]===1?'1°':(+m[3]))+' '+mi[+m[2]-1]+' '+m[1]}
   if(lg==='en'){var me=['January','February','March','April','May','June','July','August','September','October','November','December'];return (+m[3])+' '+me[+m[2]-1]+' '+m[1]}
+  if(lg==='de')return (+m[3])+'. '+['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'][+m[2]-1]+' '+m[1];
   var mn=[t_('Januar'),t_('Februar'),t_('März'),t_('April'),t_('Mai'),t_('Juni'),t_('Juli'),t_('August'),t_('September'),t_('Oktober'),t_('November'),t_('Dezember')];return (+m[3])+'. '+mn[+m[2]-1]+' '+m[1]}
 /* snap: {kunde, auftrag:{nr}, einsatz:{type,lauf,datum,staff,...}, data:{...}} */
 async function buildInfoblattPdf(snap){

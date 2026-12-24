@@ -194,7 +194,7 @@ function kalkHTMLBasis(h){if(kvEntfaellt(h))return kvFallHTML(h);
     '<div class="actions" style="margin-top:16px"><button class="btn primary" data-act="doc-make" data-typ="'+(eu?'eu':'kv')+'"'+(on?'':' disabled')+'>'+I.pdf+(eu?'Erste Übersicht als PDF':'KV als PDF')+'</button><button class="btn" data-act="kv-mail"'+(on?'':' disabled')+'>'+I.mail+'Per E-Mail mit PDF senden</button></div>';
   if(!eu){var rm=replyMail();
     hd+='<p class="hint" style="margin:8px 0 0">'+(rm?'Die Antwort-Links im PDF öffnen eine E-Mail an <b>'+esc(rm)+'</b>.':'<span style="color:var(--warn)">Im Profil ist noch keine E-Mail-Adresse hinterlegt. Ohne sie enthält das PDF keine Antwort-Links.</span>')+' <button class="linkbtn inline" data-act="profil">Im Profil ändern</button></p>'+
-      '<p class="lab" style="margin:16px 0 4px">Antwort des Kunden</p><div class="actions">'+kvOptionen(art,1,kv.versand).map(function(o){return '<button class="btn'+(ant===o[0]?' primary':'')+'" data-act="kv-antw" data-v="'+o[0]+'"'+(on?'':' disabled')+'>'+esc(o[1])+'</button>'}).join('')+(ant?'<button class="btn" data-act="kv-antw" data-v="">Zurücksetzen</button>':'')+'</div>'}
+      '<p class="lab" style="margin:16px 0 4px">Antwort des Kunden</p><div class="actions">'+aufDe(function(){return kvOptionen(art,1,kv.versand)}).map(function(o){return '<button class="btn'+(ant===o[0]?' primary':'')+'" data-act="kv-antw" data-v="'+o[0]+'"'+(on?'':' disabled')+'>'+esc(o[1])+'</button>'}).join('')+(ant?'<button class="btn" data-act="kv-antw" data-v="">Zurücksetzen</button>':'')+'</div>'}
   return hd+'</div>';
 }
 function kvTotHTML(h){var kv=h.kv||{},t=kvTotals(h),g=isEU(h)?0:kvGebuehrFuer(h);
