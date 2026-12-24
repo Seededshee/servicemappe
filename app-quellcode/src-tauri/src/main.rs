@@ -32,7 +32,50 @@ fn app_quelle() -> &'static str {
     ""
 }
 
+/// Windows zeigt die App mit WebView2 an. Das gehört zu Windows 11 und fast jedem Windows 10; die Setup-Datei lädt es sonst nach,
+/// der Microsoft Store nicht. Fehlt es, sagt die App verständlich, was zu tun ist, statt ohne ein Wort nicht zu starten.
+#[cfg(windows)]
+fn webview_fehlt() -> bool {
+    if tauri::webview_version().is_ok() {
+        return false;
+    }
+    #[link(name = "user32")]
+    extern "system" {
+        fn MessageBoxW(fenster: *mut std::ffi::c_void, text: *const u16, titel: *const u16, art: u32) -> i32;
+    }
+    #[link(name = "shell32")]
+    extern "system" {
+        fn ShellExecuteW(
+            fenster: *mut std::ffi::c_void,
+            was: *const u16,
+            datei: *const u16,
+            angaben: *const u16,
+            ordner: *const u16,
+            zeigen: i32,
+        ) -> *mut std::ffi::c_void;
+    }
+    let w = |t: &str| t.encode_utf16().chain(std::iter::once(0)).collect::<Vec<u16>>();
+    let (text, titel, oeffnen, adresse) = (
+        w("Für David’s APP fehlt «Microsoft Edge WebView2». Nach dem Klick auf OK öffnet sich der Download von Microsoft. Bitte installieren und die App neu starten.\n\nDavid’s APP needs “Microsoft Edge WebView2”. Click OK to open the download from Microsoft, install it and start the app again."),
+        w("David’s APP"),
+        w("open"),
+        w("https://go.microsoft.com/fwlink/p/?LinkId=2124703"),
+    );
+    let leer = std::ptr::null_mut();
+    const OK_ABBRECHEN_HINWEIS: u32 = 0x1 | 0x40;
+    unsafe {
+        if MessageBoxW(leer, text.as_ptr(), titel.as_ptr(), OK_ABBRECHEN_HINWEIS) == 1 {
+            ShellExecuteW(leer, oeffnen.as_ptr(), adresse.as_ptr(), std::ptr::null(), std::ptr::null(), 1);
+        }
+    }
+    true
+}
+
 fn main() {
+    #[cfg(windows)]
+    if webview_fehlt() {
+        return;
+    }
     tauri::Builder::default()
         // Nur einmal offen: Ein zweiter Start öffnet kein zweites Fenster, sondern holt das offene nach vorne
         // (zwei Fenster würden gleichzeitig in dieselben Daten schreiben). Muss das erste Plugin sein.

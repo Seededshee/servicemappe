@@ -10,7 +10,7 @@ name: Mac-App bauen
 on:
   push:
     branches: ['**']
-    paths-ignore: ['**.md', 'anleitungen/**', 'infos/**', 'app-quellcode/tests/**', 'LICENSE', '*.apk', '*.exe', '*.dmg', 'app-quellcode/android-res/**', 'app-quellcode/scripts/android-anpassen.sh', 'app-quellcode/capacitor.config.json', 'app-quellcode/package.json', '.github/workflows/android.yml', '.github/workflows/windows.yml']
+    paths-ignore: ['**.md', 'anleitungen/**', 'infos/**', 'app-quellcode/tests/**', 'LICENSE', '*.apk', '*.exe', '*.dmg', 'app-quellcode/android-res/**', 'app-quellcode/scripts/android-anpassen.sh', 'app-quellcode/capacitor.config.json', 'app-quellcode/package.json', '.github/workflows/android.yml', '.github/workflows/windows.yml', 'app-quellcode/windows-store/**', '.github/workflows/windows-store.yml']
   workflow_dispatch:
     inputs:
       runner:

@@ -1,0 +1,79 @@
+# Baut das Paket (MSIX) für den Microsoft Store, installiert es auf einem frischen Windows, bedient die App darin und prüft es mit
+# dem Prüfprogramm von Microsoft (Windows App Certification Kit). Startet nur von Hand: Actions › «Paket für den Microsoft Store» › Run workflow.
+# Ergebnis: das Artefakt «Store-Paket-<Version>» am Ende des Laufs. Hochladen und einreichen: app-quellcode/windows-store/LIESMICH.md.
+name: Paket für den Microsoft Store
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  msix:
+    runs-on: windows-latest
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: bash
+        working-directory: app-quellcode
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: App-Datei aus den Bausteinen bauen
+        run: python bausteine/bauen.py
+
+      - name: Rust aktualisieren
+        run: rustup update stable --no-self-update && rustup default stable
+
+      - name: Rust-Zwischenspeicher
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app-quellcode/src-tauri -> target
+
+      - name: Version lesen
+        id: ver
+        run: |
+          V=$(grep -o 'name="servicemappe-version" content="[^"]*"' www/index.html | head -1 | sed 's/.*content="//;s/"$//')
+          echo "version=$V" >> "$GITHUB_OUTPUT"; echo "App-Version: $V"
+
+      - name: App-Datei prüfen (Unterschrift des Herausgebers)
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: bash scripts/app-unterschrift.sh
+
+      # Eigene Kennung, damit die Version aus dem Store und die aus der Setup-Datei nicht in dieselben Daten schreiben
+      - name: Programm bauen
+        run: npx --yes @tauri-apps/cli@^2 build --no-bundle --config windows-store/tauri.store.conf.json --config "{\"version\":\"${{ steps.ver.outputs.version }}\"}"
+
+      - name: Paket schnüren
+        shell: pwsh
+        run: ./windows-store/paket.ps1 -Version "${{ steps.ver.outputs.version }}"
+
+      - name: Installieren, starten, bedienen, entfernen
+        shell: pwsh
+        run: ./windows-store/pruefen.ps1 -Paket "ausgabe/Davids-APP-${{ steps.ver.outputs.version }}-Store.msix"
+
+      - name: Prüfprogramm von Microsoft
+        shell: pwsh
+        continue-on-error: true
+        timeout-minutes: 20
+        run: ./windows-store/zertifizierung.ps1 -Paket "ausgabe/Davids-APP-${{ steps.ver.outputs.version }}-Store.msix"
+
+      - name: Paket ablegen
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: Store-Paket-${{ steps.ver.outputs.version }}
+          path: |
+            app-quellcode/ausgabe/*.msix
+            app-quellcode/ausgabe/bilder/*
+            app-quellcode/ausgabe/*.xml
+            app-quellcode/ausgabe/*.html
+          retention-days: 30

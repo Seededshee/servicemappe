@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vorlage für das Paket im Microsoft Store. paket.ps1 setzt die Werte zwischen @…@ ein (angaben.json und die Version der App). -->
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         IgnorableNamespaces="uap rescap">
+  <Identity Name="@NAME@" Publisher="@PUBLISHER@" Version="@VERSION@" ProcessorArchitecture="x64"/>
+  <Properties>
+    <DisplayName>@ANZEIGENAME@</DisplayName>
+    <PublisherDisplayName>@HERAUSGEBER@</PublisherDisplayName>
+    <Description>Kunden, Aufträge, Termine, Rechnungen, Buchhaltung und Team für kleine Firmen</Description>
+    <Logo>Bilder\StoreLogo.png</Logo>
+  </Properties>
+  <Resources>
+    <!-- Sesotho (st) kennt der Store nicht; in der App ist es dabei -->
+@SPRACHEN@
+  </Resources>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0"/>
+  </Dependencies>
+  <Capabilities>
+    <Capability Name="internetClient"/>
+    <rescap:Capability Name="runFullTrust"/>
+  </Capabilities>
+  <Applications>
+    <Application Id="App" Executable="DavidsAPP.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="@ANZEIGENAME@" Description="Kunden, Aufträge, Termine, Rechnungen, Buchhaltung und Team für kleine Firmen"
+                          BackgroundColor="#0E5F69" Square150x150Logo="Bilder\Kachel150.png" Square44x44Logo="Bilder\Symbol44.png">
+        <uap:DefaultTile ShortName="@ANZEIGENAME@" Square71x71Logo="Bilder\Kachel71.png" Wide310x150Logo="Bilder\Kachel310x150.png" Square310x310Logo="Bilder\Kachel310.png">
+          <uap:ShowNameOnTiles>
+            <uap:ShowOn Tile="square150x150Logo"/>
+            <uap:ShowOn Tile="wide310x150Logo"/>
+            <uap:ShowOn Tile="square310x310Logo"/>
+          </uap:ShowNameOnTiles>
+        </uap:DefaultTile>
+      </uap:VisualElements>
+    </Application>
+  </Applications>
+</Package>
