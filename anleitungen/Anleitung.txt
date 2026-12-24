@@ -1,4 +1,4 @@
-DAVID’S APP 2.28.0 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.28.1 – AUSFÜHRLICHE ANLEITUNG
 ========================================
 Stand: 24. Dezember 2026
 
@@ -257,9 +257,10 @@ Zu einem bestehenden Team kommst du stattdessen über
 
 8. DIE CODES DES TEAMS
 ----------------------
-Freiwillig, für Teams sinnvoll: Du erzeugst einmal zwei Codes für das
+Freiwillig, für Teams sinnvoll: Du erzeugst einmal die Codes für das
 ganze Team. Wer allein arbeitet, braucht sie nicht; dann genügt der
-Wiederherstellungscode aus Kapitel 7.
+Wiederherstellungscode aus Kapitel 7. Zwei davon sind für den Alltag
+wichtig:
 
   Generalschlüssel (20 Zeichen)
     Notfall: neues Admin-Passwort setzen («Notfall mit
@@ -271,15 +272,23 @@ Wiederherstellungscode aus Kapitel 7.
 
 So geht’s:
   1. Oben erscheint «Noch keine eigenen Codes» › «Jetzt erzeugen».
-  2. Beide Codes von Hand auf Papier notieren, dazu Kennung und
+  2. Alle Codes von Hand auf Papier notieren, dazu Kennung und
      Datum.
-  3. «Notiert, weiter», dann beide Codes zur Kontrolle abtippen
-     und «Codes ändern».
+  3. «Notiert, weiter», dann Generalschlüssel und
+     Wiederherstellungsschlüssel zur Kontrolle abtippen und «Codes
+     ändern».
 
 Die Codes erscheinen nur dieses eine Mal. Neue Codes gibt es unter
 Admin › Codes (dafür braucht es die bisherigen).
 Zettel sicher aufbewahren (Tresor). Nie fotografieren, nie per
 Mail oder Chat senden.
+
+Die drei übrigen sind für den Notfall: Der Löschcode löscht nach
+einer Rückfrage alle Daten auf einem Gerät. Der Schein-Löschcode tut
+dasselbe sofort und ohne Rückfrage, falls dich jemand zwingt; die App
+sieht danach aus wie neu. Der Schein-Geräteschlüssel macht ein Gerät
+nur zum Schein zum Hauptgerät. Backup oder Abgleich bringen
+gelöschte Daten zurück.
 
 Unter Admin › Daten & Archiv erstellt die App zusätzlich ein
 vertrauliches Sicherheits-Merkblatt mit allen Spezialfunktionen
@@ -664,9 +673,31 @@ Eingang von Webseite und Shop (ab 2.18)
     Werbung oder Tests auf allen Geräten.
   Lehrlinge sehen den Eingang nicht.
 
+Verkauf im Laden
+  1. + › Laden › Verkauf. Kunden wählen oder «Anonym, ohne Kunde».
+  2. Artikel aus dem Katalog oder von Hand eintragen, bei Bedarf mit
+     Rabatt.
+  3. Karte oder Bargeld wählen, «Zahlung im Shop erfassen».
+  4. «Rechnung / Quittung drucken»: Ist alles bezahlt, trägt der
+     Beleg den Stempel «Gezahlt» und keinen Einzahlungsschein; für
+     Laufkunden ist er eine einzige Seite (ab 2.28.1).
+  5. «Auftrag abschliessen». Der Verkauf gilt als bezahlt und zählt
+     zum Umsatz und zur MWST.
+  Mit «Heimlieferung» bleibt der Verkauf offen, bis die Ware beim
+  Kunden ist; dann geht auch «Auf Rechnung».
+
+Zeiterfassung
+  Kommen, Pause und Feierabend auf «Heute» stempeln oder unter
+  Zeiterfassung von Hand eintragen. Die Arbeitstage wählt der Admin
+  unter Admin › Mitarbeiter › Arbeitszeit, für die Firma und für jede
+  Person (Montag bis Sonntag, ab 2.28.1). Das Soll zählt ab dem
+  ersten Eintrag. Feiertage: für Firmen in der Schweiz und in
+  Liechtenstein mit einem Tipp die Liste des Kantons Zürich, sonst
+  eigene eintragen.
+
 Weitere Funktionen
   Kalender, Pendenzen (Rückruf, Support, Reklamation mit Frist),
-  Zeiterfassung, Spesen, Katalog (Produkte und Dienstleistungen).
+  Spesen, Katalog (Produkte und Dienstleistungen).
 
 
 13. BÜRO: AUFWAND, RECHNUNG, ZAHLUNGEN, BUCHHALTUNG
@@ -924,9 +955,9 @@ F: Dokumente zeigen keinen oder einen falschen Absender.
 A: Firmenname und Adresse fehlen oder stehen noch auf dem Muster:
    Admin › Bilanz & Firma › Firma.
 
-F: Die App startet auf Windows 10 mit leerem Fenster.
-A: WebView2 fehlt. Bei Microsoft «Edge WebView2 Runtime»
-   installieren und die App neu starten.
+F: Windows meldet, dass «Microsoft Edge WebView2» fehlt.
+A: OK drücken, der Download von Microsoft öffnet sich. Installieren
+   und die App neu starten.
 
 F: Passwort vergessen.
 A: Anmeldeseite › «Passwort vergessen?» mit dem

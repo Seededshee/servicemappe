@@ -23,7 +23,7 @@ async function letterDoc(lg,st,mail){if(lg&&lg!=='de')setDocLg(lg);
     var yy=ay-14;adresseZeilen(k).forEach(function(z){p.drawText(w.clean(z),{x:ax,y:yy,size:10.5,font:F.r,color:w.ink});yy-=13.5});w.y=w.H-98*mm};
   w.link=function(x,y,ww,hh,url){var c=doc.context,ref=c.register(c.obj({Type:'Annot',Subtype:'Link',Rect:[x,y,x+ww,y+hh],Border:[0,0,0],A:{Type:'Action',S:'URI',URI:PDFLib.PDFString.of(url)}})),key=PDFLib.PDFName.of('Annots'),ex=w.page.node.lookup(key);if(ex&&ex.push)ex.push(ref);else w.page.node.set(key,c.obj([ref]))};
   w.footLines=function(){return [w.clean([st.firma,st.kStrasse+' '+st.kHausnr,st.kPlz+' '+st.kOrt,'T '+st.telefon].join(' · ')),
-    w.clean(st.adresse2+(st.uid?(w.EN?' · VAT no. ':t_(' · MWST-Nr. '))+st.uid:'')+(w.mail?' · '+w.mail:'')+(st.web?' · '+st.web:''))]};
+    w.clean((st.adresse2+(st.uid?(w.EN?' · VAT no. ':t_(' · MWST-Nr. '))+st.uid:'')+(w.mail?' · '+w.mail:'')+(st.web?' · '+st.web:'')).replace(/^\s*·\s*/,''))]};
   w.footer=function(skip){var n=w.pages.length,fl=w.footLines();w.pages.forEach(function(p,i){if(skip&&skip(i,n,p))return;
     p.drawLine({start:{x:w.L,y:18*mm},end:{x:w.R,y:18*mm},thickness:0.4,color:rgb(0.78,0.78,0.78)});
     p.drawText(fl[0],{x:w.L,y:14*mm,size:7,font:F.r,color:w.grey});p.drawText(fl[1],{x:w.L,y:10.5*mm,size:7,font:F.r,color:w.grey});
@@ -125,7 +125,7 @@ async function buildRechnungPdf(snap){
   var _ti=stf?stufeLabel(stf,snap.lang)+(snap.mahnNr?' '+snap.mahnNr:'')+' · '+(EN?'Invoice ':t_('Rechnung '))+(re.nr||''):(EN?'Invoice ':t_('Rechnung '))+(re.nr||'');
   if(w.FS)smSpaced(w.page,w.clean(_ti.toUpperCase()),L,w.y,8.8,w.FS.b,w.steD,1.6);else w.text(_ti,L,9.5,'b',w.grey);w.gap(16);
   var info=stf?[[EN?'Invoice date':t_('Rechnungsdatum'),fmtDate(re.datum)],[stufeLabel(stf,snap.lang)+(EN?' dated':t_(' vom')),fmtDate(snap.brief.datum)],[EN?'New due date':t_('Neu zahlbar bis'),fmtDate(snap.brief.faellig)],[EN?'Order':t_('Auftrag'),snap.auftrag.nr||'–']]:
-    [[EN?'Invoice date':t_('Rechnungsdatum'),fmtDate(re.datum)],[EN?'Payable by':t_('Zahlbar bis'),fmtDate(snap.brief.faellig)],[EN?'Order':t_('Auftrag'),snap.auftrag.nr||'–'],[EN?'Customer no.':t_('Kunden-Nr.'),snap.kunde&&snap.kunde.kundenNr||'–']];
+    [[EN?'Invoice date':t_('Rechnungsdatum'),fmtDate(re.datum)],snap.voll===2?[EN?'Already paid':t_('Bereits bezahlt'),re.anzahlungAm?fmtDate(re.anzahlungAm):'CHF '+chf(+re.anzahlung||0)]:[EN?'Payable by':t_('Zahlbar bis'),snap.voll?'–':fmtDate(snap.brief.faellig)],[EN?'Order':t_('Auftrag'),snap.auftrag.nr||'–'],[EN?'Customer no.':t_('Kunden-Nr.'),snap.kunde&&snap.kunde.kundenNr||'–']];
   var cw=(R-L)/4;info.forEach(function(p,i){if(w.FS){w.label(p[0],L+i*cw,w.y);w.page.drawText(w.clean(p[1]),{x:L+i*cw,y:w.y-13.5,size:10.8,font:F.r,color:w.ink})}else{w.page.drawText(w.clean(p[0]),{x:L+i*cw,y:w.y,size:7.5,font:F.r,color:w.grey});w.page.drawText(w.clean(p[1]),{x:L+i*cw,y:w.y-12,size:10,font:F.r,color:w.ink})}});w.gap(w.FS?32:30);
   var _ger=(snap.auftrag&&snap.auftrag.geraete)?(EN?'Device: ':t_('Gerät: '))+snap.auftrag.geraete:'';   /* 1.72: nie zwei graue Zeilen hintereinander */
   w.para(adresseZeilen(snap.kunde).join(', ')+(!re.betreff&&_ger?' · '+_ger:''),8.5,{color:w.grey});w.gap(4);
@@ -133,16 +133,16 @@ async function buildRechnungPdf(snap){
   pdfCalc(w,calc.pos,t,{rabatt:re.rabatt,tailPlus:rechTail(re,snap)});
   w.gap(4);
   var _anz=+re.anzahlung||0,_teil=snap.teilrechnungen||[];
-  if(_anz>0||_teil.length){w.gap(2);
+  if(_anz>0||_teil.length){w.gap(2);if(snap.voll===2)w.need(60);var _y0=w.y,_s0=w.page;
     var _pl=function(l,v,b){if(w.FS)w.amount(l,v,b);else w.para(l+': '+v,b?11:10,b?{font:'b'}:{})};   /* 1.68: Beträge rechtsbündig */
     if(_anz>0){if(Array.isArray(re.zahlZeilen)&&re.zahlZeilen.length)re.zahlZeilen.forEach(function(z){_pl(z.t,'– CHF '+chf(+z.chf||0))});else _pl((EN?'Deposit received':t_('Anzahlung erhalten'))+(re.anzahlungAm?(EN?' (on ':t_(' (am '))+fmtDate(re.anzahlungAm)+')':''),'– CHF '+chf(_anz))}
     _teil.forEach(function(x,i){_pl((EN?'Partial invoice ':t_('Teilrechnung '))+(i+1)+(x.grund?' ('+x.grund+')':''),'– CHF '+chf(+x.betrag||0))});
     var _dedu=re._abzugTotal!=null?re._abzugTotal:_anz,_rest=Math.max(0,r2(t.total-_dedu));
-    _pl((EN?'Amount due':(re.zahlZeilen&&re.zahlZeilen.length?(_rest>0?t_('Noch offen'):t_('Vollständig bezahlt, vielen Dank. Offen')):t_('Restbetrag'))),'CHF '+chf(_rest),true);w.gap(4)}
+    _pl((EN?(snap.voll===2?'Paid in full, thank you. Due':'Amount due'):(re.zahlZeilen&&re.zahlZeilen.length?(_rest>0?t_('Noch offen'):t_('Vollständig bezahlt, vielen Dank. Offen')):t_('Restbetrag'))),'CHF '+chf(_rest),true);w.gap(4);if(snap.voll===2&&w.page===_s0){var _sb=reStempel(w,re.anzahlungAm?fmtDate(re.anzahlungAm):fmtDate(re.datum),_y0);if(w.y>_sb-15)w.y=_sb-15}}
   if(stf&&re._mahn)mahnZeilenPdf(w,re._mahn,EN,stf);   /* 1.74 */
   if(re.pers&&re.pers.n&&(re.positionen||[]).some(function(p){return posKat(p)==='d'})){w.para(persZeileDoc(re.pers,EN),9.5);w.gap(4)}if(re.bemerkung){w.para(re.bemerkung,9.5);w.gap(4)}
   var zq=snap.qr?'':(st.iban?QRB.fmtIban(st.iban):'');
-  w.para(EN?((stf?'Please pay the outstanding amount by '+fmtDate(snap.brief.faellig):'Payable within '+st.zahlungsfrist+' days')+'.'+(snap.qr?' Please use the QR payment part below.':(zq?' IBAN '+zq+', '+st.firma+'.':''))):
+  if(!snap.voll)w.para(EN?((stf?'Please pay the outstanding amount by '+fmtDate(snap.brief.faellig):'Payable within '+st.zahlungsfrist+' days')+'.'+(snap.qr?' Please use the QR payment part below.':(zq?' IBAN '+zq+', '+st.firma+'.':''))):
     ((stf?t_('Bitte bezahlen Sie den offenen Betrag bis zum ')+fmtDate(snap.brief.faellig):t_('Zahlbar innert ')+st.zahlungsfrist+t_(' Tagen'))+'.'+(snap.qr?t_(' Bequem zahlen Sie mit dem QR-Zahlteil unten.'):(zq?t_(' IBAN ')+zq+', '+st.firma+'.':''))),9.5);
   if(re.showChangeNote){w.gap(6);w.need(30);var small=EN?'Note: After this invoice was first issued, changes have occurred, for example through follow-up orders or customer requests. They are within the agreed scope of the order.':t_('Vermerk: Nach der ersten Ausstellung dieser Rechnung haben sich Änderungen ergeben, etwa durch Nachbestellungen oder Wünsche des Kunden. Sie liegen im vereinbarten Rahmen des Auftrags.');
     w.page.drawRectangle({x:L,y:w.y-3,width:7,height:7,borderColor:w.ink,borderWidth:0.6});
@@ -166,7 +166,7 @@ async function buildKvPdf(snap){
   w.para((snap.docNr?[titel+' '+snap.docNr,ger]:[titel,(!eu&&nr)?(EN?'Order ':t_('Auftrag '))+nr:'',ger]).filter(Boolean).join(' · '),11,{font:'b',lh:15});
   w.para((eu?(EN?'Non-binding cost estimate':t_('Unverbindliche Kostenschätzung')):(snap.fall?kvFallSub(snap.fall,EN):(EN?'Binding quotation':t_('Verbindlicher Kostenvoranschlag'))))+
     (eu?'':(EN?'. This offer is binding for 30 days. Possible surcharges or delays caused by suppliers are not covered.':t_('. Das Angebot ist 30 Tage verbindlich. Mögliche Aufschläge oder Verzögerungen durch Lieferanten bleiben dabei aussen vor.'))),9,{color:w.grey});   /* 1.72: ein Absatz statt zwei */
-  w.gap(10);w.para(anredeZeile(k)+',',10);w.gap(4);
+  w.gap(10);w.para(anredeZeile(k,snap.lang||'de')+',',10);w.gap(4);
   var intro;
   if(eu)intro=EN?'Thank you for your enquiry. As requested, we are sending you an initial, non-binding overview of the costs to be expected.':t_('vielen Dank für Ihre Anfrage. Gerne senden wir Ihnen eine erste, unverbindliche Übersicht über die zu erwartenden Kosten.');
   else if(art==='bestellung')intro=EN?'Thank you for your enquiry and for the trust you place in us. We are pleased to submit the following quotation.':t_('herzlichen Dank für Ihre Anfrage und das Vertrauen, das Sie uns entgegenbringen. Gerne unterbreiten wir Ihnen den folgenden Kostenvoranschlag.');

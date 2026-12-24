@@ -72,7 +72,7 @@ leistPhrase=function(ctx,EN){if(ctx&&ctx.vertrag)return {obj:'',pruef:''};return
 /* Rechnungsbrief, Titel und Einheit für Vertragsrechnungen */
 var briefVorschlagV225=briefVorschlag;
 briefVorschlag=function(a,re,t,st){if(!(a&&a.vertragId))return briefVorschlagV225.apply(this,arguments);
-  var k=kundeOf(a),z=a.vertragZeit||{},en=aLang(a)==='en',qr=st.iban&&QRB.ibanValid(st.iban),p=[anredeZeile(k)+','],zr=(z.von&&z.bis)?fmtDate(z.von)+' – '+fmtDate(z.bis):'';
+  var k=kundeOf(a),z=a.vertragZeit||{},en=aLang(a)==='en',qr=st.iban&&QRB.ibanValid(st.iban),p=[anredeZeile(k,DOCLG)+','],zr=(z.von&&z.bis)?fmtDate(z.von)+' – '+fmtDate(z.bis):'';
   if(en){p.push('Thank you for your trust. Under our maintenance contract, we are invoicing the following period: '+zr+'.');
     p.push('For our services we invoice you CHF '+chf(t.total)+'. You will find the details on the following page'+(qr?', and the payment part with QR code at the bottom of the page':'')+'.');
     p.push('We will arrange the maintenance visit itself with you as usual.');

@@ -91,7 +91,7 @@ David’s APP is an offline business app. It needs no online account and no logi
 How to test:
 1. Start the app and choose “English”.
 2. “Create new team”: enter any first and last name and the password Demo-Pass1! twice, then “Set up admin”.
-3. The app shows a recovery code. Click “Is backed up”.
+3. The app shows a recovery code. Click “I have saved it”.
 4. On the page “Today”, “Start with sample data” fills the app with sample customers, orders and invoices. They can be deleted again with one click.
 
 About the package: this is a packaged Win32 desktop app (Tauri, displayed with Microsoft Edge WebView2). It therefore uses the capability runFullTrust. It installs no drivers, services or other software. In the Store version the app does not update itself; new versions come only from the Store.

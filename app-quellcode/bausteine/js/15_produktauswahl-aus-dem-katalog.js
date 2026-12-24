@@ -170,7 +170,7 @@ function reMitLeistung(re){try{return ((re&&re.positionen)||[]).some(function(p)
 function briefVorschlag(a,re,t,st){
   if(aLang(a)==='en')return briefVorschlagEn(a,re,t,st);
   var k=kundeOf(a),es=einsaetzeOf(a),last=es[es.length-1],art=auftragArt(a),geraet=reGeraet(a),datum=last&&last.f&&last.f.datum?fmtDate(last.f.datum):'';
-  var p=[anredeZeile(k)+','];
+  var p=[anredeZeile(k,DOCLG)+','];
   var dank=t_('herzlichen Dank für Ihren Auftrag und das Vertrauen, das Sie uns entgegenbringen.');
   if(art==='installation')p.push(dank+t_(' Es war uns eine Freude, ')+(datum?t_('am ')+datum+' ':'')+(geraet?geraet:t_('Ihre neue Anlage'))+t_(' bei Ihnen zu installieren und einzurichten. Wir wünschen Ihnen viel Freude damit.'));
   else if(art==='reparatur'||art==='werkstatt'){var ok=last&&last.f&&last.f.ergebnis_behoben,ctx=leistContext(a),lp=leistPhrase(ctx,false),obj=lp.obj||t_('Ihr Gerät'),where=ctx.ort==='vorort'?t_(' vor Ort'):(ctx.ort==='werkstatt'?t_(' in unserer Werkstatt'):'');
@@ -186,7 +186,7 @@ function briefVorschlag(a,re,t,st){
 /* Mahnung: Brief, neue Frist und rechtlicher Hinweis (Verzug Art. 102 OR, Verzugszins 5 % Art. 104 OR, Betreibungskosten Art. 68 SchKG) */
 function mahnVorschlag(a,re,t,st,stf,faellig){
   if(aLang(a)==='en')return mahnVorschlagEn(a,re,t,st,stf,faellig);
-  var k=kundeOf(a),p=[anredeZeile(k)+','],rd=fmtDate(re.datum),betrag=mahnBetragText(a,re,t,aLang(a)==='en'),qr=st.iban&&QRB.ibanValid(st.iban);
+  var k=kundeOf(a),p=[anredeZeile(k,DOCLG)+','],rd=fmtDate(re.datum),betrag=mahnBetragText(a,re,t,aLang(a)==='en'),qr=st.iban&&QRB.ibanValid(st.iban);
   if(stf===1){
     p.push(t_('bei der Durchsicht unserer Zahlungseingänge haben wir festgestellt, dass unsere Rechnung ')+reNrMitKennung(re)+t_(' vom ')+rd+t_(' über ')+betrag+t_(' noch offen ist. Vielleicht ist sie im Alltag untergegangen.'));
     p.push(t_('Wir bitten Sie, den Betrag bis zum ')+fmtDate(faellig)+t_(' zu überweisen. Die Rechnung mit allen Positionen')+(qr?t_(' und dem QR-Zahlteil'):'')+t_(' finden Sie auf der folgenden Seite.'));

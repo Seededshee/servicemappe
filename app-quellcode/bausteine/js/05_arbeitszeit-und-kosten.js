@@ -99,7 +99,7 @@ function rechVorschauHTML(a){
   var z=quellZeilen(a);if(!z.length)return '';
   var row=function(p){return '<tr><td>'+esc(posZeig(p))+(p.det?'<small class="pdet">'+esc(p.det)+'</small>':'')+'</td><td class="num">'+esc(String(r2(+p.menge||0)).replace('.',','))+' '+esc(uiWort(p.einheit||''))+'</td><td class="num">'+(p.unbekannt?'<span style="color:var(--warn)">Preis folgt</span>':chf(+p.preis||0))+'</td><td class="amt">'+rowAmtHTML(p)+'</td></tr>'};
   var body='';posDisp(z).forEach(function(d){body+=posHeadHTML(d.arr,d.k,4)+row(d.p)+posSubHTML(d.arr,d.k,4)});
-  return '<div class="card"><h2>Positionen der Rechnung</h2><p class="hint" style="margin:0 0 8px">So erscheinen die Positionen in der Schlussrechnung. Angelegt wird die Rechnung unten.</p><div class="tablewrap"><table class="mini pos"><thead><tr><th>Beschreibung</th><th>Menge</th><th>Preis CHF</th><th style="text-align:right">Betrag</th></tr></thead><tbody>'+body+'</tbody></table></div></div>';
+  return '<div class="card"><h2>Positionen der Rechnung</h2><p class="hint" style="margin:0 0 8px">So erscheinen die Positionen in der Schlussrechnung. Angelegt wird die Rechnung unten.</p><div class="tablewrap"><table class="mini pos p4"><thead><tr><th>Beschreibung</th><th>Menge</th><th>Preis CHF</th><th style="text-align:right">Betrag</th></tr></thead><tbody>'+body+'</tbody></table></div></div>';
 }
 /* Reiter „Arbeit und Kosten“. Vorarbeit und Nacharbeit sind getrennte Blöcke mit eigener Liste und Summe. Kein Stundenansatz hier (der steht im Servicegang bzw. unter Einstellungen). */
 function arbeitFormHTML(a){

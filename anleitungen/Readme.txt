@@ -1,4 +1,4 @@
-DAVID’S APP 2.28.0 – LIES MICH ZUERST
+DAVID’S APP 2.28.1 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -24,6 +24,22 @@ Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.28.1: E-MAILS BLEIBEN, VERKAUF IM LADEN, ZEITERFASSUNG
+  E-Mail      Empfangene E-Mails verschwanden nach einem Neustart aus
+              dem Eingang. Behoben, die früheren kommen von selbst
+              zurück, auch auf den anderen Geräten.
+  Verkauf     Bezahlt heisst überall bezahlt: Der Beleg nennt die
+              Artikel, trägt den Stempel «Gezahlt» und keinen
+              Einzahlungsschein; für Laufkunden ist er eine Seite.
+              «Auftrag abschliessen» gleich auf der Seite.
+  Zeit        Arbeitstage frei wählbar (Montag bis Sonntag), für die
+              Firma und für jede Person. Das Soll zählt ab dem
+              ersten Eintrag.
+  Dokumente   Anrede in der Sprache des Dokuments, lange Firmennamen
+              passen in Kopf und Gruss, Beträge stehen sauber
+              untereinander.
+  Codes       Löschcode und Schein-Codes sind richtig beschrieben.
 
 NEU IN 2.28.0: BUCHHALTUNG MIT VORSCHLÄGEN, BELEGE LESEN
   Vorschläge  Admin › Bilanz & Firma › Bilanz: Aus Rechnungen,

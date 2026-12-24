@@ -489,7 +489,7 @@ async function outlookMail(o,basis){
   catch(e){console.error(e);toast('Die E-Mail für Outlook liess sich nicht erstellen.')}
   return false}
 function sendenText(a,titel){var k=kundeOf(a),EN=aLang(a)==='en',L;
-  L=[(k?anredeZeile(k):(EN?'Dear Sir or Madam':t_('Sehr geehrte Damen und Herren')))+',','',(EN?'Please find attached: ':t_('Im Anhang finden Sie: '))+titel+'.','',
+  L=[(k?anredeZeile(k,DOCLG):(EN?'Dear Sir or Madam':t_('Sehr geehrte Damen und Herren')))+',','',(EN?'Please find attached: ':t_('Im Anhang finden Sie: '))+titel+'.','',
     EN?'If you have any questions, we are happy to help.':t_('Bei Fragen sind wir gerne für Sie da.'),'',EN?'Kind regards':t_('Freundliche Grüsse'),''];
   try{L=L.concat(mailSignatur())}catch(e){L.push(firmaName())}
   return L.join('\n')}

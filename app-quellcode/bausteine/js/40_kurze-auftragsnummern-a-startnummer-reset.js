@@ -119,7 +119,7 @@ letterDoc=async function(lg,st,mail){
   w.ink=C.ink;w.grey=C.grey;w.steD=C.steD;w.steM=C.steM;w.cha=C.cha;w.goldS=C.gold;w.gold=C.steD;w.price=C.steD;w.rule=C.rule;w.SF=SF;w.RS=10.2;
   w.head=function(p,small){
     if(w.logo){var lh=small?16:20,lw=w.logo.width*(lh/w.logo.height);if(lw>110){lw=110;lh=w.logo.height*(lw/w.logo.width)}p.drawImage(w.logo,{x:w.R-lw,y:w.H-20*mm,width:lw,height:lh})}
-    smSpaced(p,firmaKopf(),w.L,w.H-22*mm,small?11:14,w.FS.b,w.goldS,small?1.9:2.5);
+    var _fz=w.clean(firmaKopf()),_fs=small?11:14,_fc=small?1.9:2.5,_fm=w.R-w.L-(w.logo?lw+12:0);while(_fs>6.5&&w.FS.b.widthOfTextAtSize(_fz,_fs)+_fc*Math.max(0,_fz.length-1)>_fm){_fs-=0.25;_fc*=0.97}smSpaced(p,firmaKopf(),w.L,w.H-22*mm,_fs,w.FS.b,w.goldS,_fc);
     var pz=w.clean(st.partnerZeile||st.firmaZeile||'');if(pz)p.drawText(pz,{x:w.L,y:w.H-22*mm-(small?12.5:16),size:small?8.8:9.8,font:F.i,color:w.steD});
     smDivider(p,w.L,w.R,w.H-31*mm,w.steM,w.cha)};
   w.text=function(s,x,size,fk,color,right){s=w.clean(s);var f=F[fk||'r'],sz=size*SF;if(right)x-=f.widthOfTextAtSize(s,sz);w.page.drawText(s,{x:x,y:w.y,size:sz,font:f,color:color||w.ink})};
@@ -139,10 +139,10 @@ letterDoc=async function(lg,st,mail){
   /* Bezeichnung in gesperrten Versalien (Spaltenköpfe, Angaben) */
   w.label=function(t,x,y,right){return smSpaced(w.page,w.clean(String(t).toUpperCase()),x,y,6.4,w.FS.r,w.steD,1.1,right)};
   /* Gruss: Firmenname in Gold, nie ein Mitarbeitername */
-  w.sign=function(){var f=firmaKopf();w.need(20);smSpaced(w.page,f,w.L,w.y,9.6,w.FS.b,w.goldS,1.5);w.y-=14};
+  w.sign=function(){var f=firmaKopf(),z=w.clean(f),s=9.6,c=1.5;while(s>6.5&&w.FS.b.widthOfTextAtSize(z,s)+c*Math.max(0,z.length-1)>w.R-w.L){s-=0.25;c*=0.96}w.need(20);smSpaced(w.page,f,w.L,w.y,s,w.FS.b,w.goldS,c);w.y-=14};
   /* Betragszeile: Bezeichnung links, Betrag rechtsbündig, gleich gross wie alle Preise, Stahlgrau */
-  w.amount=function(label,value,bold){w.need(18);var f=bold?F.b:F.r,lv=w.clean(label),vv=w.clean(value);
-    w.page.drawText(lv,{x:w.R-260,y:w.y,size:w.RS,font:f,color:w.ink});w.page.drawText(vv,{x:w.R-3-f.widthOfTextAtSize(vv,w.RS),y:w.y,size:w.RS,font:f,color:w.price});w.y-=15.5};
+  w.amount=function(label,value,bold){var f=bold?F.b:F.r,lv=w.clean(label),vv=w.clean(value),br=249-f.widthOfTextAtSize(vv,w.RS),lz=f.widthOfTextAtSize(lv,w.RS)<=br?[lv]:pdfWrap(f,lv,w.RS,br),mz=(lz.length-1)*12.5;w.need(18+mz);
+    lz.forEach(function(z,i){w.page.drawText(z,{x:w.R-260,y:w.y-i*12.5,size:w.RS,font:f,color:w.ink})});w.page.drawText(vv,{x:w.R-3-f.widthOfTextAtSize(vv,w.RS),y:w.y,size:w.RS,font:f,color:w.price});w.y-=15.5+mz};
   return w;
 };
 /* Unterüberschrift im Kostenvoranschlag (Geräte / Installation) */
@@ -172,8 +172,8 @@ reportDoc=async function(lg,opt){
   o.head=function(title,right){
     o.newPage();var st=settings();
     if(o.logo){var lh=22,lw=o.logo.width*(lh/o.logo.height);if(lw>120){lw=120;lh=o.logo.height*(lw/o.logo.width)}o.page.drawImage(o.logo,{x:R-lw,y:H-38,width:lw,height:lh})}
-    smSpaced(o.page,firmaKopf(),L,o.y,13,o.helvB,C.gold,2.3);
-    smSpaced(o.page,o.clean(String(title||'')),R,o.y,9.6,o.helvB,C.steD,1.8,true);o.y-=15;
+    var _tt=o.clean(String(title||'')),_tw=o.helvB.widthOfTextAtSize(_tt,9.6)+1.8*Math.max(0,_tt.length-1),_nf=grNameFit(o.clean(firmaKopf()),o.helvB,{max:13,min1:9,max2:10,min:6.5,tc:2.3,w:R-_tw-16-L}),_nl=_nf.s*1.25;
+    grNameZeichnen(o.page,_nf,L,o.y,o.helvB,C.gold,_nl);smSpaced(o.page,_tt,R,o.y,9.6,o.helvB,C.steD,1.8,true);o.y-=15+(_nf.L.length-1)*_nl;
     if(st.partnerZeile)o.page.drawText(o.clean(st.partnerZeile),{x:L,y:o.y,size:9.4,font:si,color:C.steD});o.y-=11;
     o.page.drawText(o.clean(st.firmaZeile||''),{x:L,y:o.y,size:7.2,font:o.helv,color:C.grey});
     if(right){var rr=o.clean(right);o.page.drawText(rr,{x:R-o.helv.widthOfTextAtSize(rr,7.6),y:o.y,size:7.6,font:o.helv,color:C.grey})}o.y-=10;

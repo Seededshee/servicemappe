@@ -230,7 +230,7 @@ geraeteCardHTML=function(a){if(S.view==='einsatz'||!a)return geraeteCardHTMLV136
 /* Neue Artikel beginnen bei «Zu bestellen»; bestehende behalten ihren Stand */
 var G_ADD=null;
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="pk-add"],[data-act="b-frei"]');G_ADD=null;if(!b||b.disabled||!Auth.unlocked||b.dataset.ctx==='nf'||S.view!=='auftrag')return;
-  var a=A();if(!a||a.kind!=='auftrag')return;gbRows(a).forEach(function(r){if(rowVoll(r)&&!r.st)r.st=rowSt(a,r)});
+  var a=A();if(!a||a.kind!=='auftrag'||(a.bestellung&&a.bestellung.laden))return;gbRows(a).forEach(function(r){if(rowVoll(r)&&!r.st)r.st=rowSt(a,r)});
   var ki=-1;if(b.dataset.act==='pk-add'){var it=pkItemById(b.dataset.id);if(it)gbRows(a).forEach(function(r,j){if(r.katId===it.id)ki=j})}G_ADD={id:a.id,ki:ki}},true);
 document.addEventListener('click',function(ev){if(!G_ADD)return;var x=G_ADD;G_ADD=null;var a=rec(x.id);if(!a)return;var ch=false;
   gbRows(a).forEach(function(r,j){if(rowVoll(r)&&(!r.st||j===x.ki)){if(r.st!=='offen'){r.st='offen';ch=true}var g=rowLinked(a,r);if(g&&j===x.ki&&g.st!=='offen'){}}});

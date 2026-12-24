@@ -307,7 +307,7 @@ function sfInput(e){
       ws:SA_WS.map(function(w){var r=ws[w[0]];return {anz:r?String(r.menge).trim():'',preis:r?preis(r):''}}),klein:{x:!!kz,preis:kz?preis(kz):''}},
     ende:{fertig:jn('sa_fertig'),grund:f.sa_grund||'',folge:jn('sa_folge'),folgeDatum:fmtDate(f.sa_folge_datum||''),folgeZeit:f.sa_folge_zeit||''},
     sig:{png:sigOk?e.sig.kunde.png:null,datum:fmtDate(sg.datum||(sigOk?isoOf(e.sig.kunde.at):'')),line:line,ohne:!sigOk&&!!e.ohneSig},
-    sigText:SCHEMA.SF.sigText,closed:!!e.schliesstAuftrag,
+    sigText:sigSatz(e,SCHEMA.SF),closed:!!e.schliesstAuftrag,
     meta:{title:'Service-Auftrag',form:'SA-01',nrLabel:'Service-Auftrag Nr.',nr:a.nr||'',kunde:kName(k)}};
 }
 async function buildServiceAuftragPdf(inp){if(inp.lang&&inp.lang!=='de')setDocLg(inp.lang);

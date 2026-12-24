@@ -100,7 +100,7 @@ function mzAuto(){if(!Auth.unlocked)return 0;try{if(!pMail())return 0}catch(e){r
       for(var j=0;j<A.length&&!m.kundeId;j++){var L=K[A[j]];if(L&&L.length===1)m.kundeId=L[0]}
       if(!m.kundeId&&!m.kontaktId)for(var j2=0;j2<A.length;j2++){var L2=C[A[j2]];if(L2&&L2.length===1){m.kontaktId=L2[0];break}}}
     if(!m.auftragId){var b=String(m.betreff||''),t=String(m.text||'').slice(0,20000),hit=null,cnt=0;
-      (m.kundeId?(AK[m.kundeId]||[]):AU).forEach(function(a){var nr=String(a.nr),inB=b.indexOf(nr)>=0,inT=!!m.kundeId&&t.indexOf(nr)>=0;if(!inB&&!inT)return;
+      (m.kundeId?(AK[m.kundeId]||[]):/\d/.test(b)?AU:[]).forEach(function(a){var nr=String(a.nr),inB=b.indexOf(nr)>=0,inT=!!m.kundeId&&t.indexOf(nr)>=0;if(!inB&&!inT)return;
         var re=mzNrRe(nr);if((inB&&re.test(b))||(inT&&re.test(t))){cnt++;hit=a}});
       if(cnt===1&&(!m.kundeId||!hit.kundeId||hit.kundeId===m.kundeId)){m.auftragId=hit.id;if(!m.kundeId&&hit.kundeId)m.kundeId=hit.kundeId}}
     if((m.kundeId||null)!==vK||(m.auftragId||null)!==vA||(m.kontaktId||null)!==vC){if(m.auftragId&&m.auftragId!==vA)peAnAuftrag(m);touch(m,{meta:true});n++}});

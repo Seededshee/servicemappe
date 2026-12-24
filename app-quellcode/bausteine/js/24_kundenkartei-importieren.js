@@ -128,7 +128,7 @@ async function buildSicherheitsPdf(){
   var o=await reportDoc('de'),st=settings();
   function abs(t){o.need(26);o.text(t.toUpperCase(),o.L,8,false,o.grey);o.y-=4;o.page.drawLine({start:{x:o.L,y:o.y},end:{x:o.R,y:o.y},thickness:0.6,color:PDFLib.rgb(0.055,0.373,0.412)});o.y-=14}
   function p(t){o.para(t,9.5,{lh:13.5})}
-  function bullets(arr){arr.forEach(function(t){o.need(16);o.page.drawText('•',{x:o.L,y:o.y,size:9.5,font:o.helvB,color:o.ink});o.para(t,9.5,{x:o.L+14,lh:13})})}
+  function bullets(arr){arr.forEach(function(t){var n=pdfWrap(o.helv,o.clean(t),9.5,o.R-o.L-14).length;o.need(Math.min(n,3)*13.2+6);o.page.drawText('•',{x:o.L,y:o.y,size:9.5,font:o.helvB,color:o.ink});o.para(t,9.5,{x:o.L+14,w:o.R-o.L-14,lh:13})})}
   o.head('SICHERHEIT, ABGLEICH, SPEZIALFUNKTIONEN','Internes Merkblatt für den Admin · '+fmtStamp(Date.now()));
   p('Dieses Merkblatt beschreibt, wie Anmeldung, Abgleich und die Schutzmechanismen der Anwendung «David’s APP» funktionieren. Nur für den internen Gebrauch. Bitte vertraulich behandeln und nicht zusammen mit der App weitergeben.');
   o.y-=6;
@@ -146,15 +146,15 @@ async function buildSicherheitsPdf(){
   abs('Konten und Anmeldung');
   bullets([
     'Jede Person meldet sich mit ihrem Namen und einem eigenen Passwort an. Für Verwaltungsaufgaben gibt es das separate Konto «Admin».',
-    'Wer das Team gründet («Neues Team gründen» auf einem leeren Gerät), wird Admin; dieses Gerät ist Gerät 1. Weitere Geräte kommen über ein Backup oder den QR-Code (Einladung) vom Admin-Gerät dazu. Eine neue Person nimmt sich dort bei der Anmeldung mit «Neuer Mitarbeiter» und dem Generalschlüssel auf und wählt ihr Passwort selbst.',
+    'Wer das Team gründet («Neues Team gründen» auf einem leeren Gerät), wird Admin; dieses Gerät ist Gerät 1. Weitere Geräte kommen über ein Backup oder den QR-Code (Einladung) vom Admin-Gerät dazu. Eine neue Person legt der Admin an (Admin › Mitarbeiter › Mitarbeiter anlegen) und gibt ihr Startpasswort und Code. Oder sie nimmt sich bei der Anmeldung mit «Neuer Mitarbeiter» und dem Generalschlüssel selbst auf.',
     'Passwortregeln: mindestens 8 Zeichen, ein Grossbuchstabe, ein Sonderzeichen. Das Passwort wird nie gespeichert; gespeichert wird nur eine damit verschlüsselte Form des Teamschlüssels.',
-    'Wiederherstellungscode: Beim Einrichten jedes Kontos wird ein Code angezeigt. Damit setzt die Person ein vergessenes Passwort selbst zurück. Ohne Code setzt der Admin das Passwort zurück. Jeder Code gilt nur einmal; der neueste zählt.',
+    'Wiederherstellungscode: Beim Einrichten jedes Kontos wird ein Code angezeigt. Damit setzt die Person ein vergessenes Passwort selbst zurück. Der Code des Admins öffnet auch Backups, solange das Team keine eigenen Codes hat (Admin › Codes). Ohne Code setzt der Admin das Passwort zurück. Jeder Code gilt nur einmal; der neueste zählt.',
     'Nach fünf Fehlversuchen wächst die Wartezeit (30 Sekunden bis 15 Minuten), auch über einen Neustart hinweg.']);
   abs('Verschlüsselung und Abgleich');
   bullets([
     'Ein Team teilt einen zufälligen Teamschlüssel. Daraus entstehen die Schlüssel für den Speicher auf dem Gerät, den Abgleich und Exportdateien. Darum klappt der Abgleich unabhängig davon, wer welches Passwort hat.',
     'Alle Daten sind Ende zu Ende verschlüsselt (AES-GCM). Ohne ein gültiges Konto des Teams lässt sich nichts lesen.',
-    'Abgeglichen wird ohne Internet und ohne Server: entweder als verschlüsselte Datei (Quick Share, Bluetooth, Mail) oder über QR-Codes. Ein Gerät sendet, das andere empfängt, danach umgekehrt.',
+    'Abgeglichen wird über den eigenen Webspace (sync.php), als verschlüsselte Datei (Quick Share, Bluetooth, Mail) oder über QR-Codes. Per Datei und QR-Code geht es ohne Internet: Ein Gerät sendet, das andere empfängt, danach umgekehrt.',
     'Gesendet werden jeweils nur die Änderungen seit dem letzten bestätigten Versand an das betreffende Gerät. Pro Datensatz gewinnt die neuere Fassung.',
     'Die Abgleich-Datei und die QR-Codes sind verschlüsselt und nur für Geräte desselben Teams lesbar.']);
   abs('Schutz gegen veränderte Software (Admin-Unterschrift)');
@@ -183,8 +183,8 @@ async function buildSicherheitsPdf(){
     'Regelmässig abgleichen, mindestens alle zwei bis drei Wochen pro Gerät.',
     'Wiederherstellungscodes sicher aufbewahren (ausgedruckt im Büro oder im Passwort-Manager).',
     'Als Admin regelmässig ein Backup erstellen (Backup_….json) und getrennt vom Gerät aufbewahren.',
-    'Gerät 1 und Gerät 2 erstellen alle 2 Monate beim Öffnen der App automatisch ein Extra-Backup (Datensicherung-Extra_G1_….json bzw. Datensicherung-Extra_G2_….json im Download-Ordner). Diese Datei an einen anderen Ort kopieren, zum Beispiel auf einen USB-Stick.',
-    'Geht ein Gerät verloren, Fern-Löschung vorbereiten und danach mit den verbliebenen Geräten abgleichen.']);
+    'Gerät 1 und Gerät 2 erstellen alle 2 Monate beim Öffnen der App automatisch ein Extra-Backup (Backup-Extra_G1_….json bzw. Backup-Extra_G2_….json im Download-Ordner). Diese Datei an einen anderen Ort kopieren, zum Beispiel auf einen USB-Stick.',
+    'Geht ein Gerät verloren: Die Daten darauf sind verschlüsselt, ohne Passwort kommt niemand an sie heran. Wer über den eigenen Webspace abgleicht, erzeugt unter Admin › Abgleich & Geräte einen «Neuen Zugangscode», lädt die sync.php neu hoch und gleicht die übrigen Geräte ab. Das verlorene Gerät bekommt dann nichts mehr.']);
   abs('App-Update (neue Version installieren)');
   bullets([
     'Eine neue Version wird in der App installiert: Einstellungen → App-Version → «Neue Version installieren». Am Computer (Chrome, Edge) ersetzt die App dabei ihre eigene Datei. Die Desktop-Verknüpfung bleibt gültig, und weil die Datei am gleichen Ort bleibt, bleiben auch die Daten.',
@@ -201,6 +201,9 @@ async function buildSicherheitsPdf(){
   function codeline(name,zweck){o.need(30);o.text(name,o.L,9.5,true);o.y-=12;o.para(zweck,8.8,{lh:12});o.need(16);o.page.drawText(o.clean('Code: ______________________________'),{x:o.L,y:o.y,size:9.5,font:o.helv,color:o.ink});o.y-=20}
   codeline('Generalschlüssel (20 Zeichen, Buchstaben und Ziffern)','Neuer Mitarbeiter: Anmeldeseite → «Neuer Mitarbeiter», Feld «Generalschlüssel»; die Person wählt ihr Passwort selbst und bekommt keine Admin-Rechte (einmal freischalten: Admin › Abgleich & Geräte › Neuer Mitarbeiter). Notfall des Admins: Anmeldeseite → «Passwort vergessen?» → «Notfall mit Generalschlüssel», Feld «Generalschlüssel», dazu das neue Admin-Passwort 2×. Dazu im Schritt 2 den Wiederherstellungsschlüssel (16 Ziffern). Setzt das Admin-Passwort neu; die Daten bleiben. Voraussetzung: einmal als Admin unter «Einstellungen» → «Mein Profil» → «Generalschlüssel hinterlegen» mit beiden Schlüsseln gespeichert und danach mit allen Geräten abgeglichen. Wer nur einen der beiden Schlüssel kennt, kommt nicht an den Admin. Ohne Hinterlegung und auf leeren Geräten richtet der Generalschlüssel keinen Admin ein (Wege dann: Backup, QR-Code vom Admin-Gerät, Wiederherstellungscode). Ein ganz neues Team nur im Notfall: im Schritt 2 «Notfall: ganz neues Team gründen» aufklappen. Neu erzeugen: Admin › Codes, zusammen mit dem Wiederherstellungsschlüssel; Kennung und Datum mit notieren.');
   codeline('Wiederherstellungsschlüssel (16 Ziffern)','Eingabe: Startseite → «Aus Backup wiederherstellen», gesperrtes Gerät, Notfall Schritt 2, Inhaberprotokoll, Notfall der Bilanz. Neu erzeugen: Admin › Codes, zusammen mit dem Generalschlüssel. Ältere Backups öffnen nur mit dem Schlüssel, der beim Erstellen galt.');
+  codeline('Löschcode (16 Ziffern)','Notfall: löscht nach einer Rückfrage alle Daten auf diesem Gerät. Backup oder Abgleich bringen sie zurück. Eingabe: auf der Anmeldeseite 20-mal schnell auf die Zeile «Version» tippen, dann den Code.');
+  codeline('Schein-Löschcode (16 Zeichen)','Falls jemand dich zwingt: gleiche Eingabe wie der Löschcode oder im Feld «Generalschlüssel». Löscht alle Daten auf diesem Gerät sofort und ohne Rückfrage; die App sieht danach aus wie neu.');
+  codeline('Schein-Geräteschlüssel (16 Zeichen)','Falls jemand dich zwingt, ein Gerät 1 oder 2 einzurichten: gleiche Eingabe. Die Auswahl erscheint wie echt, das Gerät bleibt aber, was es war.');
   merkblatt181(o,abs,p,bullets);
   merkblattSpezial(o,abs,p,bullets);
   o.footer('Internes Sicherheits-Merkblatt. Vertraulich. Erstellt '+fmtStamp(Date.now())+'.');
@@ -254,7 +257,7 @@ function speseDialog(s,monat){
     '<label class="fld"><span class="lab">Datum</span><input id="spDatum" type="date" value="'+esc(s.datum||todayISO())+'"></label>'+
     '<label class="fld"><span class="lab">Kategorie</span><select id="spKat">'+SP_KAT.map(function(o){return '<option value="'+o[0]+'"'+(s.kategorie===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'+
     '<label class="fld"><span class="lab">Betrag CHF</span><input id="spBetrag" inputmode="decimal" value="'+esc(s.betrag==null?'':String(s.betrag).replace('.',','))+'"></label>'+
-    '<label class="fld"><span class="lab">Auftrag (optional)</span><input id="spAuftrag" value="'+esc(s.auftragNr||'')+'" placeholder="z. B. A-2026-0001"></label>'+
+    '<label class="fld"><span class="lab">Auftrag (optional)</span><input id="spAuftrag" value="'+esc(s.auftragNr||'')+'" placeholder="z. B. 00012"></label>'+
     '<label class="fld wide"><span class="lab">Beschreibung</span><input id="spText" value="'+esc(s.text||'')+'" placeholder="Wofür? z. B. Ersatzteil, Parkgebühr, Mittagessen"></label></div>'+
     '<div class="fld" style="margin-top:10px"><span class="lab">Fotos der Quittung</span><div id="spFotos" class="spfotos">'+spFotosHTML()+'</div>'+
     '<div class="actions">'+(isPC()?'':'<button class="btn" data-act="sp-foto" data-cam="1">'+I.camera+'Quittung fotografieren</button>')+'<button class="btn" data-act="sp-foto">'+(isPC()?I.upload+'Quittung wählen':'Foto wählen')+'</button></div></div>'+

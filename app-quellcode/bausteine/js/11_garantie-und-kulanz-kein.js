@@ -22,7 +22,7 @@ function kvFallCoverText(snap,EN){
   return EN?'This quotation is for your information only. It is not binding, as no costs arise for you. If you still have questions, please contact us.':t_('Dieser Kostenvoranschlag dient Ihrer Information. Er ist nicht verbindlich, weil für Sie keine Kosten entstehen. Bei Fragen melden Sie sich bitte bei uns.');
 }
 function kvFallMailText(h){
-  var en=aLang(h)==='en',k=kundeOf(h),st=settings(),g=kvFall(h)==='garantie',L=[anredeZeile(k)+',',''];
+  var en=aLang(h)==='en',k=kundeOf(h),st=settings(),g=kvFall(h)==='garantie',L=[anredeZeile(k,DOCLG)+',',''];
   L.push(en?'Thank you for your enquiry. Please find attached our confirmation: '+(g?'the work on your device is carried out under warranty.':'the work on your device is carried out as a goodwill gesture.')+' No costs will be charged to you.'
            :t_('vielen Dank für Ihre Anfrage. Im Anhang finden Sie unsere Bestätigung: ')+(g?t_('Die Arbeiten an Ihrem Gerät erfolgen im Rahmen der Garantie.'):t_('Die Arbeiten an Ihrem Gerät erfolgen aus Kulanz.'))+t_(' Für Sie entstehen dabei keine Kosten.'),'');
   L.push(en?'If you have any questions, simply call us on '+st.telefon+' or reply to this email.':t_('Bei Fragen rufen Sie uns einfach an unter ')+st.telefon+t_(' oder antworten Sie auf diese E-Mail.'),'');

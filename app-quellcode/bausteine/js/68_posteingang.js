@@ -24,6 +24,9 @@
   '@media(max-width:640px){.pekv{grid-template-columns:1fr}.pekv dt{margin-top:4px}}';
   document.head.appendChild(st)})();
 
+/* 2.28.1: Datenart eintragen. Ohne diesen Eintrag galten empfangene E-Mails nach einem Neustart als «aus einer neueren App-Version» und verschwanden
+   aus dem Eingang; andere Geräte zeigten sie gar nicht. Alles bisher Gespeicherte kommt mit dieser Version von selbst zurück. */
+KINDS.mailin=1;
 var PE={laedt:false,am:0,filter:'neu',konto:'',fehler:{},info:{},roh:{},zeigen:40,bilder:false};
 function peBin(u8){var s='';for(var i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return s}
 function peU8(s){var u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u}
@@ -85,7 +88,33 @@ function peHtmlText(h){try{var d=new DOMParser().parseFromString(String(h),'text
 
 /* ---------- Konten mit Posteingang, gespeicherte Nachrichten ---------- */
 function peKonten(){try{return ekAlle().filter(function(k){return ekGehoertMir(k)&&e2Nutzbar(k)})}catch(e){return []}}
-function peSichtbar(m){var k=null;try{k=ekAlle().filter(function(x){return x.id===m.konto})[0]}catch(e){}return !k||ekGehoertMir(k)}
+/* Wem ein Konto gehört: 'team' oder die Person; neu gelesen nur bei Änderungen (die Listen fragen für jede E-Mail). weg: entfernte Konten */
+var PEK={};
+function peInh(id,nurDa){var st=Store.cases.get('settings')||null,vb=typeof EG!=='undefined'&&EG.vb||null;
+  if(!PEK.da||PEK.s!==st||PEK.t!==(st&&st.updatedAt)||PEK.v!==vb){var d={};try{ekAlle().forEach(function(k){d[k.id]=k.inh||'team'})}catch(e){}
+    PEK={da:d,weg:(st&&st.v&&st.v.mailKontenWeg)||{},s:st,t:st&&st.updatedAt,v:vb}}
+  return PEK.da[id]||(nurDa?'':PEK.weg[id]||'')}
+/* 2.28.1: Ein gemeinsames Konto lesen alle, ein persönliches nur die Person, auch wenn das Konto später entfernt wurde. Ohne Angabe zählt, wer die
+   E-Mail abgeholt hat. Gibt es die Person im Team nicht mehr, sieht sie der Admin. (Zugeordnete E-Mails stehen zusätzlich beim Kunden.) */
+function peSichtbar(m){var i=peInh(m.konto)||m.inh||m.createdBy||'team';return i==='team'||i===ekMein()||(!rec(i)&&isAdmin())}
+/* Konto entfernt und neu verbunden: Dieselbe E-Mail ist zweimal da. Die neue Fassung übernimmt, was von Hand erledigt war, die alte fällt weg. */
+function peDoppelte(){var L=recs('mailin').slice(),W={},n=0,s=function(m){return String(m.kadr||'').toLowerCase()+'|'+m.msgid};
+  L.forEach(function(m){if(m.msgid&&peInh(m.konto,true))W[s(m)]=m});
+  L.forEach(function(m){if(!m.msgid||peInh(m.konto,true))return;var x=W[s(m)];if(!x)return;var u=peUebernimm(x,m);if(u)touch(x,{meta:true});
+    if(m.auftragId&&m.auftragId!==x.auftragId)peVomAuftrag(m,m.auftragId);else if(m.auftragId){var a=rec(m.auftragId);if(a&&(a.mails||[]).some(function(y){return y.id===m.id})){peVomAuftrag(m,a.id);peAnAuftrag(x)}}
+    delRec(m);n++});return n}
+/* Von Hand Zugeordnetes, «gelesen» und «beantwortet» aus der Fassung «alt» in die Fassung «neu» übernehmen */
+function peUebernimm(neu,alt){var u=false,frisch=(neu.updatedAt||0)-(neu.am||0)<60000;
+  if(alt.zuHand&&!neu.zuHand){['kundeId','auftragId','kontaktId'].forEach(function(f){neu[f]=alt[f]||null});neu.zuHand=alt.zuHand;u=true}
+  if(alt.beantwortet&&!neu.beantwortet){neu.beantwortet=alt.beantwortet;u=true}
+  if(alt.gelesen&&!neu.gelesen&&(frisch||neu.beantwortet)){neu.gelesen=true;u=true}
+  return u}
+/* Zwei Geräte holen dieselbe E-Mail selbst ab: Sonst überschriebe die später geholte Fassung, was am anderen Gerät schon erledigt ist */
+var mergeIncomingV2281=mergeIncoming;mergeIncoming=async function(d){
+  if(d&&d.kind==='mailin'&&!d.deleted&&typeof d.id==='string'){var l=Store.cases.get(d.id);
+    if(l&&!l.deleted&&l.kind==='mailin'&&(l.updatedAt||0)!==(d.updatedAt||0)){var li=(l.updatedAt||0)>(d.updatedAt||0),neu=clone(li?l:d);
+      if(peUebernimm(neu,li?d:l)){neu.updatedAt=(neu.updatedAt||0)+1;d=neu}}}
+  return mergeIncomingV2281.call(this,d)};
 function peAlle(){return recs('mailin').filter(peSichtbar).sort(function(a,b){return (b.datum||b.am||0)-(a.datum||a.am||0)})}
 function peNeuZahl(){if(!pMail())return 0;var n=0;recs('mailin').forEach(function(m){if(!m.gelesen&&!m.erledigt&&peSichtbar(m))n++});return n}
 async function peId(k){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(k));return 'mi'+egHex(b).slice(0,30)}
@@ -114,12 +143,12 @@ async function peAbrufen(laut,aelter){if(PE.laedt||!Auth.unlocked||!pMail())retu
           if(alt){if(!alt.deleted&&r.proto==='imap'){var gl=(it.flags||[]).indexOf('\\Seen')>=0;if(!!alt.gelesen!==gl){alt.gelesen=gl;touch(alt,{meta:true})}}continue}
           if(budget<=0){PE.rest=true;continue}budget--;
           var h=await ekRuf('a=post-holen',{key:true,body:{id:k.id,uid:it.uid},timeout:120000}),p=peParse(peBin(b64d(h.roh||'')));
-          var m=newRec('mailin',{id:id,konto:k.id,kadr:k.adresse,uid:String(it.uid),uidv:String(r.uidvalidity||''),proto:r.proto,msgid:p.msgid,irt:p.irt,refs:p.refs,von:p.von,an:p.an.slice(0,30),cc:p.cc.slice(0,30),rt:p.rt,
+          var m=newRec('mailin',{id:id,konto:k.id,inh:k.inh||'team',kadr:k.adresse,uid:String(it.uid),uidv:String(r.uidvalidity||''),proto:r.proto,msgid:p.msgid,irt:p.irt,refs:p.refs,von:p.von,an:p.an.slice(0,30),cc:p.cc.slice(0,30),rt:p.rt,
             betreff:p.betreff.slice(0,300),datum:p.datum||Date.parse(String(it.datum||'').replace(/^(\d+)-(\w+)-(\d+)/,'$2 $1 $3'))||Date.now(),text:String(p.text||'').slice(0,60000),
             anh:p.anh.map(function(x){return {name:String(x.name).slice(0,160),typ:x.typ,gr:x.bin.length}}).slice(0,40),html:!!p.html,gekuerzt:!!h.gekuerzt,gelesen:r.proto==='imap'&&(it.flags||[]).indexOf('\\Seen')>=0,am:Date.now()});
           try{peZuordnen(m)}catch(e){console.warn(e)}touch(m,{now:true});neu++}}
       catch(x){PE.fehler[k.id]=egFehlerText(x)}}
-    if(budget>0)PE.rest=false}
+    if(budget>0)PE.rest=false;try{peDoppelte()}catch(e){console.warn(e)}}
   finally{PE.laedt=false;PE.am=Date.now();peZeichnen()}
   if(laut)toast(neu===1?'1 neue E-Mail.':neu?neu+' neue E-Mails.':'Keine neuen E-Mails.')}
 function peZeichnen(){try{var c=document.getElementById('pePost');if(c){var d=document.createElement('div');d.innerHTML=pePostHTML();c.replaceWith(d.firstChild)}

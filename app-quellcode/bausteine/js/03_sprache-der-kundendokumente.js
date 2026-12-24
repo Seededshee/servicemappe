@@ -3,6 +3,7 @@ var EN_TXT={"SERVICERAPPORT REPARATUR": "SERVICE REPORT – REPAIR", "INSTALLATI
 var DOCLG='de';var DOC_I18N=⟦sprachen texte/dokumente⟧;
 function t_(s,c){if(typeof s!=='string'||(DOCLG==='de'||DOCLG==='en'||!DOC_I18N[DOCLG]))return s;var d=DOC_I18N[DOCLG],h=Object.prototype.hasOwnProperty;if(c&&h.call(d,c+'|'+s))return d[c+'|'+s];if(h.call(d,s))return d[s];try{if(window.__tMiss&&/[A-Za-zÄÖÜäöü]{2}/.test(s))window.__tMiss[s]=1}catch(e){}return s}
 var DOC_RX={en:[
+ [/^(?:Bereits bezahlt im Shop|Teilzahlung bereits dankend erhalten im Shop|Anzahlung für Lieferung à 50 % erhalten) \((Bargeld|Karte)/,function(m,a){var t=m.indexOf('Teilzahlung')===0?'Partial payment received in the shop, thank you':m.indexOf('Anzahlung')===0?'50 % deposit for delivery received':'Already paid in the shop';return t+' ('+(a==='Karte'?'card':'cash')}],
  [/^(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag), (\d+)\. (Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember) (\d{4})/,function(m,w,d,mo,y){return ({Montag:'Monday',Dienstag:'Tuesday',Mittwoch:'Wednesday',Donnerstag:'Thursday',Freitag:'Friday',Samstag:'Saturday',Sonntag:'Sunday'})[w]+', '+d+' '+({Januar:'January',Februar:'February','März':'March',April:'April',Mai:'May',Juni:'June',Juli:'July',August:'August',September:'September',Oktober:'October',November:'November',Dezember:'December'})[mo]+' '+y}],
  [/(\d{1,2}:\d{2}) Uhr\b/g,'$1'],
  [/\bSeite (\d+) von (\d+)/g,'Page $1 of $2'],

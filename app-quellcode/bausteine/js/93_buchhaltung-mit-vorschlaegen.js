@@ -64,7 +64,7 @@ function buAuftrag(a,C,dazu){
   else if(a.vz&&(a.vz.zahlungen||[]).length)a.vz.zahlungen.forEach(function(z){Z.push({id:z.id,d:z.datum,c:bc(z.chf),k:'bank'})});
   else if(re&&+re.anzahlung>0)Z.push({id:'anz',d:re.anzahlungAm||reDatumISO(re)||isoOf(a.createdAt),c:bc(re.anzahlung),k:'bank'});
   if(re)(re.zahlungen||[]).forEach(function(z){Z.push({id:z.id,d:z.dt,c:bc(z.betrag),k:buGeldKonto(z.quelle)})});
-  var bez=reBezahlt(re),raus=reVersandt(re)>0;if(!Z.length&&!bez&&!raus&&!(v&&a.status==='abgeschlossen')&&!(re&&re.teilBezahlt)&&!teilrechnungen(a).length&&!(a.rechnungStorniert||[]).length)return;
+  var bez=reBezahlt(re)&&!(re&&re.vkBez),raus=reVersandt(re)>0;if(!Z.length&&!bez&&!raus&&!(v&&a.status==='abgeschlossen')&&!(re&&re.teilBezahlt)&&!teilrechnungen(a).length&&!(a.rechnungStorniert||[]).length)return;
   var T=buTeile(a,re),summe=function(){return Z.reduce(function(s,z){return s+z.c},0)},tb=(re&&re.teilBezahlt)||{};
   /* bezahlte und danach stornierte Rechnung: Das Geld ist da und zählt für die korrigierte Rechnung */
   (a.rechnungStorniert||[]).forEach(function(s){var q=s.snap;if(!q||!reBezahlt(q))return;var t=buTeile(a,q),c=t?t.T-summe():0;if(c>0)Z.push({id:'rest-'+s.nr,d:q.bezahltAm||isoOf(q.bezahltAt),c:c,k:'bank'})});

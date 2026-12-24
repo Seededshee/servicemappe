@@ -368,7 +368,7 @@ function cdSchritt2(){var n=CD&&CD.neu;if(!n)return cdSchritt1();
     '<div class="cdcode"><span>Löschcode (Gerät zurücksetzen)</span><b>'+cdZeigen(n.lc)+'</b></div>'+
     '<div class="cdcode"><span>Schein-Löschcode (bei Zwang)</span><b>'+cdZeigen(n.sl)+'</b></div>'+
     '<div class="cdcode"><span>Schein-Geräteschlüssel (bei Zwang)</span><b>'+cdZeigen(n.sd)+'</b></div></div>'+
-    '<p class="hint" style="margin:0 0 10px">Löschcode setzt ein Gerät sofort zurück. Die beiden Schein-Codes zeigen bei erzwungener Eingabe eine leere App statt der echten Daten — nur notieren, wenn ihr diesen Schutz nutzen wollt.</p>'+
+    '<p class="hint" style="margin:0 0 10px">Löschcode und Schein-Löschcode löschen alle Daten auf diesem Gerät, der Schein-Löschcode sofort und ohne Rückfrage. Backup oder Abgleich bringen sie zurück. Der Schein-Geräteschlüssel macht das Gerät nur zum Schein zu Gerät 1 oder 2. Eingabe: auf der Anmeldeseite 20-mal schnell auf «Version» tippen.</p>'+
     '<p class="hint" style="margin:0">Dazu notieren: Kennung <b>'+esc(n.kennung)+'</b> und das Datum ('+esc(fmtDate(todayISO()))+'). So lässt sich der Zettel später der App zuordnen.</p>'+
     '<div class="foot"><button class="btn" data-act="cd-abbrechen">Abbrechen</button><button class="btn primary" data-act="cd-notiert">Notiert, weiter</button></div>',{center:true,modal:true})}
 function cdSchritt3(){if(!(CD&&CD.neu))return cdSchritt1();

@@ -177,7 +177,7 @@ function kalkHTMLBasis(h){if(kvEntfaellt(h))return kvFallHTML(h);
   else hd='<div class="card" id="kvCard"><h2>Kostenschätzung</h2>';
   hd+='<label class="fld"><span class="lab">'+(art==='bestellung'?'Umfang der Bestellung':'Befund und Umfang')+'</span>'+vorlageSelHTML(eu?'eu':'kv','befund')+'<textarea data-kvk="befund" rows="3" placeholder="'+(eu?'z. B. Laut Ihren Angaben schaltet das Gerät nicht mehr ein.':'z. B. Netzteil defekt, Austausch nötig. Übrige Funktionen in Ordnung.')+'">'+esc(kv.befund||'')+'</textarea><span class="fhint">Zwei Sätze genügen. Steht so auf dem PDF.</span></label>';
   hd+='<h3 class="sub3">Kostenaufstellung</h3><p class="hint" style="margin:0 0 8px">'+esc(MWST_ERKL)+(eu?'':' „Aus Auftrag übernehmen“ holt Material der Servicegänge.')+' „Preis offen“ zählt nicht ins Total.</p>'+
-    '<div class="tablewrap"><table class="mini pos"><thead><tr><th>Beschreibung</th><th>MWST</th><th>Menge</th><th>Einheit</th><th>Preis CHF</th><th style="text-align:right">Betrag</th><th></th></tr></thead><tbody>'+
+    '<div class="tablewrap"><table class="mini pos p7"><thead><tr><th>Beschreibung</th><th>MWST</th><th>Menge</th><th>Einheit</th><th>Preis CHF</th><th style="text-align:right">Betrag</th><th></th></tr></thead><tbody>'+
     (pos.length?pos.map(function(p,i){return '<tr><td data-l="Position '+(i+1)+'"><input data-kvp="'+i+'" data-kvf="text" value="'+esc(posZeig(p))+'" placeholder="z. B. Netzteil, Ersatzteil"></td>'+
       '<td data-l="MWST" style="width:150px">'+mwSelHTML('data-kvp="'+i+'" data-kvf="mw"',p)+'</td>'+
       '<td class="num" data-l="Menge" style="width:68px"><input data-kvp="'+i+'" data-kvf="menge" inputmode="decimal" value="'+esc(String(p.menge==null?1:p.menge).replace('.',','))+'"></td>'+
@@ -265,7 +265,7 @@ function langSegHTML(h){var k=kundeOf(h),cur=/^(de|en|fr|it|ru)$/.test(h.lang||'
 function mailSignatur(){var st=settings(),mail=replyMail();return [st.firma,st.firmaZeile,[st.adresse,st.telefon?'T '+st.telefon:''].filter(Boolean).join(' · '),mail].filter(Boolean)}
 function kvMailText(h){if(!isEU(h)&&kvEntfaellt(h))return kvFallMailText(h);
   var en=aLang(h)==='en',eu=isEU(h),k=kundeOf(h),kv=h.kv||{},st=settings(),g=eu?0:kvGebuehrFuer(h),t=kvTotals(h),z=kvAlle(h),geraet=geraeteText(h),art=eu?(h.art||'reparatur'):auftragArt(h),L=[];
-  L.push(anredeZeile(k)+',','');
+  L.push(anredeZeile(k,DOCLG)+',','');
   if(eu){
     L.push(en?'Thank you for your enquiry. Please find attached an initial overview of the costs to be expected.':t_('vielen Dank für Ihre Anfrage. Im Anhang finden Sie eine erste Übersicht über die zu erwartenden Kosten.'),'');
     var kz=[];if(String(kv.befund||'').trim())kz.push('• '+String(kv.befund).replace(/\s+/g,' ').trim());
@@ -357,7 +357,7 @@ function kvQuote(){
 }
 function kvBetrag(a){try{return kvTotals(a).total}catch(e){return 0}}
 function kvFollowMailText(a){
-  var en=aLang(a)==='en',k=kundeOf(a),st=settings(),nr=a.nr?(en?' for order ':t_(' zu Auftrag '))+a.nr:'',L=[anredeZeile(k)+',',''];
+  var en=aLang(a)==='en',k=kundeOf(a),st=settings(),nr=a.nr?(en?' for order ':t_(' zu Auftrag '))+a.nr:'',L=[anredeZeile(k,DOCLG)+',',''];
   L.push(en?'A while ago we sent you our quotation'+nr+'. Do you have any questions, or would you like us to go ahead? We are happy to advise you personally. Call us on '+st.telefon+' or simply reply to this email.'
     :t_('vor einiger Zeit haben wir Ihnen unseren Kostenvoranschlag')+nr+t_(' zukommen lassen. Haben Sie dazu Fragen, oder möchten Sie den Auftrag erteilen? Gerne beraten wir Sie persönlich. Rufen Sie uns an unter ')+st.telefon+t_(' oder antworten Sie einfach auf diese E-Mail.'),'');
   L.push(en?'Kind regards':t_('Freundliche Grüsse'),'');L.push.apply(L,mailSignatur());

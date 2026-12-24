@@ -1,3 +1,14 @@
+## Neu in 2.28.1
+- **E-Mails bleiben da:** Empfangene E-Mails verschwanden nach einem Neustart der App aus dem Eingang, und andere Geräte zeigten sie nicht. Behoben. Alles bisher Geholte kommt mit dieser Version von selbst zurück, samt «gelesen» und Zuordnung. Zugeordnete E-Mails stehen beim Kunden und beim Auftrag, auch für das Team; alles andere aus einem persönlichen Konto sieht nur die Person, der es gehört. Der Eingang bleibt auch mit Tausenden E-Mails schnell.
+- **Verkauf im Laden:** Bezahlt heisst überall bezahlt. Der Beleg nennt die Artikel (bisher stand «Reparatur»), trägt den Stempel «Gezahlt» und keinen Einzahlungsschein mehr; für Laufkunden ist er eine einzige Seite. Danach lässt sich der Verkauf gleich auf der Seite abschliessen. Er steht nicht mehr unter «Zu bestellen» oder «Zahlung offen» und zählt richtig zur MWST. Wer nach dem ersten Druck einen Artikel ändert, bekommt den richtigen Beleg.
+- **Ganz bezahlte Rechnungen** (z. B. nach einer Vorauszahlung) kommen ohne Zahlungsfrist und ohne Zahlteil, im PDF und in der E-Mail.
+- **Zeiterfassung für jede Firma:** Arbeitstage frei wählbar von Montag bis Sonntag, für die Firma und für jede Person. Neue Firmen beginnen mit der üblichen Woche ihres Landes, das Soll zählt ab dem ersten Eintrag. Die Zürcher Feiertage gelten nur noch für Firmen in der Schweiz und in Liechtenstein. Wer schon erfasst hat, behält seine Zahlen.
+- **Aufgeräumt:** Positionen und Beträge in Rechnung, Kostenvoranschlag, Verkauf und Bilanz stehen am PC und am Handy sauber untereinander, nichts ist mehr abgeschnitten.
+- **Dokumente:** Die Anrede steht in der Sprache des Dokuments, auch wenn beim Kunden eine andere gewählt ist. Lange Firmennamen passen in Kopf, Titel und Gruss. Auf dem Service-Auftrag steht der Satz über die Kosten des Kostenvoranschlags nur noch, wenn eine Gebühr gewählt ist.
+- **Codes:** Löschcode, Schein-Löschcode und Schein-Geräteschlüssel sind in der App und im Sicherheits-Merkblatt richtig beschrieben.
+- **Windows:** Fehlt «Microsoft Edge WebView2», sagt die App das jetzt und öffnet den Download von Microsoft, statt leer zu bleiben.
+- Einfach darüber installieren, die Daten bleiben. Der Abgleich mit Geräten auf 2.26 bis 2.28 läuft weiter, die sync.php ist unverändert.
+
 ## Neu in 2.28.0
 - **Buchhaltung mit Vorschlägen:** Unter Admin › Bilanz & Firma › Bilanz schlägt die App aus Rechnungen, Zahlungen und Spesen die Buchungen vor. Prüfen, antippen, gebucht. Ändert sich eine Rechnung später, kommt die Korrektur als Vorschlag.
 - **Belege lesen:** Rechnung oder Quittung fotografieren, als Datei wählen oder aus der E-Mail übernehmen («In die Buchhaltung»). QR-Rechnungen, GiroCodes, Kassenbelege mit Code, E-Rechnungen (UBL, CII, ZUGFeRD, FatturaPA) und den Text vieler PDF-Rechnungen liest die App ohne Internet; sie merkt sich Lieferant und Konto. Der Beleg bleibt verschlüsselt bei der Buchung.

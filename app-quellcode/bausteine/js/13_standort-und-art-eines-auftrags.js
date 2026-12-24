@@ -66,11 +66,13 @@ function awChartHTML(D,aw){
   s+='</svg>';
   return '<div class="awchart"><div class="awtip" hidden></div>'+s+'</div>'+
     '<div class="awleg">'+D.ser.map(function(sr){return '<span><i style="background:'+sr.c+'"></i>'+esc(sr.n)+'</span>'}).join('')+'</div>'}
-function awTableHTML(D,aw,Dv){var kz=aw.kz,h='<details class="nl-det"><summary>Tabelle</summary><table class="mini"><thead><tr><th>'+(D.monat?'Tag':'Monat')+'</th>'+D.ser.map(function(s){return '<th style="text-align:right">'+esc(s.n)+'</th>'}).join('')+'<th style="text-align:right">Total</th>'+(Dv?'<th style="text-align:right">Vorjahr</th>':'')+'</tr></thead><tbody>';
+function sigKv(e){var a=auftragOf(e);return !!(a&&(abrOf(a)||{}).kva)}
+function sigSatz(e,sc){if(!e||e.type!=='SF')return sc.sigText;var g=e.sig&&e.sig.kunde;return (g?(g.satz||'kv')==='kv':sigKv(e))?sc.sigText:SCHEMA.SR.sigText}
+function awTableHTML(D,aw,Dv){var kz=aw.kz,DS=D.ser.filter(function(x){return x.vals.some(function(v){return v>0})});if(!DS.length)DS=D.ser;var h='<details class="nl-det"><summary>Tabelle</summary><div class="tabroll"><table class="mini"><thead><tr><th>'+(D.monat?'Tag':'Monat')+'</th>'+DS.map(function(s){return '<th style="text-align:right">'+esc(s.n)+'</th>'}).join('')+'<th style="text-align:right">Total</th>'+(Dv?'<th style="text-align:right">Vorjahr</th>':'')+'</tr></thead><tbody>';
   D.cats.forEach(function(cn,c){if(!(D.tot[c]>0)&&!(Dv&&Dv.tot[c]>0))return;
-    h+='<tr><td data-l="'+(D.monat?'Tag':'Monat')+'">'+esc(D.cats[c])+'</td>'+D.ser.map(function(s){return '<td class="num" data-l="'+esc(s.n)+'">'+(s.vals[c]>0?esc(awFmt(s.vals[c],kz)):'–')+'</td>'}).join('')+'<td class="num" data-l="Total"><b>'+esc(awFmt(D.tot[c],kz))+'</b></td>'+(Dv?'<td class="num" data-l="Vorjahr">'+(Dv.tot[c]>0?esc(awFmt(Dv.tot[c],kz)):'–')+'</td>':'')+'</tr>'});
+    h+='<tr><td data-l="'+(D.monat?'Tag':'Monat')+'">'+esc(D.cats[c])+'</td>'+DS.map(function(s){return '<td class="num" data-l="'+esc(s.n)+'">'+(s.vals[c]>0?esc(awFmt(s.vals[c],kz)):'–')+'</td>'}).join('')+'<td class="num" data-l="Total"><b>'+esc(awFmt(D.tot[c],kz))+'</b></td>'+(Dv?'<td class="num" data-l="Vorjahr">'+(Dv.tot[c]>0?esc(awFmt(Dv.tot[c],kz)):'–')+'</td>':'')+'</tr>'});
   var gt=D.tot.reduce(function(x,y){return x+y},0);
-  h+='<tr><td data-l="Total"><b>Total</b></td>'+D.ser.map(function(s){return '<td class="num" data-l="'+esc(s.n)+'"><b>'+esc(awFmt(s.vals.reduce(function(x,y){return x+y},0),kz))+'</b></td>'}).join('')+'<td class="num" data-l="Total"><b>'+esc(awFmt(gt,kz))+'</b></td>'+(Dv?'<td class="num" data-l="Vorjahr"><b>'+esc(awFmt(Dv.tot.reduce(function(x,y){return x+y},0),kz))+'</b></td>':'')+'</tr></tbody></table></details>';
+  h+='<tr><td data-l="Total"><b>Total</b></td>'+DS.map(function(s){return '<td class="num" data-l="'+esc(s.n)+'"><b>'+esc(awFmt(s.vals.reduce(function(x,y){return x+y},0),kz))+'</b></td>'}).join('')+'<td class="num" data-l="Total"><b>'+esc(awFmt(gt,kz))+'</b></td>'+(Dv?'<td class="num" data-l="Vorjahr"><b>'+esc(awFmt(Dv.tot.reduce(function(x,y){return x+y},0),kz))+'</b></td>':'')+'</tr></tbody></table></div></details>';
   return h}
 function awSeg(k,opts,cur){return '<div class="seg">'+opts.map(function(o){return '<button type="button" data-act="aw-set" data-k="'+k+'" data-v="'+o[0]+'" aria-pressed="'+(cur===o[0])+'">'+o[1]+'</button>'}).join('')+'</div>'}
 function auswertungHTML(){
@@ -286,7 +288,7 @@ function uebersichtHTML(a){
   h+='<div class="card next"><h2>Nächster Schritt</h2>'+naechsteSchritte(a)+'</div>'+geraeteCardHTML(a)+uebBausteineHTML(a)+'</div><div>';
   h+='<div class="card"><h2>Auftrag <span class="pill '+pillCls(st)+'">'+STATUS_LABEL[st]+'</span></h2>'+
     '<div class="grid" style="margin:0"><label class="fld"><span class="lab">Auftrags-Nr.</span><input data-ak="nr" data-norm="1" value="'+esc(a.nr||'')+'" placeholder="'+esc(naechsteNr())+'" autocapitalize="characters" autocomplete="off"><span class="fhint">Format A-Nummer (fünfstellig). Eine kurze Zahl wird ergänzt, aus 12 wird '+esc(normNr('12'))+'.</span></label>'+
-    '<label class="fld"><span class="lab">Art des Auftrags</span><select data-ak="art">'+ART_SEL.map(function(o){return '<option value="'+o[0]+'"'+(a.art===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label></div>'+
+    '<label class="fld"><span class="lab">Art des Auftrags</span><select data-ak="art">'+(a.art==='verkauf'?ART_SEL.concat([['verkauf','Verkauf']]):ART_SEL).map(function(o){return '<option value="'+o[0]+'"'+(a.art===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label></div>'+
     abrechnungZeileHTML(a)+(closed?'<p class="hint" style="margin:12px 0 0">Abgeschlossen am '+esc(fmtStamp(a.closedAt))+'. Weitere Arbeiten sind nicht vorgesehen.</p><div class="actions"><button class="btn" data-act="a-reopen">Wieder öffnen</button></div>':
       '<p class="hint" style="margin:12px 0 0">Der Status ändert sich nur von Hand oder mit der Unterschrift.</p><div class="actions"><button class="btn" data-act="abr-status">Status ändern</button><button class="btn" data-act="a-close">'+I.check+'Auftrag abschliessen</button></div>')+'</div>';
   h+=vzCardHTML(a);   /* 1.73: Vorauszahlung */
@@ -336,7 +338,7 @@ function termineHTML(a){
 function bestItemsHTML(a){
   var b=a.bestellung||{rows:[]},st=settings();
   if(!b.rows.length)return '<p class="hint" style="margin:0">Noch keine Artikel. Produkte im Katalog antippen, dann erscheinen sie hier.</p>';
-  return '<div class="tablewrap"><table class="mini pos"><thead><tr><th>Artikel</th><th>MWST</th><th>Menge</th><th>Art.-Nr.</th><th>Preis CHF</th><th></th></tr></thead><tbody>'+
+  return '<div class="tablewrap"><table class="mini pos p6"><thead><tr><th>Artikel</th><th>MWST</th><th>Menge</th><th>Art.-Nr.</th><th>Preis CHF</th><th></th></tr></thead><tbody>'+
     b.rows.map(function(r,i){return '<tr><td data-l="Artikel '+(i+1)+'"><input data-bk="'+i+'" data-bf="text" value="'+esc(r.text||'')+'" placeholder="Artikel"></td><td data-l="MWST" style="width:150px">'+mwSelHTML('data-bk="'+i+'" data-bf="mw"',r)+'</td><td class="num" data-l="Menge" style="width:70px"><input data-bk="'+i+'" data-bf="menge" inputmode="decimal" value="'+esc(r.menge||'')+'"></td><td data-l="Art.-Nr." style="width:110px"><input data-bk="'+i+'" data-bf="artnr" value="'+esc(r.artnr||'')+'"></td>'+
       '<td class="num" data-l="Preis CHF" style="width:110px"><input data-bk="'+i+'" data-bf="preis" inputmode="decimal" value="'+esc(r.unbekannt?'':(r.preis||''))+'" placeholder="offen"'+(r.unbekannt?' disabled':'')+'></td>'+
       '<td class="unk"><button class="chip pchip" data-act="b-unk" data-i="'+i+'" aria-pressed="'+!!r.unbekannt+'">Preis offen</button> <button class="chip" data-act="b-del" data-i="'+i+'" aria-label="Artikel entfernen">×</button></td></tr>'}).join('')+'</tbody></table></div>'+

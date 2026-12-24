@@ -51,7 +51,7 @@ function zeStempelHTML(iso){
   var h='<div class="card ze-stamp"><h2>Heute · '+esc(fmtDate(iso))+'</h2>';
   if(schuleHeute){h+='<p>Heute ist <b>Schultag</b>. Das Soll ('+hm(soll)+') gilt als erfüllt, du musst nicht stempeln.</p><div class="actions"><button class="btn" data-act="ze-edit" data-d="'+iso+'">Trotzdem Zeit erfassen</button></div></div>';return h}
   if(freiHeute){h+='<p>Heute ist ein <b>freier Tag</b>. Kein Soll, nichts zu erfassen.</p><div class="actions"><button class="btn" data-act="ze-edit" data-d="'+iso+'">Trotzdem Zeit erfassen</button></div></div>';return h}
-  if(zeTage().indexOf(new Date(iso+'T12:00:00').getDay())<0&&st!=='code')h+='<p class="hint" style="margin:0 0 8px">Heute ist kein fester Arbeitstag. Erfasste Zeit zählt als Überzeit (Soll 0).</p>';
+  if(zeArbeitstage(Auth.user.id).indexOf(new Date(iso+'T12:00:00').getDay())<0&&st!=='code')h+='<p class="hint" style="margin:0 0 8px">Heute ist kein fester Arbeitstag. Erfasste Zeit zählt als Überzeit (Soll 0).</p>';
   if(st==='code'){h+='<p>'+uiSatz('Als @ erfasst.','<b>'+esc(uiWort(zeCodeLabel(day.code)))+'</b>')+'</p>'}
   else{
     h+='<div class="ze-now"><span>Heute erfasst</span><b id="zeLive">'+hm(live)+'</b>'+((day&&day.beginn)?'<span class="ze-livesaldo '+((live-soll)<0?'neg':'pos')+'" id="zeLiveSaldo">'+hmSign(live-soll)+'</span>':'')+(day&&day.beginn?'<span class="hint">Soll '+hm(soll)+' · seit '+esc(day.beginn)+(day.ende?' bis '+esc(day.ende):'')+'</span>':'')+'</div>';
@@ -88,7 +88,7 @@ function zeDaysListHTML(uid,ym){
 function isoWeek(d){var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var dn=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-dn+3);var f=new Date(Date.UTC(t.getUTCFullYear(),0,4));return 1+Math.round(((t-f)/86400000-3+((f.getUTCDay()+6)%7))/7)}
 function zeAddDayDialog(uid,ym){
   var today=todayISO();
-  openDialog('<h2>Weiteren Tag erfassen</h2><p>Für einen Montag, Sonntag oder einen anderen Tag ausserhalb der festen Arbeitstage. Die erfasste Zeit zählt als Überzeit (Soll 0).</p>'+
+  openDialog('<h2>Weiteren Tag erfassen</h2><p>Die erfasste Zeit zählt als Überzeit (Soll 0).</p>'+
     '<label class="fld"><span class="lab">Datum</span><input id="zeAddDate" type="date" value="'+esc(today)+'"></label>'+
     '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="ze-add-go" data-u="'+esc(uid||'')+'">Weiter</button></div>',{center:true});
 }
@@ -101,8 +101,8 @@ function zeEditDialog(iso,uid){
   ZED={iso:iso,uid:uid,o:(day.o||''),pausen:(day.pausen||[]).map(function(p){return {von:p.von||'',bis:p.bis||''}})};
   var ft=feiertag(iso),natWork=(zePersonArbeitstag(iso,uid)||zeIsSchultag(iso,uid)),curWork=(day.o?day.o==='arbeit':natWork);
   openDialog('<h2>'+esc(fmtDate(iso))+' · '+['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'][new Date(iso+'T12:00:00').getDay()]+'</h2>'+
-    (ft?'<p class="hint">Feiertag Kanton Zürich: '+esc(ft)+'. Soll 0.</p>':'')+
-    '<div class="grp" style="margin:0 0 10px"><span class="lab">Dieser Tag</span><div class="seg"><button type="button" data-act="ze-o" data-v="arbeit" aria-pressed="'+curWork+'">Arbeitstag</button><button type="button" data-act="ze-o" data-v="frei" aria-pressed="'+(!curWork)+'">Frei</button></div><span class="fhint">Einzeln für diesen Tag. «Arbeitstag» rechnet das Soll '+hm(zeSollMin())+', «Frei» setzt es auf 0. Normal: '+(natWork?'Arbeitstag':'frei')+'.</span></div>'+
+    (ft?(landCH()?'<p class="hint">Feiertag Kanton Zürich: '+esc(ft)+'. Soll 0.</p>':'<p class="hint"><span>Feiertag</span> · <span>'+esc(ft)+'</span></p>'):'')+
+    '<div class="grp" style="margin:0 0 10px"><span class="lab">Dieser Tag</span><div class="seg"><button type="button" data-act="ze-o" data-v="arbeit" aria-pressed="'+curWork+'">Arbeitstag</button><button type="button" data-act="ze-o" data-v="frei" aria-pressed="'+(!curWork)+'">Frei</button></div><span class="fhint">Einzeln für diesen Tag. «Arbeitstag» rechnet das Soll '+hm(zeSollMinU(uid))+', «Frei» setzt es auf 0. Normal: '+(natWork?'Arbeitstag':'frei')+'.</span></div>'+
     '<div class="grid"><label class="fld"><span class="lab">Code</span><select id="zeCode">'+ZE_CODES.map(function(c){return '<option value="'+c[0]+'"'+((day.code||'')===c[0]?' selected':'')+'>'+(c[0]?c[0]+' · ':'')+c[1]+'</option>'}).join('')+'</select><span class="fhint">Ferien, Krankheit usw. Bei einem Code werden keine Zeiten gerechnet.</span></label></div>'+
     '<div id="zeTimes"><div class="grid"><label class="fld"><span class="lab">Kommen</span><input id="zeBeginn" type="time" value="'+esc(day.beginn||'')+'"></label><label class="fld"><span class="lab">Feierabend</span><input id="zeEnde" type="time" value="'+esc(day.ende||'')+'"></label></div>'+
     '<span class="lab">Pausen</span><div id="zePausen">'+zePausenEditHTML()+'</div><div class="actions"><button class="btn sm" data-act="ze-pause-add">'+I.plus+'Pause</button></div></div>'+
@@ -111,7 +111,7 @@ function zeEditDialog(iso,uid){
     '<div class="foot">'+((r&&zeDay(r,iso))?'<button class="btn danger" data-act="ze-day-del" data-d="'+iso+'" data-u="'+esc(uid)+'">Leeren</button>':'')+'<button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="ze-day-save">Speichern</button></div>',{wide:true});
   zeToggleTimes();zeCalc();
 }
-function zePausenEditHTML(){if(!ZED)return '';return (ZED.pausen.length?ZED.pausen.map(function(p,i){return '<div class="grid zepause"><label class="fld"><span class="lab">von</span><input type="time" data-zep="'+i+'" data-zf="von" value="'+esc(p.von)+'"></label><label class="fld"><span class="lab">bis</span><input type="time" data-zep="'+i+'" data-zf="bis" value="'+esc(p.bis)+'"></label><button class="chip" data-act="ze-pause-del" data-i="'+i+'" aria-label="Pause entfernen">×</button></div>'}).join(''):'<span class="hint">Keine Pause erfasst. Ab 7 Std. sind mind. 30 Min. Pause vorgeschrieben.</span>')}
+function zePausenEditHTML(){if(!ZED)return '';return (ZED.pausen.length?ZED.pausen.map(function(p,i){return '<div class="grid zepause"><label class="fld"><span class="lab">von</span><input type="time" data-zep="'+i+'" data-zf="von" value="'+esc(p.von)+'"></label><label class="fld"><span class="lab">bis</span><input type="time" data-zep="'+i+'" data-zf="bis" value="'+esc(p.bis)+'"></label><button class="chip" data-act="ze-pause-del" data-i="'+i+'" aria-label="Pause entfernen">×</button></div>'}).join(''):(landCH()?'<span class="hint">Keine Pause erfasst. Ab 7 Std. sind mind. 30 Min. Pause vorgeschrieben.</span>':''))}
 function zeToggleTimes(){var c=$('#zeCode'),t=$('#zeTimes');if(c&&t)t.style.display=c.value?'none':''}
 function zeCalc(){var el=$('#zeCalc');if(!el)return;var c=$('#zeCode').value,beginn=$('#zeBeginn').value,ende=$('#zeEnde').value;
   var day={beginn:beginn,ende:ende,pausen:ZED.pausen,code:c,o:ZED.o||undefined};var soll=zeDaySoll(ZED.iso,day,ZED.uid),arbeit=zeArbeitMin(day),saldo=(c&&c!=='KO')||ZED.o==='frei'?0:arbeit-soll;
@@ -136,7 +136,7 @@ function feiertageDialog(){
   openDialog('<h2>Feiertage</h2><p class="hint" style="margin:0 0 10px">Freie Tage für alle, mit Namen.'+qh('Eigene Liste mit Klartext. An diesen Tagen ist das Soll 0; die Bezeichnung erscheint im Monats-PDF. Gilt für alle Mitarbeiter und wird abgeglichen.')+'</p>'+
     '<div class="ftlist">'+(items.length?items.map(function(it){return '<div class="erow"><span class="t"><b>'+esc(fmtDate(it.date))+'</b><span>'+esc(it.name||'')+'</span></span><button class="chip" data-act="ft-del" data-d="'+esc(it.date)+'" aria-label="Entfernen">×</button></div>'}).join(''):'<div class="emptyline">Keine Feiertage erfasst.</div>')+'</div>'+
     '<div class="grid" style="margin-top:12px"><label class="fld"><span class="lab">Datum</span><input id="ftDate" type="date"></label><label class="fld"><span class="lab">Bezeichnung</span><input id="ftName" placeholder="z. B. Weihnachten"></label></div>'+
-    '<div class="foot" style="flex-wrap:wrap;gap:8px"><button class="btn" data-act="ft-fill" data-y="'+jahr+'">Kanton Zürich · '+jahr+' einfügen</button><button class="btn" data-act="ft-fill" data-y="'+(jahr+1)+'">'+(jahr+1)+' einfügen</button><button class="btn primary" data-act="ft-add">Hinzufügen</button><button class="btn" data-act="dlg-close">Schliessen</button></div>',{wide:true});
+    '<div class="foot" style="flex-wrap:wrap;gap:8px">'+(landCH()?'<button class="btn" data-act="ft-fill" data-y="'+jahr+'">Kanton Zürich · '+jahr+' einfügen</button><button class="btn" data-act="ft-fill" data-y="'+(jahr+1)+'">'+(jahr+1)+' einfügen</button>':'')+'<button class="btn primary" data-act="ft-add">Hinzufügen</button><button class="btn" data-act="dlg-close">Schliessen</button></div>',{wide:true});
 }
 function feiertageAdd(){var d=$('#ftDate').value,n=$('#ftName').value.trim();if(!d){toast('Bitte ein Datum wählen');return}var r=feiertageEnsure();r.items=r.items||[];
   if(!r.items.some(function(x){return x.date===d}))r.items.push({date:d,name:n||'Feiertag'});else r.items.forEach(function(x){if(x.date===d)x.name=n||x.name});
@@ -154,7 +154,7 @@ async function buildZeitPdf(uid,ym){
   function head(){page=doc.addPage([W,H]);y=H-34;
     page.drawText('ZEITERFASSUNG '+clean(monatLabel(ym)),{x:L,y:y,size:15,font:helvB,color:ink});
     page.drawText(firmaKopf(),{x:R-helvB.widthOfTextAtSize(firmaKopf(),13),y:y,size:13,font:helvB,color:ink});y-=14;
-    page.drawText(clean(st.firmaZeile+'  ·  Pensum: '+zeTageText(uid)+' · '+hDec(zeArbeitstage(uid).length*zeSollMin())+' Std./Woche · Soll '+hm(zeSollMin())+' ('+hDec(zeSollMin())+' h)/Tag'),{x:L,y:y,size:8,font:helv,color:grey});y-=14;
+    page.drawText(clean(st.firmaZeile+'  ·  Pensum: '+zeTageText(uid)+' · '+hDec(zeArbeitstage(uid).length*zeSollMinU(uid))+' Std./Woche · Soll '+hm(zeSollMinU(uid))+' ('+hDec(zeSollMinU(uid))+' h)/Tag'),{x:L,y:y,size:8,font:helv,color:grey});y-=14;
     page.drawText(clean('Name: '+(name||'________________')+'     Personal-Nr.: __________     Abteilung / Funktion: __________'),{x:L,y:y,size:9,font:helv,color:ink});y-=8;
     page.drawLine({start:{x:L,y:y},end:{x:R,y:y},thickness:0.6,color:gold});y-=14;
     page.drawRectangle({x:L,y:y-3,width:R-L,height:13,color:barc});

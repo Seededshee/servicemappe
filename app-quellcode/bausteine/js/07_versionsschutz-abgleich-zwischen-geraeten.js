@@ -241,7 +241,7 @@ var Sig={who:null,strokes:[],curStroke:null,pid:null,r:0,W:0,H:0,px:0,py:0,pw:0,
     if(!sg.ort&&k&&k.ort){sg.ort=k.ort;touch(e,{meta:true})}
     this.who='kunde';this.strokes=[];this.curStroke=null;this.pid=null;
     $('#sigTitle').textContent='Unterschrift '+sc.sigLabel;
-    $('#sigText').textContent=sc.sigText+(e.schliesstAuftrag?' Mit diesem Servicegang ist der Auftrag abgeschlossen.':'');
+    $('#sigText').textContent=sigSatz(e,sc)+(e.schliesstAuftrag?' Mit diesem Servicegang ist der Auftrag abgeschlossen.':'');
     $('#sigCap').textContent=[sg.name,sg.ort,fmtDate(sg.datum)].filter(Boolean).join(', ')||'Name, Ort, Datum';
     $('#sigOverlay').classList.add('open');
     if(Math.min(window.innerWidth,window.innerHeight)<560){
@@ -342,7 +342,7 @@ var Sig={who:null,strokes:[],curStroke:null,pid:null,r:0,W:0,H:0,px:0,py:0,pw:0,
       if(Sig.strokes.length){Sig.strokes=[];Sig.update();toast('Ansicht gedreht. Bitte neu unterschreiben.')}Sig.layout()}
     else if(a==='ok'&&Sig.strokes.length){
       var c=cur(),png=Sig.exportPng(),now=Date.now();
-      c.sig=c.sig||{};c.sig.kunde={png:png,at:now};c.sig.changedAt=now;if(c.ohneSig)delete c.ohneSig;
+      c.sig=c.sig||{};c.sig.kunde={png:png,at:now};if(c.type==='SF')c.sig.kunde.satz=sigKv(c)?'kv':'arbeit';c.sig.changedAt=now;if(c.ohneSig)delete c.ohneSig;
       touch(c,{meta:true,now:true});Sig.close();renderRail();renderSection(true);renderCaseBar();
       toast('Unterschrift gespeichert');
     }

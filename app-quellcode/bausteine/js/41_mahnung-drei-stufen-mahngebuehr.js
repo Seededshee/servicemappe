@@ -28,7 +28,7 @@ function mahnDatum(re,stf){return re.mahnAt&&re.mahnAt[stf]?isoOf(re.mahnAt[stf]
 /* Briefe */
 mahnVorschlag=function(a,re,t,st,stf,faellig){
   if(aLang(a)==='en')return mahnVorschlagEn(a,re,t,st,stf,faellig);
-  var k=kundeOf(a),p=[anredeZeile(k)+','],rd=fmtDate(re.datum),qr=st.iban&&QRB.ibanValid(st.iban),g=mahnGesamt(a,re,t,st,stf,mahnDatum(re,stf)),mehr=g.nrs.length>1;
+  var k=kundeOf(a),p=[anredeZeile(k,DOCLG)+','],rd=fmtDate(re.datum),qr=st.iban&&QRB.ibanValid(st.iban),g=mahnGesamt(a,re,t,st,stf,mahnDatum(re,stf)),mehr=g.nrs.length>1;
   var rech=(mehr?t_('Rechnungen ','a')+g.nrs.join(t_(' und ')):t_('Rechnung ','a')+g.nrs[0])+t_(' vom ')+rd,betr=(g.abz>0.004?t_('den Restbetrag von CHF '):(mehr?t_('insgesamt CHF '):t_('CHF ')))+chf(g.P);
   var beil=mehr?t_('Die Rechnungen mit allen Positionen')+(qr?t_(' und den QR-Zahlteilen'):''):t_('Die Rechnung mit allen Positionen')+(qr?t_(' und dem QR-Zahlteil'):''),tel=st.telefon?t_(' unter ')+st.telefon:'';
   if(stf===1){
@@ -105,7 +105,7 @@ function mahnZeilenPdf(w,m,EN,stf){if(!m||!(m.gebuehr>0||m.zins>0||m.zus>0))retu
     else pl(lab,'CHF '+chf(m.zus))}
   if(w.FS)w.page.drawLine({start:{x:w.R-260,y:w.y+11},end:{x:w.R,y:w.y+11},thickness:0.6,color:w.steD});
   pl(EN?'Total amount due':t_('Total offen'),'CHF '+chf(m.total),true);w.gap(4)}
-rechTail=function(re,snap){re=re||{};var a=+re.anzahlung||0,tl=((snap&&snap.teilrechnungen)||[]).length,n=(a>0?((Array.isArray(re.zahlZeilen)&&re.zahlZeilen.length)||1):0)+tl,h=n?10+(n+1)*15.5+4:0,m=re._mahn;
+rechTail=function(re,snap){re=re||{};var a=+re.anzahlung||0,tl=((snap&&snap.teilrechnungen)||[]).length,n=(a>0?((Array.isArray(re.zahlZeilen)&&re.zahlZeilen.length)||1):0)+tl,h=n?10+(n+1)*15.5+4+((re.zahlZeilen||[]).filter(function(z){return String(z.t||'').length>40}).length+tl)*12.5:0,m=re._mahn;
   if(m&&(m.gebuehr>0||m.zins>0||m.zus>0))h+=6+((m.gebuehr>0?1:0)+(m.zins>0?1:0)+1)*15.5+(m.zus>0?3*13+3:0)+4;return h};
 /* Oberfläche: bezahlte Teile einer geteilten Rechnung, 3. Mahnung als Erinnerung */
 function teilPaidHTML(a,re){var suf=reSuffixNeu(re),base=reNrMitKennung(re),tb=re.teilBezahlt||{};

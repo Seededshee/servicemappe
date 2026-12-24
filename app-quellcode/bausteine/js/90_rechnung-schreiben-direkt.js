@@ -11,11 +11,11 @@ NEWKIND.rechnung={t:'Rechnung schreiben',d:'Kunde wählen, Positionen eintragen,
 var DIR={neu:null,mehr:false};
 (function(){var st=document.createElement('style');st.textContent=
   '.dirk{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;margin:0 0 14px}.dirk b{display:block}'+
-  '@container (min-width:701px){.dirpos td[data-l="MWST"]{width:230px!important}}'+
-  '.dirpos .katchip,.dirpos .pgo,.dirpos .pchip[aria-pressed=false],.dirpos #rEur{display:none}.dirpos table.pos input[data-rf=text]{font-weight:500}'+
+    '.dirpos .katchip,.dirpos .pgo,.dirpos .pchip[aria-pressed=false],.dirpos #rEur{display:none}.dirpos table.pos input[data-rf=text]{font-weight:500}'+
   '.dirmehr{margin:0 0 16px}.dirmehr>summary{cursor:pointer;padding:12px 4px;font-weight:600;color:var(--accent)}.dirmehr>summary small{display:block;font-weight:400;color:var(--ink-2);margin:2px 0 0 18px}'+
-  '@container (max-width:700px){.dirpos table.mini.pos:not(.kat) tr{grid-template-columns:repeat(6,minmax(0,1fr))}.dirpos table.mini.pos:not(.kat) td:nth-child(3){order:2;grid-column:span 2}.dirpos table.mini.pos:not(.kat) td:nth-child(4){order:3;grid-column:span 2}.dirpos table.mini.pos:not(.kat) td:nth-child(5){order:4;grid-column:span 2}'+
-    '.dirpos table.mini.pos:not(.kat) td:nth-child(2){order:5;grid-column:span 3}.dirpos table.mini.pos:not(.kat) td.amt{order:6;grid-column:span 2;text-align:right}.dirpos table.mini.pos:not(.kat) td.unk{order:7;grid-column:span 1;align-self:end;padding-bottom:4px}}'+
+  '@container (max-width:860px){.dirpos table.mini.pos:not(.kat) tr{grid-template-columns:repeat(6,minmax(0,1fr))}.dirpos table.mini.pos:not(.kat) td:nth-child(3){order:2;grid-column:span 2}.dirpos table.mini.pos:not(.kat) td:nth-child(4){order:3;grid-column:span 2}.dirpos table.mini.pos:not(.kat) td:nth-child(5){order:4;grid-column:span 2}'+
+    '.dirpos table.mini.pos:not(.kat) td:nth-child(2){order:5;grid-column:span 4}.dirpos table.mini.pos:not(.kat) td.amt{order:6;grid-column:span 2;text-align:end}.dirpos table.mini.pos:not(.kat) tr{position:relative}.dirpos table.mini.pos:not(.kat) td:first-child::before{line-height:32px;margin:0}'+
+    '.dirpos table.mini.pos:not(.kat) td.unk{position:absolute;inset-inline-end:0;top:10px}.dirpos table.mini.pos:not(.kat) td.unk .chip{min-height:32px;min-width:32px;padding:0 9px}}'+
   '.dirneu{margin:0 0 18px}.nfwege .tile.nfre{border-color:var(--gold,#c90)}'+
   '.actions.dirpdf{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px}';
   document.head.appendChild(st)})();
@@ -150,7 +150,7 @@ briefDaten=function(a,re,t,st){var r=briefDatenV227.apply(this,arguments);if(!is
 function satzFix(s){try{s=hrSatzFix(s)}catch(e){}try{s=trSatzFix(s)}catch(e){}return s}
 var briefVorschlagV227=briefVorschlag;
 briefVorschlag=function(a,re,t,st){if(!istDirekt(a)){var r=briefVorschlagV227.apply(this,arguments);return a&&a.vertragId?satzFix(r):r}
-  var k=kundeOf(a),en=aLang(a)==='en',qr=st.iban&&QRB.ibanValid(st.iban),p=[anredeZeile(k)+','],bis=fmtDate(faelligISO(re,st));
+  var k=kundeOf(a),en=aLang(a)==='en',qr=st.iban&&QRB.ibanValid(st.iban),p=[anredeZeile(k,DOCLG)+','],bis=fmtDate(faelligISO(re,st));
   if(en){p.push('Thank you very much for your order and for the trust you place in us.');
     p.push('For our services we invoice you CHF '+chf(t.total)+'. You will find the details on the following page'+(qr?', and the payment part with QR code at the bottom of the page':'')+'.'+(t.offen?' We will invoice individual items separately once the prices are confirmed.':''));
     p.push('Thank you for your payment by '+bis+'.');p.push('Once again, thank you for choosing us.')}
@@ -162,7 +162,7 @@ briefVorschlag=function(a,re,t,st){if(!istDirekt(a)){var r=briefVorschlagV227.ap
 /* E-Mail zur Rechnung: ohne Titel kein «für …» */
 var rechnungMailTextV227=rechnungMailText;
 rechnungMailText=function(a,stf){if(stf||!istDirekt(a))return rechnungMailTextV227.apply(this,arguments);
-  settings();var k=kundeOf(a),re=ensureRechnung(a),st=settings(),t=totals(re),qr=st.iban&&QRB.ibanValid(st.iban),en=aLang(a)==='en',ti=String(a.titel||'').trim(),bis=fmtDate(faelligISO(re,st)),L=[anredeZeile(k)+',',''];
+  settings();var k=kundeOf(a),re=ensureRechnung(a),st=settings(),t=totals(re),qr=st.iban&&QRB.ibanValid(st.iban),en=aLang(a)==='en',ti=String(a.titel||'').trim(),bis=fmtDate(faelligISO(re,st)),L=[anredeZeile(k,DOCLG)+',',''];
   if(en){L.push('Thank you very much for your order and for the trust you place in us. Please find attached our '+reNrWort(a,re,true)+(ti?' for '+ti:'')+' (CHF '+chf(t.total)+')'+(qr?'; the payment part with QR code is included in the PDF':'')+'.','');
     L.push('Thank you for your payment by '+bis+'.','','If you have any questions about the invoice, we are happy to help.','','Kind regards','')}
   else{L.push(t_('herzlichen Dank für Ihren Auftrag und das Vertrauen, das Sie uns entgegenbringen.')+t_(' Im Anhang finden Sie unsere ')+reNrWort(a,re,false)+(ti?t_(' für ')+ti:'')+t_(' über ')+t_('CHF ')+chf(t.total)+(qr?t_(', den Zahlteil mit QR-Code finden Sie im PDF'):'')+'.','');

@@ -255,7 +255,7 @@ function leistPhrase(ctx,EN){
   ctx=ctx||{};var art=ctx.art,ger=ctx.geraet,hasGer=ctx.hasGer,ort=ctx.ort,sys=ctx.system,obj;
   if(art==='bestellung')obj=EN?'the goods':t_('die Ware');
   else if(sys)obj=EN?'your system':t_('Ihre Anlage');
-  else if(hasGer&&ger)obj=EN?'your '+ger:t_('Ihr ')+ger;
+  else if(hasGer&&ger)obj=EN?'your '+ger:(DOCLG==='de'?'Ihr Gerät «'+ger+'»':t_('Ihr ')+ger);
   else obj='';
   var where=ort==='vorort'?(EN?' on site':t_(' vor Ort')):(ort==='werkstatt'?(EN?' in our workshop':t_(' in unserer Werkstatt')):'');
   var pruef='';
@@ -374,8 +374,8 @@ function konto42HTML(){
   var uid=Auth.user.id,ym=curMonat(),m=zeMonth(uid,ym),iso=todayISO(),r=zeRec(uid,iso.slice(0,7)),day=r?zeDay(r,iso):null,pa=zePausenMin(day);
   var heute=(day&&day.beginn)?('Beginn '+day.beginn+(day.ende?' · Ende '+day.ende:' · noch offen')+(pa?' · Pause '+hm(pa):'')):(zeFehlendHeute()?'Heute noch nicht gestempelt':'Heute kein Eintrag nötig');
   var pk=konto42PunchHTML(iso,day);
-  return '<button type="button" class="konto42"'+(pk?' style="margin-bottom:8px"':'')+' data-act="nav" data-t="zeit"><span class="k-t">Arbeitszeit · 42-h-Konto</span>'+
-    '<span class="k-row"><span><small>Ist diesen Monat</small><b>'+hm(m.ist)+'</b></span><span><small>Sollzeit</small><b>'+hm(m.soll)+'</b></span><span class="k-saldo"><small>Saldo</small><b>'+hmSign(m.saldo)+'</b></span></span>'+
+  return '<button type="button" class="konto42"'+(pk?' style="margin-bottom:8px"':'')+' data-act="nav" data-t="zeit"><span class="k-t">Arbeitszeit · '+zeKontoH(uid)+'-h-Konto</span>'+
+    '<span class="k-row"><span><small>Ist diesen Monat</small><b>'+hm(m.ist)+'</b></span><span><small>Soll bis heute</small><b>'+hm(m.sollBis)+'</b></span><span class="k-saldo"><small>Saldo bis heute</small><b>'+hmSign(m.saldoBis)+'</b></span></span>'+
     '<span class="k-heute">'+esc(heute)+'</span></button>'+pk;
 }
 /* Ausgeführte Arbeiten pro Auftrag */

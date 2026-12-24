@@ -181,6 +181,35 @@ async def tempo(neu):
     await g.js("navTo('alle')"); ms = await g.js("""async()=>{var e=document.getElementById('q'),a=performance.now();e.value='Beispiel77';e.dispatchEvent(new Event('input',{bubbles:true}));await new Promise(r=>setTimeout(r,0));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return Math.round(performance.now()-a)}"""); soll(ms < 2500, 'Suche antwortet in %d ms (Grenze 2500)' % ms)
     await g.pg.wait_for_timeout(700); n = await g.js("document.querySelectorAll('#homeBody .orow').length"); soll(n >= 22, 'Die Suche findet die richtigen Aufträge (%d)' % n)
 
+async def laden(neu):
+    'Verkauf im Laden: bezahlt heisst überall bezahlt, der Beleg ist eine Seite ohne Einzahlungsschein'
+    g = await neu(); await g.firma_gruenden()
+    await g.js("""()=>{var s=settings();s.firma='Muster Laden';s.iban='CH4431999123000889012';saveSettings(s);var a=vkCreate(vkAnonKunde().id);[['Kopfhörer',149],['Ladekabel',19.9]].forEach(x=>{var r={vkName:x[0],menge:'1',liste:x[1],rab:0,mw:'inkl'};vkRowCalc(r);a.bestellung.rows.push(r)});touch(a);render()}""")
+    beleg = """async()=>{var d=makeDoc(A(),'rechnung',null,{stufe:0}),b=await docBytes(d);return [d.snap.brief.betreff,!!d.snap.qr,(await PDFLib.PDFDocument.load(b)).getPageCount(),d.snap.totals.total]}"""
+    b = await g.js(beleg); soll('Kopfhörer' in b[0] and b[1] and b[3] == 168.9, 'Offen: Die Rechnung nennt die Artikel und hat einen Einzahlungsschein')
+    await g.tippe('[data-act="vk-za"][data-v="karte"]'); await g.tippe('[data-act="vk-pay"]'); b = await g.js(beleg); soll(not b[1] and b[2] == 1, 'Bezahlt: eine Seite, kein Einzahlungsschein')
+    soll(await g.js("reBezahlt(A().rechnung)&&!bestellOffen().length&&!offenePunkte(A()).length"), 'Die Rechnung gilt als bezahlt, nichts ist zu bestellen')
+    await g.js("()=>{document.getElementById('vkAddN').value='Adapter';document.getElementById('vkAddP').value='10'}"); await g.tippe('[data-act="vk-add"]'); b = await g.js(beleg); soll(b[3] == 178.9 and not await g.js("reBezahlt(A().rechnung)"), 'Ein Artikel dazu: 10 Franken sind wieder offen')
+    await g.js("()=>document.querySelectorAll('[data-act=\"vk-rowdel\"]')[2].click()"); await g.pg.wait_for_timeout(300); b = await g.js(beleg); soll(b[3] == 168.9 and await g.js("reBezahlt(A().rechnung)"), 'Artikel wieder entfernt: Der Beleg stimmt, alles ist bezahlt')
+    await g.tippe('[data-act="a-close"]'); soll(await g.js("auftragStatus(A())") == 'bezahlt' and await g.js("dashData().rech.length+dashData().zahlung.length") == 0, 'Abgeschlossen und bezahlt, nichts bleibt in den Listen')
+
+async def zeit(neu):
+    'Zeiterfassung: Montag bis Freitag, Stunden zählen erst ab dem ersten Eintrag'
+    g = await neu(); await g.firma_gruenden(); soll(await g.js("zeTage()") == [1, 2, 3, 4, 5], 'Neue Firma in der Schweiz: Montag bis Freitag'); soll(await g.js("landTage('SA').indexOf(5)") < 0, 'Andere Länder, andere Woche: Freitag ist in Saudi-Arabien frei')
+    await g.js("()=>{ZE_NEU_AB='2000-01-01'}"); soll(await g.js("zeMonth(Auth.user.id,curMonat()).fehlend.length") == 0, 'Ohne Eintrag fehlt nichts')
+    s = await g.js("""()=>{var y=curMonat(),r=zeRec(Auth.user.id,y)||newRec('zeiterf',{id:zeId(Auth.user.id,y),userId:Auth.user.id,ym:y,days:{}}),F={},n=0,h=todayISO();r.days[y+'-01']={beginn:'08:00',ende:'12:00'};touch(r,{now:true});(feiertageRec().items||[]).forEach(x=>F[x.date]=1);
+      for(var d=2;d<=31;d++){var i=y+'-'+pad2(d);if(i>=h)break;var w=new Date(i+'T12:00:00').getDay();if(w>0&&w<6&&!F[i])n++}return [zeMonth(Auth.user.id,y).fehlend.length,n]}"""); soll(s[0] == s[1], 'Ab dem ersten Eintrag fehlen nur die Arbeitstage bis gestern (%d)' % s[0])
+
+async def neustart(neu):
+    'Nach einem Neustart ist alles noch da, auch empfangene E-Mails'
+    g = await neu(); await g.firma_gruenden()
+    fehlt = await g.js("""()=>{var o={};document.querySelectorAll('script').forEach(s=>{var m,r=/newRec\\('(\\w+)'/g;while((m=r.exec(s.textContent)))o[m[1]]=1});return Object.keys(o).filter(k=>!KINDS[k])}"""); soll(not fehlt, 'Jede Art von Daten ist eingetragen' if not fehlt else 'Nicht in KINDS eingetragen, verschwindet nach dem Neustart: ' + ', '.join(fehlt))
+    await g.js("()=>{newRec('mailin',{id:'mi-pruef',betreff:'Anfrage',text:'Guten Tag',von:{n:'Eva',a:'eva@example.com'},datum:Date.now(),am:Date.now(),gelesen:true});newRec('kunde',{nachname:'Bleibt'});return Local.flushAll()}")
+    await g.pg.reload(); await g.anmelden(); soll(await g.js("[recs('mailin').length,recs('kunde').length,Hold.size()]") == [1, 1, 0], 'E-Mail und Kunde sind wieder da')
+    s = await g.js("""()=>{var A=Auth.user,L=newRec('benutzer',{name:'Luca',role:'mitarbeiter'}),K=(id,inh)=>({id:id,adresse:id+'@example.com',name:id,inh:inh}),S=()=>peAlle().map(m=>m.id).filter(i=>/^t/.test(i)).sort().join(),als=u=>{Auth.user=u;try{return S()}finally{Auth.user=A}};
+      var st=settings();st.mailKonten=[K('team','team'),K('petra',A.id)];saveSettings(st);[['t1','team'],['t2','petra']].forEach(x=>newRec('mailin',{id:x[0],konto:x[1],betreff:'x',von:{a:'e@example.com'},datum:1,am:1}));var r=[als(A),als(L)];
+      ekSpeichern(s=>{s.mailKonten=[];s.mailKontenWeg={team:'team',petra:A.id}});return r.concat(als(A),als(L))}"""); soll(s == ['t1,t2', 't1', 't1,t2', 't1'], 'Persönliche E-Mails sieht nur die Person, auch wenn das Konto entfernt ist')
+
 SEITEN = ['dash', 'kal', 'alle', 'kunden', 'rech', 'docs', 'mail', 'spesen', 'zeit', 'katalog', 'einst', 'admin']
 # Alle sichtbaren Texte einer Seite. Hinweise mit «?» sind nur auf Deutsch in zwei Teile geteilt: beide gelten als ein Text
 TEXTE = """()=>{var o=[],W=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n,z=x=>x.replace(/\\s+/g,' ').trim();while((n=W.nextNode())){var p=n.parentElement;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)||p.closest('.notr,[contenteditable="true"]')||(!p.offsetParent&&!p.closest('details,select')))continue;
@@ -228,7 +257,7 @@ async def boese_eingaben(neu):
     for t in ('dash', 'alle', 'kunden', 'rech', 'mail'): await g.js("t=>navTo(t)", t); await rein('Seite ' + t)
     await g.js("()=>{S.stack=[];S.view='kunde';S.id=recs('kunde')[0].id;render()}"); await rein('Kundenseite')
 
-PRUEFUNGEN = [rechnung, buchhaltung, backup, alte_daten, einstellungen, andere_geraete, tempo, sprachen, boese_eingaben]
+PRUEFUNGEN = [rechnung, laden, zeit, buchhaltung, backup, neustart, alte_daten, einstellungen, andere_geraete, tempo, sprachen, boese_eingaben]
 async def main():
     schlecht, t0 = [], time.time(); shutil.rmtree(BILDER, ignore_errors=True); print('Geprüft wird', APP, '\n')
     async with async_playwright() as p:

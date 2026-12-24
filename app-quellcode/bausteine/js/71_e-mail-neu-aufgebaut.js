@@ -202,7 +202,7 @@ ekWeg=function(id){var k=ekKonto(id);if(!k)return;if(!isAdmin()&&k.inh!==ekMein(
   confirmDialog('E-Mail-Konto entfernen?','Die App sendet und empfängt danach nicht mehr über dieses Konto. Gespeicherte E-Mails bleiben. Beim Anbieter bleibt alles, wie es ist.','Entfernen',async function(){
     try{mnPassWeg(k.id)}catch(e){}
     if(k.srv&&ekSrvDa()){try{await egRuf('a=konto-loeschen',{body:{id:k.id}})}catch(x){if(!(x&&x.egCode==='netz')){toast(egFehlerText(x));return}}}
-    ekSpeichern(function(st){st.mailKonten=st.mailKonten.filter(function(x){return x.id!==k.id});['firma','rechnung','service'].forEach(function(z){if(st.mailZweck[z]===k.id)delete st.mailZweck[z]})});
+    ekSpeichern(function(st){st.mailKonten=st.mailKonten.filter(function(x){return x.id!==k.id});st.mailKontenWeg=Object.assign({},st.mailKontenWeg||{});st.mailKontenWeg[k.id]=k.inh||'team';['firma','rechnung','service'].forEach(function(z){if(st.mailZweck[z]===k.id)delete st.mailZweck[z]})});
     audit('E-Mail-Konto entfernt: '+k.adresse);EK.dlg=null;if(ekSrvDa()){try{await egStatusLaden(true)}catch(e){}}toast('Entfernt.');stay()},true)};
 
 /* ---------- Schreiben: ein Knopf zum Senden ---------- */

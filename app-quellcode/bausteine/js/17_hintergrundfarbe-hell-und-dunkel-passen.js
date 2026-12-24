@@ -134,7 +134,7 @@ var KVM=null;
 /* ---------- English: Brief, Mahnung, Mails, Kostenvoranschlag ---------- */
 function briefVorschlagEn(a,re,t,st){
   var k=kundeOf(a),es=einsaetzeOf(a),last=es[es.length-1],art=auftragArt(a),geraet=reGeraet(a),datum=last&&last.f&&last.f.datum?datumLang(last.f.datum,'en'):'';
-  var qr=st.iban&&QRB.ibanValid(st.iban),p=[anredeZeile(k)+','];
+  var qr=st.iban&&QRB.ibanValid(st.iban),p=[anredeZeile(k,DOCLG)+','];
   var dank='Thank you very much for your order and for the trust you place in us.';
   if(art==='installation')p.push(dank+' It was a pleasure to install and set up '+(geraet?geraet:'your new system')+' for you'+(datum?' on '+datum:'')+'. We hope you enjoy it.');
   else if(art==='reparatur'||art==='werkstatt'){var ok=last&&last.f&&last.f.ergebnis_behoben,ctxE=leistContext(a),lpE=leistPhrase(ctxE,true),objE=(lpE.obj||'your device'),whereE=ctxE.ort==='vorort'?' on site':(ctxE.ort==='werkstatt'?' in our workshop':'');objE=objE.charAt(0).toUpperCase()+objE.slice(1);
@@ -148,7 +148,7 @@ function briefVorschlagEn(a,re,t,st){
   return p.join('\n\n');
 }
 function mahnVorschlagEn(a,re,t,st,stf,faellig){
-  var k=kundeOf(a),p=[anredeZeile(k)+','],rd=fmtDate(re.datum),betrag=mahnBetragText(a,re,t,aLang(a)==='en'),qr=st.iban&&QRB.ibanValid(st.iban);
+  var k=kundeOf(a),p=[anredeZeile(k,DOCLG)+','],rd=fmtDate(re.datum),betrag=mahnBetragText(a,re,t,aLang(a)==='en'),qr=st.iban&&QRB.ibanValid(st.iban);
   if(stf===1){
     p.push('While reviewing our incoming payments we noticed that our invoice '+reNrMitKennung(re)+' dated '+rd+' for '+betrag+' is still open. Perhaps it got lost in the daily routine.');
     p.push('We kindly ask you to transfer the amount by '+fmtDate(faellig)+'. You will find the invoice with all items'+(qr?' and the QR payment part':'')+' on the following page.');
@@ -168,7 +168,7 @@ function mahnRechtEn(stf,faellig){
   return s;
 }
 function rechnungMailTextEn(a,stf){
-  var k=kundeOf(a),re=ensureRechnung(a),st=settings(),t=totals(re),qr=st.iban&&QRB.ibanValid(st.iban),art=auftragArt(a),L=[anredeZeile(k)+',',''];
+  var k=kundeOf(a),re=ensureRechnung(a),st=settings(),t=totals(re),qr=st.iban&&QRB.ibanValid(st.iban),art=auftragArt(a),L=[anredeZeile(k,DOCLG)+',',''];
   if(!stf){
     L.push('Thank you very much for your '+(art==='bestellung'?'order':'order')+' and for the trust you place in us. Please find attached our '+reNrWort(a,re,true)+' for '+reWas(a)+' ('+(reNrListe(a,re).length>1?'total ':'')+'CHF '+chf(t.total)+')'+(qr?(reNrListe(a,re).length>1?'; the payment parts with QR code are included in the PDF':'; the payment part with QR code is included in the PDF'):'')+'.','');
     L.push('Thank you for your payment by '+fmtDate(faelligISO(re,st))+'.','','If you have any questions about the invoice, we are happy to help.','');
@@ -184,7 +184,7 @@ function docAktuell(a,typ,stf){return (a.docs||[]).filter(function(d){return doc
 function kvDocAktuell(a){return docAktuell(a,'kv',0)}
 function rechnungMailText(a,stf){
   if(aLang(a)==='en')return rechnungMailTextEn(a,stf);
-  var k=kundeOf(a),re=ensureRechnung(a),st=settings(),t=totals(re),qr=st.iban&&QRB.ibanValid(st.iban),art=auftragArt(a),L=[anredeZeile(k)+',',''];
+  var k=kundeOf(a),re=ensureRechnung(a),st=settings(),t=totals(re),qr=st.iban&&QRB.ibanValid(st.iban),art=auftragArt(a),L=[anredeZeile(k,DOCLG)+',',''];
   if(!stf){
     L.push((art==='bestellung'?t_('herzlichen Dank für Ihre Bestellung und das Vertrauen, das Sie uns entgegenbringen.'):t_('herzlichen Dank für Ihren Auftrag und das Vertrauen, das Sie uns entgegenbringen.'))+
       t_(' Im Anhang finden Sie unsere ')+reNrWort(a,re,false)+t_(' für ')+reWas(a)+t_(' über ')+(reNrListe(a,re).length>1?t_('insgesamt '):'')+t_('CHF ')+chf(t.total)+(qr?(reNrListe(a,re).length>1?t_(', die Zahlteile mit QR-Code finden Sie im PDF'):t_(', den Zahlteil mit QR-Code finden Sie im PDF')):'')+'.','');
