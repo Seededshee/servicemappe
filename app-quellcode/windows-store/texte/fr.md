@@ -34,7 +34,7 @@ L’app est dans le domaine public et son code source est entièrement ouvert. C
 
 ## Nouveautés de cette version
 
-Comptabilité avec propositions : l’app propose les écritures à partir des factures, paiements et frais. Lecture des justificatifs : QR-factures, factures électroniques, PDF et tickets de caisse, aussi directement depuis l’e-mail. Import du relevé bancaire (camt.053). Guide renouvelé en 32 langues.
+Factures, devis, rappels et tous les autres PDF partent directement de l’app par e-mail chez le client. Comptabilité avec propositions : l’app propose les écritures à partir des factures, paiements et frais. Lecture des justificatifs : QR-factures, factures électroniques, PDF et tickets de caisse, aussi directement depuis l’e-mail. Import du relevé bancaire (camt.053). Lettres, rappels et documents revus dans les 32 langues, guides renouvelés.
 
 ## Caractéristiques du produit
 
@@ -82,4 +82,4 @@ D.F.R.E.
 3. Facture avec section de paiement QR suisse
 4. Comptabilité : contrôler et accepter les propositions
 5. Calendrier avec rendez-vous et interventions
-6. La même app en 32 langues
+6. La même app en 32 langues, ici en allemand

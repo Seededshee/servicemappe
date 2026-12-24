@@ -34,7 +34,7 @@ The app is in the public domain and its complete source code is open. It is a to
 
 ## What’s new in this version
 
-Bookkeeping with suggestions: the app proposes the entries from invoices, payments and expenses. Reads receipts: QR-bills, e-invoices, PDFs and till receipts, also straight from an email. Imports the bank statement (camt.053). Guide renewed in 32 languages.
+Invoices, quotations, reminders and every other PDF go straight from the app to the customer by email. Bookkeeping with suggestions: the app proposes the entries from invoices, payments and expenses. Reads receipts: QR-bills, e-invoices, PDFs and till receipts, also straight from an email. Imports the bank statement (camt.053). Letters, reminders and documents revised in all 32 languages, new guides.
 
 ## Product features
 
@@ -82,7 +82,7 @@ D.F.R.E.
 3. Invoice with the Swiss QR payment slip
 4. Bookkeeping: check the suggestions and accept them
 5. Calendar with appointments and service visits
-6. The same app in 32 languages
+6. The same app in 32 languages, here in French
 
 ## Notes for certification
 

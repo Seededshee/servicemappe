@@ -34,7 +34,7 @@ Die App ist gemeinfrei, der ganze Quellcode ist offen. Sie ist ein Hilfsmittel u
 
 ## Neuigkeiten in dieser Version
 
-Buchhaltung mit Vorschlägen: Aus Rechnungen, Zahlungen und Spesen schlägt die App die Buchungen vor. Belege lesen: QR-Rechnungen, E-Rechnungen, PDF und Kassenbelege, auch direkt aus der E-Mail. Bankauszug camt.053 einlesen. Anleitung in 32 Sprachen erneuert.
+Rechnungen, Offerten, Mahnungen und jedes andere PDF gehen direkt aus der App per E-Mail an den Kunden. Buchhaltung mit Vorschlägen: Aus Rechnungen, Zahlungen und Spesen schlägt die App die Buchungen vor. Belege lesen: QR-Rechnungen, E-Rechnungen, PDF und Kassenbelege, auch direkt aus der E-Mail. Bankauszug camt.053 einlesen. Briefe, Mahnungen und Dokumente in allen 32 Sprachen überarbeitet, Anleitungen neu.
 
 ## Produktfeatures
 

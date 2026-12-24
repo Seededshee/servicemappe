@@ -34,7 +34,7 @@ L’app è di pubblico dominio e il codice sorgente è completamente aperto. È 
 
 ## Novità di questa versione
 
-Contabilità con proposte: l’app propone le registrazioni da fatture, pagamenti e spese. Lettura delle ricevute: QR-fatture, fatture elettroniche, PDF e scontrini, anche direttamente dall’e-mail. Importazione dell’estratto conto (camt.053). Guida rinnovata in 32 lingue.
+Fatture, preventivi, solleciti e tutti gli altri PDF partono direttamente dall’app via e-mail al cliente. Contabilità con proposte: l’app propone le registrazioni da fatture, pagamenti e spese. Lettura delle ricevute: QR-fatture, fatture elettroniche, PDF e scontrini, anche direttamente dall’e-mail. Importazione dell’estratto conto (camt.053). Lettere, solleciti e documenti rivisti in tutte le 32 lingue, guide rinnovate.
 
 ## Caratteristiche del prodotto
 
@@ -82,4 +82,4 @@ D.F.R.E.
 3. Fattura con sezione di pagamento QR svizzera
 4. Contabilità: controllare e accettare le proposte
 5. Calendario con appuntamenti e interventi
-6. La stessa app in 32 lingue
+6. La stessa app in 32 lingue, qui in inglese

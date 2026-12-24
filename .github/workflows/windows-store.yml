@@ -1,5 +1,6 @@
 # Baut das Paket (MSIX) für den Microsoft Store, installiert es auf einem frischen Windows, bedient die App darin und prüft es mit
 # dem Prüfprogramm von Microsoft (Windows App Certification Kit). Startet nur von Hand: Actions › «Paket für den Microsoft Store» › Run workflow.
+# Dazu macht er die sechs Bilder für den Store-Eintrag in vier Sprachen (windows-store/bilder.py) und legt sie mit den Texten in eine ZIP-Datei.
 # Ergebnis: ein Entwurf unter Releases («Paket für den Microsoft Store»). Entwürfe sieht nur, wer in diesem Repository schreiben darf.
 # Hochladen und einreichen: app-quellcode/windows-store/LIESMICH.md.
 name: Paket für den Microsoft Store
@@ -77,3 +78,34 @@ jobs:
             --notes "Nur für das Partner Center: Das Paket ist nicht unterschrieben und lässt sich so nicht installieren. Der Store unterschreibt es. Anleitung: app-quellcode/windows-store/LIESMICH.md"
           shopt -s nullglob; D=(ausgabe/*.msix ausgabe/bilder/*.png ausgabe/*.xml); ls -la "${D[@]}"
           gh release upload "$T" "${D[@]}" --clobber
+          # Pakete früherer Versionen aus dem Entwurf nehmen, damit nur das neue dort liegt
+          if [ -f "ausgabe/Davids-APP-${{ steps.ver.outputs.version }}-Store.msix" ]; then
+            for n in $(gh release view "$T" --json assets --jq '.assets[].name' | grep '^Davids-APP-.*-Store\.msix$' | grep -v -- "-${{ steps.ver.outputs.version }}-"); do gh release delete-asset "$T" "$n" --yes; done
+          fi
+
+  bilder:
+    needs: msix
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: App-Datei aus den Bausteinen bauen
+        run: python3 app-quellcode/bausteine/bauen.py
+
+      - name: Bilder machen
+        run: |
+          python3 -m venv "$RUNNER_TEMP/bilder" && "$RUNNER_TEMP/bilder/bin/pip" install -q --disable-pip-version-check playwright
+          "$RUNNER_TEMP/bilder/bin/python" app-quellcode/windows-store/bilder.py "$RUNNER_TEMP/store"
+
+      - name: Bilder und Texte ablegen (Entwurf, nicht öffentlich)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd "$RUNNER_TEMP/store" && zip -qr ../Store-Bilder-und-Texte.zip .)
+          gh release upload windows-store-paket "$RUNNER_TEMP/Store-Bilder-und-Texte.zip" --clobber

@@ -9,6 +9,7 @@ Alles, was es für den Store braucht: das Paket (MSIX), die Bilder und die Texte
 | `paket.ps1` | schnürt das Paket |
 | `pruefen.ps1`, `bedienen.mjs` | installieren es auf einem frischen Windows und bedienen die App darin |
 | `zertifizierung.ps1` | lässt das Prüfprogramm von Microsoft darüberlaufen |
+| `bilder.py` | macht die sechs Bilder für den Eintrag, in vier Sprachen, mit einer erfundenen Firma |
 | `texte/` | Beschreibung, Neuigkeiten, Suchbegriffe, Bildunterschriften auf Deutsch, Englisch, Französisch und Italienisch, dazu die Hinweise für die Prüfer |
 
 ## Einmal am Anfang
@@ -19,7 +20,7 @@ Alles, was es für den Store braucht: das Paket (MSIX), die Bilder und die Texte
 
 ## Bei jeder Version
 
-1. **Paket bauen:** GitHub › Actions › «Paket für den Microsoft Store» › «Run workflow». Nach etwa 30 Minuten liegt es unter [Releases](https://github.com/Seededshee/servicemappe/releases) als Entwurf «Paket für den Microsoft Store» (nur für dich sichtbar). Der Lauf installiert das Paket, bedient die App und prüft sie mit dem Programm von Microsoft.
+1. **Paket bauen:** GitHub › Actions › «Paket für den Microsoft Store» › «Run workflow». Nach etwa 30 Minuten liegt es unter [Releases](https://github.com/Seededshee/servicemappe/releases) als Entwurf «Paket für den Microsoft Store» (nur für dich sichtbar). Der Lauf installiert das Paket, bedient die App und prüft sie mit dem Programm von Microsoft. Daneben liegt `Store-Bilder-und-Texte.zip`: vier Ordner (Deutsch, Englisch, Französisch, Italienisch) mit je sechs Bildern und dem Text.
 2. **Einreichen:** Partner Center › David’s APP › «Übermittlung starten» (beim zweiten Mal «Aktualisieren»):
 
 | Seite | Was hinein kommt |
@@ -28,7 +29,7 @@ Alles, was es für den Store braucht: das Paket (MSIX), die Bilder und die Texte
 | Eigenschaften | Kategorie «Business», Unterkategorie «CRM». Datenschutz: `https://github.com/Seededshee/servicemappe/blob/main/infos/DATENSCHUTZ.md`. Webseite: `https://github.com/Seededshee/servicemappe`. Support: `https://github.com/Seededshee/servicemappe/issues` |
 | Altersfreigaben | App-Art «Produktivität, Kommunikation oder anderes». Gewalt, Glücksspiel, Käufe digitaler Güter, Standort: nein. «Können Nutzer miteinander kommunizieren?»: ja (E-Mail und Messenger im eigenen Team) |
 | Pakete | die Datei `Davids-APP-…-Store.msix` |
-| Store-Einträge | Texte aus `texte/`, Bilder als PNG |
+| Store-Einträge | Texte und Bilder aus der ZIP-Datei, pro Sprache ein Ordner |
 | Übermittlungsoptionen | «Notes for certification» aus `texte/en.md`; zu *runFullTrust* der Satz unten |
 
 3. **«Zur Zertifizierung übermitteln».** Die Prüfung dauert bis zu drei Arbeitstage.
