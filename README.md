@@ -1,5 +1,7 @@
 <p align="center"><img src="infos/bilder/logo/logo-wort.png" alt="David’s APP" width="520"></p>
 
+<p align="center"><img src="infos/bilder/swiss-made.svg" alt="🇨🇭 Swiss Made: von einem Schweizer für Schweizer – und alle anderen" width="560"></p>
+
 <p align="center"><b>Firmensoftware für kleine und neue Firmen</b><br>Kunden · Aufträge · Termine · Rechnungen · E-Mail · Team – in einer App, ohne Abo, ohne Cloud<br>▶ <a href="#was-sie-kann">Video: Was die App kann (24 Sekunden)</a><br><i>Business software for small and new companies – <a href="#english">English below</a></i></p>
 
 ## 📘 Anleitungen · Guides
@@ -64,6 +66,8 @@ Anklicken, der Download startet. Die App als HTML-Datei und ältere Stände: [Re
 
 <a id="english"></a>
 ## 🇬🇧 English
+
+🇨🇭 **Swiss made** – by a Swiss, for the Swiss and everyone else.
 
 Business software for small and **new companies**: customers, orders, appointments, invoices, email and team in **one app**, for Android, Windows, Mac and the browser, in **32 languages** (see above). No subscription, no cloud: data stays encrypted on your own devices. Made 100 % with AI (Claude by Anthropic).
 
