@@ -45,7 +45,7 @@ Contabilità con proposte: l’app propone le registrazioni da fatture, pagament
 - Contabilità con proposte, bilancio e conto economico
 - Lettura di ricevute e fatture dei fornitori, anche senza Internet
 - Fattura elettronica (UBL, ZUGFeRD, FatturaPA)
-- Il tuo account e-mail nell’app, modelli nella lingua del cliente
+- Il tuo account e-mail nell’app: invio diretto delle fatture, modelli nella lingua del cliente
 - Orari di lavoro, spese e ruoli per il team
 - Sincronizzazione cifrata con telefono, tablet e altri computer
 - Messenger cifrato per il team tramite il proprio spazio web

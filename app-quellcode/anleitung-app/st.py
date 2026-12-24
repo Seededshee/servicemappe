@@ -172,7 +172,7 @@ L = {
            'Kgetha theko ya hora, leeto le nako le sebaka, ebe thepa, ditheko le ditjeho tse ding.'],
 'p10_h2': 'Invoisi',
 'p10_steps': ['Mosebetsi o phethilwe? Ho lefisa › hlahloba invoisi.',
-              'E romele ka imeile le PDF kapa o ngole ho romellwa. Switzerland le Liechtenstein e na le karolo ya tefo ya QR hang ha IBAN e bolokilwe.',
+              'E romele ka imeile le PDF kapa o ngole ho romellwa. Ha akhaonto ya imeile e hokahantswe, e tswa ka kotloloho. Switzerland le Liechtenstein e na le karolo ya tefo ya QR hang ha IBAN e bolokilwe.',
               'Tefo e fihlile: [[Als bezahlt markieren]]. Nako e fetile: kgetha khopotso ya 1 kapa ya 2 mme o romele hape.'],
 'p10_direkt': 'Ntle le mosebetsi: [[+]] › {{Rechnung schreiben}} › moreki › dintho › PDF.',
 'p10_h3': 'Leqephe «Diinvoisi»',

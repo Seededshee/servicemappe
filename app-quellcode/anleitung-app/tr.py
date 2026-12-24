@@ -172,7 +172,7 @@ L = {
            'Saat ücretini, süre ve yerle yolu, sonra malzeme, fiyatlar ve diğer maliyet kalemlerini seçin.'],
 'p10_h2': 'Fatura',
 'p10_steps': ['İş emri tamamlandı mı? Faturalama › faturayı kontrol edin.',
-              'E-postayla PDF olarak gönderin veya gönderimi not edin. İsviçre ve Lihtenştayn’da IBAN kayıtlıysa QR ödeme bölümü olur.',
+              'E-postayla PDF olarak gönderin veya gönderimi not edin. E-posta hesabı bağlıysa doğrudan uygulamadan gider. İsviçre ve Lihtenştayn’da IBAN kayıtlıysa QR ödeme bölümü olur.',
               'Ödeme geldi: [[Als bezahlt markieren]]. Vadesi geçti: 1. veya 2. ihtarı seçip yeniden gönderin.'],
 'p10_direkt': 'İş emri olmadan: [[+]] › {{Rechnung schreiben}} › müşteri › kalemler › PDF.',
 'p10_h3': '«Faturalar» sayfası',

@@ -1,4 +1,4 @@
-DAVID’S APP 2.28.1 – LIES MICH ZUERST
+DAVID’S APP 2.29.0 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -24,6 +24,21 @@ Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.29.0: RECHNUNGEN UND PDFS DIREKT PER E-MAIL
+  Senden      Rechnung, Mahnung, Kostenvoranschlag und jedes andere
+              PDF gehen direkt über das angemeldete E-Mail-Konto
+              hinaus: «Von» prüfen, «Senden», fertig. Die Rechnung
+              gilt danach als verschickt.
+  Antworten   Die Antwort des Kunden steht beim gleichen Auftrag.
+  Anleitung   Die drei ausführlichen Hefte (PDF) sind neu
+              geschrieben, mit aktuellen Bildern: Was die App kann,
+              Sicherheit und Codes, Praxis-Guide.
+  Behoben     Nach dem Senden galt ein Kostenvoranschlag als «Daten
+              seither geändert». Mahnungen hiessen in 17 Sprachen
+              auf dem Bildschirm englisch. In Arabisch und Persisch
+              lesen sich deutsche und englische Texte in Feldern
+              jetzt von links nach rechts.
 
 NEU IN 2.28.1: E-MAILS BLEIBEN, VERKAUF IM LADEN, ZEITERFASSUNG
   E-Mail      Empfangene E-Mails verschwanden nach einem Neustart aus

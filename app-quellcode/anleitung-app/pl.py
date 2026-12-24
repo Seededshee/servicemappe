@@ -172,7 +172,7 @@ L = {
            'Wybierz stawkę godzinową, dojazd z czasem i miejscem, potem materiał, ceny i inne pozycje kosztów.'],
 'p10_h2': 'Faktura',
 'p10_steps': ['Zlecenie zakończone? Rozliczenie › sprawdzić fakturę.',
-              'Wysłać e-mailem z PDF lub odnotować wysyłkę. W Szwajcarii i Liechtensteinie, przy zapisanym IBAN, ma część płatniczą QR.',
+              'Wysłać e-mailem z PDF lub odnotować wysyłkę. Przy połączonym koncie e-mail wychodzi prosto z aplikacji. W Szwajcarii i Liechtensteinie, przy zapisanym IBAN, ma część płatniczą QR.',
               'Zapłata przyszła: [[Als bezahlt markieren]]. Po terminie: wybierz 1. lub 2. upomnienie i wyślij ponownie.'],
 'p10_direkt': 'Bez zlecenia: [[+]] › {{Rechnung schreiben}} › klient › pozycje › PDF.',
 'p10_h3': 'Strona «Faktury»',

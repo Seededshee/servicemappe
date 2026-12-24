@@ -173,7 +173,7 @@ L = {
            'Veldu tímagjald, akstur með tíma og stað, svo efni, verð og fleiri kostnaðarliði.'],
 'p10_h2': 'Reikningurinn',
 'p10_steps': ['Verki lokið? {{Abrechnung}} › yfirfara reikninginn.',
-              'Senda með tölvupósti sem PDF eða skrá sendinguna. Í Sviss og Liechtenstein fær hann QR-greiðsluhluta þegar IBAN er vistað.',
+              'Senda með tölvupósti sem PDF eða skrá sendinguna. Með tengdum póstaðgangi fer hann beint út. Í Sviss og Liechtenstein fær hann QR-greiðsluhluta þegar IBAN er vistað.',
               'Greiðsla komin: [[Als bezahlt markieren]]. Gjaldfallinn: veldu 1. eða 2. ítrekun og sendu aftur.'],
 'p10_direkt': 'Án verks: [[+]] › {{Rechnung schreiben}} › viðskiptavinur › liðir › PDF.',
 'p10_h3': 'Síðan «{{Rechnungen}}»',

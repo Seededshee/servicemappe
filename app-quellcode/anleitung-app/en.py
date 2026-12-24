@@ -172,7 +172,7 @@ L = {
            'Choose the hourly rate, travel with time and place, then material, prices and further cost items.'],
 'p10_h2': 'The invoice',
 'p10_steps': ['Order completed? Billing › check the invoice.',
-              'Send it by email with PDF or record the dispatch. In Switzerland and Liechtenstein it has a QR payment part once the IBAN is stored.',
+              'Send it by email with PDF or record the dispatch. With a connected email account it goes out directly. In Switzerland and Liechtenstein it has a QR payment part once the IBAN is stored.',
               'Payment received: [[Als bezahlt markieren]]. Overdue: choose 1st or 2nd reminder and send again.'],
 'p10_direkt': 'Without an order: [[+]] › {{Rechnung schreiben}} › customer › items › PDF.',
 'p10_h3': 'The «Invoices» page',

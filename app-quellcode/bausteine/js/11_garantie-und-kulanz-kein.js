@@ -216,7 +216,7 @@ function docViewHTML(x,mode,back){
     return '<button class="chip" data-act="dv-pop" data-k="'+esc('d:'+x.a.id+':'+d.id)+'"'+(back?' data-back="'+esc(back)+'"':'')+' aria-pressed="'+cur+'">'+esc(fmtStamp(d.createdAt))+(i===0&&docAktiv(d)?' (aktuell)':(d.entferntAt?' (entfernt)':''))+'</button>'}).join('')+'</div>'}
   if(x.kind==='mail'){var m=x.x,att2=m.docId?(x.a.docs||[]).filter(function(d){return d.id===m.docId})[0]:null;
     h+='<div class="mailview"><dl><dt>An</dt><dd>'+esc(m.to||'nicht eingetragen')+'</dd><dt>Betreff</dt><dd>'+esc(m.subject||'')+'</dd><dt>Datum</dt><dd>'+esc(fmtStamp(m.at))+'</dd>'+
-      '<dt>Versand</dt><dd>'+(m.via==='share'?'Mit PDF an die Mail-App übergeben':(m.via==='outlook'?'Als E-Mail für Outlook gespeichert (mit PDF)':'Mail-App ohne Anhang geöffnet'))+'</dd><dt>Anhang</dt><dd>'+esc(att2?att2.title+(docAktiv(att2)?'':' (genau die damals angehängte Fassung)'):(m.docTitle?m.docTitle+' (nicht mehr vorhanden)':'kein Anhang'))+'</dd></dl>'+
+      '<dt>Versand</dt><dd>'+dsVersandHTML(m)+'</dd><dt>Anhang</dt><dd>'+esc(att2?att2.title+(docAktiv(att2)?'':' (genau die damals angehängte Fassung)'):(m.docTitle?m.docTitle+(m.docId?' (nicht mehr vorhanden)':''):'kein Anhang'))+'</dd></dl>'+
       '<div class="mailbody">'+esc(m.body||'')+'</div></div>';
   }else h+='<div class="pvbox"><p class="wait">Vorschau wird erstellt …</p></div>';
   return h;

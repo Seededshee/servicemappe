@@ -172,7 +172,7 @@ L = {
            'Odaberi satnicu, put s vremenom i mjestom, zatim materijal, cijene i ostale stavke troška.'],
 'p10_h2': 'Račun',
 'p10_steps': ['Nalog završen? Obračun › provjeriti račun.',
-              'Poslati e-poštom s PDF-om ili zabilježiti slanje. U Švicarskoj i Lihtenštajnu, uz spremljeni IBAN, ima dio za plaćanje s QR kodom.',
+              'Poslati e-poštom s PDF-om ili zabilježiti slanje. S povezanim računom e-pošte odlazi izravno iz aplikacije. U Švicarskoj i Lihtenštajnu, uz spremljeni IBAN, ima dio za plaćanje s QR kodom.',
               'Uplata stigla: [[Als bezahlt markieren]]. Dospjelo: odaberi 1. ili 2. opomenu i pošalji ponovno.'],
 'p10_direkt': 'Bez naloga: [[+]] › {{Rechnung schreiben}} › kupac › stavke › PDF.',
 'p10_h3': 'Stranica «Računi»',

@@ -45,7 +45,7 @@ Bookkeeping with suggestions: the app proposes the entries from invoices, paymen
 - Bookkeeping with suggestions, balance sheet and income statement
 - Reads receipts and supplier invoices, even without internet
 - E-invoicing (UBL, ZUGFeRD, FatturaPA)
-- Your own email account in the app, templates in the customer’s language
+- Your own email account in the app: send invoices directly, templates in the customer’s language
 - Time tracking, expenses and roles for the team
 - Encrypted sync with phone, tablet and other computers
 - Encrypted team messenger through your own web space

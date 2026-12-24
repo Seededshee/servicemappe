@@ -173,7 +173,7 @@ L = {
            'Yan owo wakati, irin-ajo pẹlu akoko ati ibi, lẹhinna ohun elo, idiyele ati awọn inawo miiran.'],
 'p10_h2': 'Iwe owo naa',
 'p10_steps': ['Iṣẹ ti pari? {{Abrechnung}} › ṣayẹwo iwe owo.',
-              'Fi ranṣẹ nipasẹ imeeli pẹlu PDF tabi kọ bi a ṣe fi ranṣẹ. Ni Switzerland ati Liechtenstein o ni apakan isanwo QR ti IBAN ba wa ni ipamọ.',
+              'Fi ranṣẹ nipasẹ imeeli pẹlu PDF tabi kọ bi a ṣe fi ranṣẹ. Ti akọọlẹ imeeli ba ti so pọ, yoo lọ taara. Ni Switzerland ati Liechtenstein o ni apakan isanwo QR ti IBAN ba wa ni ipamọ.',
               'Isanwo de: [[Als bezahlt markieren]]. O ti kọja akoko: yan iwe iranti 1 tabi 2 ki o tun fi ranṣẹ.'],
 'p10_direkt': 'Laisi iṣẹ: [[+]] › {{Rechnung schreiben}} › onibara › awọn nkan › PDF.',
 'p10_h3': 'Oju-iwe «{{Rechnungen}}»',

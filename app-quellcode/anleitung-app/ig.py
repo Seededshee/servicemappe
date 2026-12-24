@@ -173,7 +173,7 @@ L = {
            'Họrọ ụgwọ awa, njem ya na oge na ebe, wee ngwa eji arụ ọrụ, ọnụahịa na mmefu ndị ọzọ.'],
 'p10_h2': 'Akwụkwọ ụgwọ',
 'p10_steps': ['Emechala ọrụ? {{Abrechnung}} › lelee akwụkwọ ụgwọ.',
-              'Zipu ya site na ozi-e ya na PDF ma ọ bụ dee otu e si zipu ya. Na Switzerland na Liechtenstein ọ nwere akụkụ ịkwụ ụgwọ QR mgbe echekwara IBAN.',
+              'Zipu ya site na ozi-e ya na PDF ma ọ bụ dee otu e si zipu ya. Ọ bụrụ na ejikọrọ akaụntụ ozi-e, ọ na-apụ ozugbo. Na Switzerland na Liechtenstein ọ nwere akụkụ ịkwụ ụgwọ QR mgbe echekwara IBAN.',
               'Ụgwọ abịala: [[Als bezahlt markieren]]. Oge agafeela: họrọ akwụkwọ ncheta nke 1 ma ọ bụ nke 2 wee zipu ọzọ.'],
 'p10_direkt': 'Na-enweghị ọrụ: [[+]] › {{Rechnung schreiben}} › onye ahịa › ihe ndị dị na ya › PDF.',
 'p10_h3': 'Ibe «{{Rechnungen}}»',

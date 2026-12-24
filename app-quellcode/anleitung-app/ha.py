@@ -173,7 +173,7 @@ L = {
            'Zaɓi farashin awa, tafiya tare da lokaci da wuri, sannan kayan aiki, farashi da sauran kashe kuɗi.'],
 'p10_h2': 'Takardar kuɗi',
 'p10_steps': ['An gama aiki? {{Abrechnung}} › duba takardar kuɗi.',
-              'Aika ta imel da PDF ko rubuta yadda aka aika. A Switzerland da Liechtenstein tana da sashen biya na QR idan an ajiye IBAN.',
+              'Aika ta imel da PDF ko rubuta yadda aka aika. Idan an haɗa asusun imel, tana tafiya kai tsaye. A Switzerland da Liechtenstein tana da sashen biya na QR idan an ajiye IBAN.',
               'Biya ya zo: [[Als bezahlt markieren]]. Lokaci ya wuce: zaɓi takardar tuni ta 1 ko ta 2 ka sake aikawa.'],
 'p10_direkt': 'Ba tare da oda ba: [[+]] › {{Rechnung schreiben}} › abokin ciniki › kayayyaki › PDF.',
 'p10_h3': 'Shafin «{{Rechnungen}}»',

@@ -101,5 +101,6 @@ Alle Dateien in `js/` ergeben hintereinander das Programm. Die Reihenfolge zähl
 - **`97_windows-version-aus-dem-microsoft-store.js`** (1 KB): Windows-Version aus dem Microsoft Store
 - **`98_zeiterfassung-fuer-alle-firmen.js`** (6 KB): Zeiterfassung für alle Firmen
 - **`99_verkauf-im-laden-sauber-abschliessen.js`** (11 KB): Verkauf im Laden sauber abschliessen
-- **`100_zusammengesetzte-saetze-uebersetzen.js`** (9 KB): Zusammengesetzte Sätze übersetzen
-- **`101_uebersetzung-der-oberflaeche.js`** (30 KB): Übersetzung der Oberfläche
+- **`100_rechnung-kostenvoranschlag-mahnung.js`** (10 KB): Rechnung, Kostenvoranschlag, Mahnung und jedes andere PDF direkt über das angemeldete E-Mail-Konto senden
+- **`101_zusammengesetzte-saetze-uebersetzen.js`** (9 KB): Zusammengesetzte Sätze übersetzen
+- **`102_uebersetzung-der-oberflaeche.js`** (31 KB): Übersetzung der Oberfläche

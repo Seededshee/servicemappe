@@ -173,7 +173,7 @@ L = {
            'Velg timepris, reise med tid og sted, deretter materiell, priser og flere kostnadsposter.'],
 'p10_h2': 'Fakturaen',
 'p10_steps': ['Oppdraget avsluttet? {{Abrechnung}} › kontroller fakturaen.',
-              'Send den på e-post som PDF eller noter hvordan den ble sendt. I Sveits og Liechtenstein får den med lagret IBAN en QR-betalingsdel.',
+              'Send den på e-post som PDF eller noter hvordan den ble sendt. Med en tilkoblet e-postkonto går den ut direkte. I Sveits og Liechtenstein får den med lagret IBAN en QR-betalingsdel.',
               'Betaling kommet: [[Als bezahlt markieren]]. Forfalt: velg 1. eller 2. purring og send på nytt.'],
 'p10_direkt': 'Uten oppdrag: [[+]] › {{Rechnung schreiben}} › kunde › poster › PDF.',
 'p10_h3': 'Siden «{{Rechnungen}}»',

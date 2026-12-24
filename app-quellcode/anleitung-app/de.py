@@ -173,7 +173,7 @@ L = {
            'Stundenansatz wählen, Anfahrt mit Zeit und Ort, dann Material, Preise und weitere Kostenpunkte.'],
 'p10_h2': 'Die Rechnung',
 'p10_steps': ['Auftrag abgeschlossen? Abrechnung › Rechnung prüfen.',
-              'Per E-Mail mit PDF senden oder den Versand vermerken. In der Schweiz und in Liechtenstein trägt sie mit hinterlegter IBAN einen QR-Zahlteil.',
+              'Per E-Mail mit PDF senden oder den Versand vermerken. Mit angemeldetem E-Mail-Konto geht sie direkt hinaus. In der Schweiz und in Liechtenstein trägt sie mit hinterlegter IBAN einen QR-Zahlteil.',
               'Zahlung da: [[Als bezahlt markieren]]. Überfällig: 1. oder 2. Mahnung wählen und neu senden.'],
 'p10_direkt': 'Ohne Auftrag: [[+]] › {{Rechnung schreiben}} › Kunde › Positionen › PDF.',
 'p10_h3': 'Die Seite «Rechnungen»',

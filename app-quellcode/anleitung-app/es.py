@@ -173,7 +173,7 @@ L = {
            'Elige la tarifa por hora, el desplazamiento con tiempo y lugar, luego material, precios y otros costes.'],
 'p10_h2': 'La factura',
 'p10_steps': ['¿Encargo cerrado? {{Abrechnung}} › revisar la factura.',
-              'Enviarla por correo con PDF o anotar el envío. En Suiza y Liechtenstein, con el IBAN guardado, lleva una parte de pago QR.',
+              'Enviarla por correo con PDF o anotar el envío. Con una cuenta de correo conectada sale directamente. En Suiza y Liechtenstein, con el IBAN guardado, lleva una parte de pago QR.',
               'Pago recibido: [[Als bezahlt markieren]]. Vencida: elige el 1.º o 2.º recordatorio y envía de nuevo.'],
 'p10_direkt': 'Sin encargo: [[+]] › {{Rechnung schreiben}} › cliente › posiciones › PDF.',
 'p10_h3': 'La página «{{Rechnungen}}»',

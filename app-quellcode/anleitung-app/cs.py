@@ -173,7 +173,7 @@ L = {
            'Vyber hodinovou sazbu, cestu s časem a místem, pak materiál, ceny a další nákladové položky.'],
 'p10_h2': 'Faktura',
 'p10_steps': ['Zakázka uzavřena? {{Abrechnung}} › zkontrolovat fakturu.',
-              'Poslat e-mailem s PDF nebo zaznamenat odeslání. Ve Švýcarsku a Lichtenštejnsku má s uloženým IBAN platební část QR.',
+              'Poslat e-mailem s PDF nebo zaznamenat odeslání. S připojeným e-mailovým účtem odejde přímo z aplikace. Ve Švýcarsku a Lichtenštejnsku má s uloženým IBAN platební část QR.',
               'Platba došla: [[Als bezahlt markieren]]. Po splatnosti: vyber 1. nebo 2. upomínku a pošli znovu.'],
 'p10_direkt': 'Bez zakázky: [[+]] › {{Rechnung schreiben}} › zákazník › položky › PDF.',
 'p10_h3': 'Stránka «{{Rechnungen}}»',

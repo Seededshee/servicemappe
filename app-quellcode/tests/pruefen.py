@@ -193,6 +193,20 @@ async def laden(neu):
     await g.js("()=>document.querySelectorAll('[data-act=\"vk-rowdel\"]')[2].click()"); await g.pg.wait_for_timeout(300); b = await g.js(beleg); soll(b[3] == 168.9 and await g.js("reBezahlt(A().rechnung)"), 'Artikel wieder entfernt: Der Beleg stimmt, alles ist bezahlt')
     await g.tippe('[data-act="a-close"]'); soll(await g.js("auftragStatus(A())") == 'bezahlt' and await g.js("dashData().rech.length+dashData().zahlung.length") == 0, 'Abgeschlossen und bezahlt, nichts bleibt in den Listen')
 
+async def senden(neu):
+    'Rechnung direkt über das angemeldete E-Mail-Konto senden'
+    g = await neu(); await g.firma_gruenden(); fertig = "!!document.querySelector('#kvmShare')&&!document.querySelector('#kvmShare').disabled"
+    # Das Konto und der Versand sind hier nachgestellt; geprüft wird, was die App sendet und was sie sich danach merkt
+    await g.js("""()=>{var s=settings();s.firma='Muster Service';s.kStrasse='Dorfstrasse';s.kHausnr='1';s.kPlz='8400';s.kOrt='Winterthur';s.adresse='Dorfstrasse 1, 8400 Winterthur';s.iban='CH4431999123000889012';s.mailRechnung='rechnung@example.com';
+      s.mailKonten=[{id:'ich',adresse:'petra@example.com',name:'Petra',inh:Auth.user.id,geprueft:1},{id:'re',adresse:'rechnung@example.com',name:'Rechnungen',inh:'team',geprueft:1}];saveSettings(s);lsSet('servicemappe.textmaske','0');
+      var k=newRec('kunde',{anrede:'Frau',vorname:'Laura',nachname:'Beispiel',strasse:'Musterweg 3',plz:'8400',ort:'Winterthur',email:'laura@example.com'});NF={kind:'rechnung',kundeId:k.id};nfDetails();A().rechnung.positionen=[{key:'x1',text:'Hecke schneiden',menge:4,einheit:'h',preis:85,mw:'inkl'}];touch(A(),{now:true});render();
+      window.GESENDET=[];window.AUF=()=>recs('auftrag').filter(a=>a.rechnung)[0];e2Status=k=>window.KONTO&&k?'direkt':'mailapp';mnDirekt=()=>!!window.KONTO;ekRuf=async(a,o)=>{if(a!=='a=mail-senden')return {liste:[]};if(window.KAPUTT)throw egFehler('netz','Keine Verbindung.');GESENDET.push(o.body);return {ok:1,msgid:'<g'+GESENDET.length+'@example.com>'}}}""")
+    auf = "()=>{closeDialog();docMailDialog(AUF(),'rechnung')}"; await g.js(auf); await g.warte(fertig); soll(not await g.js("!!document.querySelector('#dsVon')||/Outlook senden/.test(document.querySelector('#scrim').innerText)"), 'Ohne angemeldetes Konto: über die Mail-App')
+    await g.js("()=>{window.KONTO=1}"); await g.js(auf); await g.warte(fertig); soll(await g.js("document.querySelector('#dsVon').value") == 're', 'Vorgeschlagen ist das Konto, das auf der Rechnung steht'); await g.tippe('[data-act="ds-senden"]'); await g.warte("!document.querySelector('#kvmTo')")
+    r = await g.js("()=>{var m=GESENDET[0],a=AUF();return [GESENDET.length,m.konto,m.an.join(),atob(m.anhaenge[0].b64).slice(0,5),reVersandt(a.rechnung)>0,rec(a.mails.slice(-1)[0].id).msgid,m.betreff.split(' · ')[1]]}"); soll(r == [1, 're', 'laura@example.com', '%PDF-', True, '<g1@example.com>', 'Hecke schneiden'], 'Gesendet mit PDF und passendem Betreff, die Rechnung gilt als verschickt')
+    soll(await g.js("()=>{newRec('mailin',{id:'antw',konto:'re',inh:'team',betreff:'AW: Danke',text:'Danke!',von:{a:'andere@example.com'},an:[],cc:[],irt:'<g1@example.com>',refs:[],datum:Date.now(),am:Date.now()});MZ.done={};mzAuto();return rec('antw').auftragId===AUF().id}"), 'Die Antwort darauf steht beim Auftrag')
+    await g.js("()=>{window.KAPUTT=1}"); await g.js(auf); await g.warte(fertig); n = await g.js("AUF().mails.length"); await g.tippe('[data-act="ds-senden"]'); await g.pg.wait_for_timeout(900); soll(await g.js("!!document.querySelector('#kvmTo')&&!document.querySelector('[data-act=\"ds-senden\"]').disabled&&AUF().mails.length") == n, 'Keine Verbindung: Das Fenster bleibt offen, nichts ist vermerkt')
+
 async def zeit(neu):
     'Zeiterfassung: Montag bis Freitag, Stunden zählen erst ab dem ersten Eintrag'
     g = await neu(); await g.firma_gruenden(); soll(await g.js("zeTage()") == [1, 2, 3, 4, 5], 'Neue Firma in der Schweiz: Montag bis Freitag'); soll(await g.js("landTage('SA').indexOf(5)") < 0, 'Andere Länder, andere Woche: Freitag ist in Saudi-Arabien frei')
@@ -257,7 +271,7 @@ async def boese_eingaben(neu):
     for t in ('dash', 'alle', 'kunden', 'rech', 'mail'): await g.js("t=>navTo(t)", t); await rein('Seite ' + t)
     await g.js("()=>{S.stack=[];S.view='kunde';S.id=recs('kunde')[0].id;render()}"); await rein('Kundenseite')
 
-PRUEFUNGEN = [rechnung, laden, zeit, buchhaltung, backup, neustart, alte_daten, einstellungen, andere_geraete, tempo, sprachen, boese_eingaben]
+PRUEFUNGEN = [rechnung, senden, laden, zeit, buchhaltung, backup, neustart, alte_daten, einstellungen, andere_geraete, tempo, sprachen, boese_eingaben]
 async def main():
     schlecht, t0 = [], time.time(); shutil.rmtree(BILDER, ignore_errors=True); print('Geprüft wird', APP, '\n')
     async with async_playwright() as p:

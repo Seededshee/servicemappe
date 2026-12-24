@@ -33,8 +33,9 @@ Oberfläche, Kundendokumente, E-Mail- und SMS-Vorlagen, Messenger und Anleitunge
 
 Anklicken, der Download startet. Die App als HTML-Datei und ältere Stände: [Releases](../../releases).
 
-## 🆕 Neu in 2.28
+## 🆕 Neu in 2.28 und 2.29
 
+- **Dokumente direkt senden:** Rechnung, Offerte, Mahnung und jedes andere PDF gehen mit einem Tipp über das eigene E-Mail-Konto hinaus. Die Antwort des Kunden steht beim gleichen Auftrag.
 - **Buchhaltung mit Vorschlägen:** Aus Rechnungen, Zahlungen und Spesen schlägt die App die Buchungen vor. Prüfen, antippen, gebucht.
 - **Belege lesen:** QR-Rechnung, E-Rechnung, PDF oder Kassenbeleg fotografieren oder aus der E-Mail übernehmen, ohne Internet. Der Bankauszug (camt.053) ordnet die Zahlungen zu.
 - **KI für Quittungen, freiwillig:** auf dem eigenen Rechner (Ollama) oder mit eigenem Schlüssel bei einem Anbieter. Gebucht wird nur, was du bestätigst.
@@ -81,7 +82,7 @@ Business software for small and **new companies**: customers, orders, appointmen
 
 **Download:** [Android](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP.apk) · [Windows](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP-Setup.exe) · [Mac](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP-Mac.dmg) · [HTML file and older builds](../../releases) · [Guide (English)](anleitungen/sprachen/App-Anleitung_EN_English.pdf) · [guides in 32 languages](#-anleitungen--guides) · [video, 24 s (German)](https://github.com/Seededshee/servicemappe/raw/main/infos/Davids-APP_Video.mp4)
 
-**New in 2.28:** bookkeeping with ready-made suggestions; the app reads QR-bills, e-invoices, PDFs and receipts from a photo or an email, and matches the bank statement (camt.053), all offline. Optional AI for receipts, on your own computer or with your own key.
+**New in 2.28 and 2.29:** invoices, quotations and reminders go out straight from the app through your own email account; bookkeeping with ready-made suggestions; the app reads QR-bills, e-invoices, PDFs and receipts from a photo or an email, and matches the bank statement (camt.053), all offline. Optional AI for receipts, on your own computer or with your own key.
 
 **First start:** open the app › **Create new team** (also if you work alone) › write down the recovery code (with it and a backup file, everything is back on a new device) › company details under **Admin › Balance sheet & company**.
 

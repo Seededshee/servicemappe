@@ -235,5 +235,7 @@ document.addEventListener('input',function(ev){var t=ev.target;if(!t||!/^(INPUT|
   'html:not([lang="de"]) body{overflow-wrap:break-word;word-break:normal}'+
   'html:not([lang="de"]) .tile b,html:not([lang="de"]) .lab,html:not([lang="de"]) h1,html:not([lang="de"]) h2,html:not([lang="de"]) h3{overflow-wrap:break-word;min-width:0}'+
   'html:not([lang="de"]) table,html:not([lang="de"]) th,html:not([lang="de"]) td{overflow-wrap:normal}'+
+  /* Oberfläche von rechts nach links: Ein deutscher oder englischer Text im Feld liest sich trotzdem von links (Satzzeichen am richtigen Ende) */
+  'html[dir="rtl"] textarea,html[dir="rtl"] input[type="text"],html[dir="rtl"] input:not([type]),html[dir="rtl"] .mailbody,html[dir="rtl"] .pebody{unicode-bidi:plaintext}'+
   ['input[type="tel"]','input[type="email"]','input[type="url"]','input[type="number"]','input[inputmode="decimal"]','input[inputmode="numeric"]','input[inputmode="tel"]','input[inputmode="email"]','input[inputmode="url"]'].map(function(x){return 'html[dir="rtl"] '+x}).join(',')+'{direction:ltr;text-align:right}'+
   'html[dir="rtl"] .lab,html[dir="rtl"] .hint,html[dir="rtl"] p{text-align:right}';document.head.appendChild(st)}catch(e){}})();

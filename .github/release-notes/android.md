@@ -1,3 +1,12 @@
+## Neu in 2.29.0
+- **Rechnungen und PDFs direkt per E-Mail:** Ist ein E-Mail-Konto angemeldet, gehen Rechnung, Mahnung, Kostenvoranschlag, Zahlungseinladung und jedes andere PDF direkt aus der App hinaus: «Von» prüfen, «Senden», fertig. Bisher brauchte es dafür immer die Mail-App oder eine E-Mail-Datei. Die App schlägt das Konto vor, dessen Adresse auf dem Dokument steht.
+- **Danach stimmt alles:** Die Rechnung gilt als verschickt und die Zahlungsfrist läuft. Die E-Mail steht einmal beim Auftrag, beim Kunden und unter «Gesendet». Antwortet der Kunde darauf, landet seine E-Mail beim gleichen Auftrag. Klappt der Versand nicht, bleibt das Fenster offen und nichts ist vermerkt.
+- **Ohne angemeldetes Konto** bleibt es wie bisher: am Handy über «Teilen», am Computer als E-Mail-Datei für jedes Mail-Programm.
+- **Anleitungen neu geschrieben:** «Was die App kann», «Sicherheit, Codes und Beispiele» und «Praxis-Guide», mit aktuellen Bildern.
+- **Betreff:** Bei einer Rechnung ohne Auftrag nennt die E-Mail die Positionen, zum Beispiel «Rechnung R-00012 · Hecke schneiden». Bisher stand dort «Reparatur», auch bei Beratung oder Kursen.
+- **Behoben:** Nach dem Senden galt das PDF eines Kostenvoranschlags fälschlich als «Daten seither geändert». In 17 Sprachen standen «1. Mahnung» und einige weitere Texte auf dem Bildschirm englisch. In Arabisch und Persisch lesen sich deutsche und englische Texte in Feldern und E-Mails jetzt richtig von links nach rechts.
+- Einfach darüber installieren, die Daten bleiben. Der Abgleich mit Geräten auf 2.26 bis 2.28 läuft weiter, die sync.php ist unverändert.
+
 ## Neu in 2.28.1
 - **E-Mails bleiben da:** Empfangene E-Mails verschwanden nach einem Neustart der App aus dem Eingang, und andere Geräte zeigten sie nicht. Behoben. Alles bisher Geholte kommt mit dieser Version von selbst zurück, samt «gelesen» und Zuordnung. Zugeordnete E-Mails stehen beim Kunden und beim Auftrag, auch für das Team; alles andere aus einem persönlichen Konto sieht nur die Person, der es gehört. Der Eingang bleibt auch mit Tausenden E-Mails schnell.
 - **Verkauf im Laden:** Bezahlt heisst überall bezahlt. Der Beleg nennt die Artikel (bisher stand «Reparatur»), trägt den Stempel «Gezahlt» und keinen Einzahlungsschein mehr; für Laufkunden ist er eine einzige Seite. Danach lässt sich der Verkauf gleich auf der Seite abschliessen. Er steht nicht mehr unter «Zu bestellen» oder «Zahlung offen» und zählt richtig zur MWST. Wer nach dem ersten Druck einen Artikel ändert, bekommt den richtigen Beleg.

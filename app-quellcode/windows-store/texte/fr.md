@@ -45,7 +45,7 @@ Comptabilité avec propositions : l’app propose les écritures à partir des f
 - Comptabilité avec propositions, bilan et compte de résultat
 - Lecture des justificatifs et factures fournisseurs, même sans Internet
 - Facture électronique (UBL, ZUGFeRD, FatturaPA)
-- Votre compte e-mail dans l’app, modèles dans la langue du client
+- Votre compte e-mail dans l’app : envoi direct des factures, modèles dans la langue du client
 - Temps de travail, frais et rôles pour l’équipe
 - Synchronisation chiffrée avec téléphone, tablette et autres ordinateurs
 - Messagerie d’équipe chiffrée par votre propre espace web

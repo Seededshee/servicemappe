@@ -173,7 +173,7 @@ L = {
            'Kies het uurtarief, de reis met tijd en plaats, dan materiaal, prijzen en andere kostenposten.'],
 'p10_h2': 'De factuur',
 'p10_steps': ['Opdracht afgesloten? {{Abrechnung}} › factuur controleren.',
-              'Per e-mail met pdf versturen of de verzending noteren. In Zwitserland en Liechtenstein heeft ze met opgeslagen IBAN een QR-betaaldeel.',
+              'Per e-mail met pdf versturen of de verzending noteren. Met een gekoppeld e-mailaccount gaat ze direct weg. In Zwitserland en Liechtenstein heeft ze met opgeslagen IBAN een QR-betaaldeel.',
               'Betaling binnen: [[Als bezahlt markieren]]. Te laat: kies 1e of 2e aanmaning en verstuur opnieuw.'],
 'p10_direkt': 'Zonder opdracht: [[+]] › {{Rechnung schreiben}} › klant › posten › PDF.',
 'p10_h3': 'De pagina «{{Rechnungen}}»',

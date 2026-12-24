@@ -173,7 +173,7 @@ L = {
            'Valitse tuntihinta, matka aikoineen ja paikkoineen, sitten materiaali, hinnat ja muut kuluerät.'],
 'p10_h2': 'Lasku',
 'p10_steps': ['Toimeksianto päätetty? {{Abrechnung}} › tarkista lasku.',
-              'Lähetä sähköpostilla PDF:nä tai merkitse lähetys. Sveitsissä ja Liechtensteinissa laskussa on tallennetulla IBANilla QR-maksuosa.',
+              'Lähetä sähköpostilla PDF:nä tai merkitse lähetys. Yhdistetyllä sähköpostitilillä se lähtee suoraan. Sveitsissä ja Liechtensteinissa laskussa on tallennetulla IBANilla QR-maksuosa.',
               'Maksu saapui: [[Als bezahlt markieren]]. Erääntynyt: valitse 1. tai 2. maksumuistutus ja lähetä uudelleen.'],
 'p10_direkt': 'Ilman toimeksiantoa: [[+]] › {{Rechnung schreiben}} › asiakas › rivit › PDF.',
 'p10_h3': 'Sivu «{{Rechnungen}}»',

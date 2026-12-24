@@ -173,7 +173,7 @@ L = {
            'Izberi urno postavko, pot s časom in krajem, nato material, cene in druge stroškovne postavke.'],
 'p10_h2': 'Račun',
 'p10_steps': ['Nalog zaključen? {{Abrechnung}} › preveri račun.',
-              'Pošlji po e-pošti s PDF ali zabeleži pošiljanje. V Švici in Lihtenštajnu ima s shranjenim IBAN plačilni del QR.',
+              'Pošlji po e-pošti s PDF ali zabeleži pošiljanje. S povezanim e-poštnim računom gre neposredno iz aplikacije. V Švici in Lihtenštajnu ima s shranjenim IBAN plačilni del QR.',
               'Plačilo prispelo: [[Als bezahlt markieren]]. Zapadlo: izberi 1. ali 2. opomin in pošlji znova.'],
 'p10_direkt': 'Brez naloga: [[+]] › {{Rechnung schreiben}} › stranka › postavke › PDF.',
 'p10_h3': 'Stran «{{Rechnungen}}»',

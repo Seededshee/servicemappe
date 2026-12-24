@@ -172,7 +172,7 @@ L = {
            'Piliin ang oras na singil, ang biyahe na may oras at lugar, saka materyales, presyo at iba pang gastos.'],
 'p10_h2': 'Ang invoice',
 'p10_steps': ['Tapos na ang order? Pagsingil › suriin ang invoice.',
-              'Ipadala sa email na may PDF o itala ang pagpapadala. Sa Switzerland at Liechtenstein, may QR payment part ito kapag naka-save ang IBAN.',
+              'Ipadala sa email na may PDF o itala ang pagpapadala. Kung may nakakonektang email account, direkta itong ipinapadala. Sa Switzerland at Liechtenstein, may QR payment part ito kapag naka-save ang IBAN.',
               'Dumating ang bayad: [[Als bezahlt markieren]]. Lampas na: piliin ang ika-1 o ika-2 paalala at ipadala ulit.'],
 'p10_direkt': 'Walang order: [[+]] › {{Rechnung schreiben}} › customer › mga item › PDF.',
 'p10_h3': 'Ang pahinang «Mga invoice»',

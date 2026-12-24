@@ -172,7 +172,7 @@ L = {
            'Khetha izinga leyure, uhambo nexesha nendawo, emva koko impahla, amaxabiso nezinye iindleko.'],
 'p10_h2': 'I-invoyisi',
 'p10_steps': ['Umsebenzi ugqityiwe? Ukuhlawulisa › jonga i-invoyisi.',
-              'Yithumele nge-imeyile ne-PDF okanye urekhode ukuthunyelwa. ESwitzerland naseLiechtenstein inecandelo lokuhlawula le-QR xa i-IBAN igciniwe.',
+              'Yithumele nge-imeyile ne-PDF okanye urekhode ukuthunyelwa. Ukuba iakhawunti ye-imeyile iqhagamshelwe, iphuma ngqo. ESwitzerland naseLiechtenstein inecandelo lokuhlawula le-QR xa i-IBAN igciniwe.',
               'Intlawulo ifikile: [[Als bezahlt markieren]]. Ixesha lidlulile: khetha isikhumbuzo sokuqala okanye sesibini uze uthumele kwakhona.'],
 'p10_direkt': 'Ngaphandle komsebenzi: [[+]] › {{Rechnung schreiben}} › umthengi › izinto › PDF.',
 'p10_h3': 'Iphepha elithi «Ii-invoyisi»',

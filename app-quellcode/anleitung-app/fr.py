@@ -172,7 +172,7 @@ L = {
            'Choisir le tarif horaire, le déplacement avec durée et lieu, puis matériel, prix et autres postes.'],
 'p10_h2': 'La facture',
 'p10_steps': ['Mandat terminé ? Facturation › vérifier la facture.',
-              'L’envoyer par e-mail avec PDF ou noter l’envoi. En Suisse et au Liechtenstein, avec l’IBAN enregistré, elle porte une section paiement QR.',
+              'L’envoyer par e-mail avec PDF ou noter l’envoi. Avec un compte e-mail connecté, elle part directement. En Suisse et au Liechtenstein, avec l’IBAN enregistré, elle porte une section paiement QR.',
               'Paiement reçu : [[Als bezahlt markieren]]. En retard : choisir le 1er ou 2e rappel et renvoyer.'],
 'p10_direkt': 'Sans mandat : [[+]] › {{Rechnung schreiben}} › client › positions › PDF.',
 'p10_h3': 'La page «Factures»',

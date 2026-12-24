@@ -45,7 +45,7 @@ Buchhaltung mit Vorschlägen: Aus Rechnungen, Zahlungen und Spesen schlägt die 
 - Buchhaltung mit Vorschlägen, Bilanz und Erfolgsrechnung
 - Belege und Lieferantenrechnungen lesen, auch ohne Internet
 - E-Rechnung (UBL, ZUGFeRD, FatturaPA)
-- Eigenes E-Mail-Konto in der App, Vorlagen in der Sprache des Kunden
+- Eigenes E-Mail-Konto in der App: Rechnungen direkt senden, Vorlagen in der Sprache des Kunden
 - Zeiterfassung, Spesen und Rollen für das Team
 - Verschlüsselter Abgleich mit Handy, Tablet und weiteren Computern
 - Verschlüsselter Messenger für das Team über den eigenen Webspace

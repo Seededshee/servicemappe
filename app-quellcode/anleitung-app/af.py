@@ -172,7 +172,7 @@ L = {
            'Kies die uurtarief, reis met tyd en plek, dan materiaal, pryse en verdere kosteposte.'],
 'p10_h2': 'Die faktuur',
 'p10_steps': ['Opdrag afgehandel? Fakturering › gaan die faktuur na.',
-              'Stuur dit per e-pos met PDF of teken die versending aan. In Switserland en Liechtenstein het dit ’n QR-betaaldeel sodra die IBAN gestoor is.',
+              'Stuur dit per e-pos met PDF of teken die versending aan. Met ’n gekoppelde e-posrekening gaan dit direk uit. In Switserland en Liechtenstein het dit ’n QR-betaaldeel sodra die IBAN gestoor is.',
               'Betaling ontvang: [[Als bezahlt markieren]]. Agterstallig: kies 1ste of 2de aanmaning en stuur weer.'],
 'p10_direkt': 'Sonder opdrag: [[+]] › {{Rechnung schreiben}} › kliënt › items › PDF.',
 'p10_h3': 'Die bladsy «Fakture»',

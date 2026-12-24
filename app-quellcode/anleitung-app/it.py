@@ -172,7 +172,7 @@ L = {
            'Scegli la tariffa oraria, la trasferta con tempo e luogo, poi materiale, prezzi e altre voci di costo.'],
 'p10_h2': 'La fattura',
 'p10_steps': ['Ordine concluso? Fatturazione › controllare la fattura.',
-              'Inviarla per e-mail con PDF o annotare l’invio. In Svizzera e nel Liechtenstein, con l’IBAN registrato, ha una sezione di pagamento QR.',
+              'Inviarla per e-mail con PDF o annotare l’invio. Con un account e-mail collegato parte direttamente. In Svizzera e nel Liechtenstein, con l’IBAN registrato, ha una sezione di pagamento QR.',
               'Pagamento arrivato: [[Als bezahlt markieren]]. Scaduta: scegli il 1° o 2° sollecito e invia di nuovo.'],
 'p10_direkt': 'Senza ordine: [[+]] › {{Rechnung schreiben}} › cliente › posizioni › PDF.',
 'p10_h3': 'La pagina «Fatture»',
