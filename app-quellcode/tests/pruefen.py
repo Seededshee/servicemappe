@@ -13,6 +13,7 @@ NUR = sys.argv[sys.argv.index('--nur') + 1] if '--nur' in sys.argv else None
 if NUR in ARG: ARG.remove(NUR)
 APP = os.path.abspath(ARG[0] if ARG else os.path.join(HIER, '..', 'www', 'index.html'))
 BILDER = os.path.join(HIER, 'fehlerbilder')
+BROWSER = os.environ.get('BROWSER', '')      # webkit: in der Technik von Safari prüfen (playwright install webkit)
 PASSWORT = 'Demo-Pass1!'
 class Fehler(Exception): pass
 def soll(wahr, text):
@@ -67,8 +68,10 @@ class Geraet:
     def __init__(self, p, ordner): self.p, self.ordner, self.fehler, self.dateien = p, ordner, [], {}
     async def an(self, breite=412):
         o = dict(args=['--no-sandbox', '--disable-features=PasswordLeakDetection'], viewport={'width': breite, 'height': 900}, locale='de-CH', timezone_id='Europe/Zurich', accept_downloads=True)
-        try: self.ctx = await self.p.chromium.launch_persistent_context(self.ordner, channel='chrome', **o)
-        except Exception: self.ctx = await self.p.chromium.launch_persistent_context(self.ordner, **o)
+        if BROWSER in ('webkit', 'firefox'): o.pop('args'); self.ctx = await getattr(self.p, BROWSER).launch_persistent_context(self.ordner, **o)
+        else:
+            try: self.ctx = await self.p.chromium.launch_persistent_context(self.ordner, channel='chrome', **o)
+            except Exception: self.ctx = await self.p.chromium.launch_persistent_context(self.ordner, **o)
         await self.ctx.route(re.compile(r'^https?://(?!127\.0\.0\.1)'), lambda r: r.abort())      # nichts geht ins Internet
         if not self.hinweis: await self.ctx.add_init_script("try{localStorage.setItem('servicemappe.geraete','{\"nie\":1}')}catch(e){}")
         if self.alt: await self.ctx.add_init_script(ALTES_SAFARI)

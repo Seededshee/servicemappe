@@ -11,21 +11,21 @@ function vrIntText(n){var x=VR_INT.filter(function(o){return o[0]===+n})[0];retu
 function vrAn(v){return !!(v&&v.re&&+v.re.betrag>0&&/^\d{4}-\d{2}-\d{2}$/.test(v.re.naechste||''))}
 function vrFaellig(v,heute){return !!(v&&!v.deleted&&v.aktiv!==false&&vrAn(v)&&v.re.naechste<=(heute||todayISO()))}
 function vrListe(){var h=todayISO();return recs('vertrag').filter(function(v){return vrFaellig(v,h)}).sort(function(x,y){return String(x.re.naechste).localeCompare(String(y.re.naechste))})}
-function vrBis(von,m){var n=vertragPlus(von,m||12),d=new Date(n+'T12:00:00');d.setDate(d.getDate()-1);return isoOf(d.getTime())}
+function vrBis(von,m,tag){var n=vertragPlus(von,m||12,tag),d=new Date(n+'T12:00:00');d.setDate(d.getDate()-1);return isoOf(d.getTime())}
 function vrBetrag(v){return 'CHF '+chf(+v.re.betrag||0)+' · '+(v.re.mw==='exkl'?'exkl. MWST':'inkl. MWST')}
 function vrInfo(v){if(!vrAn(v))return 'Keine Rechnung aus diesem Vertrag';
   return 'Rechnung · '+vrBetrag(v)+' · '+vrIntText(v.re.intervall||12)+' · nächste Rechnung '+fmtDate(v.re.naechste)}
 /* Eine Rechnung für den nächsten offenen Zeitraum */
 function vrErstellen(v){var k=rec(v&&v.kundeId);if(!k||k.deleted||!vrAn(v))return null;
-  var von=v.re.naechste,bis=vrBis(von,v.re.intervall||12),txt=(v.bezeichnung||'Wartungsvertrag')+' · '+fmtDate(von)+' – '+fmtDate(bis);
-  var a=newRec('auftrag',{nr:naechsteNr(),nrAt:Date.now(),kundeId:v.kundeId,art:'bestellung',status:'offen',docs:[],titel:'Wartungsvertrag: '+(v.bezeichnung||''),vertragId:v.id,vertragZeit:{von:von,bis:bis}});
+  var von=v.re.naechste,bis=vrBis(von,v.re.intervall||12,v.re.tag),txt=(v.bezeichnung||'Wartungsvertrag')+' · '+fmtDate(von)+' – '+fmtDate(bis);
+  var a=newRec('auftrag',{id:vrFesteId(v,von),nr:naechsteNr(),nrAt:Date.now(),kundeId:v.kundeId,art:'bestellung',status:'offen',docs:[],titel:'Wartungsvertrag: '+(v.bezeichnung||''),vertragId:v.id,vertragZeit:{von:von,bis:bis}});
   var rate=0;try{rate=+mwRate()||0}catch(e){}var pr=v.re.mw==='exkl'?r2((+v.re.betrag||0)*(1+rate/100)):r2(+v.re.betrag||0);
   a.bestellung={rows:[{text:txt,menge:'1',artnr:'',preis:String(pr),unbekannt:false,mw:'leist'}],status:'geliefert'};
   try{logEvent(a,'Rechnung aus dem Wartungsvertrag «'+(v.bezeichnung||'')+'» erstellt')}catch(e){}
   try{closeAuftrag(a)}catch(e){console.warn(e);a.status='abgeschlossen';a.closedAt=Date.now()}
   var re=ensureRechnung(a);re.datum=todayISO();re.vertrag=1;touch(a,{now:true});
   v.re.log=(v.re.log||[]).concat([{at:Date.now(),auftragId:a.id,nr:re.nr||a.nr,von:von,bis:bis,betrag:r2(+v.re.betrag||0)}]).slice(-120);
-  v.re.naechste=vertragPlus(von,v.re.intervall||12);touch(v,{now:true});
+  if(!v.re.tag&&+von.slice(8)>28)v.re.tag=+von.slice(8);v.re.naechste=vertragPlus(von,v.re.intervall||12,v.re.tag);touch(v,{now:true});
   try{audit('Rechnung aus Wartungsvertrag: '+(a.nr||'')+' · '+txt)}catch(e){}
   return a}
 /* Alle fälligen Zeiträume, je Vertrag höchstens 12 auf einmal (Nachholen nach langer Pause) */
@@ -33,7 +33,7 @@ function vrAlleErstellen(){if(!isAdmin())return;var n=0,h=todayISO();
   vrListe().forEach(function(v){var i=0;while(vrFaellig(v,h)&&i<12){if(!vrErstellen(v))break;n++;i++}});
   toast(n?'Rechnungen erstellt: '+n+'. Sie stehen unter Rechnungen › Noch nicht verschickt.':'Keine Rechnung fällig');render()}
 /* Kasten «Fällige Vertragsrechnungen» (Wartungsverträge und Rechnungen) */
-function vrPerioden(v){if(!vrFaellig(v))return 0;var n=0,d=v.re.naechste,h=todayISO();while(d<=h&&n<12){n++;d=vertragPlus(d,v.re.intervall||12)}return n}
+function vrPerioden(v){if(!vrFaellig(v))return 0;var n=0,d=v.re.naechste,h=todayISO();while(d<=h&&n<12){n++;d=vertragPlus(d,v.re.intervall||12,v.re.tag)}return n}
 function vrFaelligHTML(){if(!isAdmin())return '';var L=vrListe();if(!L.length)return '';var N=L.reduce(function(s,v){return s+vrPerioden(v)},0);
   return '<div class="card vrcard"><h2>Fällige Vertragsrechnungen <span class="cnt">'+L.length+'</span></h2><p class="hint" style="margin:0 0 8px">Aus Wartungsverträgen mit Betrag. «Erstellen» legt die Rechnung an; danach geht sie wie jede andere Rechnung.</p>'+
     L.map(function(v){var k=rec(v.kundeId);return '<div class="kvrow due"><div class="kvt"><b>'+esc(k?kName(k):'–')+' · '+esc(v.bezeichnung||'Vertrag')+'</b><span>'+esc(vrBetrag(v))+' · ab '+esc(fmtDate(v.re.naechste))+' · '+esc(vrIntText(v.re.intervall||12))+(vrPerioden(v)>1?' · '+vrPerioden(v)+' Rechnungen offen':'')+'</span></div><div class="kvact"><button class="btn sm primary" data-act="vr-eins" data-id="'+esc(v.id)+'">Erstellen</button></div></div>'}).join('')+
@@ -47,7 +47,7 @@ function vrFelderHTML(p,v){var re=(v&&v.re)||{},iv=+re.intervall||12;
 function vrFelderLesen(p){var el=function(x){return document.getElementById(p+x)};if(!el('Bet'))return null;
   var b=num(String(el('Bet').value||'').replace(/'/g,'').replace(',','.')),ab=el('Ab')?el('Ab').value:'',iv=+(el('Int')?el('Int').value:12)||12,mw=el('Mw')&&el('Mw').value==='exkl'?'exkl':'inkl';
   return {betrag:b>0?r2(b):0,naechste:/^\d{4}-\d{2}-\d{2}$/.test(ab)?ab:todayISO(),intervall:iv,mw:mw}}
-function vrDialog(id){var v=rec(id);if(!v||!isAdmin())return;var k=rec(v.kundeId),log=((v.re&&v.re.log)||[]).slice(-6).reverse();
+function vrDialog(id){var v=rec(id);if(!v||!isAdmin())return;var k=rec(v.kundeId),log=((v.re&&v.re.log)||[]).filter(function(x,i,L){return !L.slice(i+1).some(function(y){return y.auftragId===x.auftragId})}).slice(-6).reverse();
   openDialog('<h2>Verrechnung des Vertrags</h2><p class="hint" style="margin:0 0 10px"><b class="notr">'+esc((k?kName(k):'–')+' · '+(v.bezeichnung||'Vertrag'))+'</b><br><span>Verrechnet wird im Voraus für den nächsten Zeitraum.</span></p><div class="grid">'+vrFelderHTML('vrD',v)+'</div>'+
     (log.length?'<h3 style="margin:14px 0 6px">Bisherige Rechnungen</h3>'+log.map(function(x){return '<div class="kvrow"><div class="kvt"><b><span>Rechnung</span> <span class="notr">'+esc(x.nr||'')+'</span></b><span>'+esc(fmtDate(x.von)+' – '+fmtDate(x.bis))+' · CHF '+esc(chf(x.betrag))+'</span></div><div class="kvact"><button class="btn sm" data-act="vr-open" data-id="'+esc(x.auftragId)+'">Öffnen</button></div></div>'}).join(''):'')+
     '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button>'+(vrAn(v)?'<button class="btn" data-act="vr-eins" data-id="'+esc(v.id)+'">Rechnung erstellen</button>':'')+'<button class="btn primary" data-act="vr-save" data-id="'+esc(v.id)+'">Speichern</button></div>')}
@@ -99,7 +99,7 @@ document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closes
   if(act==='vr-edit'){vrDialog(b.dataset.id);return}
   var v=rec(b.dataset.id);if(!v||v.kind!=='vertrag')return;
   if(act==='vr-save'){var x=vrFelderLesen('vrD');if(!x)return;var alt=v.re||{};
-    v.re=x.betrag>0?Object.assign({},alt,x):Object.assign({},alt,{betrag:0});touch(v,{now:true});
+    v.re=x.betrag>0?Object.assign({},alt,x,x.naechste===alt.naechste?{}:{tag:0}):Object.assign({},alt,{betrag:0});touch(v,{now:true});
     try{audit('Verrechnung des Wartungsvertrags geändert: '+(v.bezeichnung||''))}catch(e){}
     closeDialog();toast(x.betrag>0?'Gespeichert · nächste Rechnung '+fmtDate(x.naechste):'Gespeichert · Keine Rechnung aus diesem Vertrag');render();return}
   if(act==='vr-eins'){if(!vrAn(v)){toast('Bitte zuerst einen Betrag eintragen.');return}

@@ -189,7 +189,7 @@ function vgAct(act,b){
   if(act==='vg-etik'){vgEtikPdf(a);return}}
 document.addEventListener('change',function(ev){var t=ev.target;if(!t||!t.isConnected||!t.dataset)return;
   if(t.dataset.vglager!=null&&isAdmin()){var v=String(t.value||'').trim(),art=t.dataset.vglager,r=lagerRec();if(!r){r={id:'lager',kind:'lager',createdAt:Date.now(),items:{}};Store.cases.set('lager',r)}r.items=r.items||{};
-    if(v==='')delete r.items['a:'+art];else r.items['a:'+art]=Math.max(0,Math.round(+v));touch(r,{now:true});try{audit('Lagerbestand '+art+': '+(v===''?'nicht geführt':r.items['a:'+art]))}catch(e){}setTimeout(vgRefresh,0);return}
+    if(v==='')delete r.items['a:'+art];else r.items['a:'+art]=Math.max(0,Math.round(+v));lgNeu(r,'a:'+art);touch(r,{now:true});try{audit('Lagerbestand '+art+': '+(v===''?'nicht geführt':r.items['a:'+art]))}catch(e){}setTimeout(vgRefresh,0);return}
   if(t.dataset.vglk){var p=t.dataset.vglk.split('|'),a3=rec(p[0]),g3=a3&&vgList(a3).filter(function(x){return x.id===p[1]})[0];if(g3){g3.kommtAm=t.value;touch(a3,{now:true})}return}
   if(t.dataset.vg==null||S.view!=='auftrag'||S.asec!=='vorb')return;var a=A(),g=a&&vgList(a)[+t.dataset.vg];if(!g)return;var f=t.dataset.f;
   if(f==='garReg'){g.garReg=!!t.checked;g.garRegAm=t.checked?todayISO():null}else g[f]=String(t.value||'').trim();

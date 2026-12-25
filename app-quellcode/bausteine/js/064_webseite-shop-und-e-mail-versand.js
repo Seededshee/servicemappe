@@ -75,7 +75,7 @@ async function egOeffnen(u){var p=await egPriv(u&&u.kid);if(!p)throw egFehler('s
 async function egAbholen(manuell){if(EG.busy||!Auth.unlocked||!Auth.user||!srvBereit()||!pMail()||!egAktiv())return;EG.busy=true;var neu=0;
   try{for(var runde=0;runde<10;runde++){var j=await egRuf('a=eingang-nimm',{body:{kids:egKids()}}),L=j.eintraege||[],weg=[];if(!L.length)break;
       for(var i=0;i<L.length;i++){var e=L[i];try{var d=await egOeffnen(e.u);if(egSpeichern(e,d))neu++;weg.push(e.id)}catch(x){console.warn('Eingang',x)}}
-      if(weg.length)await egRuf('a=eingang-weg',{body:{ids:weg}});if(weg.length<L.length)break}
+      if(weg.length){await speichernSicher();await egRuf('a=eingang-weg',{body:{ids:weg}})}if(weg.length<L.length)break}
     EG.fehler='';EG.last=Date.now()}
   catch(x){EG.fehler=egFehlerText(x);if(manuell)toast(EG.fehler)}
   finally{EG.busy=false}
@@ -84,7 +84,7 @@ async function egAbholen(manuell){if(EG.busy||!Auth.unlocked||!Auth.user||!srvBe
 function egSpeichern(e,d){if(!d||typeof d!=='object')return false;
   var da=recs('eingang');if(da.some(function(r){return r.sid===e.id}))return false;
   if(d.art==='bestellung'&&d.shop&&d.id&&da.some(function(r){return r.d&&r.d.shop===d.shop&&String(r.d.id)===String(d.id)}))return false;
-  newRec('eingang',{sid:e.id,art:d.art==='bestellung'?'bestellung':'formular',am:(+e.am||0)*1000||Date.now(),d:d,status:'neu'});return true}
+  var fid=egFesteId(e,d);if(Store.cases.has(fid))return false;newRec('eingang',{id:fid,sid:e.id,art:d.art==='bestellung'?'bestellung':'formular',am:(+e.am||0)*1000||Date.now(),d:d,status:'neu'});return true}
 function egNeuZeichnen(){try{if(!document.querySelector('#scrim')&&(S.tab==='mail'||S.tab==='dash'||S.view!=='home'))render()}catch(e){}}
 
 /* ---------- Liste ---------- */

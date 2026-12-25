@@ -82,7 +82,7 @@ function searchHTML(q){
   var toks=q.toLowerCase().split(/\s+/).filter(Boolean),hits={},kHits=[];
   function dateKeys(t){if(!t)return '';var iso=typeof t==='number'?isoOf(t):t;var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);if(!m)return '';return [m[3]+'.'+m[2]+'.'+m[1],m[2]+'.'+m[1],m[1]+'-'+m[2],iso].join(' ')}
   function kText(k){return [kName(k),k.firma,kTelText(k),kTelDigits(k),k.email,kAddr(k),k.kundenNr].join(' ').toLowerCase()}
-  function aText(a){var s=[a.nr,a.titel,a.anfrage&&a.anfrage.text,a.notiz,ART[auftragArt(a)],dateKeys(a.createdAt),dateKeys(a.closedAt)];
+  function aText(a){var s=[a.nr,(a.nrAlt||[]).join(' '),a.titel,a.anfrage&&a.anfrage.text,a.notiz,ART[auftragArt(a)],dateKeys(a.createdAt),dateKeys(a.closedAt)];
     ((a.bestellung&&a.bestellung.rows)||[]).forEach(function(r){s.push(r.text,r.artnr)});
     einsaetzeOf(a).forEach(function(e){var f=e.f||{};s.push(f.geraet_modell,f.geraet_serie,f.befund,f.arbeiten,f.fehler_kunde,f.techniker,f.monteure,dateKeys(f.datum),dateKeys(e.termin&&e.termin.datum),dateKeys(e.erledigtAt));
       (e.rows||[]).forEach(function(r){s.push(r.geraet,r.serie,r.bezeichnung,r.artnr)})});
@@ -179,7 +179,7 @@ function alleDokumente(mitFruehere){
 function docEntry(key){return alleDokumente(true).filter(function(x){return x.key===key})[0]||null}
 function docStale(x){return x.kind==='doc'&&docIsStale(x.a,x.x)}
 function docIcon(x){return x.kind==='mail'?I.mail:(x.kind==='anlage'&&x.x.type!=='application/pdf'?I.camera:I.doc)}
-function tagGruppe(ts){var t0=new Date();t0.setHours(0,0,0,0);var t=t0.getTime();if(ts>=t)return 'Heute';if(ts>=t-86400000)return 'Gestern';return tagLang(isoOf(ts))}
+function tagGruppe(ts){var t0=new Date();t0.setHours(0,0,0,0);var t=t0.getTime();if(ts>=t)return 'Heute';if(isoOf(ts)===isoOf(t-43200000))return 'Gestern';return tagLang(isoOf(ts))}
 function docRowHTML(x){var k=kundeOf(x.a),st=docStale(x),tm=fmtStamp(x.at).split(', ');
   return '<button class="drow" data-act="dv-sel" data-k="'+esc(x.key)+'"'+(S.docSel===x.key?' aria-current="true"':'')+'><span class="ic cat-'+x.cat+'">'+docIcon(x)+'</span>'+
     '<span class="t"><b>'+esc(x.title)+'</b><span>'+esc(x.label)+' · '+esc(kShort(k))+(x.a.nr?' · '+esc(x.a.nr):'')+'</span>'+(x.kind==='mail'&&x.x.to?'<span>an '+esc(x.x.to)+'</span>':'')+(x.kind==='doc'&&x.x.typ==='rechnung'?rechnungVersandZeile(x.a,x.x):'')+(st?'<span class="stale">Daten seither geändert</span>':'')+'</span>'+

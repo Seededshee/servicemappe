@@ -35,7 +35,7 @@ function schulUpload(){
 }
 function schulDel(id){var r=rec(id);if(!r||!isAdmin())return;confirmDialog('Schulungsunterlage löschen?','„'+esc(r.name||'Dokument')+'“ wird auf allen Geräten entfernt.','Löschen',function(){delRec(r);audit('Schulungsunterlage gelöscht: '+(r.name||''));render();toast('Gelöscht')},true)}
 /* Service- und Wartungsverträge mit Erinnerungen (Block „Verträge und Wartung“ und Übersicht) */
-function vertragPlus(iso,m){var p=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||''),y=p?+p[1]:new Date().getFullYear(),mo=p?+p[2]-1:0,dy=p?+p[3]:1,mm=mo+(+m||12),yy=y+Math.floor(mm/12),mn=((mm%12)+12)%12,last=new Date(yy,mn+1,0).getDate(),d=Math.min(dy,last);return yy+'-'+('0'+(mn+1)).slice(-2)+'-'+('0'+d).slice(-2)}
+function vertragPlus(iso,m,tag){var p=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||''),y=p?+p[1]:new Date().getFullYear(),mo=p?+p[2]-1:0,dy=+tag||(p?+p[3]:1),mm=mo+(+m||12),yy=y+Math.floor(mm/12),mn=((mm%12)+12)%12,last=new Date(yy,mn+1,0).getDate(),d=Math.min(dy,last);return yy+'-'+('0'+(mn+1)).slice(-2)+'-'+('0'+d).slice(-2)}
 function vertragTage(v,heute){var a=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v.naechste||''),b=/^(\d{4})-(\d{2})-(\d{2})$/.exec(heute||'');if(!a||!b)return null;return Math.round((Date.UTC(+a[1],+a[2]-1,+a[3])-Date.UTC(+b[1],+b[2]-1,+b[3]))/86400000)}
 function vertragStatus(v,heute){if(v.aktiv===false)return 'ende';var t=vertragTage(v,heute);if(t===null)return 'ohne';if(t<0)return 'ueberfaellig';if(t<=(+v.erinnerTage>=0?+v.erinnerTage:30))return 'erinnern';return 'ok'}
 function vertragErledigt(v,heute){v.verlauf=(v.verlauf||[]).concat([{datum:heute}]);v.naechste=vertragPlus(heute,v.intervall||12);return v}

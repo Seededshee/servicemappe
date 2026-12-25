@@ -57,9 +57,8 @@ function vkLadenStand(a){var b=a&&a.art==='verkauf'&&a.status!=='abgeschlossen'&
 var rowStV2280=rowSt;rowSt=function(a,r){return a&&a.bestellung&&a.bestellung.laden&&r&&!r.st&&!rowLinked(a,r)?'uebergeben':rowStV2280.apply(this,arguments)};
 
 /* Rechnung folgt dem Verkauf, solange sie ein Entwurf ist: entfernte und neue Artikel, Preise */
-function vkPosSync(a){var re=a.rechnung;if(!re||!re.positionen||(re.status&&re.status!=='entwurf'))return false;var vor=JSON.stringify(re.positionen),src=quellZeilen(a),K={},nb=0,np=0;
-  src.forEach(function(z){K[z.key]=1;if(/^b:\d/.test(z.key))nb++});re.positionen.forEach(function(p){if(/^b:\d/.test(p.key||''))np++});
-  if(nb!==np)re.positionen.forEach(function(p){if(/^b:\d/.test(p.key||''))delete p.edited});
+function vkPosSync(a){var re=a.rechnung;if(!re||!re.positionen||(re.status&&re.status!=='entwurf'))return false;var vor=JSON.stringify(re.positionen),src=quellZeilen(a),K={};
+  src.forEach(function(z){K[z.key]=1});
   re.positionen=re.positionen.filter(function(p){return !p.key||K[p.key]});syncPositionen(a,false);return JSON.stringify(re.positionen)!==vor}
 /* Im Laden ganz bezahlt: Rechnung gilt als bezahlt; kommt ein Artikel dazu oder fällt eine Zahlung weg, ist sie wieder offen */
 function vkBezSync(a){var z=vkV(a).zahlungen,voll=z.length>0&&vkTotal(a)>0.004&&vkOffen(a)<=0.004,re=a.rechnung;

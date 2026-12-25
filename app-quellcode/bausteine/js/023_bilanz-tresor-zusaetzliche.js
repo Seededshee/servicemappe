@@ -145,7 +145,7 @@ function bilLockHTML(){
     '<p class="err" id="bilLErr" role="alert"></p><div class="actions"><button type="button" class="btn primary" data-act="bil-unlock-go">Entsperren</button><button type="button" class="linkbtn" data-act="bil-forgot">Schlüsselwort vergessen?</button></div></div>'}
 function bilKeyBarHTML(){
   return '<div class="bilkey"><span class="pill ok">Bilanz entsperrt · doppelt verschlüsselt</span><button type="button" class="linkbtn" data-act="bil-wort">Schlüsselwort ändern</button><button type="button" class="linkbtn" data-act="bil-lock">Jetzt sperren</button></div>'+
-    (BILC.bad?'<p class="err" style="margin:0 0 8px">'+BILC.bad+' Datensatz/Datensätze sind mit einem anderen Schlüssel verschlüsselt und nicht lesbar (die Bilanz wurde auf einem anderen Gerät separat eingerichtet). Bitte beim Support melden.</p>':'')}
+    (BILC.bad?bkHinweis(BILC.bad):'')}
 function bilWortDialog(){
   openDialog('<h2>Schlüsselwort ändern</h2><p class="hint" style="margin:0 0 10px">Gilt nach dem Abgleich auf allen Geräten.'+qh('Das neue Schlüsselwort gilt sofort auf allen Geräten (nach dem Abgleich). Die Daten selbst bleiben unverändert verschlüsselt.')+'</p>'+
     '<label class="fld"><span class="lab">Neues Schlüsselwort (mindestens 12 Zeichen)</span><input id="bilW1" type="password" autocomplete="new-password" spellcheck="false"></label>'+

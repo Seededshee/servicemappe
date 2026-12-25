@@ -64,7 +64,7 @@ katPick=function(id){var it=katalog().filter(function(x){return x.id===id})[0];
 /* Bestellungen: Einheit der Zeile in die Rechnung übernehmen */
 var bestellZeilenV226=bestellZeilen;
 bestellZeilen=function(a){var z=bestellZeilenV226.apply(this,arguments);
-  try{if(a&&!a.vertragId){var rows=(a.bestellung&&a.bestellung.rows)||[];z.forEach(function(p){var m=/^b:(\d+)$/.exec(p.key||'');if(m){var r=rows[+m[1]];if(r&&String(r.einheit||'').trim())p.einheit=r.einheit}})}}catch(e){}
+  try{if(a&&!a.vertragId){var rows=(a.bestellung&&a.bestellung.rows)||[];z.forEach(function(p){var m=/^b:(.+)$/.exec(p.key||''),r=m&&rows.filter(function(x,i){return x&&String(x.zid||i)===m[1]})[0];if(r&&String(r.einheit||'').trim())p.einheit=r.einheit})}}catch(e){}
   return z};
 /* Dienstleistungen sind keine Geräte */
 if(typeof platLineHTML==='function'){var platLineHTMLV226=platLineHTML;platLineHTML=function(it){return dlIst(it)?'':platLineHTMLV226.apply(this,arguments)}}

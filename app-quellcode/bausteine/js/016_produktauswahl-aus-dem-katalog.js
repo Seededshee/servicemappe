@@ -80,7 +80,7 @@ function nfCreate(){
   if(kind==='telefon'&&!txt){toast('Bitte das Anliegen eintragen.');return}
   if(kind==='bestellung'&&$('#nfFreiText')&&$('#nfFreiText').value.trim())nfFreiAdd();
   if(a&&a.status==='abgeschlossen')reopenAuftrag(a);
-  if(!a)a=newRec('auftrag',{nr:nr,kundeId:k.id,art:kind==='telefon'?(NF.art||'anfrage'):(kind==='termin'?(NF.type==='IA'?'installation':(NF.type==='WR'?'werkstatt':'reparatur')):((kind==='SR'||kind==='SF')?'reparatur':(kind==='WR'?'werkstatt':(kind==='IA'?'installation':'bestellung')))),status:'offen',docs:[]});
+  if(!a)a=newRec('auftrag',{...(NF.nrHand?{nrHand:1}:{}),nr:nr,kundeId:k.id,art:kind==='telefon'?(NF.art||'anfrage'):(kind==='termin'?(NF.type==='IA'?'installation':(NF.type==='WR'?'werkstatt':'reparatur')):((kind==='SR'||kind==='SF')?'reparatur':(kind==='WR'?'werkstatt':(kind==='IA'?'installation':'bestellung')))),status:'offen',docs:[]});
   if(NF.foto&&a){a.anlagen=a.anlagen||[];a.anlagen.push({id:newId(),name:(a.nr?fileSafe(a.nr):'Auftrag')+'_Auftragsblatt_Vorlage',type:'image/jpeg',at:Date.now(),data:NF.foto});touch(a);NF.foto=null}
   if(kind==='telefon'){
     var von=$('#nfVon').value.trim();if(von)lsSet('servicemappe.lastStaff',von);
@@ -223,7 +223,7 @@ function qrDaten(a,re,t,st,k,lg){lg=lg||kLang(k);
   if(k&&(k.nachname||k.firma)&&k.plz&&k.ort){var sp=QRB.splitStreet(k.strasse);db={name:(k.anrede==='Firma'||!k.nachname)?(k.firma||k.nachname):[k.vorname,k.nachname].filter(Boolean).join(' '),strasse:sp.strasse,nr:sp.nr,plz:k.plz,ort:k.ort,land:'CH'}}
   var qr=QRB.isQrIban(st.iban),base=String(re.nr||'');
   var _dedu=re._abzugTotal!=null?re._abzugTotal:(+re.anzahlung||0),_rest=r2((t.total||0)-_dedu+(+re._mahnZuschlag||0));
-  return {lang:lg,iban:QRB.clean(st.iban),cr:cr,db:db,amount:_rest>0?_rest:null,ccy:(CURX||CUR()),refType:qr?'QRR':'SCOR',ref:qr?QRB.qrr(base.replace(/\D/g,'')):QRB.scor(base),
+  return {lang:lg,iban:QRB.clean(st.iban),cr:cr,db:db,amount:_rest>0?_rest:null,ccy:(CURX||CUR()),refType:qr?'QRR':'SCOR',ref:qr?qrrFuer(base):QRB.scor(base),
     msg:(lg==='en'?'Invoice ':t_('Rechnung '))+(re.nr||'')+(a.nr?(lg==='en'?', order ':t_(', Auftrag '))+a.nr:'')};
 }
 
@@ -245,7 +245,7 @@ function sectionFilled(e,sec){
     else if(it.opts&&it.id!=='abrechnung'){it.opts.forEach(function(o){if(f[o[0]]===true)any=true});if(it.id&&f['na_'+it.id])any=true;if(it.free&&String(f[it.free.k]||'').trim())any=true}
     else if(t==='led'){if(f.led)any=true}
     else if(t==='timer'){if(arbeitMin(e)>0)any=true}
-    else if(t==='rows'){if((e.rows||[]).some(function(r){return !saRowLeer(r)&&Object.keys(r).some(function(k){return k!=='preis'&&k!=='unbekannt'&&String(r[k]||'').trim()})}))any=true}
+    else if(t==='rows'){if((e.rows||[]).some(function(r){return !saRowLeer(r)&&Object.keys(r).some(function(k){return k!=='preis'&&k!=='unbekannt'&&k!=='zid'&&k!=='mw'&&String(r[k]||'').trim()})}))any=true}
   });
   return any?'filled':'';
 }

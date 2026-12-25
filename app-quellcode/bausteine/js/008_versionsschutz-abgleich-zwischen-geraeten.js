@@ -362,7 +362,7 @@ async function mergeIncoming(d){
   if(!d||typeof d!=='object'||typeof d.id!=='string')return false;
   if(!(KINDS[d.kind]||SCHEMA[d.type]||d.deleted))return Hold.accept(d,'kind');   /* Datenart einer neueren Version: zurückstellen, nicht verwerfen */
   if(BIL_KINDS[d.kind]&&!d.deleted&&!bilSealedOk(d)&&Auth.user&&Auth.user.role!=='admin')return false;   /* Buchhaltung ohne Verschlüsselung nur auf Admin-Geräten */
-  var l=Store.cases.get(d.id),c=clone(d),q=(MERGE_CTX&&MERGE_CTX.q)||'';
+  var l=Store.cases.get(d.id),c=clone(d),q=(MERGE_CTX&&MERGE_CTX.q)||'';miZeilen(c);
   /* eigene, noch nicht gespeicherte Eingabe zuerst festhalten: Sie zählt beim Zusammenführen mit */
   if(l&&(Local.timers[l.id]||Local.offen.has(l.id))){clearTimeout(Local.timers[l.id]);delete Local.timers[l.id];Local.put(l);await Local.q;l=Store.cases.get(d.id)}
   if(DAT_ORTE[c.kind]){await datAuslagern(c,{q:q});l=Store.cases.get(d.id)}

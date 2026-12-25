@@ -139,7 +139,7 @@ function auftrAktiv(a){var days={},last=a.createdAt||0;function add(ts){if(!ts)r
   add(a.createdAt);add(a.closedAt);(a.docs||[]).forEach(function(d){add(d.createdAt)});(a.mails||[]).forEach(function(m){add(m.at)});(a.anlagen||[]).forEach(function(u){add(u.at)});
   var re=a.rechnung;if(re){(re.versandLog||[]).forEach(function(v){add(v.at)});add(re.bezahltAt)}
   einsaetzeOf(a).forEach(function(e){add(e.erledigtAt);if(e.termin&&e.termin.datum)days[e.termin.datum]=1});return {days:days,last:last}}
-function dSuchtext(a){var k=kundeOf(a),t=[kName(k),kAddr(k),k&&k.kundenNr,a.nr,a.rechnung&&a.rechnung.nr,geraeteText(a),(a.geraete||[]).map(function(g){return g.sn}).join(' ')];
+function dSuchtext(a){var k=kundeOf(a),t=[kName(k),kAddr(k),k&&k.kundenNr,a.nr,(a.nrAlt||[]).join(' '),a.rechnung&&a.rechnung.nr,geraeteText(a),(a.geraete||[]).map(function(g){return g.sn}).join(' ')];
   (a.docs||[]).forEach(function(d){t.push(d.title)});(a.mails||[]).forEach(function(m){t.push(m.to,m.subject)});return t.join(' ').toLowerCase()}
 function dDokText(a){var c={},o=[];aktiveDocs(a).forEach(function(d){var l=docLabel(d);c[l]=(c[l]||0)+1});Object.keys(c).forEach(function(l){o.push(l+(c[l]>1?' ×'+c[l]:''))});return o.join(', ')}
 function dAufHTML(a){var k=kundeOf(a),st=auftragStatus(a),re=a.rechnung,ml=a.mails||[],ge=geraetePaarText(a)||geraeteText(a),rv='';

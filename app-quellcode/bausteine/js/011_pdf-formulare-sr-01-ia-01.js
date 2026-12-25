@@ -555,7 +555,7 @@ function orderRow(a,o){
     '<span class="side">'+(when?'<span class="when">'+esc(when)+'</span>':'')+pills+'</span></button>';
 }
 function dashData(){
-  var now=Date.now(),t0=new Date();t0.setHours(0,0,0,0);var t1=t0.getTime()+86400000,t2=t1+86400000;
+  var now=Date.now(),t0=new Date();t0.setHours(0,0,0,0);var t1=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+1).getTime(),t2=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+2).getTime();
   var es=recs('einsatz').filter(function(e){var a=auftragOf(e);return a&&!a.archiviert&&e.status!=='erledigt'});
   var verpasst=es.filter(function(e){var t=terminTs(e);return t&&t<now&&!laeuft(e)&&e.status==='geplant'}).sort(function(x,y){return terminTs(x)-terminTs(y)});
   var heute=es.filter(function(e){var t=terminTs(e);return t&&t>=now&&t<t1}).sort(function(x,y){return terminTs(x)-terminTs(y)});

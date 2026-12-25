@@ -16,8 +16,8 @@ function sbRechnungen(){var out=[];recs('auftrag').forEach(function(a){var re=a.
   out.sort(function(x,y){return String(y.rechnung.datum||'').localeCompare(String(x.rechnung.datum||''))});return out.slice(0,300)}
 /* Teile einer Rechnung (geteilte Rechnung: Installation und Geräte je eigene Nummer) */
 function sbParts(a){var re=ensureRechnung(a),L=reNrListe(a,re);
-  if(L.length<2){var pre=re._abzugTotal!=null?+re._abzugTotal:(+re.anzahlung||0);return [{nr:L[0],pos:re.positionen,pre:r2(pre)}]}
-  return [{nr:L[0],pos:re.positionen.filter(function(p){return posKat(p)==='d'}),pre:0},{nr:L[1],pos:re.positionen.filter(function(p){return posKat(p)!=='d'}),pre:0}]}
+  if(L.length<2){var pre=re._abzugTotal!=null?+re._abzugTotal:(+re.anzahlung||0)+teilSumme(a);return [{nr:L[0],pos:re.positionen,pre:r2(pre)}]}
+  return [{k:'d',nr:L[0],pos:re.positionen.filter(function(p){return posKat(p)==='d'}),pre:0},{k:'p',nr:L[1],pos:re.positionen.filter(function(p){return posKat(p)!=='d'}),pre:0}]}
 function sbCC(l){l=String(l||'').toUpperCase();return /^[A-Z]{2}$/.test(l)?l:'CH'}
 /* E-Rechnung bauen; liefert Text und die Sollwerte für die Prüfung */
 function sbUbl(a,part){var re=ensureRechnung(a),st=settings(),cur=sbCur(),k=kundeOf(a),rate=mwRate(),r=rate/100;
@@ -46,7 +46,7 @@ function sbUbl(a,part){var re=ensureRechnung(a),st=settings(),cur=sbCur(),k=kund
     '<cbc:DocumentCurrencyCode>'+cur+'</cbc:DocumentCurrencyCode><cbc:BuyerReference>'+sbX(a.nr||part.nr)+'</cbc:BuyerReference>'+
     '<cac:AccountingSupplierParty>'+party({name:st.firma||'',str:[st.kStrasse,st.kHausnr].filter(Boolean).join(' '),plz:st.kPlz,ort:st.kOrt,vat:!mixed&&catOf(gm[0])==='O'?'':uid,mail:st.antwortMail||st.email||'',tel:st.telefon})+'</cac:AccountingSupplierParty>'+
     '<cac:AccountingCustomerParty>'+party({name:kn||'-',str:adr?adr.strasse:'',plz:adr?adr.plz:'',ort:adr?adr.ort:'',mail:k&&k.email||''})+'</cac:AccountingCustomerParty>'+
-    (iban?'<cac:PaymentMeans><cbc:PaymentMeansCode>'+(cur==='EUR'?'58':'30')+'</cbc:PaymentMeansCode><cbc:PaymentID>'+sbX((typeof zahlRefFuer==='function'&&zahlRefFuer(re))||part.nr)+'</cbc:PaymentID><cac:PayeeFinancialAccount><cbc:ID>'+sbX(iban)+'</cbc:ID></cac:PayeeFinancialAccount></cac:PaymentMeans>':'')+
+    (iban?'<cac:PaymentMeans><cbc:PaymentMeansCode>'+(cur==='EUR'?'58':'30')+'</cbc:PaymentMeansCode><cbc:PaymentID>'+sbX(zrPart(re,part)||part.nr)+'</cbc:PaymentID><cac:PayeeFinancialAccount><cbc:ID>'+sbX(iban)+'</cbc:ID></cac:PayeeFinancialAccount></cac:PaymentMeans>':'')+
     grp.map(function(g){return (g.diff>0?'<cac:AllowanceCharge><cbc:ChargeIndicator>false</cbc:ChargeIndicator><cbc:AllowanceChargeReason>'+rabTxt+'</cbc:AllowanceChargeReason><cbc:Amount'+ac(g.diff)+'</cbc:Amount>'+catX(g.rate,'TaxCategory')+'</cac:AllowanceCharge>':'')+
       (g.diff<0?'<cac:AllowanceCharge><cbc:ChargeIndicator>true</cbc:ChargeIndicator><cbc:AllowanceChargeReason>'+(t.aufschlag>0?'Materialzuschlag':'Rundung')+'</cbc:AllowanceChargeReason><cbc:Amount'+ac(-g.diff)+'</cbc:Amount>'+catX(g.rate,'TaxCategory')+'</cac:AllowanceCharge>':'')}).join('')+
     '<cac:TaxTotal><cbc:TaxAmount'+ac(vat)+'</cbc:TaxAmount>'+grp.map(function(g){return '<cac:TaxSubtotal><cbc:TaxableAmount'+ac(g.excl)+'</cbc:TaxableAmount><cbc:TaxAmount'+ac(g.vat)+'</cbc:TaxAmount>'+catX(g.rate,'TaxCategory')+'</cac:TaxSubtotal>'}).join('')+'</cac:TaxTotal>'+
@@ -204,20 +204,6 @@ function sbUblUebernehmen(){var U=SB.ubl;if(!U||!U.own||!isAdmin())return;var a=
 /* Rückgängig: letzte Übernahme auf diesem Gerät */
 var SB_UNDO_K='davidsapp.sbUndo';
 function sbUndoList(){try{var v=JSON.parse(lsGet(SB_UNDO_K)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
-var zahlAnwendenV293=zahlAnwenden;
-zahlAnwenden=function(res){var pre={};(res||[]).forEach(function(r){if(r.status==='passt'&&r.x&&r.x.a&&r.x.a.rechnung){var re=r.x.a.rechnung;pre[r.x.a.id]={at:re.bezahltAt||null,am:re.bezahltAm||null,zid:r.e.id}}});
-  var out=zahlAnwendenV293.apply(this,arguments);
-  try{var items=Object.keys(pre).filter(function(id){var a=rec(id);return a&&a.rechnung&&(a.rechnung.zahlungen||[]).some(function(z){return z.id===pre[id].zid})}).map(function(id){return {aid:id,zid:pre[id].zid,at:pre[id].at,am:pre[id].am}});
-    if(items.length){var L=sbUndoList();L.push({id:newId(),at:Date.now(),datei:(ZAHL&&ZAHL.datei)||'',items:items});lsSet(SB_UNDO_K,JSON.stringify(L.slice(-10)))}}catch(e){}
-  return out};
-function sbUndo(){var L=sbUndoList(),b=L[L.length-1];if(!b||!isAdmin())return;
-  confirmDialog('Übernahme rückgängig machen?',esc('Zahlungen: '+b.items.length)+'<br>'+esc('Übernommen: '+fmtDateTime(b.at))+(b.datei?'<br>'+esc('Datei: '+b.datei):'')+'<br>'+esc('Sie werden wieder entfernt; die Rechnungen gelten dann wieder als offen.'),'Rückgängig',function(){
-    var n=0;b.items.forEach(function(it){var a=rec(it.aid);if(!a||!a.rechnung)return;var re=a.rechnung,z=(re.zahlungen||[]).filter(function(x){return x.id===it.zid})[0];if(!z)return;
-      re.zahlungen=re.zahlungen.filter(function(x){return x.id!==it.zid});
-      if(it.at){re.bezahltAt=it.at;re.bezahltAm=it.am}else{delete re.bezahltAt;delete re.bezahltAm}
-      logEvent(a,'Zahlung zurückgenommen (Übernahme rückgängig): '+sbCur()+' '+chf(z.betrag)+' vom '+fmtDate(z.dt));touch(a,{now:true,meta:true});n++});
-    lsSet(SB_UNDO_K,JSON.stringify(L.slice(0,-1)));audit('Zahlungsübernahme rückgängig gemacht: '+n);
-    if(ZAHL&&ZAHL.eintraege)ZAHL.res=zahlAbgleich(ZAHL.eintraege,zahlRechnungen());SB.msg={ok:n===1?'1 Zahlung zurückgenommen.':n+' Zahlungen zurückgenommen.'};closeDialog();stay()})}
 function fmtDateTime(t){try{return fmtStamp(t)}catch(e){return isoOf(t)}}
 /* ---------- Karte im Bereich Rechnungen & Zahlungen ---------- */
 function sbCardHTML(){if(!isAdmin())return '';var R=sbRechnungen(),M=SB.msg,U=SB.ubl,und=sbUndoList();

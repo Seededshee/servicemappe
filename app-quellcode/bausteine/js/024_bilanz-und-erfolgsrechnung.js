@@ -220,7 +220,7 @@ function bilZPruefen(z){
   return ''}
 function bilBuchungErzeugen(d){
   var gj=bilGjOf(d.datum);
-  return bilNew('buchung',buFelder({gj:gj,datum:d.datum,nr:bilNextNr(gj),text:String(d.text||'').slice(0,200),beleg:String(d.beleg||'').slice(0,60),
+  return bilNew('buchung',buFelder({...buFesteId(d),gj:gj,datum:d.datum,nr:bilNextNr(gj),text:String(d.text||'').slice(0,200),beleg:String(d.beleg||'').slice(0,60),
     z:d.z.map(function(l){return {k:l.k,s:bc(l.s)/100,h:bc(l.h)/100}}),mw:d.mw||null,storno:d.storno||null,korrektur:d.korrektur||null,by:Auth.user?Auth.user.name:''},d))}
 function bilStornoErzeugen(orig,datum,grund){
   return bilBuchungErzeugen({datum:datum,text:'Storno '+(orig.nr||'')+': '+(orig.text||''),beleg:orig.beleg,

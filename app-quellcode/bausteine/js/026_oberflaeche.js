@@ -269,7 +269,7 @@ function updRechnungTotals(){
   var el=$('#rTot');if(el)el.innerHTML=totHTML(t);
   var ee=$('#rEur');if(ee)ee.innerHTML=eurBoxHTML(t.total,Math.max(0,r2(t.total-(+re.anzahlung||0))));
 }
-function rr(){renderSection(true);renderRail()}
+function rr(){if(S.view!=='einsatz'||!E())return stay();renderSection(true);renderRail()}
 
 /* ---------- Telefon halten (Auftragskacheln): erst nach 2,7 s wird angerufen ---------- */
 (function(){

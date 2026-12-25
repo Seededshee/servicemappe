@@ -62,7 +62,7 @@ async function wrEzb(){var v=WR.von,n=WR.nach;
 document.addEventListener('input',function(e){var t=e.target;if(!t||!t.closest||!t.closest('#wrBox'))return;
   if(t.id==='wrAus'){WR.ausdruck=t.value;wrErgebnisNur()}
   else if(t.id==='wrAuf'){var a=parseFloat(String(t.value).replace(',','.'));WR.aufschlag=a>=0&&a<100?a:0;wrLs('auf',String(WR.aufschlag));wrErgebnisNur()}
-  else if(t.id==='wrKurs'){var k=parseFloat(String(t.value).replace(/'/g,'').replace(',','.'));if(k>0){var d=new Date();wrKursSet(WR.von,WR.nach,k,d.toISOString().slice(0,10).split('-').reverse().join('.'),'von Hand');wrErgebnisNur();var q=document.getElementById('wrQ');if(q)q.textContent='Von Hand eingetragen.'}}});
+  else if(t.id==='wrKurs'){var k=parseFloat(String(t.value).replace(/'/g,'').replace(',','.'));if(k>0){var d=new Date();wrKursSet(WR.von,WR.nach,k,isoOf(d.getTime()).split('-').reverse().join('.'),'von Hand');wrErgebnisNur();var q=document.getElementById('wrQ');if(q)q.textContent='Von Hand eingetragen.'}}});
 document.addEventListener('change',function(e){var t=e.target;if(!t||!t.closest||!t.closest('#wrBox'))return;
   if(t.id==='wrVon'||t.id==='wrNach'){WR[t.id==='wrVon'?'von':'nach']=t.value;wrLs('von',WR.von);wrLs('nach',WR.nach);wrNeu(t.id)}});
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-act^="wr-"]');if(!b)return;var a=b.dataset.act;e.preventDefault();e.stopPropagation();

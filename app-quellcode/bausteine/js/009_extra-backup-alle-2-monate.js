@@ -340,7 +340,7 @@ var QRS=(function(){
     ops.push({store:'meta',put:{k:'auth2',v:2,team:h.t,apub:h.p,since:h.s||Date.now(),joined:true}},{store:'meta',put:mu});
     await DB.write(ops);
     drop.forEach(function(id){Store.cases.delete(id)});
-    await setKeys(raw);SPUR.m.clear();
+    await setKeys(raw);SPUR.m.clear();try{await datNeuFertig()}catch(e){console.warn('Dateien',e)}
     Auth.user={id:u.id,name:u.name||ADMIN_LOGIN,email:u.email||'',role:'admin'};
     try{['servicemappe.lz','servicemappe.lzSeen','servicemappe.lzWarn'].forEach(function(x){localStorage.removeItem(x)})}catch(e){}
     try{if(h.dev)SyncLog.know(h.dev)}catch(e){}

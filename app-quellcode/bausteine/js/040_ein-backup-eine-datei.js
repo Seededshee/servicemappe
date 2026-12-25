@@ -150,7 +150,7 @@ function altSicherung(d){return !!(d&&d.app==='servicemappe'&&!d.backup&&(d.resc
 /* Notfall-Teil für einen bestimmten Schlüssel (r wie inhlogkey: pub, salt, iv, ct) */
 async function nfTeilFuer(r){
   await bilFlush();await Local.flushAll();
-  var cases=await DB.all('cases'),meta=await DB.all('meta');
+  var cases=await bkZeilen(await DB.all('cases')),meta=await DB.all('meta');
   var pub=await crypto.subtle.importKey('spki',b64d(r.pub),{name:'ECDH',namedCurve:'P-256'},false,[]);
   var eph=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);
   var k=await crypto.subtle.deriveKey({name:'ECDH',public:pub},eph.privateKey,{name:'AES-GCM',length:256},false,['encrypt']),iv=rnd(12);
@@ -546,7 +546,7 @@ buildRechnungPdf=async function(snap){
       if(snap.mahnSplit&&snap.mahnTeile){var _mt=snap.mahnTeile[kat]||null;re._mahn=_mt;re._mahnZuschlag=_mt?r2(_mt.gebuehr+_mt.zins+_mt.zus):0}
       var qr=snap.qr?qrDaten(snap.auftrag||{},re,sub.t,st,snap.kunde,lg):null;
       /* eindeutige QR-Referenz je Teil: QRR nimmt nur Ziffern (die Kennung fiele sonst weg); SCOR behält -I/-S/-V (alte: -D/-P) */
-      if(qr&&qr.refType==='QRR')qr.ref=QRB.qrr((String(base).replace(/\D/g,'')||'0')+(kat==='d'?'1':'2'));
+      if(qr&&qr.refType==='QRR')qr.ref=qrrFuer(base,kat);
       var s2={};for(var k in snap)s2[k]=snap[k];s2.rechnung=re;s2.qr=qr;s2.teilrechnungen=[];s2.keinBrief=keinBrief;
       return await buildRechnungPdfV164(s2);
     }
@@ -562,4 +562,4 @@ buildRechnungPdf=async function(snap){
 /* Positions-Editor: Art pro Position umstellen (vor allem Material) */
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="rp-kat"]');if(!b)return;
   ev.preventDefault();ev.stopPropagation();var a=A();if(!a||!a.rechnung)return;var i=+b.dataset.i,p=(a.rechnung.positionen||[])[i];if(!p)return;
-  p.kat=(posKat(p)==='d')?'p':'d';p.edited=true;touch(a);rr()},true);
+  p.kat=(posKat(p)==='d')?'p':'d';p.edited=true;rechnungChanged(a);stay()},true);

@@ -323,9 +323,6 @@ var ZAHL=null;
 var ZAHL_STATUS={passt:'Wird als bezahlt markiert',verbucht:'Bereits verbucht',bezahlt:'Rechnung war schon bezahlt',abweichend:'Betrag weicht ab, bitte prüfen',doppelt:'Zweite Zahlung auf dieselbe Rechnung, bitte prüfen',unklar:'Mehrdeutig, bitte prüfen',unbekannt:'Keine Rechnung gefunden',ausgang:'Ausgang, wird ignoriert',waehrung:'Andere Währung, wird ignoriert'};
 function zahlNormRef(s){return String(s==null?'':s).replace(/\s+/g,'').toUpperCase()}
 function zahlNrRegex(nr){var p=String(nr||'').toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);if(!p.length)return null;return new RegExp('(^|[^A-Z0-9])'+p.map(function(x){return x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('[^A-Z0-9]*')+'(?![0-9])')}
-function zahlRefFuer(re){var st=settings(),base=String(re.nr||'');if(!st.iban||!QRB.ibanValid(st.iban))return '';return zahlNormRef(QRB.isQrIban(st.iban)?QRB.qrr(base.replace(/\D/g,'')):QRB.scor(base))}
-function zahlOffenBetrag(re){var dedu=re._abzugTotal!=null?re._abzugTotal:(+re.anzahlung||0);return r2((totals(re).total||0)-dedu)}
-function zahlRechnungen(){var out=[];recs('auftrag').forEach(function(a){var re=a.rechnung;if(!re||!re.nr||!re.positionen)return;var off=zahlOffenBetrag(re);if(!(off>0))return;out.push({id:a.id,a:a,nr:re.nr,ref:zahlRefFuer(re),rx:zahlNrRegex(re.nr),offen:off,bezahlt:reBezahlt(re),zahlIds:(re.zahlungen||[]).map(function(z){return z.id})})});return out}
 function xmlChild(el,name){for(var c=el.firstElementChild;c;c=c.nextElementSibling){if(c.localName===name)return c}return null}
 function xmlDesc(el,name){var l=el.getElementsByTagNameNS('*',name);return l.length?l[0]:null}
 function xmlDt(el){if(!el)return '';var d=xmlChild(el,'Dt')||xmlChild(el,'DtTm');return d?String(d.textContent||'').trim().slice(0,10):''}
@@ -353,34 +350,6 @@ function zahlParse(xml){
     });
   });
   return {typ:typ,eintraege:out};
-}
-/* Ordnet jede Buchung zu: Referenz zuerst, dann Rechnungsnummer im Text; nur exakter Betrag gilt als passend */
-function zahlAbgleich(eintraege,rechnungen){var used={};
-  return (eintraege||[]).map(function(e){var r={e:e,status:'',x:null};
-    if(e.cd!=='CRDT'){r.status='ausgang';return r}
-    if(e.ccy&&e.ccy!==CUR()){r.status='waehrung';return r}
-    var c=[];
-    if(e.ref)c=rechnungen.filter(function(x){return x.ref&&x.ref===e.ref});
-    if(!c.length&&e.text){var up=e.text.toUpperCase();c=rechnungen.filter(function(x){return x.rx&&x.rx.test(up)})}
-    if(c.length>1){r.status='unklar';return r}
-    if(!c.length){r.status='unbekannt';return r}
-    var x=c[0];r.x=x;
-    if(x.zahlIds.indexOf(e.id)>=0){r.status='verbucht';return r}
-    if(x.bezahlt){r.status='bezahlt';return r}
-    if(used[x.id]){r.status='doppelt';return r}
-    if(Math.abs(e.betrag-x.offen)<0.005){used[x.id]=1;r.status='passt';return r}
-    r.status='abweichend';return r});
-}
-/* Übernimmt die passenden Zahlungen: wie „Als bezahlt markiert“, mit Eintrag am Auftrag und im Protokoll */
-function zahlAnwenden(res){var n=0,summe=0;
-  if(!isAdmin())return {n:0,summe:0};
-  (res||[]).forEach(function(r){if(r.status!=='passt'||!r.x)return;var a=r.x.a,re=a.rechnung;if(!re||reBezahlt(re))return;
-    re.bezahltAt=new Date(r.e.dt+'T12:00:00').getTime();re.bezahltAm=r.e.dt;
-    re.zahlungen=(re.zahlungen||[]).concat([{id:r.e.id,dt:r.e.dt,betrag:r.e.betrag,ref:r.e.ref||'',quelle:r.e.typ,at:Date.now()}]);
-    logEvent(a,'Zahlung eingegangen per Bankdatei: CHF '+chf(r.e.betrag)+' am '+fmtDate(r.e.dt)+(r.e.ref?' (Referenz '+r.e.ref+')':''));
-    touch(a,{now:true,meta:true});n++;summe=r2(summe+r.e.betrag)});
-  if(n)audit('Zahlungsabgleich: '+n+' Rechnung(en) als bezahlt markiert, CHF '+chf(summe));
-  return {n:n,summe:summe};
 }
 function zahlCardHTML(){
   var Z=ZAHL,h='<div class="card"><h2>Zahlungseingänge abgleichen</h2>'+

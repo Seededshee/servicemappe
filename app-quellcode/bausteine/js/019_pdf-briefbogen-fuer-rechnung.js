@@ -136,7 +136,7 @@ async function buildRechnungPdf(snap){
   if(_anz>0||_teil.length){w.gap(2);if(snap.voll===2)w.need(60);var _y0=w.y,_s0=w.page;
     var _pl=function(l,v,b){if(w.FS)w.amount(l,v,b);else w.para(l+': '+v,b?11:10,b?{font:'b'}:{})};   /* 1.68: Beträge rechtsbündig */
     if(_anz>0){if(Array.isArray(re.zahlZeilen)&&re.zahlZeilen.length)re.zahlZeilen.forEach(function(z){_pl(z.t,'– CHF '+chf(+z.chf||0))});else _pl((EN?'Deposit received':t_('Anzahlung erhalten'))+(re.anzahlungAm?(EN?' (on ':t_(' (am '))+fmtDate(re.anzahlungAm)+')':''),'– CHF '+chf(_anz))}
-    _teil.forEach(function(x,i){_pl((EN?'Partial invoice ':t_('Teilrechnung '))+(i+1)+(x.grund?' ('+x.grund+')':''),'– CHF '+chf(+x.betrag||0))});
+    _teil.forEach(function(x,i){_pl((EN?'Partial invoice ':t_('Teilrechnung '))+(+x.n||i+1)+(x.grund?' ('+x.grund+')':''),'– CHF '+chf(+x.betrag||0))});
     var _dedu=re._abzugTotal!=null?re._abzugTotal:_anz,_rest=Math.max(0,r2(t.total-_dedu));
     _pl((EN?(snap.voll===2?'Paid in full, thank you. Due':'Amount due'):(re.zahlZeilen&&re.zahlZeilen.length?(_rest>0?t_('Noch offen'):t_('Vollständig bezahlt, vielen Dank. Offen')):t_('Restbetrag'))),'CHF '+chf(_rest),true);w.gap(4);if(snap.voll===2&&w.page===_s0){var _sb=reStempel(w,re.anzahlungAm?fmtDate(re.anzahlungAm):fmtDate(re.datum),_y0);if(w.y>_sb-15)w.y=_sb-15}}
   if(stf&&re._mahn)mahnZeilenPdf(w,re._mahn,EN,stf);   /* 1.74 */

@@ -327,7 +327,7 @@ function renderKatRes(){
 function katPick(id){
   var it=katalog().filter(function(x){return x.id===id})[0];if(!it||!KP)return;
   var t=KP.target,p=katPreis(it),pStr=p==null?'':String(p);
-  function leer(x){return x&&!Object.keys(x).some(function(k){return k!=='menge'&&k!=='unbekannt'&&String(x[k]||'').trim()})}
+  function leer(x){return x&&!Object.keys(x).some(function(k){return k!=='menge'&&k!=='unbekannt'&&k!=='zid'&&k!=='mw'&&String(x[k]||'').trim()})}
   if(t.kind==='row'){var e=E();e.rows=e.rows||[];var r=t.i!=null?e.rows[t.i]:null;if(!r&&leer(e.rows[e.rows.length-1]))r=e.rows[e.rows.length-1];if(!r){r={};e.rows.push(r)}
     if(e.type==='IA')r.geraet=it.name;else{r.bezeichnung=it.name;if(!String(r.menge||'').trim())r.menge='1';if(it.artnr)r.artnr=it.artnr}
     r.preis=pStr;r.unbekannt=p==null;r.mw='inkl';touch(e);closeDialog();rr();toast(it.name+' übernommen')}
@@ -550,7 +550,7 @@ function renderEtRes(){var el=$('#etres');if(!el||!ETP)return;var view=!!(ETP.ta
     if(view){return '<div class="pickrow" style="cursor:default"><b>'+esc(it.bez||it.artnr)+'</b><span>'+meta+(it.src==='app'?' · von Hand':'')+'</span>'+etBestandHTML(it,true)+(isAdmin()&&it.src==='app'?'<button class="chip" data-act="et-del" data-id="'+esc(it.id)+'" aria-label="'+esc(it.bez||'Ersatzteil')+' entfernen">×</button>':'')+'</div>'}
     return '<button class="pickrow" data-act="et-pick" data-id="'+esc(it.id)+'"><b>'+esc(it.bez||it.artnr)+'</b><span>'+meta+'</span>'+etBestandHTML(it,false)+'</button>'}).join('')+(total>200?'<div class="emptyline">… '+(total-200)+' weitere. Suche eingrenzen.</div>':''):'<div class="emptyline">Nichts gefunden.</div>';}
 function etPick(id){if(ETP&&ETP.target&&ETP.target.kind==='view'){toast('Nur Ansicht. Zum Übernehmen den Ersatzteil aus einem Auftrag wählen.');return}var it=ersatzteile().filter(function(x){return x.id===id})[0];if(!it||!ETP)return;var t=ETP.target,e=E();e.rows=e.rows||[];
-  function leer(x){return x&&!Object.keys(x).some(function(k){return k!=='menge'&&k!=='unbekannt'&&String(x[k]||'').trim()})}
+  function leer(x){return x&&!Object.keys(x).some(function(k){return k!=='menge'&&k!=='unbekannt'&&k!=='zid'&&k!=='mw'&&String(x[k]||'').trim()})}
   var r=t.i!=null?e.rows[t.i]:null;if(!r&&e.rows.length&&leer(e.rows[e.rows.length-1]))r=e.rows[e.rows.length-1];if(!r){r={};e.rows.push(r)}
   var bez=it.bez||it.artnr;
   if(e.type==='IA')r.geraet=bez;else{r.bezeichnung=bez;if(!String(r.menge||'').trim())r.menge='1';if(it.artnr)r.artnr=it.artnr;var bm=[it.hersteller,it.modell,it.plattform].filter(function(x){return String(x||'').trim()}).join(' · ');if(bm)r.bemerkung=bm}

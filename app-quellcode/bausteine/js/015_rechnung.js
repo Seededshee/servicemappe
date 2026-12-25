@@ -129,7 +129,7 @@ function rechnungHTML(a){
   h+='<div class="actions" style="margin-bottom:12px"><button class="btn primary" data-act="doc-make" data-typ="rechnung">'+I.pdf+(stf?STUFE_LABEL[stf]:'Rechnung')+' als PDF erstellen</button>'+
     (!done?'<button class="btn" data-act="r-mail">'+I.mail+'Per E-Mail mit PDF senden</button>':'')+'</div>';
   h+='<div class="card"><h2>Teilrechnungen <span class="cnt">'+teilrechnungen(a).length+'</span></h2><p class="hint" style="margin:0 0 8px">Teilrechnungen mit festen Beträgen.'+qh('Feste Teilbeträge mit Begründung, je ein PDF mit QR-Zahlteil. Die Summe wird von der Schlussrechnung abgezogen.')+'</p>'+
-    (teilrechnungen(a).length?'<div class="menu">'+teilrechnungen(a).map(function(x,i){return '<button data-act="teil-pdf" data-id="'+esc(a.id)+'" data-i="'+i+'">'+I.pdf+'<div>Teilrechnung '+(i+1)+' · CHF '+chf(+x.betrag||0)+'<span>'+esc(x.grund||'ohne Begründung')+(x.datum?' · '+esc(fmtDate(x.datum)):'')+' · PDF erstellen</span></div>'+(dis?'':'<span class="linkbtn danger" data-act="teil-del" data-id="'+esc(a.id)+'" data-i="'+i+'" onclick="event.stopPropagation()">Löschen</span>')+'</button>'}).join('')+'</div>':'')+
+    (teilrechnungen(a).length?'<div class="menu">'+teilrechnungen(a).map(function(x,i){return '<button data-act="teil-pdf" data-id="'+esc(a.id)+'" data-i="'+i+'">'+I.pdf+'<div>Teilrechnung '+trNum(a,i)+' · CHF '+chf(+x.betrag||0)+'<span>'+esc(x.grund||'ohne Begründung')+(x.datum?' · '+esc(fmtDate(x.datum)):'')+(x.bezahltAm?' · bezahlt am '+esc(fmtDate(x.bezahltAm)):'')+' · PDF erstellen</span></div>'+(dis?'':'<span class="linkbtn danger" data-act="teil-del" data-id="'+esc(a.id)+'" data-i="'+i+'" onclick="event.stopPropagation()">Löschen</span>')+'</button>'}).join('')+'</div>':'')+
     (+re.anzahlung>0||teilrechnungen(a).length?'<p class="hint" style="margin:8px 0 0">Bereits verrechnet/erhalten: CHF '+chf(r2((+re.anzahlung||0)+teilSumme(a)))+' · Restbetrag Schlussrechnung: CHF '+chf(Math.max(0,r2(t.total-(+re.anzahlung||0)-teilSumme(a))))+'</p>':'')+
     (dis?'':'<div class="actions" style="margin-top:8px"><button class="btn" data-act="teil-add" data-id="'+esc(a.id)+'">'+I.plus+'Teilrechnung hinzufügen</button></div>')+'</div>';
   if(vs>0||done)h+='<div class="actions" style="margin-bottom:24px"><button class="btn ghost danger" data-act="r-storno" data-id="'+esc(a.id)+'">Rechnung stornieren / Gutschrift</button></div>';
@@ -151,7 +151,7 @@ function reStorno(a,grund){
   var n=a.rechnungStorniert.length,base=(re.nr||'').replace(/-K\d+$/,'');
   delete re.versandLog;delete re.mahnAt;re.mahnstufe=0;delete re.bezahltAt;delete re.bezahltAm;
   re.versandt=0;re.status='entwurf';delete re.versandAt;delete re.verrechnetAt;delete re.teilBezahlt;
-  delete re.firstExportAt;delete re.lastExportAt;re.changedAfterExport=false;re.showChangeNote=false;re.datum=todayISO();re.nr=base+'-K'+n;
+  delete re.firstExportAt;delete re.lastExportAt;re.changedAfterExport=false;re.showChangeNote=false;re.datum=re.dAuto=todayISO();re.nr=base+'-K'+n;
   logEvent(a,'Rechnung '+(a.rechnungStorniert[n-1].nr||'')+' storniert'+(grund?': '+grund:'')+'. Korrigierte Nummer: '+re.nr);
   touch(a,{now:true,meta:true});
 }
@@ -250,7 +250,7 @@ function makeDoc(a,typ,e,opt){
   else if(typ==='infoblatt'){d.title='Infoblatt · '+egBez(e);d.snap={lang:aLang(a),kunde:clone(k),auftrag:{nr:a.nr},data:infoData(e)}}
   else if(typ==='zwischenbericht'){d.title='Zwischenbericht · '+egBez(e);d.snap={lang:aLang(a),kunde:clone(k),auftrag:{nr:a.nr},data:infoData(e),zwischen:true}}
   else if(typ==='gutschrift'){var si=opt.stornoIndex||0,s=(a.rechnungStorniert||[])[si]||{};d.title='Gutschrift · '+(s.nr||a.nr||'');d.snap={lang:aLang(a),kunde:clone(k),auftrag:{nr:a.nr},storno:s}}
-  else if(typ==='teilrechnung'){var ti=opt.teilIndex||0,tr=teilrechnungen(a)[ti]||{},st2=settings(),tn=ti+1,base2=((a.rechnung&&a.rechnung.nr)||ensureRechnung(a).nr||'').replace(/-K\d+$/,'');
+  else if(typ==='teilrechnung'){var ti=opt.teilIndex||0,tr=teilrechnungen(a)[ti]||{},st2=settings(),tn=trNum(a,ti),base2=((a.rechnung&&a.rechnung.nr)||ensureRechnung(a).nr||'').replace(/-K\d+$/,'');
     var tre={nr:base2+'-T'+tn,datum:tr.datum||todayISO(),betreff:(aLang(a)==='en'?'Partial invoice ':t_('Teilrechnung '))+tn+(a.nr?' · '+(aLang(a)==='en'?'Order ':t_('Auftrag '))+a.nr:''),positionen:[{text:(aLang(a)==='en'?'Partial invoice ':t_('Teilrechnung '))+tn+(tr.grund?' — '+tr.grund:''),menge:1,einheit:'',preis:+tr.betrag||0,mw:'inkl'}],rabatt:0,bemerkung:(aLang(a)==='en'?'Fixed partial invoice.':t_('Feste Teilrechnung.'))+(tr.grund?' '+tr.grund:'')};
     var tt2=totals(tre);d.title='Teilrechnung '+tn+' · '+tre.nr;d.stufe=0;
     d.snap={lang:aLang(a),kunde:clone(k),auftrag:{nr:a.nr,geraete:geraetePaarText(a)},rechnung:tre,settings:st2,mail:replyMail(),totals:tt2,stufe:0,brief:briefDaten(a,tre,tt2,st2),qr:qrDaten(a,tre,tt2,st2,k,aLang(a))}}

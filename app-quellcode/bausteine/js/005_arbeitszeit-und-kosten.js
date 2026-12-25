@@ -156,7 +156,7 @@ function arbSave(aid){
   var von=(($('#arbVon')||{}).value)||'',bis=(($('#arbBis')||{}).value)||'',min=parseDauer((($('#arbMin')||{}).value));
   var eg=(($('#arbEg')||{}).value)||'',ansRaw=(($('#arbAns')||{}).value)||'';
   if(!t){if(err)err.textContent='Bitte beschreiben, was gemacht wurde.';return}
-  if(von&&bis){var mv=t2m(von),mb=t2m(bis);if(mv==null||mb==null||mb<=mv){if(err)err.textContent='Die Endzeit muss nach der Anfangszeit liegen.';return}min=mb-mv}
+  if(von&&bis){var mv=t2m(von),mb=t2m(bis);if(zeUeber(mv,mb))mb+=1440;if(mv==null||mb==null||mb<=mv){if(err)err.textContent='Die Endzeit muss nach der Anfangszeit liegen.';return}min=mb-mv}
   if(!(min>0)||min>24*60){if(err)err.textContent='Bitte Zeit von–bis oder eine Dauer eintragen.';return}
   var me=Auth.user||{},eR=eg?rec(eg):null;
   a.arbeiten=(a.arbeiten||[]).concat([{id:'arb_'+Date.now().toString(36)+'_'+Math.floor(Math.random()*1e6).toString(36),t:t,art:art,min:Math.round(min),datum:dat,von:von||null,bis:bis||null,ansatz:ansRaw?+ansRaw:null,uid:me.id||'',name:me.name||'',eg:eg||null,egLauf:eR?eR.lauf:null,at:Date.now()}]);
@@ -186,17 +186,17 @@ function kostenZeilen(e){
   (e.rows||[]).forEach(function(r,i){
     var t=r.bezeichnung||r.geraet||'';if(!String(t).trim()||saRowLeer(r))return;
     var m=num(r.menge||'1')||1;
-    out.push({key:'e:'+e.id+':m'+i,text:t+(r.artnr?' ('+r.artnr+')':'')+(r.serie?' · SN '+r.serie:''),menge:m,einheit:r.einheit||'Stk.',preis:num(r.preis||'')||0,unbekannt:!!r.unbekannt||!String(r.preis||'').trim(),mw:r.mw});
+    out.push({key:'e:'+e.id+':m'+(r.zid||i),text:t+(r.artnr?' ('+r.artnr+')':'')+(r.serie?' · SN '+r.serie:''),menge:m,einheit:r.einheit||'Stk.',preis:num(r.preis||'')||0,unbekannt:!!r.unbekannt||!String(r.preis||'').trim(),mw:r.mw});
   });
   (e.zusatz||[]).forEach(function(r,i){if(!String(r.text||'').trim())return;
-    out.push({key:'e:'+e.id+':z'+i,text:r.text,menge:num(r.menge||'1')||1,einheit:r.einheit||'Pauschal',preis:num(r.preis||'')||0,unbekannt:!!r.unbekannt||!String(r.preis||'').trim(),mw:r.mw})});
+    out.push({key:'e:'+e.id+':z'+(r.zid||i),text:r.text,menge:num(r.menge||'1')||1,einheit:r.einheit||'Pauschal',preis:num(r.preis||'')||0,unbekannt:!!r.unbekannt||!String(r.preis||'').trim(),mw:r.mw})});
   if(kvFall(auftragOf(e))){out.forEach(function(x){x.preis=0;x.unbekannt=false;x.text=x.text+' – Garantie/Kulanz'})}
   return out;
 }
 function bestellZeilen(a){
   return ((a.bestellung&&a.bestellung.rows)||[]).map(function(r,i){
     if(!String(r.text||'').trim())return null;
-    return {key:'b:'+i,text:r.text+(r.artnr?' ('+r.artnr+')':''),menge:num(r.menge||'1')||1,einheit:'Stk.',preis:num(r.preis||'')||0,unbekannt:!!r.unbekannt||!String(r.preis||'').trim(),mw:r.mw};
+    return {key:'b:'+(r.zid||i),text:r.text+(r.artnr?' ('+r.artnr+')':''),menge:num(r.menge||'1')||1,einheit:'Stk.',preis:num(r.preis||'')||0,unbekannt:!!r.unbekannt||!String(r.preis||'').trim(),mw:r.mw};
   }).filter(Boolean);
 }
 function summe(zeilen){return r2(zeilen.reduce(function(s,z){return s+(z.unbekannt?0:r2(num(z.menge)*num(z.preis)))},0))}
@@ -363,16 +363,27 @@ function miGleich(a,b){
   if(Array.isArray(a)!==Array.isArray(b))return false;
   if(Array.isArray(a)){if(a.length!==b.length)return false;for(var i=0;i<a.length;i++)if(!miGleich(a[i],b[i]))return false;return true}
   var k;for(k in a)if(a[k]!==undefined&&!miGleich(a[k],b[k]))return false;for(k in b)if(b[k]!==undefined&&a[k]===undefined)return false;return true}
+/* Woran erkennt man einen Eintrag wieder? id · zid (Material, Kosten, Bestellung: vergibt miZeilen) · key (Rechnungszeile aus dem Auftrag) ·
+   Beginn und Person einer Zeitmessung. So bleiben beide Einträge, wenn zwei Leute am selben Servicegang arbeiten. */
+function miId(e){return typeof e.id==='string'&&e.id?e.id:typeof e.zid==='string'&&e.zid?e.zid:typeof e.key==='string'&&e.key?'k'+e.key:typeof e.start==='number'?'s'+e.start+(e.uid||''):''}
+var MI_ZEILEN={einsatz:['rows','zusatz'],auftrag:['bestellung.rows','rechnung.positionen','kv.positionen'],uebersicht:['kv.positionen']};
+/* Zeilen ohne Kennung bekommen eine. neu: Funktion für Zeilen, die gerade auf diesem Gerät dazukamen. Ohne neu (Laden, Abgleich) auf allen Geräten
+   dieselbe: Hat keine Zeile der Liste eine, zählt die Stelle (so heissen auch die bisherigen Rechnungszeilen), sonst wird sie aus dem Inhalt gerechnet. */
+function miZeilen(c,neu){var P=c&&!c.deleted&&MI_ZEILEN[c.kind],n=0;if(!P)return 0;
+  P.forEach(function(p){var L=c,da={},F=[],alle;p.split('.').forEach(function(t){L=L&&L[t]});if(!Array.isArray(L)||!L.length)return;
+    L.forEach(function(e,i){if(!e||typeof e!=='object'||e.id||e.key)return;if(typeof e.zid==='string'&&e.zid&&!da[e.zid])da[e.zid]=1;else F.push(i)});
+    alle=!neu&&!Object.keys(da).length;F.forEach(function(i){var e=L[i],z;if(neu)z=neu();else if(alle)z=String(i);else{delete e.zid;z='h'+miKurz(miText(e))}while(da[z])z+='_';da[z]=1;e.zid=z;n++})});return n}
+function miKurz(s){var a=5381,b=52711,i;for(i=0;i<s.length;i++){a=Math.imul(a,33)^s.charCodeAt(i);b=Math.imul(b,31)^s.charCodeAt(i)}return (a>>>0).toString(36)+(b>>>0).toString(36)}
 /* u nichts · w Wert · o Objekt · l Liste mit id · g Verlauf (Einträge mit Zeit, ohne id) · 0 leere Liste · a andere Liste */
 function miTyp(x,p){
   if(x===undefined)return 'u';if(x===null||typeof x!=='object')return 'w';
   if(!Array.isArray(x))return MI_GANZ[p]?'w':'o';
   if(!x.length)return '0';var ids={},id=true,at=true;
   for(var i=0;i<x.length;i++){var e=x[i];if(!e||typeof e!=='object'||Array.isArray(e))return 'a';
-    if(typeof e.id!=='string'||!e.id||ids['$'+e.id])id=false;else ids['$'+e.id]=1;if(typeof e.at!=='number')at=false}
+    var q=miId(e);if(!q||ids['$'+q])id=false;else ids['$'+q]=1;if(typeof e.at!=='number')at=false}
   return id?'l':at?'g':'a'}
 function miListe(a,b){return (a==='l'||b==='l')&&(a==='l'||a==='0'||a==='u')&&(b==='l'||b==='0'||b==='u')}
-function miIds(x){var m={ids:[],e:{}};(x||[]).forEach(function(e){m.ids.push(e.id);m.e['$'+e.id]=e});return m}
+function miIds(x){var m={ids:[],e:{}};(x||[]).forEach(function(e){var q=miId(e);m.ids.push(q);m.e['$'+q]=e});return m}
 /* Was hat sich geändert? Liste der Stellen */
 function miDiff(a,b,p,out,t){
   if(a===b)return;var x=miTyp(a,p),y=miTyp(b,p),k;
@@ -546,8 +557,11 @@ var DB=Object.assign(dbNeu('servicemappe-faelle',2,function(d){
     if(this.ohne){var o=this.ls();
       ops.forEach(function(op){var k=op.store==='meta'?'k':'id';if(op.clear)o[op.store]={};else if(op.del!=null)delete o[op.store][op.del];else o[op.store][op.put[k]]=op.put});
       localStorage.setItem('servicemappe.store',JSON.stringify(o));return}
-    return this.lauf(function(idb){return dbSchreiben(idb,['cases','meta'],function(tx){
-      ops.forEach(function(op){var st=tx.objectStore(op.store);if(op.clear)st.clear();else if(op.del!=null)st.delete(op.del);else st.put(op.put)})},ops.length<200)})}
+    var r=await this.lauf(function(idb){return dbSchreiben(idb,['cases','meta'],function(tx){
+      ops.forEach(function(op){var st=tx.objectStore(op.store);if(op.clear)st.clear();else if(op.del!=null)st.delete(op.del);else st.put(op.put)})},ops.length<200)});
+    /* Gerät geleert (Zurücksetzen, neues Team): auch die Fotos und Dateien. Beim Wiederherstellen kommt im selben Schritt Neues dazu, dann bleiben sie. */
+    if(ops.some(function(o){return o.clear&&o.store==='meta'})&&ops.every(function(o){return o.clear||(o.put&&o.put.k==='gen')}))await datLeeren();   /* 'gen': Vermerk, den die App nach jedem Leeren setzt */
+    return r}
 });
 /* Seite statt einer scheinbar leeren App */
 function dbSeite(was,e){console.error('Speicher',was,e);if(document.getElementById('dbSeite')||!document.body)return;

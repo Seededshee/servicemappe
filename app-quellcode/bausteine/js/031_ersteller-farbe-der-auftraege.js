@@ -193,7 +193,7 @@ function lagerRec(){var r=Store.cases.get('lager');return r&&!r.deleted?r:null}
 function lagerKey(it){return it.artnr?'a:'+String(it.artnr).trim():'i:'+it.id}
 function lagerGet(it){var r=lagerRec(),v=r&&r.items?r.items[lagerKey(it)]:null;return typeof v==='number'?v:null}
 function lagerSet(it,n){if(!isAdmin())return;var r=lagerRec();if(!r){r={id:'lager',kind:'lager',createdAt:Date.now(),items:{}};Store.cases.set('lager',r)}r.items=r.items||{};
-  var k=lagerKey(it);if(n==null)delete r.items[k];else r.items[k]=Math.max(0,Math.round(n));touch(r,{now:true});
+  var k=lagerKey(it);if(n==null)delete r.items[k];else r.items[k]=Math.max(0,Math.round(n));lgNeu(r,k);touch(r,{now:true});
   try{audit('Lagerbestand '+(it.bez||it.artnr)+': '+(n==null?'nicht geführt':r.items[k]))}catch(e){}
   if(n!=null&&r.items[k]<=ET_MIN)toast((it.bez||it.artnr)+': nur noch '+r.items[k]+' an Lager')}
 function etById(id){return ersatzteile().filter(function(x){return x.id===id})[0]||null}

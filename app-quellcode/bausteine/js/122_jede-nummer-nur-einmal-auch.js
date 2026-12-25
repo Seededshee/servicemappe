@@ -1,0 +1,107 @@
+/* ⟪Baustein nummern232⟫ */
+/* ===== 2.32: Jede Nummer nur einmal, auch mit mehreren Geräten =====
+   Zwei Geräte ohne Verbindung vergeben leicht dieselbe Nummer. Nach dem Abgleich räumt die App auf:
+   - Aufträge: Die Nummer bleibt beim Auftrag, dessen Rechnung schon draussen ist, sonst beim älteren. Der andere bekommt die nächste freie;
+     die alte steht im Verlauf und bleibt in der Suche. Von Hand getippte Nummern ändert die App nicht.
+   - Rechnungen: Sind beide schon draussen, ändert die App nichts und meldet es dem Admin. Vor dem ersten PDF prüft sie, ob die Nummer frei ist.
+   - Kunden und Buchungen ebenso.
+   Was zwei Geräte aus derselben Quelle anlegen (Vertragsrechnung, Vorschlag der Buchhaltung, Anfrage von der Webseite), bekommt überall
+   dieselbe Kennung und bleibt so ein einziger Eintrag. */
+var NR_FORM=/^(?:A-)?(\d{5})$/,NR_T=null;
+function nrZiffern(a){var m=NR_FORM.exec(String(a.nr||'').trim());return m?m[1]:''}
+function nrKern(nr){return nrZiffern({nr:nr})||nrGleich(nr)}   /* A-00012 und 00012 sind dieselbe */
+function nrGleich(s){return String(s==null?'':s).trim().toUpperCase()}
+function nrBasis(nr){return String(nr||'').replace(/^[A-Za-z]+[-\s]*/,'')}
+/* Rechnung schon beim Kunden? Dann steht ihre Nummer fest. */
+function nrDraussen(a){var re=(a&&a.rechnung)||{};return !!(re.firstExportAt||reVersandt(re)||reBezahlt(re)||(a.rechnungStorniert||[]).length||(a.docs||[]).some(function(d){return d.typ==='rechnung'||d.typ==='teilrechnung'}))}
+function nrRang(a){return nrDraussen(a)?3:a.nrHand||(a.nrLog&&a.nrLog===a.nr)?2:(a.docs||[]).length||(a.mails||[]).length?1:0}
+function nrVorher(x,y){return (x.createdAt||0)-(y.createdAt||0)||(x.id<y.id?-1:1)}
+function nrGruppen(L,f){var G=Object.create(null),o=[];L.forEach(function(x){var n=f(x);if(!n)return;if(G[n])G[n].push(x);else{G[n]=[x];o.push(n)}});return o.sort().map(function(n){return G[n]}).filter(function(g){return g.length>1})}
+function nrWer(a){var k=kundeOf(a);return k?kShort(k):''}
+function nrNeu(a){var alt=a.nr,re=a.rechnung,b=nrBasis(alt);a.nr=naechsteNr();a.nrAt=Date.now();a.nrAlt=(a.nrAlt||[]).concat([alt]).slice(-5);
+  if(re&&re.nr&&b&&String(re.nr).slice(-b.length-1)==='-'+b)re.nr=String(re.nr).slice(0,-b.length)+nrBasis(a.nr);
+  logEvent(a,'Auftrags-Nr. '+alt+' gab es zweimal. Neu: '+a.nr);touch(a,{meta:true})}
+function nrOrdnen(){if(!Auth.unlocked||!Auth.user)return 0;var L=[],n=0;
+  nrGruppen(recs('auftrag').filter(function(a){return !a.probe}),nrZiffern).forEach(function(g){
+    g.sort(function(x,y){return nrRang(y)-nrRang(x)||nrVorher(x,y)});g.slice(1).forEach(function(a){if(nrRang(a)<2){nrNeu(a);L.push(a)}})});
+  /* Kundennummern: nur von der App vergebene, nur auf einem Admin-Gerät (Kunden trägt der Admin ein und unterschreibt sie) */
+  if(ASig.priv)nrGruppen(recs('kunde').filter(function(k){return !k.probe}),function(k){return nrGleich(k.kundenNr)}).forEach(function(g){
+    var A=g.filter(function(k){return k.knrAuto&&k.knrAuto===k.kundenNr}).sort(nrVorher);
+    A.slice(A.length===g.length?1:0).forEach(function(k){k.kundenNr=k.knrAuto=naechsteKundenNr();n++;touch(k,{meta:true});signKunde(k).then(function(){touch(k,{meta:true})}).catch(function(){})})});
+  if(L.length===1)toast('Zwei Aufträge hatten dieselbe Nummer. Neu: '+L[0].nr+(nrWer(L[0])?' ('+nrWer(L[0])+')':''));
+  else if(L.length)toast('Doppelte Auftragsnummern geändert: '+L.length);
+  return L.length+n}
+function nrNach(){try{var ae=document.activeElement;if(nrOrdnen()&&!$('#scrim')&&!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))refreshView()}catch(e){console.warn('Nummern',e)}}
+/* erst wenn alles da ist: nicht mitten in einem Abgleich mit mehreren Paketen */
+function nrBald(){clearTimeout(NR_T);NR_T=setTimeout(function(){if(!Auth.unlocked)return;if(typeof SRV!=='undefined'&&SRV.busy)return nrBald();nrNach()},900)}
+var mergeIncomingV232n=mergeIncoming;
+mergeIncoming=async function(d){var r=await mergeIncomingV232n.apply(this,arguments);if(r===true&&d&&(d.kind==='auftrag'||d.kind==='kunde')&&!d.deleted)nrBald();return r};
+
+/* Neuer Auftrag: Hat inzwischen ein anderer Auftrag die vorgeschlagene Nummer, gilt die nächste freie */
+var nfCreateV232=nfCreate;
+nfCreate=function(){var f=document.getElementById('nfNr'),b=document.querySelector('[data-act="nf-nr"]'),v=f?normNr(f.value):'',wie=!!(v&&b&&v===b.dataset.v);
+  NF.nrHand=v&&!wie?1:0;if(wie)f.value=NF.nr=naechsteNr();return nfCreateV232.apply(this,arguments)};
+
+/* ---------- Rechnungen ---------- */
+/* Vor dem ersten PDF: Ist die Nummer noch frei? Sonst mit Zusatz -2, -3 … */
+function reNrFrei(a){var re=a&&a.rechnung;if(!re||!re.nr||a.probe||nrDraussen(a))return;var weg={},alt=re.nr,i=2;
+  recs('auftrag').forEach(function(x){if(x.id===a.id||x.probe)return;if(x.rechnung&&x.rechnung.nr&&nrDraussen(x))weg[nrGleich(x.rechnung.nr)]=1;(x.rechnungStorniert||[]).forEach(function(s){weg[nrGleich(s.nr)]=1})});
+  if(!weg[nrGleich(alt)])return;while(weg[nrGleich(alt+'-'+i)]&&i<99)i++;
+  re.nr=alt+'-'+i;logEvent(a,'Rechnungs-Nr. '+alt+' gibt es schon. Neu: '+re.nr);touch(a,{meta:true});toast('Rechnungsnummer '+alt+' gibt es schon. Neu: '+re.nr)}
+/* Rechnungsdatum: Der Entwurf entsteht beim ersten Anschauen, das PDF oft Wochen später. Solange niemand ein Datum eingetragen hat und nichts
+   draussen ist, gilt der heutige Tag. Sonst wäre ein Teil der Zahlungsfrist schon vorbei. */
+var ensureRechnungV232=ensureRechnung;
+ensureRechnung=function(a){var neu=!a.rechnung,re=ensureRechnungV232.apply(this,arguments),h=todayISO();
+  if(neu){if(re.datum===h)re.dAuto=h}else if(re.dAuto&&re.dAuto===re.datum&&re.datum<h&&!nrDraussen(a))re.datum=re.dAuto=h;return re};
+var docCreateV232=docCreate;
+docCreate=function(a,typ){if(a&&(typ==='rechnung'||typ==='teilrechnung'))try{if(typ==='teilrechnung')ensureRechnung(a);if(!nrDraussen(a)){nrOrdnen();reNrFrei(a)}}catch(e){console.warn('Nummer',e)}return docCreateV232.apply(this,arguments)};
+/* Beide schon draussen: nichts ändern, aber sagen */
+function nrReDoppelt(){return nrGruppen(recs('auftrag').filter(function(a){return !a.probe&&a.rechnung&&a.rechnung.nr&&nrDraussen(a)&&(a.rechnung.firstExportAt||reVersandt(a.rechnung)||reBezahlt(a.rechnung))}),function(a){return nrGleich(a.rechnung.nr)})}
+ADM_NOTIF.push(function(){if(!isAdmin())return [];var n=nrReDoppelt().length;return n?[{lvl:'rot',t:'Doppelte Rechnungsnummern: '+n,act:'nr-doppelt',btn:'Ansehen'}]:[]});
+function nrDialog(){var G=nrReDoppelt();
+  openDialog('<h2>Doppelte Rechnungsnummern</h2><p class="hint" style="margin:0 0 10px"><span>Diese Rechnungen sind schon draussen und haben dieselbe Nummer.</span> <span>Das kann passieren, wenn zwei Geräte ohne Verbindung arbeiten.</span> <span>Storniere jeweils eine davon und erstelle sie neu: Sie bekommt dann eine eigene Nummer.</span></p>'+
+    G.map(function(g){return '<h3 class="sub3 notr" style="margin:14px 0 4px">'+esc(g[0].rechnung.nr)+'</h3>'+g.map(function(a){var k=kundeOf(a);return '<div class="kvrow"><div class="kvt"><b class="notr">'+esc(k?kName(k):a.nr||'')+'</b><span class="notr">'+esc([a.nr,fmtDate(a.rechnung.datum),CUR()+' '+chf(totals(a.rechnung).total||0)].filter(Boolean).join(' · '))+'</span></div><div class="kvact"><button type="button" class="btn sm" data-act="nr-auf" data-id="'+esc(a.id)+'">Öffnen</button></div></div>'}).join('')}).join('')+
+    '<div class="foot"><button type="button" class="btn primary" data-act="dlg-close">Schliessen</button></div>')}
+document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="nr-doppelt"],[data-act="nr-auf"]');if(!b||!Auth.unlocked)return;
+  if(b.dataset.act==='nr-doppelt')return nrDialog();if(rec(b.dataset.id)){closeDialog();go('auftrag',{id:b.dataset.id})}});
+/* Von Hand getippt, aber schon vergeben: sagen, nicht verbieten */
+document.addEventListener('change',function(ev){var t=ev.target,d=t&&t.dataset;if(!d||!Auth.unlocked||!(d.norm||d.rk==='nr'||t.id==='nfNr'))return;var a=t.id==='nfNr'?null:A(),re=d.rk==='nr',n=re?nrGleich(t.value):normNr(t.value);if(!n)return;
+  var x=recs('auftrag').filter(function(y){return (!a||y.id!==a.id)&&!y.probe&&(re?nrGleich(y.rechnung&&y.rechnung.nr)===n:nrKern(y.nr)===nrKern(n))})[0];if(!x)return;
+  var w=nrWer(x);if(re)toast('Rechnungsnummer '+n+' gibt es schon'+(w?': '+w:''));else toast('Nummer '+n+' gibt es schon'+(w?': '+w:''))});
+
+/* ---------- gleiche Quelle, gleiche Kennung ---------- */
+function nrHash(s,seed){var h1=0xdeadbeef^seed,h2=0x41c6ce57^seed,i,c;for(i=0;i<s.length;i++){c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
+/* Buchung aus einem Vorschlag: aus Schlüssel und Quelle gerechnet, von aussen nicht zu erraten. Gibt es sie schon (auch gelöscht), eine neue. */
+function buFesteId(d){var k=d&&d.quelle&&d.quelle.k,r=BILK.raw;if(!k||d.storno||d.korrektur||!r)return null;var id='fq'+nrHash(k,(r[0]<<16)|(r[1]<<8)|r[2])+nrHash(k,(r[3]<<16)|(r[4]<<8)|r[5]);return Store.cases.has(id)||BILC.map.has(id)?null:{id:id}}
+function vrFesteId(v,von){var id='fv'+String(v.id).replace(/^f/,'')+String(von).replace(/\D/g,'');return Store.cases.has(id)?newId():id}
+function egFesteId(e,d){return ('fe'+(d.art==='bestellung'&&d.shop&&d.id?d.shop+'_'+d.id:e.id)).replace(/[^\w-]/g,'').slice(0,60)}
+/* Buchungsnummern: Die ältere Buchung behält ihre Nummer. Abgeschlossene Jahre bleiben, wie sie sind. */
+function bilNrOrdnen(){if(!BILK.k1)return 0;var n=0;
+  nrGruppen(bilRecs('buchung').filter(function(r){return !!r.nr}),function(r){return r.gj+'|'+r.nr}).forEach(function(g){var j=bilGjRec(g[0].gj);if(j&&j.closed)return;g.sort(nrVorher).slice(1).forEach(function(r){r.nr=bilNextNr(r.gj);bilSave(r);n++})});return n}
+var bilCacheSyncV232=bilCacheSync;
+bilCacheSync=async function(){var r=await bilCacheSyncV232.apply(this,arguments);try{if(bilNrOrdnen())await bilFlush()}catch(e){console.warn('Buchungsnummern',e)}return r};
+/* Erst wenn etwas wirklich gespeichert ist, darf es anderswo weg */
+async function speichernSicher(){await Local.flushAll();if(Local.stoer){await Local.nochmals();if(Local.stoer)throw new Error('speichern')}}
+
+/* ---------- Lagerbestand: Zwei Geräte buchen gleichzeitig ab ----------
+   Neben dem Bestand steht je Artikel der gezählte Stand (b:), die Kennung dieser Zählung (e:) und was jedes Gerät seither zu- oder abgebucht hat
+   (d:Artikel|Zählung|Gerät). Nach dem Abgleich gilt die Summe, nicht die spätere der beiden Zahlen. w: ist der zuletzt geschriebene Bestand:
+   Weicht er ab, hat eine ältere Version gebucht; dann ist diese Zahl eine neue Zählung. Die Kennung wird aus dem Stand gerechnet, damit zwei
+   Geräte, die vom selben Stand ausgehen, auf dieselbe kommen. */
+function lgTeile(r,k,e){var p='d:'+k+'|'+(e==null?'':e+'|');return Object.keys(r).filter(function(x){return x.slice(0,p.length)===p})}
+function lgSumme(r,k){return lgTeile(r,k,r['e:'+k]||'').reduce(function(s,x){return s+(+r[x]||0)},+r['b:'+k]||0)}
+function lgNeu(r,k){var v=r.items[k],e;if(typeof v!=='number'){['b:','e:','w:'].forEach(function(f){delete r[f+k]});lgTeile(r,k).forEach(function(x){delete r[x]});return}
+  e=nrHash((r['e:'+k]||'')+'|'+v+'|'+r['w:'+k],7);r['e:'+k]=e;r['b:'+k]=r['w:'+k]=v;var da={};lgTeile(r,k,e).forEach(function(x){da[x]=1});lgTeile(r,k).forEach(function(x){if(!da[x])delete r[x]})}
+lagerBuchen=function(art,delta,grund){if(!art)return;var r=lagerRec();if(!r){r={id:'lager',kind:'lager',createdAt:Date.now(),items:{}};Store.cases.set('lager',r)}r.items=r.items||{};
+  var k='a:'+art;if(typeof r.items[k]!=='number')r.items[k]=0;if(!r['e:'+k]||r['w:'+k]!==r.items[k])lgNeu(r,k);
+  var alt=r.items[k],v=Math.max(0,alt+delta),me='d:'+k+'|'+r['e:'+k]+'|'+Dev.id();r[me]=(+r[me]||0)+(v-alt);r.items[k]=r['w:'+k]=v;
+  touch(r,{now:true});try{audit('Lager '+art+': '+(delta>0?'+':'')+delta+' → '+v+(grund?' ('+grund+')':''))}catch(e){}return v};
+/* Plus und Minus beim Ersatzteil sind Buchungen, eine eingetippte Zahl ist eine Zählung */
+var etBestV232=etBest;
+etBest=function(id,d){var it=etById(id);if(!it)return;if(!isAdmin()||!it.artnr||lagerGet(it)==null)return etBestV232.apply(this,arguments);var b=lagerBuchen(String(it.artnr).trim(),d,'');if(b!=null&&b<=ET_MIN)toast((it.bez||it.artnr)+': nur noch '+b+' an Lager');renderEtRes()};
+var mergeIncomingV232l=mergeIncoming;
+mergeIncoming=async function(d){var e=await mergeIncomingV232l.apply(this,arguments);
+  if(e===true&&d&&d.kind==='lager'&&!d.deleted){var r=lagerRec(),n=0;if(r&&r.items)Object.keys(r).forEach(function(f){if(f.slice(0,2)!=='w:')return;var k=f.slice(2),v=r.items[k];if(typeof v!=='number'||r[f]!==v)return;var s=Math.max(0,lgSumme(r,k));if(s!==v){r.items[k]=r[f]=s;n++}});if(n)touch(r,{now:true})}
+  return e};
+

@@ -99,7 +99,7 @@ function srvFehlerText(m){var T=Object.assign({},SRV_TXT,{zugang:'Der Zugangscod
 function srvRuhig(){var a=document.activeElement;return !(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))&&!document.querySelector('#scrim h2')}
 async function srvAbgleich(still){if(SRV.busy||!Auth.unlocked||!Auth.user||!srvBereit())return null;SRV.busy=true;var tx=0,rx=0,ok=false;
   try{if(!(SyncLog.get().srv||{}).rx)SyncLog.add(SRV_DEV,'rx',0);   /* der Server bekommt keine Team-Übergabe */
-    await srvPruefen();rx=await srvHolen();tx=await srvSenden();   /* siehe abgleich232 */
+    await srvPruefen();rx=await srvHolen();if(rx)nrNach();tx=await srvSenden();   /* siehe abgleich232 */
     try{await appSrvSenden()}catch(x){console.warn('App-Paket senden',x)}
     SyncLog.add(SRV_DEV,'rx',rx);ok=true;SRV.fehler='';SRV.letzt=Date.now();lsSet('servicemappe.srvLast',String(SRV.letzt));lsSet('servicemappe.srvInfo',JSON.stringify({tx:tx,rx:rx}));
     if(!still)toast('Server-Abgleich: '+tx+' gesendet, '+rx+' empfangen.')}

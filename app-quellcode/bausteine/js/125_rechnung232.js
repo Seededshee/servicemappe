@@ -1,0 +1,2 @@
+/* ⟪Baustein rechnung232⟫ */
+

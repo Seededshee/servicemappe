@@ -110,7 +110,7 @@ async function geraetSperren(grund,detail){if(SPERRE_LAEUFT)return;SPERRE_LAEUFT
 var FREMD_START=null;try{FREMD_START=JSON.parse(localStorage.getItem('servicemappe.fremdStart')||'null')}catch(e){FREMD_START=null}
 if(FREMD_START)setTimeout(async function(){var f=FREMD_START;try{localStorage.removeItem('servicemappe.fremdStart')}catch(e){}
   try{await UpdStore.del('bootApp');await UpdStore.del('bootMeta');localStorage.removeItem(BOOT_K)}catch(e){}
-  await geraetSperren('Gespeicherte App-Version ist nicht vom Herausgeber','Version '+String(f.ver||f.b||'?'))},30);
+  FREMD_START=null;LOCK.notice='Eine gespeicherte App-Version war nicht vom Herausgeber und wurde entfernt. Deine Daten sind unverändert.';renderLock()},30);
 var renderLockV176=renderLock;
 renderLock=async function(){var g=sperreGrund();
   if(FREMD_START&&!g){try{closeDialog()}catch(e){}$('#app').innerHTML=lockShell('<h1>Wird geprüft …</h1>');return}
@@ -189,12 +189,11 @@ auR1HTML=function(){var Fi=AU.file,F=Fi&&Fi.info;
   if(F.gesperrt)return '<ul class="auchk">'+auLi('bad',v+': vom Admin für alle abgelehnt. Wird nicht installiert.')+'</ul>';
   if(F.sig==='ok')return auR1HTMLV176.apply(this,arguments).replace('</ul>',auLi('ok','Vom Herausgeber unterschrieben')+'</ul>');
   if(F.ohneSig)return '<ul class="auchk">'+auLi('bad',v+': ältere Version ohne Unterschrift (vor 1.77). Wird nicht installiert.')+'</ul>';
-  if(F.fremd)return '<ul class="auchk">'+auLi('bad',v+': nicht vom Herausgeber. Das Gerät wird gesperrt.')+'</ul>';
+  if(F.fremd)return '<ul class="auchk">'+auLi('bad',v+': nicht vom Herausgeber. Wird nicht installiert.')+'</ul>';
   return '<ul class="auchk">'+auLi('bad','Die Unterschrift liess sich hier nicht prüfen. Nicht installieren.')+'</ul>'};
 var auPickFileV176=auPickFile;
 auPickFile=async function(f){var r=await auPickFileV176.apply(this,arguments),Fi=AU.file,F=Fi&&Fi.info;
-  if(F&&F.fremd){try{auPaint()}catch(e){}
-    await geraetSperren('Fremde App-Version gewählt','Datei «'+String(Fi.name||'').slice(0,80)+'», Version '+(F.version||F.build))}
+  if(F&&F.fremd)try{audit('Fremde App-Version abgewiesen: Datei «'+String(Fi.name||'').slice(0,80)+'», Version '+(F.version||F.build))}catch(e){}
   return r};
 /* nach einer Installation direkt in die App-Datei (Computer): die neue Version für andere Geräte merken */
 var auDoneV176=auDone;

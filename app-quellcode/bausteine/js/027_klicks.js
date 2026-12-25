@@ -345,7 +345,7 @@ document.addEventListener('click',function(ev){
     case 'del-go':{var sel0=Object.keys(S.delSel||{}).filter(function(id){return S.delSel[id]}).map(rec).filter(Boolean);
       archivieren(sel0,true);S.delMode=false;S.delSel={};render();toast(sel0.length+(sel0.length===1?' Auftrag archiviert':' Aufträge archiviert'));break}
     case 'knr-next':{var nn0=naechsteKundenNr(),pf=b.dataset.pfx,ki=$('[data-'+pf+'="kundenNr"]');if(ki)ki.value=nn0;
-      if(pf==='nk'){NF.nk=NF.nk||{};NF.nk.kundenNr=nn0}else{var kc=curKunde();if(kc)kSet(kc,'kundenNr',nn0)}b.remove();toast('Kunden-Nr. '+nn0+' vergeben');break}
+      if(pf==='nk'){NF.nk=NF.nk||{};NF.nk.kundenNr=NF.nk.knrAuto=nn0}else{var kc=curKunde();if(kc){kc.knrAuto=nn0;kSet(kc,'kundenNr',nn0)}}b.remove();toast('Kunden-Nr. '+nn0+' vergeben');break}
     case 'open-e':{closeDialog();var ee=rec(b.dataset.id);if(S.view!=='auftrag'){stackPush();S.view='auftrag';S.id=ee.auftragId;S.asec='termine'}
       var secs=SCHEMA[ee.type].sections;go('einsatz',{eid:ee.id,section:ee.status==='erledigt'?'unterschrift':((S.section&&S.eid===ee.id&&secs.some(function(s){return s.id===S.section}))?S.section:'kunde')});break}
     case 'open-k':closeDialog();go('kunde',{id:b.dataset.id});break;
@@ -371,7 +371,7 @@ document.addEventListener('click',function(ev){
     case 'k-use':NF.kundeId=b.dataset.id;nfAfterPick();break;
     case 'k-use-upd':{var tk=rec(b.dataset.id);mergeKunde(tk,NF.nk||{});NF.kundeId=tk.id;toast('Kundendaten aktualisiert');nfAfterPick();break}
     case 'nk-save':{if(!telPruefen('nk'))return;var nk=NF.nk||{};if(!kAdrPruefen(nk))return;kTelSync(nk);if(!String(nk.nachname||nk.vorname||nk.firma||nk.mobil||nk.festnetz||'').trim()){toast('Bitte Name, Firma oder Telefonnummer eintragen.');return}
-      if(!String(nk.kundenNr||'').trim())nk.kundenNr=naechsteKundenNr();
+      if(!String(nk.kundenNr||'').trim())nk.kundenNr=nk.knrAuto=naechsteKundenNr();
       var nkr=newRec('kunde',nk);NF.kundeId=nkr.id;toast('Neuer Kunde in der Kundendatenbank gespeichert, Kunden-Nr. '+nk.kundenNr);nfAfterPick();break}
     case 'nf-addto':NF.addTo=b.dataset.id||null;if(NF.kind==='IA'&&NF.addTo){iaStartExisting(NF.addTo);break}nfDetails();break;
     case 'nf-art':{var av=b.dataset.v,toVg=!!VG_TYP[av];
@@ -389,9 +389,9 @@ document.addEventListener('click',function(ev){
     case 'teil-add':{if(!pFinanzen()){lehrlingStop('Teilrechnung');break}var tla=rec(b.dataset.id)||a;teilAddDialog(tla);break}
     case 'teil-save':{var tsa=rec(b.dataset.id)||a,tb=num($('#tlBetrag')?$('#tlBetrag').value:'')||0,tg=($('#tlGrund')&&$('#tlGrund').value.trim())||'',td=($('#tlDatum')&&$('#tlDatum').value)||todayISO();
       if(tb<=0){toast('Bitte einen Betrag grösser 0 eingeben.');return}if(!tg){toast('Bitte die Teilrechnung begründen (Pflicht).');return}
-      tsa.teilrechnungen=teilrechnungen(tsa).slice();tsa.teilrechnungen.push({id:newId(),betrag:r2(tb),grund:tg,datum:td,at:Date.now(),by:userName()});
-      logEvent(tsa,'Teilrechnung '+tsa.teilrechnungen.length+' erstellt: CHF '+chf(r2(tb))+' — '+tg);touch(tsa,{now:true,meta:true});closeDialog();stay();toast('Teilrechnung hinzugefügt');break}
-    case 'teil-del':{var tda=rec(b.dataset.id)||a,tdi=+b.dataset.i;confirmDialog('Teilrechnung löschen?','Teilrechnung '+(tdi+1)+' wird entfernt.','Löschen',function(){tda.teilrechnungen=teilrechnungen(tda).filter(function(_x,i){return i!==tdi});touch(tda,{now:true,meta:true});stay();toast('Gelöscht')},true);break}
+      tsa.teilrechnungen=teilrechnungen(tsa).slice();tsa.teilrechnungen.push({id:newId(),n:trNeu(tsa),betrag:r2(tb),grund:tg,datum:td,at:Date.now(),by:userName()});
+      logEvent(tsa,'Teilrechnung '+trNum(tsa,tsa.teilrechnungen.length-1)+' erstellt: CHF '+chf(r2(tb))+' — '+tg);touch(tsa,{now:true,meta:true});closeDialog();stay();toast('Teilrechnung hinzugefügt');break}
+    case 'teil-del':{var tda=rec(b.dataset.id)||a,tdi=+b.dataset.i;confirmDialog('Teilrechnung löschen?','Teilrechnung '+trNum(tda,tdi)+' wird entfernt.','Löschen',function(){tda.teilrechnungen=teilrechnungen(tda).filter(function(_x,i){return i!==tdi});touch(tda,{now:true,meta:true});stay();toast('Gelöscht')},true);break}
     case 'teil-pdf':{var tpa=rec(b.dataset.id)||a;docCreate(tpa,'teilrechnung',null,true,{teilIndex:+b.dataset.i});break}
     case 'r-storno':{if(!pFinanzen()){lehrlingStop('Rechnung stornieren');break}var as0=rec(b.dataset.id)||a;if(as0&&as0.rechnung)reStornoDialog(as0);break}
     case 'r-storno-ok':{var as1=rec(b.dataset.id)||a,grs=($('#stTxt')&&$('#stTxt').value.trim())||'';reStorno(as1,grs);closeDialog();stay();toast('Rechnung storniert – du kannst jetzt eine korrigierte erstellen.');break}

@@ -3,8 +3,9 @@
    Bisher entstand die ganze Datei auf einmal im Arbeitsspeicher. Mit einigen Hundert Fotos konnte das misslingen, im schlimmsten Fall
    unbemerkt. Jetzt steht auf der ersten Zeile dasselbe wie bisher (alle Datensätze, Konten, Schloss für den Code), danach kommt
    jedes Foto und jede Datei auf einer eigenen Zeile, so verschlüsselt, wie sie auf dem Gerät liegt, und am Schluss die Anzahl.
-   Geschrieben und gelesen wird stückweise. Nach dem Schreiben prüft die App die Grösse, beim Einlesen die Anzahl. */
-var BK={ab:new WeakMap(),datei:null};
+   Geschrieben und gelesen wird stückweise. Nach dem Schreiben prüft die App die Grösse, beim Einlesen die Anzahl.
+   Bis 15 MB Fotos bleibt es beim bisherigen Aufbau, damit auch ein Gerät mit einer älteren Version das Backup lesen kann. */
+var BK={ab:new WeakMap(),datei:null,voll:false},BK_KLEIN=15e6;
 /* Verweise auf Fotos und Dateien in diesen Datensätzen */
 function bkVerweise(L){var o={};L.forEach(function(r){if(r&&!r.deleted&&DAT_ORTE[r.kind])datStellen(r).forEach(function(x){var h=datHash(x.o[x.k]);if(h)o[h]=1})});return Object.keys(o)}
 async function bkRoh(h){return DAT.lauf(function(idb){return dbAnfrage(idb.transaction('d','readonly').objectStore('d').get(h))})}
@@ -16,9 +17,15 @@ async function bkBlob(o,H,nf){var teile=[],n=0,buf='',i;
   if(n)o.dateien=n;teile.unshift(new Blob([JSON.stringify(o)+(n?'\n':'')]));if(n)teile.push(new Blob([buf+JSON.stringify({ende:n})+'\n']));
   var b=new Blob(teile,{type:'application/json'});b.nf=!!nf;b.fotos=n;return b}
 function bkZeigen(n,von){var e=document.getElementById('texP')||document.getElementById('lockBtn');if(e&&von>20)e.innerHTML='<span>Fotos und Dateien</span>: <span class="notr">'+n+' / '+von+'</span>'}
+/* Zeilen der Datenbank für den Notfall-Teil. Beim kleinen Backup (alles in einem Stück) mit den Fotos statt mit Verweisen */
+async function bkZeilen(Z){if(!BK.voll||!DAT.an)return Z;
+  for(var i=0;i<Z.length;i++){var c=Store.cases.get(Z[i].id);if(c&&!c.deleted&&DAT_ORTE[c.kind]&&datStellen(c).some(function(x){return datIst(x.o[x.k])}))Z[i]=await Local.rec(await datFuellen(c))}return Z}
 var kombiPayloadV232=kombiPayload;
 kombiPayload=async function(list,code){await Local.flushAll();if(Local.offen.size)throw new Error('speichern');
-  var o=JSON.parse(await kombiPayloadV232(list,code)),H=DAT.an?bkVerweise(list):[];return bkBlob(o,H,o.notfall||o.nfcode)};
+  var H=DAT.an?bkVerweise(list):[],gross=0,i;for(i=0;i<H.length;i++)gross+=(DAT.da.get(H[i])||{n:0}).n;
+  if(H.length&&gross<=BK_KLEIN){var L=[];for(i=0;i<list.length;i++)L.push(DAT_ORTE[list[i].kind]&&!list[i].deleted?await datFuellen(list[i]):list[i]);
+    BK.voll=true;try{var t=await kombiPayloadV232(L,code)}finally{BK.voll=false}var q=JSON.parse(t),b=new Blob([t],{type:'application/json'});b.nf=!!(q.notfall||q.nfcode);b.fotos=H.length;return b}
+  var o=JSON.parse(await kombiPayloadV232(list,code));return bkBlob(o,H,o.notfall||o.nfcode)};
 /* Notfall-Backup ohne Anmeldung: alle Dateien dieses Geräts, sie sind schon verschlüsselt */
 async function bkNotfall(nf){var H=[];try{H=await DAT.lauf(function(idb){return dbAnfrage(idb.transaction('m','readonly').objectStore('m').getAllKeys())})}catch(e){}
   return bkBlob({app:'servicemappe',backup:1,version:1,exportedAt:new Date().toISOString(),device:{name:Dev.label()},count:0,notfall:nf},H,true)}
@@ -80,6 +87,18 @@ if(typeof cwLesen==='function'){var cwLesenV232=cwLesen;cwLesen=async function(f
 /* ---------- Grosse Dateien im Ordner-Backup und in ZIP-Dateien ---------- */
 var CRC_T=null;
 function crcMehr(c,u){if(!CRC_T){CRC_T=new Uint32Array(256);for(var n=0;n<256;n++){var k=n;for(var j=0;j<8;j++)k=k&1?0xEDB88320^(k>>>1):k>>>1;CRC_T[n]=k>>>0}}for(var i=0;i<u.length;i++)c=CRC_T[(c^u[i])&255]^(c>>>8);return c}
+/* Prüfsumme (SHA-256) stückweise, für Dateien, die nicht am Stück in den Arbeitsspeicher sollen */
+var SHA_K=null,SHA_H=null;
+async function shaBlob(b){if(!SHA_K){SHA_K=[];SHA_H=[];for(var p=2;SHA_K.length<64;p++){for(var q=2;q*q<=p&&p%q;q++);if(q*q>p){if(SHA_H.length<8)SHA_H.push(Math.pow(p,1/2)*4294967296|0);SHA_K.push(Math.pow(p,1/3)*4294967296|0)}}}
+  var H=Int32Array.from(SHA_H),K=Int32Array.from(SHA_K),W=new Int32Array(64),S=4194304,n=b.size;
+  function block(u,o){var i,a=H[0],c1=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(i=0;i<16;i++,o+=4)W[i]=u[o]<<24|u[o+1]<<16|u[o+2]<<8|u[o+3];
+    for(;i<64;i++){var x=W[i-15],y=W[i-2];W[i]=W[i-16]+((x>>>7|x<<25)^(x>>>18|x<<14)^x>>>3)+W[i-7]+((y>>>17|y<<15)^(y>>>19|y<<13)^y>>>10)|0}
+    for(i=0;i<64;i++){var t=h+((e>>>6|e<<26)^(e>>>11|e<<21)^(e>>>25|e<<7))+(e&f^~e&g)+K[i]+W[i]|0,r=((a>>>2|a<<30)^(a>>>13|a<<19)^(a>>>22|a<<10))+(a&c1^a&c^c1&c)|0;h=g;g=f;f=e;e=d+t|0;d=c;c=c1;c1=a;a=t+r|0}
+    H[0]+=a;H[1]+=c1;H[2]+=c;H[3]+=d;H[4]+=e;H[5]+=f;H[6]+=g;H[7]+=h}
+  var ab=0;for(;n-ab>=64;){var u=new Uint8Array(await b.slice(ab,ab+Math.min(S,n-ab)).arrayBuffer()),m=u.length-u.length%64;for(var o=0;o<m;o+=64)block(u,o);ab+=m;await warteMs(0)}
+  var z=new Uint8Array(await b.slice(ab).arrayBuffer()),e=new Uint8Array(z.length<56?64:128),v=new DataView(e.buffer);e.set(z);e[z.length]=128;v.setUint32(e.length-8,Math.floor(n/536870912));v.setUint32(e.length-4,n*8%4294967296);for(o=0;o<e.length;o+=64)block(e,o);
+  return Array.from(H).map(function(x){return (x>>>0).toString(16).padStart(8,'0')}).join('')}
 var zipAddV232=ZipW.prototype.add;
 ZipW.prototype.add=async function(path,data){
   if(data instanceof Blob&&data.size<=24e6)data=new Uint8Array(await data.arrayBuffer());
@@ -96,5 +115,5 @@ OrdSink.prototype.add=async function(path,data){
   var p=String(path).replace(/^\/+/,''),i=1;while(this.names[p.toLowerCase()]){var m=/^(.*?)(\.[^.\/]*)?$/.exec(path);p=m[1]+'_'+(++i)+(m[2]||'')}this.names[p.toLowerCase()]=1;
   if(this.zip)await this.zip.add(this.top+'/'+p,data);
   else{var T=p.split('/'),nm=T.pop(),d=await this.dirOf(T),fh=await d.getFileHandle(nm,{create:true}),w=await fh.createWritable();await w.write(data);await w.close();if((await fh.getFile()).size!==data.size)throw new Error('unvollständig')}
-  this.files.push({p:p,n:data.size,h:''});this.bytes+=data.size;return p};
+  this.files.push({p:p,n:data.size,h:await shaBlob(data)});this.bytes+=data.size;return p};
 

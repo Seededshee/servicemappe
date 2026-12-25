@@ -6,8 +6,8 @@ Alle Dateien in `js/` ergeben hintereinander das Programm. Die Reihenfolge zähl
 - **`002_formular-schemas.js`** (29 KB): Formular-Schemas · Datenmodell
 - **`003_sprache-der-kundendokumente.js`** (148 KB): Sprache der Kundendokumente (Deutsch / English)
 - **`004_werkstattreparatur.js`** (33 KB): Werkstattreparatur (WR) · Telefonnummern: Handy und Festnetz getrennt, nur Schweizer Nummern · Arbeitszeit des Servicegangs
-- **`005_arbeitszeit-und-kosten.js`** (56 KB): Arbeitszeit und Kosten (Berechnung) · Verschlüsselung · Zwei Geräte ändern denselben Datensatz · Speicher (IndexedDB), nur verschlüsselte Datensätze
-- **`006_laufende-nummer-was-hat-sich.js`** (29 KB): Laufende Nummer: Was hat sich auf diesem Gerät seit dem letzten Abgleich geändert? · Fotos und Dateien: einzeln abgelegt · Anmeldung, Benutzer und Sperre
+- **`005_arbeitszeit-und-kosten.js`** (58 KB): Arbeitszeit und Kosten (Berechnung) · Verschlüsselung · Zwei Geräte ändern denselben Datensatz · Speicher (IndexedDB), nur verschlüsselte Datensätze
+- **`006_laufende-nummer-was-hat-sich.js`** (30 KB): Laufende Nummer: Was hat sich auf diesem Gerät seit dem letzten Abgleich geändert? · Fotos und Dateien: einzeln abgelegt · Anmeldung, Benutzer und Sperre
 - **`007_geraet-hinzufuegen-neues-geraet-oder.js`** (56 KB): Gerät hinzufügen (Anmeldung oder Startseite): neues Gerät oder bereits benutztes Gerät mit Update · Admin-Signatur (ECDSA P-256)
 - **`008_versionsschutz-abgleich-zwischen-geraeten.js`** (52 KB): Versionsschutz: Abgleich zwischen Geräten mit verschiedenen App-Versionen · Unterschrift im Vollbild · Abgleich ohne Netzwerk: QR-Codes oder verschlüsselte Datei (Quick Share) · Hauptgerät (Gerät 1) und wöchentliche Sicherung
 - **`009_extra-backup-alle-2-monate.js`** (53 KB): Extra-Backup alle 2 Monate (Gerät 1 und Gerät 2) · Modul QRS: QR-Code Schritt für Schritt und Datei (Quick Share) · Dateien
@@ -23,12 +23,12 @@ Alle Dateien in `js/` ergeben hintereinander das Programm. Die Reihenfolge zähl
 - **`019_pdf-briefbogen-fuer-rechnung.js`** (35 KB): PDF-Briefbogen für Rechnung, Kostenvoranschlag und Erste Übersicht
 - **`020_kostenvoranschlag-und-erste-uebersicht.js`** (54 KB): Kostenvoranschlag (verbindlich, im Auftrag) und Erste Übersicht (unverbindlich, ohne Auftrag) · Erste Übersicht · E-Mail-Texte (einheitlich: Anrede, Kern, Kurzfassung, Abschluss, Signatur) · Kundenänderungen: Benutzer können Kunden anlegen; Änderungen an bestehenden Kunden gelten erst nach Freigabe durch den Admin · Freigabe von Auftragsabschlüssen · Archiv: komplett abgeschlossene Aufträge ausblenden · Kennzahlen · Admin-Bereich (nur Admin-Aufgaben) · Kostenvoranschläge nachfassen: gesendet, aber noch keine Kundenantwort
 - **`021_schulungsunterlagen-pdfs-fuer-alle.js`** (52 KB): Schulungsunterlagen: PDFs für alle Mitarbeitenden zum Lesen; hochladen und löschen nur der Admin · Profil (jeder Benutzer)
-- **`022_mail-und-kontakte.js`** (53 KB): Mail und Kontakte · Zeitsperre (Watchdog) · Verstecktes Admin-Werkzeug für die Zeitsperre (per E-Mail-Code, nicht im Menü) · Steuern und Buchhaltung · Zahlungseingänge abgleichen (Admin): Bankdatei camt.053 / camt.054 · Admin in Blöcke: Alltag oben und offen, die übrigen Blöcke einklappbar. Benutzer, Geräte und Abgleich, Protokoll und Mein Admin-Konto bleiben an ihrem Platz
+- **`022_mail-und-kontakte.js`** (51 KB): Mail und Kontakte · Zeitsperre (Watchdog) · Verstecktes Admin-Werkzeug für die Zeitsperre (per E-Mail-Code, nicht im Menü) · Steuern und Buchhaltung · Zahlungseingänge abgleichen (Admin): Bankdatei camt.053 / camt.054 · Admin in Blöcke: Alltag oben und offen, die übrigen Blöcke einklappbar. Benutzer, Geräte und Abgleich, Protokoll und Mein Admin-Konto bleiben an ihrem Platz
 - **`023_bilanz-tresor-zusaetzliche.js`** (18 KB): Bilanz-Tresor: zusätzliche Verschlüsselung der Buchhaltung
 - **`024_bilanz-und-erfolgsrechnung.js`** (85 KB): Bilanz und Erfolgsrechnung (nur Admin)
 - **`025_kundenkartei-importieren.js`** (47 KB): Kundenkartei importieren (Admin) · Sicherheits-Merkblatt als PDF (nur Admin) · Spesen (Spesenabrechnung) · Vertrauliches Merkblatt für den Inhaber · Zeiterfassung
 - **`026_oberflaeche.js`** (34 KB): Oberfläche · Monats-PDF (Querformat, nach Vorlage ZE-01) · Hilfen für Ereignisse · Euro-Umrechnung bei der Bezahlung · Telefon halten (Auftragskacheln): erst nach 2,7 s wird angerufen
-- **`027_klicks.js`** (84 KB): Klicks
+- **`027_klicks.js`** (85 KB): Klicks
 - **`028_eingaben.js`** (57 KB): Eingaben · v11: Gerätebezeichnung, Geräte im Auftrag, Versandvermerk, Auftragsansicht unter Dokumente · Info-PDF (Kunden-Info zum Zeigen) · Textsuche im PDF-Reader (nur Schulungsunterlagen): Treffer werden auf der Seite markiert · App-Update: neue Version installieren (die App ersetzt ihre eigene Datei) · Start aus dem Browser-Speicher (Update ohne Dateiwechsel)
 - **`029_eigener-update-pin-je-person.js`** (28 KB): Eigener Update-PIN je Person
 - **`030_plz-verzeichnis-schweiz-plz-ort.js`** (67 KB): PLZ-Verzeichnis Schweiz: PLZ ↔ Ort automatisch ausfüllen
@@ -52,7 +52,7 @@ Alle Dateien in `js/` ergeben hintereinander das Programm. Die Reihenfolge zähl
 - **`048_neue-version-direkt-aus-der-apk.js`** (2 KB): Neue Version direkt aus der APK
 - **`049_land-der-firma.js`** (16 KB): Land der Firma
 - **`050_mehrere-mwst-saetze-pro-rechnung.js`** (9 KB): Mehrere MWST-Sätze pro Rechnung
-- **`051_schnittstellen-per-datei.js`** (33 KB): Schnittstellen per Datei (in beide Richtungen) · Einlesen · Karte im Bereich Rechnungen & Zahlungen
+- **`051_schnittstellen-per-datei.js`** (32 KB): Schnittstellen per Datei (in beide Richtungen) · Einlesen · Karte im Bereich Rechnungen & Zahlungen
 - **`052_italien-fatturapa.js`** (31 KB): Italien – FatturaPA (XML für das SdI) · Datei bauen · wieder einlesen und nachrechnen · speichern · Dialog: fehlende Angaben für Firma und Kunde · Einlesen: Benachrichtigungen des SdI und FatturaPA · Karte ergänzen
 - **`053_spanien-verifactu.js`** (21 KB): Spanien – Verifactu (Registros de facturación) · Dialog: NIF der Firma und des Kunden · QR-Code auf der Rechnung (freiwillig) · Karte ergänzen
 - **`054_kroatisch-saetze-in-dokumenten.js`** (1 KB): Kroatisch: Sätze in Dokumenten
@@ -65,7 +65,7 @@ Alle Dateien in `js/` ergeben hintereinander das Programm. Die Reihenfolge zähl
 - **`061_fester-standardordner-wechsel-nur.js`** (7 KB): fester Standardordner, Wechsel nur im Admin
 - **`062_kommunikation.js`** (62 KB): Kommunikation (E-Mail und SMS) · Absender, Antwortadresse, Signatur · Vorlagen · Empfänger · Anhänge · Schreibfenster · SMS · Zu benachrichtigen (Heute und Mail) · Postausgang · Rundschreiben · Mail-Bereich · Kunde, Auftrag, Termine · Admin: Absender, Team-Postfächer, Antwortadressen, Vorlagen · Klicks und Eingaben
 - **`063_umsteigen-schnittstellen.js`** (80 KB): Umsteigen & Schnittstellen · Hilfen · Spalten erkennen · Datei einlesen · vCard und Kalender · Zeilen in Datensätze verwandeln · Vorschau · Übernehmen · Rückgängig · Offene Rechnungen aus dem alten Programm · Zahlungen, die über das Center eingelesen wurden · Hinausgeben (Exporte) · Seite «Umsteigen & Schnittstellen» · Admin: Kachel ganz vorne, eigene Seite · Firmenangaben: Hinweis, Link, Rückfrage vor Kundendokumenten · Heute: Hinweis Firma und Karte «Umsteigen» für neue Teams · Klicks, Auswahl, Ziehen und Ablegen
-- **`064_webseite-shop-und-e-mail-versand.js`** (59 KB): Webseite, Shop und E-Mail-Versand über die eigene sync.php (Version 4) · Einstellungen, Server · Schlüssel des Eingangs · Eingang abholen · Liste · Ein Eintrag · Admin › Umsteigen & Schnittstellen: Webseite, Shop und E-Mail · Formular einrichten · Shop verbinden · Lagerbestand an den Shop · Mailserver einrichten · Schreibfenster: «Senden» direkt über den Server · Einbindung: E-Mail-Seite, Heute, Abzeichen, Abgleich
+- **`064_webseite-shop-und-e-mail-versand.js`** (60 KB): Webseite, Shop und E-Mail-Versand über die eigene sync.php (Version 4) · Einstellungen, Server · Schlüssel des Eingangs · Eingang abholen · Liste · Ein Eintrag · Admin › Umsteigen & Schnittstellen: Webseite, Shop und E-Mail · Formular einrichten · Shop verbinden · Lagerbestand an den Shop · Mailserver einrichten · Schreibfenster: «Senden» direkt über den Server · Einbindung: E-Mail-Seite, Heute, Abzeichen, Abgleich
 - **`065_e-mail-vorlagen-in-allen-sprachen.js`** (64 KB): E-Mail-Vorlagen in allen Sprachen
 - **`066_grafische-elemente.js`** (69 KB): Grafische Elemente · Briefe: Rechnung, Mahnung, Kostenvoranschlag, Erste Übersicht, Zahlungsbriefe · Berichte: Gutschrift, Infoblatt, Werkstattrapport, interne Blätter · Formulare: Service- und Installationsrapport (Vorlage), Service-Auftrag · Schnappschüsse der Dokumente ohne Zugangsdaten · Admin: Kachel und Seite · Bearbeiten
 - **`067_e-mail-ohne-server-direkt.js`** (36 KB): E-Mail ohne Server – direkt aus der Android-, Windows- und Mac-App · Hilfen · Leitung: Android-Plugin, Tauri-Befehle oder (Test) MN_TEST_BRUECKE · IMAP · POP3 · Konto und Anmeldung · SMTP · E-Mail bauen (wie mailBauen in sync.php) · Server erkennen (wie Thunderbird: Anbieter, Datenbank von Mozilla, MX über DNS) · Passwort nur auf diesem Gerät (verschlüsselt mit dem Schlüssel der App, nicht abgeglichen) · Sitzungen: pro Konto eine nach der anderen, offene Anmeldung kurz weiterverwenden · Aktionen (Antworten wie sync.php)
@@ -121,6 +121,16 @@ Alle Dateien in `js/` ergeben hintereinander das Programm. Die Reihenfolge zähl
 - **`117_kurze-wege-im-auftrag-unter-mehr.js`** (7 KB): Kurze Wege im Auftrag, unter «Mehr» und beim Erfassen · «Mehr» in Gruppen · Erfassen: Auftragsnummer vorgeschlagen, klare Worte, passende Formulare · Brief zur Rechnung und zum Kostenvoranschlag ohne Gerät
 - **`118_firma-ohne-mwst.js`** (4 KB): Firma ohne MWST
 - **`119_abgleich-bei-dem-nichts-verloren-geht.js`** (17 KB): Abgleich, bei dem nichts verloren geht · Server · Angefangener Text bleibt erhalten
-- **`120_backup-auch-mit-vielen-fotos.js`** (11 KB): Backup auch mit vielen Fotos · Einlesen · Grosse Dateien stückweise auf das Handy schreiben · Grosse Dateien im Ordner-Backup und in ZIP-Dateien
-- **`121_zusammengesetzte-saetze-uebersetzen.js`** (9 KB): Zusammengesetzte Sätze übersetzen
-- **`122_uebersetzung-der-oberflaeche.js`** (33 KB): Übersetzung der Oberfläche
+- **`120_backup-auch-mit-vielen-fotos.js`** (14 KB): Backup auch mit vielen Fotos · Einlesen · Grosse Dateien stückweise auf das Handy schreiben · Grosse Dateien im Ordner-Backup und in ZIP-Dateien
+- **`121_nummern232.js`** (1 KB): nummern232
+- **`122_jede-nummer-nur-einmal-auch.js`** (13 KB): Jede Nummer nur einmal, auch mit mehreren Geräten · Rechnungen · gleiche Quelle, gleiche Kennung · Lagerbestand: Zwei Geräte buchen gleichzeitig ab
+- **`123_zahlung232.js`** (1 KB): zahlung232
+- **`124_zahlungen-finden-ihre-rechnung.js`** (11 KB): Zahlungen finden ihre Rechnung · Buchhaltung
+- **`125_rechnung232.js`** (1 KB): rechnung232
+- **`126_die-rechnung-folgt-dem-auftrag.js`** (5 KB): Die Rechnung folgt dem Auftrag
+- **`127_zeit232.js`** (1 KB): zeit232
+- **`128_arbeit-ueber-mitternacht-und-saldo-des.js`** (4 KB): Arbeit über Mitternacht und Saldo des Vormonats
+- **`129_bilschluessel232.js`** (1 KB): bilschluessel232
+- **`130_buchhaltung-auf-zwei-geraeten-getrennt.js`** (6 KB): Buchhaltung auf zwei Geräten getrennt eingerichtet
+- **`131_zusammengesetzte-saetze-uebersetzen.js`** (9 KB): Zusammengesetzte Sätze übersetzen
+- **`132_uebersetzung-der-oberflaeche.js`** (33 KB): Übersetzung der Oberfläche

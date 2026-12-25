@@ -28,7 +28,7 @@ mehrHTML=function(){var h=mehrHTMLV231o.apply(this,arguments);try{var d=document
   ort.parentNode.insertBefore(neu,ort);[].forEach.call(d.querySelectorAll('.mlist'),function(l){if(!l.children.length)l.remove()});return d.innerHTML}catch(e){console.warn(e);return h}};
 
 /* ---------- Erfassen: Auftragsnummer vorgeschlagen, klare Worte, passende Formulare ---------- */
-function nrAuto(){var L=recs('auftrag').filter(function(a){return !a.probe&&!a.direkt}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0)}).slice(0,5);return !L.length||L.some(function(a){return /^A-\d{5}$/.test(a.nr||'')})}
+function nrAuto(){var L=recs('auftrag').filter(function(a){return !a.probe&&!a.direkt}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0)}).slice(0,5);return !L.length||L.some(function(a){return /^(?:A-)?\d{5}$/.test(a.nr||'')})}
 NEWKIND.termin.t='Servicegang planen';
 function sgFormFiltern(){var A=ansicht(),d=document.querySelector('#scrim .dialog');if(!d||!A.gesetzt||!A.arbeit.length)return;var B=[].slice.call(d.querySelectorAll('[data-act="nf-type"]')),weg=B.filter(function(b){return A.arbeit.indexOf(ANS_KIND[b.dataset.v])<0&&b.getAttribute('aria-pressed')!=='true'});if(weg.length<B.length)weg.forEach(function(b){b.hidden=true})}
 var nfDetailsV231o=nfDetails;

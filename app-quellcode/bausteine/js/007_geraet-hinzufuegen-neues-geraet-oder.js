@@ -339,7 +339,7 @@ async function afterUnlock(){
     var klar=await Promise.all(zz.map(function(r){return r&&r.ct?Sec.dec(Sec.key,r).then(function(t){return t},function(){return null}):null}));
     for(var i=0;i<zz.length;i++){var r=zz[i];if(!r||!r.id)continue;
       if(r.ct){try{var c=JSON.parse(klar[i]);klar[i]=null;
-          if(c&&c.id&&(KINDS[c.kind]||SCHEMA[c.type]||c.deleted))Store.cases.set(c.id,c);else if(c&&c.kind==='_hold')Hold.load(c);else if(c&&c.id&&typeof c.kind==='string'&&c.kind&&c.kind.charAt(0)!=='_')Hold.mem(c);else continue;
+          if(c&&c.id&&(KINDS[c.kind]||SCHEMA[c.type]||c.deleted)){miZeilen(c);Store.cases.set(c.id,c)}else if(c&&c.kind==='_hold')Hold.load(c);else if(c&&c.id&&typeof c.kind==='string'&&c.kind&&c.kind.charAt(0)!=='_')Hold.mem(c);else continue;
           LF.laden(r,c);
           if(r.ct.length>60000&&DAT_ORTE[c.kind]&&DAT.an&&c.kind!=='bilbeleg'){await datAuslagern(c);legacy.push(c)}}catch(e){bad.push(r.id)}}
       else if(SCHEMA[r.type]||KINDS[r.kind]){Store.cases.set(r.id,r);legacy.push(r)}}});
@@ -389,6 +389,7 @@ async function usersToMeta(){
 }
 async function lockApp(reason){
   if(!Auth.unlocked)return;
+  try{if(BILK.k1)await bilFlush()}catch(e){}if(!Auth.unlocked)return;
   try{clearTimeout(u2mT);await usersToMeta()}catch(e){}   /* ausstehende Konto-Daten (Passwort/Code) vor dem Sperren sichern */
   Auth.unlocked=false;
   closeDialog();Scan.cancel();if(Sig.who)Sig.close();try{QRS.stop()}catch(e){}

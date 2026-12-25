@@ -1,12 +1,16 @@
 # Prüft die App, bevor eine Version entsteht: setzt sie aus den Bausteinen zusammen und bedient sie in einem unsichtbaren Chrome
 # (app-quellcode/tests/pruefen.py: Rechnung, Backup, alte Daten, Einstellungen, Tempo, alle Sprachen, fremde Eingaben).
 # Android, Windows und Mac rufen das vor dem Bauen auf. Schlägt es fehl, entsteht keine Version.
-# Von Hand: Actions › «App prüfen» › Run workflow.
+# Von Hand: Actions › «App prüfen» › Run workflow. Mit «safari» prüft es in der Technik von iPhone und Mac (WebKit).
 name: App prüfen
 
 on:
   workflow_call:
   workflow_dispatch:
+    inputs:
+      technik:
+        description: 'leer für Chrome, sonst safari oder safari-mac'
+        default: ''
   pull_request:
 
 permissions:
@@ -15,8 +19,8 @@ permissions:
 jobs:
   bedienen:
     name: App bedienen und nachrechnen
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    runs-on: ${{ inputs.technik == 'safari-mac' && 'macos-latest' || 'ubuntu-latest' }}
+    timeout-minutes: 45
     steps:
       - name: Repository holen
         uses: actions/checkout@v5
@@ -31,12 +35,19 @@ jobs:
         run: python3 app-quellcode/bausteine/bauen.py
 
       - name: sync.php auf Schreibfehler prüfen
+        if: inputs.technik != 'safari-mac'
         run: php -l funkbox/dist/sync-davidsapp.php
 
       - name: Prüfprogramm einrichten
         run: |
           python3 -m venv "$RUNNER_TEMP/pruefung"
           "$RUNNER_TEMP/pruefung/bin/pip" install -q --disable-pip-version-check playwright
+
+      - name: Safari-Technik einrichten
+        if: startsWith(inputs.technik, 'safari')
+        run: |
+          "$RUNNER_TEMP/pruefung/bin/python" -m playwright install --with-deps webkit
+          echo BROWSER=webkit >> "$GITHUB_ENV"
 
       - name: App prüfen
         run: |

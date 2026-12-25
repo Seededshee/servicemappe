@@ -16,13 +16,13 @@ var SPUR={m:new Map(),
   setze:function(id,s){this.m.delete(id);this.m.set(id,s);if(this.m.size>60){var self=this,n=this.m.size-60;Array.from(this.m.keys()).some(function(k){if(n<=0)return true;if(!Local.offen.has(k)){self.m.delete(k);n--}return false})}},
   text:async function(id){var s=this.m.get(id);if(s!==undefined)return s;if(!LF.von(id).g)return null;
     try{var z=await DB.get('cases',id);return z&&z.ct?await Sec.dec(Sec.key,z):null}catch(e){console.warn('Spur',e);return null}},
-  alt:async function(c){var s=await this.text(c.id);return s?JSON.parse(s):null}};
+  alt:async function(c){var s=await this.text(c.id),a=s?JSON.parse(s):null;if(a)miZeilen(a);return a}};
 /* Der Abgleich ersetzt einen Datensatz, während die App noch mit dem bisherigen arbeitet (die Kamera ist offen, ein PDF entsteht).
    Kommt danach eine Änderung am bisherigen Objekt, wird sie in den gültigen Datensatz übernommen, statt verloren zu gehen. */
 var ERSETZT=new WeakMap();
 function inhaltSetzen(z,q){Object.keys(z).forEach(function(k){delete z[k]});Object.assign(z,q);return z}
 function touchVeraltet(r,l,opts){var b=ERSETZT.get(r),x=clone(r),u=Math.max(Date.now(),(l.updatedAt||0)+1,(r.updatedAt||0)+1);x.updatedAt=u;
-  if(miArt(x)){x._v=miSpur(b?JSON.parse(b):clone(l),x,Dev.id());var en=miEntscheid(l,x);if(en.art!=='nein'){if(l.deleted)Store.cases.set(l.id,l=clone(en.c));else inhaltSetzen(l,clone(en.c))}}
+  if(miArt(x)){var ba=b?JSON.parse(b):clone(l);miZeilen(ba);x._v=miSpur(ba,x,Dev.id());var en=miEntscheid(l,x);if(en.art!=='nein'){if(l.deleted)Store.cases.set(l.id,l=clone(en.c));else inhaltSetzen(l,clone(en.c))}}
   else inhaltSetzen(l,x);
   ERSETZT.set(r,JSON.stringify(x));touch(l,opts);r.updatedAt=l.updatedAt}
 
@@ -120,7 +120,7 @@ async function datBild(s){var h=datHash(s);if(!h)return s;var u=DAT.url.get(h);i
       try{var u=await datBild(s);if(u)i.src=u;else{i.alt='Foto ist noch nicht auf diesem Gerät';i.classList.add('datfehlt')}}catch(e){console.warn('Bild',e);i.alt='Foto lässt sich nicht öffnen';i.classList.add('datfehlt')}})}
   if(window.MutationObserver)new MutationObserver(function(){if(geplant)return;geplant=true;Promise.resolve().then(lauf)}).observe(document.documentElement,{childList:true,subtree:true})})();
 /* Fotos aus der Zeit vor 2.32 nach dem Anmelden in Ruhe umziehen */
-async function datUmzug(){if(!DAT.an||!Sec.key)return 0;var L=[],n=0;Store.cases.forEach(function(c){if(!c.deleted&&datStellen(c).some(function(x){return x.o[x.k].length>=DAT_AB}))L.push(c)});
+async function datUmzug(){if(!DAT.an||!Sec.key)return 0;if(lsGet('servicemappe.datNeu')==='1')try{await datNeuFertig()}catch(e){console.warn(e)}var L=[],n=0;Store.cases.forEach(function(c){if(!c.deleted&&datStellen(c).some(function(x){return x.o[x.k].length>=DAT_AB}))L.push(c)});
   for(var i=0;i<L.length;i++){if(!Sec.key||!Auth.unlocked)return n;var c=L[i];if(Store.cases.get(c.id)!==c)continue;await Local.put(c);n++;if(i%10===9)await warteMs(30)}return n}
 /* Dateien, auf die seit 60 Tagen nichts mehr verweist, freigeben */
 async function datPutzen(){if(!DAT.an||!Sec.key||DAT.schlecht)return 0;var l=+lsGet('servicemappe.datPutz')||0;if(Date.now()-l<7*864e5)return 0;lsSet('servicemappe.datPutz',String(Date.now()));
@@ -128,8 +128,14 @@ async function datPutzen(){if(!DAT.an||!Sec.key||DAT.schlecht)return 0;var l=+ls
   for(var m2 of Array.from(DAT.da.values())){if(da[m2.h]){if(m2.f)await datMerken(m2.h,{f:0});continue}
     if(!m2.f)await datMerken(m2.h,{f:Date.now()});else if(Date.now()-m2.f>60*864e5){await DAT.lauf(function(idb){return dbSchreiben(idb,['d','m'],function(tx){tx.objectStore('d').delete(m2.h);tx.objectStore('m').delete(m2.h)})});DAT.da.delete(m2.h);n++}}return n}
 /* Beitritt zu einem anderen Team: Dateien zusätzlich mit dem neuen Schlüssel ablegen, danach gilt nur noch dieser */
-async function datNeuerSchluessel(neu){if(!DAT.an)return;for(var h of Array.from(DAT.da.keys())){var z=await datBytes(h);if(!z)continue;var iv=rnd(12),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},neu,z.b);
+async function datNeuerSchluessel(neu){if(!DAT.an)return;lsSet('servicemappe.datNeu','1');for(var h of Array.from(DAT.da.keys())){var z=await datBytes(h);if(!z)continue;var iv=rnd(12),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},neu,z.b);
     await DAT.lauf(function(idb){return new Promise(function(res,rej){var tx=idb.transaction('d','readwrite'),st=tx.objectStore('d'),q=st.get(h);q.onsuccess=function(){var e=q.result;if(e){e.iv2=iv;e.ct2=ct;st.put(e)}};tx.oncomplete=function(){res()};tx.onerror=tx.onabort=function(){rej(tx.error)}})})}}
+/* nach dem Beitritt: nur noch die Fassung behalten, die der jetzige Schlüssel öffnet */
+async function datNeuFertig(){if(!DAT.an||!Sec.key)return;lsSet('servicemappe.datNeu','1');
+  for(var h of Array.from(DAT.da.keys())){var z=await DAT.lauf(function(idb){return dbAnfrage(idb.transaction('d','readonly').objectStore('d').get(h))});if(!z||!z.ct2)continue;var neu=false;
+    try{await crypto.subtle.decrypt({name:'AES-GCM',iv:z.iv2},Sec.key,z.ct2);neu=true}catch(e){try{await crypto.subtle.decrypt({name:'AES-GCM',iv:z.iv},Sec.key,z.ct)}catch(x){continue}}
+    await DAT.lauf(function(idb){return dbSchreiben(idb,['d'],function(tx){tx.objectStore('d').put({h:h,k:z.k,iv:neu?z.iv2:z.iv,ct:neu?z.ct2:z.ct})})})}
+  lsSet('servicemappe.datNeu','0')}
 async function datLeeren(){DAT.da.clear();DAT.merk.clear();DAT.mn=0;try{await DAT.lauf(function(idb){return dbSchreiben(idb,['d','m'],function(tx){tx.objectStore('d').clear();tx.objectStore('m').clear()})})}catch(e){console.warn(e)}}
 
 /* ---------- Anmeldung, Benutzer und Sperre ----------
