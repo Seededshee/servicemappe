@@ -45,7 +45,8 @@ const text = () => js("(document.querySelector('#scrim')||document.body).innerTe
 const zu = () => js("()=>{if(document.querySelector('#scrim'))closeDialog()}");
 async function sperrePin() { await warte(1800); bild('systemabfrage'); sag('  Vorne: ' + vorne()); sh(`input text ${PIN}`); await warte(400); sh('input keyevent 66'); await warte(1500); }
 
-async function abschnitt(name, f) { sag('■ ' + name); try { await f(); } catch (e) { schlecht++; sag('  ✗ ' + String(e && e.message || e).split('\n')[0].slice(0, 400)); bild('fehler'); } }
+const TEIL = process.env.TEIL && process.env.TEIL !== 'alles' ? process.env.TEIL.split(',') : null;
+async function abschnitt(name, f) { if (TEIL && name !== 'Erster Start' && !TEIL.some(t => name.toLowerCase().includes(t.toLowerCase()))) return; sag('■ ' + name); try { await f(); } catch (e) { schlecht++; sag('  ✗ ' + String(e && e.message || e).split('\n')[0].slice(0, 400)); bild('fehler'); } }
 
 async function main() {
   sag('Android ' + sh('getprop ro.build.version.release').trim() + ' (API ' + sh('getprop ro.build.version.sdk').trim() + ') · ' + (/versionName=(\S+)/.exec(sh('dumpsys webviewupdate; dumpsys package com.google.android.webview')) || [])[1]);
@@ -159,6 +160,18 @@ async function main() {
   });
   await abschnitt('Absturz gleich nach der Eingabe', async () => {
     for (const ms of [400, 250]) { await js(m => { const a = recs('auftrag')[0]; a.titel = 'getippt ' + m; touch(a); }, ms); await warte(ms); await neuStart(); await entsperren(); const t = await js("recs('auftrag')[0].titel"); soll(t === 'getippt ' + ms, `App ${ms} ms nach der Eingabe beendet: «${t}» ist da`); }
+  });
+  // Ist der Speicher des Handys fast voll, räumt Android WebView von sich aus auf und kann dabei die Datenbank einer Seite ganz löschen
+  await abschnitt('Fast voller Speicher', async () => {
+    const df = () => { const z = sh('df -k /data | tail -1').trim().split(/\s+/); return [z[1] / 1024 | 0, z[3] / 1024 | 0]; }, [ges, fr] = df(), grenze = Math.min(2048, ges * 0.1 | 0);
+    const lage = () => js("async()=>{var e=await navigator.storage.estimate();return {fest:await navigator.storage.persisted(),bitte:await navigator.storage.persist(),mb:Math.round(e.usage/1048576),quota:Math.round(e.quota/1048576)}}");
+    const zahl = () => js("async()=>{var n=function(name,st){return new Promise(function(r){var q=indexedDB.open(name);q.onsuccess=function(){var d=q.result;if(!d.objectStoreNames.contains(st)){d.close();r(-1);return}var c=d.transaction(st).objectStore(st).count();c.onsuccess=function(){d.close();r(c.result)}};q.onerror=function(){r(-2)}})};return [await n('servicemappe-faelle','cases'),await n('servicemappe-faelle','meta'),await n('servicemappe-dateien','d')]}");
+    const l0 = await lage(), z0 = await zahl(); sag('  ' + JSON.stringify(l0) + ' · Datensätze ' + z0.join('/') + ` · Speicher ${ges} MB, frei ${fr} MB, Grenze ${grenze} MB`);
+    const weg = fr - grenze + Math.max(10, Math.min(60, l0.mb / 2 | 0)); sh(`fallocate -l ${weg}M /data/local/tmp/fuell || dd if=/dev/zero of=/data/local/tmp/fuell bs=1048576 count=${weg}`); sag('  Gefüllt: frei ' + df()[1] + ' MB');
+    let z = z0; for (let i = 0; i < 27 && z[0] === z0[0]; i++) { await warte(20000); try { z = await zahl(); } catch (e) { sag('  ' + String(e.message).slice(0, 100)); } } sag('  Danach: Datensätze ' + z.join('/') + ' · frei ' + df()[1] + ' MB'); bild('fast_voll');
+    await neuStart(); await bis("typeof Auth!=='undefined'&&(!!document.querySelector('#pw')||!!document.querySelector('#sprOk')||!!document.querySelector('[data-act=\"oeff-neu-team\"]')||!!document.querySelector('#dbSeite'))", 180, 'Startseite'); bild('nach_neustart'); const da = await js("!!document.querySelector('#pw')"); soll(da, 'Nach dem Neustart kennt die App das Konto noch');
+    if (da) { await entsperren(); const n = await js("async()=>{let f=0,g=0;for(const a of recs('auftrag'))for(const x of (a.anlagen||[]))if(/^Foto/.test(x.name)){g++;if((await datHolen(x.data)).length>190000)f++}return [recs('auftrag').length,g,f]}", undefined, 300); sag('  Aufträge, Fotos, davon lesbar: ' + n.join(' / ')); soll(n[0] > 0 && n[1] > 0 && n[1] === n[2], 'Alle Aufträge und Fotos sind da'); }
+    sh('rm -f /data/local/tmp/fuell');
   });
   sag(schlecht ? 'NICHT IN ORDNUNG: ' + schlecht : 'Alles in Ordnung');
 }
