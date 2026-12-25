@@ -85,7 +85,9 @@ jobs:
         with:
           workspaces: app-quellcode/src-tauri -> target
           save-if: false
-      - run: npx --yes @tauri-apps/cli@^2 build --no-bundle
+      # Nur für diese Probe: WebView2 lässt sich über einen Anschluss bedienen
+      - run: python -c "import json;c=json.load(open('src-tauri/tauri.conf.json',encoding='utf-8'));w=c['app']['windows'];w[0]['additionalBrowserArgs']='--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port=9334 --remote-allow-origins=*';json.dump({'app':{'windows':w}},open('probe.conf.json','w',encoding='utf-8'))"
+      - run: npx --yes @tauri-apps/cli@^2 build --no-bundle --config probe.conf.json
       - name: WebView2 bereitstellen
         shell: pwsh
         run: |

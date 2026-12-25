@@ -11,7 +11,7 @@ const cdp = (method, params = {}, sek = 120) => new Promise((ja, nein) => { cons
 const js = async (f, a, sek) => { const c = typeof f === 'function' ? `(${f})(${a === undefined ? '' : JSON.stringify(a)})` : f, r = await cdp('Runtime.evaluate', { expression: c, awaitPromise: true, returnByValue: true, userGesture: true }, sek); if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception || {}).description || r.exceptionDetails.text); return r.result.value; };
 const bis = async (f, sek = 60) => { for (let i = 0; i < sek * 2; i++) { try { const r = await js(f); if (r) return r; } catch (e) {} await warte(500); } throw new Error('Wartet vergeblich: ' + f); };
 async function starten() {
-  app = spawn(EXE, [], { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT} --remote-allow-origins=*` }, stdio: 'ignore' });
+  app = spawn(EXE, [], { stdio: 'ignore' });
   for (let i = 0; i < 90; i++) {
     try { const z = (await (await fetch(`http://127.0.0.1:${PORT}/json`, { signal: AbortSignal.timeout(4000) })).json()).find(x => x.type === 'page' && !/^(devtools|about)/.test(x.url)); ws = new WebSocket(z.webSocketDebuggerUrl); await new Promise((ja, nein) => { ws.onopen = ja; ws.onerror = () => nein(new Error('keine Verbindung')); }); ws.onmessage = e => { const m = JSON.parse(e.data), f = offen.get(m.id); if (f) { offen.delete(m.id); f(m); } }; await js('1'); sag('  Seite: ' + z.url); return; } catch (e) { await warte(1000); }
   }

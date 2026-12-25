@@ -61,8 +61,21 @@ ALTES_SAFARI = r"""(()=>{const R=RegExp,schau=a=>{if(/\(\?<[!=]/.test(String(a[0
   for(const n of ['CompressionStream','DecompressionStream','OffscreenCanvas','requestIdleCallback','cancelIdleCallback','structuredClone','BroadcastChannel','showDirectoryPicker','showSaveFilePicker','showOpenFilePicker'])try{delete window[n]}catch(e){}
   for(const [o,L] of [[Array.prototype,['at','findLast','findLastIndex','toSorted','toReversed','toSpliced','with']],[String.prototype,['at','isWellFormed','toWellFormed']],[Object,['hasOwn','groupBy']],[Promise,['withResolvers','try']],[AbortSignal,['timeout','any']],[Intl.Locale.prototype,['getWeekInfo']],[Crypto.prototype,['randomUUID']]])for(const k of L)try{delete o[k]}catch(e){}
   try{Object.defineProperty(Navigator.prototype,'locks',{get(){},configurable:true})}catch(e){}  WebAssembly.validate=()=>false})()"""
+# Der geschützte Ordner der App (Windows, Mac: src-tauri/src/kopie_kern.rs), hier nachgebaut
+def ordner_befehl(basis, name, a):
+    o = lambda x: os.path.join(basis, 'zweitkopie', *x.split('/'))
+    if name == 'kp_version': return 1
+    if name == 'kp_schreib': os.makedirs(os.path.dirname(o(a['pfad'])), exist_ok=True); f = open(o(a['pfad']), 'ab' if a['an'] else 'wb'); f.write(base64.b64decode(a['daten'])); f.close(); return None
+    if name == 'kp_lies':
+        if not os.path.isfile(o(a['pfad'])): return None
+        with open(o(a['pfad']), 'rb') as f: f.seek(a['ab']); return base64.b64encode(f.read(a['n'])).decode()
+    if name == 'kp_liste': return {n: os.path.getsize(os.path.join(o(a['ordner']), n)) for n in os.listdir(o(a['ordner'])) if os.path.isfile(os.path.join(o(a['ordner']), n))} if os.path.isdir(o(a['ordner'])) else {}
+    if name == 'kp_weg': os.path.isfile(o(a['pfad'])) and os.remove(o(a['pfad'])); return None
+    if name == 'kp_leeren': shutil.rmtree(os.path.join(basis, 'zweitkopie'), ignore_errors=True); return None
+ORDNER_JS = "window.__TAURI_INTERNALS__={invoke:(n,a)=>n.startsWith('kp_')?window.__ordner(n,a||{}):Promise.reject(new Error('Befehl '+n+' fehlt'))};"
 class Geraet:
     """Ein Handy mit leerer App. Jede Prüfung bekommt eigene Geräte."""
+    ordnerApp = None     # Pfad: Die App hat einen geschützten Ordner wie unter Windows und Mac
     hinweis = False      # True: Das Fenster «App für andere Geräte» darf von selbst erscheinen
     alt = False          # True: ein älteres Safari nachstellen
     def __init__(self, p, ordner): self.p, self.ordner, self.fehler, self.dateien = p, ordner, [], {}
@@ -75,6 +88,7 @@ class Geraet:
         await self.ctx.route(re.compile(r'^https?://(?!127\.0\.0\.1)'), lambda r: r.abort())      # nichts geht ins Internet
         if not self.hinweis: await self.ctx.add_init_script("try{localStorage.setItem('servicemappe.geraete','{\"nie\":1}')}catch(e){}")
         if self.alt: await self.ctx.add_init_script(ALTES_SAFARI)
+        if self.ordnerApp: await self.ctx.expose_function('__ordner', lambda n, a: ordner_befehl(self.ordnerApp, n, a)); await self.ctx.add_init_script(ORDNER_JS)
         self.pg = self.ctx.pages[0]
         self.pg.on('pageerror', lambda e: self.fehler.append(str(e)[:300]))
         self.pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
@@ -543,6 +557,18 @@ async def sicher_speichern(neu):
     await g.js('()=>{BK_KLEIN=0}'); d = await sichern(g); L = open(d, encoding='utf-8').read().split('\n'); soll(json.loads(L[0]).get('dateien') == 60 and json.loads(L[-2]) == {'ende': 60}, 'Backup enthält alle 60 Fotos'); h = await aus_backup(neu, d, g.code); soll(await h.js(FOTOSUMME) == s, 'Aus dem Backup kommen alle Fotos unverändert zurück')
     await g.js("i=>noteAdd(i,null,'notiz')", aid); await g.pg.wait_for_timeout(400); await g.pg.type('#scrim textarea', 'Schlüssel beim Nachbarn holen, vorher anrufen.'); await g.js("lockApp('Automatisch gesperrt')"); await g.anmelden(); await g.warte("!!document.querySelector('#entw0')", 20); soll('Nachbarn' in await g.pg.input_value('#entw0'), 'Mitten im Schreiben gesperrt: Der Text ist wieder da')
 
+async def zweite_kopie(neu):
+    'Fast voller Speicher: Das System löscht die Datenbank, die App holt alles zurück'
+    LEER = "async()=>{var f=n=>new Promise((j,k)=>{var q=indexedDB.deleteDatabase(n);q.onsuccess=j;q.onerror=q.onblocked=k});await f('servicemappe-faelle');await f('servicemappe-dateien');await DB.lauf(()=>{});return true}"
+    g = await neu(ordner=True); await g.firma_gruenden(); s = await g.js(FOTOS, 20); await g.js("()=>{newRec('kunde',{vorname:'Anna',nachname:'Äöü 日本 😀',ort:'Bern'})}"); FERTIG = "KOP.stand==='an'&&!KOP.warte.length&&DAT.an&&DAT.da.size===20&&[...DAT.da.values()].every(m=>m.o)"; await g.warte(FERTIG, 60)
+    ST = "()=>JSON.stringify([...Store.cases.values()].filter(c=>c.id!=='protokoll').map(c=>[c.id,c.updatedAt,JSON.stringify(c).length]).sort())"; vor = await g.js(ST); o = os.path.join(g.ordnerApp, 'zweitkopie'); soll(len(os.listdir(os.path.join(o, 'dat'))) == 20, 'Zweite Kopie im Ordner der App, auch die 20 Fotos')
+    alles = ''.join(open(os.path.join(o, n), encoding='utf-8').read() for n in os.listdir(o) if n.startswith('k')); soll('Anna' not in alles and 'Reparatur' not in alles, 'Kunden und Aufträge stehen dort nur verschlüsselt')
+    await g.js(LEER); await g.warte('LEER.n===1&&!LEER.p', 30); await g.pg.wait_for_timeout(300); soll('Speicher fast voll' in await g.text(), 'Mitten in der Arbeit geleert: Die App sagt es'); await g.js('()=>closeDialog()'); await g.pg.reload(); await g.anmelden(); soll(await g.js(ST) == vor and await g.js(FOTOSUMME) == s, '… und hat alles zurückgeholt, auch die Fotos'); await g.warte(FERTIG, 60)
+    await g.js("()=>lockApp('Automatisch gesperrt')"); await g.pg.wait_for_timeout(500); await g.js(LEER); await g.warte('LEER.n===1&&!LEER.p', 30); await g.pg.reload(); await g.anmelden(); soll(await g.js(ST) == vor and await g.js(FOTOSUMME) == s, 'Gesperrt geleert: alles zurück'); await g.pg.wait_for_timeout(1800); await g.js("()=>{if(document.querySelector('#scrim'))closeDialog()}")
+    await g.warte(FERTIG, 60); await g.js("async()=>{DAT.da.forEach(m=>{m.t-=2*864e5;m.o=1});await KOD.lauf();DAT.merk.clear();DAT.mn=0}"); soll(await g.js(FOTOSUMME) == s and await g.js("async()=>DAT.lauf(i=>dbAnfrage(i.transaction('d').objectStore('d').count()))") == 0, 'Nach einem Tag liegen die Fotos nur noch im Ordner und lassen sich öffnen')
+    d = await sichern(g); h = await aus_backup(neu, d, g.code); soll(await h.js(FOTOSUMME) == s, 'Backup enthält sie trotzdem'); await h.js(LEER); await h.warte('LEER.n===1&&!LEER.p', 30); await h.pg.reload(); await h.anmelden(); soll(await h.js("recs('auftrag').length") == await g.js("recs('auftrag').length") and await h.js("recs('kunde').length") > 1, 'Im Browser ohne Ordner: Die Datensätze schreibt die App neu, solange sie offen ist')
+    await g.js("()=>DB.write([{store:'cases',clear:true},{store:'meta',clear:true}])"); soll(not os.path.isdir(o) or not [n for n in os.listdir(o) if n.startswith('k')], 'Gerät zurückgesetzt: Die Kopie ist auch weg'); await g.pg.reload(); await g.pg.wait_for_selector('[data-act="oeff-neu-team"]', timeout=30000)
+
 async def rechnung_folgt(neu):
     'Rechnung folgt dem Auftrag: Material gelöscht, später dazu, zwei Personen am selben Servicegang; Zahlungen aus der Bankdatei'
     a = await neu(); await a.firma_gruenden(); weg = '/sync3.php'; SYNC.pop(weg, None)
@@ -577,7 +603,7 @@ async def eigene_codes(neu):
         await g.pg.wait_for_timeout(250)
     h = await neu(); await h.tippe('[data-act="add-used"]'); await h.pg.set_input_files('#updBk', d[-1]); await h.pg.wait_for_timeout(600); await h.pg.fill('#updRc', c['wk']); await h.tippe('[data-act="upd-go"]'); await h.warte("/Backup eingespielt/.test(document.body.innerText)", 120); await h.anmelden(); soll(await h.js(FOTOSUMME) == s, 'Alle Fotos zurück')
 
-PRUEFUNGEN = [rechnung, briefe, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, sicher_speichern, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, boese_eingaben]
+PRUEFUNGEN = [rechnung, briefe, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, sicher_speichern, zweite_kopie, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, boese_eingaben]
 async def main():
     schlecht, t0 = [], time.time(); shutil.rmtree(BILDER, ignore_errors=True); print('Geprüft wird', APP, '\n')
     async with async_playwright() as p:
@@ -585,7 +611,7 @@ async def main():
             if NUR and f.__name__ != NUR: continue
             for versuch in (1, 2):                       # ein zweiter Versuch, falls der Rechner gerade langsam war
                 print('■ %s%s' % (f.__doc__, '' if versuch == 1 else ' (zweiter Versuch)'), flush=True); geraete, basis = [], tempfile.mkdtemp(prefix='pruefung_'); t = time.time()
-                async def neu(breite=412, hinweis=False, alt=False): g = Geraet(p, os.path.join(basis, 'g%d' % len(geraete))); g.hinweis, g.alt = hinweis, alt; geraete.append(g); return await g.an(breite)
+                async def neu(breite=412, hinweis=False, alt=False, ordner=False): g = Geraet(p, os.path.join(basis, 'g%d' % len(geraete))); g.hinweis, g.alt, g.ordnerApp = hinweis, alt, ordner and tempfile.mkdtemp(dir=basis); geraete.append(g); return await g.an(breite)
                 try:
                     await f(neu); js = [x for g in geraete for x in g.fehler]; soll(not js, 'Keine Programmfehler' if not js else 'Programmfehler: ' + ' | '.join(js[:3])); gut = True
                 except Exception as e:

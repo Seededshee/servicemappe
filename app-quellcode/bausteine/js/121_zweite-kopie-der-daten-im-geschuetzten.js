@@ -41,12 +41,13 @@ var NAT={ok:null,art:'',p:null,STUECK:1500000,
    stand: 'aus' (kein Ordner), 'pruefen' (Start: Änderungen sammeln), 'an' (Änderungen anhängen), 'neu' (ganzer Stand nötig) */
 var KOP={stand:'pruefen',n:0,gen:0,gr:0,basis:0,q:Promise.resolve(),warte:[],MAX:6e6,plan:null,geholt:null,n0:0,
   /* gleich nach dem Öffnen der Datenbank */
-  start:async function(){lsSet('davidsapp.da','1');var k=DB.ram.get('kop'),leer=!DB.ram.has('auth2')&&!DB.ram.has('auth'),self=this;this.n=k?+k.n||0:0;
+  start:async function(){this.lsLeer=lsGet('davidsapp.da')!=='1';lsSet('davidsapp.da','1');var k=DB.ram.get('kop'),leer=!DB.ram.has('auth2')&&!DB.ram.has('auth'),self=this;this.n=k?+k.n||0:0;
     if(!NAT.da()){this.stand='aus';try{navigator.storage.persist().then(function(x){DB.fest=x},function(){})}catch(e){}return}
     if(leer){if(!(await NAT.start())){this.stand='aus';return}
       if(lsGet('davidsapp.kopWeg')==='1'){try{await NAT.leeren();localStorage.removeItem('davidsapp.kopWeg')}catch(e){console.warn(e)}this.stand='neu';return}
-      try{this.geholt=await this.holen()}catch(e){console.error('Zweite Kopie',e)}if(this.geholt)leerSagen(0)}
-    this.n0=this.n;this.q=this.q.then(function(){return self.pruefen()}).catch(function(e){console.warn('Zweite Kopie',e);self.stand='neu';self.neuPlanen(60000)})},
+      try{this.geholt=await this.holen()}catch(e){console.error('Zweite Kopie',e)}}
+    if(lsGet('davidsapp.geholt'))leerSagen(0);
+    this.lsLeer=false;this.n0=this.n;this.q=this.q.then(function(){return self.pruefen()}).catch(function(e){console.warn('Zweite Kopie',e);self.stand='neu';self.neuPlanen(60000)})},
   /* Stimmt die Kopie? Nur das Ende der Datei lesen */
   pruefen:async function(){if(!(await NAT.start())){this.stand='aus';this.warte=[];return}var st=null,L=await NAT.liste('');
     try{st=JSON.parse(TD.decode(await NAT.alles('stand.json')))}catch(e){}
@@ -73,16 +74,16 @@ var KOP={stand:'pruefen',n:0,gen:0,gr:0,basis:0,q:Promise.resolve(),warte:[],MAX
   neu:async function(){if(!DB.ram.has('auth2')&&!DB.ram.has('auth')||!(await NAT.start()))return;if(this.stand==='an')await this.leeren();
     var self=this,war=this.stand==='an',g=this.gen+1,p='k'+g+'.txt',gr=0,s='["kopie",1]\n',n0=this.n,erst=true;this.sammeln=true;
     async function raus(){if(!s)return;var u=TE.encode(s);s='';await NAT.schreib(p,u,!erst);erst=false;gr+=u.length}
-    try{(await DB.alles('meta')).forEach(function(r){if(r.k!=='kop')s+=JSON.stringify(['m',r])+'\n'});
+    try{s+=JSON.stringify(['l',kopMerker()])+'\n';(await DB.alles('meta')).forEach(function(r){if(r.k!=='kop')s+=JSON.stringify(['m',r])+'\n'});
       await DB.jeder('cases',async function(zz){for(var i=0;i<zz.length;i++){s+=JSON.stringify(['c',zz[i]])+'\n';if(s.length>1e6)await raus()}await warteMs(0)});
       s+='["ende"]\n["n",'+n0+']\n';await raus();var alt=this.gen;await NAT.schreib('stand.json',TE.encode(JSON.stringify({g:g,gr:gr})));
       this.gen=g;this.gr=this.basis=gr;this.stand='an';this.sammeln=false;try{localStorage.removeItem('davidsapp.kopWeg')}catch(e){}
       if(alt)await NAT.weg('k'+alt+'.txt');await this.leeren();KOD.planen(4000)}
     catch(e){console.warn('Zweite Kopie',e);this.sammeln=false;await NAT.weg(p);if(war){this.stand='an';await this.leeren()}else{this.stand='neu';this.warte=[]}this.neuPlanen(600000)}},
   /* eine Datei lesen: letzter Stand jedes Datensatzes */
-  lesen:async function(p){var o={c:new Map(),m:new Map(),ende:false,n:0},rest='',dec=new TextDecoder();
+  lesen:async function(p){var o={c:new Map(),m:new Map(),l:null,ende:false,n:0},rest='',dec=new TextDecoder();
     await NAT.alles(p,async function(u){rest+=dec.decode(u,{stream:true});var i,a=0;while((i=rest.indexOf('\n',a))>=0){var t=rest.slice(a,i);a=i+1;try{var z=JSON.parse(t)}catch(e){continue}   /* angefangene Zeile */
-        if(z[0]==='c')o.c.set(z[1].id,z[1]);else if(z[0]==='m')o.m.set(z[1].k,z[1]);else if(z[0]==='-c')o.c.delete(z[1]);else if(z[0]==='-m')o.m.delete(z[1]);else if(z[0]==='0')o[z[1]].clear();else if(z[0]==='n')o.n=z[1];else if(z[0]==='ende')o.ende=true}
+        if(z[0]==='c')o.c.set(z[1].id,z[1]);else if(z[0]==='m')o.m.set(z[1].k,z[1]);else if(z[0]==='-c')o.c.delete(z[1]);else if(z[0]==='-m')o.m.delete(z[1]);else if(z[0]==='0')o[z[1]].clear();else if(z[0]==='n')o.n=z[1];else if(z[0]==='l')o.l=z[1];else if(z[0]==='ende')o.ende=true}
       rest=rest.slice(a)});return o},
   /* Die Datenbank ist leer: alles aus der Kopie zurückholen. Die Konten kommen zuletzt; bricht es vorher ab, beginnt der nächste Start von vorn */
   holen:async function(){var L=await NAT.liste(''),K=Object.keys(L).filter(function(x){return /^k\d+\.txt$/.test(x)}).sort(function(a,b){return +b.slice(1,-4)-+a.slice(1,-4)}),o=null,i;if(!K.length)return null;
@@ -91,13 +92,18 @@ var KOP={stand:'pruefen',n:0,gen:0,gr:0,basis:0,q:Promise.resolve(),warte:[],MAX
       if(!o)return null;var F=Array.from(o.c.values()),a2=[];
       for(i=0;i<F.length;i+=300)await DB.roh(F.slice(i,i+300).map(function(x){return {store:'cases',put:x}}));
       var f=await KOD.zeilen();this.n=o.n;o.m.forEach(function(x){a2.push({store:'meta',put:x})});a2.push({store:'meta',put:{k:'kop',n:o.n}});await DB.roh(a2);
-      return {n:F.length,f:f}}
+      /* Auch die Merker sind weg (Ordner des Browsers gelöscht)? Dann ebenfalls zurück, und die App beginnt nochmals */
+      if(this.lsLeer&&o.l&&typeof o.l==='object'){for(var k in o.l)if(/^(servicemappe|davidsapp)\./.test(k))lsSet(k,String(o.l[k]));location.reload();await new Promise(function(){})}
+      lsSet('davidsapp.geholt','1');return {n:F.length,f:f}}
     finally{kopSeite(false)}},
   /* Gerät zurücksetzen: zuerst die Kopie, sonst käme das Gelöschte beim nächsten Start zurück */
   wegwerfen:async function(){if(!NAT.da())return;lsSet('davidsapp.kopWeg','1');clearTimeout(this.plan&&this.plan.t);this.plan=null;this.warte=[];
     if(this.stand!=='aus')this.stand='neu';var self=this;
     try{await mitFrist(this.q.then(async function(){if(!(await NAT.start()))return;await NAT.leeren();self.gr=self.basis=0;try{localStorage.removeItem('davidsapp.kopWeg')}catch(e){}}),15000)}catch(e){console.warn('Zweite Kopie',e)}}
 };
+/* Kennung, Name und Stand des Geräts: kleine Merker in localStorage */
+function kopMerker(){var o={},n=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),v=localStorage.getItem(k);
+    if(!/^(servicemappe|davidsapp)\./.test(k)||/^(servicemappe\.(entwurf|not|store|boot|cases)|davidsapp\.(kopWeg|geholt|da))/.test(k)||v.length>20000||(n+=v.length)>200000)continue;o[k]=v}}catch(e){}return o}
 function kopSeite(an){var d=document.getElementById('kopSeite');if(!an){if(d)d.remove();return}if(d||!document.body)return;d=document.createElement('div');d.id='kopSeite';d.setAttribute('role','status');
   d.style.cssText='position:fixed;inset:0;z-index:2147482000;background:var(--bg,#fff);color:var(--ink,#111);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:18px';
   d.textContent=uiWort('Daten werden zurückgeholt …');document.body.appendChild(d)}
@@ -143,7 +149,7 @@ function dbLeer(){if(LEER.p)return LEER.p;
 function leerSagen(fehlt){
   var t='<h2>Speicher fast voll</h2><p>Weil der Speicher dieses Geräts fast voll ist, hat das System die Daten der App gelöscht. Die App hat sie zurückgeholt.</p>'+(fehlt?'<p>Einige Fotos fehlen noch. Die App holt sie beim nächsten Abgleich, falls ein anderes Gerät oder dein Webspace sie hat.</p>':'')+
     '<p><b>Bitte Platz schaffen, zum Beispiel alte Videos oder Apps löschen, und danach ein Backup machen.</b></p><div class="foot"><button class="btn primary" data-act="dlg-close">Verstanden</button></div>';
-  (function zeigen(n){if(!Auth.unlocked||document.querySelector('#scrim')){if(n<400)setTimeout(function(){zeigen(n+1)},1500);return}openDialog(t);try{audit('Das System hatte die Daten der App gelöscht (Speicher fast voll). Die App hat sie zurückgeholt.')}catch(e){}})(0)}
+  (function zeigen(n){if(!Auth.unlocked||document.querySelector('#scrim')){if(n<400)setTimeout(function(){zeigen(n+1)},1500);return}openDialog(t);try{localStorage.removeItem('davidsapp.geholt')}catch(e){}try{audit('Das System hatte die Daten der App gelöscht (Speicher fast voll). Die App hat sie zurückgeholt.')}catch(e){}})(0)}
 /* Hinweis unter Admin › Abgleich & Geräte, wo es keine zweite Kopie gibt */
 var admGerHTMLV232k=admGerHTML;
 admGerHTML=function(){var h=admGerHTMLV232k.apply(this,arguments),t=KOP.stand!=='aus'||DB.ohne?'':NAT.da()?'Diese App für Windows oder Mac ist älter. Bitte einmal neu herunterladen und installieren: Dann führt sie eine zweite Kopie der Daten.':DB.fest?'':
