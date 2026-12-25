@@ -33,13 +33,13 @@ Oberfläche, Kundendokumente, E-Mail- und SMS-Vorlagen, Messenger und Anleitunge
 
 Anklicken, der Download startet. Windows und Mac fragen beim ersten Öffnen nach, weil die App ohne gekauftes Zertifikat kommt; der ganze Quellcode liegt hier offen. Die App als HTML-Datei und ältere Stände: [Releases](../../releases).
 
-## 🆕 Neu in 2.28 und 2.29
+## 🆕 Neu in 2.30
 
-- **Dokumente direkt senden:** Rechnung, Offerte, Mahnung und jedes andere PDF gehen mit einem Tipp über das eigene E-Mail-Konto hinaus. Die Antwort des Kunden steht beim gleichen Auftrag.
-- **Buchhaltung mit Vorschlägen:** Aus Rechnungen, Zahlungen und Spesen schlägt die App die Buchungen vor. Prüfen, antippen, gebucht.
-- **Belege lesen:** QR-Rechnung, E-Rechnung, PDF oder Kassenbeleg fotografieren oder aus der E-Mail übernehmen, ohne Internet. Der Bankauszug (camt.053) ordnet die Zahlungen zu.
-- **KI für Quittungen, freiwillig:** auf dem eigenen Rechner (Ollama) oder mit eigenem Schlüssel bei einem Anbieter. Gebucht wird nur, was du bestätigst.
-- **App für andere Geräte:** Die App zeigt die Downloads für Android, Windows und Mac, fürs Handy als QR-Code.
+- **Belege vom Foto:** Kassenzettel und Rechnungen auf Papier liest die App selbst, auf dem Gerät, ohne KI und ohne Internet, in sieben Schriften. Auch für Spesen.
+- **Terminerinnerungen von selbst:** Kunden bekommen am Arbeitstag vorher eine E-Mail in ihrer Sprache. Zuerst ausgeschaltet.
+- **Alles in deiner Sprache:** auch Zeiterfassung, Spesen, Bilanz, Etiketten und Excel-Dateien, in allen 32 Sprachen.
+
+Seit 2.28 und 2.29: Rechnungen und PDFs direkt per E-Mail senden, Buchhaltung mit Vorschlägen, Bankauszug (camt.053) einlesen, freiwillige KI für schwierige Belege.
 
 ## Was sie kann
 
@@ -50,7 +50,7 @@ Anklicken, der Download startet. Windows und Mac fragen beim ersten Öffnen nach
 - **Kundenservice:** Kundenkartei, Anfragen, Reparaturannahme, Servicegänge mit Unterschrift, Pendenzen
 - **Verkauf und Aufträge:** Offerten, Bestellungen (auch aus WooCommerce und Shopify), Katalog mit Produkten und Dienstleistungen, Termine, Kalender, Online-Termine über die eigene Webseite (gelten erst mit Bestätigung)
 - **Rechnungen:** direkt schreiben oder aus dem Auftrag, QR-Rechnung, Mahnungen, MWST, E-Rechnung, Zahlungsabgleich, Zahlungslink und Kryptowährung als QR-Code, Rechnungen aus Wartungsverträgen
-- **Buchhaltung:** Buchungen zum Bestätigen, Belege und Lieferantenrechnungen, Bankauszug, Bilanz und Erfolgsrechnung, Paket für den Treuhänder (Banana, Abacus, bexio)
+- **Buchhaltung:** Buchungen zum Bestätigen, Belege vom Foto, Lieferantenrechnungen, Bankauszug, Bilanz und Erfolgsrechnung, Paket für den Treuhänder (Banana, Abacus, bexio)
 - **E-Mail:** eigene Konten direkt in der App, auch ohne Server; Eingang, Vorlagen in der Sprache des Kunden, alles beim Kunden und Auftrag abgelegt
 - **Team:** Rollen, Zeiterfassung, Spesen, Abgleich und Messenger (wie WhatsApp, Ende-zu-Ende-verschlüsselt) über den eigenen Webspace
 - **Umsteigen:** Daten aus Excel, Outlook, bexio, Abacus, Sage, Winbiz, Shopify oder der Kasse übernehmen, mit Vorschau und rückgängig machbar
@@ -83,7 +83,7 @@ Business software for small and **new companies**: customers, orders, appointmen
 **Download:** [Android](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP.apk) · [Windows](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP-Setup.exe) · [Mac](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP-Mac.dmg) · [HTML file and older builds](../../releases) · [Guide (English)](anleitungen/sprachen/App-Anleitung_EN_English.pdf) · [guides in 32 languages](#-anleitungen--guides) · [video, 24 s (German)](https://github.com/Seededshee/servicemappe/raw/main/infos/Davids-APP_Video.mp4)
 <br><sub>The first time, Android asks to allow this source, Windows shows a blue warning (“More info” › “Run anyway”) and Mac needs “Open Anyway”: the app comes without a paid certificate, its whole source code is open here.</sub>
 
-**New in 2.28 and 2.29:** invoices, quotations and reminders go out straight from the app through your own email account; bookkeeping with ready-made suggestions; the app reads QR-bills, e-invoices, PDFs and receipts from a photo or an email, and matches the bank statement (camt.053), all offline. Optional AI for receipts, on your own computer or with your own key.
+**New in 2.30:** the app reads till receipts and paper invoices from a photo, on the device, without AI and without internet, in seven scripts; appointment reminders go out by themselves (off at first); internal PDFs and Excel files come in the language of the app. Since 2.28 and 2.29: documents sent straight from the app by email, bookkeeping with ready-made suggestions, bank statement import (camt.053).
 
 **First start:** open the app › **Create new team** (also if you work alone) › write down the recovery code (with it and a backup file, everything is back on a new device) › company details under **Admin › Balance sheet & company**.
 

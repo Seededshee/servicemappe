@@ -17,7 +17,7 @@ Une journée de travail
 • Contrôler les écritures proposées par l’app et les accepter d’un clic
 
 Lecture des justificatifs
-Choisissez une facture ou une quittance en image ou en PDF : l’app lit les QR-factures, les factures électroniques et de nombreux tickets de caisse sans Internet. Vous contrôlez et comptabilisez.
+Photographiez ou scannez un ticket de caisse ou une facture papier : l’app lit elle-même le commerce, la date, les montants et la TVA, sur votre ordinateur, sans IA et sans Internet. Les QR-factures, factures électroniques et PDF aussi. Vous contrôlez et comptabilisez.
 
 Vos données restent chez vous
 Tout est enregistré chiffré sur votre ordinateur. L’éditeur n’exploite aucun cloud et n’a aucune porte dérobée. Plusieurs appareils se synchronisent par code QR, par fichier ou par votre propre espace web, où tout reste chiffré.
@@ -34,7 +34,7 @@ L’app est dans le domaine public et son code source est entièrement ouvert. C
 
 ## Nouveautés de cette version
 
-Factures, devis, rappels et tous les autres PDF partent directement de l’app par e-mail chez le client. Comptabilité avec propositions : l’app propose les écritures à partir des factures, paiements et frais. Lecture des justificatifs : QR-factures, factures électroniques, PDF et tickets de caisse, aussi directement depuis l’e-mail. Import du relevé bancaire (camt.053). Lettres, rappels et documents revus dans les 32 langues, guides renouvelés.
+Justificatifs papier : l’app lit les tickets de caisse et les factures à partir d’une photo ou d’un scan, sur l’appareil, sans IA et sans Internet, dans sept systèmes d’écriture. Sur demande, les rappels de rendez-vous partent d’eux-mêmes chez les clients, dans leur langue. Heures, frais, bilan, étiquettes et fichiers Excel sont dans la langue de l’app. Des dernières versions : envoi direct des factures et de tous les PDF par e-mail, comptabilité avec propositions, import du relevé bancaire (camt.053).
 
 ## Caractéristiques du produit
 
@@ -43,7 +43,7 @@ Factures, devis, rappels et tous les autres PDF partent directement de l’app p
 - Factures, offres et rappels en PDF, avec section de paiement QR suisse
 - Rapprochement des paiements avec le fichier bancaire (camt.053 et camt.054)
 - Comptabilité avec propositions, bilan et compte de résultat
-- Lecture des justificatifs et factures fournisseurs, même sans Internet
+- Lecture des tickets de caisse et factures fournisseurs depuis une photo, un scan ou un PDF, sans Internet
 - Facture électronique (UBL, ZUGFeRD, FatturaPA)
 - Votre compte e-mail dans l’app : envoi direct des factures, modèles dans la langue du client
 - Temps de travail, frais et rôles pour l’équipe

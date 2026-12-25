@@ -1,6 +1,6 @@
 # Bausteine der App
 
-Die App ist eine einzige Datei von rund 70 MB. Zum Ändern liegt sie hier in Teilen; `bauen.py` setzt sie wieder zusammen. Es braucht nur Python 3.
+Die App ist eine einzige Datei von rund 75 MB. Zum Ändern liegt sie hier in Teilen; `bauen.py` setzt sie wieder zusammen. Es braucht nur Python 3.
 
 ## Etwas ändern
 
@@ -15,10 +15,11 @@ Die App ist eine einzige Datei von rund 70 MB. Zum Ändern liegt sie hier in Tei
 | Ordner | Inhalt |
 |---|---|
 | `gerippe.html` | Grundgerüst der Seite; Marken wie `⟦text js/…⟧` sagen, was wohin kommt |
-| `js/` | das Programm in 99 Teilen, der Reihe nach |
+| `js/` | das Programm in rund 100 Teilen, der Reihe nach |
 | `texte/oberflaeche/` | Oberfläche: je Sprache eine Datei, deutscher Text → Übersetzung |
 | `texte/dokumente/` | dasselbe für Rechnungen, Briefe und E-Mails an Kunden |
 | `stil/`, `schriften/`, `formulare/`, `anleitung/` | Aussehen, Schriften für PDF, Vorlagen SR und IA, Anleitung in 32 Sprachen |
+| `texterkennung/` | Netze für die Schriften, mit denen die App Belege vom Foto liest |
 | `bibliotheken/` | fremde Bibliotheken ([Lizenzen](../../infos/rechtliches/THIRD_PARTY_NOTICES.md)) |
 
 ## Texte und Sprachen
@@ -37,4 +38,4 @@ Die Prüfung nennt Texte ohne Übersetzung.
 
 ---
 
-*English: the app is one 70 MB file. Edit the parts here (`js/` for the program, `texte/` for the 32 languages), then run `bauen.py` to build `app-quellcode/www/index.html` and `tests/pruefen.py` to check it.*
+*English: the app is one 75 MB file. Edit the parts here (`js/` for the program, `texte/` for the 32 languages), then run `bauen.py` to build `app-quellcode/www/index.html` and `tests/pruefen.py` to check it.*

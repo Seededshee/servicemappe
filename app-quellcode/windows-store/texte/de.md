@@ -17,7 +17,7 @@ So läuft der Tag
 • Die Buchungen prüfen, die die App vorschlägt, und mit einem Klick übernehmen
 
 Belege lesen
-Rechnung oder Quittung als Bild oder PDF wählen: QR-Rechnungen, E-Rechnungen und viele Kassenbelege liest die App ohne Internet. Du prüfst und buchst.
+Kassenzettel und Rechnungen auf Papier fotografieren oder scannen: Die App liest Geschäft, Datum, Beträge und MWST selbst, auf deinem Computer, ohne KI und ohne Internet. QR-Rechnungen, E-Rechnungen und PDF ebenso. Du prüfst und buchst.
 
 Deine Daten bleiben bei dir
 Alles liegt verschlüsselt auf deinem Computer. Es gibt keine Cloud des Herausgebers und keine Hintertür. Mehrere Geräte gleichen sich ab: per QR-Code, per Datei oder über deinen eigenen Webspace, dort nur verschlüsselt.
@@ -34,7 +34,7 @@ Die App ist gemeinfrei, der ganze Quellcode ist offen. Sie ist ein Hilfsmittel u
 
 ## Neuigkeiten in dieser Version
 
-Rechnungen, Offerten, Mahnungen und jedes andere PDF gehen direkt aus der App per E-Mail an den Kunden. Buchhaltung mit Vorschlägen: Aus Rechnungen, Zahlungen und Spesen schlägt die App die Buchungen vor. Belege lesen: QR-Rechnungen, E-Rechnungen, PDF und Kassenbelege, auch direkt aus der E-Mail. Bankauszug camt.053 einlesen. Briefe, Mahnungen und Dokumente in allen 32 Sprachen überarbeitet, Anleitungen neu.
+Belege auf Papier: Die App liest Kassenzettel und Rechnungen vom Foto oder Scan, auf dem Gerät, ohne KI und ohne Internet, in sieben Schriften. Terminerinnerungen gehen auf Wunsch von selbst an die Kunden, in ihrer Sprache. Zeiterfassung, Spesen, Bilanz, Etiketten und Excel-Dateien stehen in der Sprache der App. Aus den letzten Versionen: Rechnungen und jedes andere PDF direkt per E-Mail senden, Buchhaltung mit Vorschlägen, Bankauszug (camt.053) einlesen.
 
 ## Produktfeatures
 
@@ -43,9 +43,9 @@ Rechnungen, Offerten, Mahnungen und jedes andere PDF gehen direkt aus der App pe
 - Rechnungen, Offerten und Mahnungen als PDF, mit Schweizer QR-Zahlteil
 - Zahlungsabgleich mit der Bankdatei (camt.053 und camt.054)
 - Buchhaltung mit Vorschlägen, Bilanz und Erfolgsrechnung
-- Belege und Lieferantenrechnungen lesen, auch ohne Internet
+- Kassenzettel und Lieferantenrechnungen vom Foto, Scan oder PDF lesen, ohne Internet
 - E-Rechnung (UBL, ZUGFeRD, FatturaPA)
-- Eigenes E-Mail-Konto in der App: Rechnungen direkt senden, Vorlagen in der Sprache des Kunden
+- Eigenes E-Mail-Konto in der App: Rechnungen direkt senden, Kunden von selbst an Termine erinnern
 - Zeiterfassung, Spesen und Rollen für das Team
 - Verschlüsselter Abgleich mit Handy, Tablet und weiteren Computern
 - Verschlüsselter Messenger für das Team über den eigenen Webspace

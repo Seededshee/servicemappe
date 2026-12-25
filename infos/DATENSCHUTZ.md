@@ -1,6 +1,6 @@
 # Datenschutz
 
-[English below](#privacy) · gilt für David’s APP auf Android, Windows, Mac und im Browser · Stand: 24. Dezember 2026
+[English below](#privacy) · gilt für David’s APP auf Android, Windows, Mac und im Browser · Stand: 25. Dezember 2026
 
 **Kurz gesagt:** Kein Konto, keine Cloud des Herausgebers, keine Werbung, keine Statistik. Was du eingibst, liegt verschlüsselt auf deinen eigenen Geräten. Der Herausgeber bekommt nichts und kann nichts davon sehen.
 
@@ -13,7 +13,7 @@ Von sich aus sendet die App nichts an den Herausgeber. Verbindungen entstehen nu
 | Funktion | Wohin | Was übertragen wird |
 |---|---|---|
 | Abgleich zwischen Geräten, Messenger, Webseite und Shop | zu deinem eigenen Webspace (Datei «sync.php») | nur verschlüsselte Pakete; auch dein Webhoster kann sie nicht lesen |
-| E-Mail | zu deinem E-Mail-Anbieter | deine E-Mails und die Anmeldung, über eine verschlüsselte Verbindung |
+| E-Mail | zu deinem E-Mail-Anbieter | deine E-Mails und die Anmeldung, über eine verschlüsselte Verbindung; schaltest du die Terminerinnerungen ein, auch diese E-Mails an deine Kunden |
 | Server-Suche beim Einrichten der E-Mail | zu deinem E-Mail-Anbieter (Adresse); zu autoconfig.thunderbird.net (Mozilla) und dns.quad9.net (Quad9) | dort nur der Teil nach dem @ |
 | Tageskurs im Währungsrechner | api.frankfurter.dev | nur die zwei Währungen |
 | KI für Quittungen (von Haus aus ausgeschaltet) | zu deinem eigenen Rechner oder zum Anbieter, den du einträgst, z. B. Anthropic oder OpenAI | das Bild oder der Text des Belegs; es gelten die Regeln dieses Anbieters |
@@ -22,7 +22,7 @@ Von sich aus sendet die App nichts an den Herausgeber. Verbindungen entstehen nu
 Wie bei jeder Internetverbindung sieht die Gegenstelle dabei die IP-Adresse.
 
 ## Kamera, Mikrofon, Dateien
-Die Kamera nur für Fotos, QR-Codes und Videos im Messenger, das Mikrofon nur für Sprachnachrichten und Videos. Dateien liest die App nur, wenn du sie auswählst.
+Die Kamera nur für Fotos, QR-Codes und Videos im Messenger, das Mikrofon nur für Sprachnachrichten und Videos. Dateien liest die App nur, wenn du sie auswählst. Den Text auf fotografierten Belegen erkennt sie auf deinem Gerät; kein Bild geht dafür hinaus.
 
 ## Löschen und mitnehmen
 Einträge löschst du in der App; Kundendaten lassen sich als Liste oder ZIP ausgeben. Wird die App entfernt oder das Gerät in der App zurückgesetzt, sind die Daten auf diesem Gerät weg. Darum vorher ein Backup machen.
@@ -41,7 +41,7 @@ D.F.R.E., Schweiz. Fragen: [github.com/Seededshee/servicemappe/issues](https://g
 <a id="privacy"></a>
 # Privacy
 
-Applies to David’s APP on Android, Windows, Mac and in the browser · as of 24 December 2026
+Applies to David’s APP on Android, Windows, Mac and in the browser · as of 25 December 2026
 
 **In short:** no account, no cloud run by the publisher, no advertising, no statistics. What you enter is stored encrypted on your own devices. The publisher receives nothing and cannot see any of it.
 
@@ -54,7 +54,7 @@ The app never sends anything to the publisher on its own. Connections are made o
 | Function | Where to | What is sent |
 |---|---|---|
 | Sync between devices, messenger, website and shop | your own web space (the file “sync.php”) | encrypted packages only; your hosting provider cannot read them either |
-| Email | your email provider | your emails and login, over an encrypted connection |
+| Email | your email provider | your emails and login, over an encrypted connection; if you switch on appointment reminders, also these emails to your customers |
 | Looking up the servers when you set up email | your email provider (address); autoconfig.thunderbird.net (Mozilla) and dns.quad9.net (Quad9) | there only the part after the @ |
 | Daily rate in the currency converter | api.frankfurter.dev | only the two currencies |
 | AI for receipts (switched off by default) | your own computer or the provider you enter, e.g. Anthropic or OpenAI | the picture or text of the receipt; that provider’s rules apply |
@@ -63,7 +63,7 @@ The app never sends anything to the publisher on its own. Connections are made o
 As with any internet connection, the other side sees the IP address.
 
 ## Camera, microphone, files
-The camera is used only for photos, QR codes and videos in the messenger, the microphone only for voice messages and videos. The app reads files only when you select them.
+The camera is used only for photos, QR codes and videos in the messenger, the microphone only for voice messages and videos. The app reads files only when you select them. It recognises the text on photographed receipts on your device; no picture is sent anywhere for this.
 
 ## Deleting and taking data with you
 You delete entries in the app; customer data can be exported as a list or ZIP file. If the app is removed, or the device is reset in the app, the data on that device is gone, so make a backup first.

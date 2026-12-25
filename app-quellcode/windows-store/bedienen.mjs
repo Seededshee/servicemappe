@@ -27,7 +27,13 @@ if (RUNDE === '1') {
   await js('probeLaden()'); await bis(`recs('auftrag').length>=4`); await warte(1200); await js(`if(document.querySelector('#scrim'))closeDialog();S.stack=[];S.view='home';S.tab='dash';render()`); await warte(500); await bild('1-heute');
   await js(`S.tab='einst';render()`); await warte(500); soll((await js('return document.body.innerText')).includes('Microsoft Store'), 'Unter App-Version steht, dass der Store sie aktuell hält'); await bild('2-einstellungen');
   const p = await js(`var a=recs('auftrag').filter(x=>x.rechnung&&(x.rechnung.positionen||[]).length)[0],d=await docCreateV180(a,'rechnung',null,false),b=await docBytes(d);return [b.length,String.fromCharCode.apply(null,b.slice(0,5))]`);
-  soll(p[1] === '%PDF-' && p[0] > 20000, 'Rechnung als PDF erstellt (' + Math.round(p[0] / 1024) + ' KB)'); await js('await Local.flushAll()'); await warte(1500);
+  soll(p[1] === '%PDF-' && p[0] > 20000, 'Rechnung als PDF erstellt (' + Math.round(p[0] / 1024) + ' KB)');
+  // Belege vom Foto: dieselbe Texterkennung, hier im echten Fenster von Windows (WebView2)
+  const o = await js(`if(!ocrGeht())return ['geht hier nicht'];var c=document.createElement('canvas');c.width=900;c.height=760;var x=c.getContext('2d');x.fillStyle='#f3f0ea';x.fillRect(0,0,900,760);x.fillStyle='#222';
+    [['Dorfladen Huber',''],['Hauptstrasse 12, 8400 Winterthur',''],['12.12.2026  14:32',''],['Kabelbinder 100 Stk.','26.50'],['Mineralwasser','5.40'],['TOTAL CHF','31.90'],['Karte','31.90']].forEach(function(z,i){x.font=(i===0||i===5?'bold 44px':'34px')+' Arial,sans-serif';x.textAlign='left';x.fillText(z[0],70,120+i*85);x.textAlign='right';x.fillText(z[1],830,120+i*85)});
+    var t=Date.now(),r=await buFotoText(c);return [r&&r.name,r&&r.datum,r&&r.betrag,((Date.now()-t)/1000).toFixed(1)+' s']`);
+  soll(o[0] === 'Dorfladen Huber' && o[1] === '2026-12-12' && o[2] === 31.9, 'Kassenzettel gelesen, ohne Internet: ' + o.join(' · '));
+  await js('await Local.flushAll()'); await warte(1500);
 } else {
   await bis(`document.querySelector('#pw')`); await js(`var n=document.querySelector('#lgName');if(n.tagName==='SELECT'){if(!n.value)n.selectedIndex=1}else if(!n.value)n.value='Admin';n.dispatchEvent(new Event('change',{bubbles:true}));var e=document.querySelector('#pw');e.value='${PW}';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))`);
   await warte(800); if (!await js('return Auth.unlocked')) await js(`var b=document.querySelector('#lockBtn');if(b)b.click()`); await bis(`Auth.unlocked&&document.querySelector('[data-act="nav"]')`, 120);

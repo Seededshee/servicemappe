@@ -1,4 +1,4 @@
-DAVID’S APP 2.29.2 – LIES MICH ZUERST
+DAVID’S APP 2.30.0 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -24,6 +24,19 @@ Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.30.0: BELEGE VOM FOTO, ERINNERUNGEN VON SELBST
+  Belege      Kassenzettel oder Rechnung fotografieren. Die App liest
+              Geschäft, Datum, Nummer, Beträge und MWST selbst, auf
+              dem Gerät, ohne KI und ohne Internet, in sieben
+              Schriften. Kurz mit dem Beleg vergleichen, buchen.
+  Spesen      Das Foto der Quittung füllt Betrag, Datum und Geschäft
+              aus.
+  Termine     Kunden bekommen auf Wunsch am Arbeitstag vor dem Termin
+              von selbst eine E-Mail, in ihrer Sprache. Einschalten:
+              E-Mail › Einstellungen › Terminerinnerungen.
+  Sprachen    Zeiterfassung, Spesen, Bilanz, Etiketten, Merkblätter
+              und Excel-Dateien stehen in der Sprache der App.
 
 NEU IN 2.29.2: ANDERE SPRACHEN AUFGERÄUMT
   Knöpfe      «Laden» beim PDF hiess in den anderen Sprachen «Shop».

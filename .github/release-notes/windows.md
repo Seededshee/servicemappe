@@ -1,3 +1,14 @@
+## Neu in 2.30.0
+- **Belege auf Papier lesen:** Kassenzettel oder Rechnung fotografieren genügt. Die App findet den Zettel auf dem Tisch, zieht ihn gerade, entfernt Schatten und trägt Geschäft, Datum, Nummer, Beträge und MWST-Sätze ein, dazu bar oder Karte. Das geschieht auf dem Gerät, ohne KI und ohne Internet. Sieben Schriften erkennt sie von selbst: lateinisch, kyrillisch, arabisch, Hindi, chinesisch, japanisch und thailändisch. Eingescannte PDFs gehen ebenso, und bei QR-Rechnungen kommen Datum, Nummer und MWST-Satz dazu. Bitte jede Angabe kurz mit dem Beleg vergleichen; was du berichtigst, merkt sich die App.
+- **Spesen:** Das Foto der Quittung füllt Betrag, Datum und Geschäft aus.
+- **Terminerinnerungen von selbst, zuerst ausgeschaltet:** Kunden mit E-Mail-Adresse bekommen am Arbeitstag vor dem Termin eine Erinnerung, in ihrer Sprache und mit Kalendereintrag. Einschalten unter E-Mail › Einstellungen. Gesendet wird nur von dem Gerät, auf dem du es einschaltest, sobald die App dort offen ist, und jede Erinnerung genau einmal. Verschobene Termine bekommen eine neue; Werkstattreparaturen sind ausgenommen.
+- **Vorlagen für E-Mails** lassen sich jetzt in jeder Sprache anpassen, bisher nur auf Deutsch.
+- **Eigene PDFs und Excel-Dateien in der Sprache der App:** Zeiterfassung, Spesen, Bilanz, Journal, Lagerliste, Etiketten, Merkblätter und die Tabellen im Backup waren bisher in allen Sprachen deutsch. Auch automatische Zeilen auf Kundenrechnungen (Anfahrt, Garantie, Versand) stehen jetzt in der Sprache des Kunden.
+- **PDF-Rechnungen von Lieferanten** liest die App jetzt in allen 32 Sprachen, auch mit arabischen oder indischen Ziffern und anderen Kalendern.
+- **Behoben:** Wer einen geplanten Termin per E-Mail bestätigte oder als erledigt vermerkte, machte ihn damit zu «Läuft»; er fehlte danach beim Verteilen und unter «Verpasste Termine». Er bleibt jetzt «Geplant». Wird ein Termin nach der Bestätigung verschoben, gilt er wieder als nicht bestätigt.
+- **Ältere Macs und iPhones:** Seit 2.24 nahm Safari vor Version 16.4 (macOS 12, iOS 15) die App nicht mehr an, sie blieb leer. Die Ursache ist behoben, geprüft mit einem nachgestellten älteren Safari. Belege vom Foto und die PDF-Vorschau brauchen weiterhin ein neueres System.
+- Einfach darüber installieren, die Daten bleiben. Der Abgleich mit Geräten auf 2.26 bis 2.29 läuft weiter, die sync.php ist unverändert.
+
 ## Neu in 2.29.2
 - **Datum:** Nach einem Dokument in einer anderen Sprache standen die Monate auf «Heute», im Kalender und im Verlauf in jener Sprache («Donnerstag, 24. dicembre 2026»), auch in der deutschen App. Behoben. Ebenso stehen die Antwort-Knöpfe beim Kostenvoranschlag jetzt in der Sprache der App und nicht mehr in der des Kunden.
 - **Hinweise in anderen Sprachen** nennen die Knöpfe jetzt genau so, wie sie heissen (rund 490 Stellen). «Von» heisst beim Schreiben einer E-Mail nicht mehr gleich wie bei einem Zeitraum.

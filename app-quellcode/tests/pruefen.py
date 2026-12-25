@@ -33,9 +33,16 @@ URL = 'http://127.0.0.1:%d/app.html' % server.server_port
 
 # ---------- Bedienung ----------
 KLICK = "s=>{var e=[...document.querySelectorAll(s)].filter(x=>x.offsetParent)[0];if(!e)throw new Error('nicht sichtbar: '+s);e.scrollIntoView({block:'center'});e.click()}"
+# Was einem Safari vor Version 16.4 fehlt (macOS 12, iPhone mit iOS 15), hier in Chrome weggenommen
+ALTES_SAFARI = r"""(()=>{const R=RegExp,schau=a=>{if(/\(\?<[!=]/.test(String(a[0] instanceof R?a[0].source:a[0])))throw new SyntaxError('Invalid regular expression: invalid group specifier name')};
+  window.RegExp=new Proxy(R,{construct(t,a,n){schau(a);return Reflect.construct(t,a,n)},apply(t,x,a){schau(a);return t(...a)}});
+  for(const n of ['CompressionStream','DecompressionStream','OffscreenCanvas','requestIdleCallback','cancelIdleCallback','structuredClone','BroadcastChannel','showDirectoryPicker','showSaveFilePicker','showOpenFilePicker'])try{delete window[n]}catch(e){}
+  for(const [o,L] of [[Array.prototype,['at','findLast','findLastIndex','toSorted','toReversed','toSpliced','with']],[String.prototype,['at','isWellFormed','toWellFormed']],[Object,['hasOwn','groupBy']],[Promise,['withResolvers','try']],[AbortSignal,['timeout','any']],[Intl.Locale.prototype,['getWeekInfo']],[Crypto.prototype,['randomUUID']]])for(const k of L)try{delete o[k]}catch(e){}
+  try{Object.defineProperty(Navigator.prototype,'locks',{get(){},configurable:true})}catch(e){}  WebAssembly.validate=()=>false})()"""
 class Geraet:
     """Ein Handy mit leerer App. Jede Prüfung bekommt eigene Geräte."""
     hinweis = False      # True: Das Fenster «App für andere Geräte» darf von selbst erscheinen
+    alt = False          # True: ein älteres Safari nachstellen
     def __init__(self, p, ordner): self.p, self.ordner, self.fehler, self.dateien = p, ordner, [], {}
     async def an(self, breite=412):
         o = dict(args=['--no-sandbox', '--disable-features=PasswordLeakDetection'], viewport={'width': breite, 'height': 900}, locale='de-CH', timezone_id='Europe/Zurich', accept_downloads=True)
@@ -43,6 +50,7 @@ class Geraet:
         except Exception: self.ctx = await self.p.chromium.launch_persistent_context(self.ordner, **o)
         await self.ctx.route(re.compile(r'^https?://(?!127\.0\.0\.1)'), lambda r: r.abort())      # nichts geht ins Internet
         if not self.hinweis: await self.ctx.add_init_script("try{localStorage.setItem('servicemappe.geraete','{\"nie\":1}')}catch(e){}")
+        if self.alt: await self.ctx.add_init_script(ALTES_SAFARI)
         self.pg = self.ctx.pages[0]
         self.pg.on('pageerror', lambda e: self.fehler.append(str(e)[:300]))
         self.pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
@@ -109,6 +117,22 @@ async def backup(neu):
     h = await neu(); await h.tippe('[data-act="add-used"]'); await h.pg.set_input_files('#updBk', datei[0]); await h.pg.wait_for_timeout(600)
     await h.pg.fill('#updRc', 'ABCD-EFGH-JKLM-NPQR-STUV'); await h.tippe('[data-act="upd-go"]'); await h.warte("/passt nicht/.test((document.querySelector('#updErr')||{}).innerText||'')"); soll(True, 'Ein falscher Code öffnet nichts')
     await h.pg.fill('#updRc', code); await h.tippe('[data-act="upd-go"]'); await h.warte("/Backup eingespielt/.test(document.body.innerText)"); await h.anmelden(); soll(await h.js(STAND) == ist, 'Auf dem neuen Gerät ist alles da: %d Kunden, %d Aufträge, %d Rechnungen' % (ist['kunden'], ist['auftraege'], len(ist['rechnungen'])))
+
+async def altes_safari(neu):
+    'Älteres Safari (nachgestellt): Die App startet, schreibt Rechnungen und tauscht Backups mit neuen Geräten'
+    app = open(APP, encoding='utf-8').read(); soll('(?<!' not in app and '(?<=' not in app, 'Kein Suchmuster, an dem ein älteres Safari das ganze Programm ablehnt (siehe _rx)'); del app
+    g = await neu(alt=True); await g.firma_gruenden(); soll(await g.js("(()=>{try{new RegExp('(?<!a)b');return 0}catch(e){return typeof CompressionStream+typeof structuredClone}})()") == 'undefinedundefined', 'Die App startet und eine Firma lässt sich gründen'); await g.beispiele()
+    n = await g.js("async()=>{var a=recs('auftrag').filter(x=>x.rechnung&&(x.rechnung.positionen||[]).length)[0],b=await docBytes(await docCreateV180(a,'rechnung',null,false));return [String.fromCharCode(...b.slice(0,5)),b.length]}"); soll(n[0] == '%PDF-' and n[1] > 20000, 'Rechnung als PDF')
+    async def sichern(x):
+        await x.js("exportJson()"); await x.pg.wait_for_selector('#bkcIn'); await x.pg.fill('#bkcIn', x.code); await x.tippe('#bkcGo')
+        for _ in range(120):
+            if any(k.startswith('Backup_') for k in x.dateien): break
+            await x.pg.wait_for_timeout(500)
+        return [z for k, z in x.dateien.items() if k.startswith('Backup_')][0]
+    async def holen(datei, code, alt):
+        h = await neu(alt=alt); await h.tippe('[data-act="add-used"]'); await h.pg.set_input_files('#updBk', datei); await h.pg.wait_for_timeout(600); await h.pg.fill('#updRc', code); await h.tippe('[data-act="upd-go"]'); await h.warte("/Backup eingespielt/.test(document.body.innerText)"); await h.anmelden(); s = await h.js(STAND); await h.aus(); return s
+    ist = await g.js(STAND); d = await sichern(g); await g.aus(); soll(await holen(d, g.code, False) == ist, 'Sein Backup öffnet sich auf einem neuen Gerät')
+    k = await neu(); await k.firma_gruenden(); await k.beispiele(); ist = await k.js(STAND); d = await sichern(k); await k.aus(); soll(await holen(d, k.code, True) == ist, 'Und umgekehrt: Backup eines neuen Geräts im älteren Safari')
 
 async def alte_daten(neu):
     'Ein Backup aus Version 2.26 öffnet sich mit denselben Zahlen'
@@ -274,6 +298,36 @@ async def sprachen(neu):
       var o=[...d.children].map((e,j)=>{var n=e.firstChild,t=n.nodeValue,L=[],R=document.createRange();for(var i=0;i<t.length;i++){if(!/[0-9A-Z.' -]/.test(t[i]))continue;R.setStart(n,i);R.setEnd(n,i+1);L.push([R.getBoundingClientRect().left,t[i]])}return L.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('').trim()===W[j%W.length]});d.remove();return o}""")
     soll(all(z) and len(z) == 8, 'Arabisch: Telefonnummern und Beträge stehen richtig herum')
 
+INTERN = """async([l,alles])=>{lsSet('davidsapp.uilang',l);uiRefresh();var T=window.__T={ein:{},pdf:{},xl:{},txt:[],n:0},u=Auth.user.id,ym=todayISO().slice(0,7),a=recs('auftrag').filter(x=>x.rechnung)[0],o1=inT,z1=PDFLib.PDFPage.prototype.drawText,s1=saveFile,x1=xlsxBytesV229;
+  inT=function(s,g){if((g||PDF_UI)&&typeof s==='string'&&s.indexOf(ROH)<0)T.ein[s.trim()]=1;return o1.apply(this,arguments)};
+  PDFLib.PDFPage.prototype.drawText=function(t){T.pdf[String(t).trim()]=1;return z1.apply(this,arguments)};
+  xlsxBytesV229=function(B){B.forEach(b=>{T.xl[b.name]=1;b.rows.slice(0,3).forEach(r=>r.forEach(v=>{if(typeof v==='string')T.xl[v]=1}))});return x1.apply(this,arguments)};
+  saveFile=async function(n,b){T.n++;if(/\\.(csv|txt)$/.test(n))T.txt.push(b instanceof Blob?await b.text():String(b));return true};
+  try{if(!a.geraete||!a.geraete.length){a.geraete=[{id:'g1',name:'X200',sn:'S1',farbe:'Rot',st:'bestellt',kommtAm:todayISO()},{id:'g2',name:'X300',st:'eingetroffen',eingetroffenAm:todayISO()}];touch(a,{now:true})}
+    if(!spesenVon(u,ym).length)newRec('spese',{userId:u,userName:userName(),datum:todayISO(),monat:ym,kategorie:SP_KAT[0][0],text:'Q7',betrag:12.5,fotos:[]});
+    await zeitPdf(u,ym);await spesenPdf(u,ym);await bilPdfBytes(+ym.slice(0,4));await vgListePdf(a);await vgEtikPdf(a);await vgBestellPdf();await saLeerPdf();
+    if(alles){await sicherheitsPdf();await grMusterBrief(settings(),'rechnung');await grMusterBericht(settings(),'intern');await exportCsv();await steuerExport();await steuerOffenePosten();T.txt.push(inExportText({stamp:'1',tag:'2',kunden:1,auftraege:2,docs:3,anl:4,offen:5,summe:6,fails:[]}),inOrdnerText({info:{bak:1,nf:1,app:1,bil:1},lesbar:true,bilanz:true,stamp:'1',dateien:2,bytes:3,fails:[]}))}
+    return {ein:Object.keys(T.ein),pdf:Object.keys(T.pdf),xl:Object.keys(T.xl),txt:T.txt,n:T.n}}
+  finally{inT=o1;PDFLib.PDFPage.prototype.drawText=z1;saveFile=s1;xlsxBytesV229=x1}}"""
+async def intern(neu):
+    'Interne PDFs und Dateien (Zeiterfassung, Spesen, Bilanz, Lager, Export) in der Sprache der App'
+    g = await neu(); await g.firma_gruenden(); await g.beispiele(); await g.js("async()=>{await bilSetup('ein langes schluesselwort 1','ein langes schluesselwort 1','')}")
+    r = await g.js(INTERN, ['en', True]); soll(r['n'] >= 10, '%d Dateien auf Englisch erstellt' % r['n']); daten = await g.js("JSON.stringify(allLive())+JSON.stringify(settings())")
+    deutsch = re.compile(r'\b(der|die|das|und|ist|nicht|dein|mit|für|oder|wird|eine?|bitte|noch|kein|von|zum|zur|Rechnung(en)?|Auftrag|Aufträge|Kunden?|Geräte?|Datum|Seite|Betrag|Erstellt|Monat|Woche|Pause|Offen|Stand|Anzahl|Bezeichnung)\b')
+    zeilen = r['pdf'] + r['xl'] + [z for t in r['txt'] for z in t.split('\n')]; soll(len(zeilen) > 500, '%d Texte gelesen' % len(zeilen))
+    rest = [z for z in zeilen if deutsch.search(z) and json.dumps(z, ensure_ascii=False)[1:-1] not in daten and not re.search(r'^- (Kunden|Restposten)|BSP|Kunden/|Muster|_|;', z)]
+    for z in rest[:20]: print('::warning::Interne Datei auf Englisch noch deutsch: «%s»' % z[:140])
+    soll(len(rest) < 3, 'Auf Englisch steht nichts mehr auf Deutsch (offen: %d)' % len(rest))
+    fehlt = await g.js("""L=>{var S=APP_LANGS.map(x=>x[0]).filter(l=>l!=='de');return L.filter(t=>/[A-Za-zÄÖÜäöü]{3}/.test(t)).map(t=>[t,S.filter(l=>{try{return uiText(t,l)==null&&inGross(t,l)==null}catch(e){return true}})]).filter(x=>x[1].length)}""", [t for t in r['ein'] if json.dumps(t, ensure_ascii=False)[1:-1] not in daten])
+    fehlt = [x for x in fehlt if len(x[1]) < 25 or deutsch.search(x[0])]
+    for t, l in fehlt[:20]: print('::warning::Interne Datei ohne Übersetzung: «%s» in %s' % (t[:120], ', '.join(l)))
+    soll(len(fehlt) < 6, 'In allen 31 Sprachen übersetzt (offen: %d)' % len(fehlt))
+    for l in ('ar', 'ja', 'xh'): r = await g.js(INTERN, [l, False]); soll(r['n'] >= 6, '%d Dateien auf «%s»' % (r['n'], l))
+    # Eine auf Englisch gespeicherte Artikelliste lässt sich wieder einlesen
+    z = await g.js("""async()=>{lsSet('davidsapp.uilang','fr');uiRefresh();saveKatalog([{id:'k1',kat:'Kabel',name:'Kabel 5 m',artnr:'K-5',preis:12.5,q:'import'},{id:'k2',kat:'Kabel',name:'Einbau',artnr:'D-1',preis:90,art:'dienst',einheit:'Pauschal',q:'import'}]);var t=lstTable('katalog'),b=await xlsxBytes([{name:t.sheet,rows:t.rows}]),A=await xlsxReadFirstSheet(b.buffer||b);
+      var kopf=A[0].slice();A[1]=A[1].map(v=>String(v)==='12.5'?'15':v);var typ=A[2].join('|'),K=clone(katalog());K.forEach(x=>{delete x.art;x.einheit=''});saveKatalog(K);var r=lstApply('katalog',A);return [kopf.join('|')+' '+typ,katalog().filter(x=>/^(K-5|D-1)$/.test(x.artnr)).map(x=>[x.name,x.preis,x.art||'',x.einheit||'']),r&&r.up]}""")
+    soll('Bezeichnung' not in z[0] and 'Dienstleistung' not in z[0] and z[1] == [['Kabel 5 m', 15, '', ''], ['Einbau', 90, 'dienst', 'Pauschal']], 'Artikelliste auf Französisch speichern und wieder einlesen %s' % z)
+
 async def briefe(neu):
     'Briefe, Mahnungen und E-Mails an Kunden in allen Sprachen'
     g = await neu(); await g.firma_gruenden(); await g.beispiele()
@@ -300,7 +354,40 @@ async def boese_eingaben(neu):
     for t in ('dash', 'alle', 'kunden', 'rech', 'mail'): await g.js("t=>navTo(t)", t); await rein('Seite ' + t)
     await g.js("()=>{S.stack=[];S.view='kunde';S.id=recs('kunde')[0].id;render()}"); await rein('Kundenseite')
 
-PRUEFUNGEN = [rechnung, briefe, senden, laden, zeit, buchhaltung, backup, neustart, alte_daten, einstellungen, andere_geraete, tempo, sprachen, boese_eingaben]
+ZETTEL = """Z=>{window.zettel=async function(Z){var c=document.createElement('canvas');c.width=1500;c.height=2000;var x=c.getContext('2d');x.fillStyle='#6b5238';x.fillRect(0,0,1500,2000);x.translate(760,1000);x.rotate(-0.06);var h=Z.length*62+150;
+  x.shadowColor='#0008';x.shadowBlur=30;x.shadowOffsetX=14;x.shadowOffsetY=18;x.fillStyle='#f3f0ea';x.fillRect(-470,-h/2,940,h);x.shadowColor='transparent';x.fillStyle='#262626';x.textBaseline='alphabetic';
+  Z.forEach(function(z,i){var y=-h/2+110+i*62;x.font=(z[2]?'bold 46px ':'36px ')+'"DejaVu Sans","Liberation Sans",Arial,sans-serif';if(z[1]===null){x.textAlign='center';x.fillText(z[0],0,y)}else{x.textAlign='left';x.fillText(z[0],-410,y);x.textAlign='right';x.fillText(z[1],410,y)}});
+  x.setTransform(1,0,0,1,0,0);var g=x.createLinearGradient(0,0,1500,2000);g.addColorStop(0,'#0000');g.addColorStop(1,'#0007');x.fillStyle=g;x.fillRect(0,0,1500,2000);
+  var d=x.getImageData(0,0,1500,2000);for(var j=0;j<d.data.length;j+=4){var n=(j*7919%31)-15;d.data[j]+=n;d.data[j+1]+=n;d.data[j+2]+=n}x.putImageData(d,0,0);return new File([await new Promise(r=>c.toBlob(r,'image/jpeg',0.82))],'zettel.jpg',{type:'image/jpeg'})}}"""
+async def texterkennung(neu):
+    'Texterkennung: fotografierte Kassenzettel, gelesen auf dem Gerät, ohne KI und ohne Internet'
+    h = datetime.date.today() - datetime.timedelta(days=2); g = await neu(); await g.firma_gruenden(); await g.js("w=>bilSetup(w,w,'')", 'Pruefung Schluesselwort 2026'); await g.js("()=>{var s=settings();s.firma='Muster AG';s.mwst=8.1;saveSettings(s)}"); await g.js(ZETTEL, 0)
+    soll(await g.js("ocrGeht()"), 'Die Texterkennung läuft in diesem Browser')
+    feld = "()=>['#bbName','#bbNr','#bbDat','#bbBez'].map(s=>(document.querySelector(s)||{}).value).concat([...document.querySelectorAll('[data-bb=\"b\"],[data-bb=\"mw\"]')].map(e=>e.value))"
+    async def lies(zeilen): await g.js("async z=>{await buDatei(await zettel(z))}", zeilen); f = await g.js(feld); t = await g.text(); await g.js("closeDialog()"); return f, t
+    f, t = await lies([['Dorfladen Huber', None, 1], ['Hauptstrasse 12, 8400 Winterthur', None], ['CHE-123.456.788 MWST', None], ['', ''], [h.strftime('%d.%m.%Y') + '  14:32', ''], ['Beleg-Nr.', '004711'], ['Kabelbinder 100 Stk.', '26.50'], ['Isolierband schwarz', '4.50'], ['Mineralwasser', '5.40'], ['TOTAL CHF', '36.40', 1], ['Karte', '36.40'], ['MWST 8.1%  31.00', '2.32'], ['MWST 2.6%  5.40', '0.14']])
+    soll(f == ['Dorfladen Huber', '004711', h.isoformat(), 'karte', '31.00', '8.1', '5.40', '2.6'], 'Schweizer Kassenzettel: Geschäft, Nummer, Datum, Karte, zwei MWST-Sätze: %s' % f); soll('Mit der Texterkennung gelesen' in t, 'Die App bittet um Kontrolle')
+    f, t = await lies([['Werkzeug Krause GmbH', None, 1], ['79618 Rheinfelden', None], ['', ''], [h.strftime('%d.%m.%y') + '  09:14  Bon 8842', ''], ['Bohrer HSS 6 mm', '8,95'], ['Schrauben 4x40', '12,99'], ['SUMME', '21,94', 1], ['Gegeben Bar', '50,00'], ['Rückgeld', '28,06']])
+    soll(f[0] == 'Werkzeug Krause GmbH' and f[2:5] == [h.isoformat(), 'kasse', '21.94'], 'Bar bezahlt: Total statt Gegeben oder Rückgeld: %s' % f)
+    f, t = await lies([['ООО «Инструмент»', None, 1], ['г. Москва, ул. Лесная, 5', None], ['КАССОВЫЙ ЧЕК', None], [h.strftime('%d.%m.%Y') + ' 13:27', ''], ['Дрель аккумуляторная', '5490.00'], ['Свёрла, набор', '890.00'], ['ИТОГО', '6380.00', 1], ['Наличными', '6380.00']])
+    soll('Инструмент' in f[0] and f[2] == h.isoformat() and f[4] == '6380.00', 'Andere Schrift von selbst erkannt (Kyrillisch bei deutscher App): %s' % f)
+    f, t = await lies([['', None]]); soll('zu wenig lesbar' in t and f[4] == '', 'Leerer Zettel: keine erfundenen Zahlen')
+
+async def erinnerungen(neu):
+    'Terminerinnerungen: ab Werk aus; eingeschaltet geht jede genau einmal hinaus'
+    g = await neu(); await g.firma_gruenden()
+    await g.js("""()=>{var s=settings();s.firma='Muster AG';s.mailKonten=[{id:'k1',adresse:'service@muster.example',name:'Service',inh:'team',geprueft:1}];saveSettings(s);window.POST=[];e2Status=()=>'direkt';mnDirekt=()=>true;TA.uhr=()=>10;TA.ruhe=0;
+      ekRuf=async function(a,o){if(a!=='a=mail-senden')return {liste:[]};POST.push(o.body);return {ok:1,msgid:'<'+POST.length+'@x>'}};var tag=n=>{var d=new Date();d.setDate(d.getDate()+n);return isoOf(d.getTime())};
+      window.neuT=function(nr,mail,d,kom,spr,typ){var k=newRec('kunde',{anrede:'Frau',vorname:'Eva',nachname:'Beispiel',strasse:'Weg 1',plz:'8000',ort:'Zürich',email:mail,sprache:spr||''}),a=newRec('auftrag',{nr:nr,kundeId:k.id,art:'service',status:'offen',docs:[]}),e=neuerEinsatz(a,typ||'SR',{datum:tag(d),zeit:'09:30'},'geplant');if(kom)e.kom=kom;touch(e,{now:true,keepStatus:true});return e.id};
+      window.T1=neuT('1','a@kunde.example',1);neuT('2','b@kunde.example',1,null,'fr');neuT('3','',1);neuT('4','d@kunde.example',1,{ok:Date.now()});neuT('5','e@kunde.example',20);neuT('7','g@kunde.example',1,null,'','WR')}""")
+    soll(await g.js("async()=>[await taLauf(),POST.length,taListe().length].join()") == '0,0,2', 'Ausgeschaltet geht nichts hinaus, fällig wären zwei')
+    await g.js("()=>{navTo('mail',{kmSeite:'einst'})}"); await g.tippe('#taAn'); soll('2 Erinnerungen sind jetzt fällig' in await g.text(), 'Vor dem Einschalten steht, was sofort hinausgeht'); await g.tippe('#scrim .btn.primary'); await g.warte("POST.length===2&&!TA.laeuft"); r = await g.js("POST.map(m=>[m.an[0],m.betreff,m.anhaenge.length,/\\{/.test(m.text)])")
+    soll([x[0] for x in r] == ['a@kunde.example', 'b@kunde.example'] and r[0][1].startswith('Erinnerung') and 'rendez-vous' in r[1][1] and all(x[2] == 1 and not x[3] for x in r), 'Zwei Kunden erinnert, jeder in seiner Sprache, mit Kalendereintrag: %s' % [x[1] for x in r])
+    soll(await g.js("async()=>{TA.am=0;return [await taLauf(),POST.length,!!kmKom(rec(T1)).erinnerung,rec(T1).status].join()}") == '0,2,true,geplant', 'Kein zweites Mal, beim Termin vermerkt, er bleibt geplant')
+    soll(await g.js("async()=>{var e=rec(T1);e.termin=Object.assign({},e.termin,{zeit:'16:00'});touch(e,{now:true,keepStatus:true});TA.ruhe=1800000;TA.am=0;var a=await taLauf();e.updatedAt-=1800000;TA.am=0;return [a,await taLauf(),/16:00/.test(POST[2].text)].join()}") == '0,1,true', 'Termin verschoben: eine halbe Stunde später neue Erinnerung mit der neuen Zeit')
+    soll(await g.js("async()=>{TA.ruhe=0;taSetze({geraet:'x'});neuT('6','f@kunde.example',1);TA.am=0;return [await taLauf(),POST.length].join()}") == '0,3', 'Nur das gewählte Gerät sendet')
+
+PRUEFUNGEN = [rechnung, briefe, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, backup, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, boese_eingaben]
 async def main():
     schlecht, t0 = [], time.time(); shutil.rmtree(BILDER, ignore_errors=True); print('Geprüft wird', APP, '\n')
     async with async_playwright() as p:
@@ -308,7 +395,7 @@ async def main():
             if NUR and f.__name__ != NUR: continue
             for versuch in (1, 2):                       # ein zweiter Versuch, falls der Rechner gerade langsam war
                 print('■ %s%s' % (f.__doc__, '' if versuch == 1 else ' (zweiter Versuch)'), flush=True); geraete, basis = [], tempfile.mkdtemp(prefix='pruefung_'); t = time.time()
-                async def neu(breite=412, hinweis=False): g = Geraet(p, os.path.join(basis, 'g%d' % len(geraete))); g.hinweis = hinweis; geraete.append(g); return await g.an(breite)
+                async def neu(breite=412, hinweis=False, alt=False): g = Geraet(p, os.path.join(basis, 'g%d' % len(geraete))); g.hinweis, g.alt = hinweis, alt; geraete.append(g); return await g.an(breite)
                 try:
                     await f(neu); js = [x for g in geraete for x in g.fehler]; soll(not js, 'Keine Programmfehler' if not js else 'Programmfehler: ' + ' | '.join(js[:3])); gut = True
                 except Exception as e:

@@ -17,7 +17,7 @@ Una giornata di lavoro
 • Controllare le registrazioni proposte dall’app e accettarle con un clic
 
 Lettura delle ricevute
-Scegli una fattura o una ricevuta come immagine o PDF: l’app legge QR-fatture, fatture elettroniche e molti scontrini senza Internet. Tu controlli e registri.
+Fotografa o scansiona uno scontrino o una fattura cartacea: l’app legge da sola negozio, data, importi e IVA, sul tuo computer, senza IA e senza Internet. Anche QR-fatture, fatture elettroniche e PDF. Tu controlli e registri.
 
 I tuoi dati restano da te
 Tutto è salvato cifrato sul tuo computer. L’editore non gestisce alcun cloud e non ha porte nascoste. Più dispositivi si sincronizzano con codice QR, con un file o con il tuo spazio web, dove tutto resta cifrato.
@@ -34,7 +34,7 @@ L’app è di pubblico dominio e il codice sorgente è completamente aperto. È 
 
 ## Novità di questa versione
 
-Fatture, preventivi, solleciti e tutti gli altri PDF partono direttamente dall’app via e-mail al cliente. Contabilità con proposte: l’app propone le registrazioni da fatture, pagamenti e spese. Lettura delle ricevute: QR-fatture, fatture elettroniche, PDF e scontrini, anche direttamente dall’e-mail. Importazione dell’estratto conto (camt.053). Lettere, solleciti e documenti rivisti in tutte le 32 lingue, guide rinnovate.
+Ricevute cartacee: l’app legge scontrini e fatture da una foto o una scansione, sul dispositivo, senza IA e senza Internet, in sette sistemi di scrittura. Se lo desideri, i promemoria degli appuntamenti partono da soli verso i clienti, nella loro lingua. Ore, spese, bilancio, etichette e file Excel sono nella lingua dell’app. Dalle ultime versioni: invio diretto di fatture e di ogni altro PDF via e-mail, contabilità con proposte, importazione dell’estratto conto (camt.053).
 
 ## Caratteristiche del prodotto
 
@@ -43,7 +43,7 @@ Fatture, preventivi, solleciti e tutti gli altri PDF partono direttamente dall�
 - Fatture, offerte e solleciti in PDF, con sezione di pagamento QR svizzera
 - Abbinamento dei pagamenti con il file della banca (camt.053 e camt.054)
 - Contabilità con proposte, bilancio e conto economico
-- Lettura di ricevute e fatture dei fornitori, anche senza Internet
+- Lettura di scontrini e fatture dei fornitori da foto, scansione o PDF, senza Internet
 - Fattura elettronica (UBL, ZUGFeRD, FatturaPA)
 - Il tuo account e-mail nell’app: invio diretto delle fatture, modelli nella lingua del cliente
 - Orari di lavoro, spese e ruoli per il team

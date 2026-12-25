@@ -17,7 +17,7 @@ How the day goes
 • Check the bookkeeping entries the app suggests and accept them with one click
 
 Reads receipts
-Choose an invoice or receipt as a picture or PDF: the app reads Swiss QR-bills, e-invoices and many till receipts without internet. You check and book.
+Take a photo or scan of a till receipt or paper invoice: the app reads the shop, date, amounts and VAT by itself, on your computer, without AI and without internet. Swiss QR-bills, e-invoices and PDFs work too. You check and book.
 
 Your data stays with you
 Everything is stored encrypted on your computer. The publisher runs no cloud and has no back door. Several devices sync by QR code, by file or through your own web space, where only encrypted data is stored.
@@ -34,7 +34,7 @@ The app is in the public domain and its complete source code is open. It is a to
 
 ## What’s new in this version
 
-Invoices, quotations, reminders and every other PDF go straight from the app to the customer by email. Bookkeeping with suggestions: the app proposes the entries from invoices, payments and expenses. Reads receipts: QR-bills, e-invoices, PDFs and till receipts, also straight from an email. Imports the bank statement (camt.053). Letters, reminders and documents revised in all 32 languages, new guides.
+Paper receipts: the app reads till receipts and invoices from a photo or scan, on the device, without AI and without internet, in seven scripts. If you wish, appointment reminders go out to customers by themselves, in their language. Time sheets, expenses, balance sheet, labels and Excel files come in the language of the app. From the last versions: send invoices and every other PDF straight by email, bookkeeping with suggestions, bank statement import (camt.053).
 
 ## Product features
 
@@ -43,9 +43,9 @@ Invoices, quotations, reminders and every other PDF go straight from the app to 
 - Invoices, quotes and reminders as PDF, with the Swiss QR payment slip
 - Payment matching with the bank file (camt.053 and camt.054)
 - Bookkeeping with suggestions, balance sheet and income statement
-- Reads receipts and supplier invoices, even without internet
+- Reads till receipts and supplier invoices from a photo, scan or PDF, without internet
 - E-invoicing (UBL, ZUGFeRD, FatturaPA)
-- Your own email account in the app: send invoices directly, templates in the customer’s language
+- Your own email account in the app: send invoices directly, remind customers of appointments automatically
 - Time tracking, expenses and roles for the team
 - Encrypted sync with phone, tablet and other computers
 - Encrypted team messenger through your own web space

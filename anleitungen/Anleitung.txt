@@ -1,6 +1,6 @@
-DAVID’S APP 2.29.2 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.30.0 – AUSFÜHRLICHE ANLEITUNG
 ========================================
-Stand: 24. Dezember 2026
+Stand: 25. Dezember 2026
 
 Inhalt
   1.  Was ist David’s APP? Für wen ist sie?
@@ -112,6 +112,7 @@ Mac (Vorschau)
     Intel.
   • Nicht bei Apple beglaubigt: beim ersten Öffnen einmal
     bestätigen (Kapitel 5).
+  • Belege vom Foto lesen und PDF in der App ansehen: ab macOS 13.3.
 
 Browser (PC, Mac, Linux)
   • Aktuelles Chrome oder Microsoft Edge.
@@ -560,6 +561,21 @@ E-Mail und SMS an Kunden (ab 2.17)
   • Startseite «Zu benachrichtigen»: Termine der nächsten 14 Tage
     bestätigen und am Vortag erinnern; «Erledigt», wenn schon
     telefoniert.
+  • Terminerinnerungen von selbst (ab 2.30, zuerst aus): Kunden mit
+    E-Mail-Adresse bekommen am Arbeitstag vor dem Termin eine
+    Erinnerung, in ihrer Sprache und mit Kalendereintrag; für Montag
+    also schon ab Freitag. Der Admin schaltet das unter E-Mail ›
+    Einstellungen › Terminerinnerungen ein und wählt das Konto.
+    Gesendet wird nur von diesem einen Gerät, sobald die App dort
+    offen und entsperrt ist, zwischen 8 und 20 Uhr und frühestens
+    eine halbe Stunde nach der letzten Änderung am Termin. Jede
+    Erinnerung geht einmal hinaus und steht unter «Gesendet». Wird
+    der Termin verschoben, geht eine neue hinaus. Soll jemand keine
+    bekommen: auf «Heute» beim Termin «Erledigt» antippen.
+    Werkstattreparaturen sind ausgenommen, weil der Kunde dort meist
+    nicht dabei ist.
+  • Vorlagen anpassen (Admin): E-Mail › Einstellungen › «Vorlagen für
+    E-Mails», ab 2.30 in jeder Sprache.
   • Rundschreiben: eine E-Mail an viele Kunden als Blindkopie in
     Paketen zu 40 Adressen (Werbung nur an Kunden mit Zustimmung).
     Jedes Paket geht mit «Senden» direkt über das angemeldete Konto
@@ -705,6 +721,9 @@ Zeiterfassung
 Weitere Funktionen
   Kalender, Pendenzen (Rückruf, Support, Reklamation mit Frist),
   Spesen, Katalog (Produkte und Dienstleistungen).
+  Spesen: Menü › Spesen › «Spese erfassen». Zuerst die Quittung
+  fotografieren: Betrag, Datum und Geschäft liest die App vom Foto
+  (ab 2.30). Kurz prüfen, Kategorie wählen, speichern.
 
 
 13. BÜRO: AUFWAND, RECHNUNG, ZAHLUNGEN, BUCHHALTUNG
@@ -741,13 +760,24 @@ Buchhaltung mit Vorschlägen (ab 2.28, nur Admin)
     (Betrag, Storno, Zahlung zurückgesetzt), schlägt die App die
     Korrektur vor. Nichts wird doppelt gebucht.
   • Beleg erfassen: «Beleg fotografieren» (Handy) oder «Datei
-    wählen», auch mehrere auf einmal. Ohne Internet liest die App
-    QR-Rechnungen (Schweiz), GiroCodes, Kassenbelege mit Code
-    (Deutschland, Österreich, Spanien), E-Rechnungen (UBL, CII,
-    ZUGFeRD, FatturaPA) und den Text in PDF-Rechnungen. Du prüfst
-    jede Angabe und wählst das Konto; beim nächsten Mal kennt die
-    App den Lieferanten. Der Beleg bleibt verschlüsselt bei der
-    Buchung («Beleg ansehen»).
+    wählen», auch mehrere auf einmal. Die App liest auf dem Gerät,
+    ohne Internet und ohne KI:
+      - Kassenzettel und Rechnungen auf Papier (ab 2.30), auch
+        eingescannte PDFs
+      - QR-Rechnungen (Schweiz), GiroCodes, Kassenbelege mit Code
+        (Deutschland, Österreich, Spanien)
+      - E-Rechnungen (UBL, CII, ZUGFeRD, FatturaPA)
+      - den Text in PDF-Rechnungen, in allen 32 Sprachen
+    Du prüfst jede Angabe und wählst das Konto; beim nächsten Mal
+    kennt die App den Lieferanten. Der Beleg bleibt verschlüsselt
+    bei der Buchung («Beleg ansehen»).
+  • So gelingt das Foto: Zettel flach hinlegen, gutes Licht, ganz im
+    Bild. Schräg und mit etwas Schatten geht auch. Die Schrift
+    erkennt die App selbst: lateinisch, kyrillisch, arabisch, Hindi,
+    chinesisch, japanisch oder thailändisch. Dauert es zu lange:
+    «Von Hand ausfüllen». Blasse, zerknitterte oder von Hand
+    geschriebene Belege liest sie nicht zuverlässig: Jede Angabe mit
+    dem Beleg vergleichen.
   • Rechnung per E-Mail: in der E-Mail «In die Buchhaltung».
   • Offene Lieferantenrechnungen stehen mit Fälligkeit in einer
     Liste. «Bezahlt» bucht die Zahlung; ist es weniger, bucht die
@@ -758,7 +788,8 @@ Buchhaltung mit Vorschlägen (ab 2.28, nur Admin)
     vergleicht den Saldo der Bank mit der Buchhaltung.
   • Einstellungen (Link bei den Vorschlägen): ab wann, welche Konten,
     MWST getrennt buchen oder nicht (Saldosteuersatz, ohne MWST).
-  • KI für Quittungen (freiwillig, aus): liest Quittungen ohne Code.
+  • KI für Quittungen (freiwillig, aus): hilft bei Handschrift und
+    schwierigen Fotos.
     Eigener Rechner mit Ollama (das Bild bleibt im eigenen Netz),
     Claude oder ein anderer Anbieter mit OpenAI-Schnittstelle (das
     Bild geht dann an diesen Anbieter, es gelten seine Preise und

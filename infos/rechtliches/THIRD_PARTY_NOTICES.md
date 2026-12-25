@@ -11,6 +11,10 @@ Sie stehen unter ihren eigenen, freien Lizenzen. Die Lizenztexte liegen im Ordne
 | zxing-wasm | 3.1.9 | QR-Codes auf Fotos und in PDF lesen (Belege, Einladung) | MIT, © 2023 Ze-Zheng Wu | https://github.com/Sec-ant/zxing-wasm |
 | zxing-cpp (darin enthalten) | – | dasselbe | Apache-2.0, © ZXing authors, Axel Waggershauser und weitere | https://github.com/zxing-cpp/zxing-cpp |
 | jsQR | 1.4.0 | QR-Codes lesen (Kamera, Bilder, Messenger) | Apache-2.0, © Cosmo Wolfe | https://github.com/cozmo/jsQR |
+| Tesseract OCR | 5 | Texterkennung für Belege auf Papier, als WebAssembly aus tesseract.js-core | Apache-2.0, © Google Inc., HP Inc. und weitere Tesseract-Autoren | https://github.com/tesseract-ocr/tesseract |
+| tesseract.js-core | 6.1.2 | Tesseract für den Browser gebaut | Apache-2.0, © Jerome Wu und weitere | https://github.com/naptha/tesseract.js-core |
+| tessdata_fast (Netze Latin, Cyrillic, Arabic, Devanagari, HanT, Japanese, Thai) | 4.1 | Schrifterkennung; geändert: ohne Wörterlisten, nur Netz und Zeichensatz | Apache-2.0, © Google Inc. | https://github.com/tesseract-ocr/tessdata_fast |
+| Leptonica, zlib, libpng, libjpeg, libtiff, libwebp, giflib (in tesseract.js-core enthalten) | – | Bilder für Tesseract lesen | BSD-2-Clause, zlib, libpng, IJG, libtiff, BSD-3-Clause, MIT: [Texterkennung.txt](LICENSES/Texterkennung.txt) | http://www.leptonica.org |
 | Unbounded (Schrift, im Messenger) | – | Schriftzug «Funkbox» im Messenger | SIL Open Font License 1.1 | https://github.com/googlefonts/unbounded |
 | Hanken Grotesk (Schrift) | – | Schrift der App | SIL Open Font License 1.1 | https://github.com/marcologous/hanken-grotesk |
 | Cardo (Schrift, Teilmenge) | – | Schrift in Rechnungen und Briefen | SIL Open Font License 1.1, © 2002–2011 David J. Perry | https://scripts.sil.org/cardo |
