@@ -1,5 +1,5 @@
 //! Befehle kp_…: zweite Kopie der Daten (kopie_kern.rs) im Datenordner der App
-//! (Windows: %APPDATA%\io.github.seededshee.servicemappe\zweitkopie, Mac: ~/Library/Application Support/…).
+//! (Windows: %LOCALAPPDATA%\io.github.seededshee.servicemappe\zweitkopie, Mac: ~/Library/Application Support/…).
 //! Jeder Befehl läuft auf einem eigenen Faden, damit das Fenster nie wartet.
 use crate::kopie_kern as kern;
 use std::collections::HashMap;
@@ -10,7 +10,7 @@ async fn faden<T: Send + 'static>(
     app: AppHandle,
     f: impl FnOnce(PathBuf) -> Result<T, String> + Send + 'static,
 ) -> Result<T, String> {
-    let basis = app.path().app_data_dir().map_err(|e| e.to_string())?.join("zweitkopie");
+    let basis = app.path().app_local_data_dir().map_err(|e| e.to_string())?.join("zweitkopie");
     tauri::async_runtime::spawn_blocking(move || f(basis))
         .await
         .map_err(|e| format!("Abgebrochen: {e}"))?

@@ -188,7 +188,7 @@ Wo liegt was?
     «Programme».
   • Daten: geschützter App-Speicher des Benutzers, verschlüsselt.
     Ab 2.32 dazu eine zweite, ebenso verschlüsselte Kopie im Ordner
-    AppData\Roaming\io.github.seededshee.servicemappe.
+    AppData\Local\io.github.seededshee.servicemappe.
 
 Update auf Windows:
   Neue Setup.exe einfach darüber installieren; die Daten bleiben.

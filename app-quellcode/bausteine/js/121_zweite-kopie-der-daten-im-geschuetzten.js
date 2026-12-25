@@ -54,7 +54,7 @@ var KOP={stand:'pruefen',n:0,gen:0,gr:0,basis:0,q:Promise.resolve(),warte:[],MAX
     var p=st&&'k'+st.g+'.txt',g=p&&L[p];
     if(st&&g>=st.gr){var e=TD.decode(await NAT.lies(p,Math.max(0,g-60),60)),m=/\["n",(\d+)\]\n$/.exec(e);
       if(m&&+m[1]===this.n0&&this.stand==='pruefen'){this.gen=st.g;this.gr=g;this.basis=st.gr;this.stand='an';for(var x in L)if(/^k\d+\.txt$/.test(x)&&x!==p)await NAT.weg(x);
-        if(this.warte.length)await this.leeren();if(this.gr>Math.max(this.MAX,this.basis*2.5))this.neuPlanen(20000);KOD.planen(6000);return}}
+        if(this.warte.length)await this.leeren();if(this.gr>Math.max(this.MAX,this.basis*2.5)||Math.abs(Date.now()-(st.t||0))>7*864e5)this.neuPlanen(20000);KOD.planen(6000);return}}   /* jede Woche neu: So verschwindet Gelöschtes auch hier, und ein Fehler in der Datei bleibt nicht */
     for(var y in L){var z=/^k(\d+)\.txt$/.exec(y);if(z&&+z[1]>this.gen)this.gen=+z[1]}
     this.stand='neu';this.warte=[];this.neuPlanen(5000)},
   zeilen:function(ops,n){var s='';ops.forEach(function(o){var c=o.store==='meta'?'m':'c';if(o.clear)s+='["0","'+c+'"]\n';else if(o.del!=null)s+=JSON.stringify(['-'+c,o.del])+'\n';else if(o.put.k!=='kop')s+=JSON.stringify([c,o.put])+'\n'});return s+'["n",'+n+']\n'},
@@ -76,7 +76,7 @@ var KOP={stand:'pruefen',n:0,gen:0,gr:0,basis:0,q:Promise.resolve(),warte:[],MAX
     async function raus(){if(!s)return;var u=TE.encode(s);s='';await NAT.schreib(p,u,!erst);erst=false;gr+=u.length}
     try{s+=JSON.stringify(['l',kopMerker()])+'\n';(await DB.alles('meta')).forEach(function(r){if(r.k!=='kop')s+=JSON.stringify(['m',r])+'\n'});
       await DB.jeder('cases',async function(zz){for(var i=0;i<zz.length;i++){s+=JSON.stringify(['c',zz[i]])+'\n';if(s.length>1e6)await raus()}await warteMs(0)});
-      s+='["ende"]\n["n",'+n0+']\n';await raus();var alt=this.gen;await NAT.schreib('stand.json',TE.encode(JSON.stringify({g:g,gr:gr})));
+      s+='["ende"]\n["n",'+n0+']\n';await raus();var alt=this.gen;await NAT.schreib('stand.json',TE.encode(JSON.stringify({g:g,gr:gr,t:Date.now()})));
       this.gen=g;this.gr=this.basis=gr;this.stand='an';this.sammeln=false;try{localStorage.removeItem('davidsapp.kopWeg')}catch(e){}
       if(alt)await NAT.weg('k'+alt+'.txt');await this.leeren();KOD.planen(4000)}
     catch(e){console.warn('Zweite Kopie',e);this.sammeln=false;await NAT.weg(p);if(war){this.stand='an';await this.leeren()}else{this.stand='neu';this.warte=[]}this.neuPlanen(600000)}},

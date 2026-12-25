@@ -4,7 +4,7 @@ import { spawn, execSync } from 'node:child_process';
 import { statfsSync, readdirSync, statSync, rmSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-const EXE = process.env.EXE, PORT = 9334, PW = 'Demo-Pass1!', KOPIE = join(process.env.APPDATA, 'io.github.seededshee.servicemappe', 'zweitkopie'), FUELL = 'C:\\fuell.bin';
+const EXE = process.env.EXE, PORT = 9334, PW = 'Demo-Pass1!', KOPIE = join(process.env.LOCALAPPDATA, 'io.github.seededshee.servicemappe', 'zweitkopie'), FUELL = 'C:\\fuell.bin';
 let schlecht = 0, ws, nr = 0, app; const offen = new Map(), warte = ms => new Promise(r => setTimeout(r, ms));
 const sag = t => console.log(t), soll = (w, t) => { if (!w) schlecht++; sag((w ? '  ✓ ' : '  ✗ ') + t); return !!w; };
 const cdp = (method, params = {}, sek = 120) => new Promise((ja, nein) => { const id = ++nr, z = setTimeout(() => { offen.delete(id); nein(new Error('Keine Antwort: ' + method)); }, sek * 1000); offen.set(id, m => { clearTimeout(z); m.error ? nein(new Error(m.error.message)) : ja(m.result); }); ws.send(JSON.stringify({ id, method, params })); });
