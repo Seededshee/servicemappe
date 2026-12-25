@@ -1,7 +1,8 @@
 # Prüft die App, bevor eine Version entsteht: setzt sie aus den Bausteinen zusammen und bedient sie in einem unsichtbaren Chrome
 # (app-quellcode/tests/pruefen.py: Rechnung, Backup, alte Daten, Einstellungen, Tempo, alle Sprachen, fremde Eingaben).
 # Android, Windows und Mac rufen das vor dem Bauen auf. Schlägt es fehl, entsteht keine Version.
-# Von Hand: Actions › «App prüfen» › Run workflow. Mit «safari» prüft es in der Technik von iPhone und Mac (WebKit).
+# Von Hand: Actions › «App prüfen» › Run workflow. Mit «safari» prüft es in der Technik von iPhone und Mac
+# (WebKit), mit «windows-app» die echte Windows-App (tests/windows-probe.mjs).
 name: App prüfen
 
 on:
@@ -9,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       technik:
-        description: 'leer für Chrome, sonst safari oder safari-mac'
+        description: 'leer für Chrome, sonst safari, safari-mac oder windows-app'
         default: ''
   pull_request:
 
@@ -19,6 +20,7 @@ permissions:
 jobs:
   bedienen:
     name: App bedienen und nachrechnen
+    if: inputs.technik != 'windows-app'
     runs-on: ${{ inputs.technik == 'safari-mac' && 'macos-latest' || 'ubuntu-latest' }}
     timeout-minutes: 45
     steps:
@@ -61,3 +63,28 @@ jobs:
           path: app-quellcode/tests/fehlerbilder/
           if-no-files-found: ignore
           retention-days: 14
+
+  windows-app:
+    name: Windows-App ausprobieren
+    if: inputs.technik == 'windows-app'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: app-quellcode
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: python bausteine/bauen.py
+      - run: rustup update stable --no-self-update && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app-quellcode/src-tauri -> target
+          save-if: false
+      - run: npx --yes @tauri-apps/cli@^2 build --no-bundle
+      - name: Ausprobieren
+        run: EXE="$(cygpath -w "$PWD/src-tauri/target/release/servicemappe.exe")" node tests/windows-probe.mjs
