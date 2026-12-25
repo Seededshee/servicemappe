@@ -5,7 +5,7 @@
    - «Mehr» ist in vier Gruppen geteilt.
    - Die Auftragsnummer ist beim Erfassen schon eingetragen (Vorschlag der App, änderbar), ausser die Firma nummeriert anders.
    - Fenster und Formularwahl zeigen nur, was zur eigenen Arbeit gehört (Einstellungen › Ansicht). */
-(function(){var st=document.createElement('style');st.textContent='.dazu .actions{margin-top:0;gap:8px}.aufunten{margin-top:18px}.aufunten .ameta{margin:0 0 6px!important}';document.head.appendChild(st)})();
+(function(){var st=document.createElement('style');st.textContent='.dazu .actions{margin-top:0;gap:8px}.aufunten{margin-top:18px}.aufunten .ameta{margin:0 0 6px!important}.orow{grid-template-rows:auto auto 1fr}.orow>.who,.orow>.meta{align-self:start}.orow>.side,.cols2 .orow>.side,.calday .orow>.side,.daylist .orow>.side{grid-row:1/4}';document.head.appendChild(st)})();
 function aufOrdnen(meta,ueb){var d=document.createElement('div');d.innerHTML=ueb;try{
   var c=d.querySelector('.cols2'),L=c&&c.children[0],R=c&&c.children[1];if(!L||!R)return meta+ueb;
   var nx=c.querySelector('.card.next');if(nx)L.insertBefore(nx,L.firstChild);

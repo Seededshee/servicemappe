@@ -26,7 +26,7 @@ async function seite() {                      // die Seite der App im WebView (n
   }
   throw new Error('Die App zeigt keine Seite');
 }
-const js = (f, a) => S.evaluate(f, a);
+const js = (f, a) => S.evaluate(typeof f === 'string' && /^(async\s*)?\([\w\s,]*\)\s*=>/.test(f) ? `(${f})()` : f, a);
 const bis = async (f, sek = 60, was = '') => { for (let i = 0; i < sek * 2; i++) { try { const r = await js(f); if (r) return r; } catch (e) {} await warte(500); } throw new Error('Wartet vergeblich: ' + (was || f)); };
 const klick = async s => { await bis(`[...document.querySelectorAll(${JSON.stringify(s)})].some(x=>x.offsetParent)`, 60, s); await js(s => { const e = [...document.querySelectorAll(s)].filter(x => x.offsetParent)[0]; e.scrollIntoView({ block: 'center' }); e.click(); }, s); await warte(400); };
 const setz = (s, w) => js(([s, w]) => { const e = document.querySelector(s); e.focus(); e.value = w; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, [s, w]);
