@@ -225,7 +225,7 @@ L = {
              ('Ṣeto idiyele ati VAT, ba isanwo mu, iwe iwọntunwọnsi',1,0,0),
              ('Awọn olumulo, ile-iṣẹ, ẹda afẹyinti, ile ipamọ, piparẹ, akọọlẹ iṣẹ',1,0,0)],
 'p11_h1': 'Ẹda afẹyinti',
-'p11_p1': '{{Admin › Daten & Archiv}} › [(Backup erstellen)]: deede, fun apẹẹrẹ lọsọọsẹ, ki o si pa faili Backup_….json mọ ni ibi miiran, fun apẹẹrẹ lori USB. Lori ẹrọ tuntun, faili yii ati koodu imupadabọ rẹ mu ohun gbogbo pada; pẹlu koodu ile-iṣẹ, kọkọrọ imupadabọ ni.',
+'p11_p1': '{{Admin › Daten & Archiv}} › [(Backup erstellen)]: deede, fun apẹẹrẹ lọsọọsẹ, ki o si pa faili Backup_….json mọ ni ibi miiran, fun apẹẹrẹ lori USB. Lori ẹrọ tuntun, faili yii ati koodu imupadabọ rẹ mu ohun gbogbo pada; pẹlu koodu ile-iṣẹ, kọkọrọ imupadabọ ni. Ti eto ba pa data rẹ nitori ibi ipamọ fẹrẹ kun, app naa yoo da a pada lati inu ẹda keji rẹ lori ẹrọ. Ẹda afẹyinti ṣi ṣe pataki.',
 'p11_h2': 'Ẹya tuntun',
 'p11_p2': '{{Einstellungen › App-Version}}. Awọn ẹya ti a buwọlu pẹlu kọkọrọ olutẹjade nikan ni a le fi sori ẹrọ. Lẹhinna imuṣiṣẹpọ pin ẹya naa si gbogbo ẹrọ. Nibẹ ni [(App für andere Geräte)] ti fi awọn igbasilẹ han fun Android, Windows ati Mac.',
 'p11_h3': 'Iwe aabo',

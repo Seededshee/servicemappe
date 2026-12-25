@@ -225,7 +225,7 @@ L = {
              ('Ịtọ ọnụahịa na VAT, ijikọ ụgwọ, nguzozi',1,0,0),
              ('Ndị ọrụ ngwa, ụlọ ọrụ, ndabere, ebe nchekwa, ihichapụ, ndekọ',1,0,0)],
 'p11_h1': 'Ndabere',
-'p11_p1': '{{Admin › Daten & Archiv}} › [(Backup erstellen)]: oge niile, dịka kwa izu, ma debe faịlụ Backup_….json n’ebe ọzọ, dịka na USB. Na ngwaọrụ ọhụrụ, faịlụ a na koodu mgbake gị na-eweghachi ihe niile; ya na koodu ụlọ ọrụ, ọ bụ igodo mgbake.',
+'p11_p1': '{{Admin › Daten & Archiv}} › [(Backup erstellen)]: oge niile, dịka kwa izu, ma debe faịlụ Backup_….json n’ebe ọzọ, dịka na USB. Na ngwaọrụ ọhụrụ, faịlụ a na koodu mgbake gị na-eweghachi ihe niile; ya na koodu ụlọ ọrụ, ọ bụ igodo mgbake. Ọ bụrụ na sistemụ ehichapụ data n’ihi na ebe nchekwa fọrọ nke nta ka o jupụta, app ga-eweghachi ya site n’otu nke abụọ ya na ngwaọrụ. Ndabere ka dị mkpa.',
 'p11_h2': 'Ụdị ọhụrụ',
 'p11_p2': '{{Einstellungen › App-Version}}. Naanị ụdị ejiri igodo onye mbipụta binye aka ka enwere ike itinye. Mgbe ahụ nhazi ọnụ na-ekesa ụdị ahụ na ngwaọrụ niile. N’ebe ahụ [(App für andere Geräte)] na-egosi nbudata maka Android, Windows na Mac.',
 'p11_h3': 'Akwụkwọ nchekwa',

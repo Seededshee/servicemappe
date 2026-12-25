@@ -150,7 +150,7 @@ async function main() {
   });
   await abschnitt('Drehen und Zurück-Taste', async () => {
     await zu(); if (!(await js('Auth.unlocked'))) await entsperren(); await js("()=>{S.stack=[];navTo('dash');openDialog('<h2>Probe</h2><textarea id=\"prTxt\"></textarea><div class=\"foot\"><button class=\"btn\" data-act=\"dlg-close\">Zu</button></div>')}"); await setz('#prTxt', 'halb getippt');
-    sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 1'); await warte(2500); soll(await js("innerWidth>innerHeight&&!!document.querySelector('#prTxt')&&document.querySelector('#prTxt').value==='halb getippt'"), 'Quer gedreht: Fenster und Text sind noch da'); bild('quer');
+    sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 1'); await warte(2500); await bis('innerWidth>innerHeight', 20).catch(() => 0); soll(await js("innerWidth>innerHeight&&!!document.querySelector('#prTxt')&&document.querySelector('#prTxt').value==='halb getippt'"), 'Quer gedreht: Fenster und Text sind noch da'); bild('quer');
     sh('settings put system user_rotation 0'); await warte(2000); soll(await js("innerWidth<innerHeight&&(document.querySelector('#prTxt')||{}).value==='halb getippt'"), 'Zurück gedreht: Text ist noch da');
     sh('input keyevent 4'); await warte(1200); if (await js("!!document.querySelector('#prTxt')")) { sh('input keyevent 4'); await warte(1200); } soll(await js("!document.querySelector('#prTxt')&&Auth.unlocked"), 'Zurück-Taste schliesst das Fenster, die App bleibt offen'); await zu();
   });

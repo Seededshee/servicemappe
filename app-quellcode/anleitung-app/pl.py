@@ -224,7 +224,7 @@ L = {
              ('Ustalanie cen i VAT, uzgadnianie płatności, bilans',1,0,0),
              ('Użytkownicy, firma, kopia zapasowa, archiwum, usuwanie, protokół',1,0,0)],
 'p11_h1': 'Kopia zapasowa',
-'p11_p1': 'Admin › Dane i archiwum › [(Backup erstellen)]: regularnie, np. co tydzień, i przechowuj plik Backup_….json poza firmą, na przykład na pendrivie. Na nowym urządzeniu ten plik i twój kod odzyskiwania przywracają wszystko, a przy kodach firmy klucz odzyskiwania.',
+'p11_p1': 'Admin › Dane i archiwum › [(Backup erstellen)]: regularnie, np. co tydzień, i przechowuj plik Backup_….json poza firmą, na przykład na pendrivie. Na nowym urządzeniu ten plik i twój kod odzyskiwania przywracają wszystko, a przy kodach firmy klucz odzyskiwania. Jeśli system usunie dane, bo pamięć jest prawie pełna, aplikacja przywróci je z drugiej kopii na urządzeniu. Kopia zapasowa jest nadal potrzebna.',
 'p11_h2': 'Nowa wersja',
 'p11_p2': 'Ustawienia › Wersja aplikacji. Instalować można tylko wersje podpisane kluczem wydawcy. Synchronizacja rozsyła potem wersję na wszystkie urządzenia. Tam [(App für andere Geräte)] pokazuje pliki do pobrania dla Androida, Windows i Maca.',
 'p11_h3': 'Ulotka bezpieczeństwa',

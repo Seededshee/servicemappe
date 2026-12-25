@@ -224,7 +224,7 @@ L = {
              ('Ukusetha amanani ne-VAT, ukuxhumanisa izinkokhelo, ibhalansishidi',1,0,0),
              ('Abasebenzisi, inkampani, isipele, ingobo yomlando, ukususa, irekhodi',1,0,0)],
 'p11_h1': 'Isipele',
-'p11_p1': 'Admin › Idatha nengobo yomlando › [(Backup erstellen)]: njalo, isb. masonto onke, futhi ugcine ifayela Backup_….json kwenye indawo, isibonelo ku-USB. Kudivayisi entsha leli fayela nekhodi yakho yokubuyisela kubuyisa konke; ngamakhodi enkampani, ukhiye wokubuyisela.',
+'p11_p1': 'Admin › Idatha nengobo yomlando › [(Backup erstellen)]: njalo, isb. masonto onke, futhi ugcine ifayela Backup_….json kwenye indawo, isibonelo ku-USB. Kudivayisi entsha leli fayela nekhodi yakho yokubuyisela kubuyisa konke; ngamakhodi enkampani, ukhiye wokubuyisela. Uma isistimu isusa idatha ngoba isitoreji sesicishe sagcwala, i-app iyayibuyisela ivela ekhophini yayo yesibili kudivayisi. Isipele sisadingeka.',
 'p11_h2': 'Inguqulo entsha',
 'p11_p2': 'Izilungiselelo › Inguqulo ye-app. Kungafakwa kuphela izinguqulo ezisayinwe ngokhiye womshicileli. Ukuvumelanisa bese kusabalalisa inguqulo kuwo wonke amadivayisi. Lapho [(App für andere Geräte)] ibonisa okulandwayo kwe-Android, i-Windows ne-Mac.',
 'p11_h3': 'Ishidi lokuphepha',

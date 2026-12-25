@@ -224,7 +224,7 @@ L = {
              ('Set prices and VAT, match payments, balance sheet',1,0,0),
              ('Users, company, backup, archive, deletion, log',1,0,0)],
 'p11_h1': 'Backup',
-'p11_p1': 'Admin › Data & archive › [(Backup erstellen)]: regularly, e.g. every week, and keep the file Backup_….json off-site, for example on a USB stick. On a new device this file and your recovery code bring everything back; with company codes it is the recovery key.',
+'p11_p1': 'Admin › Data & archive › [(Backup erstellen)]: regularly, e.g. every week, and keep the file Backup_….json off-site, for example on a USB stick. On a new device this file and your recovery code bring everything back; with company codes it is the recovery key. If the system deletes the data because the storage is almost full, the app restores it from its second copy on the device. You still need the backup.',
 'p11_h2': 'New version',
 'p11_p2': 'Settings › App version. Only versions signed with the publisher’s key can be installed. Sync then distributes the version to all devices. There, [(App für andere Geräte)] shows the downloads for Android, Windows and Mac.',
 'p11_h3': 'Security sheet',

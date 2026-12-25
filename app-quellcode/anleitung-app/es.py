@@ -225,7 +225,7 @@ L = {
              ('Fijar precios e IVA, conciliar pagos, balance',1,0,0),
              ('Usuarios, empresa, copia de seguridad, archivo, borrado, registro',1,0,0)],
 'p11_h1': 'Copia de seguridad',
-'p11_p1': '{{Admin › Daten & Archiv}} › [(Backup erstellen)]: con regularidad, p. ej. cada semana, y guarda el archivo Backup_….json fuera de la empresa, por ejemplo en una memoria USB. En un dispositivo nuevo, este archivo y tu código de recuperación lo devuelven todo; con los códigos de la empresa, la llave de recuperación.',
+'p11_p1': '{{Admin › Daten & Archiv}} › [(Backup erstellen)]: con regularidad, p. ej. cada semana, y guarda el archivo Backup_….json fuera de la empresa, por ejemplo en una memoria USB. En un dispositivo nuevo, este archivo y tu código de recuperación lo devuelven todo; con los códigos de la empresa, la llave de recuperación. Si el sistema borra los datos porque la memoria está casi llena, la app los recupera de su segunda copia en el dispositivo. La copia de seguridad sigue siendo necesaria.',
 'p11_h2': 'Nueva versión',
 'p11_p2': '{{Einstellungen › App-Version}}. Solo se pueden instalar versiones firmadas con la clave del editor. Después la sincronización reparte la versión a todos los dispositivos. Allí, [(App für andere Geräte)] muestra las descargas para Android, Windows y Mac.',
 'p11_h3': 'Hoja de seguridad',

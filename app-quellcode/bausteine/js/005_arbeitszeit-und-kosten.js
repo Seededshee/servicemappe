@@ -528,7 +528,9 @@ function dbSchreiben(idb,stores,fn,streng){return new Promise(function(res,rej){
 var DB=Object.assign(dbNeu('servicemappe-faelle',2,function(d){
     if(!d.objectStoreNames.contains('cases'))d.createObjectStore('cases',{keyPath:'id'});
     if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta',{keyPath:'k'})}),{ohne:false,ram:new Map(),   /* ram: Konten und Schlüssel, wie sie in der Datenbank stehen */
-  open:async function(){
+  bereit:false,   /* erst nach dem Öffnen (und Zurückholen) zeigt die App die Anmeldung */
+  open:async function(){try{return await this.oeffnen()}finally{this.bereit=true}},
+  oeffnen:async function(){
     if(typeof indexedDB==='undefined'||!indexedDB){this.ohne=true;return false}
     for(var i=0;i<4;i++){if(await this.einmal()){await this.lsHolen();lsSet('servicemappe.idb','1');var self=this;(await this.alles('meta')).forEach(function(r){self.ram.set(r.k,r)});await KOP.start();return true}await warteMs(300*(i+1))}
     /* noch nie eine Datenbank benutzt (z. B. privates Fenster): wie früher in localStorage */

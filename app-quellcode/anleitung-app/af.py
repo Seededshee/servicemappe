@@ -224,7 +224,7 @@ L = {
              ('Pryse en BTW instel, betalings koppel, balansstaat',1,0,0),
              ('Gebruikers, firma, rugsteun, argief, uitvee, logboek',1,0,0)],
 'p11_h1': 'Rugsteun',
-'p11_p1': 'Admin › Data en argief › [(Backup erstellen)]: gereeld, bv. elke week, en hou die lêer Backup_….json buite die perseel, byvoorbeeld op ’n USB-stokkie. Op ’n nuwe toestel bring hierdie lêer en jou herstelkode alles terug, met die firma se kodes die herstelsleutel.',
+'p11_p1': 'Admin › Data en argief › [(Backup erstellen)]: gereeld, bv. elke week, en hou die lêer Backup_….json buite die perseel, byvoorbeeld op ’n USB-stokkie. Op ’n nuwe toestel bring hierdie lêer en jou herstelkode alles terug, met die firma se kodes die herstelsleutel. As die stelsel die data uitvee omdat die berging amper vol is, haal die app dit terug uit sy tweede kopie op die toestel. Die rugsteun is steeds nodig.',
 'p11_h2': 'Nuwe weergawe',
 'p11_p2': 'Instellings › App-weergawe. Net weergawes wat met die uitgewer se sleutel onderteken is, kan geïnstalleer word. Die sinkronisering versprei die weergawe dan na alle toestelle. Daar wys [(App für andere Geräte)] die aflaaie vir Android, Windows en Mac.',
 'p11_h3': 'Sekuriteitsblad',

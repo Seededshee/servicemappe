@@ -224,7 +224,7 @@ L = {
              ('Fiyat ve KDV belirleme, ödemeleri eşleştirme, bilanço',1,0,0),
              ('Kullanıcılar, şirket, yedek, arşiv, silme, kayıt defteri',1,0,0)],
 'p11_h1': 'Yedek',
-'p11_p1': 'Admin › Veriler ve arşiv › [(Backup erstellen)]: düzenli olarak, örneğin her hafta, ve Backup_….json dosyasını başka bir yerde, örneğin bir USB bellekte saklayın. Yeni bir cihazda bu dosya ve kurtarma kodunuz her şeyi geri getirir; firma kodları varsa kurtarma anahtarı.',
+'p11_p1': 'Admin › Veriler ve arşiv › [(Backup erstellen)]: düzenli olarak, örneğin her hafta, ve Backup_….json dosyasını başka bir yerde, örneğin bir USB bellekte saklayın. Yeni bir cihazda bu dosya ve kurtarma kodunuz her şeyi geri getirir; firma kodları varsa kurtarma anahtarı. Bellek neredeyse dolu olduğu için sistem verileri silerse, uygulama onları cihazdaki ikinci kopyasından geri getirir. Yedek yine de gereklidir.',
 'p11_h2': 'Yeni sürüm',
 'p11_p2': 'Ayarlar › Uygulama sürümü. Yalnızca yayıncının anahtarıyla imzalanmış sürümler kurulabilir. Senkronizasyon ardından sürümü tüm cihazlara dağıtır. Orada [(App für andere Geräte)] Android, Windows ve Mac indirmelerini gösterir.',
 'p11_h3': 'Güvenlik sayfası',

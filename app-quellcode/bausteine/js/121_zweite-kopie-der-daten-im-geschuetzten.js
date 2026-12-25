@@ -16,7 +16,8 @@ var NAT={ok:null,art:'',p:null,STUECK:1500000,
   da:function(){try{var T=window.__TAURI_INTERNALS__;return !!(T&&typeof T.invoke==='function')||(capNativ()&&capHat('Filesystem'))}catch(e){return false}},
   start:function(){var self=this;if(self.p)return self.p;return self.p=(async function(){if(!self.da())return self.ok=false;var T=window.__TAURI_INTERNALS__;
       if(T&&typeof T.invoke==='function'){self.art='tauri';self.ok=+(await mitFrist(T.invoke('kp_version'),20000))>=1}
-      else{self.art='cap';await mitFrist(self.schreib('probe.txt',TE.encode('ok')),20000);var b=await self.lies('probe.txt',0,9);self.ok=!!b&&TD.decode(b)==='ok'}
+      else{self.art='cap';try{await mitFrist(self.schreib('probe.txt',TE.encode('ok')),20000);var b=await self.lies('probe.txt',0,9);self.ok=!!b&&TD.decode(b)==='ok'}
+          catch(e){self.ok=Object.keys(await self.liste('')).some(function(n){return /^k\d+\.txt$/.test(n)});if(!self.ok)throw e}}   /* ganz voll: lesen geht trotzdem */
       return self.ok})().catch(function(e){console.warn('Zweite Kopie',e);self.ok=false;return false})},
   ruf:function(m,o){if(this.art==='tauri')return window.__TAURI_INTERNALS__.invoke('kp_'+m,o);o.path=('zweitkopie/'+o.path).replace(/\/$/,'');o.directory='DATA';return capRufen('Filesystem',m,o)},
   schreib:async function(p,u8,an){for(var i=0;i===0||i<u8.length;i+=this.STUECK){var d=b64e(u8.subarray(i,i+this.STUECK)),dazu=!!an||i>0;
@@ -43,9 +44,10 @@ var KOP={stand:'pruefen',n:0,gen:0,gr:0,basis:0,q:Promise.resolve(),warte:[],MAX
   /* gleich nach dem Öffnen der Datenbank */
   start:async function(){this.lsLeer=lsGet('davidsapp.da')!=='1';lsSet('davidsapp.da','1');var k=DB.ram.get('kop'),leer=!DB.ram.has('auth2')&&!DB.ram.has('auth'),self=this;this.n=k?+k.n||0:0;
     if(!NAT.da()){this.stand='aus';try{navigator.storage.persist().then(function(x){DB.fest=x},function(){})}catch(e){}return}
-    if(leer){if(!(await NAT.start())){this.stand='aus';return}
-      if(lsGet('davidsapp.kopWeg')==='1'){try{await NAT.leeren();localStorage.removeItem('davidsapp.kopWeg')}catch(e){console.warn(e)}this.stand='neu';return}
-      try{this.geholt=await this.holen()}catch(e){console.error('Zweite Kopie',e)}}
+    if(leer){if(!this.lsLeer)kopSeite(true);   /* das Gerät war schon in Gebrauch: nicht kurz «noch leer» zeigen */
+      if(!(await NAT.start())){this.stand='aus';kopSeite(false);return}
+      if(lsGet('davidsapp.kopWeg')==='1'){try{await NAT.leeren();localStorage.removeItem('davidsapp.kopWeg')}catch(e){console.warn(e)}this.stand='neu';kopSeite(false);return}
+      try{this.geholt=await this.holen()}catch(e){kopSeite(false);dbSeite('zurückholen',e);await new Promise(function(){})}kopSeite(false)}   /* kein Platz? Dann sagt die App das, statt leer zu beginnen */
     if(lsGet('davidsapp.geholt'))leerSagen(0);
     this.lsLeer=false;this.n0=this.n;this.q=this.q.then(function(){return self.pruefen()}).catch(function(e){console.warn('Zweite Kopie',e);self.stand='neu';self.neuPlanen(60000)})},
   /* Stimmt die Kopie? Nur das Ende der Datei lesen */
@@ -72,14 +74,15 @@ var KOP={stand:'pruefen',n:0,gen:0,gr:0,basis:0,q:Promise.resolve(),warte:[],MAX
     this.plan={wann:wann,t:setTimeout(function(){self.plan=null;self.q=self.q.then(function(){return self.neu()})},ms)}},
   /* ganzer Stand in eine neue Datei; was währenddessen dazukommt, folgt am Schluss */
   neu:async function(){if(!DB.ram.has('auth2')&&!DB.ram.has('auth')||!(await NAT.start()))return;if(this.stand==='an')await this.leeren();
-    var self=this,war=this.stand==='an',g=this.gen+1,p='k'+g+'.txt',gr=0,s='["kopie",1]\n',n0=this.n,erst=true;this.sammeln=true;
+    var self=this,war=this.stand==='an',g=this.gen+1,p='k'+g+'.txt',gr=0,s='["kopie",1]\n',n0=this.n,erst=true;if(LEER.p){this.neuPlanen(8000);return}await DB.lauf(function(){});var idb0=DB.idb,l0=LEER.n;this.sammeln=true;
     async function raus(){if(!s)return;var u=TE.encode(s);s='';await NAT.schreib(p,u,!erst);erst=false;gr+=u.length}
     try{s+=JSON.stringify(['l',kopMerker()])+'\n';(await DB.alles('meta')).forEach(function(r){if(r.k!=='kop')s+=JSON.stringify(['m',r])+'\n'});
       await DB.jeder('cases',async function(zz){for(var i=0;i<zz.length;i++){s+=JSON.stringify(['c',zz[i]])+'\n';if(s.length>1e6)await raus()}await warteMs(0)});
+      if(!idb0||DB.idb!==idb0||LEER.p||LEER.n!==l0)throw new Error('Datenbank währenddessen geleert');   /* sonst ersetzte ein halber Stand die gute Kopie */
       s+='["ende"]\n["n",'+n0+']\n';await raus();var alt=this.gen;await NAT.schreib('stand.json',TE.encode(JSON.stringify({g:g,gr:gr,t:Date.now()})));
       this.gen=g;this.gr=this.basis=gr;this.stand='an';this.sammeln=false;try{localStorage.removeItem('davidsapp.kopWeg')}catch(e){}
       if(alt)await NAT.weg('k'+alt+'.txt');await this.leeren();KOD.planen(4000)}
-    catch(e){console.warn('Zweite Kopie',e);this.sammeln=false;await NAT.weg(p);if(war){this.stand='an';await this.leeren()}else{this.stand='neu';this.warte=[]}this.neuPlanen(600000)}},
+    catch(e){console.warn('Zweite Kopie',e);this.sammeln=false;await NAT.weg(p);if(war){this.stand='an';await this.leeren()}else{this.stand='neu';this.warte=[]}this.neuPlanen(LEER.n!==l0||DB.idb!==idb0?8000:600000)}},
   /* eine Datei lesen: letzter Stand jedes Datensatzes */
   lesen:async function(p){var o={c:new Map(),m:new Map(),l:null,ende:false,n:0},rest='',dec=new TextDecoder();
     await NAT.alles(p,async function(u){rest+=dec.decode(u,{stream:true});var i,a=0;while((i=rest.indexOf('\n',a))>=0){var t=rest.slice(a,i);a=i+1;try{var z=JSON.parse(t)}catch(e){continue}   /* angefangene Zeile */
@@ -90,7 +93,7 @@ var KOP={stand:'pruefen',n:0,gen:0,gr:0,basis:0,q:Promise.resolve(),warte:[],MAX
     kopSeite(true);try{
       for(i=0;i<K.length;i++){var r=await this.lesen(K[i]);if((r.m.has('auth2')||r.m.has('auth'))&&(!o||r.ende)){o=r;if(r.ende)break}}
       if(!o)return null;var F=Array.from(o.c.values()),a2=[];
-      for(i=0;i<F.length;i+=300)await DB.roh(F.slice(i,i+300).map(function(x){return {store:'cases',put:x}}));
+      for(var v=0;v<3;v++){await DB.lauf(function(){});var idb0=DB.idb;for(i=0;i<F.length;i+=300)await DB.roh(F.slice(i,i+300).map(function(x){return {store:'cases',put:x}}));if(DB.idb===idb0)break}
       var f=await KOD.zeilen();this.n=o.n;o.m.forEach(function(x){a2.push({store:'meta',put:x})});a2.push({store:'meta',put:{k:'kop',n:o.n}});await DB.roh(a2);
       /* Auch die Merker sind weg (Ordner des Browsers gelöscht)? Dann ebenfalls zurück, und die App beginnt nochmals */
       if(this.lsLeer&&o.l&&typeof o.l==='object'){for(var k in o.l)if(/^(servicemappe|davidsapp)\./.test(k))lsSet(k,String(o.l[k]));location.reload();await new Promise(function(){})}
@@ -104,6 +107,9 @@ var KOP={stand:'pruefen',n:0,gen:0,gr:0,basis:0,q:Promise.resolve(),warte:[],MAX
 /* Kennung, Name und Stand des Geräts: kleine Merker in localStorage */
 function kopMerker(){var o={},n=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),v=localStorage.getItem(k);
     if(!/^(servicemappe|davidsapp)\./.test(k)||/^(servicemappe\.(entwurf|not|store|boot|cases)|davidsapp\.(kopWeg|geholt|leerAt|da))/.test(k)||v.length>20000||(n+=v.length)>200000)continue;o[k]=v}}catch(e){}return o}
+/* Die Anmeldeseite erscheint erst, wenn die Datenbank offen ist: Vorher sähe das Gerät kurz leer aus, und ein schon getipptes Passwort ginge verloren */
+var renderLockV232=renderLock;
+renderLock=async function(){if(!DB.bereit)return;return renderLockV232.apply(this,arguments)};
 function kopSeite(an){var d=document.getElementById('kopSeite');if(!an){if(d)d.remove();return}if(d||!document.body)return;d=document.createElement('div');d.id='kopSeite';d.setAttribute('role','status');
   d.style.cssText='position:fixed;inset:0;z-index:2147482000;background:var(--bg,#fff);color:var(--ink,#111);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:18px';
   d.textContent=uiWort('Daten werden zurückgeholt …');document.body.appendChild(d)}
@@ -138,13 +144,14 @@ function dbLeer(){if(LEER.p)return LEER.p;
   if(lsGet('davidsapp.da')!=='1'){location.reload();return}   /* Auch die Merker sind weg: Jemand hat die Browserdaten absichtlich gelöscht, dann bleibt es dabei */
   console.error('Die Datenbank wurde von aussen geleert');LEER.p=(async function(){
     var fehlt=0,offen=!!(Sec.key&&Auth.unlocked),mm=[];DAT.war=false;
-    if(!offen&&KOP.stand!=='an'){DB.ram.clear();await storageHeartbeat();await renderLock();return}   /* gesperrt und keine Kopie: Die Anmeldeseite sagt, was zu tun ist */
+    if(!offen){var g=null;if(KOP.stand!=='aus'){await KOP.q;try{g=await KOP.holen()}catch(e){dbSeite('zurückholen',e);return}}
+      if(!g){DB.ram.clear();await storageHeartbeat();await renderLock();return}   /* keine Kopie: Die Anmeldeseite sagt, was zu tun ist */
+      LEER.n++;leerSagen(0);return}
     DB.ram.forEach(function(r){mm.push({store:'meta',put:r})});if(mm.length)await DB.roh(mm);
-    if(offen){Local.q=Local.q.then(async function(){var L=Array.from(Store.cases.values());Hold.list().forEach(function(h){if(h.w)L.push(Hold.wrap(h))});
+    Local.q=Local.q.then(async function(){var L=Array.from(Store.cases.values());Hold.list().forEach(function(h){if(h.w)L.push(Hold.wrap(h))});
         for(var i=0;i<L.length&&Sec.key;i+=60){var Z=await Promise.all(L.slice(i,i+60).map(function(c){return Local.rec(c)}));await DB.roh(Z.map(function(z){return {store:'cases',put:z}}))}}).catch(function(e){console.error(e)});await Local.q;
       var M=Array.from(DAT.da.values()),P=[],j;for(j=0;j<M.length;j++){var m=M[j],s=DAT.merk.get(m.h);if(m.o){m.o=2;P.push(m)}else{DAT.da.delete(m.h);if(s!==undefined)await datAblegen(s,m.q==='srv'?{q:'srv'}:null);else{DAT.fehlt[m.h]=1;fehlt++}}}
-      for(j=0;j<P.length;j+=200){var T=P.slice(j,j+200);await DAT.lauf(function(idb){return dbSchreiben(idb,['m'],function(tx){T.forEach(function(m){tx.objectStore('m').put(m)})})})}}
-    else{await KOP.q;await KOP.holen()}
+      for(j=0;j<P.length;j+=200){var T=P.slice(j,j+200);await DAT.lauf(function(idb){return dbSchreiben(idb,['m'],function(tx){T.forEach(function(m){tx.objectStore('m').put(m)})})})}
     LEER.n++;leerSagen(fehlt)})().catch(function(e){console.error(e)}).then(function(){LEER.p=null});return LEER.p}
 function leerSagen(fehlt){var oft=!fehlt&&Date.now()-(+lsGet('davidsapp.leerAt')||0)<4*36e5;   /* bleibt der Speicher knapp, kommt das alle halbe Stunde: höchstens alle vier Stunden sagen */
   var t='<h2>Speicher fast voll</h2><p>Weil der Speicher dieses Geräts fast voll ist, hat das System die Daten der App gelöscht. Die App hat sie zurückgeholt.</p>'+(fehlt?'<p>Einige Fotos fehlen noch. Die App holt sie beim nächsten Abgleich, falls ein anderes Gerät oder dein Webspace sie hat.</p>':'')+

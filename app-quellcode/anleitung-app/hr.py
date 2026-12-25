@@ -224,7 +224,7 @@ L = {
              ('Određivanje cijena i PDV-a, povezivanje uplata, bilanca',1,0,0),
              ('Korisnici, tvrtka, sigurnosna kopija, arhiva, brisanje, zapisnik',1,0,0)],
 'p11_h1': 'Sigurnosna kopija',
-'p11_p1': 'Admin › Podaci i arhiva › [(Backup erstellen)]: redovito, npr. svaki tjedan, a datoteku Backup_….json čuvaj izvan ureda, primjerice na USB-sticku. Na novom uređaju ova datoteka i tvoj kod za oporavak vraćaju sve, a s kodovima tvrtke ključ za oporavak.',
+'p11_p1': 'Admin › Podaci i arhiva › [(Backup erstellen)]: redovito, npr. svaki tjedan, a datoteku Backup_….json čuvaj izvan ureda, primjerice na USB-sticku. Na novom uređaju ova datoteka i tvoj kod za oporavak vraćaju sve, a s kodovima tvrtke ključ za oporavak. Ako sustav izbriše podatke jer je memorija gotovo puna, aplikacija ih vraća iz svoje druge kopije na uređaju. Sigurnosna kopija i dalje je potrebna.',
 'p11_h2': 'Nova verzija',
 'p11_p2': 'Postavke › Verzija aplikacije. Instalirati se mogu samo verzije potpisane ključem izdavača. Sinkronizacija zatim verziju šalje na sve uređaje. [(App für andere Geräte)] ondje prikazuje preuzimanja za Android, Windows i Mac.',
 'p11_h3': 'Sigurnosni list',

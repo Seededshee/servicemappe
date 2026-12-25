@@ -225,7 +225,7 @@ L = {
              ('Fastsette priser og mva, avstemme betalinger, balanse',1,0,0),
              ('Brukere, firma, sikkerhetskopi, arkiv, sletting, logg',1,0,0)],
 'p11_h1': 'Sikkerhetskopi',
-'p11_p1': '{{Admin › Daten & Archiv}} › [(Backup erstellen)]: jevnlig, f.eks. hver uke, og oppbevar filen Backup_….json utenfor huset, for eksempel på en minnepinne. På en ny enhet henter denne filen og gjenopprettingskoden din alt tilbake, med firmaets koder gjenopprettingsnøkkelen.',
+'p11_p1': '{{Admin › Daten & Archiv}} › [(Backup erstellen)]: jevnlig, f.eks. hver uke, og oppbevar filen Backup_….json utenfor huset, for eksempel på en minnepinne. På en ny enhet henter denne filen og gjenopprettingskoden din alt tilbake, med firmaets koder gjenopprettingsnøkkelen. Sletter systemet dataene fordi minnet er nesten fullt, henter appen dem tilbake fra den andre kopien sin på enheten. Sikkerhetskopien trengs likevel.',
 'p11_h2': 'Ny versjon',
 'p11_p2': '{{Einstellungen › App-Version}}. Bare versjoner som er signert med utgiverens nøkkel, kan installeres. Deretter fordeler synkroniseringen versjonen til alle enheter. Der viser [(App für andere Geräte)] nedlastingene for Android, Windows og Mac.',
 'p11_h3': 'Sikkerhetsark',

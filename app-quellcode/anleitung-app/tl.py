@@ -224,7 +224,7 @@ L = {
              ('Magtakda ng presyo at VAT, itugma ang bayad, balance sheet',1,0,0),
              ('User, kumpanya, backup, archive, pagbura, log',1,0,0)],
 'p11_h1': 'Backup',
-'p11_p1': 'Admin › Datos at archive › [(Backup erstellen)]: regular, hal. bawat linggo, at itago ang file na Backup_….json sa labas ng opisina, halimbawa sa USB stick. Sa bagong device, ibinabalik ng file na ito at ng recovery code mo ang lahat; kung may code ang kompanya, ang recovery key.',
+'p11_p1': 'Admin › Datos at archive › [(Backup erstellen)]: regular, hal. bawat linggo, at itago ang file na Backup_….json sa labas ng opisina, halimbawa sa USB stick. Sa bagong device, ibinabalik ng file na ito at ng recovery code mo ang lahat; kung may code ang kompanya, ang recovery key. Kung buburahin ng system ang data dahil halos puno na ang storage, ibabalik ito ng app mula sa pangalawang kopya nito sa device. Kailangan pa rin ang backup.',
 'p11_h2': 'Bagong bersyon',
 'p11_p2': 'Mga setting › Bersyon ng app. Ang mga bersyong pinirmahan lamang gamit ang key ng publisher ang maii-install. Ipapamahagi ng sync ang bersyon sa lahat ng device. Doon ipinapakita ng [(App für andere Geräte)] ang mga download para sa Android, Windows at Mac.',
 'p11_h3': 'Paalala sa seguridad',

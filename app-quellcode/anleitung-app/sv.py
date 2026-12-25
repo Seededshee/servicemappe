@@ -225,7 +225,7 @@ L = {
              ('Bestämma priser och moms, stämma av betalningar, balans',1,0,0),
              ('Användare, företag, säkerhetskopia, arkiv, radering, logg',1,0,0)],
 'p11_h1': 'Säkerhetskopia',
-'p11_p1': '{{Admin › Daten & Archiv}} › [(Backup erstellen)]: regelbundet, t.ex. varje vecka, och förvara filen Backup_….json utanför huset, till exempel på ett USB-minne. På en ny enhet tar den här filen och din återställningskod tillbaka allt, med företagets koder återställningsnyckeln.',
+'p11_p1': '{{Admin › Daten & Archiv}} › [(Backup erstellen)]: regelbundet, t.ex. varje vecka, och förvara filen Backup_….json utanför huset, till exempel på ett USB-minne. På en ny enhet tar den här filen och din återställningskod tillbaka allt, med företagets koder återställningsnyckeln. Om systemet raderar data för att minnet är nästan fullt återställer appen dem från sin andra kopia på enheten. Säkerhetskopian behövs ändå.',
 'p11_h2': 'Ny version',
 'p11_p2': '{{Einstellungen › App-Version}}. Bara versioner som är signerade med utgivarens nyckel går att installera. Sedan sprider synkroniseringen versionen till alla enheter. Där visar [(App für andere Geräte)] nedladdningarna för Android, Windows och Mac.',
 'p11_h3': 'Säkerhetsblad',

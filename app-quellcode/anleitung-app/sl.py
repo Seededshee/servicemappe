@@ -225,7 +225,7 @@ L = {
              ('Določanje cen in DDV, usklajevanje plačil, bilanca',1,0,0),
              ('Uporabniki, podjetje, varnostna kopija, arhiv, brisanje, dnevnik',1,0,0)],
 'p11_h1': 'Varnostna kopija',
-'p11_p1': '{{Admin › Daten & Archiv}} › [(Backup erstellen)]: redno, npr. vsak teden, datoteko Backup_….json pa hrani zunaj podjetja, na primer na ključku USB. Na novi napravi ta datoteka in tvoja koda za obnovitev vrneta vse, pri kodah podjetja pa ključ za obnovitev.',
+'p11_p1': '{{Admin › Daten & Archiv}} › [(Backup erstellen)]: redno, npr. vsak teden, datoteko Backup_….json pa hrani zunaj podjetja, na primer na ključku USB. Na novi napravi ta datoteka in tvoja koda za obnovitev vrneta vse, pri kodah podjetja pa ključ za obnovitev. Če sistem izbriše podatke, ker je pomnilnik skoraj poln, jih aplikacija obnovi iz svoje druge kopije na napravi. Varnostna kopija je kljub temu potrebna.',
 'p11_h2': 'Nova različica',
 'p11_p2': '{{Einstellungen › App-Version}}. Namestiti je mogoče le različice, podpisane s ključem izdajatelja. Sinhronizacija nato različico razdeli na vse naprave. [(App für andere Geräte)] tam pokaže prenose za Android, Windows in Mac.',
 'p11_h3': 'Varnostni list',

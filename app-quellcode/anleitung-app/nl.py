@@ -225,7 +225,7 @@ L = {
              ('Prijzen en btw vastleggen, betalingen koppelen, balans',1,0,0),
              ('Gebruikers, bedrijf, back-up, archief, verwijderen, logboek',1,0,0)],
 'p11_h1': 'Back-up',
-'p11_p1': '{{Admin › Daten & Archiv}} › [(Backup erstellen)]: regelmatig, bijv. elke week, en het bestand Backup_….json buiten de deur bewaren, bijvoorbeeld op een usb-stick. Op een nieuw apparaat halen dit bestand en je herstelcode alles terug, met bedrijfscodes de herstelsleutel.',
+'p11_p1': '{{Admin › Daten & Archiv}} › [(Backup erstellen)]: regelmatig, bijv. elke week, en het bestand Backup_….json buiten de deur bewaren, bijvoorbeeld op een usb-stick. Op een nieuw apparaat halen dit bestand en je herstelcode alles terug, met bedrijfscodes de herstelsleutel. Verwijdert het systeem de gegevens omdat het geheugen bijna vol is, dan haalt de app ze terug uit haar tweede kopie op het apparaat. De back-up blijft nodig.',
 'p11_h2': 'Nieuwe versie',
 'p11_p2': '{{Einstellungen › App-Version}}. Alleen versies die met de sleutel van de uitgever ondertekend zijn, kunnen worden geïnstalleerd. Daarna verdeelt de synchronisatie de versie over alle apparaten. Daar toont [(App für andere Geräte)] de downloads voor Android, Windows en Mac.',
 'p11_h3': 'Beveiligingsblad',

@@ -224,7 +224,7 @@ L = {
              ('Ho beha ditheko le VAT, ho hokahanya ditefo, bilanse',1,0,0),
              ('Basebedisi, khampani, kopi ya polokeho, polokelo ya dikgale, ho hlakola, rekoto',1,0,0)],
 'p11_h1': 'Kopi ya polokeho',
-'p11_p1': 'Admin › Data le polokelo › [(Backup erstellen)]: kgafetsa, mohl. beke le beke, mme o boloke faele Backup_….json sebakeng se seng, mohlala ho USB. Sesebedisweng se setjha faele ena le khoutu ya hao ya ho kgutlisa di kgutlisa tsohle; ka dikhoutu tsa khampani, senotlolo sa ho kgutlisa.',
+'p11_p1': 'Admin › Data le polokelo › [(Backup erstellen)]: kgafetsa, mohl. beke le beke, mme o boloke faele Backup_….json sebakeng se seng, mohlala ho USB. Sesebedisweng se setjha faele ena le khoutu ya hao ya ho kgutlisa di kgutlisa tsohle; ka dikhoutu tsa khampani, senotlolo sa ho kgutlisa. Haeba sistimi e hlakola data hobane polokelo e se e batla e tletse, app e e kgutlisa ho tswa kopi ya yona ya bobedi sesebedisweng. Kopi ya polokeho e ntse e hlokeha.',
 'p11_h2': 'Phetolelo e ntjha',
 'p11_p2': 'Ditlhophiso › Phetolelo ya app. Ho ka kenngwa feela diphetolelo tse saenilweng ka senotlolo sa mohatisi. Ho lumellanya ebe ho aba phetolelo ho disebediswa tsohle. Moo [(App für andere Geräte)] e bontsha dintho tse jarollwang tsa Android, Windows le Mac.',
 'p11_h3': 'Leqephe la tshireletso',

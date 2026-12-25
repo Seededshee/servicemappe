@@ -224,7 +224,7 @@ L = {
              ('Fixer prix et TVA, rapprocher les paiements, bilan',1,0,0),
              ('Utilisateurs, entreprise, sauvegarde, archives, suppression, journal',1,0,0)],
 'p11_h1': 'Sauvegarde',
-'p11_p1': 'Admin › Données et archives › [(Backup erstellen)] : régulièrement, p. ex. chaque semaine, et conserver le fichier Backup_….json hors des locaux, par exemple sur une clé USB. Sur un nouvel appareil, ce fichier et ton code de récupération restaurent tout ; avec les codes d’entreprise, c’est la clé de récupération.',
+'p11_p1': 'Admin › Données et archives › [(Backup erstellen)] : régulièrement, p. ex. chaque semaine, et conserver le fichier Backup_….json hors des locaux, par exemple sur une clé USB. Sur un nouvel appareil, ce fichier et ton code de récupération restaurent tout ; avec les codes d’entreprise, c’est la clé de récupération. Si le système supprime les données parce que la mémoire est presque pleine, l’app les récupère depuis sa deuxième copie sur l’appareil. La sauvegarde reste nécessaire.',
 'p11_h2': 'Nouvelle version',
 'p11_p2': 'Réglages › Version de l’app. Seules les versions signées avec la clé de l’éditeur peuvent être installées. La synchronisation distribue ensuite la version à tous les appareils. [(App für andere Geräte)] y montre les téléchargements pour Android, Windows et Mac.',
 'p11_h3': 'Aide-mémoire de sécurité',

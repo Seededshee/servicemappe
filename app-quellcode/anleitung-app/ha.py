@@ -225,7 +225,7 @@ L = {
              ('Saita farashi da VAT, daidaita biya, ma’auni',1,0,0),
              ('Masu amfani, kamfani, ajiyar madadi, ma’aji, gogewa, rajista',1,0,0)],
 'p11_h1': 'Ajiyar madadi',
-'p11_p1': '{{Admin › Daten & Archiv}} › [(Backup erstellen)]: a kai a kai, misali kowane mako, kuma ka ajiye fayil ɗin Backup_….json a wani wuri daban, misali a filasha. A sabuwar na’ura wannan fayil da lambar dawowarka suna dawo da komai; da lambobin kamfani, maɓallin dawo da bayanai.',
+'p11_p1': '{{Admin › Daten & Archiv}} › [(Backup erstellen)]: a kai a kai, misali kowane mako, kuma ka ajiye fayil ɗin Backup_….json a wani wuri daban, misali a filasha. A sabuwar na’ura wannan fayil da lambar dawowarka suna dawo da komai; da lambobin kamfani, maɓallin dawo da bayanai. Idan tsarin ya goge bayanai saboda ma’ajiya ta kusa cika, manhajar za ta dawo da su daga kwafinta na biyu a kan na’urar. Duk da haka ana buƙatar ajiyar madadi.',
 'p11_h2': 'Sabuwar siga',
 'p11_p2': '{{Einstellungen › App-Version}}. Siga ce kawai da aka sa hannu da maɓallin mai bugawa ake iya sakawa. Sannan daidaitawa tana raba sigar ga duk na’urori. A can [(App für andere Geräte)] yana nuna abubuwan saukewa don Android, Windows da Mac.',
 'p11_h3': 'Takardar tsaro',

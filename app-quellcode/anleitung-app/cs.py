@@ -225,7 +225,7 @@ L = {
              ('Určovat ceny a DPH, párovat platby, rozvaha',1,0,0),
              ('Uživatelé, firma, záloha, archiv, mazání, protokol',1,0,0)],
 'p11_h1': 'Záloha',
-'p11_p1': '{{Admin › Daten & Archiv}} › [(Backup erstellen)]: pravidelně, např. každý týden, a soubor Backup_….json uschovej mimo firmu, třeba na flash disku. Na novém zařízení vrátí tento soubor a tvůj kód pro obnovení vše, s firemními kódy klíč pro obnovení.',
+'p11_p1': '{{Admin › Daten & Archiv}} › [(Backup erstellen)]: pravidelně, např. každý týden, a soubor Backup_….json uschovej mimo firmu, třeba na flash disku. Na novém zařízení vrátí tento soubor a tvůj kód pro obnovení vše, s firemními kódy klíč pro obnovení. Smaže-li systém data, protože je úložiště téměř plné, aplikace je obnoví ze své druhé kopie v zařízení. Záloha je přesto potřeba.',
 'p11_h2': 'Nová verze',
 'p11_p2': '{{Einstellungen › App-Version}}. Nainstalovat lze jen verze podepsané klíčem vydavatele. Synchronizace pak verzi rozdá na všechna zařízení. [(App für andere Geräte)] tam ukáže soubory ke stažení pro Android, Windows a Mac.',
 'p11_h3': 'Bezpečnostní list',

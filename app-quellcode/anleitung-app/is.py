@@ -225,7 +225,7 @@ L = {
              ('Ákveða verð og VSK, stemma af greiðslur, efnahagur',1,0,0),
              ('Notendur, fyrirtæki, afrit, safn, eyðing, skrá',1,0,0)],
 'p11_h1': 'Afrit',
-'p11_p1': '{{Admin › Daten & Archiv}} › [(Backup erstellen)]: reglulega, t.d. vikulega, og geymdu skrána Backup_….json utan fyrirtækisins, til dæmis á USB-lykli. Á nýju tæki sækja þessi skrá og endurheimtarkóðinn þinn allt aftur, með kóðum fyrirtækisins endurheimtarlykillinn.',
+'p11_p1': '{{Admin › Daten & Archiv}} › [(Backup erstellen)]: reglulega, t.d. vikulega, og geymdu skrána Backup_….json utan fyrirtækisins, til dæmis á USB-lykli. Á nýju tæki sækja þessi skrá og endurheimtarkóðinn þinn allt aftur, með kóðum fyrirtækisins endurheimtarlykillinn. Ef kerfið eyðir gögnunum vegna þess að minnið er næstum fullt sækir appið þau úr öðru eintaki sínu á tækinu. Afritið er samt nauðsynlegt.',
 'p11_h2': 'Ný útgáfa',
 'p11_p2': '{{Einstellungen › App-Version}}. Aðeins er hægt að setja upp útgáfur sem eru undirritaðar með lykli útgefandans. Síðan dreifir samstillingin útgáfunni á öll tæki. [(App für andere Geräte)] sýnir þar niðurhal fyrir Android, Windows og Mac.',
 'p11_h3': 'Öryggisblað',

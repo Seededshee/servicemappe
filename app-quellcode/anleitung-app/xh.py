@@ -224,7 +224,7 @@ L = {
              ('Ukumisela amaxabiso ne-VAT, ukudibanisa iintlawulo, ibhalansi',1,0,0),
              ('Abasebenzisi, inkampani, ikopi yogcino, uvimba, ukucima, irekhodi',1,0,0)],
 'p11_h1': 'Ikopi yogcino',
-'p11_p1': 'Admin › Idatha novimba › [(Backup erstellen)]: rhoqo, umz. veki nganye, uze ugcine ifayile Backup_….json kwenye indawo, umzekelo kwi-USB. Kwidivayisi entsha le fayile nekhowudi yakho yokubuyisela zibuyisela yonke into; ngeekhowudi zenkampani, isitshixo sokubuyisela.',
+'p11_p1': 'Admin › Idatha novimba › [(Backup erstellen)]: rhoqo, umz. veki nganye, uze ugcine ifayile Backup_….json kwenye indawo, umzekelo kwi-USB. Kwidivayisi entsha le fayile nekhowudi yakho yokubuyisela zibuyisela yonke into; ngeekhowudi zenkampani, isitshixo sokubuyisela. Ukuba inkqubo icima iinkcukacha kuba indawo yokugcina iphantse yazala, i-app iyazibuyisa ikwikopi yayo yesibini kwidivayisi. Ikopi yogcino isafuneka.',
 'p11_h2': 'Inguqulelo entsha',
 'p11_p2': 'Iisetingi › Inguqulelo ye-app. Kunokufakwa kuphela iinguqulelo ezityikitywe ngesitshixo sompapashi. Ukuvumelanisa ke kusasaza inguqulelo kuzo zonke iidivayisi. Apho [(App für andere Geräte)] ibonisa okukhutshelwayo kwe-Android, i-Windows ne-Mac.',
 'p11_h3': 'Iphepha lokhuseleko',

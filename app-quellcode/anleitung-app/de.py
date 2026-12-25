@@ -225,7 +225,7 @@ L = {
              ('Preise und MWST festlegen, Zahlungen abgleichen, Bilanz',1,0,0),
              ('Benutzer, Firma, Backup, Archiv, Löschung, Protokoll',1,0,0)],
 'p11_h1': 'Backup',
-'p11_p1': 'Admin › Daten & Archiv › [(Backup erstellen)]: regelmässig, z. B. jede Woche, und die Datei Backup_….json ausser Haus aufbewahren, etwa auf einem USB-Stick. Auf einem neuen Gerät bringen diese Datei und dein Wiederherstellungscode alles zurück, mit eigenen Codes der Wiederherstellungsschlüssel.',
+'p11_p1': 'Admin › Daten & Archiv › [(Backup erstellen)]: regelmässig, z. B. jede Woche, und die Datei Backup_….json ausser Haus aufbewahren, etwa auf einem USB-Stick. Auf einem neuen Gerät bringen diese Datei und dein Wiederherstellungscode alles zurück, mit eigenen Codes der Wiederherstellungsschlüssel. Löscht das System die Daten, weil der Speicher fast voll ist, holt die App sie aus ihrer zweiten Kopie auf dem Gerät zurück. Das Backup braucht es trotzdem.',
 'p11_h2': 'Neue Version',
 'p11_p2': 'Einstellungen › App-Version. Es lassen sich nur Versionen installieren, die mit dem Schlüssel des Herausgebers unterschrieben sind. Danach verteilt der Abgleich die Version auf alle Geräte. [(App für andere Geräte)] zeigt dort die Downloads für Android, Windows und Mac.',
 'p11_h3': 'Sicherheits-Merkblatt',

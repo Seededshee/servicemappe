@@ -21,7 +21,7 @@ async function starten() {
 const beenden = async () => { try { ws.close(); } catch (e) {} try { execSync(`taskkill /PID ${app.pid} /T /F`, { stdio: 'ignore' }); } catch (e) {} await warte(2500); };
 const setz = (s, w) => js(([s, w]) => { const e = document.querySelector(s); e.focus(); e.value = w; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, [s, w]);
 const klick = async s => { await bis(`[...document.querySelectorAll(${JSON.stringify(s)})].some(x=>x.offsetParent)`); await js(s => [...document.querySelectorAll(s)].filter(x => x.offsetParent)[0].click(), s); await warte(300); };
-const anmelden = async () => { await bis("!!(document.querySelector('#pw')||{}).offsetParent", 90); await setz('#pw', PW); await js("document.querySelector('[data-act=\"unlock\"]').click()"); await bis('Auth.unlocked', 120); await warte(1500); };
+const anmelden = async () => { await bis("typeof DB!=='undefined'&&DB.bereit&&!!(document.querySelector('#pw')||{}).offsetParent", 90); await warte(1500); await setz('#pw', PW); await js("document.querySelector('[data-act=\"unlock\"]').click()"); await bis('Auth.unlocked', 120); await warte(1500); };
 const dateien = o => existsSync(join(KOPIE, o)) ? readdirSync(join(KOPIE, o)).filter(n => statSync(join(KOPIE, o, n)).isFile()) : [];
 const kopie = () => js("JSON.stringify({stand:KOP.stand,n:KOP.n,mb:Math.round(KOP.gr/1e5)/10,fotos:Array.from(DAT.da.values()).filter(m=>m.o).length,leer:LEER.n})");
 const zahl = () => js("(async()=>[(await DB.all('cases')).length,(await DB.all('meta')).length,await DAT.lauf(idb=>dbAnfrage(idb.transaction('m','readonly').objectStore('m').count()))])()");

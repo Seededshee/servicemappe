@@ -225,7 +225,7 @@ L = {
              ('Hinnat ja ALV, maksujen täsmäytys, tase',1,0,0),
              ('Käyttäjät, yritys, varmuuskopio, arkisto, poisto, loki',1,0,0)],
 'p11_h1': 'Varmuuskopio',
-'p11_p1': '{{Admin › Daten & Archiv}} › [(Backup erstellen)]: säännöllisesti, esim. viikoittain, ja säilytä tiedosto Backup_….json muualla, esimerkiksi USB-tikulla. Uudella laitteella tämä tiedosto ja palautuskoodisi palauttavat kaiken, yrityksen koodeja käytettäessä palautusavain.',
+'p11_p1': '{{Admin › Daten & Archiv}} › [(Backup erstellen)]: säännöllisesti, esim. viikoittain, ja säilytä tiedosto Backup_….json muualla, esimerkiksi USB-tikulla. Uudella laitteella tämä tiedosto ja palautuskoodisi palauttavat kaiken, yrityksen koodeja käytettäessä palautusavain. Jos järjestelmä poistaa tiedot, koska muisti on melkein täynnä, sovellus palauttaa ne laitteella olevasta toisesta kopiosta. Varmuuskopio tarvitaan silti.',
 'p11_h2': 'Uusi versio',
 'p11_p2': '{{Einstellungen › App-Version}}. Asentaa voi vain julkaisijan avaimella allekirjoitettuja versioita. Sen jälkeen synkronointi jakaa version kaikille laitteille. [(App für andere Geräte)] näyttää siellä lataukset Androidille, Windowsille ja Macille.',
 'p11_h3': 'Turvallisuusohje',

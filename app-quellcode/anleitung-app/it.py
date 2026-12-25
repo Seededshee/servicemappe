@@ -224,7 +224,7 @@ L = {
              ('Fissare prezzi e IVA, abbinare pagamenti, bilancio',1,0,0),
              ('Utenti, ditta, backup, archivio, cancellazione, protocollo',1,0,0)],
 'p11_h1': 'Backup',
-'p11_p1': 'Admin › Dati e archivio › [(Backup erstellen)]: regolarmente, p. es. ogni settimana, e conserva il file Backup_….json fuori sede, ad esempio su una chiavetta USB. Su un nuovo dispositivo questo file e il tuo codice di ripristino riportano tutto; con i codici della ditta serve la chiave di ripristino.',
+'p11_p1': 'Admin › Dati e archivio › [(Backup erstellen)]: regolarmente, p. es. ogni settimana, e conserva il file Backup_….json fuori sede, ad esempio su una chiavetta USB. Su un nuovo dispositivo questo file e il tuo codice di ripristino riportano tutto; con i codici della ditta serve la chiave di ripristino. Se il sistema cancella i dati perché la memoria è quasi piena, l’app li recupera dalla sua seconda copia sul dispositivo. Il backup resta necessario.',
 'p11_h2': 'Nuova versione',
 'p11_p2': 'Impostazioni › Versione dell’app. Si possono installare solo versioni firmate con la chiave dell’editore. Poi la sincronizzazione distribuisce la versione a tutti i dispositivi. Lì [(App für andere Geräte)] mostra i download per Android, Windows e Mac.',
 'p11_h3': 'Promemoria di sicurezza',
