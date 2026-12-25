@@ -107,6 +107,89 @@ else
   hinweis "MainActivity nicht gefunden oder anders als erwartet: Die Schrift folgt dann der Systemschrift, die Ränder nur env()."
 fi
 
+echo "5b. Handys mit altem Android System WebView: die grosse Seite nicht ganz in den Speicher laden"
+# Ohne die Neuerung «Script vor der Seite» (WebView vor 2021) liest Capacitor die ganze Seite in den Speicher, um sein Script einzusetzen. Bei
+# rund 75 MB stürzt die App dabei ab oder bleibt leer. Hier liest es nur den Anfang bis <head> und reicht den Rest unverändert weiter.
+python3 - node_modules/@capacitor/android/capacitor/src/main/java/com/getcapacitor/JSInjector.java <<'PY' || hinweis "JSInjector nicht angepasst: Auf Handys mit altem WebView startet die App nicht."
+import re, sys
+p = sys.argv[1]; s = open(p, encoding='utf-8').read()
+if 'SmSeite' in s: print('   ok: schon angepasst'); sys.exit(0)
+i = s.index('    public InputStream getInjectedStream(InputStream responseStream) {'); t = 0; j = s.index('{', i)
+for k in range(j, len(s)):
+    t += {'{': 1, '}': -1}.get(s[k], 0)
+    if t == 0: break
+s = s[:i] + r"""    public InputStream getInjectedStream(InputStream responseStream) {
+        byte[] js = ("\n<script type=\"text/javascript\">" + getScriptString() + "</script>\n").getBytes(StandardCharsets.UTF_8);
+        byte[] marke = "<head>".getBytes(StandardCharsets.UTF_8);
+        java.io.ByteArrayOutputStream anfang = new java.io.ByteArrayOutputStream();
+        int stelle = -1;
+        try {
+            byte[] b = new byte[8192];
+            int n;
+            while (stelle < 0 && anfang.size() < 1048576 && (n = responseStream.read(b)) > 0) {
+                anfang.write(b, 0, n);
+                byte[] k = anfang.toByteArray();
+                for (int i = 0; i + marke.length <= k.length && stelle < 0; i++) {
+                    int m = 0;
+                    while (m < marke.length && k[i + m] == marke[m]) m++;
+                    if (m == marke.length) stelle = i + m;
+                }
+            }
+        } catch (java.io.IOException e) {
+            Logger.error("Unable to process HTML asset file. This is a fatal error", e);
+        }
+        byte[] k = anfang.toByteArray();
+        if (stelle < 0) {
+            Logger.error("Unable to inject Capacitor, Plugins won't work");
+            return new SmSeite(k, responseStream);
+        }
+        byte[] vorne = new byte[k.length + js.length];
+        System.arraycopy(k, 0, vorne, 0, stelle);
+        System.arraycopy(js, 0, vorne, stelle, js.length);
+        System.arraycopy(k, stelle, vorne, stelle + js.length, k.length - stelle);
+        return new SmSeite(vorne, responseStream);
+    }
+
+    /** Zuerst der Anfang der Seite mit dem Script, dann der Rest aus der Datei. available() nennt die ganze Restlänge. */
+    private static final class SmSeite extends InputStream {
+
+        private final byte[] vorne;
+        private final InputStream rest;
+        private int p = 0;
+
+        SmSeite(byte[] vorne, InputStream rest) {
+            this.vorne = vorne;
+            this.rest = rest;
+        }
+
+        @Override
+        public int read() throws java.io.IOException {
+            return p < vorne.length ? vorne[p++] & 255 : rest.read();
+        }
+
+        @Override
+        public int read(byte[] b, int ab, int laenge) throws java.io.IOException {
+            if (laenge == 0) return 0;
+            if (p >= vorne.length) return rest.read(b, ab, laenge);
+            int n = Math.min(laenge, vorne.length - p);
+            System.arraycopy(vorne, p, b, ab, n);
+            p += n;
+            return n;
+        }
+
+        @Override
+        public int available() throws java.io.IOException {
+            return vorne.length - p + Math.max(0, rest.available());
+        }
+
+        @Override
+        public void close() throws java.io.IOException {
+            rest.close();
+        }
+    }""" + s[k + 1:]
+open(p, 'w', encoding='utf-8').write(s); print('   ok: Seite wird durchgereicht')
+PY
+
 echo "6. Kontrolle"
 for x in 'android:allowBackup="false"' 'android:dataExtractionRules' 'android.permission.CAMERA' 'android.permission.RECORD_AUDIO' 'android.permission.USE_BIOMETRIC' 'android.permission.INTERNET'; do
   grep -q "$x" "$MAN" && echo "   ok: $x" || hinweis "fehlt im Manifest: $x"; done
