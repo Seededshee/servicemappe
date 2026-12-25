@@ -33,7 +33,12 @@ NEU IN 2.32.0: DATENSICHERHEIT
   Fotos       Liegen einzeln und verschlüsselt auf dem Gerät. Das
               Backup gelingt auch mit Hunderten von Fotos.
   Speicher    Ist er voll, sagt es die App und speichert nach,
-              sobald wieder Platz ist.
+              sobald wieder Platz ist. Ist er fast voll, können
+              Android und Windows die Daten einer App löschen, ohne
+              zu fragen. Darum führt sie jetzt eine zweite,
+              verschlüsselte Kopie und holt alles von selbst zurück.
+              Dafür bitte die neue App installieren (APK, Setup oder
+              DMG), nicht nur die HTML-Datei.
   Rechnung    Der Entwurf folgt dem Auftrag, bis das PDF erstellt
               ist. Gelöschtes Material führt nicht mehr zu doppelten
               Zeilen.

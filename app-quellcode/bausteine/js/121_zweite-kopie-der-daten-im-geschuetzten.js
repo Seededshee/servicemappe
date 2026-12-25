@@ -103,7 +103,7 @@ var KOP={stand:'pruefen',n:0,gen:0,gr:0,basis:0,q:Promise.resolve(),warte:[],MAX
 };
 /* Kennung, Name und Stand des Geräts: kleine Merker in localStorage */
 function kopMerker(){var o={},n=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),v=localStorage.getItem(k);
-    if(!/^(servicemappe|davidsapp)\./.test(k)||/^(servicemappe\.(entwurf|not|store|boot|cases)|davidsapp\.(kopWeg|geholt|da))/.test(k)||v.length>20000||(n+=v.length)>200000)continue;o[k]=v}}catch(e){}return o}
+    if(!/^(servicemappe|davidsapp)\./.test(k)||/^(servicemappe\.(entwurf|not|store|boot|cases)|davidsapp\.(kopWeg|geholt|leerAt|da))/.test(k)||v.length>20000||(n+=v.length)>200000)continue;o[k]=v}}catch(e){}return o}
 function kopSeite(an){var d=document.getElementById('kopSeite');if(!an){if(d)d.remove();return}if(d||!document.body)return;d=document.createElement('div');d.id='kopSeite';d.setAttribute('role','status');
   d.style.cssText='position:fixed;inset:0;z-index:2147482000;background:var(--bg,#fff);color:var(--ink,#111);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:18px';
   d.textContent=uiWort('Daten werden zurückgeholt …');document.body.appendChild(d)}
@@ -146,10 +146,10 @@ function dbLeer(){if(LEER.p)return LEER.p;
       for(j=0;j<P.length;j+=200){var T=P.slice(j,j+200);await DAT.lauf(function(idb){return dbSchreiben(idb,['m'],function(tx){T.forEach(function(m){tx.objectStore('m').put(m)})})})}}
     else{await KOP.q;await KOP.holen()}
     LEER.n++;leerSagen(fehlt)})().catch(function(e){console.error(e)}).then(function(){LEER.p=null});return LEER.p}
-function leerSagen(fehlt){
+function leerSagen(fehlt){var oft=!fehlt&&Date.now()-(+lsGet('davidsapp.leerAt')||0)<4*36e5;   /* bleibt der Speicher knapp, kommt das alle halbe Stunde: höchstens alle vier Stunden sagen */
   var t='<h2>Speicher fast voll</h2><p>Weil der Speicher dieses Geräts fast voll ist, hat das System die Daten der App gelöscht. Die App hat sie zurückgeholt.</p>'+(fehlt?'<p>Einige Fotos fehlen noch. Die App holt sie beim nächsten Abgleich, falls ein anderes Gerät oder dein Webspace sie hat.</p>':'')+
     '<p><b>Bitte Platz schaffen, zum Beispiel alte Videos oder Apps löschen, und danach ein Backup machen.</b></p><div class="foot"><button class="btn primary" data-act="dlg-close">Verstanden</button></div>';
-  (function zeigen(n){if(!Auth.unlocked||document.querySelector('#scrim')){if(n<400)setTimeout(function(){zeigen(n+1)},1500);return}openDialog(t);try{localStorage.removeItem('davidsapp.geholt')}catch(e){}try{audit('Das System hatte die Daten der App gelöscht (Speicher fast voll). Die App hat sie zurückgeholt.')}catch(e){}})(0)}
+  (function zeigen(n){if(!Auth.unlocked||document.querySelector('#scrim')){if(n<400)setTimeout(function(){zeigen(n+1)},1500);return}if(!oft){openDialog(t);lsSet('davidsapp.leerAt',String(Date.now()))}try{localStorage.removeItem('davidsapp.geholt')}catch(e){}try{audit('Das System hatte die Daten der App gelöscht (Speicher fast voll). Die App hat sie zurückgeholt.')}catch(e){}})(0)}
 /* Hinweis unter Admin › Abgleich & Geräte, wo es keine zweite Kopie gibt */
 var admGerHTMLV232k=admGerHTML;
 admGerHTML=function(){var h=admGerHTMLV232k.apply(this,arguments),t=KOP.stand!=='aus'||DB.ohne?'':NAT.da()?'Diese App für Windows oder Mac ist älter. Bitte einmal neu herunterladen und installieren: Dann führt sie eine zweite Kopie der Daten.':DB.fest?'':

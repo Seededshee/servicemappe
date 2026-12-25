@@ -37,6 +37,7 @@ Anklicken, der Download startet. Windows und Mac fragen beim ersten Öffnen nach
 
 - **Zu zweit am selben Auftrag:** Ändern zwei Geräte gleichzeitig denselben Auftrag, bleibt beides: Notizen, Fotos, Material und Zeiten.
 - **Backup und Abgleich** gelingen auch mit Hunderten von Fotos, bei falscher Uhr, abgebrochener Verbindung oder vollem Webspace. Ist der Speicher des Geräts voll, sagt es die App und speichert nach.
+- **Zweite Kopie:** Ist der Speicher fast voll, kann Android oder Windows die Daten einer App löschen, ohne zu fragen. Die App holt sie jetzt von selbst aus einer zweiten, verschlüsselten Kopie zurück.
 - **Rechnungen:** Der Entwurf folgt dem Auftrag, bis das PDF erstellt ist. Die Bankdatei findet jetzt auch Rechnungen mit Arbeit und Material, Teilrechnungen und Vorauszahlungen.
 - **Zeiterfassung:** Schichten über Mitternacht zählen, der Saldo geht in den nächsten Monat mit.
 
@@ -84,7 +85,7 @@ Business software for small and **new companies**: customers, orders, appointmen
 **Download:** [Android](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP.apk) · [Windows](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP-Setup.exe) · [Mac](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP-Mac.dmg) · [HTML file and older builds](../../releases) · [Guide (English)](anleitungen/sprachen/App-Anleitung_EN_English.pdf) · [guides in 32 languages](#-anleitungen--guides) · [video, 24 s (German)](https://github.com/Seededshee/servicemappe/raw/main/infos/Davids-APP_Video.mp4)
 <br><sub>The first time, Android asks to allow this source, Windows shows a blue warning (“More info” › “Run anyway”) and Mac needs “Open Anyway”: the app comes without a paid certificate, its whole source code is open here.</sub>
 
-**New in 2.32:** when two devices change the same order at the same time, both changes are kept; backup and sync cope with hundreds of photos, a wrong clock, a lost connection or full storage; a draft invoice follows its order until the PDF is created; the bank file now also finds split and partial invoices. **Since 2.28:** read receipts from a photo without AI or internet, fingerprint or PIN unlock, one-page work report, search for everything, invoices sent straight by email, accounting with suggestions.
+**New in 2.32:** when two devices change the same order at the same time, both changes are kept; backup and sync cope with hundreds of photos, a wrong clock, a lost connection or full storage; if Android or Windows deletes the app’s data because the storage is almost full, the app restores everything from a second encrypted copy; a draft invoice follows its order until the PDF is created; the bank file now also finds split and partial invoices. **Since 2.28:** read receipts from a photo without AI or internet, fingerprint or PIN unlock, one-page work report, search for everything, invoices sent straight by email, accounting with suggestions.
 
 **First start:** open the app › **Start new** (alone or with staff) › write down the recovery code (with it and a backup file, everything is back on a new device) › enter your company, fastest with **Read an old invoice**.
 
