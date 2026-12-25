@@ -1,9 +1,8 @@
 // Probiert die Android-App in einem nachgebauten Handy (Emulator) aus: Dinge, die es nur auf einem echten Android gibt.
 //   Bildschirmsperre und Fingerabdruck (Plugin «Schloss»), Teilen aus anderen Apps, Zwischenablage und Kurzwege (Plugin «Eingang»).
-// Läuft in .github/workflows/android-probe.yml. Braucht: laufender Emulator, installierte Test-APK, npm-Paket playwright.
+// Läuft in .github/workflows/android-probe.yml. Braucht: laufender Emulator, installierte Test-APK, Node ab 22 (bedient das WebView direkt).
 import { execFileSync } from 'node:child_process';
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
-import { _android } from 'playwright';
 
 const PKG = 'io.github.seededshee.servicemappe', AKT = PKG + '/.MainActivity', AUS = process.env.AUS || 'probe', PIN = '1357', PW = 'Demo-Pass1!';
 mkdirSync(AUS, { recursive: true });
@@ -20,14 +19,23 @@ const tippText = L => { const x = ui(); for (const t of L) { const m = new RegEx
 const texte = () => [...new Set([...ui().matchAll(/ text="([^"]+)"/g)].map(m => m[1].trim()).filter(Boolean))].join(' | ').slice(0, 300);
 const vorne = () => { try { return (/mCurrentFocus=.*?\{[^}]*\s(\S+)\}/.exec(sh('dumpsys window')) || [])[1] || ''; } catch (e) { return ''; } };
 
-let geraet, S;
+let API = 0, ws, nrC = 0; const offen = new Map();
+const cdp = (method, params = {}) => new Promise((ja, nein) => { const id = ++nrC, z = setTimeout(() => { offen.delete(id); nein(new Error('Keine Antwort: ' + method)); }, 90000); offen.set(id, m => { clearTimeout(z); m.error ? nein(new Error(m.error.message)) : ja(m.result); }); ws.send(JSON.stringify({ id, method, params })); });
 async function seite() {                      // die Seite der App im WebView (nach einem Neustart der App neu suchen)
-  for (let i = 0; i < 60; i++) {
-    try { const w = await geraet.webView({ pkg: PKG }, { timeout: 5000 }); const p = await w.page(); await p.evaluate('1'); p.setDefaultTimeout(60000); return S = p; } catch (e) { await warte(2000); }
+  for (let i = 0; i < 90; i++) {
+    try {
+      const pid = sh('pidof ' + PKG).trim().split(/\s+/)[0]; adb('forward', 'tcp:9333', 'localabstract:webview_devtools_remote_' + pid);
+      const z = (await (await fetch('http://127.0.0.1:9333/json', { signal: AbortSignal.timeout(5000) })).json()).find(x => x.type === 'page' && /localhost/.test(x.url));
+      if (ws) try { ws.close(); } catch (e) {} ws = new WebSocket(z.webSocketDebuggerUrl.replace(/^ws:\/\/[^/]*/, 'ws://127.0.0.1:9333')); await new Promise((ja, nein) => { ws.onopen = ja; ws.onerror = () => nein(new Error('keine Verbindung')); setTimeout(() => nein(new Error('keine Verbindung')), 8000); });
+      ws.onmessage = e => { const m = JSON.parse(e.data), f = offen.get(m.id); if (f) { offen.delete(m.id); f(m); } }; await js('1'); return;
+    } catch (e) { await warte(2000); }
   }
   throw new Error('Die App zeigt keine Seite');
 }
-const js = (f, a) => S.evaluate(typeof f === 'string' && /^(async\s*)?\([\w\s,]*\)\s*=>/.test(f) ? `(${f})()` : f, a);
+const js = async (f, a) => {
+  const code = typeof f === 'function' ? `(${f})(${a === undefined ? '' : JSON.stringify(a)})` : /^(async\s*)?\([\w\s,]*\)\s*=>/.test(f) ? `(${f})()` : f;
+  const r = await cdp('Runtime.evaluate', { expression: code, awaitPromise: true, returnByValue: true, userGesture: true }); if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception || {}).description || r.exceptionDetails.text); return r.result.value;
+};
 const bis = async (f, sek = 60, was = '') => { for (let i = 0; i < sek * 2; i++) { try { const r = await js(f); if (r) return r; } catch (e) {} await warte(500); } throw new Error('Wartet vergeblich: ' + (was || f)); };
 const klick = async s => { await bis(`[...document.querySelectorAll(${JSON.stringify(s)})].some(x=>x.offsetParent)`, 60, s); await js(s => { const e = [...document.querySelectorAll(s)].filter(x => x.offsetParent)[0]; e.scrollIntoView({ block: 'center' }); e.click(); }, s); await warte(400); };
 const setz = (s, w) => js(([s, w]) => { const e = document.querySelector(s); e.focus(); e.value = w; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, [s, w]);
@@ -40,7 +48,7 @@ async function abschnitt(name, f) { sag('■ ' + name); try { await f(); } catch
 async function main() {
   sag('Android ' + sh('getprop ro.build.version.release').trim() + ' (API ' + sh('getprop ro.build.version.sdk').trim() + ') · ' + (/versionName=(\S+)/.exec(sh('dumpsys webviewupdate; dumpsys package com.google.android.webview')) || [])[1]);
   try { sh('locksettings clear --old ' + PIN); } catch (e) {}
-  [geraet] = await _android.devices(); geraet.setDefaultTimeout(60000);
+  API = +sh('getprop ro.build.version.sdk').trim();
   tippText(['Close app', 'Wait']); sh(`am start -n ${AKT}`); await seite(); tippText(['Close app', 'Wait']);
 
   await abschnitt('Erster Start', async () => {
@@ -56,14 +64,14 @@ async function main() {
   });
 
   await abschnitt('Entsperren mit der Bildschirmsperre', async () => {
-    sh('locksettings set-pin ' + PIN); await warte(1500); const st = await js("async()=>{SCHN.stand=null;var s=await schnStand();S.stack=[];navTo('einst');return s}"); sag('  Stand: ' + JSON.stringify(st)); if (!soll(st.geht === true, 'Die App erkennt die Bildschirmsperre')) return;
+    sh('locksettings set-pin ' + PIN); await warte(1500); const st = await js("async()=>{SCHN.stand=null;var s=await schnStand();S.stack=[];navTo('einst');return s}"); sag('  Stand: ' + JSON.stringify(st)); if (API < 30) { soll(st.geht === false, 'Vor Android 11 braucht es einen Fingerabdruck, die Bildschirmsperre allein genügt nicht'); return; } if (!soll(st.geht === true, 'Die App erkennt die Bildschirmsperre')) return;
     await warte(500); await klick('[data-act="finger-schalter"]'); await sperrePin(); await bis('SCHN.hat.finger===true', 40, 'eingeschaltet'); soll(true, 'Eingeschaltet, einmal bestätigt'); bild('einstellungen');
     await js("()=>{S.stack=[];navTo('kunden')}"); await js("lockApp('Automatisch gesperrt')"); await sperrePin(); await bis('Auth.unlocked', 60, 'entsperrt'); await warte(1500); soll(await js("S.tab==='kunden'"), 'Entsperrt und wieder am gleichen Ort'); bild('entsperrt');
     await js("lockApp('Automatisch gesperrt')"); await warte(2500); sh('input keyevent 4'); await warte(2000); soll(await js("!Auth.unlocked&&!!document.querySelector('#fingerBtn')&&!!document.querySelector('#pw')"), 'Abgebrochen: Passwort und Knopf sind da'); bild('abgebrochen');
     await js("document.querySelector('#fingerBtn').click()"); await sperrePin(); await bis('Auth.unlocked', 60, 'zweiter Versuch'); soll(true, 'Zweiter Versuch über den Knopf');
   });
 
-  await abschnitt('Nach einem Neustart der App', async () => {
+  if (API >= 30) await abschnitt('Nach einem Neustart der App', async () => {
     await js("async()=>{await Local.flushAll()}"); await warte(1000); sh('am force-stop ' + PKG); await warte(1500); sh(`am start -n ${AKT}`); await seite(); await bis("typeof Auth!=='undefined'&&!!document.querySelector('#fingerBtn')", 120, 'Anmeldeseite'); await sperrePin(); await bis('Auth.unlocked', 60, 'entsperrt'); soll(await js("isAdmin()&&!!ASig.priv"), 'Ohne Passwort entsperrt, mit allen Rechten des Admins');
   });
 
@@ -84,6 +92,10 @@ async function main() {
     if (!(await js('Auth.unlocked'))) { sh('input keyevent 4'); await warte(800); await setz('#pw', PW); await js("document.querySelector('[data-act=\"unlock\"]').click()"); await bis('Auth.unlocked', 90, 'Passwort'); }
     await js("()=>{S.stack=[];navTo('einst')}"); await warte(700); if (!(await js('SCHN.hat.finger'))) { await klick('[data-act="finger-schalter"]'); await warte(1800); bild('finger_abfrage'); adb('emu', 'finger', 'touch', '1'); await warte(300); adb('emu', 'finger', 'remove'); await bis('SCHN.hat.finger===true', 30, 'mit Finger eingeschaltet'); }
     await js("lockApp('Automatisch gesperrt')"); await warte(2200); bild('finger_entsperren'); adb('emu', 'finger', 'touch', '1'); await warte(300); adb('emu', 'finger', 'remove'); await bis('Auth.unlocked', 40, 'mit dem Finger entsperrt'); soll(true, 'Mit dem Fingerabdruck entsperrt');
+    if (API < 30) {
+      await js("async()=>{await Local.flushAll()}"); await warte(1000); sh('am force-stop ' + PKG); await warte(1500); sh(`am start -n ${AKT}`); await seite(); await bis("typeof Auth!=='undefined'&&!!document.querySelector('#fingerBtn')", 120, 'Anmeldeseite'); await warte(2500);
+      adb('emu', 'finger', 'touch', '1'); await warte(300); adb('emu', 'finger', 'remove'); await bis('Auth.unlocked', 60, 'nach dem Neustart entsperrt'); soll(await js('isAdmin()&&!!ASig.priv'), 'Nach einem Neustart der App ohne Passwort entsperrt, mit allen Rechten des Admins');
+    }
   });
 
   const teile = (typ, extra) => sh(`am start -a android.intent.action.SEND -t ${typ} ${extra} -n ${AKT}`);

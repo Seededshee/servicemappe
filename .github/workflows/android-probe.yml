@@ -58,11 +58,9 @@ jobs:
 
       - name: Ausprobieren
         env:
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
           AUS: ${{ runner.temp }}/probe
         run: |
           adb install -r android/app/build/outputs/apk/debug/app-debug.apk
-          npm install --no-save --no-audit --no-fund playwright
           timeout 1500 node tests/android-probe.mjs
 
       - name: Ergebnis ablegen
