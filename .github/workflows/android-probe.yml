@@ -71,6 +71,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$RUNNER_TEMP/probe"; cp "$RUNNER_TEMP/emulator.log" "$RUNNER_TEMP/probe/" 2>/dev/null || true
-          (cd "$RUNNER_TEMP" && zip -qr probe.zip probe)
+          (cd "$RUNNER_TEMP" && zip -qr "probe-${{ inputs.api }}.zip" probe)
           gh release view android-probe > /dev/null 2>&1 || gh release create android-probe --draft --title 'Probelauf Android' --notes 'Protokoll und Bilder des letzten Probelaufs im Emulator.' --target "$GITHUB_SHA"
-          gh release upload android-probe "$RUNNER_TEMP/probe.zip" --clobber
+          gh release upload android-probe "$RUNNER_TEMP/probe-${{ inputs.api }}.zip" --clobber

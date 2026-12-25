@@ -157,3 +157,10 @@ dashHTML=function(){var h=dashHTMLV231s.apply(this,arguments);try{if(!neueFirma(
   var n=ztBuchen()?zettel().length:0;if(n)h+='<section class="dsec"><h2>Im Büro erledigen</h2><div class="todos"><button class="todo" data-act="zt-bilanz"><b>'+n+'</b><span>Belege buchen<small>Kassenzettel und Rechnungen von Lieferanten</small></span>'+I.chevR+'</button></div></section>'}catch(e){console.warn(e)}return h};
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="ans-ok"],[data-act="ans-spaeter"]');if(b)setTimeout(function(){window.scrollTo(0,0)},30)},true);
 
+/* Android: Wo die Dateien liegen, sagt die App beim ersten gespeicherten Dokument, nicht mehr gleich beim allerersten Start */
+var ablAnbietenV231=ablAnbieten;
+ablAnbieten=function(){try{if(!ABL._gefragt&&ablAndroid()&&!ablLs('info2911')){ablLs('info2911','1');ablLs('info231','offen')}}catch(e){}return ablAnbietenV231.apply(this,arguments)};
+function ablErstInfo(n){setTimeout(function(){if(!Auth.unlocked||n>40)return ablLs('info231','offen');if($('#scrim'))return ablErstInfo(n+1);ablDialog(true)},n?1500:2200)}
+var saveFileV231s=saveFile;
+saveFile=async function(){var r=await saveFileV231s.apply(this,arguments);try{if(r&&ablAndroid()&&ablLs('info231')==='offen'){ablLs('info231',null);ablErstInfo(0)}}catch(e){}return r};
+

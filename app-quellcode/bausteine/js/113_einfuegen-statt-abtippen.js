@@ -39,7 +39,9 @@ function efVerarbeiten(t,ohneRest){var o=adrLesen(t),W=efWas(o);if(!W.length){ef
 /* Zwischenablage: am Handy über die App-Hülle, sonst über den Browser; geht beides nicht, erscheint ein Feld zum Einfügen */
 async function efZwischenablage(){if(capNativ()&&capHat('Eingang')){try{var r=await capRufen('Eingang','zwischenablage');return String(r&&r.text||'')}catch(e){}}
   try{if(navigator.clipboard&&navigator.clipboard.readText)return await navigator.clipboard.readText()}catch(e){}return ''}
-async function efText(){var ta=$('#efTa');if(!ta)return;ta.hidden=false;try{ta.focus()}catch(e){}var t=await efZwischenablage();if(!document.body.contains(ta))return;if(t&&t.length<4000&&!ta.value&&efWas(adrLesen(t)).length>=1)efVerarbeiten(t)}
+/* In der Android-App genügt der Tipp: Steht in der Zwischenablage eine Adresse, sind die Felder ausgefüllt. Sonst öffnet sich ein Feld zum Einfügen von Hand. */
+async function efText(){var ta=$('#efTa');if(!ta)return;function auf(){ta.hidden=false;try{ta.focus()}catch(e){}}var app=capNativ()&&capHat('Eingang');if(!app)auf();
+  var t=await efZwischenablage();if(!document.body.contains(ta))return;if(t&&t.length<4000&&!ta.value&&efWas(adrLesen(t)).length>=1)return efVerarbeiten(t);if(app)auf()}
 function bildWahl(cam,mehr){return new Promise(function(ja){var i=document.createElement('input');i.type='file';i.accept=mehr||'image/*';if(cam)i.setAttribute('capture','environment');i.style.display='none';document.body.appendChild(i);
   i.addEventListener('change',function(){var f=i.files&&i.files[0];i.remove();ja(f||null)});if(cam)Cam.gate(function(){i.click()},function(){i.remove();ja(null)});else i.click()})}
 async function textAusBild(f,p){var b=await bbBild(f),R=await ocrFoto(b,p);return ocrZeilen(R).map(function(z){return (z.Z||[]).map(function(x){return x.t}).join(' | ')}).join('\n')}

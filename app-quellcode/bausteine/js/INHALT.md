@@ -116,7 +116,7 @@ Alle Dateien in `js/` ergeben hintereinander das Programm. Die Reihenfolge zähl
 - **`112_adressen-aus-text-lesen.js`** (33 KB): Adressen aus Text lesen
 - **`113_einfuegen-statt-abtippen.js`** (29 KB): Einfügen statt abtippen · Formular «Neuer Kunde» · Eigene Firma · Teilen aus anderen Apps und Kurzwege (Android)
 - **`114_suche-fuer-alles.js`** (12 KB): Suche für alles
-- **`115_ruhiger-start.js`** (22 KB): Ruhiger Start · Sprache und Währung vorschlagen · Erste Seite: einfache Worte · Alter der Firma auf diesem Gerät · Liste «Noch einrichten» · «Heute»: nur zeigen, was es gibt
+- **`115_ruhiger-start.js`** (23 KB): Ruhiger Start · Sprache und Währung vorschlagen · Erste Seite: einfache Worte · Alter der Firma auf diesem Gerät · Liste «Noch einrichten» · «Heute»: nur zeigen, was es gibt
 - **`116_kurze-wege-im-auftrag-unter-mehr.js`** (7 KB): Kurze Wege im Auftrag, unter «Mehr» und beim Erfassen · «Mehr» in Gruppen · Erfassen: Auftragsnummer vorgeschlagen, klare Worte, passende Formulare · Brief zur Rechnung und zum Kostenvoranschlag ohne Gerät
 - **`117_firma-ohne-mwst.js`** (4 KB): Firma ohne MWST
 - **`118_zusammengesetzte-saetze-uebersetzen.js`** (9 KB): Zusammengesetzte Sätze übersetzen

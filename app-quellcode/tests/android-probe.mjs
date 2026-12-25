@@ -17,6 +17,7 @@ const bild = n => { try { writeFileSync(`${AUS}/${String(++nr).padStart(2, '0')}
 // Knöpfe des Systems antippen: Text auf dem Bildschirm suchen
 const ui = () => { try { sh('uiautomator dump /sdcard/ui.xml >/dev/null 2>&1'); return sh('cat /sdcard/ui.xml'); } catch (e) { return ''; } };
 const tippText = L => { const x = ui(); for (const t of L) { const m = new RegExp(`(?:text|content-desc)="${t}"[^>]*?bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i').exec(x); if (m) { sh(`input tap ${(+m[1] + +m[3]) / 2 | 0} ${(+m[2] + +m[4]) / 2 | 0}`); return t; } } return ''; };
+const texte = () => [...new Set([...ui().matchAll(/ text="([^"]+)"/g)].map(m => m[1].trim()).filter(Boolean))].join(' | ').slice(0, 300);
 const vorne = () => { try { return (/mCurrentFocus=.*?\{[^}]*\s(\S+)\}/.exec(sh('dumpsys window')) || [])[1] || ''; } catch (e) { return ''; } };
 
 let geraet, S;
@@ -40,13 +41,13 @@ async function main() {
   sag('Android ' + sh('getprop ro.build.version.release').trim() + ' (API ' + sh('getprop ro.build.version.sdk').trim() + ') · ' + (/versionName=(\S+)/.exec(sh('dumpsys webviewupdate; dumpsys package com.google.android.webview')) || [])[1]);
   try { sh('locksettings clear --old ' + PIN); } catch (e) {}
   [geraet] = await _android.devices(); geraet.setDefaultTimeout(60000);
-  sh(`am start -n ${AKT}`); await seite();
+  tippText(['Close app', 'Wait']); sh(`am start -n ${AKT}`); await seite(); tippText(['Close app', 'Wait']);
 
   await abschnitt('Erster Start', async () => {
     await bis("!!document.querySelector('#sprOk')", 120); bild('sprache'); soll(await js("document.querySelector('#sprOk').getBoundingClientRect().bottom<=innerHeight+1"), 'Der Knopf zum Weitergehen ist zu sehen');
     await js("document.querySelector('[data-spr=\"de\"]').click()"); await warte(300); await js("document.querySelector('#sprOk').click()"); await klick('[data-act="oeff-neu-team"]'); await bis("!!document.querySelector('#mkVor')");
     for (const [s, w] of [['#mkVor', 'Petra'], ['#mkNach', 'Muster'], ['#mkPw', PW], ['#mkPw2', PW]]) await setz(s, w);
-    await klick('[data-act="mk-ok2"]'); await bis("!!document.querySelector('#rcOk')", 180); await klick('#rcOk'); await bis('Auth.unlocked', 60); await warte(1500); await zu(); bild('heute'); soll(true, 'Firma gegründet');
+    await klick('[data-act="mk-ok2"]'); await bis("!!document.querySelector('#rcOk')", 180); await klick('#rcOk'); await bis('Auth.unlocked', 60); await warte(5000); bild('heute'); soll(!(await js("!!document.querySelector('#scrim')")), 'Firma gegründet, kein Fenster steht im Weg'); await zu();
   });
 
   await abschnitt('Ohne Bildschirmsperre', async () => {
@@ -67,10 +68,12 @@ async function main() {
   });
 
   await abschnitt('Fingerabdruck', async () => {
-    sh('am start -a android.settings.FINGERPRINT_ENROLL'); await warte(2500); sh(`input text ${PIN}`); await warte(300); sh('input keyevent 66'); await warte(2500); let fertig = false;
-    for (let i = 0; i < 45 && !fertig; i++) {
-      const t = tippText(['Done', 'Fertig', 'I agree', 'Agree', 'More', 'Next', 'Start', 'Continue', 'OK']); if (/^(done|fertig)$/i.test(t)) fertig = true; if (i % 12 === 2) bild('finger_einrichten');
-      try { adb('emu', 'finger', 'touch', '1'); await warte(250); adb('emu', 'finger', 'remove'); } catch (e) {} await warte(500);
+    sag('  ' + sh('am start -a android.settings.FINGERPRINT_ENROLL').trim().split('\n').pop().slice(0, 160)); await warte(3500); let fertig = false, letzt = '', pinDa = 0;
+    for (let i = 0; i < 60 && !fertig; i++) {
+      const t0 = texte(); if (t0 !== letzt) { sag('    ' + t0); letzt = t0; }
+      if (pinDa < 3 && /PIN/.test(t0) && !/(fingerprint|unlock).{0,40}(I agree|More|Next)/i.test(t0) && /(re-?enter|confirm|enter|use|provide).{0,40}PIN/i.test(t0)) { pinDa++; sh(`input text ${PIN}`); await warte(300); sh('input keyevent 66'); await warte(2500); continue; }
+      const t = tippText(['Done', 'Fertig', 'I agree', 'Agree', 'More', 'Next', 'Start', 'Continue', 'OK']); if (/^(done|fertig)$/i.test(t)) { fertig = true; break; }
+      if (!t) { try { adb('emu', 'finger', 'touch', '1'); await warte(300); adb('emu', 'finger', 'remove'); } catch (e) { sag('    ' + String(e.message).slice(0, 120)); } } await warte(700);
     }
     const hat = /"count":\s*[1-9]|enrolled|count=[1-9]/.test(sh('dumpsys fingerprint')); sag('  Eingerichtet: ' + fertig + ' · ' + hat); sh('input keyevent 3'); await warte(800); sh(`am start -n ${AKT}`); await warte(1500);
     if (!fertig && !hat) { sag('  (Der Emulator liess keinen Fingerabdruck einrichten, Schritt übersprungen)'); return; }
