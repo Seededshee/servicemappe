@@ -94,7 +94,7 @@ L = {
              'Die persoon kies hul eie wagwoord. Wat hulle mag sien en wysig, stel jy onder {{Admin › Mitarbeiter}} in.'],
 'p5_h3': 'Verskeie toestelle sinkroniseer',
 'p5_p3': 'Elke toestel hou al die data. Sodat almal dieselfde stand het, sinkroniseer die toestelle: per QR-kode van toestel tot toestel, per lêer of outomaties via jou eie bediener (Admin › Sinkronisering en toestelle).',
-'p5_tipp': 'Toestel 1 is die hooftoestel. Rugsteune en goedkeurings kom daarop saam. Hou dit in die kantoor.',
+'p5_tipp': 'Toestel 1 is die hooftoestel. Rugsteune en goedkeurings kom daarop saam. Hou dit in die kantoor. As twee toestelle dieselfde opdrag gelyktydig verander, bly albei veranderinge.',
 # Seite 6
 'p6_t': 'Aanmeld, sluit en die beginblad',
 'p6_l': 'Elke dag het jy drie dinge nodig: aanmeld, sluit en die beginblad «Vandag».',
@@ -172,7 +172,7 @@ L = {
 'p10_li': ['In die opdrag [(Zum Aufwand)]: voorbereiding, nawerk en totaal, in ure en geld.',
            'Kies die uurtarief, reis met tyd en plek, dan materiaal, pryse en verdere kosteposte.'],
 'p10_h2': 'Die faktuur',
-'p10_steps': ['Opdrag afgehandel? Fakturering › gaan die faktuur na.',
+'p10_steps': ['Opdrag afgehandel? Fakturering › gaan die faktuur na. Die konsep volg die opdrag totdat die PDF geskep is.',
               'Stuur dit per e-pos met PDF of teken die versending aan. Met ’n gekoppelde e-posrekening gaan dit direk uit. In Switserland en Liechtenstein het dit ’n QR-betaaldeel sodra die IBAN gestoor is.',
               'Betaling ontvang: [[Als bezahlt markieren]]. Agterstallig: kies 1ste of 2de aanmaning en stuur weer.'],
 'p10_direkt': 'Sonder opdrag: [[+]] › {{Rechnung schreiben}} › kliënt › items › PDF.',

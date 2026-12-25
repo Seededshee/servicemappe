@@ -95,7 +95,7 @@ L = {
              'Onye ahụ na-ahọrọ okwuntughe ya n’onwe ya. Ihe ọ ga-ahụ ma dezie, ị na-ekpebi na {{Admin › Mitarbeiter}}.'],
 'p5_h3': 'Ịhazi ọtụtụ ngwaọrụ ọnụ',
 'p5_p3': 'Ngwaọrụ ọ bụla nwere data niile. Ka ha niile nwee otu ọnọdụ, ngwaọrụ ndị ahụ na-ahazi ọnụ: site na koodu QR site n’otu ngwaọrụ gaa n’ọzọ, site na faịlụ ma ọ bụ n’onwe ya site na sava nke gị ({{Admin › Abgleich & Geräte}}).',
-'p5_tipp': 'Ngwaọrụ 1 bụ ngwaọrụ isi. N’ebe ahụ ka ndabere na nkwado na-ezukọ. Hapụ ya n’ọfịs.',
+'p5_tipp': 'Ngwaọrụ 1 bụ ngwaọrụ isi. N’ebe ahụ ka ndabere na nkwado na-ezukọ. Hapụ ya n’ọfịs. Ọ bụrụ na ngwaọrụ abụọ gbanwere otu ọrụ n’otu oge, mgbanwe abụọ ahụ na-anọgide.',
 # Seite 6
 'p6_t': 'Ịbanye, ịkpọchi na ibe mbido',
 'p6_l': 'Ihe atọ ka ị chọrọ kwa ụbọchị: ịbanye, ịkpọchi na ibe mbido «{{Heute}}».',
@@ -173,7 +173,7 @@ L = {
 'p10_li': ['N’ime ọrụ [(Zum Aufwand)]: ọrụ nkwadebe, ọrụ e mesịrị na mkpokọta, n’awa na n’ego.',
            'Họrọ ụgwọ awa, njem ya na oge na ebe, wee ngwa eji arụ ọrụ, ọnụahịa na mmefu ndị ọzọ.'],
 'p10_h2': 'Akwụkwọ ụgwọ',
-'p10_steps': ['Emechala ọrụ? {{Abrechnung}} › lelee akwụkwọ ụgwọ.',
+'p10_steps': ['Emechala ọrụ? {{Abrechnung}} › lelee akwụkwọ ụgwọ. Ndebiri ahụ na-eso ọrụ ahụ ruo mgbe emepụtara PDF.',
               'Zipu ya site na ozi-e ya na PDF ma ọ bụ dee otu e si zipu ya. Ọ bụrụ na ejikọrọ akaụntụ ozi-e, ọ na-apụ ozugbo. Na Switzerland na Liechtenstein ọ nwere akụkụ ịkwụ ụgwọ QR mgbe echekwara IBAN.',
               'Ụgwọ abịala: [[Als bezahlt markieren]]. Oge agafeela: họrọ akwụkwọ ncheta nke 1 ma ọ bụ nke 2 wee zipu ọzọ.'],
 'p10_direkt': 'Na-enweghị ọrụ: [[+]] › {{Rechnung schreiben}} › onye ahịa › ihe ndị dị na ya › PDF.',

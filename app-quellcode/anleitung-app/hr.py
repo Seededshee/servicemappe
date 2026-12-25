@@ -94,7 +94,7 @@ L = {
              'Osoba sama bira lozinku. Što smije vidjeti i uređivati, određuješ pod {{Admin › Mitarbeiter}}.'],
 'p5_h3': 'Sinkronizacija više uređaja',
 'p5_p3': 'Svaki uređaj ima sve podatke. Kako bi svi imali isto stanje, uređaji se sinkroniziraju: QR-kodom od uređaja do uređaja, datotekom ili automatski preko vlastitog poslužitelja (Admin › Sinkronizacija i uređaji).',
-'p5_tipp': 'Uređaj 1 je glavni uređaj. Na njemu se skupljaju sigurnosne kopije i odobrenja. Drži ga u uredu.',
+'p5_tipp': 'Uređaj 1 je glavni uređaj. Na njemu se skupljaju sigurnosne kopije i odobrenja. Drži ga u uredu. Ako dva uređaja istodobno mijenjaju isti nalog, ostaju obje promjene.',
 # Seite 6
 'p6_t': 'Prijava, zaključavanje i početna stranica',
 'p6_l': 'Svaki dan trebaš tri stvari: prijavu, zaključavanje i početnu stranicu «Danas».',
@@ -172,7 +172,7 @@ L = {
 'p10_li': ['U nalogu [(Zum Aufwand)]: pripremni rad, naknadni rad i ukupno, u satima i novcu.',
            'Odaberi satnicu, put s vremenom i mjestom, zatim materijal, cijene i ostale stavke troška.'],
 'p10_h2': 'Račun',
-'p10_steps': ['Nalog završen? Obračun › provjeriti račun.',
+'p10_steps': ['Nalog završen? Obračun › provjeriti račun. Skica prati nalog dok se ne izradi PDF.',
               'Poslati e-poštom s PDF-om ili zabilježiti slanje. S povezanim računom e-pošte odlazi izravno iz aplikacije. U Švicarskoj i Lihtenštajnu, uz spremljeni IBAN, ima dio za plaćanje s QR kodom.',
               'Uplata stigla: [[Als bezahlt markieren]]. Dospjelo: odaberi 1. ili 2. opomenu i pošalji ponovno.'],
 'p10_direkt': 'Bez naloga: [[+]] › {{Rechnung schreiben}} › kupac › stavke › PDF.',

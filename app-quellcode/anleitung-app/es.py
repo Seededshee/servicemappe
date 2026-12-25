@@ -95,7 +95,7 @@ L = {
              'La persona elige su contraseña. Lo que puede ver y editar lo decides tú en {{Admin › Mitarbeiter}}.'],
 'p5_h3': 'Sincronizar varios dispositivos',
 'p5_p3': 'Cada dispositivo tiene todos los datos. Para que todos estén al día, los dispositivos se sincronizan: por código QR de uno a otro, por archivo o automáticamente con un servidor propio ({{Admin › Abgleich & Geräte}}).',
-'p5_tipp': 'El Dispositivo 1 es el principal. En él se reúnen las copias de seguridad y las autorizaciones. Déjalo en la oficina.',
+'p5_tipp': 'El Dispositivo 1 es el principal. En él se reúnen las copias de seguridad y las autorizaciones. Déjalo en la oficina. Si dos dispositivos cambian el mismo encargo a la vez, se conservan ambos cambios.',
 # Seite 6
 'p6_t': 'Entrar, bloquear y la página de inicio',
 'p6_l': 'Tres cosas necesitas cada día: entrar, bloquear y la página de inicio «{{Heute}}».',
@@ -173,7 +173,7 @@ L = {
 'p10_li': ['En el encargo [(Zum Aufwand)]: trabajo previo, trabajo posterior y total, en horas y dinero.',
            'Elige la tarifa por hora, el desplazamiento con tiempo y lugar, luego material, precios y otros costes.'],
 'p10_h2': 'La factura',
-'p10_steps': ['¿Encargo cerrado? {{Abrechnung}} › revisar la factura.',
+'p10_steps': ['¿Encargo cerrado? {{Abrechnung}} › revisar la factura. El borrador sigue al encargo hasta que se crea el PDF.',
               'Enviarla por correo con PDF o anotar el envío. Con una cuenta de correo conectada sale directamente. En Suiza y Liechtenstein, con el IBAN guardado, lleva una parte de pago QR.',
               'Pago recibido: [[Als bezahlt markieren]]. Vencida: elige el 1.º o 2.º recordatorio y envía de nuevo.'],
 'p10_direkt': 'Sin encargo: [[+]] › {{Rechnung schreiben}} › cliente › posiciones › PDF.',

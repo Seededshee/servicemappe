@@ -95,7 +95,7 @@ L = {
              'Personen väljer själv sitt lösenord. Vad hen får se och redigera bestämmer du under {{Admin › Mitarbeiter}}.'],
 'p5_h3': 'Synkronisera flera enheter',
 'p5_p3': 'Varje enhet har alla uppgifter. För att alla ska ha samma läge synkroniserar enheterna: med QR-kod från enhet till enhet, med fil eller automatiskt via en egen server ({{Admin › Abgleich & Geräte}}).',
-'p5_tipp': 'Enhet 1 är huvudenheten. Där samlas säkerhetskopior och godkännanden. Låt den stå på kontoret.',
+'p5_tipp': 'Enhet 1 är huvudenheten. Där samlas säkerhetskopior och godkännanden. Låt den stå på kontoret. Ändrar två enheter samma uppdrag samtidigt behålls båda ändringarna.',
 # Seite 6
 'p6_t': 'Logga in, låsa och startsidan',
 'p6_l': 'Tre saker behöver du varje dag: logga in, låsa och startsidan «{{Heute}}».',
@@ -173,7 +173,7 @@ L = {
 'p10_li': ['I uppdraget [(Zum Aufwand)]: förarbete, efterarbete och totalt, i timmar och pengar.',
            'Välj timpris, resa med tid och ort, sedan material, priser och fler kostnadsposter.'],
 'p10_h2': 'Fakturan',
-'p10_steps': ['Uppdraget avslutat? {{Abrechnung}} › granska fakturan.',
+'p10_steps': ['Uppdraget avslutat? {{Abrechnung}} › granska fakturan. Utkastet följer uppdraget tills PDF:en är skapad.',
               'Skicka med e-post som PDF eller notera hur den skickades. Med ett kopplat e-postkonto går den i väg direkt. I Schweiz och Liechtenstein får den med sparat IBAN en QR-betaldel.',
               'Betalning kommen: [[Als bezahlt markieren]]. Förfallen: välj 1:a eller 2:a påminnelse och skicka igen.'],
 'p10_direkt': 'Utan uppdrag: [[+]] › {{Rechnung schreiben}} › kund › poster › PDF.',

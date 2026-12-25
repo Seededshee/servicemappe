@@ -30,7 +30,7 @@ Was du aus einer anderen App teilst oder aus der Zwischenablage einfügst, liest
 Schaltest du das schnelle Entsperren ein, prüft das Handy Fingerabdruck, Gesicht oder Bildschirmsperre selbst und meldet der App nur «ja» oder «nein». Die App bekommt den Fingerabdruck nie. Der PIN wird nicht gespeichert, nur ein daraus berechneter, verschlüsselter Schlüssel auf deinem Gerät.
 
 ## Löschen und mitnehmen
-Einträge löschst du in der App; Kundendaten lassen sich als Liste oder ZIP ausgeben. Wird die App entfernt oder das Gerät in der App zurückgesetzt, sind die Daten auf diesem Gerät weg. Darum vorher ein Backup machen.
+Einträge löschst du in der App; Kundendaten lassen sich als Liste oder ZIP ausgeben. Fotos und Dateien zu gelöschten Einträgen liegen noch etwa zwei Monate verschlüsselt auf dem Gerät, dann entfernt sie die App ganz. Wird die App entfernt oder das Gerät in der App zurückgesetzt, sind die Daten auf diesem Gerät weg. Darum vorher ein Backup machen.
 
 ## Daten deiner Kunden
 Für die Angaben über deine Kunden und Mitarbeitenden ist deine Firma verantwortlich, wie bei einer Kartei auf Papier. Der Herausgeber der App verarbeitet sie nicht.
@@ -76,7 +76,7 @@ What you share from another app or paste from the clipboard is read only when yo
 If you switch on quick unlock, the phone itself checks the fingerprint, face or screen lock and only tells the app “yes” or “no”. The app never receives the fingerprint. The PIN is not stored, only an encrypted key derived from it, on your device.
 
 ## Deleting and taking data with you
-You delete entries in the app; customer data can be exported as a list or ZIP file. If the app is removed, or the device is reset in the app, the data on that device is gone, so make a backup first.
+You delete entries in the app; customer data can be exported as a list or ZIP file. Photos and files of deleted entries stay on the device, encrypted, for about two more months; then the app removes them completely. If the app is removed, or the device is reset in the app, the data on that device is gone, so make a backup first.
 
 ## Your customers’ data
 Your company is responsible for the data about its customers and staff, as with a paper file. The publisher of the app does not process it.

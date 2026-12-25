@@ -40,5 +40,5 @@ document.addEventListener('click',async function(ev){var b=ev.target&&ev.target.
 /* Hinweis in der Bilanz: mit Knopf, wenn der zweite Schlüssel da ist, sonst mit dem Weg zurück */
 function bkHinweis(n){var kr=bilKeyRec(),da=((kr&&kr.alt)||[]).some(function(x){return bkZu(x.kid)});
   return '<div class="note warn" style="margin:0 0 10px"><span>Die Bilanz wurde auf zwei Geräten getrennt eingerichtet.</span> <span>'+(n===1?'1 Eintrag ist noch mit dem anderen Schlüsselwort verschlossen.':n+' Einträge sind noch mit dem anderen Schlüsselwort verschlossen.')+'</span>'+
-    (da?'<div class="actions" style="margin-top:8px"><button type="button" class="btn" data-act="bk-zweit">Zusammenführen</button></div>':' <span>Der Schlüssel dazu fehlt. Ein Backup von jenem Gerät bringt ihn zurück: unter Admin › Daten einpflegen.</span>')+'</div>'}
+    (da?'<div class="actions" style="margin-top:8px"><button type="button" class="btn" data-act="bk-zweit">Zusammenführen</button></div>':' <span>Der Schlüssel dazu fehlt. Ein Backup von jenem Gerät bringt ihn zurück: unter Admin › Daten & Archiv › «Backup einpflegen».</span>')+'</div>'}
 

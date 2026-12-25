@@ -95,7 +95,7 @@ L = {
              'Oseba si geslo izbere sama. Kaj sme videti in urejati, določiš v {{Admin › Mitarbeiter}}.'],
 'p5_h3': 'Sinhronizacija več naprav',
 'p5_p3': 'Vsaka naprava ima vse podatke pri sebi. Da imajo vse enako stanje, se naprave sinhronizirajo: s kodo QR od naprave do naprave, z datoteko ali samodejno prek lastnega strežnika ({{Admin › Abgleich & Geräte}}).',
-'p5_tipp': 'Naprava 1 je glavna naprava. Na njej se zbirajo varnostne kopije in odobritve. Pusti jo v pisarni.',
+'p5_tipp': 'Naprava 1 je glavna naprava. Na njej se zbirajo varnostne kopije in odobritve. Pusti jo v pisarni. Če dve napravi hkrati spremenita isti nalog, ostaneta obe spremembi.',
 # Seite 6
 'p6_t': 'Prijava, zaklepanje in začetna stran',
 'p6_l': 'Vsak dan potrebuješ tri stvari: prijavo, zaklepanje in začetno stran «{{Heute}}».',
@@ -173,7 +173,7 @@ L = {
 'p10_li': ['V nalogu [(Zum Aufwand)]: pripravljalna dela, naknadna dela in skupaj, v urah in denarju.',
            'Izberi urno postavko, pot s časom in krajem, nato material, cene in druge stroškovne postavke.'],
 'p10_h2': 'Račun',
-'p10_steps': ['Nalog zaključen? {{Abrechnung}} › preveri račun.',
+'p10_steps': ['Nalog zaključen? {{Abrechnung}} › preveri račun. Osnutek sledi nalogu, dokler ni ustvarjen PDF.',
               'Pošlji po e-pošti s PDF ali zabeleži pošiljanje. S povezanim e-poštnim računom gre neposredno iz aplikacije. V Švici in Lihtenštajnu ima s shranjenim IBAN plačilni del QR.',
               'Plačilo prispelo: [[Als bezahlt markieren]]. Zapadlo: izberi 1. ali 2. opomin in pošlji znova.'],
 'p10_direkt': 'Brez naloga: [[+]] › {{Rechnung schreiben}} › stranka › postavke › PDF.',

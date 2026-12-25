@@ -68,7 +68,7 @@ function spBalken(){var b=document.getElementById('spBalken'),n=Local.offen.size
   if(!b){b=document.createElement('div');b.id='spBalken';b.className='alarm';b.setAttribute('role','alert');document.body.appendChild(b)}
   var voll=/quota/i.test(String(s.e&&(s.e.name+' '+s.e.message)));
   b.innerHTML='<span class="alarm-ic" aria-hidden="true">!</span><div class="alarm-t"><b>'+(n===1?'Eine Änderung ist noch nicht gespeichert.':'<span class="notr">'+n+'</span> <span>Änderungen sind noch nicht gespeichert.</span>')+'</b><span>'+
-    (voll?'Der Speicher dieses Geräts ist voll. Bitte Platz schaffen, zum Beispiel alte Videos oder Apps löschen.':'Der Speicher dieses Geräts ist gestört.')+' Die App bitte offen lassen, sie versucht es weiter.</span></div><button type="button" class="btn" data-act="sp-noch">Jetzt versuchen</button>'}
+    (voll?'Der Speicher dieses Geräts ist voll. Bitte Platz schaffen, zum Beispiel alte Videos oder Apps löschen.':'Der Speicher dieses Geräts ist gestört.')+' Die App bitte offen lassen, sie versucht es weiter.</span></div><button type="button" class="btn" data-act="sp-noch">Erneut versuchen</button>'}
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="sp-noch"]');if(!b)return;ev.preventDefault();ev.stopPropagation();Local.nochmals()},true);
 
 /* ---------- Fotos und Dateien: einzeln abgelegt ----------
@@ -117,7 +117,7 @@ async function datBild(s){var h=datHash(s);if(!h)return s;var u=DAT.url.get(h);i
   u=URL.createObjectURL(new Blob([z.b],{type:/^data:([^;,]*)/.exec(z.k||'data:')[1]||'image/jpeg'}));DAT.url.set(h,u);
   if(DAT.url.size>150){var k=DAT.url.keys().next().value;URL.revokeObjectURL(DAT.url.get(k));DAT.url.delete(k)}return u}
 (function(){var geplant=false;function lauf(){geplant=false;document.querySelectorAll('img[data-dat]').forEach(async function(i){var s=i.getAttribute('data-dat');i.removeAttribute('data-dat');
-      try{var u=await datBild(s);if(u)i.src=u;else{i.alt='Foto ist noch nicht auf diesem Gerät';i.classList.add('datfehlt')}}catch(e){console.warn('Bild',e);i.alt='Foto lässt sich nicht öffnen';i.classList.add('datfehlt')}})}
+      try{var u=await datBild(s);if(u)i.src=u;else{i.alt=uiWort('Diese Datei ist noch nicht auf diesem Gerät. Bitte abgleichen.');i.classList.add('datfehlt')}}catch(e){console.warn('Bild',e);i.alt=uiWort('Diese Datei ist noch nicht auf diesem Gerät. Bitte abgleichen.');i.classList.add('datfehlt')}})}
   if(window.MutationObserver)new MutationObserver(function(){if(geplant)return;geplant=true;Promise.resolve().then(lauf)}).observe(document.documentElement,{childList:true,subtree:true})})();
 /* Fotos aus der Zeit vor 2.32 nach dem Anmelden in Ruhe umziehen */
 async function datUmzug(){if(!DAT.an||!Sec.key)return 0;if(lsGet('servicemappe.datNeu')==='1')try{await datNeuFertig()}catch(e){console.warn(e)}var L=[],n=0;Store.cases.forEach(function(c){if(!c.deleted&&datStellen(c).some(function(x){return x.o[x.k].length>=DAT_AB}))L.push(c)});

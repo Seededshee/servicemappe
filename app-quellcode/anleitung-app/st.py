@@ -94,7 +94,7 @@ L = {
              'Motho o ikgethela phasewete ya hae. Seo a ka se bonang le ho se fetola, o se beha tlasa {{Admin › Mitarbeiter}}.'],
 'p5_h3': 'Ho lumellanya disebediswa tse mmalwa',
 'p5_p3': 'Sesebediswa se seng le se seng se na le data yohle. E le hore tsohle di be maemong a tshwanang, disebediswa di a lumellana: ka khoutu ya QR ho tloha sesebedisweng ho ya ho se seng, ka faele kapa ka bo yona ka seva ya hao (Admin › Ho lumellanya le disebediswa).',
-'p5_tipp': 'Sesebediswa 1 ke sesebediswa se seholo. Dikopi tsa polokeho le ditumello di kopana ho sona. Se boloke ofising.',
+'p5_tipp': 'Sesebediswa 1 ke sesebediswa se seholo. Dikopi tsa polokeho le ditumello di kopana ho sona. Se boloke ofising. Haeba disebediswa tse pedi di fetola mosebetsi o le mong ka nako e le nngwe, diphetoho ka bobedi di a dula.',
 # Seite 6
 'p6_t': 'Ho kena, ho notlela le leqephe la ho qala',
 'p6_l': 'Letsatsi le letsatsi o hloka dintho tse tharo: ho kena, ho notlela le leqephe la ho qala «Kajeno».',
@@ -172,7 +172,7 @@ L = {
 'p10_li': ['Mosebetsing [(Zum Aufwand)]: ho lokisa, mosebetsi o latelang le kakaretso, ka dihora le ka tjhelete.',
            'Kgetha theko ya hora, leeto le nako le sebaka, ebe thepa, ditheko le ditjeho tse ding.'],
 'p10_h2': 'Invoisi',
-'p10_steps': ['Mosebetsi o phethilwe? Ho lefisa › hlahloba invoisi.',
+'p10_steps': ['Mosebetsi o phethilwe? Ho lefisa › hlahloba invoisi. Moralo o latela mosebetsi ho fihlela PDF e etswa.',
               'E romele ka imeile le PDF kapa o ngole ho romellwa. Ha akhaonto ya imeile e hokahantswe, e tswa ka kotloloho. Switzerland le Liechtenstein e na le karolo ya tefo ya QR hang ha IBAN e bolokilwe.',
               'Tefo e fihlile: [[Als bezahlt markieren]]. Nako e fetile: kgetha khopotso ya 1 kapa ya 2 mme o romele hape.'],
 'p10_direkt': 'Ntle le mosebetsi: [[+]] › {{Rechnung schreiben}} › moreki › dintho › PDF.',

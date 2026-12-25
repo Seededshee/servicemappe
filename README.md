@@ -33,15 +33,14 @@ Oberfläche, Kundendokumente, E-Mail- und SMS-Vorlagen, Messenger und Anleitunge
 
 Anklicken, der Download startet. Windows und Mac fragen beim ersten Öffnen nach, weil die App ohne gekauftes Zertifikat kommt; der ganze Quellcode liegt hier offen. Die App als HTML-Datei und ältere Stände: [Releases](../../releases).
 
-## 🆕 Neu in 2.31
+## 🆕 Neu in 2.32: Datensicherheit
 
-- **Schnell entsperren:** nach einer Pause genügt der Fingerabdruck (Android) oder ein kurzer PIN.
-- **Belege unterwegs:** + › Beleg, fotografieren, ablegen, später buchen oder gesammelt dem Treuhänder geben.
-- **Kurz-Rapport:** Arbeiten, Zeit, Material und Unterschrift auf einer Seite, danach gleich die Rechnung.
-- **Einfügen statt abtippen:** eine kopierte Nachricht oder das Foto einer Visitenkarte füllt den neuen Kunden aus, eine alte Rechnung die eigene Firma.
-- **Suche für alles** und ein ruhigerer Start: Funktionen und Anleitung direkt finden, eine kleine Liste «Noch einrichten». Firmen ohne MWST bekommen Rechnungen ohne MWST-Zeilen. Die Android-App startet jetzt auch auf älteren und günstigen Handys.
+- **Zu zweit am selben Auftrag:** Ändern zwei Geräte gleichzeitig denselben Auftrag, bleibt beides: Notizen, Fotos, Material und Zeiten.
+- **Backup und Abgleich** gelingen auch mit Hunderten von Fotos, bei falscher Uhr, abgebrochener Verbindung oder vollem Webspace. Ist der Speicher des Geräts voll, sagt es die App und speichert nach.
+- **Rechnungen:** Der Entwurf folgt dem Auftrag, bis das PDF erstellt ist. Die Bankdatei findet jetzt auch Rechnungen mit Arbeit und Material, Teilrechnungen und Vorauszahlungen.
+- **Zeiterfassung:** Schichten über Mitternacht zählen, der Saldo geht in den nächsten Monat mit.
 
-Seit 2.28 bis 2.30: Belege vom Foto lesen ohne KI und ohne Internet, Terminerinnerungen von selbst, Rechnungen direkt per E-Mail, Buchhaltung mit Vorschlägen, Bankauszug (camt.053).
+Seit 2.28 bis 2.31: Belege vom Foto lesen ohne KI und ohne Internet, schnell entsperren mit Fingerabdruck oder PIN, Kurz-Rapport auf einer Seite, Einfügen statt abtippen, Suche für alles, Rechnungen direkt per E-Mail, Terminerinnerungen, Buchhaltung mit Vorschlägen und Bankauszug.
 
 ## Was sie kann
 
@@ -85,7 +84,7 @@ Business software for small and **new companies**: customers, orders, appointmen
 **Download:** [Android](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP.apk) · [Windows](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP-Setup.exe) · [Mac](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP-Mac.dmg) · [HTML file and older builds](../../releases) · [Guide (English)](anleitungen/sprachen/App-Anleitung_EN_English.pdf) · [guides in 32 languages](#-anleitungen--guides) · [video, 24 s (German)](https://github.com/Seededshee/servicemappe/raw/main/infos/Davids-APP_Video.mp4)
 <br><sub>The first time, Android asks to allow this source, Windows shows a blue warning (“More info” › “Run anyway”) and Mac needs “Open Anyway”: the app comes without a paid certificate, its whole source code is open here.</sub>
 
-**New in 2.31:** after a break, a fingerprint (Android) or a short PIN is enough; photograph receipts on the road and book them later; work report with signature on one page, followed by the invoice; paste an address from a message or photograph a business card; the search also finds functions and the guide; companies without VAT get invoices without VAT lines. Since 2.28 to 2.30: receipts read from a photo without AI and without internet, automatic appointment reminders, documents sent straight from the app by email, bookkeeping with ready-made suggestions, bank statement import (camt.053).
+**New in 2.32:** when two devices change the same order at the same time, both changes are kept; backup and sync cope with hundreds of photos, a wrong clock, a lost connection or full storage; a draft invoice follows its order until the PDF is created; the bank file now also finds split and partial invoices. **Since 2.28:** read receipts from a photo without AI or internet, fingerprint or PIN unlock, one-page work report, search for everything, invoices sent straight by email, accounting with suggestions.
 
 **First start:** open the app › **Start new** (alone or with staff) › write down the recovery code (with it and a backup file, everything is back on a new device) › enter your company, fastest with **Read an old invoice**.
 

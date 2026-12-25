@@ -95,7 +95,7 @@ L = {
              'Viðkomandi velur sjálf(ur) lykilorðið. Hvað viðkomandi má sjá og breyta ákveður þú undir {{Admin › Mitarbeiter}}.'],
 'p5_h3': 'Samstilla mörg tæki',
 'p5_p3': 'Hvert tæki geymir öll gögnin. Til að öll séu með sömu stöðu samstillast tækin: með QR-kóða milli tækja, með skrá eða sjálfkrafa um eigin netþjón ({{Admin › Abgleich & Geräte}}).',
-'p5_tipp': 'Tæki 1 er aðaltækið. Þar safnast saman afrit og heimildir. Hafðu það á skrifstofunni.',
+'p5_tipp': 'Tæki 1 er aðaltækið. Þar safnast saman afrit og heimildir. Hafðu það á skrifstofunni. Ef tvö tæki breyta sama verki samtímis haldast báðar breytingarnar.',
 # Seite 6
 'p6_t': 'Innskráning, læsing og upphafssíða',
 'p6_l': 'Þrennt þarftu á hverjum degi: innskráningu, læsingu og upphafssíðuna «{{Heute}}».',
@@ -173,7 +173,7 @@ L = {
 'p10_li': ['Í verkinu [(Zum Aufwand)]: undirbúningur, frágangur og samtals, í klukkustundum og peningum.',
            'Veldu tímagjald, akstur með tíma og stað, svo efni, verð og fleiri kostnaðarliði.'],
 'p10_h2': 'Reikningurinn',
-'p10_steps': ['Verki lokið? {{Abrechnung}} › yfirfara reikninginn.',
+'p10_steps': ['Verki lokið? {{Abrechnung}} › yfirfara reikninginn. Drögin fylgja verkinu þar til PDF-skjalið er búið til.',
               'Senda með tölvupósti sem PDF eða skrá sendinguna. Með tengdum póstaðgangi fer hann beint út. Í Sviss og Liechtenstein fær hann QR-greiðsluhluta þegar IBAN er vistað.',
               'Greiðsla komin: [[Als bezahlt markieren]]. Gjaldfallinn: veldu 1. eða 2. ítrekun og sendu aftur.'],
 'p10_direkt': 'Án verks: [[+]] › {{Rechnung schreiben}} › viðskiptavinur › liðir › PDF.',

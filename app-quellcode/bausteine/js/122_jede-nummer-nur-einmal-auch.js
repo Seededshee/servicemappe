@@ -47,7 +47,7 @@ nfCreate=function(){var f=document.getElementById('nfNr'),b=document.querySelect
 function reNrFrei(a){var re=a&&a.rechnung;if(!re||!re.nr||a.probe||nrDraussen(a))return;var weg={},alt=re.nr,i=2;
   recs('auftrag').forEach(function(x){if(x.id===a.id||x.probe)return;if(x.rechnung&&x.rechnung.nr&&nrDraussen(x))weg[nrGleich(x.rechnung.nr)]=1;(x.rechnungStorniert||[]).forEach(function(s){weg[nrGleich(s.nr)]=1})});
   if(!weg[nrGleich(alt)])return;while(weg[nrGleich(alt+'-'+i)]&&i<99)i++;
-  re.nr=alt+'-'+i;logEvent(a,'Rechnungs-Nr. '+alt+' gibt es schon. Neu: '+re.nr);touch(a,{meta:true});toast('Rechnungsnummer '+alt+' gibt es schon. Neu: '+re.nr)}
+  re.nr=alt+'-'+i;var t='Rechnungsnummer '+alt+' gibt es schon. Neu: '+re.nr;logEvent(a,t);touch(a,{meta:true});toast(t)}
 /* Rechnungsdatum: Der Entwurf entsteht beim ersten Anschauen, das PDF oft Wochen später. Solange niemand ein Datum eingetragen hat und nichts
    draussen ist, gilt der heutige Tag. Sonst wäre ein Teil der Zahlungsfrist schon vorbei. */
 var ensureRechnungV232=ensureRechnung;
@@ -67,7 +67,7 @@ document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closes
 /* Von Hand getippt, aber schon vergeben: sagen, nicht verbieten */
 document.addEventListener('change',function(ev){var t=ev.target,d=t&&t.dataset;if(!d||!Auth.unlocked||!(d.norm||d.rk==='nr'||t.id==='nfNr'))return;var a=t.id==='nfNr'?null:A(),re=d.rk==='nr',n=re?nrGleich(t.value):normNr(t.value);if(!n)return;
   var x=recs('auftrag').filter(function(y){return (!a||y.id!==a.id)&&!y.probe&&(re?nrGleich(y.rechnung&&y.rechnung.nr)===n:nrKern(y.nr)===nrKern(n))})[0];if(!x)return;
-  var w=nrWer(x);if(re)toast('Rechnungsnummer '+n+' gibt es schon'+(w?': '+w:''));else toast('Nummer '+n+' gibt es schon'+(w?': '+w:''))});
+  var w=nrWer(x);toast('Nummer '+n+' gibt es schon'+(w?': '+w:''))});
 
 /* ---------- gleiche Quelle, gleiche Kennung ---------- */
 function nrHash(s,seed){var h1=0xdeadbeef^seed,h2=0x41c6ce57^seed,i,c;for(i=0;i<s.length;i++){c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}

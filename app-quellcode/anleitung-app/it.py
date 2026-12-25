@@ -94,7 +94,7 @@ L = {
              'La persona sceglie da sé la propria password. Cosa può vedere e modificare lo stabilisci in {{Admin › Mitarbeiter}}.'],
 'p5_h3': 'Sincronizzare più dispositivi',
 'p5_p3': 'Ogni dispositivo contiene tutti i dati. Perché tutti abbiano lo stesso stato, i dispositivi si sincronizzano: con codice QR da dispositivo a dispositivo, con un file o automaticamente tramite un proprio server (Admin › Sincronizzazione e dispositivi).',
-'p5_tipp': 'Il dispositivo 1 è quello principale. Su di esso confluiscono backup e approvazioni. Lascialo in ufficio.',
+'p5_tipp': 'Il dispositivo 1 è quello principale. Su di esso confluiscono backup e approvazioni. Lascialo in ufficio. Se due dispositivi modificano lo stesso ordine contemporaneamente, restano entrambe le modifiche.',
 # Seite 6
 'p6_t': 'Accedere, bloccare e la pagina iniziale',
 'p6_l': 'Ogni giorno ti servono tre cose: accedere, bloccare e la pagina iniziale «Oggi».',
@@ -172,7 +172,7 @@ L = {
 'p10_li': ['Nell’ordine [(Zum Aufwand)]: lavoro preliminare, lavoro successivo e totale, in ore e denaro.',
            'Scegli la tariffa oraria, la trasferta con tempo e luogo, poi materiale, prezzi e altre voci di costo.'],
 'p10_h2': 'La fattura',
-'p10_steps': ['Ordine concluso? Fatturazione › controllare la fattura.',
+'p10_steps': ['Ordine concluso? Fatturazione › controllare la fattura. La bozza segue l’ordine finché non viene creato il PDF.',
               'Inviarla per e-mail con PDF o annotare l’invio. Con un account e-mail collegato parte direttamente. In Svizzera e nel Liechtenstein, con l’IBAN registrato, ha una sezione di pagamento QR.',
               'Pagamento arrivato: [[Als bezahlt markieren]]. Scaduta: scegli il 1° o 2° sollecito e invia di nuovo.'],
 'p10_direkt': 'Senza ordine: [[+]] › {{Rechnung schreiben}} › cliente › posizioni › PDF.',

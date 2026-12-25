@@ -95,7 +95,7 @@ L = {
              'Mutumin yana zaɓar kalmar sirrinsa da kansa. Abin da zai iya gani da gyarawa, kai ne ke tsarawa a {{Admin › Mitarbeiter}}.'],
 'p5_h3': 'Daidaita na’urori da dama',
 'p5_p3': 'Kowace na’ura tana da duk bayanan. Don duka su kasance iri ɗaya, na’urorin suna daidaitawa: ta lambar QR daga na’ura zuwa na’ura, ta fayil ko kai tsaye ta sabar ka ({{Admin › Abgleich & Geräte}}).',
-'p5_tipp': 'Na’ura 1 ita ce babbar na’ura. A nan ajiyar madadi da izini suke haɗuwa. Bar ta a ofis.',
+'p5_tipp': 'Na’ura 1 ita ce babbar na’ura. A nan ajiyar madadi da izini suke haɗuwa. Bar ta a ofis. Idan na’urori biyu suka canza aiki ɗaya a lokaci guda, duka canje-canjen suna nan.',
 # Seite 6
 'p6_t': 'Shiga, kulle da shafin farko',
 'p6_l': 'Abubuwa uku kake buƙata kowace rana: shiga, kulle da shafin farko «{{Heute}}».',
@@ -173,7 +173,7 @@ L = {
 'p10_li': ['A cikin aiki [(Zum Aufwand)]: aikin shiri, aikin bayan haka da jimla, a awanni da kuɗi.',
            'Zaɓi farashin awa, tafiya tare da lokaci da wuri, sannan kayan aiki, farashi da sauran kashe kuɗi.'],
 'p10_h2': 'Takardar kuɗi',
-'p10_steps': ['An gama aiki? {{Abrechnung}} › duba takardar kuɗi.',
+'p10_steps': ['An gama aiki? {{Abrechnung}} › duba takardar kuɗi. Daftarin yana bin aikin har sai an ƙirƙiri PDF.',
               'Aika ta imel da PDF ko rubuta yadda aka aika. Idan an haɗa asusun imel, tana tafiya kai tsaye. A Switzerland da Liechtenstein tana da sashen biya na QR idan an ajiye IBAN.',
               'Biya ya zo: [[Als bezahlt markieren]]. Lokaci ya wuce: zaɓi takardar tuni ta 1 ko ta 2 ka sake aikawa.'],
 'p10_direkt': 'Ba tare da oda ba: [[+]] › {{Rechnung schreiben}} › abokin ciniki › kayayyaki › PDF.',

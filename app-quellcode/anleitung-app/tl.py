@@ -94,7 +94,7 @@ L = {
              'Ang tao mismo ang pipili ng password. Ikaw ang magtatakda sa {{Admin › Mitarbeiter}} kung ano ang puwede niyang makita at baguhin.'],
 'p5_h3': 'Pag-sync ng maraming device',
 'p5_p3': 'Nasa bawat device ang lahat ng datos. Para pareho ang estado ng lahat, nagsi-sync ang mga device: gamit ang QR code mula device sa device, gamit ang file o awtomatiko sa sarili mong server (Admin › Sync at mga device).',
-'p5_tipp': 'Ang Device 1 ang pangunahing device. Doon nagtitipon ang mga backup at pag-apruba. Itago ito sa opisina.',
+'p5_tipp': 'Ang Device 1 ang pangunahing device. Doon nagtitipon ang mga backup at pag-apruba. Itago ito sa opisina. Kung sabay na binago ng dalawang device ang iisang order, mananatili ang parehong pagbabago.',
 # Seite 6
 'p6_t': 'Login, pag-lock at ang start page',
 'p6_l': 'Tatlong bagay ang kailangan mo araw-araw: login, pag-lock at ang start page na «Ngayon».',
@@ -172,7 +172,7 @@ L = {
 'p10_li': ['Sa order [(Zum Aufwand)]: paunang trabaho, kasunod na trabaho at kabuuan, sa oras at pera.',
            'Piliin ang oras na singil, ang biyahe na may oras at lugar, saka materyales, presyo at iba pang gastos.'],
 'p10_h2': 'Ang invoice',
-'p10_steps': ['Tapos na ang order? Pagsingil › suriin ang invoice.',
+'p10_steps': ['Tapos na ang order? Pagsingil › suriin ang invoice. Sinusundan ng draft ang order hanggang magawa ang PDF.',
               'Ipadala sa email na may PDF o itala ang pagpapadala. Kung may nakakonektang email account, direkta itong ipinapadala. Sa Switzerland at Liechtenstein, may QR payment part ito kapag naka-save ang IBAN.',
               'Dumating ang bayad: [[Als bezahlt markieren]]. Lampas na: piliin ang ika-1 o ika-2 paalala at ipadala ulit.'],
 'p10_direkt': 'Walang order: [[+]] › {{Rechnung schreiben}} › customer › mga item › PDF.',

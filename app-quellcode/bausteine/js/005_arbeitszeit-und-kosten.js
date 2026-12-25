@@ -569,6 +569,6 @@ function dbSeite(was,e){console.error('Speicher',was,e);if(document.getElementBy
   d.style.cssText='position:fixed;inset:0;z-index:2147483000;background:var(--bg,#fff);color:var(--ink,#111);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto';
   d.innerHTML='<div style="max-width:520px"><h1 style="font-size:24px;margin:0 0 12px">Daten gerade nicht erreichbar</h1><p>Die App kann ihre Daten auf diesem Gerät im Moment nicht lesen. Sie sind nicht gelöscht.</p>'+
     '<p>Bitte die App ganz schliessen, auch in anderen Fenstern, und neu öffnen. Hilft das nicht: Gerät neu starten und prüfen, ob genug Speicherplatz frei ist.</p><p><b>Nichts neu einrichten und die App nicht löschen.</b></p>'+
-    '<p class="notr" style="opacity:.7;font-size:13px">'+esc(String(e&&(e.name||e.message)||'')).slice(0,120)+'</p><button type="button" class="btn primary" id="dbNoch">Nochmals versuchen</button></div>';
+    '<p class="notr" style="opacity:.7;font-size:13px">'+esc(String(e&&(e.name||e.message)||'')).slice(0,120)+'</p><button type="button" class="btn primary" id="dbNoch">Erneut versuchen</button></div>';
   document.body.appendChild(d);var b=document.getElementById('dbNoch');if(b)b.onclick=function(){location.reload()}}
 

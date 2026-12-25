@@ -95,7 +95,7 @@ L = {
              'De persoon kiest zelf een wachtwoord. Wat hij mag zien en bewerken, stel jij in onder {{Admin › Mitarbeiter}}.'],
 'p5_h3': 'Meerdere apparaten synchroniseren',
 'p5_p3': 'Elk apparaat heeft alle gegevens bij zich. Zodat iedereen dezelfde stand heeft, synchroniseren de apparaten: met een QR-code van apparaat tot apparaat, met een bestand of automatisch via een eigen server ({{Admin › Abgleich & Geräte}}).',
-'p5_tipp': 'Apparaat 1 is het hoofdapparaat. Daar komen back-ups en vrijgaven samen. Laat het op kantoor.',
+'p5_tipp': 'Apparaat 1 is het hoofdapparaat. Daar komen back-ups en vrijgaven samen. Laat het op kantoor. Wijzigen twee apparaten tegelijk dezelfde opdracht, dan blijven beide wijzigingen.',
 # Seite 6
 'p6_t': 'Aanmelden, vergrendelen en de startpagina',
 'p6_l': 'Drie dingen heb je elke dag nodig: aanmelden, vergrendelen en de startpagina «{{Heute}}».',
@@ -173,7 +173,7 @@ L = {
 'p10_li': ['In de opdracht [(Zum Aufwand)]: voorbereiding, nawerk en totaal, in uren en geld.',
            'Kies het uurtarief, de reis met tijd en plaats, dan materiaal, prijzen en andere kostenposten.'],
 'p10_h2': 'De factuur',
-'p10_steps': ['Opdracht afgesloten? {{Abrechnung}} › factuur controleren.',
+'p10_steps': ['Opdracht afgesloten? {{Abrechnung}} › factuur controleren. Het concept volgt de opdracht tot de PDF is gemaakt.',
               'Per e-mail met pdf versturen of de verzending noteren. Met een gekoppeld e-mailaccount gaat ze direct weg. In Zwitserland en Liechtenstein heeft ze met opgeslagen IBAN een QR-betaaldeel.',
               'Betaling binnen: [[Als bezahlt markieren]]. Te laat: kies 1e of 2e aanmaning en verstuur opnieuw.'],
 'p10_direkt': 'Zonder opdracht: [[+]] › {{Rechnung schreiben}} › klant › posten › PDF.',

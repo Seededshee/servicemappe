@@ -94,7 +94,7 @@ L = {
              'Osoba sama wybiera hasło. Co może widzieć i edytować, ustalasz w {{Admin › Mitarbeiter}}.'],
 'p5_h3': 'Synchronizacja kilku urządzeń',
 'p5_p3': 'Każde urządzenie przechowuje wszystkie dane. Aby wszystkie miały ten sam stan, urządzenia się synchronizują: kodem QR z urządzenia na urządzenie, przez plik lub automatycznie przez własny serwer (Admin › Synchronizacja i urządzenia).',
-'p5_tipp': 'Urządzenie 1 jest urządzeniem głównym. Na nim zbiegają się kopie zapasowe i zatwierdzenia. Trzymaj je w biurze.',
+'p5_tipp': 'Urządzenie 1 jest urządzeniem głównym. Na nim zbiegają się kopie zapasowe i zatwierdzenia. Trzymaj je w biurze. Jeśli dwa urządzenia zmieniają jednocześnie to samo zlecenie, zostają obie zmiany.',
 # Seite 6
 'p6_t': 'Logowanie, blokada i strona startowa',
 'p6_l': 'Na co dzień potrzebujesz trzech rzeczy: logowania, blokady i strony startowej «Dziś».',
@@ -172,7 +172,7 @@ L = {
 'p10_li': ['W zleceniu [(Zum Aufwand)]: prace przygotowawcze, prace końcowe i suma, w godzinach i pieniądzach.',
            'Wybierz stawkę godzinową, dojazd z czasem i miejscem, potem materiał, ceny i inne pozycje kosztów.'],
 'p10_h2': 'Faktura',
-'p10_steps': ['Zlecenie zakończone? Rozliczenie › sprawdzić fakturę.',
+'p10_steps': ['Zlecenie zakończone? Rozliczenie › sprawdzić fakturę. Szkic podąża za zleceniem, dopóki nie powstanie PDF.',
               'Wysłać e-mailem z PDF lub odnotować wysyłkę. Przy połączonym koncie e-mail wychodzi prosto z aplikacji. W Szwajcarii i Liechtensteinie, przy zapisanym IBAN, ma część płatniczą QR.',
               'Zapłata przyszła: [[Als bezahlt markieren]]. Po terminie: wybierz 1. lub 2. upomnienie i wyślij ponownie.'],
 'p10_direkt': 'Bez zlecenia: [[+]] › {{Rechnung schreiben}} › klient › pozycje › PDF.',

@@ -94,7 +94,7 @@ L = {
              'La personne choisit elle-même son mot de passe. Ce qu’elle peut voir et modifier, tu le fixes sous {{Admin › Mitarbeiter}}.'],
 'p5_h3': 'Synchroniser plusieurs appareils',
 'p5_p3': 'Chaque appareil contient toutes les données. Pour que tous aient le même état, les appareils se synchronisent : par code QR d’appareil à appareil, par fichier ou automatiquement via votre propre serveur (Admin › Synchronisation et appareils).',
-'p5_tipp': 'L’appareil 1 est l’appareil principal. Les sauvegardes et validations y convergent. Laisse-le au bureau.',
+'p5_tipp': 'L’appareil 1 est l’appareil principal. Les sauvegardes et validations y convergent. Laisse-le au bureau. Si deux appareils modifient le même mandat en même temps, les deux modifications restent.',
 # Seite 6
 'p6_t': 'Se connecter, verrouiller et la page d’accueil',
 'p6_l': 'Chaque jour, tu as besoin de trois choses : te connecter, verrouiller et la page d’accueil «Aujourd’hui».',
@@ -172,7 +172,7 @@ L = {
 'p10_li': ['Dans le mandat [(Zum Aufwand)] : travail préparatoire, travail ultérieur et total, en heures et en argent.',
            'Choisir le tarif horaire, le déplacement avec durée et lieu, puis matériel, prix et autres postes.'],
 'p10_h2': 'La facture',
-'p10_steps': ['Mandat terminé ? Facturation › vérifier la facture.',
+'p10_steps': ['Mandat terminé ? Facturation › vérifier la facture. Le brouillon suit le mandat jusqu’à la création du PDF.',
               'L’envoyer par e-mail avec PDF ou noter l’envoi. Avec un compte e-mail connecté, elle part directement. En Suisse et au Liechtenstein, avec l’IBAN enregistré, elle porte une section paiement QR.',
               'Paiement reçu : [[Als bezahlt markieren]]. En retard : choisir le 1er ou 2e rappel et renvoyer.'],
 'p10_direkt': 'Sans mandat : [[+]] › {{Rechnung schreiben}} › client › positions › PDF.',

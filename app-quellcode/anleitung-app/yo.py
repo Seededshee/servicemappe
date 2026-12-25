@@ -95,7 +95,7 @@ L = {
              'Eniyan naa yan ọrọ igbaniwọle rẹ funra rẹ. Ohun ti o le ri ati ṣatunkọ, iwọ ni o pinnu ni {{Admin › Mitarbeiter}}.'],
 'p5_h3': 'Mimuṣiṣẹpọ ẹrọ pupọ',
 'p5_p3': 'Ẹrọ kọọkan ni gbogbo data. Ki gbogbo wọn le dọgba, awọn ẹrọ n muṣiṣẹpọ: pẹlu koodu QR lati ẹrọ si ẹrọ, pẹlu faili tabi laifọwọyi nipasẹ olupin tirẹ ({{Admin › Abgleich & Geräte}}).',
-'p5_tipp': 'Ẹrọ 1 ni ẹrọ akọkọ. Nibẹ ni ẹda afẹyinti ati awọn igbanilaaye ti pade. Fi silẹ ni ọfiisi.',
+'p5_tipp': 'Ẹrọ 1 ni ẹrọ akọkọ. Nibẹ ni ẹda afẹyinti ati awọn igbanilaaye ti pade. Fi silẹ ni ọfiisi. Ti ẹrọ meji ba yi iṣẹ kanna pada nigbakanna, awọn iyipada mejeeji yoo wa.',
 # Seite 6
 'p6_t': 'Wọle, tii ati oju-iwe ibẹrẹ',
 'p6_l': 'Nkan mẹta ni o nilo lojoojumọ: wiwọle, titii ati oju-iwe ibẹrẹ «{{Heute}}».',
@@ -173,7 +173,7 @@ L = {
 'p10_li': ['Ninu iṣẹ [(Zum Aufwand)]: iṣẹ iṣaaju, iṣẹ lẹhin ati apapọ, ni wakati ati owo.',
            'Yan owo wakati, irin-ajo pẹlu akoko ati ibi, lẹhinna ohun elo, idiyele ati awọn inawo miiran.'],
 'p10_h2': 'Iwe owo naa',
-'p10_steps': ['Iṣẹ ti pari? {{Abrechnung}} › ṣayẹwo iwe owo.',
+'p10_steps': ['Iṣẹ ti pari? {{Abrechnung}} › ṣayẹwo iwe owo. Akọpamọ n tẹle iṣẹ naa titi ti a o fi ṣe PDF.',
               'Fi ranṣẹ nipasẹ imeeli pẹlu PDF tabi kọ bi a ṣe fi ranṣẹ. Ti akọọlẹ imeeli ba ti so pọ, yoo lọ taara. Ni Switzerland ati Liechtenstein o ni apakan isanwo QR ti IBAN ba wa ni ipamọ.',
               'Isanwo de: [[Als bezahlt markieren]]. O ti kọja akoko: yan iwe iranti 1 tabi 2 ki o tun fi ranṣẹ.'],
 'p10_direkt': 'Laisi iṣẹ: [[+]] › {{Rechnung schreiben}} › onibara › awọn nkan › PDF.',

@@ -1,4 +1,4 @@
-DAVID’S APP 2.31.0 – LIES MICH ZUERST
+DAVID’S APP 2.32.0 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -24,6 +24,27 @@ Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.32.0: DATENSICHERHEIT
+  Zu zweit    Ändern zwei Geräte gleichzeitig denselben Auftrag,
+              bleibt beides: Notizen, Fotos, Material und Zeiten.
+  Abgleich    Falsche Uhr, abgebrochene Verbindung, voller oder
+              neuer Webspace: Es entstehen keine Lücken mehr.
+  Fotos       Liegen einzeln und verschlüsselt auf dem Gerät. Das
+              Backup gelingt auch mit Hunderten von Fotos.
+  Speicher    Ist er voll, sagt es die App und speichert nach,
+              sobald wieder Platz ist.
+  Rechnung    Der Entwurf folgt dem Auftrag, bis das PDF erstellt
+              ist. Gelöschtes Material führt nicht mehr zu doppelten
+              Zeilen.
+  Zahlungen   Die Bankdatei findet jetzt auch Rechnungen mit Arbeit
+              und Material, Teilrechnungen und Vorauszahlungen.
+  Nummern     Vergeben zwei Geräte dieselbe Nummer, bringt es die
+              App in Ordnung.
+  Zeit        Schichten über Mitternacht zählen ganz. Ab Januar 2027
+              geht der Saldo von selbst in den nächsten Monat mit.
+  App-Datei   Eine fremde App-Datei wird nur abgewiesen, die Daten
+              bleiben.
 
 NEU IN 2.31.0: SCHNELLER UND EINFACHER
   Entsperren  Nach einer Pause genügt der Fingerabdruck (Android)

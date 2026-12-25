@@ -93,7 +93,7 @@ function auditMehr(L){var r=Store.cases.get('protokoll');if(!r||r.deleted){r={id
   var da={},I=r.items||[];I.forEach(function(x){da[x.at+'|'+x.t]=1});L=L.filter(function(x){return !da[x.at+'|'+x.t]});if(!L.length)return;r.items=I.concat(L).sort(function(a,b){return (a.at||0)-(b.at||0)}).slice(-500);touch(r,{now:true})}
 document.addEventListener('click',async function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="dat-save"]');if(!b||!Auth.unlocked)return;ev.preventDefault();ev.stopPropagation();
   var r=rec(b.dataset.id),i=-1,u=r&&(r.anlagen||[]).filter(function(x,n){if(x.id===b.dataset.u){i=n;return true}return false})[0];if(!u)return;
-  var s=await datHolen(u.data);if(!s){toast('Dieses Foto ist noch nicht auf diesem Gerät. Bitte abgleichen.');return}
+  var s=await datHolen(u.data);if(!s){toast('Diese Datei ist noch nicht auf diesem Gerät. Bitte abgleichen.');return}
   if(await saveFile(fnUn(r,i,u.name)+'.jpg',dataUrlToBytes(s),u.type||'image/jpeg'))toast('Gespeichert: '+u.name)},true);
 /* Zahl der eigenen Änderungen, die noch nicht draussen sind */
 abgOffen=function(seit){var n=0;LF.m.forEach(function(l,id){if(l.s>seit&&!l.q&&id.slice(0,5)!=='hold:')n++});return n};

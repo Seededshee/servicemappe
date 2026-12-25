@@ -95,7 +95,7 @@ L = {
              'Henkilö valitsee salasanansa itse. Mitä hän saa nähdä ja muokata, määrität kohdassa {{Admin › Mitarbeiter}}.'],
 'p5_h3': 'Useiden laitteiden synkronointi',
 'p5_p3': 'Jokaisella laitteella on kaikki tiedot. Jotta kaikilla on sama tilanne, laitteet synkronoivat: QR-koodilla laitteelta toiselle, tiedostolla tai automaattisesti omalla palvelimella ({{Admin › Abgleich & Geräte}}).',
-'p5_tipp': 'Laite 1 on päälaite. Siihen kootaan varmuuskopiot ja hyväksynnät. Pidä se toimistolla.',
+'p5_tipp': 'Laite 1 on päälaite. Siihen kootaan varmuuskopiot ja hyväksynnät. Pidä se toimistolla. Jos kaksi laitetta muuttaa samaa toimeksiantoa yhtä aikaa, molemmat muutokset säilyvät.',
 # Seite 6
 'p6_t': 'Kirjautuminen, lukitus ja aloitussivu',
 'p6_l': 'Kolmea asiaa tarvitset joka päivä: kirjautumista, lukitusta ja aloitussivua «{{Heute}}».',
@@ -173,7 +173,7 @@ L = {
 'p10_li': ['Toimeksiannossa [(Zum Aufwand)]: esityöt, jälkityöt ja yhteensä, tunteina ja rahana.',
            'Valitse tuntihinta, matka aikoineen ja paikkoineen, sitten materiaali, hinnat ja muut kuluerät.'],
 'p10_h2': 'Lasku',
-'p10_steps': ['Toimeksianto päätetty? {{Abrechnung}} › tarkista lasku.',
+'p10_steps': ['Toimeksianto päätetty? {{Abrechnung}} › tarkista lasku. Luonnos seuraa toimeksiantoa, kunnes PDF on luotu.',
               'Lähetä sähköpostilla PDF:nä tai merkitse lähetys. Yhdistetyllä sähköpostitilillä se lähtee suoraan. Sveitsissä ja Liechtensteinissa laskussa on tallennetulla IBANilla QR-maksuosa.',
               'Maksu saapui: [[Als bezahlt markieren]]. Erääntynyt: valitse 1. tai 2. maksumuistutus ja lähetä uudelleen.'],
 'p10_direkt': 'Ilman toimeksiantoa: [[+]] › {{Rechnung schreiben}} › asiakas › rivit › PDF.',

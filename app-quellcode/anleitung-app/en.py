@@ -94,7 +94,7 @@ L = {
              'The person chooses their own password. What they may see and edit, you set under {{Admin › Mitarbeiter}}.'],
 'p5_h3': 'Syncing several devices',
 'p5_p3': 'Every device holds all the data. So that all have the same state, the devices sync: by QR code from device to device, by file or automatically via your own server (Admin › Sync & devices).',
-'p5_tipp': 'Device 1 is the main device. Backups and approvals come together on it. Keep it in the office.',
+'p5_tipp': 'Device 1 is the main device. Backups and approvals come together on it. Keep it in the office. If two devices change the same order at the same time, both changes are kept.',
 # Seite 6
 'p6_t': 'Log in, lock and the start page',
 'p6_l': 'You need three things every day: log in, lock and the «Today» start page.',
@@ -172,7 +172,7 @@ L = {
 'p10_li': ['In the order [(Zum Aufwand)]: preparation, follow-up work and total, in hours and money.',
            'Choose the hourly rate, travel with time and place, then material, prices and further cost items.'],
 'p10_h2': 'The invoice',
-'p10_steps': ['Order completed? Billing › check the invoice.',
+'p10_steps': ['Order completed? Billing › check the invoice. The draft follows the order until the PDF is created.',
               'Send it by email with PDF or record the dispatch. With a connected email account it goes out directly. In Switzerland and Liechtenstein it has a QR payment part once the IBAN is stored.',
               'Payment received: [[Als bezahlt markieren]]. Overdue: choose 1st or 2nd reminder and send again.'],
 'p10_direkt': 'Without an order: [[+]] › {{Rechnung schreiben}} › customer › items › PDF.',

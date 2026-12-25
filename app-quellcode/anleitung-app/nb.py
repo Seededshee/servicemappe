@@ -95,7 +95,7 @@ L = {
              'Personen velger passordet selv. Hva vedkommende får se og redigere, bestemmer du under {{Admin › Mitarbeiter}}.'],
 'p5_h3': 'Synkronisere flere enheter',
 'p5_p3': 'Hver enhet har alle dataene. For at alle skal ha samme stand, synkroniserer enhetene: med QR-kode fra enhet til enhet, med fil eller automatisk via en egen server ({{Admin › Abgleich & Geräte}}).',
-'p5_tipp': 'Enhet 1 er hovedenheten. Der samles sikkerhetskopier og godkjenninger. La den stå på kontoret.',
+'p5_tipp': 'Enhet 1 er hovedenheten. Der samles sikkerhetskopier og godkjenninger. La den stå på kontoret. Endrer to enheter samme oppdrag samtidig, beholdes begge endringene.',
 # Seite 6
 'p6_t': 'Logge inn, låse og startsiden',
 'p6_l': 'Tre ting trenger du hver dag: logge inn, låse og startsiden «{{Heute}}».',
@@ -173,7 +173,7 @@ L = {
 'p10_li': ['I oppdraget [(Zum Aufwand)]: forarbeid, etterarbeid og totalt, i timer og penger.',
            'Velg timepris, reise med tid og sted, deretter materiell, priser og flere kostnadsposter.'],
 'p10_h2': 'Fakturaen',
-'p10_steps': ['Oppdraget avsluttet? {{Abrechnung}} › kontroller fakturaen.',
+'p10_steps': ['Oppdraget avsluttet? {{Abrechnung}} › kontroller fakturaen. Utkastet følger oppdraget til PDF-en er laget.',
               'Send den på e-post som PDF eller noter hvordan den ble sendt. Med en tilkoblet e-postkonto går den ut direkte. I Sveits og Liechtenstein får den med lagret IBAN en QR-betalingsdel.',
               'Betaling kommet: [[Als bezahlt markieren]]. Forfalt: velg 1. eller 2. purring og send på nytt.'],
 'p10_direkt': 'Uten oppdrag: [[+]] › {{Rechnung schreiben}} › kunde › poster › PDF.',

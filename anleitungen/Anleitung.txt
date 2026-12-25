@@ -1,4 +1,4 @@
-DAVID’S APP 2.31.0 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.32.0 – AUSFÜHRLICHE ANLEITUNG
 ========================================
 Stand: 25. Dezember 2026
 
@@ -766,7 +766,11 @@ Zeiterfassung
   Person (Montag bis Sonntag, ab 2.28.1). Das Soll zählt ab dem
   ersten Eintrag. Feiertage: für Firmen in der Schweiz und in
   Liechtenstein mit einem Tipp die Liste des Kantons Zürich, sonst
-  eigene eintragen.
+  eigene eintragen. Schichten bis 12 Stunden zählen auch über
+  Mitternacht (ab 2.32): Wer um 1 Uhr aufhört, tippt auf «Feierabend»,
+  die Zeit gehört zum Vortag. Ab Januar 2027 geht der Saldo von
+  selbst in den nächsten Monat mit; «Übertrag Vormonat setzen»
+  (Admin) geht vor.
 
 Weitere Funktionen
   Kalender, Pendenzen (Rückruf, Support, Reklamation mit Frist),
@@ -785,6 +789,10 @@ Weitere Funktionen
     Gartenarbeit und alles, was keinen Servicegang braucht.
   • Aufwand: im Auftrag «Zum Aufwand» – Vorarbeit, Nacharbeit,
     Stundenansatz, Anfahrt, Material, weitere Kosten.
+  • Der Entwurf einer Rechnung folgt dem Auftrag (ab 2.32): Neues
+    Material kommt dazu, gelöschtes geht weg, bis das PDF erstellt
+    ist. Danach steht unter «Noch offen», was fehlt oder sich
+    geändert hat; «Aus Servicegängen übernehmen» holt es.
   • Rechnung: Auftrag abgeschlossen › Abrechnung › Rechnung prüfen
     › per E-Mail mit PDF senden (mit angemeldetem Konto direkt aus
     der App, ab 2.29) oder Versand vermerken. Steht beim Kunden nur
@@ -795,7 +803,10 @@ Weitere Funktionen
     Überfällig: 1. oder 2. Mahnung wählen und senden.
   • Übersicht: Mehr › Rechnungen (zu verschicken, offen, bezahlt).
   • Zahlungsabgleich: Admin › Rechnungswesen › Bankdatei
-    (camt.053 oder camt.054) einlesen. Zuordnung über die Referenz.
+    (camt.053 oder camt.054) einlesen. Zuordnung über die Referenz
+    oder die Rechnungsnummer, auch bei Teilrechnungen, Vorauszahlung
+    und geteilten Rechnungen. Jede Übernahme lässt sich rückgängig
+    machen.
   • Umsatz und MWST: Admin › Bilanz & Firma.
   Auf Kundendokumenten steht immer der Firmenname, nie der Name
   eines Mitarbeiters.
@@ -892,6 +903,16 @@ haben, gleichen die Geräte ab (Admin › Abgleich & Geräte):
     verschlüsselte Pakete.
 Gerät 1 ist das Hauptgerät: Backups und Freigaben laufen dort
 zusammen. Am besten im Büro lassen.
+
+Zwei Geräte, derselbe Auftrag (ab 2.32)
+  Ändern zwei Geräte gleichzeitig denselben Auftrag, bleibt beides:
+  Notizen, Fotos, Material, Kosten und Zeiten. Nur wenn beide genau
+  dieselbe Angabe ändern, gilt die spätere; die andere steht im
+  Protokoll (Admin › Daten & Archiv). Dafür brauchen alle Geräte
+  2.32 oder neuer. Vergeben zwei Geräte ohne Verbindung dieselbe
+  Auftrags-, Kunden- oder Rechnungsnummer, bringt die App das beim
+  Abgleich in Ordnung. Sind beide Rechnungen schon verschickt, sagt
+  sie es dem Admin.
 
 Messenger (ab 2.15)
   Über dieselbe sync.php läuft auch ein sicherer Messenger

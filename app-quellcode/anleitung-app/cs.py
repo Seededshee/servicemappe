@@ -95,7 +95,7 @@ L = {
              'Člověk si heslo vybere sám. Co smí vidět a upravovat, určíš v {{Admin › Mitarbeiter}}.'],
 'p5_h3': 'Synchronizace více zařízení',
 'p5_p3': 'Každé zařízení má všechna data u sebe. Aby měla všechna stejný stav, zařízení se synchronizují: QR kódem ze zařízení na zařízení, souborem nebo automaticky přes vlastní server ({{Admin › Abgleich & Geräte}}).',
-'p5_tipp': 'Zařízení 1 je hlavní zařízení. Sbíhají se na něm zálohy a schválení. Nech ho v kanceláři.',
+'p5_tipp': 'Zařízení 1 je hlavní zařízení. Sbíhají se na něm zálohy a schválení. Nech ho v kanceláři. Změní-li dvě zařízení současně stejnou zakázku, zůstanou obě změny.',
 # Seite 6
 'p6_t': 'Přihlášení, zamknutí a úvodní stránka',
 'p6_l': 'Tři věci potřebuješ každý den: přihlášení, zamknutí a úvodní stránku «{{Heute}}».',
@@ -173,7 +173,7 @@ L = {
 'p10_li': ['V zakázce [(Zum Aufwand)]: přípravné práce, dodatečné práce a celkem, v hodinách a penězích.',
            'Vyber hodinovou sazbu, cestu s časem a místem, pak materiál, ceny a další nákladové položky.'],
 'p10_h2': 'Faktura',
-'p10_steps': ['Zakázka uzavřena? {{Abrechnung}} › zkontrolovat fakturu.',
+'p10_steps': ['Zakázka uzavřena? {{Abrechnung}} › zkontrolovat fakturu. Koncept sleduje zakázku, dokud nevznikne PDF.',
               'Poslat e-mailem s PDF nebo zaznamenat odeslání. S připojeným e-mailovým účtem odejde přímo z aplikace. Ve Švýcarsku a Lichtenštejnsku má s uloženým IBAN platební část QR.',
               'Platba došla: [[Als bezahlt markieren]]. Po splatnosti: vyber 1. nebo 2. upomínku a pošli znovu.'],
 'p10_direkt': 'Bez zakázky: [[+]] › {{Rechnung schreiben}} › zákazník › položky › PDF.',

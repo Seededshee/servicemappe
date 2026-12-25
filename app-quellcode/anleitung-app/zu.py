@@ -94,7 +94,7 @@ L = {
              'Umuntu ukhetha iphasiwedi yakhe. Lokho angakubona nangakuhlela, ukusetha ngaphansi kokuthi {{Admin › Mitarbeiter}}.'],
 'p5_h3': 'Ukuvumelanisa amadivayisi amaningana',
 'p5_p3': 'Yonke idivayisi inayo yonke idatha. Ukuze wonke abe sesimweni esifanayo, amadivayisi ayavumelanisa: ngekhodi ye-QR kusuka kudivayisi kuya kudivayisi, ngefayela noma ngokuzenzakalela ngeseva yakho (Admin › Ukuvumelanisa namadivayisi).',
-'p5_tipp': 'Idivayisi 1 iyidivayisi eyinhloko. Izipele nokugunyaza kuhlangana kuyo. Yigcine ehhovisi.',
+'p5_tipp': 'Idivayisi 1 iyidivayisi eyinhloko. Izipele nokugunyaza kuhlangana kuyo. Yigcine ehhovisi. Uma amadivayisi amabili eshintsha umsebenzi ofanayo ngesikhathi esisodwa, zombili izinguquko ziyahlala.',
 # Seite 6
 'p6_t': 'Ukungena, ukukhiya nekhasi lokuqala',
 'p6_l': 'Nsuku zonke udinga izinto ezintathu: ukungena, ukukhiya nekhasi lokuqala elithi «Namuhla».',
@@ -172,7 +172,7 @@ L = {
 'p10_li': ['Emsebenzini [(Zum Aufwand)]: ukulungiselela, umsebenzi wokulandelela nesamba, ngamahora nangemali.',
            'Khetha inani lehora, uhambo nesikhathi nendawo, bese impahla, amanani nezinye izindleko.'],
 'p10_h2': 'I-invoyisi',
-'p10_steps': ['Umsebenzi uqediwe? Ukukhokhiswa › hlola i-invoyisi.',
+'p10_steps': ['Umsebenzi uqediwe? Ukukhokhiswa › hlola i-invoyisi. Okusalungiswa kulandela umsebenzi kuze kwenziwe i-PDF.',
               'Yithumele nge-imeyili ne-PDF noma urekhode ukuthunyelwa. Uma i-akhawunti ye-imeyili ixhunyiwe, iphuma ngqo. ESwitzerland naseLiechtenstein inengxenye yokukhokha ye-QR uma i-IBAN igciniwe.',
               'Imali ifikile: [[Als bezahlt markieren]]. Isikhathi sidlulile: khetha isikhumbuzo sokuqala noma sesibili bese uthumela futhi.'],
 'p10_direkt': 'Ngaphandle komsebenzi: [[+]] › {{Rechnung schreiben}} › ikhasimende › izinto › PDF.',

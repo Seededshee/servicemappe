@@ -95,7 +95,7 @@ L = {
              'Die Person wählt ihr Passwort selbst. Was sie sehen und bearbeiten darf, legst du unter Admin › Mitarbeiter fest.'],
 'p5_h3': 'Mehrere Geräte abgleichen',
 'p5_p3': 'Jedes Gerät hat alle Daten bei sich. Damit alle den gleichen Stand haben, gleichen die Geräte ab: per QR-Code von Gerät zu Gerät, per Datei oder automatisch über einen eigenen Server (Admin › Abgleich & Geräte).',
-'p5_tipp': 'Gerät 1 ist das Hauptgerät. Auf ihm laufen Backups und Freigaben zusammen. Lass es im Büro.',
+'p5_tipp': 'Gerät 1 ist das Hauptgerät. Auf ihm laufen Backups und Freigaben zusammen. Lass es im Büro. Ändern zwei Geräte gleichzeitig denselben Auftrag, bleibt beides.',
 # Seite 6
 'p6_t': 'Anmelden, sperren und die Startseite',
 'p6_l': 'Drei Dinge brauchst du jeden Tag: anmelden, sperren und die Startseite «Heute».',
@@ -173,7 +173,7 @@ L = {
 'p10_li': ['Im Auftrag [(Zum Aufwand)]: Vorarbeit, Nacharbeit und Gesamt, in Stunden und Geld.',
            'Stundenansatz wählen, Anfahrt mit Zeit und Ort, dann Material, Preise und weitere Kostenpunkte.'],
 'p10_h2': 'Die Rechnung',
-'p10_steps': ['Auftrag abgeschlossen? Abrechnung › Rechnung prüfen.',
+'p10_steps': ['Auftrag abgeschlossen? Abrechnung › Rechnung prüfen. Der Entwurf folgt dem Auftrag, bis das PDF erstellt ist.',
               'Per E-Mail mit PDF senden oder den Versand vermerken. Mit angemeldetem E-Mail-Konto geht sie direkt hinaus. In der Schweiz und in Liechtenstein trägt sie mit hinterlegter IBAN einen QR-Zahlteil.',
               'Zahlung da: [[Als bezahlt markieren]]. Überfällig: 1. oder 2. Mahnung wählen und neu senden.'],
 'p10_direkt': 'Ohne Auftrag: [[+]] › {{Rechnung schreiben}} › Kunde › Positionen › PDF.',
