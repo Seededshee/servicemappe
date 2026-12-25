@@ -19,10 +19,12 @@ const tippText = L => { const x = ui(); for (const t of L) { const m = new RegEx
 const texte = () => [...new Set([...ui().matchAll(/ text="([^"]+)"/g)].map(m => m[1].trim()).filter(Boolean))].join(' | ').slice(0, 300);
 const vorne = () => { try { return (/mCurrentFocus=.*?\{[^}]*\s(\S+)\}/.exec(sh('dumpsys window')) || [])[1] || ''; } catch (e) { return ''; } };
 
+// Ist die App abgestürzt? Die ersten Zeilen des Absturzes ins Protokoll
+const absturz = () => { try { const t = adb('logcat', '-b', 'crash', '-d'); writeFileSync(AUS + '/absturz.txt', t); t.split('\n').filter(x => /AndroidRuntime|DEBUG/.test(x)).slice(0, 25).forEach(x => sag('    ' + x.slice(0, 260))); } catch (e) {} };
 let API = 0, ws, nrC = 0; const offen = new Map();
 const cdp = (method, params = {}) => new Promise((ja, nein) => { const id = ++nrC, z = setTimeout(() => { offen.delete(id); nein(new Error('Keine Antwort: ' + method)); }, 90000); offen.set(id, m => { clearTimeout(z); m.error ? nein(new Error(m.error.message)) : ja(m.result); }); ws.send(JSON.stringify({ id, method, params })); });
 async function seite() {                      // die Seite der App im WebView (nach einem Neustart der App neu suchen)
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < 60; i++) {
     try {
       const pid = sh('pidof ' + PKG).trim().split(/\s+/)[0]; adb('forward', 'tcp:9333', 'localabstract:webview_devtools_remote_' + pid);
       const z = (await (await fetch('http://127.0.0.1:9333/json', { signal: AbortSignal.timeout(5000) })).json()).find(x => x.type === 'page' && /localhost/.test(x.url));
@@ -30,7 +32,7 @@ async function seite() {                      // die Seite der App im WebView (n
       ws.onmessage = e => { const m = JSON.parse(e.data), f = offen.get(m.id); if (f) { offen.delete(m.id); f(m); } }; await js('1'); return;
     } catch (e) { await warte(2000); }
   }
-  throw new Error('Die App zeigt keine Seite');
+  absturz(); throw new Error('Die App zeigt keine Seite');
 }
 const js = async (f, a) => {
   const code = typeof f === 'function' ? `(${f})(${a === undefined ? '' : JSON.stringify(a)})` : /^(async\s*)?\([\w\s,]*\)\s*=>/.test(f) ? `(${f})()` : f;
@@ -49,6 +51,7 @@ async function main() {
   sag('Android ' + sh('getprop ro.build.version.release').trim() + ' (API ' + sh('getprop ro.build.version.sdk').trim() + ') · ' + (/versionName=(\S+)/.exec(sh('dumpsys webviewupdate; dumpsys package com.google.android.webview')) || [])[1]);
   try { sh('locksettings clear --old ' + PIN); } catch (e) {}
   API = +sh('getprop ro.build.version.sdk').trim();
+  try { adb('logcat', '-G', '16M'); } catch (e) {}
   tippText(['Close app', 'Wait']); sh(`am start -n ${AKT}`); await seite(); tippText(['Close app', 'Wait']);
 
   await abschnitt('Erster Start', async () => {
@@ -122,4 +125,4 @@ async function main() {
   });
   sag(schlecht ? 'NICHT IN ORDNUNG: ' + schlecht : 'Alles in Ordnung');
 }
-main().catch(e => { schlecht++; sag('ABGEBROCHEN: ' + (e && e.stack || e)); bild('abbruch'); }).finally(() => { try { writeFileSync(AUS + '/logcat.txt', adb('logcat', '-d', '-t', '4000')); } catch (e) {} process.exit(schlecht ? 1 : 0); });
+main().catch(e => { schlecht++; sag('ABGEBROCHEN: ' + (e && e.stack || e)); bild('abbruch'); }).finally(() => { try { writeFileSync(AUS + '/logcat.txt', adb('logcat', '-d', '-t', '20000')); } catch (e) {} process.exit(schlecht ? 1 : 0); });
