@@ -5,7 +5,7 @@
 **Kurz gesagt:** Kein Konto, keine Cloud des Herausgebers, keine Werbung, keine Statistik. Was du eingibst, liegt verschlüsselt auf deinen eigenen Geräten. Der Herausgeber bekommt nichts und kann nichts davon sehen.
 
 ## Was die App speichert
-Deine Eingaben: Kunden, Aufträge, Termine, Rechnungen, Belege, E-Mails, Zeiten und Fotos. Sie liegen verschlüsselt (AES-GCM) auf deinem Gerät. Den Schlüssel hast nur du: dein Passwort und dein Wiederherstellungscode. Auch Backup-Dateien sind verschlüsselt.
+Deine Eingaben: Kunden, Aufträge, Termine, Rechnungen, Belege, E-Mails, Zeiten und Fotos. Sie liegen verschlüsselt (AES-GCM) auf deinem Gerät. Den Schlüssel hast nur du: dein Passwort und dein Wiederherstellungscode. Auch Backup-Dateien sind verschlüsselt. Auf Android, Windows und Mac führt die App in ihrem eigenen Ordner eine zweite, ebenso verschlüsselte Kopie, falls das System die Daten bei fast vollem Speicher löscht.
 
 ## Wann die App ins Internet geht
 Von sich aus sendet die App nichts an den Herausgeber. Verbindungen entstehen nur für Funktionen, die du einschaltest oder antippst:
@@ -30,7 +30,7 @@ Was du aus einer anderen App teilst oder aus der Zwischenablage einfügst, liest
 Schaltest du das schnelle Entsperren ein, prüft das Handy Fingerabdruck, Gesicht oder Bildschirmsperre selbst und meldet der App nur «ja» oder «nein». Die App bekommt den Fingerabdruck nie. Der PIN wird nicht gespeichert, nur ein daraus berechneter, verschlüsselter Schlüssel auf deinem Gerät.
 
 ## Löschen und mitnehmen
-Einträge löschst du in der App; Kundendaten lassen sich als Liste oder ZIP ausgeben. Wird die App entfernt oder das Gerät in der App zurückgesetzt, sind die Daten auf diesem Gerät weg. Darum vorher ein Backup machen.
+Einträge löschst du in der App; Kundendaten lassen sich als Liste oder ZIP ausgeben. Fotos und Dateien zu gelöschten Einträgen liegen noch etwa zwei Monate verschlüsselt auf dem Gerät, dann entfernt sie die App ganz. Wird die App entfernt oder das Gerät in der App zurückgesetzt, sind die Daten auf diesem Gerät weg, auch die zweite Kopie. Darum vorher ein Backup machen.
 
 ## Daten deiner Kunden
 Für die Angaben über deine Kunden und Mitarbeitenden ist deine Firma verantwortlich, wie bei einer Kartei auf Papier. Der Herausgeber der App verarbeitet sie nicht.
@@ -51,7 +51,7 @@ Applies to David’s APP on Android, Windows, Mac and in the browser · as of 25
 **In short:** no account, no cloud run by the publisher, no advertising, no statistics. What you enter is stored encrypted on your own devices. The publisher receives nothing and cannot see any of it.
 
 ## What the app stores
-What you enter: customers, orders, appointments, invoices, receipts, emails, working hours and photos. It is stored encrypted (AES-GCM) on your device. Only you hold the key: your password and your recovery code. Backup files are encrypted too.
+What you enter: customers, orders, appointments, invoices, receipts, emails, working hours and photos. It is stored encrypted (AES-GCM) on your device. Only you hold the key: your password and your recovery code. Backup files are encrypted too. On Android, Windows and Mac the app keeps a second copy, encrypted in the same way, in its own folder in case the system deletes the data when the storage is almost full.
 
 ## When the app uses the internet
 The app never sends anything to the publisher on its own. Connections are made only for functions you switch on or tap:
@@ -76,7 +76,7 @@ What you share from another app or paste from the clipboard is read only when yo
 If you switch on quick unlock, the phone itself checks the fingerprint, face or screen lock and only tells the app “yes” or “no”. The app never receives the fingerprint. The PIN is not stored, only an encrypted key derived from it, on your device.
 
 ## Deleting and taking data with you
-You delete entries in the app; customer data can be exported as a list or ZIP file. If the app is removed, or the device is reset in the app, the data on that device is gone, so make a backup first.
+You delete entries in the app; customer data can be exported as a list or ZIP file. Photos and files of deleted entries stay on the device, encrypted, for about two more months; then the app removes them completely. If the app is removed, or the device is reset in the app, the data on that device is gone, including the second copy, so make a backup first.
 
 ## Your customers’ data
 Your company is responsible for the data about its customers and staff, as with a paper file. The publisher of the app does not process it.

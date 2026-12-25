@@ -45,13 +45,16 @@ const text = () => js("(document.querySelector('#scrim')||document.body).innerTe
 const zu = () => js("()=>{if(document.querySelector('#scrim'))closeDialog()}");
 async function sperrePin() { await warte(1800); bild('systemabfrage'); sag('  Vorne: ' + vorne()); sh(`input text ${PIN}`); await warte(400); sh('input keyevent 66'); await warte(1500); }
 
-async function abschnitt(name, f) { sag('■ ' + name); try { await f(); } catch (e) { schlecht++; sag('  ✗ ' + String(e && e.message || e).split('\n')[0].slice(0, 400)); bild('fehler'); } }
+const TEIL = process.env.TEIL && process.env.TEIL !== 'alles' ? process.env.TEIL.split(',') : null;
+async function abschnitt(name, f) { if (TEIL && name !== 'Erster Start' && !TEIL.some(t => name.toLowerCase().includes(t.toLowerCase()))) return; sag('■ ' + name); try { await f(); } catch (e) { schlecht++; sag('  ✗ ' + String(e && e.message || e).split('\n')[0].slice(0, 400)); bild('fehler'); } }
 
 async function main() {
   sag('Android ' + sh('getprop ro.build.version.release').trim() + ' (API ' + sh('getprop ro.build.version.sdk').trim() + ') · ' + (/versionName=(\S+)/.exec(sh('dumpsys webviewupdate; dumpsys package com.google.android.webview')) || [])[1]);
   try { sh('locksettings clear --old ' + PIN); } catch (e) {}
   API = +sh('getprop ro.build.version.sdk').trim();
   try { adb('logcat', '-G', '16M'); } catch (e) {}
+  // Kurz nach dem ersten Start erneuert der Emulator die Google-Dienste; dabei beendet Android jede App mit offenem WebView. Das abwarten
+  if (API >= 33) { let p = '', seit = Date.now(); const t0 = Date.now(); while (Date.now() - t0 < 300000 && Date.now() - seit < 80000) { let n = ''; try { n = sh('pidof com.google.android.gms.persistent').trim(); } catch (e) {} if (n !== p) { p = n; seit = Date.now(); } await warte(3000); } sag(`  Google-Dienste ruhig nach ${(Date.now() - t0) / 1000 | 0} s`); }
   if (API >= 34) tippText(['Close app', 'Wait']); sh(`am start -n ${AKT}`); await seite(); if (API >= 34) tippText(['Close app', 'Wait']);
 
   await abschnitt('Erster Start', async () => {
@@ -132,6 +135,50 @@ async function main() {
   await abschnitt('Kurzwege auf dem App-Symbol', async () => {
     const d = sh('dumpsys shortcut ' + PKG); const n = (d.match(/ShortcutInfo \{id=(\w+)/g) || []).map(x => x.split('=')[1]); soll(new Set(n).size >= 3, 'Eingetragen: ' + [...new Set(n)].join(', '));
     sh(`am start -a ${PKG}.KURZ --es wert rechnung -n ${AKT}`); await warte(1500); soll(/Rechnung/.test(await text()), 'Kurzweg «Rechnung» öffnet das Fenster'); bild('kurzweg'); await zu();
+  });
+  // Grosse Datenmengen: Fotos einzeln abgelegt, Backup stückweise geschrieben und gelesen, Absturz gleich nach einer Eingabe
+  const N = +(process.env.FOTOS || 400), PSS = () => { try { return sh('dumpsys meminfo | grep -i "servicemappe\\|sandboxed_process" | head -4').trim().replace(/\s+/g, ' ').slice(0, 200); } catch (e) { return ''; } };
+  const FOTOS = async ([ab, n]) => { const F = []; for (let f = 0; f < n; f++) { const b = new Uint8Array(150000); for (let o = 0; o < b.length; o += 65536) crypto.getRandomValues(b.subarray(o, Math.min(o + 65536, b.length))); F.push('data:image/jpeg;base64,' + b64e(b)); }
+    const k = newRec('kunde', { anrede: 'Frau', nachname: 'Foto' + ab, ort: 'Zürich' }); for (let i = 0; i < n; i += 5) newRec('auftrag', { nr: 'F-' + (ab + i), kundeId: k.id, art: 'reparatur', status: 'offen', docs: [], titel: 'Reparatur', anlagen: F.slice(i, i + 5).map((x, j) => ({ id: newId(), name: 'Foto ' + j, type: 'image/jpeg', at: Date.now(), data: x })) });
+    await Local.q; return Local.offen.size; };
+  const entsperren = async () => { await bis("typeof Auth!=='undefined'&&!!document.querySelector('#pw')", 180, 'Anmeldeseite'); await warte(2500); if (await js("!!document.querySelector('#fingerBtn')")) { sh('input keyevent 4'); await warte(1200); } await setz('#pw', PW); await js("document.querySelector('[data-act=\"unlock\"]').click()"); await bis('Auth.unlocked', 120, 'Passwort'); };
+  const neuStart = async () => { sh('am force-stop ' + PKG); await warte(1500); sh(`am start -n ${AKT}`); await seite(); };
+  await abschnitt('Viele Fotos', async () => {
+    await zu(); if (!(await js('Auth.unlocked'))) await entsperren(); let t0 = Date.now(); for (let i = 0; i < N; i += 50) soll((await js(FOTOS, [i, 50], 300)) === 0 || i % 100 > 0, `${i + 50} Fotos gespeichert (${((Date.now() - t0) / 1000).toFixed(0)} s)`); sag('  ' + PSS());
+    await neuStart(); t0 = Date.now(); await entsperren(); sag(`  Neu gestartet und angemeldet nach ${((Date.now() - t0) / 1000).toFixed(0)} s · ${PSS()}`);
+    soll(await js(async n => { let da = 0; for (const a of recs('auftrag')) for (const x of (a.anlagen || [])) if (/^Foto/.test(x.name) && (await datHolen(x.data)).length > 190000) da++; return da >= n; }, N, 300), `Alle ${N} Fotos lesbar`);
+  });
+  await abschnitt('Drehen und Zurück-Taste', async () => {
+    await zu(); if (!(await js('Auth.unlocked'))) await entsperren(); await js("()=>{S.stack=[];navTo('dash');openDialog('<h2>Probe</h2><textarea id=\"prTxt\"></textarea><div class=\"foot\"><button class=\"btn\" data-act=\"dlg-close\">Zu</button></div>')}"); await setz('#prTxt', 'halb getippt');
+    sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 1'); await warte(2500); await bis('innerWidth>innerHeight', 20).catch(() => 0); soll(await js("innerWidth>innerHeight&&!!document.querySelector('#prTxt')&&document.querySelector('#prTxt').value==='halb getippt'"), 'Quer gedreht: Fenster und Text sind noch da'); bild('quer');
+    sh('settings put system user_rotation 0'); await warte(2000); soll(await js("innerWidth<innerHeight&&(document.querySelector('#prTxt')||{}).value==='halb getippt'"), 'Zurück gedreht: Text ist noch da');
+    sh('input keyevent 4'); await warte(1200); if (await js("!!document.querySelector('#prTxt')")) { sh('input keyevent 4'); await warte(1200); } soll(await js("!document.querySelector('#prTxt')&&Auth.unlocked"), 'Zurück-Taste schliesst das Fenster, die App bleibt offen'); await zu();
+  });
+  await abschnitt('Backup mit vielen Fotos', async () => {
+    if (API < 30) for (const r of ['READ', 'WRITE']) try { sh(`pm grant ${PKG} android.permission.${r}_EXTERNAL_STORAGE`); } catch (e) {}   // sonst wartet Android auf eine Antwort im Fenster
+    let t0 = Date.now(); const r = await js(async () => { const b = await kombiPayload(allLive()); const ok = await saveFile('Backup_Probe.json', b, 'application/json'); return [ok, b.size, b.fotos]; }, undefined, 900); sag('  ' + JSON.stringify(r) + ` nach ${((Date.now() - t0) / 1000).toFixed(0)} s · ${PSS()}`); soll(r[0] && r[2] >= N, `Backup mit ${r[2]} Fotos geschrieben (${(r[1] / 1048576).toFixed(0)} MB)`); bild('backup');
+    t0 = Date.now(); const l = await js(async () => { const L = await cwListe(/^Backup_Probe.*\.json$/), f = L[0]; if (!f) return null; const d = await cwLesen(f), t = await bkText(d), k = JSON.parse(t); const e = await bkDateienLesen(d, k.dateien, true); return [f.size, d.size, k.count, k.dateien, e.n, e.ende]; }, undefined, 900); sag('  ' + JSON.stringify(l) + ` nach ${((Date.now() - t0) / 1000).toFixed(0)} s · ${PSS()}`);
+    soll(l && l[1] === r[1] && l[3] === r[2] && l[4] === r[2] && l[5], 'Backup wieder gelesen: vollständig');
+  });
+  await abschnitt('Absturz gleich nach der Eingabe', async () => {
+    for (const ms of [400, 250]) { await js(m => { const a = recs('auftrag')[0]; a.titel = 'getippt ' + m; touch(a); }, ms); await warte(ms); await neuStart(); await entsperren(); const t = await js("recs('auftrag')[0].titel"); soll(t === 'getippt ' + ms, `App ${ms} ms nach der Eingabe beendet: «${t}» ist da`); }
+  });
+  // Ist der Speicher des Handys fast voll, räumt Android WebView von sich aus auf und kann dabei die Datenbank einer Seite ganz löschen
+  await abschnitt('Fast voller Speicher', async () => {
+    const df = () => { const z = sh('df -k /data | tail -1').trim().split(/\s+/); return [z[1] / 1024 | 0, z[3] / 1024 | 0]; }, [ges, fr] = df(), grenze = Math.min(2048, ges * 0.1 | 0);
+    const lage = () => js("async()=>{var e=await navigator.storage.estimate();return {fest:await navigator.storage.persisted(),bitte:await navigator.storage.persist(),mb:Math.round(e.usage/1048576),quota:Math.round(e.quota/1048576)}}");
+    const zahl = () => js("async()=>[(await DB.all('cases')).length,(await DB.all('meta')).length,await DAT.lauf(function(idb){return dbAnfrage(idb.transaction('d','readonly').objectStore('d').count())}),typeof LEER==='undefined'?0:LEER.n]");
+    const kopie = () => js("typeof KOP==='undefined'?'keine zweite Kopie':JSON.stringify({stand:KOP.stand,n:KOP.n,mb:Math.round(KOP.gr/1e5)/10,fotos:Array.from(DAT.da.values()).filter(function(m){return m.o}).length})");
+    for (let i = 0; i < 60 && /"stand":"(neu|pruefen)"|"fotos":0/.test(await kopie()); i++) await warte(1000); for (let i = 0, k = ''; i < 60; i++) { const n = await kopie(); if (n === k) break; k = n; await warte(2000); } sag('  Zweite Kopie: ' + await kopie());
+    const l0 = await lage(), z0 = await zahl(); sag('  ' + JSON.stringify(l0) + ' · Datensätze ' + z0.join('/') + ` · Speicher ${ges} MB, frei ${fr} MB, Grenze ${grenze} MB`);
+    // So viel füllen, dass knapp zu wenig frei ist (nur dann räumt es auf), und nachregeln: Das System braucht selbst auch Platz
+    const knapp = Math.max(6, Math.min(40, l0.mb / 3 | 0)); let voll = fr - grenze + knapp;
+    const fuellen = () => { const f = df()[1], soll = grenze - knapp; if (Math.abs(f - soll) < 5) return; voll += f - soll; sh(f > soll ? `fallocate -l ${voll}M /data/local/tmp/fuell` : `truncate -s ${voll}M /data/local/tmp/fuell`); };
+    sh(`fallocate -l ${voll}M /data/local/tmp/fuell`); fuellen(); sag('  Gefüllt: frei ' + df()[1] + ' MB');
+    const t9 = Date.now(); let z = z0; for (let i = 0; i < 40 && z[0] === z0[0] && z[3] === z0[3]; i++) { await warte(12000); fuellen(); try { z = await zahl(); } catch (e) { sag('  ' + String(e.message).slice(0, 100)); } } await warte(4000); sag(`  Danach (${(Date.now() - t9) / 1000 | 0} s): Datensätze ${z.join('/')}, jetzt ${(await zahl()).join('/')} · frei ${df()[1]} MB · ${await kopie()}`); bild('fast_voll');
+    await neuStart(); await bis("!!DB.idb&&!document.getElementById('kopSeite')&&(typeof KOP==='undefined'||KOP.stand!=='pruefen'||DB.ram.has('auth2'))", 120, 'Zurückholen'); await warte(1500); const seiteDa = await bis("/Passwort|Neu anfangen|Keine Daten|nicht erreichbar/.test(document.body.innerText)&&document.body.innerText.replace(/\\s+/g,' ').slice(0,160)", 180, 'Startseite'); await warte(1500); bild('nach_neustart'); sag('    ' + seiteDa); const da = await js("!!(document.querySelector('#pw')||{}).offsetParent"); soll(da, 'Nach dem Neustart kennt die App das Konto noch');
+    if (da) { await entsperren(); const n = await js("async()=>{let f=0,g=0;for(const a of recs('auftrag'))for(const x of (a.anlagen||[]))if(/^Foto/.test(x.name)){g++;if((await datHolen(x.data)).length>190000)f++}return [recs('auftrag').length,g,f]}", undefined, 300); sag('  Aufträge, Fotos, davon lesbar: ' + n.join(' / ')); soll(n[0] > 0 && n[1] > 0 && n[1] === n[2], 'Alle Aufträge und Fotos sind da'); }
+    sh('rm -f /data/local/tmp/fuell');
   });
   sag(schlecht ? 'NICHT IN ORDNUNG: ' + schlecht : 'Alles in Ordnung');
 }

@@ -1,0 +1,42 @@
+# Baut die Windows-App und bedient sie auf einem echten Windows (app-quellcode/tests/windows-probe.mjs):
+# Firma gründen, viele Fotos, Neustart, fast volles Laufwerk, gelöschte Datenbank.
+# Nur von Hand: Actions › «Windows-App ausprobieren» › Run workflow.
+name: Windows-App ausprobieren
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: app-quellcode
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: python bausteine/bauen.py
+      - run: rustup update stable --no-self-update && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app-quellcode/src-tauri -> target
+          save-if: false
+      # Nur für diese Probe: WebView2 lässt sich über einen Anschluss bedienen
+      - run: python -c "import json;c=json.load(open('src-tauri/tauri.conf.json',encoding='utf-8'));w=c['app']['windows'];w[0]['additionalBrowserArgs']='--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port=9334 --remote-allow-origins=*';json.dump({'app':{'windows':w}},open('probe.conf.json','w',encoding='utf-8'))"
+      - run: npx --yes @tauri-apps/cli@^2 build --no-bundle --config probe.conf.json
+      - name: WebView2 bereitstellen
+        shell: pwsh
+        run: |
+          $k = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+          if (-not (Test-Path $k)) { Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile "$env:RUNNER_TEMP\wv2.exe"; Start-Process "$env:RUNNER_TEMP\wv2.exe" -ArgumentList '/silent','/install' -Wait }
+          (Get-ItemProperty $k).pv
+      - name: Ausprobieren
+        run: EXE="$(cygpath -w "$PWD/src-tauri/target/release/servicemappe.exe")" node tests/windows-probe.mjs

@@ -1,4 +1,4 @@
-DAVID’S APP 2.31.0 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.32.0 – AUSFÜHRLICHE ANLEITUNG
 ========================================
 Stand: 25. Dezember 2026
 
@@ -187,6 +187,8 @@ Wo liegt was?
   • Programm: im Benutzerordner (AppData\Local), nicht in
     «Programme».
   • Daten: geschützter App-Speicher des Benutzers, verschlüsselt.
+    Ab 2.32 dazu eine zweite, ebenso verschlüsselte Kopie im Ordner
+    AppData\Local\io.github.seededshee.servicemappe.
 
 Update auf Windows:
   Neue Setup.exe einfach darüber installieren; die Daten bleiben.
@@ -231,7 +233,9 @@ Update in der App (ohne Neuinstallation):
   3. Am besten ein Lesezeichen setzen und die Datei immer am selben
      Ort lassen. Die Daten liegen im Browser-Speicher dieses
      Browsers – Browserdaten löschen heisst Daten löschen!
-     Darum hier besonders auf Backups achten.
+     Wird der Platz auf der Festplatte knapp, darf der Browser sie
+     auch von sich aus löschen. Darum hier besonders auf Backups
+     achten; sicherer ist die App für Windows, Mac oder Android.
 
 
 7. ERSTER START
@@ -766,7 +770,11 @@ Zeiterfassung
   Person (Montag bis Sonntag, ab 2.28.1). Das Soll zählt ab dem
   ersten Eintrag. Feiertage: für Firmen in der Schweiz und in
   Liechtenstein mit einem Tipp die Liste des Kantons Zürich, sonst
-  eigene eintragen.
+  eigene eintragen. Schichten bis 12 Stunden zählen auch über
+  Mitternacht (ab 2.32): Wer um 1 Uhr aufhört, tippt auf «Feierabend»,
+  die Zeit gehört zum Vortag. Ab Januar 2027 geht der Saldo von
+  selbst in den nächsten Monat mit; «Übertrag Vormonat setzen»
+  (Admin) geht vor.
 
 Weitere Funktionen
   Kalender, Pendenzen (Rückruf, Support, Reklamation mit Frist),
@@ -785,6 +793,10 @@ Weitere Funktionen
     Gartenarbeit und alles, was keinen Servicegang braucht.
   • Aufwand: im Auftrag «Zum Aufwand» – Vorarbeit, Nacharbeit,
     Stundenansatz, Anfahrt, Material, weitere Kosten.
+  • Der Entwurf einer Rechnung folgt dem Auftrag (ab 2.32): Neues
+    Material kommt dazu, gelöschtes geht weg, bis das PDF erstellt
+    ist. Danach steht unter «Noch offen», was fehlt oder sich
+    geändert hat; «Aus Servicegängen übernehmen» holt es.
   • Rechnung: Auftrag abgeschlossen › Abrechnung › Rechnung prüfen
     › per E-Mail mit PDF senden (mit angemeldetem Konto direkt aus
     der App, ab 2.29) oder Versand vermerken. Steht beim Kunden nur
@@ -795,7 +807,10 @@ Weitere Funktionen
     Überfällig: 1. oder 2. Mahnung wählen und senden.
   • Übersicht: Mehr › Rechnungen (zu verschicken, offen, bezahlt).
   • Zahlungsabgleich: Admin › Rechnungswesen › Bankdatei
-    (camt.053 oder camt.054) einlesen. Zuordnung über die Referenz.
+    (camt.053 oder camt.054) einlesen. Zuordnung über die Referenz
+    oder die Rechnungsnummer, auch bei Teilrechnungen, Vorauszahlung
+    und geteilten Rechnungen. Jede Übernahme lässt sich rückgängig
+    machen.
   • Umsatz und MWST: Admin › Bilanz & Firma.
   Auf Kundendokumenten steht immer der Firmenname, nie der Name
   eines Mitarbeiters.
@@ -892,6 +907,16 @@ haben, gleichen die Geräte ab (Admin › Abgleich & Geräte):
     verschlüsselte Pakete.
 Gerät 1 ist das Hauptgerät: Backups und Freigaben laufen dort
 zusammen. Am besten im Büro lassen.
+
+Zwei Geräte, derselbe Auftrag (ab 2.32)
+  Ändern zwei Geräte gleichzeitig denselben Auftrag, bleibt beides:
+  Notizen, Fotos, Material, Kosten und Zeiten. Nur wenn beide genau
+  dieselbe Angabe ändern, gilt die spätere; die andere steht im
+  Protokoll (Admin › Daten & Archiv). Dafür brauchen alle Geräte
+  2.32 oder neuer. Vergeben zwei Geräte ohne Verbindung dieselbe
+  Auftrags-, Kunden- oder Rechnungsnummer, bringt die App das beim
+  Abgleich in Ordnung. Sind beide Rechnungen schon verschickt, sagt
+  sie es dem Admin.
 
 Messenger (ab 2.15)
   Über dieselbe sync.php läuft auch ein sicherer Messenger
@@ -1018,6 +1043,13 @@ weg. Es gibt keine Kopie bei einem Anbieter.
 18. SICHERHEIT UND DATENSCHUTZ
 ------------------------------
   • Alle Daten verschlüsselt auf dem Gerät (AES-GCM).
+  • Zweite Kopie (ab 2.32, Android, Windows, Mac): Ist der Speicher
+    fast voll, kann das System die Daten einer App löschen, ohne zu
+    fragen. Die App führt darum in ihrem eigenen Ordner eine zweite,
+    verschlüsselte Kopie und holt nach so einem Fall alles von selbst
+    zurück. Sie sagt es, und du schaffst Platz. Der Verlauf im
+    Messenger ist nicht dabei. Die Kopie liegt auf demselben Gerät:
+    Ein Backup an einem anderen Ort braucht es weiterhin.
   • Kein Konto, keine Cloud, keine Werbung, keine Statistik
     an Dritte.
   • Keine Hintertür: Auch der Entwickler kann keine Daten öffnen
@@ -1118,8 +1150,9 @@ A: Ja, ohne Bedingung. Siehe Kapitel 2.
     David’s APP › «Deinstallieren».
   • Mac: «David’s APP» aus dem Ordner Programme in den Papierkorb
     ziehen. Die Daten liegen danach noch im Benutzerordner
-    (Library › WebKit › io.github.seededshee.servicemappe); wer sie
-    entfernen will, löscht diesen Ordner.
+    (Library › WebKit und Library › Application Support, je im Ordner
+    io.github.seededshee.servicemappe); wer sie entfernen will,
+    löscht diese beiden Ordner.
   • Browser: Datei löschen; Browserdaten der Seite löschen
     entfernt auch die gespeicherten Daten.
 
