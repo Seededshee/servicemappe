@@ -149,6 +149,8 @@ function heuteRuhig(h){var d=document.createElement('div');d.innerHTML=h;
         while(s.firstChild)w.appendChild(s.firstChild);s.remove();var ei=L.querySelector('#einr');if(ei&&ei!==L.firstElementChild)L.insertBefore(w,ei);else L.appendChild(w)}});
     var kb=d.querySelector('.kmauf');if(kb&&R&&!g.contains(kb))R.insertBefore(kb,R.firstChild)}
   if(R&&!R.children.length){R.remove();g.classList.add('eins')}
+  /* Beim Ausprobieren mit Beispieldaten stehen zuerst die Beispiele, die Fragen zum Einrichten folgen darunter */
+  if(probeAktiv())[d.querySelector('#ansWillkommen'),d.querySelector('.umheute'),d.querySelector('#einr')].forEach(function(x){if(x)d.appendChild(x)});
   return d.innerHTML}
 var dashHTMLV231s=dashHTML;
 dashHTML=function(){var h=dashHTMLV231s.apply(this,arguments);try{if(!neueFirma())return heuteRuhig(h);

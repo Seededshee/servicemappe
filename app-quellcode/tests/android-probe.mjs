@@ -1,0 +1,110 @@
+// Probiert die Android-App in einem nachgebauten Handy (Emulator) aus: Dinge, die es nur auf einem echten Android gibt.
+//   Bildschirmsperre und Fingerabdruck (Plugin «Schloss»), Teilen aus anderen Apps, Zwischenablage und Kurzwege (Plugin «Eingang»).
+// Läuft in .github/workflows/android-probe.yml. Braucht: laufender Emulator, installierte Test-APK, npm-Paket playwright.
+import { execFileSync } from 'node:child_process';
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { _android } from 'playwright';
+
+const PKG = 'io.github.seededshee.servicemappe', AKT = PKG + '/.MainActivity', AUS = process.env.AUS || 'probe', PIN = '1357', PW = 'Demo-Pass1!';
+mkdirSync(AUS, { recursive: true });
+const zeilen = []; let schlecht = 0, nr = 0;
+const sag = t => { zeilen.push(t); console.log(t); writeFileSync(AUS + '/protokoll.txt', zeilen.join('\n') + '\n'); };
+const soll = (wahr, t) => { if (!wahr) schlecht++; sag((wahr ? '  ✓ ' : '  ✗ ') + t); return !!wahr; };
+const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 64e6, timeout: 120000 });
+const sh = t => adb('shell', t);
+const warte = ms => new Promise(r => setTimeout(r, ms));
+const bild = n => { try { writeFileSync(`${AUS}/${String(++nr).padStart(2, '0')}_${n}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64e6 })); } catch (e) { sag('  (kein Bild ' + n + ')'); } };
+// Knöpfe des Systems antippen: Text auf dem Bildschirm suchen
+const ui = () => { try { sh('uiautomator dump /sdcard/ui.xml >/dev/null 2>&1'); return sh('cat /sdcard/ui.xml'); } catch (e) { return ''; } };
+const tippText = L => { const x = ui(); for (const t of L) { const m = new RegExp(`(?:text|content-desc)="${t}"[^>]*?bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i').exec(x); if (m) { sh(`input tap ${(+m[1] + +m[3]) / 2 | 0} ${(+m[2] + +m[4]) / 2 | 0}`); return t; } } return ''; };
+const vorne = () => { try { return (/mCurrentFocus=.*?\{[^}]*\s(\S+)\}/.exec(sh('dumpsys window')) || [])[1] || ''; } catch (e) { return ''; } };
+
+let geraet, S;
+async function seite() {                      // die Seite der App im WebView (nach einem Neustart der App neu suchen)
+  for (let i = 0; i < 60; i++) {
+    try { const w = await geraet.webView({ pkg: PKG }, { timeout: 5000 }); const p = await w.page(); await p.evaluate('1'); p.setDefaultTimeout(60000); return S = p; } catch (e) { await warte(2000); }
+  }
+  throw new Error('Die App zeigt keine Seite');
+}
+const js = (f, a) => S.evaluate(f, a);
+const bis = async (f, sek = 60, was = '') => { for (let i = 0; i < sek * 2; i++) { try { const r = await js(f); if (r) return r; } catch (e) {} await warte(500); } throw new Error('Wartet vergeblich: ' + (was || f)); };
+const klick = async s => { await bis(`[...document.querySelectorAll(${JSON.stringify(s)})].some(x=>x.offsetParent)`, 60, s); await js(s => { const e = [...document.querySelectorAll(s)].filter(x => x.offsetParent)[0]; e.scrollIntoView({ block: 'center' }); e.click(); }, s); await warte(400); };
+const setz = (s, w) => js(([s, w]) => { const e = document.querySelector(s); e.focus(); e.value = w; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, [s, w]);
+const text = () => js("(document.querySelector('#scrim')||document.body).innerText.replace(/\\s+/g,' ')");
+const zu = () => js("()=>{if(document.querySelector('#scrim'))closeDialog()}");
+async function sperrePin() { await warte(1800); bild('systemabfrage'); sag('  Vorne: ' + vorne()); sh(`input text ${PIN}`); await warte(400); sh('input keyevent 66'); await warte(1500); }
+
+async function abschnitt(name, f) { sag('■ ' + name); try { await f(); } catch (e) { schlecht++; sag('  ✗ ' + String(e && e.message || e).split('\n')[0].slice(0, 400)); bild('fehler'); } }
+
+async function main() {
+  sag('Android ' + sh('getprop ro.build.version.release').trim() + ' (API ' + sh('getprop ro.build.version.sdk').trim() + ') · ' + (/versionName=(\S+)/.exec(sh('dumpsys webviewupdate; dumpsys package com.google.android.webview')) || [])[1]);
+  try { sh('locksettings clear --old ' + PIN); } catch (e) {}
+  [geraet] = await _android.devices(); geraet.setDefaultTimeout(60000);
+  sh(`am start -n ${AKT}`); await seite();
+
+  await abschnitt('Erster Start', async () => {
+    await bis("!!document.querySelector('#sprOk')", 120); bild('sprache'); soll(await js("document.querySelector('#sprOk').getBoundingClientRect().bottom<=innerHeight+1"), 'Der Knopf zum Weitergehen ist zu sehen');
+    await js("document.querySelector('[data-spr=\"de\"]').click()"); await warte(300); await js("document.querySelector('#sprOk').click()"); await klick('[data-act="oeff-neu-team"]'); await bis("!!document.querySelector('#mkVor')");
+    for (const [s, w] of [['#mkVor', 'Petra'], ['#mkNach', 'Muster'], ['#mkPw', PW], ['#mkPw2', PW]]) await setz(s, w);
+    await klick('[data-act="mk-ok2"]'); await bis("!!document.querySelector('#rcOk')", 180); await klick('#rcOk'); await bis('Auth.unlocked', 60); await warte(1500); await zu(); bild('heute'); soll(true, 'Firma gegründet');
+  });
+
+  await abschnitt('Ohne Bildschirmsperre', async () => {
+    const st = await js("async()=>{SCHN.stand=null;return await schnStand()}"); sag('  Stand: ' + JSON.stringify(st)); soll(st.geht === false, 'Ohne Bildschirmsperre bietet die App den PIN an');
+    await js("()=>{S.stack=[];navTo('einst')}"); await warte(500); soll(await js("!!document.querySelector('[data-act=\"pin-neu\"]')"), 'Knopf «PIN festlegen» ist da');
+  });
+
+  await abschnitt('Entsperren mit der Bildschirmsperre', async () => {
+    sh('locksettings set-pin ' + PIN); await warte(1500); const st = await js("async()=>{SCHN.stand=null;var s=await schnStand();S.stack=[];navTo('einst');return s}"); sag('  Stand: ' + JSON.stringify(st)); if (!soll(st.geht === true, 'Die App erkennt die Bildschirmsperre')) return;
+    await warte(500); await klick('[data-act="finger-schalter"]'); await sperrePin(); await bis('SCHN.hat.finger===true', 40, 'eingeschaltet'); soll(true, 'Eingeschaltet, einmal bestätigt'); bild('einstellungen');
+    await js("()=>{S.stack=[];navTo('kunden')}"); await js("lockApp('Automatisch gesperrt')"); await sperrePin(); await bis('Auth.unlocked', 60, 'entsperrt'); await warte(1500); soll(await js("S.tab==='kunden'"), 'Entsperrt und wieder am gleichen Ort'); bild('entsperrt');
+    await js("lockApp('Automatisch gesperrt')"); await warte(2500); sh('input keyevent 4'); await warte(2000); soll(await js("!Auth.unlocked&&!!document.querySelector('#fingerBtn')&&!!document.querySelector('#pw')"), 'Abgebrochen: Passwort und Knopf sind da'); bild('abgebrochen');
+    await js("document.querySelector('#fingerBtn').click()"); await sperrePin(); await bis('Auth.unlocked', 60, 'zweiter Versuch'); soll(true, 'Zweiter Versuch über den Knopf');
+  });
+
+  await abschnitt('Nach einem Neustart der App', async () => {
+    await js("async()=>{await Local.flushAll()}"); await warte(1000); sh('am force-stop ' + PKG); await warte(1500); sh(`am start -n ${AKT}`); await seite(); await bis("typeof Auth!=='undefined'&&!!document.querySelector('#fingerBtn')", 120, 'Anmeldeseite'); await sperrePin(); await bis('Auth.unlocked', 60, 'entsperrt'); soll(await js("isAdmin()&&!!ASig.priv"), 'Ohne Passwort entsperrt, mit allen Rechten des Admins');
+  });
+
+  await abschnitt('Fingerabdruck', async () => {
+    sh('am start -a android.settings.FINGERPRINT_ENROLL'); await warte(2500); sh(`input text ${PIN}`); await warte(300); sh('input keyevent 66'); await warte(2500); let fertig = false;
+    for (let i = 0; i < 45 && !fertig; i++) {
+      const t = tippText(['Done', 'Fertig', 'I agree', 'Agree', 'More', 'Next', 'Start', 'Continue', 'OK']); if (/^(done|fertig)$/i.test(t)) fertig = true; if (i % 12 === 2) bild('finger_einrichten');
+      try { adb('emu', 'finger', 'touch', '1'); await warte(250); adb('emu', 'finger', 'remove'); } catch (e) {} await warte(500);
+    }
+    const hat = /"count":\s*[1-9]|enrolled|count=[1-9]/.test(sh('dumpsys fingerprint')); sag('  Eingerichtet: ' + fertig + ' · ' + hat); sh('input keyevent 3'); await warte(800); sh(`am start -n ${AKT}`); await warte(1500);
+    if (!fertig && !hat) { sag('  (Der Emulator liess keinen Fingerabdruck einrichten, Schritt übersprungen)'); return; }
+    await js("async()=>{SCHN.stand=null;await schnStand();S.stack=[];navTo('einst')}"); await warte(500); soll(/Fingerabdruck/.test(await text()), 'Die Einstellungen nennen jetzt den Fingerabdruck'); bild('einstellungen_finger');
+    // Ein neuer Finger macht den Schlüssel ungültig: Die App muss einmal das Passwort verlangen
+    await js("lockApp('Automatisch gesperrt')"); await warte(3000); const alt = await js("({knopf:!!document.querySelector('#fingerBtn'),offen:Auth.unlocked})"); sag('  Nach dem neuen Finger: ' + JSON.stringify(alt)); bild('nach_neuem_finger');
+    if (alt.knopf) { try { adb('emu', 'finger', 'touch', '1'); await warte(300); adb('emu', 'finger', 'remove'); } catch (e) {} await warte(2500); }
+    if (!(await js('Auth.unlocked'))) { sh('input keyevent 4'); await warte(800); await setz('#pw', PW); await js("document.querySelector('[data-act=\"unlock\"]').click()"); await bis('Auth.unlocked', 90, 'Passwort'); }
+    await js("()=>{S.stack=[];navTo('einst')}"); await warte(700); if (!(await js('SCHN.hat.finger'))) { await klick('[data-act="finger-schalter"]'); await warte(1800); bild('finger_abfrage'); adb('emu', 'finger', 'touch', '1'); await warte(300); adb('emu', 'finger', 'remove'); await bis('SCHN.hat.finger===true', 30, 'mit Finger eingeschaltet'); }
+    await js("lockApp('Automatisch gesperrt')"); await warte(2200); bild('finger_entsperren'); adb('emu', 'finger', 'touch', '1'); await warte(300); adb('emu', 'finger', 'remove'); await bis('Auth.unlocked', 40, 'mit dem Finger entsperrt'); soll(true, 'Mit dem Fingerabdruck entsperrt');
+  });
+
+  const teile = (typ, extra) => sh(`am start -a android.intent.action.SEND -t ${typ} ${extra} -n ${AKT}`);
+  await abschnitt('Teilen: Nachricht wird Kunde', async () => {
+    await zu(); teile('text/plain', "--es android.intent.extra.TEXT 'Hallo, hier Anna Beispiel. Der Storen klemmt. Dorfstrasse 5, 8400 Winterthur, 079 123 45 67'"); await bis("!!document.querySelector('[data-act=\"ei-kunde\"]')", 30, 'Fenster'); bild('geteilt_text'); await klick('[data-act="ei-kunde"]'); await warte(500);
+    const n = await js("[NF.nk.vorname,NF.nk.nachname,NF.nk.strasse,NF.nk.plz,NF.nk.ort].join('|')"); soll(n === 'Anna|Beispiel|Dorfstrasse 5|8400|Winterthur', 'Kunde ausgefüllt: ' + n); await klick('[data-act="nk-save"]'); await warte(700); await zu();
+  });
+  await abschnitt('Teilen: Foto wird Beleg', async () => {
+    // Kassenzettel malen, wie in tests/pruefen.py
+    const maler = /ZETTEL = """([\s\S]*?)"""/.exec(readFileSync(new URL('./pruefen.py', import.meta.url), 'utf8'))[1]; await js('(' + maler + ')(0)');
+    const b64 = await js(async Z => { const b = new Uint8Array(await (await window.malZettel(Z)).arrayBuffer()); let t = ''; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(t); },
+      [['Dorfladen Huber', null, 1], ['Hauptstrasse 12, 8400 Winterthur', null], ['', ''], ['23.12.2026  14:32', ''], ['Kabelbinder 100 Stk.', '26.50'], ['Isolierband schwarz', '4.50'], ['TOTAL CHF', '31.00', 1], ['Karte', '31.00'], ['MWST 8.1%  31.00', '2.32']]);
+    writeFileSync(AUS + '/beleg.jpg', Buffer.from(b64, 'base64')); adb('push', AUS + '/beleg.jpg', '/data/local/tmp/beleg.jpg'); sh(`chmod 644 /data/local/tmp/beleg.jpg; run-as ${PKG} cp /data/local/tmp/beleg.jpg cache/Kassenzettel.jpg`);
+    teile('image/jpeg', `--eu android.intent.extra.STREAM content://${PKG}.fileprovider/my_cache_images/Kassenzettel.jpg`); await bis("!!document.querySelector('[data-act=\"ei-beleg\"]')", 40, 'Fenster'); bild('geteilt_foto'); await klick('[data-act="ei-beleg"]'); await bis("!!document.querySelector('#ztName')", 180, 'gelesen');
+    const f = await js("['ztName','ztBetrag','ztDat'].map(i=>document.getElementById(i).value).join(' | ')"); soll(/Dorfladen/.test(f) && /31/.test(f), 'Beleg gelesen: ' + f); bild('beleg'); await klick('[data-act="zt-ok"]'); await bis("recs('zettel').length===1", 30, 'abgelegt'); await zu();
+  });
+  await abschnitt('Zwischenablage', async () => {
+    await js("()=>{var t=document.createElement('textarea');t.value='Peter Muster, Seeweg 3, 8820 Wädenswil, 078 765 43 21';document.body.appendChild(t);t.focus();t.select();document.execCommand('copy');t.remove()}"); await warte(600);
+    await js("()=>{NF={kind:'telefon',kundeId:null};nfKunde()}"); await klick('[data-act="ef-text"]'); await warte(900); const n = await js("[NF.nk.vorname,NF.nk.nachname,NF.nk.ort].join('|')"); soll(n === 'Peter|Muster|Wädenswil', '«Adresse einfügen» liest die Zwischenablage: ' + n); bild('eingefuegt'); await zu();
+  });
+  await abschnitt('Kurzwege auf dem App-Symbol', async () => {
+    const d = sh('dumpsys shortcut ' + PKG); const n = (d.match(/ShortcutInfo \{id=(\w+)/g) || []).map(x => x.split('=')[1]); soll(new Set(n).size >= 3, 'Eingetragen: ' + [...new Set(n)].join(', '));
+    sh(`am start -a ${PKG}.KURZ --es wert rechnung -n ${AKT}`); await warte(1500); soll(/Rechnung/.test(await text()), 'Kurzweg «Rechnung» öffnet das Fenster'); bild('kurzweg'); await zu();
+  });
+  sag(schlecht ? 'NICHT IN ORDNUNG: ' + schlecht : 'Alles in Ordnung');
+}
+main().catch(e => { schlecht++; sag('ABGEBROCHEN: ' + (e && e.stack || e)); bild('abbruch'); }).finally(() => { try { writeFileSync(AUS + '/logcat.txt', adb('logcat', '-d', '-t', '4000')); } catch (e) {} process.exit(schlecht ? 1 : 0); });
