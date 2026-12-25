@@ -463,7 +463,7 @@ document.addEventListener('click',function(ev){
     case 'dauf-open':closeDialog();go('auftrag',{id:b.dataset.id,asec:b.dataset.s||'ueb'});break;
     case 'dauf-doc':docPopup(b.dataset.k);break;
     case 'dauf-vd':{var dvR=rec(b.dataset.id);if(dvR)versandDialog(dvR);break}
-    case 'dauf-foto':{var dfA=rec(b.dataset.id),dfU=dfA&&(dfA.anlagen||[]).filter(function(u){return u.id===b.dataset.u})[0];if(dfU)openDialog('<h2>'+esc(dfU.name)+'</h2><img src="'+dfU.data+'" alt="" style="max-width:100%;border-radius:8px"><div class="foot"><a class="btn" download="'+esc(fnUn(dfA,(dfA.anlagen||[]).indexOf(dfU),dfU.name))+'.jpg" href="'+dfU.data+'">Speichern</a><button class="btn primary" data-act="dlg-close">Schliessen</button></div>');break}
+    case 'dauf-foto':{var dfA=rec(b.dataset.id),dfU=dfA&&(dfA.anlagen||[]).filter(function(u){return u.id===b.dataset.u})[0];if(dfU)openDialog('<h2>'+esc(dfU.name)+'</h2><img '+datSrc(dfU.data)+' alt="" style="max-width:100%;border-radius:8px"><div class="foot"><button class="btn" data-act="dat-save" data-id="'+esc(dfA.id)+'" data-u="'+esc(dfU.id)+'">Speichern</button><button class="btn primary" data-act="dlg-close">Schliessen</button></div>');break}
     case 'kv-mail':kvMailDialog(a);break;
     case 'dflt':S.dflt=b.dataset.v;renderHomeBody();break;
     case 'dv-sel':{var kx=b.dataset.k;if(window.matchMedia('(min-width:760px)').matches&&$('#docPane')){S.docSel=kx;$$('.drow').forEach(function(y){if(y.dataset.k===kx)y.setAttribute('aria-current','true');else y.removeAttribute('aria-current')});docPaneRender()}else docPopup(kx);break}
@@ -645,8 +645,8 @@ document.addEventListener('click',function(ev){
       break}
     case 'anlage-add':anlageAdd(a,b.dataset.cam==='1');break;
     case 'anlage-open':{var x=(a.anlagen||[])[+b.dataset.i];if(!x)break;
-      if(x.type==='application/pdf'){try{pdfPreview(dataUrlToBytes(x.data),x.name,fnUn(a,+b.dataset.i,x.name)+'.pdf')}catch(e9){toast('Das PDF lässt sich hier nicht anzeigen.')}break}
-      openDialog('<h2>'+esc(x.name)+'</h2><img src="'+x.data+'" alt="" style="max-width:100%;border-radius:8px"><div class="foot"><a class="btn" download="'+esc(fnUn(a,+b.dataset.i,x.name))+'.jpg" href="'+x.data+'">Speichern</a><button class="btn primary" data-act="dlg-close">Schliessen</button></div>');break}
+      if(x.type==='application/pdf'){var xn=fnUn(a,+b.dataset.i,x.name)+'.pdf';datHolen(x.data).then(function(s){if(!s)throw 0;pdfPreview(dataUrlToBytes(s),x.name,xn)}).catch(function(){toast('Das PDF lässt sich hier nicht anzeigen.')});break}
+      openDialog('<h2>'+esc(x.name)+'</h2><img '+datSrc(x.data)+' alt="" style="max-width:100%;border-radius:8px"><div class="foot"><button class="btn" data-act="dat-save" data-id="'+esc(a.id)+'" data-u="'+esc(x.id)+'">Speichern</button><button class="btn primary" data-act="dlg-close">Schliessen</button></div>');break}
     case 'anlage-del':confirmDialog('Unterlage entfernen?','Das Foto bzw. Dokument wird aus dem Auftrag gelöscht.','Entfernen',function(){var ua=a.anlagen.splice(+b.dataset.i,1)[0];if(ua)logEvent(a,'Unterlage entfernt: '+ua.name);touch(a,{now:true});stay()},true);break;
     case 'fotos':fotoPick(a);break;
     case 'foto-del':{var fa=a.fotos.splice(+b.dataset.i,1)[0];if(fa)logEvent(a,'Foto aus der Liste entfernt: '+fa.name);}touch(a,{meta:true});stay();break;

@@ -264,7 +264,7 @@ function speseDialog(s,monat){
     '<p class="err" id="spErr"></p><div class="foot">'+(neu?'':'<button class="btn danger" data-act="sp-del" data-id="'+s.id+'">Löschen</button>')+'<button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="sp-save">Speichern</button></div>',{wide:true});
 }
 function spFotosHTML(){if(!SPE||!SPE.fotos.length)return '<span class="hint">Noch keine Fotos.</span>';
-  return SPE.fotos.map(function(f,i){return '<div class="spfoto"><img src="'+f.data+'" alt="Quittung '+(i+1)+'"><button type="button" class="chip" data-act="sp-foto-del" data-i="'+i+'" aria-label="Foto entfernen">×</button></div>'}).join('')}
+  return SPE.fotos.map(function(f,i){return '<div class="spfoto"><img '+datSrc(f.data)+' alt="Quittung '+(i+1)+'"><button type="button" class="chip" data-act="sp-foto-del" data-i="'+i+'" aria-label="Foto entfernen">×</button></div>'}).join('')}
 function spFotoAdd(cam){
   var inp=document.createElement('input');inp.type='file';inp.accept='image/*';if(cam&&!isPC())inp.setAttribute('capture','environment');inp.multiple=!cam;inp.style.display='none';document.body.appendChild(inp);
   inp.addEventListener('change',async function(){var files=Array.from(inp.files||[]);inp.remove();if(!files.length||!SPE)return;
@@ -323,7 +323,7 @@ async function spesenPdf(uid,monat){
       o.page.drawLine({start:{x:o.L,y:o.y},end:{x:o.R,y:o.y},thickness:0.5,color:o.grey});o.y-=20;
       o.text(inZ('Quittung zu Posten '+s._nr,': ',fmtDate(s.datum),' · ',spKatLabel(s.kategorie),' · CHF '+chf(s.betrag)),o.L,9.5,true);o.y-=4;
       if(s.text){o.para(roh(s.text),9,{color:o.grey});}o.y-=6;
-      try{var img=s.fotos[j].data.indexOf('data:image/png')===0?await o.doc.embedPng(s.fotos[j].data):await o.doc.embedJpg(s.fotos[j].data);
+      try{var fd=await datHolen(s.fotos[j].data),img=fd.indexOf('data:image/png')===0?await o.doc.embedPng(fd):await o.doc.embedJpg(fd);
         var maxW=o.R-o.L,maxH=o.y-70,sc=Math.min(maxW/img.width,maxH/img.height,1);
         o.page.drawImage(img,{x:o.L,y:o.y-img.height*sc,width:img.width*sc,height:img.height*sc});
       }catch(e){o.para('Foto konnte nicht eingebettet werden.',9,{color:o.grey})}

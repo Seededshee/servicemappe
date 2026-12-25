@@ -355,25 +355,31 @@ var Sig={who:null,strokes:[],curStroke:null,pid:null,r:0,W:0,H:0,px:0,py:0,pw:0,
 /* ---------- Abgleich ohne Netzwerk: QR-Codes oder verschlüsselte Datei (Quick Share) ----------
    Kein WLAN, kein Internet, kein Relay-Server nötig. Alles, was in der App gespeichert ist, wird abgeglichen:
    Kunden, Aufträge, Servicegänge, Dokumente, Unterlagen, Einstellungen, Katalog, Benutzer, Admin-Entscheide und Löschungen.
-   Pro Datensatz gewinnt die neuere Fassung. Admin-Entscheide werden auf ihre Unterschrift geprüft (siehe secCheck). */
+   Haben zwei Geräte denselben Datensatz geändert, führt miEntscheid beide Fassungen zusammen. Admin-Entscheide werden auf ihre Unterschrift geprüft (siehe secCheck). */
 function indexList(){return Array.from(Store.cases.values()).map(function(c){return [c.id,c.updatedAt||0]})}
 function validPng(s){return typeof s==='string'&&s.indexOf('data:image/png;base64,')===0}
 async function mergeIncoming(d){
   if(!d||typeof d!=='object'||typeof d.id!=='string')return false;
   if(!(KINDS[d.kind]||SCHEMA[d.type]||d.deleted))return Hold.accept(d,'kind');   /* Datenart einer neueren Version: zurückstellen, nicht verwerfen */
   if(BIL_KINDS[d.kind]&&!d.deleted&&!bilSealedOk(d)&&Auth.user&&Auth.user.role!=='admin')return false;   /* Buchhaltung ohne Verschlüsselung nur auf Admin-Geräten */
-  var l=Store.cases.get(d.id);
-  if(l&&(l.updatedAt||0)>=(d.updatedAt||0))return false;
-  var c=clone(d);
-  if(l&&!l.deleted&&l.createdBy){c.createdBy=l.createdBy;c.createdByName=l.createdByName;if(l.createdByKz)c.createdByKz=l.createdByKz;if(l.createdAt)c.createdAt=l.createdAt}
+  var l=Store.cases.get(d.id),c=clone(d),q=(MERGE_CTX&&MERGE_CTX.q)||'';
+  /* eigene, noch nicht gespeicherte Eingabe zuerst festhalten: Sie zählt beim Zusammenführen mit */
+  if(l&&(Local.timers[l.id]||Local.offen.has(l.id))){clearTimeout(Local.timers[l.id]);delete Local.timers[l.id];Local.put(l);await Local.q;l=Store.cases.get(d.id)}
+  if(DAT_ORTE[c.kind]){await datAuslagern(c,{q:q});l=Store.cases.get(d.id)}
+  var en=miEntscheid(l,c);if(en.art==='nein')return false;
+  c=en.c;if(en.art==='neu'){q='';if(c.kind==='kunde'&&(c.mobil||c.festnetz))kTelSync(c)}   /* «tel» ist aus Handy und Festnetz abgeleitet */
+  if(en.art==='ja'&&l&&!l.deleted&&l.createdBy){c.createdBy=l.createdBy;c.createdByName=l.createdByName;if(l.createdByKz)c.createdByKz=l.createdByKz;if(l.createdAt)c.createdAt=l.createdAt}
   if(!c.deleted&&(c.kind==='auftrag'||c.kind==='einsatz')){c.rxAt=Date.now();c.rxUpd=c.updatedAt;c.rxFrom=String((typeof MERGE_CTX!=='undefined'&&MERGE_CTX&&MERGE_CTX.dev)||'').slice(0,40)}
   var sc=await secCheck(c,l);
   if(sc==='hold')return Hold.accept(d,'canon');
   if(!sc)return false;
   if(c.kind==='einsatz'){c.f=c.f&&typeof c.f==='object'?c.f:{};c.rows=Array.isArray(c.rows)?c.rows:[];c.sig=c.sig&&typeof c.sig==='object'?c.sig:{};
     if(c.sig.kunde&&!validPng(c.sig.kunde.png))delete c.sig.kunde}
-  if(c.kind==='protokoll'&&l&&!l.deleted&&Array.isArray(l.items)&&Array.isArray(c.items)){var seen={},u=[];l.items.concat(c.items).forEach(function(x){var key=x.at+'|'+x.by+'|'+x.t;if(!seen[key]){seen[key]=1;u.push(x)}});c.items=u.sort(function(p,q){return p.at-q.at}).slice(-500)}
-  Store.cases.set(c.id,c);Local.put(c);Hold.supersede(c);scheduleRefresh();if(BIL_KINDS[c.kind]&&BILK.k1)bilCacheSoon();
+  /* während der Prüfung hier weitergearbeitet? Dann mit dem neuen Stand nochmals */
+  if(Store.cases.get(d.id)!==l||(l&&Local.timers[l.id]))return mergeIncoming(d);
+  if(l&&!l.deleted&&miArt(l)){var bis=await SPUR.text(l.id);if(Store.cases.get(d.id)!==l||Local.timers[l.id]||Local.offen.has(l.id))return mergeIncoming(d);if(bis)ERSETZT.set(l,bis)}
+  Store.cases.set(c.id,c);SPUR.m.delete(c.id);LF.merke(c,q);Local.put(c);Hold.supersede(c);scheduleRefresh();if(BIL_KINDS[c.kind]&&BILK.k1)bilCacheSoon();
+  if(en.konflikte&&en.konflikte.length)miNotiz(c,en.konflikte);
   if(c.kind==='benutzer')usersToMetaSoon();
   return true;
 }

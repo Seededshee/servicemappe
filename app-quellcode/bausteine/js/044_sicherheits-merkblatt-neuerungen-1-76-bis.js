@@ -26,7 +26,7 @@ var PDF_TAGE=90,LETZT_PDF=new Map(),ABLAGE={busy:false};
 function pdfDateiVon(did){return did?rec('pdf-'+did):null}
 var docBytesV181=docBytes;
 docBytes=async function(d){
-  if(d&&d.id){var p=pdfDateiVon(d.id);if(p&&p.data){try{return b64d(p.data)}catch(e){console.warn('pdfdatei',e)}}}
+  if(d&&d.id){var p=pdfDateiVon(d.id);if(p&&p.data){try{var pd=await datHolen(p.data);if(pd)return b64d(pd)}catch(e){console.warn('pdfdatei',e)}}}
   var b=await docBytesV181.apply(this,arguments);
   try{if(d&&d.id&&b&&b.length){LETZT_PDF.set(d.id,b);if(LETZT_PDF.size>30)LETZT_PDF.delete(LETZT_PDF.keys().next().value)}}catch(e){}
   return b};
@@ -54,7 +54,7 @@ async function ablageRun(auto){
   ABLAGE.busy=true;
   try{var z=new ZipW(),ids=ablageIds(),liste=['Datum;Kunde;Auftrag;Dokument;Datei'];
     for(var i=0;i<neu.length;i++){var p=neu[i],a=rec(p.aid),pfad=ablageOrdner(a)+'/'+(p.name||('Dokument_'+p.id+'.pdf'));
-      await z.add(pfad,b64d(p.data));liste.push([isoOf(p.createdAt),a&&kundeOf(a)?exKundeName(kundeOf(a)):'',a&&a.nr||'',String(p.titel||'').replace(/;/g,','),pfad].join(';'));
+      var pd=await datHolen(p.data);if(!pd)continue;await z.add(pfad,b64d(pd));liste.push([isoOf(p.createdAt),a&&kundeOf(a)?exKundeName(kundeOf(a)):'',a&&a.nr||'',String(p.titel||'').replace(/;/g,','),pfad].join(';'));
       if(i%5===4)await new Promise(function(r){setTimeout(r,0)})}
     await z.add('Inhalt.csv','﻿'+liste.join('\r\n'));
     await z.add('LIESMICH.txt','Monatliche Ablage von David’s APP\r\n\r\nGerät: '+Dev.label()+'\r\nErstellt: '+fmtStamp(Date.now())+'\r\nDokumente: '+neu.length+'\r\n\r\nDie Ordner sind nach Kunde und Auftrag geordnet. Die PDFs sind die Originale, so wie sie in der App erstellt wurden.\r\nDie Datei ist nicht verschlüsselt und enthält Kundendaten: vertraulich aufbewahren.\r\n');
@@ -76,7 +76,7 @@ function ablageCheck(){try{if(!Auth.unlocked||ABLAGE.busy||document.hidden||docu
 function pdfAufraeumen(){try{if(!Auth.unlocked||!isAdmin()||primaryId()!==Dev.id())return 0;
   var jetzt=Date.now(),grenze=jetzt-PDF_TAGE*864e5,backup=Math.max(exbAt(),lastExportAt()),g2=primaryId2(),ids=ablageIds(),n=0;
   recs('pdfdatei').forEach(function(p){if(!p.data||(p.createdAt||0)>grenze)return;var u=p.updatedAt||0;
-    if(backup<=u)return;if(g2&&g2!==Dev.id()&&abgSent(g2)<u)return;if(!ids[p.id])return;
+    if(backup<=u)return;if(g2&&g2!==Dev.id()&&abgSent(g2)<LF.von(p.id).s)return;if(!ids[p.id])return;
     p.data='';p.archiviert=jetzt;touch(p,{now:true});n++});
   if(n){try{audit('Aufräumen: '+n+' PDF-Dateien älter als '+PDF_TAGE+' Tage aus der App entfernt (im Backup und in der Ablage)')}catch(e){}AbgLog.add({k:'manuell',a:'info',t:'Aufräumen: '+n+' PDF-Dateien aus der App entfernt'})}
   lsSet('servicemappe.aufrAt',String(jetzt));return n}catch(e){console.warn(e);return 0}}
@@ -130,7 +130,7 @@ srvFetch=async function(q,opt,conf){opt=opt||{};var h=opt.headers||{};
       return r}
     throw e}};
 var qrsPackV184=QRS.pack;
-QRS.pack=async function(t){var r=await qrsPackV184.apply(this,arguments);if(t==='srv')SRV_ANZ=r&&r.count!=null?r.count:null;return r};
+QRS.pack=async function(t){var r=await qrsPackV184.apply(this,arguments);if(t==='srv')SRV_ANZ=r&&r.count!=null?r.count:null;return r};   /* arguments: auch Auswahl und Stück */
 /* Nach dem Abgleich: dem Server bestätigen, bis wohin alles abgeholt ist, und Name/Version melden */
 async function srvQuittung(){var s=+lsGet('servicemappe.srvSeq')||0;if(s&&String(s)!==lsGet('servicemappe.srvQuitt')){await srvFetch('a=list&nach='+s,{timeout:20000});lsSet('servicemappe.srvQuitt',String(s))}}
 async function srvHallo(){var info=Dev.info(),wer='';try{wer=userName()||''}catch(e){}

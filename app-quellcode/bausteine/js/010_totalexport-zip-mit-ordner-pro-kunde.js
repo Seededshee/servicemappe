@@ -144,7 +144,7 @@ async function totalExportRun(sink){var __exp=1;
       }
       /* Unterlagen und Bilder */
       for(var li=0;li<(a.anlagen||[]).length;li++){var an=a.anlagen[li];
-        try{var pr=String(an.data||'').split(','),bin=b64ToBytes(pr[1]||'');var p3=await z.add(base+'/'+fnUn(a,li,an.name)+exAnlageExt(an.type),bin);nAnl++;T.docs.push([a.nr||'',kn,'Unterlage: '+(an.name||''),exTs(an.at),'aktuell',p3])}
+        try{var pr=String(await datHolen(an.data||'')).split(','),bin=b64ToBytes(pr[1]||'');if(!bin.length)throw new Error('fehlt');var p3=await z.add(base+'/'+fnUn(a,li,an.name)+exAnlageExt(an.type),bin);nAnl++;T.docs.push([a.nr||'',kn,'Unterlage: '+(an.name||''),exTs(an.at),'aktuell',p3])}
         catch(err){fails.push((a.nr||'Auftrag')+': Unterlage '+(li+1))}
       }
       /* E-Mails */
@@ -253,7 +253,7 @@ async function ordnerBackupRun(o){
     if(o.code&&!nfBereit()){try{if(await rescueOk(o.code))await inhEinrichten(o.code)}catch(e){console.warn(e)}}
     /* 2. Datensicherung (Teamschlüssel) */
     prog('Backup wird erstellt …');await tick();
-    try{var _kp=await kombiPayload(allLive(),o.code);await sink.add(W+fnJoin('Backup',dev,sd)+'.json',_kp);info.bak=true;info.nf=/"(notfall|nfcode)":\{/.test(_kp)}catch(e){console.error(e);fails.push('Backup')}
+    try{var _kp=await kombiPayload(allLive(),o.code);await sink.add(W+fnJoin('Backup',dev,sd)+'.json',_kp);info.bak=true;info.nf=!!_kp.nf}catch(e){console.error(e);fails.push('Backup')}
     /* 3. App-Datei (nur wenn der Browser sie herausgibt) */
     if(location.protocol!=='file:')try{var rs=await fetch(location.href.split('#')[0],{cache:'no-store'});
       if(rs&&rs.ok){var ab=new Uint8Array(await rs.arrayBuffer());if(ab.length>500000&&String.fromCharCode.apply(null,ab.subarray(0,15)).toLowerCase().indexOf('<!doctype')===0){await sink.add(W+fnJoin('APP','v'+APP_BUILD_NR,fnD(now))+'.html',ab);info.app=true}}}catch(e){}

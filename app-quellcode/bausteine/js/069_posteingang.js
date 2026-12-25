@@ -112,7 +112,7 @@ function peUebernimm(neu,alt){var u=false,frisch=(neu.updatedAt||0)-(neu.am||0)<
 /* Zwei Geräte holen dieselbe E-Mail selbst ab: Sonst überschriebe die später geholte Fassung, was am anderen Gerät schon erledigt ist */
 var mergeIncomingV2281=mergeIncoming;mergeIncoming=async function(d){
   if(d&&d.kind==='mailin'&&!d.deleted&&typeof d.id==='string'){var l=Store.cases.get(d.id);
-    if(l&&!l.deleted&&l.kind==='mailin'&&(l.updatedAt||0)!==(d.updatedAt||0)){var li=(l.updatedAt||0)>(d.updatedAt||0),neu=clone(li?l:d);
+    if(l&&!l.deleted&&l.kind==='mailin'&&!(l._v&&d._v)&&(l.updatedAt||0)!==(d.updatedAt||0)){var li=(l.updatedAt||0)>(d.updatedAt||0),neu=clone(li?l:d);
       if(peUebernimm(neu,li?d:l)){neu.updatedAt=(neu.updatedAt||0)+1;d=neu}}}
   return mergeIncomingV2281.call(this,d)};
 function peAlle(){return recs('mailin').filter(peSichtbar).sort(function(a,b){return (b.datum||b.am||0)-(a.datum||a.am||0)})}

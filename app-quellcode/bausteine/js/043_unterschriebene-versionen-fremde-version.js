@@ -82,9 +82,7 @@ mergeIncoming=async function(d){var r=await mergeIncomingV176b.apply(this,argume
 
 /* ---------- Gerät sperren (fremde Version) ---------- */
 function sperreGrund(){try{var g=JSON.parse(lsGet('servicemappe.sperreGrund')||'null');return g&&g.g?g:null}catch(e){return null}}
-async function srvNurSenden(){if(!Auth.unlocked||!srvBereit()||!Sec.expKey)return;var p=await QRS.pack('srv');if(!p.count)return;
-  var id=newId(),B=p.bytes,CH=4*1048576,n=Math.max(1,Math.ceil(B.length/CH));
-  for(var i=0;i<n;i++)await srvFetch('a=put&id='+encodeURIComponent(id)+'&i='+i+'&n='+n,{method:'POST',body:B.subarray(i*CH,Math.min(B.length,(i+1)*CH)),headers:{'Content-Type':'application/octet-stream'},timeout:7000})}
+async function srvNurSenden(){if(!Auth.unlocked||!srvBereit()||!Sec.expKey)return;SRV.eilig=true;await srvSenden()}
 var SPERRE_LAEUFT=false;
 async function geraetSperren(grund,detail){if(SPERRE_LAEUFT)return;SPERRE_LAEUFT=true;
   try{audit('Gerät gesperrt: '+grund+(detail?' ('+detail+')':'')+'. Zugangsdaten und Daten auf dem Gerät gelöscht.')}catch(e){}
@@ -537,15 +535,7 @@ function abgNachEmpfang(d,n){if(!d||!d.dev||!d.dev.id||d.dev.id===Dev.id())retur
   if(d.rng&&isFinite(+d.rng.m)&&+d.rng.m>0){var m=abgAckMap(),cur=+m[id]||0,s=+d.rng.s||0;if(s<=0||s<=cur){m[id]=Math.max(cur,+d.rng.m);lsSet('servicemappe.ackVon',JSON.stringify(m))}}
   if(d.ack&&isFinite(+d.ack[Dev.id()])){var v=+d.ack[Dev.id()];if(v>abgSent(id)){lsSet('servicemappe.qrSent.'+id,String(v));SyncLog.add(d.dev,'tx',null)}}
   if(!(typeof SRV!=='undefined'&&SRV.busy)){var nm=String(d.dev.name||'Gerät');lsSet('servicemappe.manRx',JSON.stringify({at:Date.now(),n:n,d:nm}));AbgLog.add({k:'manuell',a:'rx',n:n,d:nm})}}
-/* Empfangene Datensätze merken: sie zählen nicht als eigene Änderungen */
-var ABG_RX=null;
-function abgRxMap(){if(!ABG_RX){try{ABG_RX=JSON.parse(lsGet('servicemappe.rxMarks')||'{}')||{}}catch(e){ABG_RX={}}}return ABG_RX}
-var abgRxT=null;
-function abgRxMerk(id,u){var m=abgRxMap();m[id]=u;clearTimeout(abgRxT);abgRxT=setTimeout(function(){try{var lim=Math.min(abgSentMax(),+lsGet('servicemappe.qrSent.srv')||Infinity),k=Object.keys(m);
-  if(k.length>3000)k.forEach(function(x){var c=Store.cases.get(x);if(!c||(c.updatedAt||0)!==m[x]||(isFinite(lim)&&m[x]<=lim))delete m[x]});lsSet('servicemappe.rxMarks',JSON.stringify(m))}catch(e){}},800)}
-var mergeIncomingV180=mergeIncoming;
-mergeIncoming=async function(x){var r=await mergeIncomingV180.apply(this,arguments);try{if(r&&r!=='hold'&&x&&x.id){var c=Store.cases.get(x.id);if(c)abgRxMerk(c.id,c.updatedAt||0)}}catch(e){}return r};
-function abgOffen(seit){var m=abgRxMap(),n=0;Store.cases.forEach(function(c){var u=c.updatedAt||0;if(u>seit&&m[c.id]!==u)n++});return n}
+function abgOffen(seit){return 0}   /* siehe abgleich232 */
 function abgSentMax(){var mx=0;abgPeers().forEach(function(e){var v=abgSent(e.id);if(v>mx)mx=v});return mx}
 function abgOffenServer(){return abgOffen(+lsGet('servicemappe.qrSent.srv')||0)}
 function abgOffenManuell(){if(!abgPeers().length)return null;var t=abgSentMax();return t>0?abgOffen(t):null}

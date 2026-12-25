@@ -205,6 +205,7 @@ var Store={cases:new Map()};
 function rec(id){var r=Store.cases.get(id);return r&&!r.deleted?r:null}
 function recs(kind){var a=[];Store.cases.forEach(function(r){if(!r.deleted&&r.kind===kind)a.push(r)});return a}
 function touch(r,opts){
+  var lebt=Store.cases.get(r.id);if(lebt&&lebt!==r)return touchVeraltet(r,lebt,opts);
   var now=Date.now();
   r.updatedAt=Math.max(now,(r.updatedAt||0)+1);
   if(!(opts&&opts.meta))r.dataChangedAt=r.updatedAt;

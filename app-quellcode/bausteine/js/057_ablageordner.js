@@ -39,7 +39,7 @@ async function ablSchreiben(name,data,mime){
       if(p!=='granted'&&h.requestPermission)p=await h.requestPermission({mode:'readwrite'});
       if(p!=='granted'){ABL.frage=true;return null}
       var ziel=name;try{await h.getFileHandle(ziel);ziel=name.replace(/(\.[^.]*)?$/,function(x){return ' '+new Date().toISOString().slice(0,19).replace(/[-:T]/g,'')+(x||'')})}catch(e){}
-      var f=await h.getFileHandle(ziel,{create:true}),w=await f.createWritable();await w.write(data instanceof Blob?data:new Blob([data],{type:mime||'application/octet-stream'}));await w.close();
+      var bl=data instanceof Blob?data:new Blob([data],{type:mime||'application/octet-stream'}),f=await h.getFileHandle(ziel,{create:true}),w=await f.createWritable();await w.write(bl);await w.close();if((await f.getFile()).size!==bl.size)throw new Error('unvollständig');
       return {name:ziel,ordner:h.name}}catch(e){console.warn(e);ABL.frage=true;return null}}
   return null}
 var ablZuletzt=0,ablOrdnerTxt='';

@@ -4,7 +4,7 @@
 #   python3 app-quellcode/tests/pruefen.py --nur backup       nur eine Prüfung
 # Braucht: pip install playwright und Google Chrome (oder «playwright install chromium»).
 # GitHub führt das vor jeder neuen Version aus (.github/workflows/pruefen.yml). Schlägt etwas fehl, entsteht keine Version.
-import asyncio, datetime, functools, http.server, json, os, re, shutil, sys, tempfile, threading, time, zipfile
+import asyncio, base64, datetime, functools, http.server, json, os, re, shutil, subprocess, sys, tempfile, threading, time, urllib.parse, zipfile
 from playwright.async_api import async_playwright
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -20,8 +20,28 @@ def soll(wahr, text):
     if not wahr: raise Fehler(text)
 
 # ---------- kleiner Webserver nur für diese Prüfung ----------
+# Dazu ein kleiner Ersatz für sync.php (Abgleich über den Webspace): /sync1.php, /sync2.php … je ein eigener, leerer Server
+SYNC, SCHLOSS = {}, threading.Lock()
 class Ablage(http.server.SimpleHTTPRequestHandler):
+    def sync(self, b=b''):
+        u = urllib.parse.urlparse(self.path); q = dict(urllib.parse.parse_qsl(u.query)); a = q.get('a'); dev = self.headers.get('X-Dev', '')
+        with SCHLOSS:
+            r = SYNC.setdefault(u.path, {'P': [], 'T': {}, 'G': {}, 'stoer': 0, 'n': 0}); r['n'] += 1; g = r['G'].setdefault(dev, {}); g['zuletzt'] = int(time.time())
+            if r['stoer'] > 0 and a == 'get': r['stoer'] -= 1; self.close_connection = True; self.connection.close(); return
+            if a == 'list': j = [p[0] for p in r['P'] if p[0]['seq'] > int(q.get('nach', 0))][:200]
+            elif a == 'get': b = r['P'][int(q['seq']) - 1][1]; self.aus(200, 'application/octet-stream', b); return
+            elif a == 'put':
+                t = r['T'].setdefault(q['id'], {}); t[int(q['i'])] = b; j = {'ok': True, 'teil': int(q['i'])}
+                if len(t) == int(q['n']):
+                    d = b''.join(t[i] for i in range(len(t))); n = len(r['P']) + 1; r['P'].append(({'seq': n, 'dev': dev, 'size': len(d), 'at': int(time.time())}, d)); j = {'ok': True, 'seq': n, 'size': len(d)}
+            elif a == 'hallo': g['info'] = base64.b64encode(b).decode(); j = {'ok': True}
+            elif a == 'status': j = {'ok': True, 'version': 2, 'seq': len(r['P']), 'zeit': int(time.time()), 'geraete': r['G'], 'pakete': [p[0] for p in r['P']]}
+            else: j = {'ok': True, 'version': 2, 'sync': 7, 'seq': len(r['P']), 'zeit': int(time.time())}
+        self.aus(200, 'application/json', json.dumps(j).encode())
+    def aus(self, st, typ, b): self.send_response(st); self.send_header('Content-Type', typ); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
+    def do_POST(self): self.sync(self.rfile.read(int(self.headers.get('Content-Length', 0))))
     def do_GET(self):
+        if self.path.startswith('/sync'): self.sync(); return
         if self.path.split('?')[0] != '/app.html': self.send_response(404); self.end_headers(); return
         with open(APP, 'rb') as f: b = f.read()
         self.send_response(200); self.send_header('Content-Type', 'text/html; charset=utf-8'); self.send_header('Content-Length', str(len(b))); self.end_headers()
@@ -458,7 +478,69 @@ async def einfacher(neu):
     soll(0 <= i(r[0], 'Morgen') < i(r[0], 'Nächste Tage') < i(r[0], 'Meine Termine im Kalender') < i(r[0], 'Zu benachrichtigen') and r[1] and r[2] == 2, '«Heute» zeigt zuerst die Termine, dann die zugeklappte Liste, dann das Büro: %s' % ' · '.join(r[0]))
     soll(0 <= i(r[3], 'Meine Termine im Kalender') < i(r[3], 'Morgen'), 'Sind auch andere im Einsatz, steht die eigene Liste oben')
 
-PRUEFUNGEN = [rechnung, briefe, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, boese_eingaben]
+async def sichern(g):
+    'Backup erstellen; gibt den Pfad der Datei zurück'
+    g.dateien = {}; await g.js("exportJson()")
+    try: await g.pg.wait_for_selector('#bkcIn', timeout=4000); await g.pg.fill('#bkcIn', g.code); await g.tippe('#bkcGo')
+    except Exception: pass
+    for _ in range(200):
+        d = [z for n, z in g.dateien.items() if n.startswith('Backup_')]
+        if d: break
+        await g.pg.wait_for_timeout(250)
+    await g.js("()=>{if(document.querySelector('#scrim'))closeDialog()}"); return d[-1]
+async def aus_backup(neu, datei, code):
+    h = await neu(); await h.tippe('[data-act="add-used"]'); await h.pg.set_input_files('#updBk', datei); await h.pg.wait_for_timeout(500); await h.pg.fill('#updRc', code); await h.tippe('[data-act="upd-go"]')
+    await h.warte("/Backup eingespielt/.test(document.body.innerText)", 120); await h.anmelden(); h.code = code; await h.js("()=>{if(document.querySelector('#scrim'))closeDialog()}"); return h
+# n Fotos zu 150 KB in Aufträgen F-0, F-5 …; das Ergebnis ist eine Prüfsumme über alle Inhalte
+FOTOS = """async n=>{var F=[],i,o;for(var f=0;f<n;f++){var b=new Uint8Array(150000);for(o=0;o<b.length;o+=65536)crypto.getRandomValues(b.subarray(o,Math.min(o+65536,b.length)));F.push('data:image/jpeg;base64,'+b64e(b))}
+  var k=newRec('kunde',{anrede:'Frau',nachname:'Foto',ort:'Zürich'});for(i=0;i<n;i+=5)newRec('auftrag',{nr:'F-'+i,kundeId:k.id,art:'reparatur',status:'offen',docs:[],titel:'Reparatur',anlagen:F.slice(i,i+5).map(function(x,j){return {id:newId(),name:'Foto '+j,type:'image/jpeg',at:Date.now(),data:x}})});
+  await Local.q;var h=0;for(var x of F)h=(h*31+crc32(new TextEncoder().encode(x)))>>>0;return [h,n]}"""
+FOTOSUMME = """async()=>{var h=0,n=0,L=[];recs('auftrag').filter(a=>/^F-/.test(a.nr)).sort((a,b)=>(+a.nr.slice(2))-(+b.nr.slice(2))).forEach(a=>(a.anlagen||[]).forEach(x=>L.push(x.data)));for(var x of L){var s=await datHolen(x);if(s)n++;h=(h*31+crc32(new TextEncoder().encode(s)))>>>0}return [h,n]}"""
+UHR = """(()=>{const D=Date;class X extends D{constructor(...a){if(a.length)super(...a);else super(D.now()+%d)}static now(){return D.now()+%d}}window.Date=X})()"""
+async def mehrere_geraete(neu):
+    'Abgleich zwischen Geräten: Nichts geht verloren (gleichzeitig geändert, falsche Uhr, Abbruch, Fotos, neuer Server)'
+    if shutil.which('node'):
+        r = subprocess.run(['node', os.path.join(HIER, 'mischen.mjs'), '-', '6000'], capture_output=True, text=True); soll(r.returncode == 0, 'Zusammenführen mit Zufall: ' + (r.stdout.strip().split('\n') or [''])[-1])
+    a = await neu(); await a.firma_gruenden(); weg = '/sync1.php'; SYNC.pop(weg, None)
+    await a.js("u=>{var s=settings();s.srvUrl=u;s.srvToken='T'.repeat(30);s.srvAuto=false;saveSettings(s)}", URL.replace('/app.html', weg)); d = await sichern(a); b = await aus_backup(neu, d, a.code); ab = lambda g: g.js("srvAbgleich(false)")
+    P = lambda: [p[0]['size'] for p in SYNC[weg]['P']]
+    for g in (a, b, a): await ab(g)
+    n = len(P()); await ab(a); await ab(b); await ab(a); soll(len(P()) == n, 'Ohne Änderung geht nichts zum Server')
+    i = await a.js("()=>{var k=newRec('kunde',{anrede:'Frau',nachname:'Probe',mobil:'079 111 11 11'});return [k.id,newRec('auftrag',{nr:'A-1',kundeId:k.id,art:'reparatur',status:'offen',docs:[]}).id]}"); await ab(a); await ab(b)
+    await a.js("i=>{var x=rec(i);x.notizen=[{id:'n1',at:Date.now(),text:'Büro'}];touch(x,{now:true})}", i[1]); await b.js("i=>{var x=rec(i);x.anlagen=[{id:'f1',name:'Foto',type:'image/jpeg',at:Date.now(),data:'data:image/jpeg;base64,AAAA'}];x.titel='Storen';touch(x,{now:true})}", i[1])
+    for g in (a, b, a, b): await ab(g)
+    z = [await g.js("i=>{var x=rec(i);return [(x.notizen||[]).length,(x.anlagen||[]).length,x.titel]}", i[1]) for g in (a, b)]; soll(z == [[1, 1, 'Storen']] * 2, 'Notiz im Büro und Foto unterwegs, gleichzeitig: beides da %s' % z)
+    await a.js("i=>{var k=rec(i);k.mobil='079 222 22 22';kTelSync(k);touch(k,{now:true})}", i[0]); await b.pg.wait_for_timeout(30); await b.js("i=>{var k=rec(i);k.mobil='079 333 33 33';kTelSync(k);touch(k,{now:true})}", i[0])
+    for g in (a, b, a, b): await ab(g)
+    z = [await g.js("i=>[rec(i).mobil,rec(i).tel,Store.cases.get('protokoll').items.filter(x=>/Gleichzeitig/.test(x.t)&&/079 222/.test(x.t)).length]", i[0]) for g in (a, b)]; soll(z == [['079 333 33 33', '079 333 33 33', 1]] * 2, 'Dieselbe Angabe geändert: die spätere gilt, die andere steht im Protokoll %s' % z)
+    # Uhr des ersten Geräts geht 5 Minuten vor
+    await a.ctx.add_init_script(UHR % (300000, 300000)); await a.pg.reload(); await a.anmelden(); await a.js("()=>{newRec('kunde',{anrede:'Frau',nachname:'Vor'})}")
+    for g in (a, b, b): await ab(g)
+    k = await b.js("()=>newRec('kunde',{anrede:'Frau',nachname:'Nach'}).id"); await ab(b); await ab(a); soll(await a.js("i=>!!rec(i)", k), 'Uhren gehen verschieden: Neues kommt trotzdem an')
+    k = []
+    for x in range(3): k.append(await b.js("n=>newRec('kunde',{anrede:'Frau',nachname:'P'+n}).id", x)); await ab(b)
+    SYNC[weg]['stoer'] = 2; await ab(a); await ab(a); await ab(a); soll(await a.js("L=>L.every(i=>!!rec(i))", k), 'Verbindung bricht ab: Der nächste Abgleich holt alles nach')
+    s = await a.js(FOTOS, 40); n = len(P()); await ab(a); await ab(b); soll(await b.js(FOTOSUMME) == s, '40 Fotos kommen an, Byte für Byte gleich (%d Pakete)' % (len(P()) - n))
+    n = len(P()); await b.js("()=>{var x=recs('auftrag').filter(a=>/^F-/.test(a.nr))[0];x.titel='neu';touch(x,{now:true})}"); await ab(b); await ab(a); soll(sum(P()[n:]) < 30000, 'Eine kleine Änderung schickt die Fotos nicht nochmals (%d Bytes)' % sum(P()[n:]))
+    # Foto kommt, während der Abgleich den Auftrag ersetzt
+    await a.js("i=>{window.halt=rec(i)}", i[1]); await b.js("i=>{var x=rec(i);x.titel='vom Büro';touch(x,{now:true})}", i[1]); await ab(b); await ab(a); await a.js("()=>{halt.anlagen.push({id:'f2',name:'spät',type:'image/jpeg',at:1,data:'x'});touch(halt,{now:true})}"); await ab(a); await ab(b)
+    z = [await g.js("i=>[rec(i).titel,rec(i).anlagen.length]", i[1]) for g in (a, b)]; soll(z == [['vom Büro', 2]] * 2, 'Foto gemacht, während der Abgleich lief: bleibt %s' % z)
+    SYNC[weg] = {'P': [], 'T': {}, 'G': {}, 'stoer': 0, 'n': 0}; k = await b.js("()=>newRec('kunde',{anrede:'Frau',nachname:'Danach'}).id"); [await g.js("()=>localStorage.removeItem('servicemappe.srvPr')") for g in (a, b)]
+    for g in (b, a, b, a): await ab(g)
+    soll(await a.js("i=>!!rec(i)", k) and await a.js(FOTOSUMME) == s and len(P()) >= 2, 'Server geleert: Die Geräte merken es und senden alles neu')
+    st = [await g.js("()=>{var o={};Store.cases.forEach(c=>{if(/^(kunde|auftrag|einsatz|settings)$/.test(c.kind))o[c.id]=c.deleted?'weg':miText(miSicht(c))});return miText(o)}") for g in (a, b)]; soll(st[0] == st[1], 'Beide Geräte haben am Schluss denselben Stand')
+
+async def sicher_speichern(neu):
+    'Speichern und Backup: voller Speicher, Abbruch, viele Fotos, angefangener Text'
+    g = await neu(); await g.firma_gruenden(); aid = await g.js("()=>{var k=newRec('kunde',{anrede:'Frau',nachname:'X'});return newRec('auftrag',{nr:'S-1',kundeId:k.id,art:'reparatur',status:'offen',docs:[],titel:'alt'}).id}"); await g.js("Local.q")
+    await g.js("i=>{DB.idb.close();var a=rec(i);a.titel='nach Abbruch';touch(a,{now:true});return Local.q}", aid); await g.pg.reload(); await g.anmelden(); soll(await g.js("i=>rec(i).titel", aid) == 'nach Abbruch', 'Verbindung zur Datenbank weg: neu verbunden und gespeichert')
+    await g.js("()=>{window.__put=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(){throw new DOMException('voll','QuotaExceededError')}}"); await g.js("i=>{var a=rec(i);a.titel='voll';touch(a,{now:true});return Local.q}", aid); await g.pg.wait_for_timeout(1200)
+    soll('noch nicht gespeichert' in await g.js("(document.getElementById('spBalken')||{}).innerText||''"), 'Speicher voll: Die App sagt es'); await g.js("()=>{IDBObjectStore.prototype.put=window.__put}"); await g.warte("!document.getElementById('spBalken')&&!Local.offen.size", 60); await g.pg.reload(); await g.anmelden(); soll(await g.js("i=>rec(i).titel", aid) == 'voll', 'Platz geschaffen: von selbst nachgeholt')
+    s = await g.js(FOTOS, 60); z = await g.js("async()=>{var m=0;(await DB.all('cases')).forEach(r=>{m=Math.max(m,r.ct.length)});return m}"); soll(z < 100000 and await g.js(FOTOSUMME) == s, 'Fotos liegen einzeln, die Datensätze bleiben klein (%d Zeichen)' % z)
+    d = await sichern(g); L = open(d, encoding='utf-8').read().split('\n'); soll(json.loads(L[0])['dateien'] == 60 and json.loads(L[-2]) == {'ende': 60}, 'Backup enthält alle 60 Fotos'); h = await aus_backup(neu, d, g.code); soll(await h.js(FOTOSUMME) == s, 'Aus dem Backup kommen alle Fotos unverändert zurück')
+    await g.js("i=>noteAdd(i,null,'notiz')", aid); await g.pg.wait_for_timeout(400); await g.pg.type('#scrim textarea', 'Schlüssel beim Nachbarn holen, vorher anrufen.'); await g.js("lockApp('Automatisch gesperrt')"); await g.anmelden(); await g.warte("!!document.querySelector('#entw0')", 20); soll('Nachbarn' in await g.pg.input_value('#entw0'), 'Mitten im Schreiben gesperrt: Der Text ist wieder da')
+
+PRUEFUNGEN = [rechnung, briefe, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, sicher_speichern, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, boese_eingaben]
 async def main():
     schlecht, t0 = [], time.time(); shutil.rmtree(BILDER, ignore_errors=True); print('Geprüft wird', APP, '\n')
     async with async_playwright() as p:

@@ -34,7 +34,7 @@ async function bilSealObj(r){
   meta.sealed={v:1,k:BILK.kid,i1:b64e(i1),i2:b64e(i2),ct:b64e(c2)};return meta}
 async function bilOpenObj(s){
   var aad=TE.encode(s.kind+':'+s.id),q=s.sealed;
-  var c1=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(q.i2),additionalData:aad},BILK.k2,b64d(q.ct));
+  var c1=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(q.i2),additionalData:aad},BILK.k2,b64d(await datHolen(q.ct)));
   var pay=JSON.parse(TD.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(q.i1),additionalData:aad},BILK.k1,c1)));
   var r={id:s.id,kind:s.kind,createdAt:s.createdAt,updatedAt:s.updatedAt,dataChangedAt:s.dataChangedAt};
   if(s.createdBy)r.createdBy=s.createdBy;if(s.createdByName)r.createdByName=s.createdByName;if(s.createdByKz)r.createdByKz=s.createdByKz;

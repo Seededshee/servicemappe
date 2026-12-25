@@ -78,8 +78,7 @@ async function restoreRescueBackup(data,codeCanon){
   var k=await Sec.kek(codeCanon,data.salt,310000),payload;
   try{payload=JSON.parse(await Sec.dec(k,data))}catch(e){throw new Error('code')}
   if(!payload||payload.rescue!==1)throw new Error('format');
-  await DB.write([{store:'cases',clear:true},{store:'meta',clear:true}]);
-  var ops=[];
+  var ops=[{store:'cases',clear:true},{store:'meta',clear:true}];
   (payload.cases||[]).forEach(function(r){if(r&&r.id!=null)ops.push({store:'cases',put:r})});
   (payload.meta||[]).forEach(function(r){if(r&&r.k!=null)ops.push({store:'meta',put:r})});
   if(ops.length)await DB.write(ops);

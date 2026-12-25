@@ -221,10 +221,10 @@ function docViewHTML(x,mode,back){
   }else h+='<div class="pvbox"><p class="wait">Vorschau wird erstellt …</p></div>';
   return h;
 }
-async function docBytesOf(x){if(x.kind==='doc')return await docBytes(x.x);if(x.kind==='anlage'&&x.x.type==='application/pdf')return b64ToBytes(String(x.x.data).split(',')[1]);return null}
+async function docBytesOf(x){if(x.kind==='doc')return await docBytes(x.x);if(x.kind==='anlage'&&x.x.type==='application/pdf')return b64ToBytes(String(await datHolen(x.x.data)).split(',')[1]);return null}
 async function docViewFill(x,root){
   var box=root&&root.querySelector('.pvbox');if(!box)return;
-  if(x.kind==='anlage'&&x.x.type!=='application/pdf'){box.innerHTML='<img src="'+x.x.data+'" alt="'+esc(x.title)+'">';return}
+  if(x.kind==='anlage'&&x.x.type!=='application/pdf'){box.innerHTML='<img '+datSrc(x.x.data)+' alt="'+esc(x.title)+'">';return}
   try{var b=await docBytesOf(x);await pdfRender(b,box)}catch(e){console.error(e);box.innerHTML='<div class="note warn">Das PDF konnte nicht erstellt werden.</div>'}
 }
 function docPaneRender(){
@@ -236,7 +236,7 @@ function docPopup(key,back){var x=docEntry(key);if(!x){toast('Dokument nicht gef
   openDialog(docViewHTML(x,'pop',back),{wide:true});docViewFill(x,$('#scrim .dialog'))}
 async function docDownloadEntry(x){
   if(x.kind==='doc')return docDownload(x.a,x.x);
-  if(x.kind==='anlage'){var pdf=x.x.type==='application/pdf';if(await saveFile(fnUn(x.a,(x.a.anlagen||[]).indexOf(x.x),x.x.name)+(pdf?'.pdf':'.jpg'),b64ToBytes(String(x.x.data).split(',')[1]),x.x.type||'image/jpeg'))toast('Gespeichert: '+x.x.name)}
+  if(x.kind==='anlage'){var pdf=x.x.type==='application/pdf';if(await saveFile(fnUn(x.a,(x.a.anlagen||[]).indexOf(x.x),x.x.name)+(pdf?'.pdf':'.jpg'),b64ToBytes(String(await datHolen(x.x.data)).split(',')[1]),x.x.type||'image/jpeg'))toast('Gespeichert: '+x.x.name)}
 }
 async function docShareEntry(x){
   try{var b=await docBytes(x.x),f=new File([b],docFilename(x.a,x.x),{type:'application/pdf'});await navigator.share({files:[f],title:x.title})}

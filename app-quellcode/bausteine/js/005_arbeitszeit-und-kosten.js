@@ -338,174 +338,223 @@ var Sec={key:null,syncKey:null,expKey:null,teamRaw:null,
   verify:async function(str,tag){try{return await crypto.subtle.verify('HMAC',this.syncKey,b64d(tag),TE.encode(str))}catch(e){return false}}
 };
 
-/* ---------- Speicher (IndexedDB, Fallback localStorage), nur verschlüsselte Datensätze ---------- */
-var DB={idb:null,
-  open:function(){var self=this;return new Promise(function(res){
-    try{var rq=indexedDB.open('servicemappe-faelle',2);
-      rq.onupgradeneeded=function(){var d=rq.result;
-        if(!d.objectStoreNames.contains('cases'))d.createObjectStore('cases',{keyPath:'id'});
-        if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta',{keyPath:'k'});};
-      rq.onsuccess=function(){self.idb=rq.result;res(true)};
-      rq.onerror=function(){res(false)};rq.onblocked=function(){res(false)};
-    }catch(e){res(false)}
-  })},
-  ls:function(){try{var o=JSON.parse(lsGet('servicemappe.store')||'null');return o&&o.cases&&o.meta?o:{meta:{},cases:{}}}catch(e){return {meta:{},cases:{}}}},
-  all:function(store){var self=this;return new Promise(function(res){
-    if(!self.idb){var o=self.ls()[store];res(Object.keys(o).map(function(k){return o[k]}));return}
-    try{var out=[],cur=self.idb.transaction(store,'readonly').objectStore(store).openCursor();
-      cur.onsuccess=function(){var c=cur.result;if(c){out.push(c.value);c.continue()}else res(out)};
-      cur.onerror=function(){res(out)};
-    }catch(e){res([])}
-  })},
-  get:function(store,key){var self=this;return new Promise(function(res){
-    if(!self.idb){res(self.ls()[store][key]||null);return}
-    try{var rq=self.idb.transaction(store,'readonly').objectStore(store).get(key);rq.onsuccess=function(){res(rq.result||null)};rq.onerror=function(){res(null)}}catch(e){res(null)}
-  })},
-  /* ops: {store, put} | {store, del} | {store, clear}; alles in einer Transaktion */
-  write:function(ops){var self=this;return new Promise(function(res,rej){
-    if(!self.idb){
-      var o=self.ls();
-      ops.forEach(function(op){var k=op.store==='meta'?'k':'id';if(op.clear)o[op.store]={};else if(op.del!=null)delete o[op.store][op.del];else o[op.store][op.put[k]]=op.put});
-      try{localStorage.setItem('servicemappe.store',JSON.stringify(o));res()}catch(e){rej(e)}
-      return;
-    }
-    try{var tx=self.idb.transaction(['cases','meta'],'readwrite');
-      ops.forEach(function(op){var st=tx.objectStore(op.store);if(op.clear)st.clear();else if(op.del!=null)st.delete(op.del);else st.put(op.put)});
-      tx.oncomplete=function(){res()};tx.onerror=function(){rej(tx.error)};tx.onabort=function(){rej(tx.error)};
-    }catch(e){rej(e)}
-  })}
-};
-var Local={timers:{},q:Promise.resolve(),
-  rec:async function(c,key){var o=await Sec.enc(key||Sec.key,JSON.stringify(c));return {id:c.id,iv:o.iv,ct:o.ct}},
-  put:function(c){
-    var self=this;
-    self.q=self.q.then(async function(){if(!Sec.key||!c)return;await DB.write([{store:'cases',put:await self.rec(c)}])})
-      .catch(function(e){console.error(e);toast('Speichern auf diesem Gerät fehlgeschlagen')});
-    return self.q;
-  },
-  later:function(id){var self=this;clearTimeout(self.timers[id]);self.timers[id]=setTimeout(function(){delete self.timers[id];self.put(Store.cases.get(id))},350)},
-  flushAll:function(){var self=this;Object.keys(self.timers).forEach(function(id){clearTimeout(self.timers[id]);delete self.timers[id];self.put(Store.cases.get(id))});return self.q}
-};
+/* ===== 2.32: Zwei Geräte ändern denselben Datensatz =====
+   Bisher galt: Die neuere Fassung ersetzt die ältere ganz. Schrieb das Büro eine Notiz, während unterwegs ein Foto dazukam,
+   ging eines von beiden verloren. Jetzt weiss jeder Datensatz, was wann auf welchem Gerät geändert wurde (Feld «_v»):
+     u  Zeitpunkt der Fassung, für die «_v» gilt (stimmt er nicht mit updatedAt überein, hat eine ältere App-Version geändert)
+     d  bis wohin die Änderungen jedes Geräts enthalten sind   {Gerät: Zeit}
+     f  letzte Änderung pro Stelle   {'notizen#n1': Zeit+Gerät, 'rechnung.bezahltAt': …}
+   Kennt eine Fassung alles aus der anderen, gilt sie (wie bisher). Haben beide etwas Neues, werden sie Stelle für Stelle
+   zusammengeführt: verschiedene Angaben, Notizen, Fotos und Dokumente bleiben alle. Nur wenn beide genau dieselbe Angabe geändert
+   haben, gilt die spätere; die andere steht im Protokoll. Das Ergebnis hängt nicht von der Reihenfolge ab, alle Geräte kommen
+   auf denselben Stand. Reine Rechenfunktionen, ohne Zugriff auf Speicher oder Bildschirm (tests/mischen.mjs prüft sie). */
+var MI_OHNE={id:1,kind:1,updatedAt:1,dataChangedAt:1,createdAt:1,createdBy:1,createdByName:1,createdByKz:1,rxAt:1,rxUpd:1,rxFrom:1,deleted:1,_v:1};
+/* nicht mischen: verschlüsselt oder unterschrieben als Ganzes, oder unveränderlich */
+var MI_NICHT={konto:1,buchung:1,gjahr:1,bilkey:1,bilbeleg:1,protokoll:1,inhlog:1,inhlogkey:1,codes:1,aufnahme:1,appsperre:1,pdfdatei:1,grafikbild:1,fbxkarte:1,standard:1,_hold:1};
+/* gehört immer zusammen */
+var MI_GANZ={'~':1,freigabe:1,sig:1,cred:1,abr:1,termin:1,apub:1,'v.grafik':1};
+var MI_MAX=120;
+function miArt(c){return !!(c&&typeof c.kind==='string'&&!MI_NICHT[c.kind]&&!c.sealed)}
+function miZeit(t){return Math.max(0,Math.floor(+t||0)).toString(36).padStart(8,'0')}
+function miK(k){return /[%.#]/.test(k)?k.replace(/[%.#]/g,function(x){return '%'+x.charCodeAt(0).toString(16)}):k}
+/* inhaltlich gleich (Reihenfolge der Felder egal, fehlend = undefined) */
+function miGleich(a,b){
+  if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object')return a!==a&&b!==b;
+  if(Array.isArray(a)!==Array.isArray(b))return false;
+  if(Array.isArray(a)){if(a.length!==b.length)return false;for(var i=0;i<a.length;i++)if(!miGleich(a[i],b[i]))return false;return true}
+  var k;for(k in a)if(a[k]!==undefined&&!miGleich(a[k],b[k]))return false;for(k in b)if(b[k]!==undefined&&a[k]===undefined)return false;return true}
+/* u nichts · w Wert · o Objekt · l Liste mit id · g Verlauf (Einträge mit Zeit, ohne id) · 0 leere Liste · a andere Liste */
+function miTyp(x,p){
+  if(x===undefined)return 'u';if(x===null||typeof x!=='object')return 'w';
+  if(!Array.isArray(x))return MI_GANZ[p]?'w':'o';
+  if(!x.length)return '0';var ids={},id=true,at=true;
+  for(var i=0;i<x.length;i++){var e=x[i];if(!e||typeof e!=='object'||Array.isArray(e))return 'a';
+    if(typeof e.id!=='string'||!e.id||ids['$'+e.id])id=false;else ids['$'+e.id]=1;if(typeof e.at!=='number')at=false}
+  return id?'l':at?'g':'a'}
+function miListe(a,b){return (a==='l'||b==='l')&&(a==='l'||a==='0'||a==='u')&&(b==='l'||b==='0'||b==='u')}
+function miIds(x){var m={ids:[],e:{}};(x||[]).forEach(function(e){m.ids.push(e.id);m.e['$'+e.id]=e});return m}
+/* Was hat sich geändert? Liste der Stellen */
+function miDiff(a,b,p,out,t){
+  if(a===b)return;var x=miTyp(a,p),y=miTyp(b,p),k;
+  if(x==='o'&&y==='o'&&t<7){
+    for(k in b)miDiff(a[k],b[k],p?p+'.'+miK(k):miK(k),out,t+1);
+    for(k in a)if(!(k in b))miDiff(a[k],undefined,p?p+'.'+miK(k):miK(k),out,t+1);return}
+  if(p&&t<7&&miListe(x,y)){var A=miIds(a),B=miIds(b),sa,sb;
+    B.ids.forEach(function(id){var q=p+'#'+miK(id);if(!A.e['$'+id])out.push(q);else miDiff(A.e['$'+id],B.e['$'+id],q,out,t+1)});
+    A.ids.forEach(function(id){if(!B.e['$'+id])out.push(p+'#'+miK(id))});
+    sa=A.ids.filter(function(id){return B.e['$'+id]});sb=B.ids.filter(function(id){return A.e['$'+id]});
+    if(sa.join('\n')!==sb.join('\n'))out.push(p+'#');return}
+  if(!miGleich(a,b))out.push(p)}
+/* Unterschriebene Angaben (Einstellungen: MWST, Absender …; Benutzer: Rolle, Name …) bleiben mit ihrer Unterschrift beisammen */
+function miSicht(c){var o={},g,k;for(k in c)if(!MI_OHNE[k]&&c[k]!==undefined)o[k]=c[k];
+  if(c.kind==='settings'){var v={};g={};for(k in c.v||{})if(ADMIN_SET.indexOf(k)>=0)g[k]=c.v[k];else v[k]=c.v[k];o.v=v}
+  else if(c.kind==='benutzer'){g={};['name','role','disabled','apub'].concat(c.role==='admin'?['cred']:[]).forEach(function(x){if(o[x]!==undefined)g[x]=o[x];delete o[x]})}
+  if(g){['asig','acv'].forEach(function(x){if(o[x]!==undefined)g[x]=o[x];delete o[x]});o['~']=g}
+  return o}
+function miZurueck(c,o){var g=o['~'],k;for(k in o)if(k!=='~')c[k]=o[k];
+  if(g){if(c.kind==='settings'){c.v=Object.assign({},c.v||{});for(k in g)if(k!=='asig'&&k!=='acv')c.v[k]=g[k]}else for(k in g)if(k!=='asig'&&k!=='acv')c[k]=g[k];
+    if(g.asig!==undefined)c.asig=g.asig;if(g.acv!==undefined)c.acv=g.acv}
+  return c}
+/* bis wohin eine Fassung die Änderungen jedes Geräts enthält; «0» steht für Änderungen mit einer Version vor 2.32 */
+function miVek(c){var v=c&&c._v,u=Math.floor(+(c&&c.updatedAt)||0),o;if(!v||!v.d)return {'0':u};if(v.u===c.updatedAt)return v.d;
+  o=Object.assign({},v.d);o['0']=Math.max(o['0']||0,u);return o}
+/* 0 gleicher Stand · 1 a enthält alles aus b · -1 b enthält alles aus a · 2 beide haben etwas Neues */
+function miVgl(a,b){var m=false,w=false,k;for(k in a)if((+a[k]||0)>(+b[k]||0))m=true;for(k in b)if((+b[k]||0)>(+a[k]||0))w=true;return m&&w?2:m?1:w?-1:0}
+function miVekMax(a,b){var o=Object.assign({},a),k;for(k in b)if((+b[k]||0)>(+o[k]||0))o[k]=b[k];return o}
+/* Stellen, die die andere Seite noch nicht kennt */
+function miNeu(f,v){var a=[],p;for(p in f||{}){var e=String(f[p]);if(!((+v[e.slice(8)]||0)>=parseInt(e.slice(0,8),36)))a.push([p,e])}return a}
+function miUeber(q,p){return q===p||(p.length>q.length&&p.slice(0,q.length)===q&&(p[q.length]==='.'||p[q.length]==='#'))}
+function miKnapp(f){var L=Object.keys(f);
+  L.forEach(function(p){for(var i=0;i<p.length;i++)if((p[i]==='.'||p[i]==='#')&&i<p.length-1){var o=f[p.slice(0,i)];if(o&&o>=f[p]){delete f[p];return}}});
+  L=Object.keys(f);if(L.length>MI_MAX)L.sort(function(a,b){return f[a]<f[b]?-1:f[a]>f[b]?1:a<b?-1:1}).slice(0,L.length-MI_MAX).forEach(function(p){delete f[p]});return f}
+/* Eigene Änderung festhalten: alt = zuletzt gespeicherte Fassung (oder null), c = neue Fassung */
+function miSpur(alt,c,dev){var u=c.updatedAt||0;
+  if(!alt||alt.deleted&&!alt._v&&!c.deleted){var n={};n[dev]=u;return {u:u,d:n,f:{}}}
+  var d=Object.assign({},miVek(alt)),f=Object.assign({},alt._v&&alt._v.f||{}),L=[],w=c._v;
+  if(w&&w.d&&!c.deleted){d=miVekMax(d,w.d);for(var x in w.f||{})if(!f[x]||w.f[x]>f[x])f[x]=w.f[x]}   /* zwischen Eingabe und Speichern kam ein Abgleich */
+  d[dev]=Math.max(u,+d[dev]||0);
+  if(c.deleted)return {u:u,d:d};
+  if(alt.deleted)return {u:u,d:d,f:{}};
+  miDiff(miSicht(alt),miSicht(c),'',L,0);var e=miZeit(u)+dev;
+  L.forEach(function(p){for(var q in f)if(q!==p&&miUeber(p,q))delete f[q];f[p]=e});
+  return {u:u,d:d,f:miKnapp(f)}}
+/* Zwei Fassungen zusammenführen, die beide etwas Neues haben. Ergebnis {c, konflikte} */
+function miMisch(l,d){
+  var L=miSicht(l),D=miSicht(d),vl=miVek(l),vd=miVek(d),fl=l._v&&l._v.f||{},fd=d._v&&d._v.f||{},NL=miNeu(fl,vd),ND=miNeu(fd,vl),
+    altL=(+vl['0']||0)>(+vd['0']||0),altD=(+vd['0']||0)>(+vl['0']||0),KF=[];
+  /* deterministisch, auch wenn beide dieselbe Zeit tragen */
+  var dNeuer=(d.updatedAt||0)!==(l.updatedAt||0)?(d.updatedAt||0)>(l.updatedAt||0):miText(D)>miText(L);
+  function teil(N,p){var an='',un='';N.forEach(function(x){if(miUeber(x[0],p)){if(x[1]>an)an=x[1]}else if(miUeber(p,x[0])){if(x[1]>un)un=x[1]}});return {an:an,n:an>un?an:un}}
+  function node(a,b,p,t){
+    if(miGleich(a,b))return a;
+    var x=teil(NL,p),y=teil(ND,p),ta=miTyp(a,p),tb=miTyp(b,p),li=miListe(ta,tb),ob=ta==='o'&&tb==='o',tief=(li||ob)&&t<7;
+    if(!x.n&&!y.n)return altD!==altL?(altD?b:a):(dNeuer?b:a);
+    if(!y.n&&!(altD&&tief))return a;
+    if(!x.n&&!(altL&&tief))return b;
+    if(li&&t<7)return listen(a,b,p,t);
+    if(ob&&t<7&&!(x.an&&y.an))return objekt(a,b,p,t);
+    if(ta==='g'&&tb==='g')return miVereint(a,b);
+    var sp=y.n!==x.n?y.n>x.n:dNeuer;
+    if(a===undefined||b===undefined){var r=a===undefined?b:a;return r&&typeof r==='object'?r:(sp?b:a)}   /* gelöscht gegen geändert: behalten */
+    KF.push({p:p,ja:sp?b:a,nein:sp?a:b,e:sp?x.n:y.n});return sp?b:a}
+  function objekt(a,b,p,t){var o={},k;function tu(k){var r=node(a[k],b[k],p?p+'.'+miK(k):miK(k),t+1);if(r!==undefined)o[k]=r}
+    for(k in a)tu(k);for(k in b)if(!(k in a))tu(k);return o}
+  function listen(a,b,p,t){var A=miIds(a),B=miIds(b),o={},q=p+'#',oa='',ob='',S,R,i;
+    A.ids.concat(B.ids).forEach(function(id){if(o['$'+id]!==undefined)return;var r=node(A.e['$'+id],B.e['$'+id],q+miK(id),t+1);o['$'+id]=r===undefined?null:r});
+    NL.forEach(function(x){if(x[0]===q)oa=x[1]});ND.forEach(function(x){if(x[0]===q)ob=x[1]});
+    var bv=oa||ob?ob>oa:dNeuer,F=bv?B:A,W=bv?A:B;
+    S=F.ids.filter(function(id){return o['$'+id]});R={};S.forEach(function(id){R['$'+id]=1});
+    W.ids.forEach(function(id,n){if(!o['$'+id]||R['$'+id])return;for(i=n-1;i>=0&&!R['$'+W.ids[i]];i--);S.splice(i<0?0:S.indexOf(W.ids[i])+1,0,id);R['$'+id]=1});
+    return S.map(function(id){return o['$'+id]})}
+  var r=objekt(L,D,'',0),c={id:l.id,kind:l.kind||d.kind,createdAt:Math.min(l.createdAt||Infinity,d.createdAt||Infinity)},f={},u=Math.floor(Math.max(l.updatedAt||0,d.updatedAt||0))+1;
+  if(!isFinite(c.createdAt))delete c.createdAt;
+  var er=(l.createdAt||0)<=(d.createdAt||0)?[l,d]:[d,l];['createdBy','createdByName','createdByKz'].forEach(function(k){var w=er[0].createdBy?er[0][k]:er[1][k];if(w!==undefined)c[k]=w});
+  miZurueck(c,r);c.updatedAt=u;
+  /* Teile von beiden: Dokumente und Unterschriften, die nur eine Seite kannten, gelten als veraltet (2 s über der Toleranz der Prüfung) */
+  var wl=miGleich(r,L),wd=miGleich(r,D);c.dataChangedAt=(wl&&wd?Math.max(l.dataChangedAt||0,d.dataChangedAt||0):wl?l.dataChangedAt:wd?d.dataChangedAt:u+2000)||u;
+  [fl,fd].forEach(function(q){for(var p in q)if(!f[p]||q[p]>f[p])f[p]=q[p]});
+  c._v={u:u,d:miVekMax(vl,vd),f:miKnapp(f)};return {c:c,konflikte:KF}}
+function miVereint(a,b){var s={},o=[];a.concat(b).forEach(function(x){var k=miText(x);if(!s[k]){s[k]=1;o.push(x)}});return o.sort(function(x,y){return (x.at||0)-(y.at||0)||(miText(x)<miText(y)?-1:1)})}
+/* Text mit sortierten Feldern: für gleiche Entscheide auf allen Geräten */
+function miText(x){if(x===null||typeof x!=='object')return JSON.stringify(x)||'';if(Array.isArray(x))return '['+x.map(miText).join(',')+']';
+  return '{'+Object.keys(x).filter(function(k){return x[k]!==undefined}).sort().map(function(k){return JSON.stringify(k)+':'+miText(x[k])}).join(',')+'}'}
+/* Entscheid für einen ankommenden Datensatz d gegen den eigenen l:
+   {art:'nein'} behalten · {art:'ja',c} übernehmen · {art:'neu',c,konflikte} zusammengeführt (geht wieder hinaus) */
+function miEntscheid(l,d){
+  var lu=l&&l.updatedAt||0,du=d.updatedAt||0;
+  if(!l)return {art:'ja',c:d};
+  var kind=d.kind||l.kind;
+  if(kind==='protokoll'&&!l.deleted&&!d.deleted&&Array.isArray(l.items)&&Array.isArray(d.items)){
+    var s={},u=[];l.items.concat(d.items).forEach(function(x){if(!x)return;var k=x.at+'|'+x.by+'|'+x.t;if(!s[k]){s[k]=1;u.push(x)}});
+    u=u.sort(function(p,q){return (p.at||0)-(q.at||0)||(miText(p)<miText(q)?-1:1)}).slice(-500);
+    var wie=function(z){return z.items.length===u.length&&z.items.every(function(x,i){return x.at===u[i].at&&x.by===u[i].by&&x.t===u[i].t})};
+    if(wie(l)&&lu>=du)return {art:'nein'};if(wie(d)&&du>=lu)return {art:'ja',c:d};
+    if(wie(l)&&wie(d))return du>lu?{art:'ja',c:d}:{art:'nein'};
+    return {art:'neu',c:Object.assign({},du>lu?d:l,{items:u,updatedAt:Math.max(lu,du)+1}),konflikte:[]}}
+  if(!miArt(Object.assign({kind:kind},d.deleted?{}:d))||(l.sealed&&!l.deleted)||(d.deleted&&!d._v)||(l.deleted&&!l._v))return du>lu?{art:'ja',c:d}:{art:'nein'};   /* wie bisher: die neuere gilt */
+  var vl=miVek(l),vd=miVek(d),g=miVgl(vl,vd);
+  if(g===1)return {art:'nein'};
+  if(g===-1)return {art:'ja',c:d};
+  if(g===0){if(du===lu&&!!l.deleted===!!d.deleted&&(l.deleted||miGleich(miSicht(l),miSicht(d))))return !l.deleted&&(d.dataChangedAt||0)>(l.dataChangedAt||0)?{art:'ja',c:d}:{art:'nein'};
+    var dv=du!==lu?du>lu:l.deleted!==d.deleted?!!d.deleted:miText(miSicht(d))>miText(miSicht(l));return dv?{art:'ja',c:d}:{art:'nein'}}
+  if(l.deleted&&d.deleted)return du>lu||(du===lu&&miText(d)>miText(l))?{art:'ja',c:Object.assign({},d,{_v:{u:du,d:miVekMax(vl,vd)}})}:{art:'nein'};
+  if(l.deleted||d.deleted){var t=l.deleted?l:d,b=l.deleted?d:l,neu=kind!=='benutzer'&&(miNeu(b._v&&b._v.f,miVek(t)).length>0||(+miVek(b)['0']||0)>(+miVek(t)['0']||0));
+    /* auf einem Gerät gelöscht, auf dem anderen wirklich bearbeitet: Die Arbeit bleibt */
+    if(neu){var c=Object.assign({},b,{updatedAt:Math.max(lu,du)+1});c._v={u:c.updatedAt,d:miVekMax(vl,vd),f:Object.assign({},b._v&&b._v.f||{})};return {art:'neu',c:c,konflikte:[],zurueck:true}}
+    return t===d?{art:'ja',c:Object.assign({},d,{_v:{u:du,d:miVekMax(vl,vd)}})}:{art:'nein'}}
+  var m=miMisch(l,d);return {art:'neu',c:m.c,konflikte:m.konflikte}}
 
-/* ---------- Anmeldung, Benutzer und Sperre ----------
-   Ein Team teilt einen zufälligen Teamschlüssel (32 Byte). Jeder Benutzer meldet sich mit seinem Namen und
-   eigenem Passwort an; damit ist der Teamschlüssel für ihn verschlüsselt (PBKDF2-SHA-256, 310 000 Runden, AES-GCM).
-   Aus dem Teamschlüssel entstehen die Schlüssel für den Speicher auf dem Gerät, den Abgleich und Exportdateien.
-   Darum klappt der Abgleich unabhängig davon, welches Passwort jemand hat.
-   Admin-Entscheide (Benutzer, Löschungen, Absender und MWST) unterschreibt der Admin
-   digital (ECDSA P-256). Sein Signierschlüssel ist mit dem Admin-Passwort verschlüsselt. Alle Geräte prüfen die
-   Unterschrift beim Abgleich und weisen Ungültiges zurück. */
-var Auth={unlocked:false,last:Date.now(),user:null,
-  lockMin:function(){var v=+lsGet('servicemappe.lockMin');return [5,15,30,60].indexOf(v)>=0?v:15}};
-var LOCK={invite:null,codes:null,pending:null,pwForce:null,lehrling:null};
-var ADMIN_LOGIN='Admin';
-function isAdmin(){return !!(Auth.user&&Auth.user.role==='admin')}
-function isLehrling(){return !!(Auth.user&&Auth.user.role==='lehrling')}
-function roleLabel(r){return r==='admin'?'Admin':(r==='lehrling'?'Lehrling':'Benutzer')}
-/* Was ein Lehrling NICHT darf */
-function pMail(){return !isLehrling()}        /* E-Mail schreiben / Mail-Bereich */
-function pPhone(){return !isLehrling()}        /* Telefonieren (tel:-Links) */
-function pSend(){return !isLehrling()}         /* Dokumente an Kunden senden (Rechnung, KV, Erste Übersicht) */
-function pFinanzen(){return !isLehrling()}     /* Rechnungen, Mahnungen, Steuern, Preise */
-function pDelete(){return !isLehrling()}       /* Löschen/Archivieren */
-function pExport(){return isAdmin()}
-function lehrlingStop(was){toast((was||'Diese Funktion')+' ist für Lehrlinge gesperrt.')}
-function userName(){return Auth.user?Auth.user.name:''}
-function normLogin(s){return String(s||'').trim().replace(/\s+/g,' ').toLowerCase()}
-async function legacyCases(){
-  var out=[];
-  (await DB.all('cases')).forEach(function(r){if(r&&r.id&&!r.ct&&(SCHEMA[r.type]||KINDS[r.kind]))out.push(r)});
-  try{JSON.parse(lsGet('servicemappe.cases')||'[]').forEach(function(r){if(r&&r.id&&SCHEMA[r.type]&&!out.some(function(x){return x.id===r.id}))out.push(r)})}catch(e){}
-  return out;
-}
-function pwField(id,label,ac){
-  return '<div class="fld"><label class="lab" for="'+id+'">'+esc(label)+'</label><div class="pw"><input type="password" id="'+id+'" autocomplete="'+ac+'" autocapitalize="off" spellcheck="false">'+
-    '<button type="button" class="pw-eye" data-act="pw-eye" data-for="'+id+'" aria-label="Passwort anzeigen">'+I.eye+'</button></div></div>';
-}
-function txtField(id,label,v,ac,ph){return '<div class="fld"><label class="lab" for="'+id+'">'+esc(label)+'</label><input id="'+id+'" value="'+esc(v||'')+'" autocomplete="'+(ac||'off')+'" autocapitalize="words" spellcheck="false"'+(ph?' placeholder="'+esc(ph)+'"':'')+'></div>'}
-function validEmail(v){return /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i.test(v)}
-/* Passwortregeln für alle Konten */
-var PW_REGELN='Mindestens 8 Zeichen, davon mindestens ein Grossbuchstabe und ein Sonderzeichen (z. B. % ! ? # $ & * - _). Bitte ein Passwort wählen, das du nirgends sonst verwendest.';
-function pwRules(pw){pw=String(pw||'');return [{ok:pw.length>=8,t:'Mindestens 8 Zeichen'},{ok:/[A-ZÄÖÜ]/.test(pw),t:'Mindestens ein Grossbuchstabe'},{ok:/[^A-Za-z0-9ÄÖÜäöüß\s]/.test(pw),t:'Mindestens ein Sonderzeichen, z. B. % ! ? # $ & * - _'}]}
-function pwOkRules(pw){return pwRules(pw).every(function(r){return r.ok})}
-function pwRulesHTML(id){return '<ul class="pwrules" id="'+(id||'pwRules')+'" aria-live="polite">'+pwRules('').map(function(r){return '<li>'+esc(r.t)+'</li>'}).join('')+'</ul>'}
-function pwRulesLive(inp,id){var ul=document.getElementById(id||'pwRules');if(!ul)return;ul.innerHTML=pwRules(inp.value).map(function(r){return '<li class="'+(r.ok?'ok':'')+'">'+(r.ok?'✓ ':'')+esc(r.t)+'</li>'}).join('')}
-/* Schutz gegen Durchprobieren: nach 5 Fehlversuchen wachsende Wartezeit (30 s bis max. 1000 s), pro Nutzer getrennt, auch über einen Neustart hinweg */
-var Throttle={get:function(){try{return JSON.parse(lsGet('servicemappe.authFail')||'{}')||{}}catch(e){return {}}},
-  _rec:function(o,name){var key=normLogin(name)||'_';o.u=o.u||{};return o.u[key]||(o.u[key]={})},
-  wait:function(name){var r=this._rec(this.get(),name);return r.until&&r.until>Date.now()?Math.ceil((r.until-Date.now())/1000):0},
-  fail:function(name){var o=this.get(),r=this._rec(o,name);r.n=(r.n||0)+1;if(r.n>=5)r.until=Date.now()+Math.min(1000000,30000*Math.pow(2,r.n-5));lsSet('servicemappe.authFail',JSON.stringify(o))},
-  ok:function(name){var o=this.get();if(name){var key=normLogin(name)||'_';if(o.u&&o.u[key]){delete o.u[key];lsSet('servicemappe.authFail',JSON.stringify(o))}}else{try{localStorage.removeItem('servicemappe.authFail')}catch(e){}}}};
-var _thTimer=null,RESC_SKIP=false,RESCUE_CC='',_ktT=null;
-function throttleCountdown(errSel,btnSel,name){
-  if(_thTimer){clearInterval(_thTimer);_thTimer=null}
-  function tick(){var w=Throttle.wait(name),e=$(errSel),b=btnSel?$(btnSel):null;
-    if(w<=0){if(_thTimer){clearInterval(_thTimer);_thTimer=null}if(e)e.textContent='';if(b){b.disabled=false}return}
-    if(e)e.textContent='Zu viele Fehlversuche. Bitte noch '+w+' Sekunde'+(w===1?'':'n')+' warten.';if(b)b.disabled=true}
-  tick();if(Throttle.wait(name)>0)_thTimer=setInterval(tick,1000)}
-/* Benutzer auf diesem Gerät. Die Anmeldedaten liegen verschlüsselt im Bereich „meta“, das Passwort selbst nie. */
-async function metaUsers(){return (await DB.all('meta')).filter(function(m){return m&&typeof m.k==='string'&&m.k.indexOf('user:')===0})}
-async function metaUserByLogin(v){var n=normLogin(v);if(!n)return null;var all=(await metaUsers()).filter(function(u){return !u.disabled});
-  return all.filter(function(u){return normLogin(u.name)===n})[0]||all.filter(function(u){return u.role==='admin'&&(n==='admin'||normLogin(u.email)===n)})[0]||null}
-function credFields(o){var c={};['salt','iter','wrap','pwAt','rsalt','riter','rwrap','apk','apr','gsalt','giter','gwrap','gapr'].forEach(function(f){if(o&&o[f]!=null)c[f]=o[f]});return c}
-async function setKeys(raw){var k=await Sec.fromRaw(raw);Sec.key=k.key;Sec.syncKey=k.syncKey;Sec.expKey=k.expKey;Sec.teamRaw=raw}
-async function startPwOk(pw){try{return b64e(await Sec.bits(pw,TE.encode(START_PW.salt),START_PW.iter))===START_PW.hash}catch(e){return false}}
-async function masterKeyOk(k){try{var c=String(k||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<16)return false;return b64e(await Sec.bits(c,TE.encode(MASTER_KEY.salt),MASTER_KEY.iter))===MASTER_KEY.hash}catch(e){return false}}
-async function resetCodeOk(c){try{var x=String(c||'').replace(/[^0-9]/g,'');if(x.length<8)return false;return b64e(await Sec.bits(x,TE.encode(RESET_CODE.salt),RESET_CODE.iter))===RESET_CODE.hash}catch(e){return false}}
-async function deviceKeyOk(c){try{var x=String(c||'').replace(/[^0-9]/g,'');if(x.length<16)return false;return b64e(await Sec.bits(x,TE.encode(DEVICE_KEY.salt),DEVICE_KEY.iter))===DEVICE_KEY.hash}catch(e){return false}}
-async function gBlob(gsCanon,raw,priv){var salt=b64e(rnd(16)),k=await Sec.kek(gsCanon,salt,100000),o={gsalt:salt,giter:100000,gwrap:await Sec.wrap(k,raw)};if(priv)o.gapr=await Sec.wrap(k,TE.encode(JSON.stringify(priv)));return o}
-function maxAdminDevices(){var n=+lsGet('servicemappe.maxAdminDevices');return (n===1||n===2)?n:1}
-function deviceCountDialog(){
-  if(!(typeof Auth!=='undefined'&&Auth.unlocked&&isAdmin())){openDialog('<h2>Gerät festlegen</h2><p>Zum Festlegen dieses Geräts als Gerät 1 oder 2 bitte als Admin anmelden.</p><div class="foot"><button class="btn primary" data-act="dlg-close">Schliessen</button></div>',{center:true,modal:true});return}
-  openDialog('<h2>Gerät festlegen</h2><p>Dieses Gerät festlegen:</p><div class="devpick"><button class="devnum" data-act="odev-set" data-n="1" aria-label="Als Gerät 1">1</button><button class="devnum" data-act="odev-set" data-n="2" aria-label="Als Gerät 2">2</button></div>',{center:true,modal:true});
-}
-function resetCodeDialog(){
-  openDialog('<h2>App zurücksetzen</h2><p>'+uiSatz('Notfall des Inhabers: Mit dem Löschcode (16 Ziffern) werden *alle Daten auf diesem Gerät* gelöscht und die App neu aufgesetzt. Über den Abgleich mit einem anderen Gerät oder eine Sicherung kommen die Daten zurück.')+'</p>'+
-    '<div class="fld"><label class="lab" for="rcodeIn">Löschcode</label><input id="rcodeIn" inputmode="numeric" autocomplete="off" placeholder="XXXX-XXXX-XXXX"></div>'+
-    '<p class="err" id="rcodeErr" role="alert"></p>'+
-    '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary danger-fill" id="rcodeGo" data-act="rcode-go">App zurücksetzen</button></div>',{center:true});
-}
-async function resetCodeGo(){
-  var c=($('#rcodeIn')||{}).value,err=$('#rcodeErr');
-  if(Throttle.wait('_reset')){throttleCountdown('#rcodeErr','#rcodeGo','_reset');return}
-  if(!(await resetCodeOk(c))){Throttle.fail('_reset');if(Throttle.wait('_reset')){throttleCountdown('#rcodeErr','#rcodeGo','_reset')}else if(err){err.textContent='Der Löschcode stimmt nicht.'}return}
-  Throttle.ok('_reset');await wipeAll();
-}
-function masterRecoverDialog(){
-  openDialog('<h2>Frisch aufsetzen</h2><p>Setzt mit dem Generalschlüssel ein neues Admin-Passwort. Ist auf diesem Gerät keine Wiederherstellung möglich, wird es auf Werk gestellt – die Daten kommen danach per Abgleich oder aus der Datei Backup_….json zurück.</p>'+
-    '<div class="fld"><label class="lab" for="mkKey">Generalschlüssel</label><input id="mkKey" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX"></div>'+
-    pwField('mkPw','Neues Admin-Passwort','new-password')+pwRulesHTML('mkRules')+pwField('mkPw2','Passwort wiederholen','new-password')+
-    '<p class="err" id="mkErr" role="alert"></p>'+
-    '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="master-ok" id="mkOk">Auf Werkseinstellung setzen</button></div>',{center:true});
-}
-async function masterRecoverOk(){
-  var key=($('#mkKey')||{}).value,pw=($('#mkPw')||{}).value,pw2=($('#mkPw2')||{}).value,err=$('#mkErr');
-  if(Throttle.wait('_master')){throttleCountdown('#mkErr','#mkOk','_master');return}
-  if(await fakeResetOk(key)){Throttle.ok('_master');closeDialog();await fakeResetGo();return}
-  if(!(await masterKeyOk(key))){Throttle.fail('_master');if(Throttle.wait('_master')){throttleCountdown('#mkErr','#mkOk','_master')}else if(err){err.textContent='Der Generalschlüssel stimmt nicht.'}return}
-  if(!pwOkRules(pw)){if(err)err.textContent='Das Passwort erfüllt die Regeln noch nicht.';return}
-  if(pw!==pw2){if(err)err.textContent='Die beiden Passwörter stimmen nicht überein.';return}
-  Throttle.ok('_master');
-  var gsCanon=String(key).toUpperCase().replace(/[^A-Z0-9]/g,'');
-  var a2=await DB.get('meta','auth2');
-  if(a2){
-    var u=await metaUserByLogin(ADMIN_LOGIN);if(!u){u=(await metaUsers()).filter(function(x){return x.role==='admin'})[0]}
-    if(!(u&&u.gwrap)){closeDialog();lockBusy(true,'Gerät wird zurückgesetzt …');try{await DB.write([{store:'cases',clear:true},{store:'meta',clear:true}]);await firstLogin(ADMIN_LOGIN,pw,true,gsCanon);try{audit('Gerät über Generalschlüssel auf Werk gestellt und neu eingerichtet')}catch(e){}}catch(e){console.error(e);lockFail('Das Zurücksetzen ist fehlgeschlagen.')}return}
-    var raw=null,priv=null;
-    try{var gk=await Sec.kek(gsCanon,u.gsalt,u.giter);raw=await Sec.unwrap(gk,u.gwrap);if(u.gapr)priv=JSON.parse(TD.decode(await Sec.unwrap(gk,u.gapr)))}catch(e){raw=null}
-    if(!raw){if(err)err.textContent='Die Entschlüsselung ist fehlgeschlagen.';return}
-    closeDialog();lockBusy(true,'Passwort wird zurückgesetzt …');
-    try{
-      var rc=Sec.recoveryCode();
-      Object.assign(u,await Sec.newCred(pw,raw,priv),await Sec.newRecovery(rc,raw,priv),await gBlob(gsCanon,raw,priv));
-      u.mustChange=false;u.ok=true;delete u.startPw;
-      await DB.write([{store:'meta',put:u}]);lsSet('servicemappe.lastLogin',u.name);
-      LOCK.codes=[{name:u.name,code:rc}];await openSession(raw,u,pw,priv);
-      try{audit('Admin-Passwort mit Generalschlüssel zurückgesetzt')}catch(e){}toast('Neues Admin-Passwort gesetzt');
-    }catch(e){console.error(e);lockFail('Das Zurücksetzen ist fehlgeschlagen.')}
-    return;
-  }
-  closeDialog();lockBusy(true,'Admin wird eingerichtet …');
-  try{await firstLogin(ADMIN_LOGIN,pw,true,gsCanon);try{audit('Admin per Generalschlüssel eingerichtet')}catch(e){}}
-  catch(e){console.error(e);lockFail('Die Einrichtung ist fehlgeschlagen.')}
-}
+/* ---------- Speicher (IndexedDB), nur verschlüsselte Datensätze ----------
+   Ab 2.32 gebaut, damit nichts verloren geht:
+   - Bricht die Verbindung zur Datenbank ab (kommt auf Handys vor), verbindet sich die App neu und wiederholt den Schritt.
+   - Lässt sich etwas nicht speichern (Speicher voll, Datenbank gestört), bleibt es vorgemerkt, die App versucht es weiter und sagt es
+     deutlich. Muss die App vorher schliessen, legt sie das Offene verschlüsselt in den Notspeicher und holt es beim nächsten Anmelden zurück.
+   - Kann die App ihre Daten beim Start nicht lesen, tut sie nicht so, als wäre das Gerät leer, sondern zeigt eine Seite mit dem Grund.
+   - Fotos und Dateien liegen einzeln und verschlüsselt in einer eigenen Datenbank. Im Datensatz steht nur ein Verweis. So bleibt die App
+     auch mit Tausenden Fotos schnell, und eine kleine Änderung schreibt nicht jedes Mal alle Fotos neu.
+   localStorage dient nur noch dort als Speicher, wo der Browser gar keine Datenbank anbietet. */
+function warteMs(n){return new Promise(function(r){setTimeout(r,n)})}
+function dbVerloren(e){var n=String(e&&e.name||''),m=String(e&&e.message||'');return /InvalidStateError|UnknownError|TransactionInactiveError|AbortError|NotFoundError/.test(n)&&!/quota/i.test(m)||/closing|connection|lost|internal error/i.test(m)}
+/* Datenbank mit eigener Wiederverbindung */
+function dbNeu(name,version,einrichten){return {idb:null,fehler:null,
+  einmal:function(){var self=this;return new Promise(function(res){var fertig=false,t;function f(ok){if(!fertig){fertig=true;clearTimeout(t);res(ok)}}
+    try{var rq=indexedDB.open(name,version);rq.onupgradeneeded=function(){einrichten(rq.result)};
+      rq.onsuccess=function(){var d=rq.result;if(self.idb&&self.idb!==d){d.close();f(true);return}self.idb=d;self.fehler=null;
+        d.onclose=function(){if(self.idb===d)self.idb=null};d.onversionchange=function(){try{d.close()}catch(e){}if(self.idb===d)self.idb=null};f(true)};
+      rq.onerror=function(ev){try{ev.preventDefault()}catch(e){}self.fehler=rq.error;f(false)};   /* onblocked: weiter warten */
+      t=setTimeout(function(){self.fehler=self.fehler||new Error('Datenbank antwortet nicht');f(false)},9000)
+    }catch(e){self.fehler=e;f(false)}})},
+  lauf:async function(fn){for(var i=0;;i++){if(!this.idb)await this.einmal();
+    if(!this.idb){if(i>=3)throw this.fehler||new Error('Datenbank nicht erreichbar');await warteMs(200*(i+1));continue}
+    try{return await fn(this.idb)}catch(e){if(i>=3||!dbVerloren(e))throw e;try{if(this.idb)this.idb.close()}catch(x){}this.idb=null;await warteMs(120*(i+1))}}}}}
+function dbAnfrage(rq){return new Promise(function(res,rej){rq.onsuccess=function(){res(rq.result)};rq.onerror=function(){rej(rq.error)}})}
+function dbSchreiben(idb,stores,fn,streng){return new Promise(function(res,rej){var tx;
+  try{tx=streng?idb.transaction(stores,'readwrite',{durability:'strict'}):idb.transaction(stores,'readwrite')}catch(e){if(e&&e.name==='TypeError')tx=idb.transaction(stores,'readwrite');else{rej(e);return}}
+  tx.oncomplete=function(){res()};tx.onerror=function(){rej(tx.error)};tx.onabort=function(){rej(tx.error||new Error('Abgebrochen'))};
+  try{fn(tx)}catch(e){try{tx.abort()}catch(x){}rej(e)}})}
+var DB=Object.assign(dbNeu('servicemappe-faelle',2,function(d){
+    if(!d.objectStoreNames.contains('cases'))d.createObjectStore('cases',{keyPath:'id'});
+    if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta',{keyPath:'k'})}),{ohne:false,
+  open:async function(){
+    if(typeof indexedDB==='undefined'||!indexedDB){this.ohne=true;return false}
+    for(var i=0;i<4;i++){if(await this.einmal()){await this.lsHolen();lsSet('servicemappe.idb','1');return true}await warteMs(300*(i+1))}
+    /* noch nie eine Datenbank benutzt (z. B. privates Fenster): wie früher in localStorage */
+    if(lsGet('servicemappe.idb')!=='1'&&(lsGet('servicemappe.store')||!lsGet('servicemappe.hb'))){this.ohne=true;return false}
+    dbSeite('oeffnen',this.fehler);return false},
+  /* Daten aus der Zeit ohne Datenbank übernehmen */
+  lsHolen:async function(){try{var o=JSON.parse(lsGet('servicemappe.store')||'null');if(!o||!o.cases||!o.meta)return;
+      if(!Object.keys(o.meta).length&&!Object.keys(o.cases).length){localStorage.removeItem('servicemappe.store');return}
+      if(await this.get('meta','auth2'))return;
+      await this.write(Object.keys(o.cases).map(function(k){return {store:'cases',put:o.cases[k]}}).concat(Object.keys(o.meta).map(function(k){return {store:'meta',put:o.meta[k]}})));localStorage.removeItem('servicemappe.store')}catch(e){console.warn(e)}},
+  ls:function(){try{var o=JSON.parse(lsGet('servicemappe.store')||'null');return o&&o.cases&&o.meta?o:{meta:{},cases:{}}}catch(e){return {meta:{},cases:{}}}},
+  /* alles lesen: vollständig oder mit Fehler, nie nur ein Teil */
+  all:async function(store){
+    if(this.ohne){var o=this.ls()[store];return Object.keys(o).map(function(k){return o[k]})}
+    try{return await this.lauf(async function(idb){var out=[],von=null;
+      for(;;){var st=idb.transaction(store,'readonly').objectStore(store),a=await dbAnfrage(st.getAll(von===null?null:IDBKeyRange.lowerBound(von,true),500));
+        for(var i=0;i<a.length;i++)out.push(a[i]);if(a.length<500)return out;von=a[a.length-1][st.keyPath]}})}
+    catch(e){dbSeite('lesen',e);throw e}},
+  /* stapelweise durchgehen (hält den Speicher klein, auch wenn einzelne Zeilen gross sind) */
+  jeder:async function(store,fn){if(this.ohne){await fn(await this.all(store));return}
+    var von=null,n=40,a;for(;;){try{a=await this.lauf(function(idb){return dbAnfrage(idb.transaction(store,'readonly').objectStore(store).getAll(von===null?null:IDBKeyRange.lowerBound(von,true),n))})}catch(e){dbSeite('lesen',e);throw e}
+      if(a.length)await fn(a);if(a.length<n)return;von=a[a.length-1][store==='meta'?'k':'id'];var g=0;a.forEach(function(r){g+=String(r.ct||'').length});n=g/a.length<30000?400:20}},
+  get:async function(store,key){
+    if(this.ohne)return this.ls()[store][key]||null;
+    try{return (await this.lauf(function(idb){return dbAnfrage(idb.transaction(store,'readonly').objectStore(store).get(key))}))||null}catch(e){if(store==='meta')dbSeite('lesen',e);throw e}},
+  /* ops: {store, put} | {store, del} | {store, clear}; alles in einer Transaktion: entweder ganz oder gar nicht */
+  write:async function(ops){
+    if(this.ohne){var o=this.ls();
+      ops.forEach(function(op){var k=op.store==='meta'?'k':'id';if(op.clear)o[op.store]={};else if(op.del!=null)delete o[op.store][op.del];else o[op.store][op.put[k]]=op.put});
+      localStorage.setItem('servicemappe.store',JSON.stringify(o));return}
+    return this.lauf(function(idb){return dbSchreiben(idb,['cases','meta'],function(tx){
+      ops.forEach(function(op){var st=tx.objectStore(op.store);if(op.clear)st.clear();else if(op.del!=null)st.delete(op.del);else st.put(op.put)})},ops.length<200)})}
+});
+/* Seite statt einer scheinbar leeren App */
+function dbSeite(was,e){console.error('Speicher',was,e);if(document.getElementById('dbSeite')||!document.body)return;
+  var d=document.createElement('div');d.id='dbSeite';d.setAttribute('role','alertdialog');
+  d.style.cssText='position:fixed;inset:0;z-index:2147483000;background:var(--bg,#fff);color:var(--ink,#111);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto';
+  d.innerHTML='<div style="max-width:520px"><h1 style="font-size:24px;margin:0 0 12px">Daten gerade nicht erreichbar</h1><p>Die App kann ihre Daten auf diesem Gerät im Moment nicht lesen. Sie sind nicht gelöscht.</p>'+
+    '<p>Bitte die App ganz schliessen, auch in anderen Fenstern, und neu öffnen. Hilft das nicht: Gerät neu starten und prüfen, ob genug Speicherplatz frei ist.</p><p><b>Nichts neu einrichten und die App nicht löschen.</b></p>'+
+    '<p class="notr" style="opacity:.7;font-size:13px">'+esc(String(e&&(e.name||e.message)||'')).slice(0,120)+'</p><button type="button" class="btn primary" id="dbNoch">Nochmals versuchen</button></div>';
+  document.body.appendChild(d);var b=document.getElementById('dbNoch');if(b)b.onclick=function(){location.reload()}}
+

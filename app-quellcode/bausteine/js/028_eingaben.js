@@ -364,7 +364,7 @@ async function pvShare(){if(!PV_BYTES){toast('Kein Dokument zum Teilen.');return
   try{if(canShareFiles()){var file=new File([PV_BYTES.slice()],name,{type:'application/pdf'});try{await navigator.share({files:[file],title:name.replace(/\.pdf$/i,'')});return}catch(e){if(e&&e.name==='AbortError')return}}
     if(await saveFile(name,PV_BYTES,'application/pdf'))toast('PDF geladen: '+name);
   }catch(e){console.error(e);toast('Teilen nicht möglich.')}}
-function infoPdfView(item){INFO_ROT=0;INFO_SCALE=1;INFO_ITEM=item;PV_BYTES=b64d(item.data);PV_NAME=fnJoin('INFO',fnShort(item.name||'Info',30))+'.pdf';pvOpen(item.name||'Info')}
+function infoPdfView(item){if(datIst(item.data)){datHolen(item.data).then(function(d){if(d)infoPdfView(Object.assign({},item,{data:d}));else toast('Diese Datei ist noch nicht auf diesem Gerät. Bitte abgleichen.')});return}INFO_ROT=0;INFO_SCALE=1;INFO_ITEM=item;PV_BYTES=b64d(item.data);PV_NAME=fnJoin('INFO',fnShort(item.name||'Info',30))+'.pdf';pvOpen(item.name||'Info')}
 /* Beliebiges PDF (Bytes) im Vollbild zeigen – z. B. Vorschau vor der Unterschrift */
 function pdfPreview(bytes,title,name){INFO_ROT=0;INFO_SCALE=1;INFO_ITEM=null;PV_BYTES=(bytes instanceof Uint8Array)?bytes:new Uint8Array(bytes);PV_NAME=name||((fileSafe(title||'Dokument')||'Dokument')+'.pdf');pvOpen(title||'Dokument')}
 function dataUrlToBytes(u){var s=String(u||''),i=s.indexOf(',');return b64d(i>=0?s.slice(i+1):s)}

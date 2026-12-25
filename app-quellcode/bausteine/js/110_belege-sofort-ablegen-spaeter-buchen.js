@@ -91,7 +91,7 @@ mehrHTML=function(){var h=mehrHTMLV231.apply(this,arguments),r='<button class="m
 async function zettelPaket(){var cur=bbCur(),L=zettel().filter(function(z){return !ZT_MONAT||String(z.datum||'').slice(0,7)===ZT_MONAT}).sort(function(a,b){return String(a.datum).localeCompare(String(b.datum))||(a.createdAt-b.createdAt)});if(!L.length)return;
   var z=new ZipW(),rows=[['Datum','Lieferant oder Geschäft','Rechnungs-Nr.','Währung','Betrag','MWST-Satz %','Bezahlt?','Zahlbar bis','Notiz','Datei','Erfasst von']],da={},B={};BB_BEZ.forEach(function(o){B[o[0]]=o[1]});
   for(var i=0;i<L.length;i++){var x=L[i],n='',st=(x.L||[]).filter(function(l){return l.mw>0});
-    if(x.datei&&x.datei.data){var e=(/\.\w{2,4}$/.exec(x.datei.name||'')||[x.datei.mime==='application/pdf'?'.pdf':'.jpg'])[0],k=fnAscii(fnJoin(x.datum,String(x.name||'Beleg').slice(0,40),(x.betrag||0).toFixed(2))).replace(/_+/g,'_');n=k+e;for(var q=2;da[n];q++)n=k+'_'+q+e;da[n]=1;await z.add('Belege/'+n,b64d(x.datei.data))}
+    if(x.datei&&x.datei.data){var e=(/\.\w{2,4}$/.exec(x.datei.name||'')||[x.datei.mime==='application/pdf'?'.pdf':'.jpg'])[0],k=fnAscii(fnJoin(x.datum,String(x.name||'Beleg').slice(0,40),(x.betrag||0).toFixed(2))).replace(/_+/g,'_');n=k+e;for(var q=2;da[n];q++)n=k+'_'+q+e;da[n]=1;var bd=await datHolen(x.datei.data);if(bd)await z.add('Belege/'+n,b64d(bd))}
     rows.push([exDate(x.datum),x.name||'',x.nr||'',x.cur||cur,exMoney(x.betrag||0),st.map(function(l){return l.mw+(st.length>1?' ('+(+l.b).toFixed(2)+')':'')}).join(', '),inS(B[x.bez]||''),x.fael?exDate(x.fael):'',x.txt||'',n,x.createdByName||''])}
   await z.add(fnJoin('Belegliste',ZT_MONAT||fnD())+'.xlsx',await xlsxBytes([{name:'Belege',rows:rows}]));
   await saveFile(fnJoin('Belege',ZT_MONAT||fnS())+'.zip',z.blob(),'application/zip');audit(L.length+' Belege für den Treuhänder gespeichert')}
@@ -124,11 +124,11 @@ document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closes
   else if(act==='zt-datei')zettelNeu(false);
   else if(act==='zt-ok'){b.disabled=true;zettelOk().catch(function(e){console.error(e);b.disabled=false;toast('Das hat nicht geklappt. Bitte erneut versuchen.')})}
   else if(act==='zt-skip')zettelNaechste();
-  else if(act==='zt-auf'){z=rec(b.dataset.id);if(z){ZT=null;zettelOeffnen(zettelD(z),z.id)}}
+  else if(act==='zt-auf'){z=rec(b.dataset.id);if(z){ZT=null;var zid=z.id;datFuellen(z).then(function(zz){zettelOeffnen(zettelD(zz),zid)})}}
   else if(act==='zt-weg'){z=rec(ZT.id);closeDialog();if(z)confirmDialog('Beleg löschen?','Der Beleg wird mit seinem Bild gelöscht.','Löschen',function(){delRec(z);refreshView();toast('Gelöscht')},true)}
   else if(act==='zt-gross')b.classList.toggle('auf');
   else if(act==='zt-jetzt'){D=zettelStand();var f=ztBetragSetzen(D);if(f)return zettelDialog(f);if(ZT.id)D.zettel=ZT.id;if(D.bez==='offen'||D.fael)D.fael=D.fael||'';ZT=null;BU.reihe=[];closeDialog();buBelegOeffnen(D)}
-  else if(act==='zt-buchen'){if(bilGesperrt())return;z=rec(b.dataset.id);if(z){D=zettelD(z);D.zettel=z.id;BU.reihe=[];buBelegOeffnen(D)}}
+  else if(act==='zt-buchen'){if(bilGesperrt())return;z=rec(b.dataset.id);if(z){var zid2=z.id;datFuellen(z).then(function(zz){var D2=zettelD(zz);D2.zettel=zid2;BU.reihe=[];buBelegOeffnen(D2)})}}
   else if(act==='zt-bilanz')ztZurBilanz();
   else if(act==='zt-paket'){b.disabled=true;zettelPaket().catch(function(e){console.error(e);toast('Das hat nicht geklappt. Bitte erneut versuchen.')}).then(function(){b.disabled=false})}
   else if(act==='zt-mail'){b.disabled=true;zettelAusMail(b.dataset.id).catch(function(e){b.disabled=false;toast(egFehlerText(e))})}},true);

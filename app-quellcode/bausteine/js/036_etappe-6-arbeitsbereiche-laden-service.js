@@ -210,9 +210,9 @@ vgCreate=function(){var foto=NF&&NF.foto,kid=NF&&NF.kundeId,t0=Date.now();var r=
   return r};
 var renderVorgangV139=renderVorgang;
 renderVorgang=function(){var r=renderVorgangV139.apply(this,arguments);try{var v=rec(S.id),col=document.querySelector('#app .cols2 > div');var L=(v&&v.anlagen||[]).filter(function(x){return /^data:image\//.test(String(x.data||''))});
-  if(v&&col&&L.length){var d=document.createElement('div');d.className='card vgfoto';d.innerHTML='<h2>Vorlage-Foto <span class="cnt">'+L.length+'</span></h2>'+L.map(function(x,i){return '<button type="button" class="vgfbtn" data-act="vg-foto" data-i="'+i+'"><img src="'+x.data+'" alt="Vorlage-Foto '+(i+1)+'"></button>'}).join('');col.appendChild(d)}}catch(err){console.warn(err)}return r};
+  if(v&&col&&L.length){var d=document.createElement('div');d.className='card vgfoto';d.innerHTML='<h2>Vorlage-Foto <span class="cnt">'+L.length+'</span></h2>'+L.map(function(x,i){return '<button type="button" class="vgfbtn" data-act="vg-foto" data-i="'+i+'"><img '+datSrc(x.data)+' alt="Vorlage-Foto '+(i+1)+'"></button>'}).join('');col.appendChild(d)}}catch(err){console.warn(err)}return r};
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="vg-foto"]');if(!b||!Auth.unlocked)return;var v=rec(S.id),x=v&&(v.anlagen||[]).filter(function(y){return /^data:image\//.test(String(y.data||''))})[+b.dataset.i];if(!x)return;
-  openDialog('<h2>Vorlage-Foto</h2><img src="'+x.data+'" alt="" style="max-width:100%;border-radius:8px"><div class="foot"><button class="btn primary" data-act="dlg-close">Schliessen</button></div>',{wide:true})});
+  openDialog('<h2>Vorlage-Foto</h2><img '+datSrc(x.data)+' alt="" style="max-width:100%;border-radius:8px"><div class="foot"><button class="btn primary" data-act="dlg-close">Schliessen</button></div>',{wide:true})});
 
 /* ---------- Lagerliste und Etiketten: auch die Artikel aus der Bestellung ---------- */
 function gListeMitBestellung(a){var L=vgList(a).slice();gbRows(a).forEach(function(r,j){if(!rowVoll(r)||rowLinked(a,r))return;var m=num(r.menge||'1')||1;
@@ -338,14 +338,14 @@ async function kdHochladen(k,files,adr,a){if(!k||!files.length)return;var ok=0,z
   if(a&&ok)logEvent(a,ok+(ok===1?' Schema':' Schemas')+' beim Kunden hochgeladen');
   toast((ok?ok+(ok===1?' Datei':' Dateien')+' gespeichert':'Nichts gespeichert')+(zu.length?'. Zu gross (über '+Math.round(KD_MAX/1048576)+' MB): '+zu.join(', '):''));
   if(S.view==='kunde')kRefresh();else try{stay()}catch(err){}}
-function kdOeffnen(f){if(!f)return;var mime=String(f.mime||''),bytes=dataUrlToBytes(f.data);
+async function kdOeffnen(f){if(!f)return;var mime=String(f.mime||''),dt=await datHolen(f.data);if(!dt){toast('Diese Datei ist noch nicht auf diesem Gerät. Bitte abgleichen.');return}var bytes=dataUrlToBytes(dt);
   if(/pdf/i.test(mime)||/\.pdf$/i.test(f.name||'')){pdfPreview(bytes,f.name||'Schema',f.name);return}
-  if(/^image\//.test(mime)){openDialog('<h2>'+esc(f.name||'Bild')+'</h2><img src="'+f.data+'" alt="" style="max-width:100%;border-radius:8px"><div class="foot"><button class="btn" data-act="kd-save" data-id="'+esc(f.id)+'">Speichern</button><button class="btn primary" data-act="dlg-close">Schliessen</button></div>',{wide:true});return}
+  if(/^image\//.test(mime)){openDialog('<h2>'+esc(f.name||'Bild')+'</h2><img '+datSrc(f.data)+' alt="" style="max-width:100%;border-radius:8px"><div class="foot"><button class="btn" data-act="kd-save" data-id="'+esc(f.id)+'">Speichern</button><button class="btn primary" data-act="dlg-close">Schliessen</button></div>',{wide:true});return}
   saveFile(f.name||'Datei',bytes,mime||'application/octet-stream').then(function(ok){if(ok)toast('Gespeichert: '+(f.name||'Datei')+'. Mit der passenden App öffnen.')})}
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act^="kadr-"],[data-act^="kg-"],[data-act^="kd-"]');if(!b||b.disabled||!Auth.unlocked)return;var act=b.dataset.act;
   if(act==='kg-pick'||act==='kg-wahl')return;
   var a=S.view==='auftrag'?A():null,k=S.view==='kunde'?rec(S.id):(a?kundeOf(a):null);
-  if(act==='kd-open'||act==='kd-save'){var f=rec(b.dataset.id);if(!f)return;if(act==='kd-save'){saveFile(f.name||'Datei',dataUrlToBytes(f.data),f.mime||'application/octet-stream')}else kdOeffnen(f);return}
+  if(act==='kd-open'||act==='kd-save'){var f=rec(b.dataset.id);if(!f)return;if(act==='kd-save'){datHolen(f.data).then(function(dt){if(dt)saveFile(f.name||'Datei',dataUrlToBytes(dt),f.mime||'application/octet-stream');else toast('Diese Datei ist noch nicht auf diesem Gerät. Bitte abgleichen.')})}else kdOeffnen(f);return}
   if(!k)return;
   if(act==='kd-up'){var fi=document.getElementById('kdFile')||document.getElementById('kdFileA');if(fi)fi.click();return}
   if(act==='kd-del'){var f2=rec(b.dataset.id);if(!f2||!pDelete())return;confirmDialog('Datei löschen?','«'+esc(f2.name||'Datei')+'» wird auf allen Geräten entfernt.','Löschen',function(){delRec(f2);if(S.view==='kunde')kRefresh();else stay()},true);return}

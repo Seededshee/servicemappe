@@ -278,6 +278,177 @@ public class MainActivity extends BridgeActivity {
             }
         }
 
+        /* Grosse Dateien stückweise schreiben und lesen (Backup mit vielen Fotos): So reicht der Speicher auch auf kleinen Handys.
+           teilAuf → teilMehr … → teilZu prüft die Grösse; geht etwas schief, bleibt keine halbe Datei liegen. */
+        private OutputStream teilAus; private InputStream teilEin; private Uri teilUri; private File teilDatei;
+        private String teilZiel = "", teilOrdner = ""; private long teilN = 0; private boolean teilPending = false;
+
+        private static String mitStempel(String name) {
+            int p = name.lastIndexOf('.');
+            String stamp = new java.text.SimpleDateFormat("yyyyMMddHHmmss", java.util.Locale.ROOT).format(new java.util.Date());
+            return p > 0 ? name.substring(0, p) + " " + stamp + name.substring(p) : name + " " + stamp;
+        }
+
+        private void teilWeg() {
+            try { if (teilAus != null) teilAus.close(); } catch (Exception e) { }
+            teilAus = null;
+            try {
+                if (teilDatei != null) teilDatei.delete();
+                else if (teilUri != null && teilPending) getContext().getContentResolver().delete(teilUri, null, null);
+                else if (teilUri != null) DocumentsContract.deleteDocument(getContext().getContentResolver(), teilUri);
+            } catch (Exception e) { }
+            teilUri = null; teilDatei = null; teilPending = false;
+        }
+
+        @PluginMethod
+        public void teilAuf(PluginCall call) {
+            if (teilAus != null) teilWeg();
+            String name = call.getString("name", "Datei");
+            String mime = call.getString("mime", "application/octet-stream");
+            boolean std = Boolean.TRUE.equals(call.getBoolean("std", true));
+            teilUri = null; teilDatei = null; teilPending = false; teilN = 0; teilZiel = name;
+            try {
+                ContentResolver cr = getContext().getContentResolver();
+                if (!std) {
+                    Uri t = baum();
+                    if (t == null) { call.reject("Kein Ablageordner"); return; }
+                    if (findeId(t, name) != null) teilZiel = mitStempel(name);
+                    teilUri = DocumentsContract.createDocument(cr, DocumentsContract.buildDocumentUriUsingTree(t, DocumentsContract.getTreeDocumentId(t)), mime, teilZiel);
+                    if (teilUri == null) { call.reject("Datei liess sich nicht anlegen"); return; }
+                    teilAus = cr.openOutputStream(teilUri, "w");
+                    teilOrdner = ordnerName(t);
+                } else if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues v = new ContentValues();
+                    v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+                    v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+                    v.put(MediaStore.MediaColumns.RELATIVE_PATH, STD_REL);
+                    v.put(MediaStore.MediaColumns.IS_PENDING, 1);
+                    teilUri = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                    if (teilUri == null) { call.reject("Datei liess sich nicht anlegen"); return; }
+                    teilPending = true;
+                    teilAus = cr.openOutputStream(teilUri, "w");
+                    teilOrdner = "Interner Speicher › Download › " + STD_ORDNER;
+                } else {
+                    teilDatei = new File(stdDir(), name);
+                    if (teilDatei.exists()) { teilZiel = mitStempel(name); teilDatei = new File(stdDir(), teilZiel); }
+                    teilAus = new FileOutputStream(teilDatei);
+                    teilOrdner = "Interner Speicher › Download › " + STD_ORDNER;
+                }
+                if (teilAus == null) { teilWeg(); call.reject("Datei liess sich nicht öffnen"); return; }
+                call.resolve();
+            } catch (Exception e) {
+                teilWeg();
+                call.reject("Speichern fehlgeschlagen: " + e.getMessage());
+            }
+        }
+
+        @PluginMethod
+        public void teilMehr(PluginCall call) {
+            if (teilAus == null) { call.reject("Keine Datei offen"); return; }
+            try {
+                byte[] d = Base64.decode(call.getString("data", ""), Base64.DEFAULT);
+                teilAus.write(d);
+                teilN += d.length;
+                JSObject r = new JSObject();
+                r.put("n", teilN);
+                call.resolve(r);
+            } catch (Exception e) {
+                teilWeg();
+                call.reject("Speichern fehlgeschlagen: " + e.getMessage());
+            }
+        }
+
+        @PluginMethod
+        public void teilZu(PluginCall call) {
+            if (teilAus == null) { call.reject("Keine Datei offen"); return; }
+            try {
+                teilAus.flush();
+                teilAus.close();
+                teilAus = null;
+                ContentResolver cr = getContext().getContentResolver();
+                long ist = -1, soll = teilN;
+                if (teilDatei != null) ist = teilDatei.length();
+                else {
+                    android.os.ParcelFileDescriptor pf = cr.openFileDescriptor(teilUri, "r");
+                    if (pf != null) { try { ist = pf.getStatSize(); } finally { pf.close(); } }
+                }
+                Double n = call.getDouble("n");
+                if (n != null) soll = n.longValue();
+                if (teilN != soll || (ist >= 0 && ist != soll)) { teilWeg(); call.reject("Die Datei ist unvollständig: " + ist + " von " + soll); return; }
+                if (teilPending) {
+                    ContentValues f = new ContentValues();
+                    f.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                    cr.update(teilUri, f, null, null);
+                    Cursor c = cr.query(teilUri, new String[]{MediaStore.MediaColumns.DISPLAY_NAME}, null, null, null);
+                    if (c != null) { try { if (c.moveToFirst()) teilZiel = c.getString(0); } finally { c.close(); } }
+                }
+                JSObject r = new JSObject();
+                r.put("ok", true);
+                r.put("name", teilZiel);
+                r.put("ordner", teilOrdner);
+                r.put("groesse", ist);
+                teilUri = null; teilDatei = null; teilPending = false;
+                call.resolve(r);
+            } catch (Exception e) {
+                teilWeg();
+                call.reject("Speichern fehlgeschlagen: " + e.getMessage());
+            }
+        }
+
+        @PluginMethod
+        public void teilAb(PluginCall call) {
+            teilWeg();
+            call.resolve();
+        }
+
+        @PluginMethod
+        public void leseAuf(PluginCall call) {
+            String name = call.getString("name", "");
+            boolean std = Boolean.TRUE.equals(call.getBoolean("std", true));
+            try {
+                if (teilEin != null) { teilEin.close(); teilEin = null; }
+                ContentResolver cr = getContext().getContentResolver();
+                if (!std) {
+                    Uri t = baum();
+                    String id = t == null ? null : findeId(t, name);
+                    if (id == null) { call.reject("Datei nicht gefunden"); return; }
+                    teilEin = cr.openInputStream(DocumentsContract.buildDocumentUriUsingTree(t, id));
+                } else if (Build.VERSION.SDK_INT >= 29) {
+                    Cursor c = cr.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, new String[]{MediaStore.MediaColumns._ID},
+                        MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + "=?", new String[]{STD_REL, name}, null);
+                    long id = -1;
+                    if (c != null) { try { if (c.moveToFirst()) id = c.getLong(0); } finally { c.close(); } }
+                    if (id < 0) { call.reject("Datei nicht gefunden"); return; }
+                    teilEin = cr.openInputStream(android.content.ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, id));
+                } else {
+                    teilEin = new FileInputStream(new File(stdDir(), name));
+                }
+                if (teilEin == null) { call.reject("Datei liess sich nicht öffnen"); return; }
+                call.resolve();
+            } catch (Exception e) {
+                call.reject("Datei liess sich nicht lesen: " + e.getMessage());
+            }
+        }
+
+        @PluginMethod
+        public void leseMehr(PluginCall call) {
+            if (teilEin == null) { call.reject("Keine Datei offen"); return; }
+            try {
+                byte[] buf = new byte[Math.max(65536, Math.min(call.getInt("n", 3145728), 6291456))];
+                int n = 0, k;
+                while (n < buf.length && (k = teilEin.read(buf, n, buf.length - n)) > 0) n += k;
+                JSObject r = new JSObject();
+                r.put("data", Base64.encodeToString(buf, 0, n, Base64.NO_WRAP));
+                r.put("ende", n < buf.length);
+                if (n < buf.length) { teilEin.close(); teilEin = null; }
+                call.resolve(r);
+            } catch (Exception e) {
+                try { teilEin.close(); } catch (Exception x) { }
+                teilEin = null;
+                call.reject("Datei liess sich nicht lesen: " + e.getMessage());
+            }
+        }
+
         @PluginMethod
         public void standardListe(PluginCall call) {
             JSArray a = new JSArray();

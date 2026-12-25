@@ -41,7 +41,7 @@ function exbPendingDialog(){var nm=lsGet('servicemappe.exbName')||'';
     '<p>Bitte <b>jetzt an einen anderen Ort kopieren</b> (USB-Stick, Netzlaufwerk). Nur dann übersteht sie auch den Ausfall dieses Geräts.</p>'+
     '<div class="foot"><button class="btn primary" data-act="dlg-close">OK</button></div>',{center:true})}
 function exbDoneDialog(){var x=EXB.last;if(!x)return;
-  openDialog('<h2>Extra-Backup erstellt</h2><p>Die Datei <b>'+esc(x.name)+'</b> ('+ordGroesse((x.payload||'').length||0)+', '+x.n+' Datensätze) wurde im Download-Ordner abgelegt.</p>'+
+  openDialog('<h2>Extra-Backup erstellt</h2><p>Die Datei <b>'+esc(x.name)+'</b> ('+ordGroesse((x.payload&&x.payload.size)||0)+', '+x.n+' Datensätze) wurde im Download-Ordner abgelegt.</p>'+
     '<p>Bitte <b>jetzt an einen anderen Ort kopieren</b> (USB-Stick, Netzlaufwerk). Nur dann übersteht sie auch den Ausfall dieses Geräts. Zurückgespielt wird sie wie ein normales Backup mit «Backup einpflegen».</p>'+
     '<p class="hint">Das nächste Extra-Backup erstellt dieses Gerät ab '+esc(fmtDate(isoOf(exbNextAt())))+' selbst. Es ist unabhängig vom Wochen-Backup.</p>'+
     '<div class="foot"><button class="btn" data-act="exb-again">Nochmals speichern</button><button class="btn primary" data-act="dlg-close">OK</button></div>',{center:true})}
@@ -107,7 +107,7 @@ function openSyncDialog(){QRS.open()}
 var QRS=(function(){
   var cfg={
     levels:[{payload:380,ec:'M'},{payload:230,ec:'Q'},{payload:120,ec:'Q'},{payload:60,ec:'H'}],
-    okToFaster:5,margin:1000,maxBytes:400*1024*1024,
+    okToFaster:5,paket:14e6,maxBytes:400*1024*1024,
     fileChunk:20*1024*1024   /* Zeichen pro Textdatei; Android begrenzt die Grösse beim Teilen */
   };
   var HDR=17,FILE_HEAD='SERVICEMAPPE-ABGLEICH-1';
@@ -143,7 +143,7 @@ var QRS=(function(){
     return {ad:b.subarray(0,al),hand:hand,base:al,flag:b[4]}}
   /* Hülle (eingefroren): Kopf SQS + Version + Flag [+ Übergabe], Schlüsselprobe, IV, AES-GCM-Daten (JSON, meist komprimiert) */
   async function buildPackage(payload,key,hand){
-    var raw=new TextEncoder().encode(JSON.stringify(payload)),comp=await deflate(raw);
+    var raw=new TextEncoder().encode(typeof payload==='string'?payload:JSON.stringify(payload)),comp=await deflate(raw);
     var head=new Uint8Array([0x53,0x51,0x53,hand?0x32:0x31,comp?1:0]);
     if(hand){var h2=new Uint8Array(7+hand.length);h2.set(head,0);h2[5]=hand.length>>8;h2[6]=hand.length&255;h2.set(hand,7);head=h2}
     var civ=crypto.getRandomValues(new Uint8Array(12)),chk=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:civ,additionalData:head},key,KEYCHK));
@@ -151,16 +151,29 @@ var QRS=(function(){
     var ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv,additionalData:head},key,comp||raw));
     return cat([head,civ,chk,iv,ct]);
   }
-  async function pack(target,flt){
-    await bilFlush();
-    var since=target?Math.max(0,lsN(sentKey(target))-cfg.margin):0,list=[],maxTs=0,rk=target?Compat.resendKinds(target):[];
-    function take(c){if(BIL_KINDS[c.kind]&&!c.deleted&&!bilSealedOk(c))return;if(flt&&!c.deleted&&!flt(c))return;var u=c.updatedAt||0;if(u>since||(rk.length&&rk.indexOf(c.kind)>=0))list.push(c);if(u>maxTs)maxTs=u}
-    Store.cases.forEach(take);
-    if(!flt)Hold.recs().forEach(take);   /* Zurückgestelltes geht unverändert weiter an andere Geräte */
-    var payload={v:PAYLOAD_NR,t:Date.now(),dev:Dev.info(),by:userName(),cases:list,lz:WD.token(),p1:(primaryIds().length||pseudoP1())?1:0,kn:Compat.kinds(),ack:abgAcks(),rng:{s:since,m:maxTs}};   /* ab 1.81: Bestätigungen */
-    if(QRS_APP_MIT)payload.app=QRS_APP_MIT;
-    var bytes=await buildPackage(payload,Sec.expKey,await handBytes(target));
-    return {bytes:bytes,count:list.length,maxTs:maxTs,target:target||'',rk:rk,ann:!list.length&&Compat.annNeeded(target),app:!!payload.app};
+  async function pack(target,flt,o){
+    o=o||{};await bilFlush();await Local.flushAll();
+    var voll=!!o.voll,anf=o.ab!=null,since=anf?o.ab:(target&&!voll?lsN(sentKey(target)):0),L=[],rk=target&&!voll&&!anf?Compat.resendKinds(target):[],ref=abgNurNeue(target),ende=LF.max,nurEins=target==='srv'||abgPeers().length<2;   /* bei Dateien und QR-Codes steht das Ziel stellvertretend für alle Geräte */
+    function take(c,id){if(BIL_KINDS[c.kind]&&!c.deleted&&!bilSealedOk(c))return;if(flt&&!c.deleted&&!flt(c))return;var l=LF.von(id||c.id);
+      if((rk.length&&rk.indexOf(c.kind)>=0)||(l.s>since&&(voll||!target||!nurEins||l.q!==target)))L.push({s:l.s,c:c})}
+    Store.cases.forEach(function(c){take(c)});
+    if(!flt)Hold.m.forEach(function(h,id){take(h.rec,'hold:'+id)});   /* Zurückgestelltes geht unverändert weiter an andere Geräte */
+    L.sort(function(a,b){return a.s-b.s});
+    var T=[],dat={},datL=[],spaeter=[],n=0,i,wunsch=Object.keys(WILL).filter(function(h){return ref&&!WILL[h].t&&DAT.da.has(h)});
+    async function datei(h){if(dat[h])return;var z=await datBytes(h);if(!z)return;dat[h]={k:z.k,l:DAT.da.get(h).l,b:b64e(z.b)};datL.push(h);n+=dat[h].b.length}
+    for(i=0;i<L.length;i++){var c=L[i].c,t;
+      /* ältere Geräte brauchen das Foto im Datensatz. Fehlt es hier noch, wartet der Datensatz, sonst ginge es dort verloren */
+      if(DAT_ORTE[c.kind]&&!c.deleted&&!ref){if(datFehlt(c)){spaeter.push(c);datStellen(c).forEach(function(x){var h=datHash(x.o[x.k]);if(h&&!DAT.da.has(h))DAT.fehlt[h]=1});continue}c=await datFuellen(c)}
+      t=JSON.stringify(c);if(T.length&&n+t.length>cfg.paket)break;
+      T.push(t);n+=t.length;
+      if(ref&&DAT_ORTE[c.kind]&&!c.deleted){var S=datStellen(c);for(var j=0;j<S.length;j++){var h=datHash(S[j].o[S[j].k]);if(h&&abgDateiNoetig(h,nurEins?target:'*',voll?0:since))await datei(h)}}}
+    var mehr=i<L.length,bis=mehr?L[i-1].s:Math.max(ende,since);
+    spaeter.forEach(function(c){LF.von(c.id).s=LF.nr();Local.put(c)});
+    while(!mehr&&wunsch.length&&n<cfg.paket){var w=wunsch.shift();await datei(w);WILL[w].t=Date.now()}
+    var fehlt=abgFehlt(),fs=fehlt.join(','),payload={v:PAYLOAD_NR,t:Date.now(),dev:Dev.info(),by:userName(),lz:WD.token(),p1:(primaryIds().length||pseudoP1())?1:0,kn:Compat.kinds(),ack:abgAcks(),rng:{s:since,m:bis}};   /* ab 1.81: Bestätigungen */
+    if(fehlt.length)payload.will=fehlt;if(voll&&ref)payload.voll=1;if(QRS_APP_MIT)payload.app=QRS_APP_MIT;if(datL.length)payload.dat=dat;
+    var bytes=await buildPackage(JSON.stringify(payload).slice(0,-1)+',"cases":['+T.join(',')+']}',Sec.expKey,await handBytes(target));
+    return {bytes:bytes,count:T.length,maxTs:bis,target:target||'',rk:mehr?[]:rk,ann:!T.length&&Compat.annNeeded(target),app:!!payload.app,mehr:mehr||wunsch.length>0,dat:datL,fehlt:fs,mit:datL.length>0||(!!fs&&SRV.gefragt!==fs)};
   }
   var CHK_END=5+12+32;
   async function keyOk(bytes){try{var L=lay(bytes),B=L.base;await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(B,B+12),additionalData:L.ad},Sec.expKey,bytes.subarray(B+12,B+44));return true}catch(e){return false}}
@@ -180,17 +193,24 @@ var QRS=(function(){
     if(!Array.isArray(d.cases))throw new Error(+d.v>PAYLOAD_NR?'neu':'format');
     return {d:d,L:L};
   }
-  async function unpack(bytes){
+  async function unpack(bytes,von,eigen){
     var P=await parsePackage(bytes,Sec.expKey),d=P.d;
-    if(d.dev&&d.dev.id===Dev.id())throw new Error('selbst');
+    if(d.dev&&d.dev.id===Dev.id()&&!eigen)throw new Error('selbst');
     var _app=d.app||null;delete d.app;   /* ab 1.77: neue App-Version erst nach den Datensätzen prüfen (z. B. Sperre des Admins) */
-    var hk={};MERGE_CTX={dev:(d.dev&&d.dev.name)||'',bad:0,b:(d.dev&&parseInt(d.dev.b,10))||0,hk:hk};
+    var hk={},quelle=von||(d.dev&&d.dev.id)||'x',neuCtx=function(){return {dev:(d.dev&&d.dev.name)||'',bad:0,b:(d.dev&&parseInt(d.dev.b,10))||0,hk:hk,q:quelle}};
+    /* Fotos und Dateien zuerst: Die Datensätze verweisen darauf */
+    if(d.dat&&typeof d.dat==='object'&&DAT.an)for(var dh in d.dat){var dx=d.dat[dh];if(!/^[\w-]{22}$/.test(dh)||!dx||typeof dx.b!=='string')continue;if(DAT.da.has(dh)){if(quelle==='srv'&&!DAT.da.get(dh).v)await datMerken(dh,{v:1});continue}await datRoh(dh,dx.k==null?null:String(dx.k),b64d(dx.b),+dx.l||0,quelle)}
+    delete d.dat;MERGE_CTX=neuCtx();
     /* Benutzer und Einstellungen zuerst, damit die Prüfung der übrigen Datensätze aktuell ist */
     var order=d.cases.filter(function(x){return x&&typeof x==='object'}).sort(function(a,b){function w(x){return x.kind==='benutzer'?0:(x.kind==='settings'?1:2)}return w(a)-w(b)});
     if(d.lz)try{await WD.take(d.lz)}catch(e){}
     var info=null;try{info=Compat.peerSeen(d)}catch(e){console.error(e)}
-    var n=0,held=0;for(var i=0;i<order.length;i++){try{var mr=await mergeIncoming(order[i]);if(mr==='hold')held++;else if(mr)n++}catch(e){console.error(e)}}
+    var n=0,held=0;for(var i=0;i<order.length;i++){try{var mr=await mergeIncoming(order[i]);if(mr==='hold')held++;else if(mr)n++;
+        if(DAT.an&&DAT_ORTE[order[i].kind]&&!order[i].deleted)datStellen(order[i]).forEach(function(x){var h=datHash(x.o[x.k]);if(h&&!DAT.da.has(h))DAT.fehlt[h]=1})}catch(e){if(/quota/i.test(String(e&&(e.name+e.message))))throw new Error('speichern');console.error(e)}}
     var bad=MERGE_CTX.bad;MERGE_CTX={dev:'',bad:0};
+    /* erst wenn alles auf diesem Gerät gespeichert ist, gilt das Paket als empfangen */
+    await Local.flushAll();if(Local.stoer){await Local.nochmals();if(Local.stoer)throw new Error('speichern')}
+    if(d.will)abgGewuenscht(d.will);if(d.voll&&quelle==='srv')lsSet('servicemappe.srvVollAt',String(Math.min(Date.now(),+d.t||0)));
     if(d.dev)SyncLog.add(d.dev,'rx',n);
     try{abgNachEmpfang(d,n)}catch(e){console.warn(e)}   /* ab 1.81 */
     try{Compat.afterRx(d,info,held,hk)}catch(e){}
@@ -310,6 +330,7 @@ var QRS=(function(){
       if(c.kind==='auftrag'&&c.freigabe&&(c.freigabe.st==='ok'||c.freigabe.st==='abgelehnt')&&!(await ASig.verify(canonFg(c),c.freigabe.sig)))c.freigabe.sig=await ASig.sign(canonFg(c));
       if(c.kind==='standard'&&c.sig&&!(await ASig.verify(stdCanon(c),c.sig)))c.sig=await ASig.sign(stdCanon(c));
     }
+    await datNeuerSchluessel(k.key);
     var ops=[{store:'cases',clear:true}];
     for(var j=0;j<keep.length;j++)ops.push({store:'cases',put:await Local.rec(keep[j],k.key)});
     Hold.dropKinds(['benutzer','settings']);
@@ -319,7 +340,7 @@ var QRS=(function(){
     ops.push({store:'meta',put:{k:'auth2',v:2,team:h.t,apub:h.p,since:h.s||Date.now(),joined:true}},{store:'meta',put:mu});
     await DB.write(ops);
     drop.forEach(function(id){Store.cases.delete(id)});
-    await setKeys(raw);
+    await setKeys(raw);SPUR.m.clear();
     Auth.user={id:u.id,name:u.name||ADMIN_LOGIN,email:u.email||'',role:'admin'};
     try{['servicemappe.lz','servicemappe.lzSeen','servicemappe.lzWarn'].forEach(function(x){localStorage.removeItem(x)})}catch(e){}
     try{if(h.dev)SyncLog.know(h.dev)}catch(e){}
@@ -429,14 +450,16 @@ var QRS=(function(){
     loop();
   }
   /* Datei senden: Textdatei (.txt), damit Android sie über Quick Share teilen kann. Grosse Pakete werden aufgeteilt. */
-  async function sendFile(target,opt){ var p;try{QRS_APP_MIT=(opt&&opt.filter)?null:await appFuerZiel(target);p=await pack(target,opt&&opt.filter)}catch(e){QRS_APP_MIT=null;toast('Paket konnte nicht erstellt werden');return}QRS_APP_MIT=null;
-    if(!p.count&&!p.ann&&!p.app){toast('Keine neuen Änderungen für dieses Gerät');return}
-    var b64=b64e(p.bytes),sid=b64ue(rnd(4)),n=Math.max(1,Math.ceil(b64.length/cfg.fileChunk)),files=[];
-    for(var i=0;i<n;i++){
-      var head=FILE_HEAD+'\nTeil: '+(i+1)+'/'+n+'\nVersand: '+sid+'\nVon: '+Dev.name()+'\nDatensaetze: '+p.count+'\n\n';
-      var nm=fnJoin('Abgleich',fnDev(),fnS())+(n>1?'_'+pad2(i+1)+'von'+pad2(n):'')+'.txt';
+  async function sendFile(target,opt){ var p,P=[];try{QRS_APP_MIT=(opt&&opt.filter)?null:await appFuerZiel(target);p=await pack(target,opt&&opt.filter);QRS_APP_MIT=null;P.push(p);
+      while(P[P.length-1].mehr&&P.length<400)P.push(await pack(target,opt&&opt.filter,{ab:P[P.length-1].maxTs}))}catch(e){QRS_APP_MIT=null;console.error(e);toast('Paket konnte nicht erstellt werden');return}
+    if(!p.count&&!p.ann&&!p.app&&!p.mit){toast('Keine neuen Änderungen für dieses Gerät');return}
+    var files=[],n=0,nr=0,pi;P.forEach(function(x){n+=Math.max(1,Math.ceil(x.bytes.length*4/3/cfg.fileChunk))});
+    for(pi=0;pi<P.length&&files;pi++){var b64=b64e(P[pi].bytes),sid=b64ue(rnd(4)),pn=Math.max(1,Math.ceil(P[pi].bytes.length*4/3/cfg.fileChunk));if(pi){p.count+=P[pi].count;p.maxTs=P[pi].maxTs;p.rk=P[pi].rk}
+    for(var i=0;i<pn;i++){nr++;
+      var head=FILE_HEAD+'\nTeil: '+(i+1)+'/'+pn+'\nPaket: '+(pi+1)+'/'+P.length+'\nVersand: '+sid+'\nVon: '+Dev.name()+'\nDatensaetze: '+p.count+'\n\n';
+      var nm=fnJoin('Abgleich',fnDev(),fnS())+(n>1?'_'+pad2(nr)+'von'+pad2(n):'')+'.txt';
       try{files.push(new File([head+b64.slice(i*cfg.fileChunk,(i+1)*cfg.fileChunk)],nm,{type:'text/plain'}))}catch(e){files=null;break}
-    }
+    }}
     var shared=false;
     try{
       if(files&&navigator.canShare&&navigator.canShare({files:files})){await navigator.share(Object.assign({files:files,title:'David’s APP Abgleich'},(opt&&opt.text)?{text:opt.text}:{}));shared=true}
@@ -445,7 +468,7 @@ var QRS=(function(){
       for(var j=0;j<(files||[]).length;j++){await saveFile(files[j].name,files[j],'text/plain');await new Promise(function(r){setTimeout(r,600)})}
       if(!files){toast('Datei konnte nicht erstellt werden');return}
     }
-    confirmView(p,(n>1?n+' Dateien':'Datei')+' '+(shared?'geteilt':'gespeichert')+' ('+(p.count?p.count+' Datensätze':(p.app?'keine Datensätze':'nur Versionsmeldung'))+(p.app?', mit App-Version '+APP_VERSION:'')+', '+kb(p.bytes.length)+')',
+    confirmView(p,(n>1?n+' Dateien':'Datei')+' '+(shared?'geteilt':'gespeichert')+' ('+(p.count?p.count+' Datensätze':(p.app?'keine Datensätze':'nur Versionsmeldung'))+(p.app?', mit App-Version '+APP_VERSION:'')+', '+kb(P.reduce(function(s,x){return s+x.bytes.length},0))+')',
       shared?'':'<p class="hint">Die Datei liegt unter Downloads.'+qh('Die Datei liegt im Ordner Downloads. Mit der App „Dateien“ lässt sie sich über Quick Share ans andere Gerät senden.')+'</p>');
   }
   /* Datei laden: Textdatei(en) oder ältere Binärdatei (.sqs). Teile werden zusammengesetzt. */
@@ -459,18 +482,18 @@ var QRS=(function(){
         var _fh=/^SERVICEMAPPE-ABGLEICH-(\d+)/.exec(txt);if(_fh&&+_fh[1]>1)throw new Error('neu');
         if(txt.indexOf(FILE_HEAD)!==0){if(txt.trim()[0]==='{'){closeDialog();if(isAdmin()){importFile(list[i])}else toast('Das ist ein Backup (Backup_….json). Einlesen darf nur der Admin.');return}throw new Error('format')}
         var hEnd=txt.indexOf('\n\n'),hd=txt.slice(0,hEnd),m=/Teil: (\d+)\/(\d+)/.exec(hd),v=/Versand: (\S+)/.exec(hd);
-        parts.push({i:m?+m[1]:1,n:m?+m[2]:1,sid:v?v[1]:'',data:txt.slice(hEnd+2).replace(/\s+/g,'')});
+        parts.push({i:m?+m[1]:1,n:m?+m[2]:1,k:+(/Paket: (\d+)/.exec(hd)||[0,1])[1],sid:v?v[1]:'',data:txt.slice(hEnd+2).replace(/\s+/g,'')});
       }
       if(!bin){
         if(!parts.length)throw new Error('format');
-        var n=parts[0].n,sid=parts[0].sid;
-        if(parts.some(function(p){return p.sid!==sid}))throw new Error('mix');
-        if(parts.length<n){toast('Es fehlen Teile: '+parts.length+' von '+n+' gewählt. Bitte alle Teile auf einmal wählen.');return}
-        parts.sort(function(a,b){return a.i-b.i});
-        bin=b64d(parts.map(function(p){return p.data}).join(''));
-      }
+        var G=[],ix={};parts.forEach(function(p){if(!ix[p.sid]){ix[p.sid]={n:p.n,k:p.k,d:p.dev,t:[]};G.push(ix[p.sid])}ix[p.sid].t.push(p)});
+        var unvoll=G.filter(function(g){return g.t.length<g.n})[0];
+        if(unvoll){toast('Es fehlen Teile: '+unvoll.t.length+' von '+unvoll.n+' gewählt. Bitte alle Teile auf einmal wählen.');return}
+        G.sort(function(a,b){return a.k-b.k});bin=G.map(function(g){g.t.sort(function(a,b){return a.i-b.i});return function(){return b64d(g.t.map(function(p){return p.data}).join(''))}});parts=null}
+      else bin=[(function(b){return function(){return b}})(bin)];
       openDialog('<div id="qrsDlg"><h2>Datei wird eingelesen …</h2><p class="wait">Daten werden entschlüsselt und geprüft.</p></div>',{modal:true});
-      result(await unpack(bin));
+      var R=null;for(var bi=0;bi<bin.length;bi++){var r1=await unpack(bin[bi]());bin[bi]=null;if(R){['merged','held','total','bad'].forEach(function(k){r1[k]+=R[k]})}R=r1}
+      result(R);
     }catch(e){if(e&&e.message==='mix')fail('Die gewählten Dateien gehören zu verschiedenen Versänden.');else onErr(e)}
   }
   return {sendFile:sendFile,loadFiles:loadFiles,open:open,pack:pack,unpack:unpack,build:buildPackage,parse:parsePackage,newSession:newSession,makeFrame:makeFrame,feed:feed,newRx:newRx,matrixOf:matrixOf,cfg:cfg,stop:stopAll};
@@ -537,6 +560,6 @@ async function saveFile(name,data,mime){
   try{
     var url=URL.createObjectURL(new Blob([data],{type:mime})),a=document.createElement('a');
     a.href=url;a.download=name;document.body.appendChild(a);a.click();
-    setTimeout(function(){URL.revokeObjectURL(url);a.remove()},2000);return true;
+    setTimeout(function(){URL.revokeObjectURL(url);a.remove()},120000);return true;
   }catch(e){toast('Datei konnte nicht gespeichert werden');return false}
 }

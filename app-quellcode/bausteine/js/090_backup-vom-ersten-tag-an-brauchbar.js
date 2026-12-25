@@ -118,7 +118,8 @@ lockUpdateHTML=function(hasAcc){
 updPick=async function(kind,inp){
   var f=inp.files&&inp.files[0],info=$('#updBkInfo'),err=$('#updErr');
   if(err)err.textContent='';UPD.rc=null;UPD.ex=null;if(info)info.innerHTML='';if(!f){updFeld();return}
-  var d=null;try{d=JSON.parse(await f.text())}catch(e){d=null}
+  var d=null;try{d=JSON.parse(await bkText(f))}catch(e){d=null}
+  BK.datei=d&&BK.ab.has(f)?{f:f,soll:d.dateien}:null;
   var nein=function(t){if(err)err.textContent=t;inp.value='';updFeld()};
   if(kombiLesen(d)&&(d.notfall||(d.nfcode&&d.bak))){UPD.rc={data:d.notfall||null,nc:d.notfall?null:d,name:f.name,kombi:true};
     if(info)info.innerHTML='<span class="updok">✓ Gewählt: '+esc(f.name)+' (enthält alles)</span>';updFeld();return}
@@ -144,7 +145,7 @@ updGo=async function(){if(!(UPD.rc&&UPD.rc.nc))return updGoV226.apply(this,argum
 CODE_FELDER.rrCode3={z:false,m:20};
 var rescueUploadGoV226=rescueUploadGo;
 rescueUploadGo=async function(){var fi=$('#rrFile'),err=$('#rrErr'),f=fi&&fi.files&&fi.files[0],d=null;
-  if(f&&RESCUE_CC){try{d=JSON.parse(await f.text())}catch(e){d=null}}
+  if(f&&RESCUE_CC){try{d=JSON.parse(await bkText(f))}catch(e){d=null}BK.datei=d&&BK.ab.has(f)?{f:f,soll:d.dateien}:null}
   if(!(kombiLesen(d)&&!d.notfall&&d.nfcode&&d.bak))return rescueUploadGoV226.apply(this,arguments);
   var i=$('#rrCode3');
   if(!i){if(err&&err.parentNode){var x=document.createElement('div');x.className='fld';

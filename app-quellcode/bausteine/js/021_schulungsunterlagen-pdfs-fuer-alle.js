@@ -19,7 +19,7 @@ function schulOpenList(){
   }).join('')+'</div>':'<p class="hint">Noch keine Schulungsunterlagen abgelegt.</p>')+
     '<div class="foot"><button class="btn" data-act="dlg-close">Schliessen</button></div>',{wide:true});
 }
-function schulShow(id){var r=rec(id);if(r&&r.data){closeDialog();infoPdfView({name:r.name,data:r.data,search:true})}else toast('Dieses Dokument ist nicht mehr verfügbar.')}
+async function schulShow(id){var r=rec(id),dt=r&&await datHolen(r.data);if(dt){closeDialog();infoPdfView({name:r.name,data:dt,search:true})}else toast('Dieses Dokument ist nicht mehr verfügbar.')}
 function schulUpload(){
   if(!isAdmin())return;
   var inp=document.createElement('input');inp.type='file';inp.accept='application/pdf,.pdf';inp.style.display='none';document.body.appendChild(inp);

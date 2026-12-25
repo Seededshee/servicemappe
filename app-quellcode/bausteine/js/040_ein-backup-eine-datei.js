@@ -30,8 +30,7 @@ async function nfOeffnen(nf,code){var cc=String(code||'').replace(/[^0-9]/g,''),
   if(!p||p.rescue!==1)throw new Error('format');return p}
 /* wie restoreRescueBackup, aber mit dem schon entschlüsselten Inhalt */
 async function nfRestore(payload){
-  await DB.write([{store:'cases',clear:true},{store:'meta',clear:true}]);
-  var ops=[];
+  var ops=[{store:'cases',clear:true},{store:'meta',clear:true}];
   (payload.cases||[]).forEach(function(r){if(r&&r.id!=null)ops.push({store:'cases',put:r})});
   (payload.meta||[]).forEach(function(r){if(r&&r.k!=null)ops.push({store:'meta',put:r})});
   if(ops.length)await DB.write(ops);
@@ -210,7 +209,7 @@ rescueUploadGo=async function(){
   var fi=$('#rrFile'),err=$('#rrErr'),f=fi&&fi.files&&fi.files[0];
   if(!f){if(err)err.textContent='Bitte die Datei Backup_….json wählen.';return}
   if(!RESCUE_CC){if(err)err.textContent='Bitte den Wiederherstellungsschlüssel erneut eingeben.';return}
-  try{var data=JSON.parse(await f.text());
+  try{var data=JSON.parse(await bkText(f));BK.datei=BK.ab.has(f)?{f:f,soll:data.dateien}:null;
     if(!(kombiLesen(data)&&data.notfall)){if(err)err.textContent=kombiLesen(data)?'Dieses Backup hat keinen Notfall-Teil.':altSicherung(data)?ALT_NEIN:'Diese Datei ist kein Backup dieser App.';return}
     await nfRestore(await nfOeffnen(data.notfall,RESCUE_CC));
     RESCUE_CC='';toast('Wiederhergestellt. Bitte anmelden.');setTimeout(function(){location.reload()},400)}
@@ -224,7 +223,7 @@ rescueBackupGo=async function(){
   var code=($('#rbCode')||{}).value,err=$('#rbErr');
   if(!(await rescueOk(code))){if(err)err.textContent='Wiederherstellungsschlüssel stimmt nicht.';return}
   try{var nf=await nfTeilMitCode(code),name=fnJoin('Backup',fnDev(),fnS())+'.json';
-    var json=JSON.stringify({app:'servicemappe',backup:1,version:1,exportedAt:new Date().toISOString(),device:{name:Dev.label()},count:0,notfall:nf});
+    var json=await bkNotfall(nf);
     closeDialog();if(await saveFile(name,json,'application/json'))toast('Datei '+name+' erstellt. Gut aufbewahren.')}
   catch(e){console.error(e);if(err)err.textContent='Die Sicherung ist fehlgeschlagen.'}};
 /* Dateiliste am Handy: nur Backup-Dateien */
@@ -307,7 +306,7 @@ rescueUploadGo=async function(){
   var fi=$('#rrFile'),err=$('#rrErr'),f=fi&&fi.files&&fi.files[0],f2=$('#rrCode2'),cc2=f2?wkNorm(f2.value):'';
   if(!f){if(err)err.textContent='Bitte die Datei Backup_….json wählen.';return}
   if(!RESCUE_CC){if(err)err.textContent='Bitte den Wiederherstellungsschlüssel erneut eingeben.';return}
-  try{var data=JSON.parse(await f.text());
+  try{var data=JSON.parse(await bkText(f));BK.datei=BK.ab.has(f)?{f:f,soll:data.dateien}:null;
     if(!(kombiLesen(data)&&data.notfall)){if(err)err.textContent=kombiLesen(data)?'Dieses Backup hat keinen Notfall-Teil.':altSicherung(data)?ALT_NEIN:'Diese Datei ist kein Backup dieser App.';return}
     var p;try{p=await nfOeffnen(data.notfall,cc2||RESCUE_CC)}
     catch(e){if(e&&e.message==='code'){rrCode2Zeigen();if(err)err.textContent=cc2?'Auch dieser Schlüssel passt nicht zu diesem Backup.':'Dieses Backup braucht den Wiederherstellungsschlüssel, der beim Erstellen galt (z. B. den bisherigen vor neuen Codes). Bitte hier eingeben.';return}throw e}

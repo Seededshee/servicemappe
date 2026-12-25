@@ -333,15 +333,18 @@ async function inviteDialog(){
   drawQR($('#qrBox'),code);audit('Einladungs-Code für ein weiteres Gerät angezeigt');
 }
 async function afterUnlock(){
-  Store.cases.clear();Hold.reset();
-  var all=await DB.all('cases'),bad=0,legacy=[],klar=new Array(all.length);
-  for(var gr=0;gr<all.length;gr+=300)await Promise.all(all.slice(gr,gr+300).map(function(r,x){var ix=gr+x;return r&&r.ct?Sec.dec(Sec.key,r).then(function(t){klar[ix]=t},function(){}):null}));
-  for(var i=0;i<all.length;i++){
-    var r=all[i];if(!r||!r.id)continue;
-    if(r.ct){try{var c=JSON.parse(klar[i]!==undefined?klar[i]:await Sec.dec(Sec.key,r));klar[i]=undefined;if(c&&c.id&&(KINDS[c.kind]||SCHEMA[c.type]||c.deleted))Store.cases.set(c.id,c);else if(c&&c.kind==='_hold')Hold.load(c);else if(c&&c.id&&typeof c.kind==='string'&&c.kind&&c.kind.charAt(0)!=='_')Hold.mem(c)}catch(e){bad++}}
-    else if(SCHEMA[r.type]||KINDS[r.kind]){Store.cases.set(r.id,r);legacy.push(r)}
-  }
-  legacy.forEach(function(c){Local.put(c)});
+  Store.cases.clear();Hold.reset();LF.leeren();
+  var bad=[],legacy=[];await datStart();
+  await DB.jeder('cases',async function(zz){
+    var klar=await Promise.all(zz.map(function(r){return r&&r.ct?Sec.dec(Sec.key,r).then(function(t){return t},function(){return null}):null}));
+    for(var i=0;i<zz.length;i++){var r=zz[i];if(!r||!r.id)continue;
+      if(r.ct){try{var c=JSON.parse(klar[i]);klar[i]=null;
+          if(c&&c.id&&(KINDS[c.kind]||SCHEMA[c.type]||c.deleted))Store.cases.set(c.id,c);else if(c&&c.kind==='_hold')Hold.load(c);else if(c&&c.id&&typeof c.kind==='string'&&c.kind&&c.kind.charAt(0)!=='_')Hold.mem(c);else continue;
+          LF.laden(r,c);
+          if(r.ct.length>60000&&DAT_ORTE[c.kind]&&DAT.an&&c.kind!=='bilbeleg'){await datAuslagern(c);legacy.push(c)}}catch(e){bad.push(r.id)}}
+      else if(SCHEMA[r.type]||KINDS[r.kind]){Store.cases.set(r.id,r);legacy.push(r)}}});
+  DAT.schlecht=bad.length;LF.start();
+  legacy.forEach(function(c){Local.put(c)});await Local.notholen();
   var mig=migrateOld();telMigrateAll();
   if(isAdmin())try{feiertageEnsure()}catch(e){}
   Auth.unlocked=true;Auth.last=Date.now();
@@ -350,7 +353,7 @@ async function afterUnlock(){
   try{if(await WD.check(false)){await lockApp('Dieses Gerät wurde wegen fehlendem Abgleich zurückgesetzt.');return}}catch(e){}
   S.view='home';S.tab=startReiter();S.stack=[];histInit();render();try{WD.renderWarn()}catch(e){}
   if(mig)toast(mig+(mig===1?' bisheriger Fall wurde':' bisherige Fälle wurden')+' in Kunden, Aufträge und Servicegänge übernommen.');
-  if(bad)toast(bad+' Einträge konnten nicht entschlüsselt werden.');
+  if(bad.length)toast(bad.length+' Einträge konnten nicht entschlüsselt werden.');
   try{backupReminder()}catch(e){}
   try{Compat.boot()}catch(e){}
   setTimeout(function(){exbCheck(true)},3500);
@@ -390,7 +393,8 @@ async function lockApp(reason){
   Auth.unlocked=false;
   closeDialog();Scan.cancel();if(Sig.who)Sig.close();try{QRS.stop()}catch(e){}
   $('#app').innerHTML='';var lzb=document.getElementById('lzBar');if(lzb)lzb.remove();
-  try{await Local.flushAll()}catch(e){}
+  try{await Local.flushAll();if(Local.offen.size)await Local.notlegen()}catch(e){}
+  Local.offen.clear();Local.stoer=null;spBalken();LF.leeren();DAT.an=false;DAT.da.clear();DAT.merk.clear();DAT.mn=0;DAT.url.forEach(function(u){URL.revokeObjectURL(u)});DAT.url.clear();
   Store.cases.clear();Hold.reset();Sec.key=Sec.syncKey=Sec.expKey=Sec.teamRaw=null;ASig.dropPriv();bilLockAll();Auth.user=null;LOCK.lehrling=null;S.view='home';S.stack=[];
   await renderLock();
   if(reason)toast(reason);
@@ -575,12 +579,11 @@ async function signSettings(s){if(ASig.priv)s.asig=await ASig.sign(canonSet(s))}
 async function signFg(a){if(ASig.priv&&a.freigabe)a.freigabe.sig=await ASig.sign(canonFg(a))}
 /* Löschen durch den Admin: unterschriebener Löschvermerk, wird abgeglichen */
 async function adminDel(r){var t={id:r.id,kind:r.kind,deleted:true,updatedAt:Math.max(Date.now(),(r.updatedAt||0)+1)};if(ASig.priv)t.asig=await ASig.sign(canonDel(t));Store.cases.set(r.id,t);Local.put(t);updateSyncBtns()}
-/* Beim Admin-Login: Bestehendes ohne Unterschrift (ältere Daten, neue Kunden der Benutzer) unterschreiben */
+/* Beim Admin-Login: Bestehendes ohne Unterschrift (Einstellungen, Benutzer) unterschreiben */
 async function adminAutoSign(){
   if(!ASig.priv)return;
   try{
     var st=Store.cases.get('settings');if(st&&!st.deleted&&!st.asig){await signSettings(st);touch(st,{now:true,meta:true})}
-    var ks=recs('kunde');for(var i=0;i<ks.length;i++){if(!ks[i].asig){await signKunde(ks[i]);touch(ks[i],{meta:true})}}
     var us=recs('benutzer');for(var j=0;j<us.length;j++){if(!us[j].asig){await signUser(us[j]);touch(us[j],{now:true})}}
   }catch(e){console.error(e)}
 }

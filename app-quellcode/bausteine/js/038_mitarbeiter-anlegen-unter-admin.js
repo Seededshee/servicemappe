@@ -93,20 +93,13 @@ async function srvFetch(q,opt,conf){var c=conf||srvConf();opt=opt||{};var h={'X-
   var ctl=typeof AbortController!=='undefined'?new AbortController():null,tm=ctl?setTimeout(function(){ctl.abort()},opt.timeout||60000):null;
   try{var r=await fetch(c.url+(c.url.indexOf('?')>=0?'&':'?')+q,{method:opt.method||'GET',body:opt.body,headers:h,cache:'no-store',signal:ctl?ctl.signal:undefined});
     if(!r.ok){var j=null;try{j=await r.json()}catch(e){}throw new Error(j&&(j.code||j.fehler)?String(j.code||j.fehler):'http '+r.status)}return r}finally{if(tm)clearTimeout(tm)}}
-function srvFehlerText(m){var T={zugang:'Der Zugangscode stimmt nicht.',einrichten:(isAdmin()?'Der Server ist noch nicht eingerichtet: Adresse und Zugangscode speichern, dann «Verbindung testen».':'Der Server ist noch nicht eingerichtet. Das macht der Admin an seinem Gerät.'),frist:'Die Einrichtung ist nur 3 Tage nach dem Hochladen der sync.php offen: sync.php nochmals hochladen.',ordner:'Auf dem Server fehlt das Schreibrecht.',groesse:'Ein Teil war zu gross für den Server.',fehlt:'Ein Paket fehlt auf dem Server.'};
+var SRV_TXT={};
+function srvFehlerText(m){var T=Object.assign({},SRV_TXT,{zugang:'Der Zugangscode stimmt nicht.',einrichten:(isAdmin()?'Der Server ist noch nicht eingerichtet: Adresse und Zugangscode speichern, dann «Verbindung testen».':'Der Server ist noch nicht eingerichtet. Das macht der Admin an seinem Gerät.'),frist:'Die Einrichtung ist nur 3 Tage nach dem Hochladen der sync.php offen: sync.php nochmals hochladen.',ordner:'Auf dem Server fehlt das Schreibrecht.',groesse:'Ein Teil war zu gross für den Server.',fehlt:'Ein Paket fehlt auf dem Server.'});
   return T[m]||(/fetch|network|abort/i.test(m)?'Der Server ist nicht erreichbar.':m)}
 function srvRuhig(){var a=document.activeElement;return !(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))&&!document.querySelector('#scrim h2')}
 async function srvAbgleich(still){if(SRV.busy||!Auth.unlocked||!Auth.user||!srvBereit())return null;SRV.busy=true;var tx=0,rx=0,ok=false;
   try{if(!(SyncLog.get().srv||{}).rx)SyncLog.add(SRV_DEV,'rx',0);   /* der Server bekommt keine Team-Übergabe */
-    var p=await QRS.pack('srv');
-    if(p.count||p.ann){var id=newId(),B=p.bytes,CH=4*1048576,n=Math.max(1,Math.ceil(B.length/CH));
-      for(var i=0;i<n;i++)await srvFetch('a=put&id='+encodeURIComponent(id)+'&i='+i+'&n='+n,{method:'POST',body:B.subarray(i*CH,Math.min(B.length,(i+1)*CH)),headers:{'Content-Type':'application/octet-stream'},timeout:300000});
-      lsSet('servicemappe.qrSent.srv',String(p.maxTs));tx=p.count;SyncLog.add(SRV_DEV,'tx',tx)}
-    for(var runde=0;runde<50;runde++){var nach=+lsGet('servicemappe.srvSeq')||0,L=await (await srvFetch('a=list&nach='+nach)).json();if(!Array.isArray(L)||!L.length)break;
-      for(var j=0;j<L.length;j++){var e=L[j];if(/^app-\d+$/.test(String(e.dev||''))){try{await appSrvEintrag(e)}catch(x){console.warn('App-Paket '+e.seq,x)}lsSet('servicemappe.srvSeq',String(e.seq));continue}if(e.dev!==Dev.id()){try{var buf=new Uint8Array(await (await srvFetch('a=get&seq='+e.seq,{timeout:300000})).arrayBuffer());var res=await QRS.unpack(buf);rx+=(res&&res.merged)||0}
-          catch(err){if(String(err&&err.message)!=='selbst')console.warn('Server-Paket '+e.seq,err)}}
-        lsSet('servicemappe.srvSeq',String(e.seq))}
-      if(L.length<200)break}
+    await srvPruefen();rx=await srvHolen();tx=await srvSenden();   /* siehe abgleich232 */
     try{await appSrvSenden()}catch(x){console.warn('App-Paket senden',x)}
     SyncLog.add(SRV_DEV,'rx',rx);ok=true;SRV.fehler='';SRV.letzt=Date.now();lsSet('servicemappe.srvLast',String(SRV.letzt));lsSet('servicemappe.srvInfo',JSON.stringify({tx:tx,rx:rx}));
     if(!still)toast('Server-Abgleich: '+tx+' gesendet, '+rx+' empfangen.')}
@@ -182,7 +175,8 @@ async function capAblegen(name,b64){
 var saveFileV149=saveFile;
 saveFile=async function(name,data,mime){if(!capNativ()||!capHat('Filesystem'))return saveFileV149.apply(this,arguments);
   var nm=capName(name);
-  try{var b64=await capB64(data,mime);
+  try{if(data instanceof Blob&&data.size>6e6&&await capAblegenBlob(nm,data)){capGespeichert=Date.now();return true}
+    var b64=await capB64(data,mime);
     if(await capAblegen(nm,b64)){capGespeichert=Date.now();return true}
     if(!capHat('Share')){toast('Die Datei liess sich nicht speichern.');return false}
     var uri=await capZwischen(nm,b64);

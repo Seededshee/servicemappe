@@ -133,6 +133,26 @@ async function main() {
     const d = sh('dumpsys shortcut ' + PKG); const n = (d.match(/ShortcutInfo \{id=(\w+)/g) || []).map(x => x.split('=')[1]); soll(new Set(n).size >= 3, 'Eingetragen: ' + [...new Set(n)].join(', '));
     sh(`am start -a ${PKG}.KURZ --es wert rechnung -n ${AKT}`); await warte(1500); soll(/Rechnung/.test(await text()), 'Kurzweg «Rechnung» öffnet das Fenster'); bild('kurzweg'); await zu();
   });
+  // Grosse Datenmengen: Fotos einzeln abgelegt, Backup stückweise geschrieben und gelesen, Absturz gleich nach einer Eingabe
+  const N = +(process.env.FOTOS || 400), PSS = () => { try { return sh('dumpsys meminfo | grep -i "servicemappe\\|sandboxed_process" | head -4').trim().replace(/\s+/g, ' ').slice(0, 200); } catch (e) { return ''; } };
+  const FOTOS = async ([ab, n]) => { const F = []; for (let f = 0; f < n; f++) { const b = new Uint8Array(150000); for (let o = 0; o < b.length; o += 65536) crypto.getRandomValues(b.subarray(o, Math.min(o + 65536, b.length))); F.push('data:image/jpeg;base64,' + b64e(b)); }
+    const k = newRec('kunde', { anrede: 'Frau', nachname: 'Foto' + ab, ort: 'Zürich' }); for (let i = 0; i < n; i += 5) newRec('auftrag', { nr: 'F-' + (ab + i), kundeId: k.id, art: 'reparatur', status: 'offen', docs: [], titel: 'Reparatur', anlagen: F.slice(i, i + 5).map((x, j) => ({ id: newId(), name: 'Foto ' + j, type: 'image/jpeg', at: Date.now(), data: x })) });
+    await Local.q; return Local.offen.size; };
+  const entsperren = async () => { await bis("typeof Auth!=='undefined'&&!!document.querySelector('#pw')", 180, 'Anmeldeseite'); await warte(2500); if (await js("!!document.querySelector('#fingerBtn')")) { sh('input keyevent 4'); await warte(1200); } await setz('#pw', PW); await js("document.querySelector('[data-act=\"unlock\"]').click()"); await bis('Auth.unlocked', 120, 'Passwort'); };
+  const neuStart = async () => { sh('am force-stop ' + PKG); await warte(1500); sh(`am start -n ${AKT}`); await seite(); };
+  await abschnitt('Viele Fotos', async () => {
+    await zu(); if (!(await js('Auth.unlocked'))) await entsperren(); let t0 = Date.now(); for (let i = 0; i < N; i += 50) soll((await js(FOTOS, [i, 50], 300)) === 0 || i % 100 > 0, `${i + 50} Fotos gespeichert (${((Date.now() - t0) / 1000).toFixed(0)} s)`); sag('  ' + PSS());
+    await neuStart(); t0 = Date.now(); await entsperren(); sag(`  Neu gestartet und angemeldet nach ${((Date.now() - t0) / 1000).toFixed(0)} s · ${PSS()}`);
+    soll(await js(async n => { let da = 0; for (const a of recs('auftrag')) for (const x of (a.anlagen || [])) if (/^Foto/.test(x.name) && (await datHolen(x.data)).length > 190000) da++; return da >= n; }, N, 300), `Alle ${N} Fotos lesbar`);
+  });
+  await abschnitt('Backup mit vielen Fotos', async () => {
+    let t0 = Date.now(); const r = await js(async () => { const b = await kombiPayload(allLive()); const ok = await saveFile('Backup_Probe.json', b, 'application/json'); return [ok, b.size, b.fotos]; }, undefined, 900); sag('  ' + JSON.stringify(r) + ` nach ${((Date.now() - t0) / 1000).toFixed(0)} s · ${PSS()}`); soll(r[0] && r[2] >= N, `Backup mit ${r[2]} Fotos geschrieben (${(r[1] / 1048576).toFixed(0)} MB)`); bild('backup');
+    t0 = Date.now(); const l = await js(async () => { const L = await cwListe(/^Backup_Probe.*\.json$/), f = L[0]; if (!f) return null; const d = await cwLesen(f), t = await bkText(d), k = JSON.parse(t); const e = await bkDateienLesen(d, k.dateien, true); return [f.size, d.size, k.count, k.dateien, e.n, e.ende]; }, undefined, 900); sag('  ' + JSON.stringify(l) + ` nach ${((Date.now() - t0) / 1000).toFixed(0)} s · ${PSS()}`);
+    soll(l && l[1] === r[1] && l[3] === r[2] && l[4] === r[2] && l[5], 'Backup wieder gelesen: vollständig');
+  });
+  await abschnitt('Absturz gleich nach der Eingabe', async () => {
+    for (const ms of [400, 250]) { await js(m => { const a = recs('auftrag')[0]; a.titel = 'getippt ' + m; touch(a); }, ms); await warte(ms); await neuStart(); await entsperren(); const t = await js("recs('auftrag')[0].titel"); soll(t === 'getippt ' + ms, `App ${ms} ms nach der Eingabe beendet: «${t}» ist da`); }
+  });
   sag(schlecht ? 'NICHT IN ORDNUNG: ' + schlecht : 'Alles in Ordnung');
 }
 main().catch(e => { schlecht++; sag('ABGEBROCHEN: ' + (e && e.stack || e)); bild('abbruch'); }).finally(() => { try { writeFileSync(AUS + '/logcat.txt', adb('logcat', '-d', '-t', '20000')); } catch (e) {} process.exit(schlecht ? 1 : 0); });
