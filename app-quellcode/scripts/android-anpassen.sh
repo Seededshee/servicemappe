@@ -28,10 +28,12 @@ if ! grep -q "com.google.mlkit:translate" "$G"; then
 fi
 grep -q "com.google.mlkit:translate" "$G" || { echo "ML Kit liess sich nicht eintragen ($G)."; exit 1; }
 echo "   ok: ML Kit Translate"
+# Für welche Prozessoren: 64 Bit (heute üblich) und 32 Bit (ältere und günstige Handys, manche Tablets und TV-Boxen); im Probelauf zusätzlich x86_64
+ABIS=${ABIS:-'"arm64-v8a", "armeabi-v7a"'}
 if ! grep -q "abiFilters" "$G" && grep -qE '^[[:space:]]*defaultConfig[[:space:]]*\{' "$G"; then
-  sed -i -E '0,/^([[:space:]]*)defaultConfig[[:space:]]*\{/s//&\n        ndk { abiFilters "arm64-v8a" }/' "$G"
+  sed -i -E "0,/^([[:space:]]*)defaultConfig[[:space:]]*\{/s//&\n        ndk { abiFilters $ABIS }/" "$G"
 fi
-grep -q 'abiFilters "arm64-v8a" }' "$G" && echo "   ok: nur 64-Bit-Handys (arm64-v8a)" || hinweis "abiFilters nicht gesetzt: APK bleibt gross."
+grep -q 'abiFilters "arm64-v8a", "armeabi-v7a"' "$G" && echo "   ok: Handys mit 64 und 32 Bit ($ABIS)" || hinweis "abiFilters nicht gesetzt: APK bleibt gross."
 # Programmteile (.so) gepackt in die APK legen: kleinerer Download, Android packt sie bei der Installation aus
 if ! grep -q "useLegacyPackaging" "$G" && grep -qE '^android[[:space:]]*\{' "$G"; then
   sed -i -E '0,/^android[[:space:]]*\{/s//&\n    packaging { jniLibs { useLegacyPackaging = true } }/' "$G"

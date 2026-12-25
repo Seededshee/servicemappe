@@ -37,7 +37,7 @@ jobs:
           npm install --no-audit --no-fund
           npx cap telemetry off || true
           npx cap add android
-          bash scripts/android-anpassen.sh
+          ABIS='"arm64-v8a", "armeabi-v7a", "x86_64"' bash scripts/android-anpassen.sh
           cd android && chmod +x gradlew && ./gradlew --no-daemon assembleDebug
 
       - name: Emulator starten
