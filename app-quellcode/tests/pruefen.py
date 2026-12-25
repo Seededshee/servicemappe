@@ -36,6 +36,7 @@ KLICK = "s=>{var e=[...document.querySelectorAll(s)].filter(x=>x.offsetParent)[0
 # Was einem Safari vor Version 16.4 fehlt (macOS 12, iPhone mit iOS 15), hier in Chrome weggenommen
 ALTES_SAFARI = r"""(()=>{const R=RegExp,schau=a=>{if(/\(\?<[!=]/.test(String(a[0] instanceof R?a[0].source:a[0])))throw new SyntaxError('Invalid regular expression: invalid group specifier name')};
   window.RegExp=new Proxy(R,{construct(t,a,n){schau(a);return Reflect.construct(t,a,n)},apply(t,x,a){schau(a);return t(...a)}});
+  for(const n of ['arrayBuffer','text','stream'])delete Blob.prototype[n];
   for(const n of ['CompressionStream','DecompressionStream','OffscreenCanvas','requestIdleCallback','cancelIdleCallback','structuredClone','BroadcastChannel','showDirectoryPicker','showSaveFilePicker','showOpenFilePicker'])try{delete window[n]}catch(e){}
   for(const [o,L] of [[Array.prototype,['at','findLast','findLastIndex','toSorted','toReversed','toSpliced','with']],[String.prototype,['at','isWellFormed','toWellFormed']],[Object,['hasOwn','groupBy']],[Promise,['withResolvers','try']],[AbortSignal,['timeout','any']],[Intl.Locale.prototype,['getWeekInfo']],[Crypto.prototype,['randomUUID']]])for(const k of L)try{delete o[k]}catch(e){}
   try{Object.defineProperty(Navigator.prototype,'locks',{get(){},configurable:true})}catch(e){}  WebAssembly.validate=()=>false})()"""
@@ -119,7 +120,7 @@ async def backup(neu):
     await h.pg.fill('#updRc', code); await h.tippe('[data-act="upd-go"]'); await h.warte("/Backup eingespielt/.test(document.body.innerText)"); await h.anmelden(); soll(await h.js(STAND) == ist, 'Auf dem neuen Gerät ist alles da: %d Kunden, %d Aufträge, %d Rechnungen' % (ist['kunden'], ist['auftraege'], len(ist['rechnungen'])))
 
 async def altes_safari(neu):
-    'Älteres Safari (nachgestellt): Die App startet, schreibt Rechnungen und tauscht Backups mit neuen Geräten'
+    'Ältere Browser (nachgestellt: Safari vor 16.4, Handys mit altem System-WebView): Die App startet, schreibt Rechnungen und tauscht Backups mit neuen Geräten'
     app = open(APP, encoding='utf-8').read(); soll('(?<!' not in app and '(?<=' not in app, 'Kein Suchmuster, an dem ein älteres Safari das ganze Programm ablehnt (siehe _rx)'); del app
     g = await neu(alt=True); await g.firma_gruenden(); soll(await g.js("(()=>{try{new RegExp('(?<!a)b');return 0}catch(e){return typeof CompressionStream+typeof structuredClone}})()") == 'undefinedundefined', 'Die App startet und eine Firma lässt sich gründen'); await g.beispiele()
     n = await g.js("async()=>{var a=recs('auftrag').filter(x=>x.rechnung&&(x.rechnung.positionen||[]).length)[0],b=await docBytes(await docCreateV180(a,'rechnung',null,false));return [String.fromCharCode(...b.slice(0,5)),b.length]}"); soll(n[0] == '%PDF-' and n[1] > 20000, 'Rechnung als PDF')

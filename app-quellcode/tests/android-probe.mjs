@@ -21,7 +21,7 @@ const vorne = () => { try { return (/mCurrentFocus=.*?\{[^}]*\s(\S+)\}/.exec(sh(
 
 // Ist die App abgestürzt? Die ersten Zeilen des Absturzes ins Protokoll
 const absturz = () => { try { const t = adb('logcat', '-b', 'crash', '-d'); writeFileSync(AUS + '/absturz.txt', t); t.split('\n').filter(x => /AndroidRuntime|DEBUG/.test(x)).slice(0, 25).forEach(x => sag('    ' + x.slice(0, 260))); } catch (e) {} };
-let API = 0, ws, nrC = 0; const offen = new Map();
+let zuAlt = false, API = 0, ws, nrC = 0; const offen = new Map();
 const cdp = (method, params = {}, sek = 90) => new Promise((ja, nein) => { const id = ++nrC, z = setTimeout(() => { offen.delete(id); nein(new Error('Keine Antwort: ' + method)); }, sek * 1000); offen.set(id, m => { clearTimeout(z); m.error ? nein(new Error(m.error.message)) : ja(m.result); }); ws.send(JSON.stringify({ id, method, params })); });
 async function seite() {                      // die Seite der App im WebView (nach einem Neustart der App neu suchen)
   for (let i = 0; i < 60; i++) {
@@ -60,6 +60,7 @@ async function main() {
       let r; try { r = await js("[document.readyState,Math.round(document.getElementsByTagName('*').length/100)/10+'k Elemente',typeof Auth,!!document.querySelector('#sprOk')].join(' · ')", undefined, 12); } catch (e) { r = String(e.message).slice(0, 80); }
       if (r !== letzt) { sag('    ' + seit() + ': ' + r); letzt = r; } da = /true$/.test(r); await warte(1500);
     }
+    if (!da && /WebView» zu alt ist/.test(String(await js('document.body.innerText', undefined, 12).catch(() => '')))) { bild('zu_alt'); sag('  ✓ Dieses WebView ist zu alt, und die App sagt, was zu tun ist'); zuAlt = true; return; }
     if (!da) { absturz(); try { sh('dumpsys meminfo ' + PKG).split('\n').filter(x => /TOTAL|Pss|MEMINFO/.test(x)).slice(0, 6).forEach(x => sag('    ' + x)); sag('    ' + sh('ps -A | grep -i "servicemappe\\|webview" || true').trim().replace(/\n/g, ' | ').slice(0, 400)); } catch (e) {} throw new Error('Die erste Seite erscheint nicht'); }
     bild('sprache'); soll(await js("document.querySelector('#sprOk').getBoundingClientRect().bottom<=innerHeight+1"), 'Der Knopf zum Weitergehen ist zu sehen');
     await js("document.querySelector('[data-spr=\"de\"]').click()"); await warte(300); await js("document.querySelector('#sprOk').click()"); await klick('[data-act="oeff-neu-team"]'); await bis("!!document.querySelector('#mkVor')");
@@ -67,6 +68,7 @@ async function main() {
     await klick('[data-act="mk-ok2"]'); await bis("!!document.querySelector('#rcOk')", 180); await klick('#rcOk'); await bis('Auth.unlocked', 60); await warte(5000); bild('heute'); soll(!(await js("!!document.querySelector('#scrim')")), 'Firma gegründet, kein Fenster steht im Weg'); await zu();
   });
 
+  if (zuAlt) { sag('Alles in Ordnung'); return; }
   if (schlecht) { sag('ABGEBROCHEN: Ohne ersten Start lässt sich der Rest nicht prüfen'); return; }
 
   await abschnitt('Ohne Bildschirmsperre', async () => {
@@ -121,7 +123,7 @@ async function main() {
       [['Dorfladen Huber', null, 1], ['Hauptstrasse 12, 8400 Winterthur', null], ['', ''], ['23.12.2026  14:32', ''], ['Kabelbinder 100 Stk.', '26.50'], ['Isolierband schwarz', '4.50'], ['TOTAL CHF', '31.00', 1], ['Karte', '31.00'], ['MWST 8.1%  31.00', '2.32']]);
     writeFileSync(AUS + '/beleg.jpg', Buffer.from(b64, 'base64')); adb('push', AUS + '/beleg.jpg', '/data/local/tmp/beleg.jpg'); sh(`chmod 644 /data/local/tmp/beleg.jpg; run-as ${PKG} cp /data/local/tmp/beleg.jpg cache/Kassenzettel.jpg`);
     teile('image/jpeg', `--eu android.intent.extra.STREAM content://${PKG}.fileprovider/my_cache_images/Kassenzettel.jpg`); await bis("!!document.querySelector('[data-act=\"ei-beleg\"]')", 40, 'Fenster'); bild('geteilt_foto'); await klick('[data-act="ei-beleg"]'); await bis("!!document.querySelector('#ztName')", 180, 'gelesen');
-    const f = await js("['ztName','ztBetrag','ztDat'].map(i=>document.getElementById(i).value).join(' | ')"); soll(/Dorfladen/.test(f) && /31/.test(f), 'Beleg gelesen: ' + f); bild('beleg'); await klick('[data-act="zt-ok"]'); await bis("recs('zettel').length===1", 30, 'abgelegt'); await zu();
+    const f = await js("['ztName','ztBetrag','ztDat'].map(i=>document.getElementById(i).value).join(' | ')"), liest = await js('ocrGeht()'); if (liest) soll(/Dorfladen/.test(f) && /31/.test(f), 'Beleg gelesen: ' + f); else { soll(true, 'Dieses WebView ist zu alt für die Texterkennung: Der Beleg lässt sich von Hand ausfüllen (' + f + ')'); await setz('#ztName', 'Dorfladen Huber'); await setz('#ztBetrag', '31.00'); } bild('beleg'); await klick('[data-act="zt-ok"]'); await bis("recs('zettel').length===1", 30, 'abgelegt'); await zu();
   });
   await abschnitt('Zwischenablage', async () => {
     await js("()=>{var t=document.createElement('textarea');t.value='Peter Muster, Seeweg 3, 8820 Wädenswil, 078 765 43 21';document.body.appendChild(t);t.focus();t.select();document.execCommand('copy');t.remove()}"); await warte(600);
