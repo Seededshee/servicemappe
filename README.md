@@ -33,13 +33,15 @@ Oberfläche, Kundendokumente, E-Mail- und SMS-Vorlagen, Messenger und Anleitunge
 
 Anklicken, der Download startet. Windows und Mac fragen beim ersten Öffnen nach, weil die App ohne gekauftes Zertifikat kommt; der ganze Quellcode liegt hier offen. Die App als HTML-Datei und ältere Stände: [Releases](../../releases).
 
-## 🆕 Neu in 2.30
+## 🆕 Neu in 2.31
 
-- **Belege vom Foto:** Kassenzettel und Rechnungen auf Papier liest die App selbst, auf dem Gerät, ohne KI und ohne Internet, in sieben Schriften. Auch für Spesen.
-- **Terminerinnerungen von selbst:** Kunden bekommen am Arbeitstag vorher eine E-Mail in ihrer Sprache. Zuerst ausgeschaltet.
-- **Alles in deiner Sprache:** auch Zeiterfassung, Spesen, Bilanz, Etiketten und Excel-Dateien, in allen 32 Sprachen.
+- **Schnell entsperren:** nach einer Pause genügt der Fingerabdruck (Android) oder ein kurzer PIN.
+- **Belege unterwegs:** + › Beleg, fotografieren, ablegen, später buchen oder gesammelt dem Treuhänder geben.
+- **Kurz-Rapport:** Arbeiten, Zeit, Material und Unterschrift auf einer Seite, danach gleich die Rechnung.
+- **Einfügen statt abtippen:** eine kopierte Nachricht oder das Foto einer Visitenkarte füllt den neuen Kunden aus, eine alte Rechnung die eigene Firma.
+- **Suche für alles** und ein ruhigerer Start: Funktionen und Anleitung direkt finden, eine kleine Liste «Noch einrichten». Firmen ohne MWST bekommen Rechnungen ohne MWST-Zeilen. Die Android-App startet jetzt auch auf älteren und günstigen Handys.
 
-Seit 2.28 und 2.29: Rechnungen und PDFs direkt per E-Mail senden, Buchhaltung mit Vorschlägen, Bankauszug (camt.053) einlesen, freiwillige KI für schwierige Belege.
+Seit 2.28 bis 2.30: Belege vom Foto lesen ohne KI und ohne Internet, Terminerinnerungen von selbst, Rechnungen direkt per E-Mail, Buchhaltung mit Vorschlägen, Bankauszug (camt.053).
 
 ## Was sie kann
 
@@ -66,9 +68,9 @@ Seit 2.28 und 2.29: Rechnungen und PDFs direkt per E-Mail senden, Buchhaltung mi
 
 ## Erster Start
 
-1. App öffnen › **Neues Team gründen** (auch wenn du allein arbeitest).
+1. App öffnen › **Neu anfangen** (allein oder mit Mitarbeitenden).
 2. **Wiederherstellungscode** auf Papier notieren. Mit ihm und einer Backup-Datei ist auf einem neuen Gerät alles wieder da; eine Hintertür gibt es nicht.
-3. Firmenangaben unter **Admin › Bilanz & Firma › Firma**; Daten aus dem bisherigen Programm unter **Admin › Umsteigen & Schnittstellen**.
+3. Firma eintragen, am schnellsten mit **Alte Rechnung einlesen**; Daten aus dem bisherigen Programm unter **Admin › Umsteigen & Schnittstellen**.
 4. Weitere Geräte: **Admin › Abgleich & Geräte**.
 
 ---
@@ -83,8 +85,8 @@ Business software for small and **new companies**: customers, orders, appointmen
 **Download:** [Android](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP.apk) · [Windows](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP-Setup.exe) · [Mac](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP-Mac.dmg) · [HTML file and older builds](../../releases) · [Guide (English)](anleitungen/sprachen/App-Anleitung_EN_English.pdf) · [guides in 32 languages](#-anleitungen--guides) · [video, 24 s (German)](https://github.com/Seededshee/servicemappe/raw/main/infos/Davids-APP_Video.mp4)
 <br><sub>The first time, Android asks to allow this source, Windows shows a blue warning (“More info” › “Run anyway”) and Mac needs “Open Anyway”: the app comes without a paid certificate, its whole source code is open here.</sub>
 
-**New in 2.30:** the app reads till receipts and paper invoices from a photo, on the device, without AI and without internet, in seven scripts; appointment reminders go out by themselves (off at first); internal PDFs and Excel files come in the language of the app. Since 2.28 and 2.29: documents sent straight from the app by email, bookkeeping with ready-made suggestions, bank statement import (camt.053).
+**New in 2.31:** after a break, a fingerprint (Android) or a short PIN is enough; photograph receipts on the road and book them later; work report with signature on one page, followed by the invoice; paste an address from a message or photograph a business card; the search also finds functions and the guide; companies without VAT get invoices without VAT lines. Since 2.28 to 2.30: receipts read from a photo without AI and without internet, automatic appointment reminders, documents sent straight from the app by email, bookkeeping with ready-made suggestions, bank statement import (camt.053).
 
-**First start:** open the app › **Create new team** (also if you work alone) › write down the recovery code (with it and a backup file, everything is back on a new device) › company details under **Admin › Balance sheet & company**.
+**First start:** open the app › **Start new** (alone or with staff) › write down the recovery code (with it and a backup file, everything is back on a new device) › enter your company, fastest with **Read an old invoice**.
 
 <sub>Gemeinfrei · public domain ([The Unlicense](LICENSE)) · fremde Bibliotheken: [rechtliches](infos/rechtliches/THIRD_PARTY_NOTICES.md) · Firmensoftware · KMU · Auftragsverwaltung · Rechnungsprogramm · QR-Rechnung · CRM · Zeiterfassung · offline · kostenlos · Open Source</sub>

@@ -18,4 +18,11 @@ function _rx(q,f){try{return new RegExp(q,f)}catch(e){var o='',i=0;
   if(!B.arrayBuffer)B.arrayBuffer=function(){return new Response(this).arrayBuffer()};
   if(!B.text)B.text=function(){return new Response(this).text()};
   if(!B.stream)B.stream=function(){return new Response(this).body}})();
+/* Abstände in Zeilen und Spalten (gap bei flex) kennt Chrome erst seit 84: Aus den eigenen Regeln entstehen dort gleichwertige Aussenabstände */
+window.addEventListener('load',function(){try{var f=document.createElement('div');f.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';f.appendChild(document.createElement('i'));f.appendChild(document.createElement('i'));document.body.appendChild(f);
+  var geht=f.scrollHeight>=1;f.remove();if(geht)return;
+  function lies(R,aus){[].forEach.call(R,function(x){if(x.type===4){var i=[];lies(x.cssRules,i);if(i.length)aus.push('@media '+x.media.mediaText+'{'+i.join('')+'}');return}
+    if(x.type!==1||!/flex/.test(x.style.display))return;var c=x.style.columnGap,r=x.style.rowGap,sp=/column/.test(x.style.flexDirection),um=/^wrap/.test(x.style.flexWrap);if(!/^[1-9]/.test(sp?r:c))return;
+    aus.push(x.selectorText.split(',').map(function(t){return t.trim()+(um&&!sp?'>*':'>*+*')}).join(',')+(sp?'{margin-top:'+r+'}':um?'{margin-inline-end:'+c+';margin-bottom:'+(r||c)+'}':'{margin-inline-start:'+c+'}'))})}
+  var A=['.btn>svg{margin-inline-end:8px}.dsec>h2::before{margin-inline-end:10px}.berwahl>.lab{margin-inline-end:10px}'];[].forEach.call(document.styleSheets,function(b){try{lies(b.cssRules,A)}catch(e){}});var st=document.createElement('style');st.textContent=A.join('\n');document.head.insertBefore(st,document.head.firstChild)}catch(e){}});
 

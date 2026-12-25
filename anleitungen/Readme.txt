@@ -1,4 +1,4 @@
-DAVID’S APP 2.30.0 – LIES MICH ZUERST
+DAVID’S APP 2.31.0 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -24,6 +24,26 @@ Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.31.0: SCHNELLER UND EINFACHER
+  Entsperren  Nach einer Pause genügt der Fingerabdruck (Android)
+              oder ein kurzer PIN. Einschalten: Einstellungen ›
+              Schnell entsperren. Das Passwort bleibt gültig.
+  Belege      + › «Beleg»: fotografieren, ablegen, später buchen.
+              Alle Belege auf einmal für den Treuhänder speichern.
+  Rapport     Arbeiten, Zeit, Material und Unterschrift auf einer
+              Seite, danach gleich die Rechnung. Das ausführliche
+              Formular bleibt.
+  Einfügen    Kopierte Nachricht oder Visitenkarte füllt den neuen
+              Kunden aus, eine alte Rechnung die eigene Firma.
+  Suche       Sie findet auch Funktionen und Stellen der Anleitung.
+  Start       «Heute» beginnt mit den Terminen von heute. Eine kleine
+              Liste «Noch einrichten» ersetzt viele Hinweise. Firmen
+              ohne MWST bekommen Rechnungen ohne MWST-Zeilen.
+  Android     Startet jetzt auch auf älteren und günstigen Handys: mit
+              altem «Android System WebView» und mit 32 Bit.
+  Behoben     Der orange Balken verdeckte die obere Leiste. Beim
+              ersten Start war «Weiter» nicht zu sehen.
 
 NEU IN 2.30.0: BELEGE VOM FOTO, ERINNERUNGEN VON SELBST
   Belege      Kassenzettel oder Rechnung fotografieren. Die App liest
@@ -541,18 +561,19 @@ IN 5 MINUTEN STARTKLAR
             Apple beglaubigt): Systemeinstellungen › Datenschutz &
             Sicherheit › «Dennoch öffnen», Passwort eingeben.
 
-2. App öffnen › «Neues Team gründen».
-   Name und Admin-Passwort eingeben (mind. 8 Zeichen, ein
+2. App öffnen › «Neu anfangen».
+   Name und Passwort eingeben (mind. 8 Zeichen, ein
    Grossbuchstabe, ein Sonderzeichen). Wer das tut, ist Admin.
 
 3. Den angezeigten Wiederherstellungscode auf Papier notieren.
 
-4. Oben «Noch keine eigenen Codes» › «Jetzt erzeugen».
+4. Für ein Team: Oben «Noch keine eigenen Codes» › «Jetzt erzeugen».
    Generalschlüssel und Wiederherstellungsschlüssel von Hand
    auf Papier notieren und sicher aufbewahren.
 
-5. Firma eintragen: Admin › Bilanz & Firma › Firma
-   (Name, Adresse, MWST, IBAN für die QR-Rechnung).
+5. Firma eintragen: auf «Heute» antippen (oder Admin › Bilanz &
+   Firma › Firma): Name, Adresse, MWST, IBAN für die QR-Rechnung.
+   Am schnellsten mit «Alte Rechnung einlesen».
    Ohne Firmenname und Adresse haben Rechnungen, Offerten und
    Rapporte keinen korrekten Absender; die App weist darauf hin.
    Daten aus dem bisherigen Programm übernehmen:

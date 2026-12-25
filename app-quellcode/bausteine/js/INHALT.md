@@ -96,7 +96,7 @@ Alle Dateien in `js/` ergeben hintereinander das Programm. Die Reihenfolge zähl
 - **`092_qr-codes-in-bildern-sicher-lesen.js`** (3 KB): QR-Codes in Bildern sicher lesen
 - **`093_buchhaltung-mit-vorschlaegen.js`** (25 KB): Buchhaltung mit Vorschlägen · Rechnung zerlegen (Rappen): Total, MWST, Erlös Dienstleistung und Ware · Vorgänge eines Auftrags · Alle Vorschläge · Buchen · Anzeige · Einstellungen · Klicks
 - **`094_belege-lesen-lieferantenrechnungen.js`** (89 KB): Belege lesen – Lieferantenrechnungen, Quittungen, Bankauszug · Kleine Helfer · QR-Codes verstehen · E-Rechnung (XML) · Text im PDF: nur, was eindeutig dasteht · Datei oder Foto einlesen · Lieferanten: Gelerntes und Stichworte · Formular «Beleg erfassen» · Bild und PDF zum Beleg (Tresor) · Offene Lieferantenrechnungen · Bankauszug · Kopf der Seite, Klicks
-- **`095_aeltere-browser.js`** (2 KB): Ältere Browser (Safari vor 16.4: macOS 12, iPhone mit iOS 15)
+- **`095_aeltere-browser.js`** (4 KB): Ältere Browser (Safari vor 16.4: macOS 12, iPhone mit iOS 15)
 - **`096_text-auf-fotos-lesen-ohne-ki.js`** (25 KB): Text auf Fotos lesen – ohne KI, ohne Internet · Der Arbeiter: läuft für sich, kennt nichts von der App · Aufruf aus der App · Spesen: Quittung fotografiert → Betrag, Datum und Geschäft stehen schon da
 - **`097_ki-fuer-quittungen.js`** (15 KB): KI für Quittungen (freiwillig, ab Werk aus) · Anfrage: eigene Leitung der App, sonst fetch · Beleg lesen · Einstellungen (nur dieses Gerät)
 - **`098_david-s-app-fuer-andere-geraete.js`** (6 KB): David’s APP für andere Geräte

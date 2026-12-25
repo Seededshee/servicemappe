@@ -1,3 +1,14 @@
+## Neu in 2.31.0
+- **Schnell entsperren:** Nach einer Pause genügt ein kurzer PIN (4 bis 8 Ziffern) statt des ganzen Passworts. Festlegen unter Einstellungen › Schnell entsperren. Nach einem Neustart der App braucht es wieder das Passwort. Danach geht es dort weiter, wo du warst.
+- **Belege unterwegs:** + › «Beleg»: fotografieren, kurz vergleichen, ablegen. Gebucht wird später, ein Beleg nach dem andern. Was Mitarbeitende privat auslegen, kommt zu ihren Spesen; doppelte Belege erkennt die App. «Für den Treuhänder speichern» gibt alle Belege mit einer Liste (Excel) als ZIP aus.
+- **Kurz-Rapport:** Arbeiten, Zeit, Material, Fotos und Unterschrift auf einer Seite, danach mit einem Tipp die Rechnung. Das ausführliche Formular bleibt («Ausführlich»).
+- **Einfügen statt abtippen:** Beim neuen Kunden füllt «Adresse einfügen» die Felder aus einer kopierten Nachricht aus, «Visitenkarte» aus einem Foto. Für die eigene Firma übernimmt «Alte Rechnung einlesen» Name, Adresse, IBAN und MWST-Nummer.
+- **Suche für alles:** Die Suche auf «Heute» findet auch Funktionen und Stellen der Anleitung, auch mit Alltagswörtern wie «Handy verloren» oder «Treuhänder».
+- **Ruhigerer Start:** Sprache und Währung sind nach dem Gerät vorgeschlagen. Statt fünf einzelner Hinweise gibt es eine kleine Liste «Noch einrichten». «Heute» beginnt mit den Terminen von heute und zeigt nur, was es gibt; im Auftrag steht der nächste Schritt zuoberst, leere Kästen sind Knöpfe unter «Dazu erfassen».
+- **Firmen ohne MWST:** Rechnungen, Kostenvoranschläge, Mahnungen und E-Rechnungen kommen ohne MWST-Zeilen. Wo ein Satz vorgeschrieben ist, schlägt die App ihn vor (z. B. § 19 UStG in Deutschland). Frühere Dokumente bleiben unverändert.
+- **Behoben:** Der orange Balken «Noch keine eigenen Codes» verdeckte die obere Leiste. Beim ersten Start war der Knopf zum Weitergehen nicht zu sehen. Das Unterschriftenfeld blieb nach einem Sprachwechsel bis zum Neustart in der alten Sprache.
+- Einfach darüber installieren, die Daten bleiben. Der Abgleich mit Geräten auf 2.26 bis 2.30 läuft weiter, die sync.php ist unverändert.
+
 ## Neu in 2.30.0
 - **Belege auf Papier lesen:** Kassenzettel oder Rechnung fotografieren genügt. Die App findet den Zettel auf dem Tisch, zieht ihn gerade, entfernt Schatten und trägt Geschäft, Datum, Nummer, Beträge und MWST-Sätze ein, dazu bar oder Karte. Das geschieht auf dem Gerät, ohne KI und ohne Internet. Sieben Schriften erkennt sie von selbst: lateinisch, kyrillisch, arabisch, Hindi, chinesisch, japanisch und thailändisch. Eingescannte PDFs gehen ebenso, und bei QR-Rechnungen kommen Datum, Nummer und MWST-Satz dazu. Bitte jede Angabe kurz mit dem Beleg vergleichen; was du berichtigst, merkt sich die App.
 - **Spesen:** Das Foto der Quittung füllt Betrag, Datum und Geschäft aus.

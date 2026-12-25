@@ -24,6 +24,11 @@ Wie bei jeder Internetverbindung sieht die Gegenstelle dabei die IP-Adresse.
 ## Kamera, Mikrofon, Dateien
 Die Kamera nur für Fotos, QR-Codes und Videos im Messenger, das Mikrofon nur für Sprachnachrichten und Videos. Dateien liest die App nur, wenn du sie auswählst. Den Text auf fotografierten Belegen erkennt sie auf deinem Gerät; kein Bild geht dafür hinaus.
 
+Was du aus einer anderen App teilst oder aus der Zwischenablage einfügst, liest sie erst, wenn du es dort antippst.
+
+## Fingerabdruck und PIN
+Schaltest du das schnelle Entsperren ein, prüft das Handy Fingerabdruck, Gesicht oder Bildschirmsperre selbst und meldet der App nur «ja» oder «nein». Die App bekommt den Fingerabdruck nie. Der PIN wird nicht gespeichert, nur ein daraus berechneter, verschlüsselter Schlüssel auf deinem Gerät.
+
 ## Löschen und mitnehmen
 Einträge löschst du in der App; Kundendaten lassen sich als Liste oder ZIP ausgeben. Wird die App entfernt oder das Gerät in der App zurückgesetzt, sind die Daten auf diesem Gerät weg. Darum vorher ein Backup machen.
 
@@ -64,6 +69,11 @@ As with any internet connection, the other side sees the IP address.
 
 ## Camera, microphone, files
 The camera is used only for photos, QR codes and videos in the messenger, the microphone only for voice messages and videos. The app reads files only when you select them. It recognises the text on photographed receipts on your device; no picture is sent anywhere for this.
+
+What you share from another app or paste from the clipboard is read only when you tap it there.
+
+## Fingerprint and PIN
+If you switch on quick unlock, the phone itself checks the fingerprint, face or screen lock and only tells the app “yes” or “no”. The app never receives the fingerprint. The PIN is not stored, only an encrypted key derived from it, on your device.
 
 ## Deleting and taking data with you
 You delete entries in the app; customer data can be exported as a list or ZIP file. If the app is removed, or the device is reset in the app, the data on that device is gone, so make a backup first.

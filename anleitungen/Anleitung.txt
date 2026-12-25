@@ -1,4 +1,4 @@
-DAVID’S APP 2.30.0 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.31.0 – AUSFÜHRLICHE ANLEITUNG
 ========================================
 Stand: 25. Dezember 2026
 
@@ -9,7 +9,7 @@ Inhalt
   4.  Installation auf Android
   5.  Installation auf Windows und Mac
   6.  Nutzung im Browser (ohne Installation)
-  7.  Erster Start: Team gründen
+  7.  Erster Start
   8.  Die Codes des Teams
   9.  Firma, Preise und Logo einrichten
   10. Mitarbeitende und weitere Geräte
@@ -234,22 +234,26 @@ Update in der App (ohne Neuinstallation):
      Darum hier besonders auf Backups achten.
 
 
-7. ERSTER START: TEAM GRÜNDEN
------------------------------
+7. ERSTER START
+---------------
 Beim allerersten Start ist die App leer. Wer sie zuerst öffnet,
-gründet das Team und wird Admin.
+wird Admin, auch wer allein arbeitet.
 
-  1. App öffnen. Es erscheint «Gerät einrichten».
-  2. «Neues Team gründen» tippen.
-  3. Vor- und Nachname eintragen und zweimal ein Admin-Passwort:
+  1. App öffnen. Sprache und Währung sind nach dem Gerät
+     vorgeschlagen; «Weiter».
+  2. «Neu anfangen» tippen.
+  3. Vor- und Nachname eintragen und zweimal ein Passwort:
      mindestens 8 Zeichen, ein Grossbuchstabe, ein Sonderzeichen.
-  4. «Admin einrichten». Die App zeigt deinen persönlichen
+  4. «Weiter». Die App zeigt deinen persönlichen
      Wiederherstellungscode (20 Zeichen). Aufschreiben oder
      ausdrucken, dann «Ist gesichert». Er setzt ein vergessenes
      Passwort neu und öffnet deine Backups (Kapitel 16).
   5. Fertig: Du bist als Admin angemeldet. Dieses Gerät ist
-     «Gerät 1», das Hauptgerät des Teams. Die Seite «Heute» zeigt
-     drei erste Schritte zum Abhaken (ab 2.27).
+     «Gerät 1», das Hauptgerät. Die Seite «Heute» zeigt drei erste
+     Schritte zum Abhaken. Was danach noch fehlt (IBAN, Preise,
+     schnelles Entsperren, Backup), steht in der kleinen Liste
+     «Noch einrichten» (ab 2.31): antippen und erledigen, oder mit
+     × weglegen.
 
 Zu einem bestehenden Team kommst du stattdessen über
 «Aus Backup wiederherstellen», «QR-Code vom Admin-Gerät» oder
@@ -302,6 +306,14 @@ legen.
   • Firma: Admin › Bilanz & Firma › Firma › «Bearbeiten»
     Firmenname, Adresse, Telefon, MWST-Satz, MWST-Nummer.
     Erscheint oben auf allen Formularen, Rechnungen und Briefen.
+    Schneller (ab 2.31): «Alte Rechnung einlesen». Eine eigene
+    Rechnung als PDF oder Foto wählen, die App übernimmt Name,
+    Adresse, IBAN und MWST-Nummer; kurz prüfen, speichern.
+  • Ohne MWST (ab 2.31): «Stellst du MWST in Rechnung?» › «Nein».
+    Neue Dokumente kommen dann ohne MWST-Zeilen. Verlangt das Land
+    einen Satz dafür (Deutschland, Österreich, Frankreich,
+    Italien, Belgien), schlägt die App ihn vor; er lässt sich
+    ändern. Frühere Dokumente bleiben, wie sie sind.
   • Ferientage pro Jahr: pro Person unter Admin › Mitarbeiter ›
     Arbeitszeit. Leer = der grau angezeigte Standard.
   • Euro-Umrechnung bei der Bezahlung (Kurs, Aufschlag bei
@@ -396,6 +408,19 @@ Sperren
   Handy: unter «Mehr»). Ohne Bedienung sperrt sie sich nach einigen
   Minuten selbst.
 
+Schnell entsperren (ab 2.31)
+  Einstellungen › Schnell entsperren.
+  • Android: Fingerabdruck, Gesicht oder die Bildschirmsperre des
+    Handys. Gilt auch nach einem Neustart der App. Wer dein Handy
+    entsperren kann, kommt dann auch in die App.
+  • iPhone, Computer und Handys ohne Bildschirmsperre: ein PIN mit
+    4 bis 8 Ziffern. Er gilt nach der automatischen Sperre, solange
+    die App offen bleibt. Nach fünf falschen Eingaben, nach «Jetzt
+    sperren» und nach einem Neustart braucht es das Passwort.
+  Das Passwort bleibt immer gültig. Jede Person schaltet es für sich
+  ein, auf jedem Gerät einmal. Danach geht es dort weiter, wo du
+  warst.
+
 Speichern
   Es gibt keinen Speichern-Knopf. Jede Eingabe wird sofort
   gespeichert, auch ohne Internet.
@@ -420,8 +445,16 @@ Zurück (ab 2.22.2)
 
 Startseite «Heute»
   Suche, Bereich (Alle, Laden, Service, Büro), «Läuft gerade»
-  (begonnene Servicegänge), Termine heute und morgen, Pendenzen
-  fürs Büro.
+  (begonnene Servicegänge), Termine heute und morgen, danach was
+  im Büro wartet: Kunden benachrichtigen, Anfragen, Rechnungen.
+  Ab 2.31 steht nur da, was es gibt. Arbeitest du allein, liegt
+  unter den Terminen zugeklappt «Meine Termine im Kalender», zum
+  Verschieben und Löschen.
+
+Suche (ab 2.31 für alles)
+  Die Suche auf «Heute» findet Kunden, Aufträge und Geräte, dazu
+  Funktionen der App und Stellen der Anleitung. Alltagswörter
+  genügen: «Handy verloren», «Treuhänder», «Drucker», «TWINT».
 
 Hilfe in der App
   Das kleine ? neben Texten erklärt, was gemeint ist.
@@ -443,6 +476,14 @@ dem Kunden, dann «Was ist los?»:
   • Erste Übersicht – unverbindliche Kostenschätzung
   • Aus Foto / Aus Datei – vorhandenes Auftragsblatt übernehmen
 Nur eine Rechnung? + › «Rechnung schreiben» (Kapitel 13).
+Ein Kassenzettel? + › «Beleg» (Kapitel 13).
+
+Aus anderen Apps (Android, ab 2.31)
+  • In WhatsApp, E-Mail oder Fotos auf «Teilen» › David’s APP: Aus
+    einer Nachricht wird ein neuer Kunde oder Auftrag, aus einem
+    Foto oder PDF ein Beleg oder eine Unterlage zum Auftrag.
+  • Lange auf das Symbol der App drücken: Beleg, neuer Auftrag oder
+    Rechnung direkt öffnen.
 
 Kunden
   Erst suchen (Name, Telefon, Adresse, Kunden-Nr.), dann anlegen.
@@ -452,6 +493,9 @@ Kunden
   Zahlungseinladung, im Laden «Auf Rechnung») geht erst, wenn beim
   Kunden ein Name oder eine Firma eingetragen ist. Bar oder mit
   Karte bezahlt lässt sich immer vermerken.
+  Einfügen statt abtippen (ab 2.31): «Adresse einfügen» liest Name,
+  Adresse, Telefon und E-Mail aus einer kopierten Nachricht oder
+  Signatur, «Visitenkarte» aus einem Foto. Kurz prüfen, speichern.
   Die Kundenkarte zeigt Kontakt, E-Mails und alle Aufträge.
   Pro Kunde wählbar: Sprache der Dokumente und E-Mails (alle
   fertigen Sprachen).
@@ -471,11 +515,17 @@ Der Auftrag
 
 Der Servicegang (digitales Formular)
   Vier Formulare:
-    – Service-Auftrag      (beim Kunden, wie das Papierformular)
+    – Service-Auftrag      (beim Kunden, kurz auf einer Seite)
     – Servicerapport       (beim Kunden, ausführlich)
     – Werkstattrapport     (Annahme und Rückgabe in der Werkstatt)
     – Installation und Übergabe (Anlage, Geräte, Netzwerk …)
-  Ablauf:
+  Kurz-Rapport (ab 2.31): Der Service-Auftrag öffnet sich als eine
+  Seite mit Arbeiten, Zeit, Material, Fotos und Unterschrift.
+  «Ist die Arbeit fertig?» beantworten, unterschreiben lassen,
+  abschliessen: Danach stehen «Rechnung» und «Rapport dem Kunden
+  senden» bereit. «Ausführlich» zeigt alle Abschnitte wie bisher;
+  die App merkt sich die Wahl.
+  Ablauf der ausführlichen Formulare:
     1. «Start» im Auftrag – die Uhr läuft.
     2. Abschnitt für Abschnitt ausfüllen; «Entfällt» für Unpassendes.
        Lieber wie auf Papier? «Stattdessen mit dem Formular».
@@ -750,6 +800,19 @@ Weitere Funktionen
   Auf Kundendokumenten steht immer der Firmenname, nie der Name
   eines Mitarbeiters.
 
+Belege unterwegs (ab 2.31, für alle)
+  + › «Beleg»: Kassenzettel oder Rechnung fotografieren, kurz
+  vergleichen, «Ablegen». Gebucht wird später.
+  • «Bezahlt?»: noch offen, mit Karte oder TWINT, bar aus der Kasse
+    oder privat ausgelegt. Privat Ausgelegtes von Mitarbeitenden
+    kommt zu ihren Spesen.
+  • Mehr › Belege zeigt alle abgelegten Belege. Einen Beleg, den es
+    schon gibt, erkennt die App.
+  • Buchen (Admin): Bilanz › Vorschläge › «Abgelegte Belege»:
+    antippen, Konto wählen, buchen.
+  • «Für den Treuhänder speichern»: alle Belege als ZIP mit einer
+    Liste (Excel). Dafür braucht es die Buchhaltung der App nicht.
+
 Buchhaltung mit Vorschlägen (ab 2.28, nur Admin)
   Admin › Bilanz & Firma › Bilanz. Beim ersten Mal ein eigenes
   Schlüsselwort festlegen; es schützt die Bücher zusätzlich.
@@ -966,6 +1029,12 @@ weg. Es gibt keine Kopie bei einem Anbieter.
   • Webseite und Shop (ab 2.18): Der eigene Webspace speichert nur
     Verschlüsseltes. Formulare verschlüsselt der Browser des
     Besuchers, Bestellungen die sync.php gleich beim Eingang.
+  • Schnell entsperren (ab 2.31): Auf Android hält der
+    Schlüsselspeicher des Handys den Schlüssel und gibt ihn erst
+    nach Fingerabdruck, Gesicht oder Bildschirmsperre frei. Der
+    Fingerabdruck selbst bleibt beim Handy, die App sieht ihn nie.
+    Der PIN gilt nur, solange die App offen ist, und höchstens fünf
+    falsche Eingaben lang.
   • Nach Arbeit im Admin-Bereich immer «Jetzt sperren».
 
 
