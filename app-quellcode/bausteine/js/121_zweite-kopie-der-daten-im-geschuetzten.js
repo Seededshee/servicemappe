@@ -157,9 +157,11 @@ function leerSagen(fehlt){var oft=!fehlt&&Date.now()-(+lsGet('davidsapp.leerAt')
   var t='<h2>Speicher fast voll</h2><p>Weil der Speicher dieses Geräts fast voll ist, hat das System die Daten der App gelöscht. Die App hat sie zurückgeholt.</p>'+(fehlt?'<p>Einige Fotos fehlen noch. Die App holt sie beim nächsten Abgleich, falls ein anderes Gerät oder dein Webspace sie hat.</p>':'')+
     '<p><b>Bitte Platz schaffen, zum Beispiel alte Videos oder Apps löschen, und danach ein Backup machen.</b></p><div class="foot"><button class="btn primary" data-act="dlg-close">Verstanden</button></div>';
   (function zeigen(n){if(!Auth.unlocked||document.querySelector('#scrim')){if(n<400)setTimeout(function(){zeigen(n+1)},1500);return}if(!oft){openDialog(t);lsSet('davidsapp.leerAt',String(Date.now()))}try{localStorage.removeItem('davidsapp.geholt')}catch(e){}try{audit('Das System hatte die Daten der App gelöscht (Speicher fast voll). Die App hat sie zurückgeholt.')}catch(e){}})(0)}
-/* Hinweis unter Admin › Abgleich & Geräte, wo es keine zweite Kopie gibt */
-var admGerHTMLV232k=admGerHTML;
-admGerHTML=function(){var h=admGerHTMLV232k.apply(this,arguments),t=KOP.stand!=='aus'||DB.ohne?'':NAT.da()?'Diese App für Windows oder Mac ist älter. Bitte einmal neu herunterladen und installieren: Dann führt sie eine zweite Kopie der Daten.':DB.fest?'':
-    'Ist der Speicher fast voll, darf der Browser die Daten der App löschen. Sicherer ist die App für Windows, Mac oder Android.';
+/* Hinweise, wo die zweite Kopie fehlt oder nicht ganz schützt: im Browser, und wenn diese Version nur als Update in einer älteren App läuft (leert
+   das System die Datenbank bei geschlossener App, beginnt die ältere App, und die kennt die Kopie noch nicht) */
+function kopAlt(){try{var b=bootInfo();return NAT.da()&&(KOP.stand==='aus'||(b.from==='store'&&b.fileBuild<353))?'Die installierte App ist älter als diese Version. Bitte einmal neu herunterladen und installieren: Erst dann schützt die zweite Kopie die Daten ganz.':''}catch(e){return ''}}
+var admGerHTMLV232k=admGerHTML,bootCardHTMLV232=bootCardHTML;
+bootCardHTML=function(){var h=bootCardHTMLV232.apply(this,arguments),t=kopAlt();return t?h+'<p class="hint kophint" style="margin:10px 0 0">'+t+'</p>':h};
+admGerHTML=function(){var h=admGerHTMLV232k.apply(this,arguments),t=kopAlt()||(KOP.stand!=='aus'||DB.ohne||DB.fest?'':'Ist der Speicher fast voll, darf der Browser die Daten der App löschen. Sicherer ist die App für Windows, Mac oder Android.');
   if(!t)return h;try{var d=document.createElement('div');d.innerHTML=h;var k=d.querySelector('.agcard');if(k){var p=document.createElement('p');p.className='hint kophint';p.style.margin='10px 0 0';p.textContent=t;k.appendChild(p)}return d.innerHTML}catch(e){return h}};
 
