@@ -22,7 +22,7 @@ const vorne = () => { try { return (/mCurrentFocus=.*?\{[^}]*\s(\S+)\}/.exec(sh(
 // Ist die App abgestürzt? Die ersten Zeilen des Absturzes ins Protokoll
 const absturz = () => { try { const t = adb('logcat', '-b', 'crash', '-d'); writeFileSync(AUS + '/absturz.txt', t); t.split('\n').filter(x => /AndroidRuntime|DEBUG/.test(x)).slice(0, 25).forEach(x => sag('    ' + x.slice(0, 260))); } catch (e) {} };
 let API = 0, ws, nrC = 0; const offen = new Map();
-const cdp = (method, params = {}) => new Promise((ja, nein) => { const id = ++nrC, z = setTimeout(() => { offen.delete(id); nein(new Error('Keine Antwort: ' + method)); }, 90000); offen.set(id, m => { clearTimeout(z); m.error ? nein(new Error(m.error.message)) : ja(m.result); }); ws.send(JSON.stringify({ id, method, params })); });
+const cdp = (method, params = {}, sek = 90) => new Promise((ja, nein) => { const id = ++nrC, z = setTimeout(() => { offen.delete(id); nein(new Error('Keine Antwort: ' + method)); }, sek * 1000); offen.set(id, m => { clearTimeout(z); m.error ? nein(new Error(m.error.message)) : ja(m.result); }); ws.send(JSON.stringify({ id, method, params })); });
 async function seite() {                      // die Seite der App im WebView (nach einem Neustart der App neu suchen)
   for (let i = 0; i < 60; i++) {
     try {
@@ -34,9 +34,9 @@ async function seite() {                      // die Seite der App im WebView (n
   }
   absturz(); throw new Error('Die App zeigt keine Seite');
 }
-const js = async (f, a) => {
+const js = async (f, a, sek) => {
   const code = typeof f === 'function' ? `(${f})(${a === undefined ? '' : JSON.stringify(a)})` : /^(async\s*)?\([\w\s,]*\)\s*=>/.test(f) ? `(${f})()` : f;
-  const r = await cdp('Runtime.evaluate', { expression: code, awaitPromise: true, returnByValue: true, userGesture: true }); if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception || {}).description || r.exceptionDetails.text); return r.result.value;
+  const r = await cdp('Runtime.evaluate', { expression: code, awaitPromise: true, returnByValue: true, userGesture: true }, sek); if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception || {}).description || r.exceptionDetails.text); return r.result.value;
 };
 const bis = async (f, sek = 60, was = '') => { for (let i = 0; i < sek * 2; i++) { try { const r = await js(f); if (r) return r; } catch (e) {} await warte(500); } throw new Error('Wartet vergeblich: ' + (was || f)); };
 const klick = async s => { await bis(`[...document.querySelectorAll(${JSON.stringify(s)})].some(x=>x.offsetParent)`, 60, s); await js(s => { const e = [...document.querySelectorAll(s)].filter(x => x.offsetParent)[0]; e.scrollIntoView({ block: 'center' }); e.click(); }, s); await warte(400); };
@@ -52,14 +52,22 @@ async function main() {
   try { sh('locksettings clear --old ' + PIN); } catch (e) {}
   API = +sh('getprop ro.build.version.sdk').trim();
   try { adb('logcat', '-G', '16M'); } catch (e) {}
-  tippText(['Close app', 'Wait']); sh(`am start -n ${AKT}`); await seite(); tippText(['Close app', 'Wait']);
+  if (API >= 34) tippText(['Close app', 'Wait']); sh(`am start -n ${AKT}`); await seite(); if (API >= 34) tippText(['Close app', 'Wait']);
 
   await abschnitt('Erster Start', async () => {
-    await bis("!!document.querySelector('#sprOk')", 120); bild('sprache'); soll(await js("document.querySelector('#sprOk').getBoundingClientRect().bottom<=innerHeight+1"), 'Der Knopf zum Weitergehen ist zu sehen');
+    const t0 = Date.now(), seit = () => ((Date.now() - t0) / 1000).toFixed(0) + ' s'; let letzt = '', da = false;
+    while (!da && Date.now() - t0 < 240000) {
+      let r; try { r = await js("[document.readyState,Math.round(document.getElementsByTagName('*').length/100)/10+'k Elemente',typeof Auth,!!document.querySelector('#sprOk')].join(' · ')", undefined, 12); } catch (e) { r = String(e.message).slice(0, 80); }
+      if (r !== letzt) { sag('    ' + seit() + ': ' + r); letzt = r; } da = /true$/.test(r); await warte(1500);
+    }
+    if (!da) { absturz(); try { sh('dumpsys meminfo ' + PKG).split('\n').filter(x => /TOTAL|Pss|MEMINFO/.test(x)).slice(0, 6).forEach(x => sag('    ' + x)); sag('    ' + sh('ps -A | grep -i "servicemappe\\|webview" || true').trim().replace(/\n/g, ' | ').slice(0, 400)); } catch (e) {} throw new Error('Die erste Seite erscheint nicht'); }
+    bild('sprache'); soll(await js("document.querySelector('#sprOk').getBoundingClientRect().bottom<=innerHeight+1"), 'Der Knopf zum Weitergehen ist zu sehen');
     await js("document.querySelector('[data-spr=\"de\"]').click()"); await warte(300); await js("document.querySelector('#sprOk').click()"); await klick('[data-act="oeff-neu-team"]'); await bis("!!document.querySelector('#mkVor')");
     for (const [s, w] of [['#mkVor', 'Petra'], ['#mkNach', 'Muster'], ['#mkPw', PW], ['#mkPw2', PW]]) await setz(s, w);
     await klick('[data-act="mk-ok2"]'); await bis("!!document.querySelector('#rcOk')", 180); await klick('#rcOk'); await bis('Auth.unlocked', 60); await warte(5000); bild('heute'); soll(!(await js("!!document.querySelector('#scrim')")), 'Firma gegründet, kein Fenster steht im Weg'); await zu();
   });
+
+  if (schlecht) { sag('ABGEBROCHEN: Ohne ersten Start lässt sich der Rest nicht prüfen'); return; }
 
   await abschnitt('Ohne Bildschirmsperre', async () => {
     const st = await js("async()=>{SCHN.stand=null;return await schnStand()}"); sag('  Stand: ' + JSON.stringify(st)); soll(st.geht === false, 'Ohne Bildschirmsperre bietet die App den PIN an');
