@@ -493,7 +493,7 @@ function shellHTML(o){
 }
 
 /* ---------- Startseite und Hauptbereiche ---------- */
-function homeSearchBox(t){return ['dash','alle','kunden','docs'].indexOf(t)>=0?'<label class="search topsearch"><span class="vh">Suchen</span>'+I.search+'<input id="q" type="search" placeholder="'+(t==='docs'?'Dokumente durchsuchen: Kunde, Auftrag, Titel …':'Kunde, Telefon, Adresse, Auftrag, Gerät, Datum …')+'" value="'+esc(S.q)+'" autocomplete="off"></label>':''}
+function homeSearchBox(t){return ['dash','alle','kunden','docs'].indexOf(t)>=0?'<label class="search topsearch"><span class="vh">Suchen</span>'+I.search+'<input id="q" type="search" placeholder="'+(t==='docs'?'Dokumente durchsuchen: Kunde, Auftrag, Titel …':t==='dash'?'Kunde, Auftrag oder Funktion suchen':'Kunde, Telefon, Adresse, Auftrag, Gerät, Datum …')+'" value="'+esc(S.q)+'" autocomplete="off"></label>':''}
 function renderHome(){
   var t=S.tab;if(!TITEL[t])t=S.tab='dash';
   $('#app').innerHTML=shellHTML({bar:topBar(TITEL[t],t==='dash'?tagLang(todayISO()):''),bnav:true,body:'<div class="page pg-'+t+'">'+homeSearchBox(t)+'<div id="homeBody"></div>'+(t==='dash'?copyrightHTML():'')+'</div>'});

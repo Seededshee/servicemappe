@@ -145,11 +145,11 @@ var reSplitNoetigV227=reSplitNoetig;reSplitNoetig=function(snap){return snap&&sn
 var reNrListeV227=reNrListe;reNrListe=function(a,re){return re&&re.direkt?[String(re.nr||'')]:reNrListeV227.apply(this,arguments)};
 var reWasV227=reWas;reWas=function(a){return istDirekt(a)&&String(a.titel||'').trim()?String(a.titel).trim():reWasV227.apply(this,arguments)};
 var briefDatenV227=briefDaten;
-briefDaten=function(a,re,t,st){var r=briefDatenV227.apply(this,arguments);if(!istDirekt(a)||(re&&re.betreff))return r;
+briefDaten=function(a,re,t,st){var r=briefDatenV227.apply(this,arguments);if(!briefNeutral(a)||(re&&re.betreff))return r;
   var ti=String(a.titel||'').trim();r.betreff=(aLang(a)==='en'?'Invoice ':t_('Rechnung '))+reNrMitKennung(re)+(ti?' · '+ti:'');return r};
 function satzFix(s){try{s=hrSatzFix(s)}catch(e){}try{s=trSatzFix(s)}catch(e){}return s}
 var briefVorschlagV227=briefVorschlag;
-briefVorschlag=function(a,re,t,st){if(!istDirekt(a)){var r=briefVorschlagV227.apply(this,arguments);return a&&a.vertragId?satzFix(r):r}
+briefVorschlag=function(a,re,t,st){if(!briefNeutral(a)){var r=briefVorschlagV227.apply(this,arguments);return a&&a.vertragId?satzFix(r):r}
   var k=kundeOf(a),en=aLang(a)==='en',qr=st.iban&&QRB.ibanValid(st.iban),p=[anredeZeile(k,DOCLG)+','],bis=fmtDate(faelligISO(re,st));
   if(en){p.push('Thank you very much for your order and for the trust you place in us.');
     p.push('For our services we invoice you CHF '+chf(t.total)+'. You will find the details on the following page'+(qr?', and the payment part with QR code at the bottom of the page':'')+'.'+(t.offen?' We will invoice individual items separately once the prices are confirmed.':''));
@@ -161,7 +161,7 @@ briefVorschlag=function(a,re,t,st){if(!istDirekt(a)){var r=briefVorschlagV227.ap
   return satzFix(p.join('\n\n'))};
 /* E-Mail zur Rechnung: ohne Titel kein «für …» */
 var rechnungMailTextV227=rechnungMailText;
-rechnungMailText=function(a,stf){if(stf||!istDirekt(a))return rechnungMailTextV227.apply(this,arguments);
+rechnungMailText=function(a,stf){if(stf||!briefNeutral(a))return rechnungMailTextV227.apply(this,arguments);
   settings();var k=kundeOf(a),re=ensureRechnung(a),st=settings(),t=totals(re),qr=st.iban&&QRB.ibanValid(st.iban),en=aLang(a)==='en',ti=String(a.titel||'').trim(),bis=fmtDate(faelligISO(re,st)),L=[anredeZeile(k,DOCLG)+',',''];
   if(en){L.push('Thank you very much for your order and for the trust you place in us. Please find attached our '+reNrWort(a,re,true)+(ti?' for '+ti:'')+' (CHF '+chf(t.total)+')'+(qr?'; the payment part with QR code is included in the PDF':'')+'.','');
     L.push('Thank you for your payment by '+bis+'.','','If you have any questions about the invoice, we are happy to help.','','Kind regards','')}

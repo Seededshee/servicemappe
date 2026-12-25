@@ -13,7 +13,7 @@ var ADM_TOP=['sprache','ma','auf','kun','geraete','rw','fin','produkte','auswert
 function admTileBtn(x){return '<button type="button" class="admtile" data-act="adm-tile" data-t="'+x.id+'"><span class="ati">'+(I[x.ic]||'')+'</span><span class="att"><b>'+esc(x.t)+'</b>'+(x.s?'<span class="ats">'+esc(x.s)+'</span>':'')+'</span>'+(x.n?'<i class="nb atn">'+x.n+'</i>':'')+'</button>'}
 function admDirBtn(id,L){var d=ADM_DIRS[id],n=L.reduce(function(s,x){return s+(+x.n||0)},0);
   return '<button type="button" class="admtile dir" data-act="adm-dir" data-d="'+id+'"><span class="ati">'+(I[d.ic]||'')+'</span><span class="att"><b>'+esc(d.t)+'</b><span class="ats">'+esc(L.map(function(x){return x.t}).join(' · '))+'</span></span>'+(n?'<i class="nb atn">'+n+'</i>':'')+'<span class="atdir">'+L.length+' Bereiche'+I.chevR+'</span></button>'}
-admTilesHTML=function(head,T){
+admTilesHTML=function(head,T){if(typeof SU!=='undefined')SU.T=T;
   var sub=S.admSub,t=sub?T.filter(function(x){return x.id===sub})[0]:null;
   if(t){var d=t.dir?ADM_DIRS[t.dir]:null;S.admDir=t.dir||null;
     return head+'<div class="admsub"><button type="button" class="btn admback" data-act="adm-back">'+I.back+esc(d?d.t:'Admin')+'</button><div class="admcrumb">'+(d?'<span>'+esc(d.t)+'</span>':'')+'<h2>'+esc(t.t)+'</h2></div></div>'+

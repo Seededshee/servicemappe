@@ -263,7 +263,7 @@ function renderAuftrag(){
   else if(s==='verlauf')body='<div class="card"><h2><span>Verlauf <span class="cnt">'+verlaufListe(a).length+'</span></span></h2><p class="hint" style="margin:0 0 8px">'+VERLAUF_KURZ+qh(VERLAUF_TIP)+'</p>'+verlaufFilterHTML(a,false)+verlaufHTML(a,0,false,true)+'</div>';
   else if(s==='vk')body=vkHTML(a);
   else if(s==='vorb')body=vorbHTML(a);
-  else body=auftragMetaHTML(a)+uebersichtHTML(a);
+  else body=aufOrdnen(auftragMetaHTML(a),uebersichtHTML(a));
   var right=auftragUhrHTML(a)+'<button class="iconbtn" data-act="a-menu" aria-label="Weitere Aktionen">'+I.more+'</button>';
   $('#app').innerHTML=shellHTML({bar:auftragKopfHTML(a,st,right),sub:subtabsHTML(a),body:'<div class="page wide asec-'+s+'">'+body+'</div>'});
   subtabsZeigen();
@@ -308,7 +308,7 @@ function naechsteSchritte(a){
   es.filter(function(e){return e.status==='geplant'}).sort(function(x,y){return (terminTs(x)||0)-(terminTs(y)||0)}).forEach(function(e){var t=terminTs(e),verp=t&&t<now;
     s(verp?'Der Termin vom '+esc(terminLabel(e))+' ist verpasst.':'Termin am '+esc(terminLabel(e))+'.',
       '<button class="btn'+(verp?'':' primary')+'" data-act="open-e" data-id="'+e.id+'">'+'Servicegang öffnen'+'</button>'+(verp?'<button class="btn" data-act="add-termin" data-type="'+e.type+'">Neuen Termin planen</button>':''),verp?'red':'')});
-  if(!closed&&!es.length&&istService(a))s('Noch kein Termin und kein Servicegang.','<button class="btn primary" data-act="sg-wahl" data-aid="'+a.id+'">'+I.plus+'Servicegang beginnen oder vorbereiten</button>');
+  if(!closed&&!es.length&&istService(a))s('Noch kein Termin und kein Servicegang.','<button class="btn primary" data-act="sg-wahl" data-aid="'+a.id+'">'+I.plus+'Servicegang beginnen oder planen</button>');
   if(!closed&&a.art==='bestellung'&&!bRows)s('Die Bestellung hat noch keine Artikel.','<button class="btn primary" data-act="asec" data-v="bestell">'+I.box+'Produkte wählen</button>','gold');
   if(!closed&&bRows){var bs=bestellStatus(b);
     if(bs==='ausstehend')s('Artikel beim Lieferanten bestellen.','<button class="btn" data-act="b-status" data-v="bestellt">Als bestellt markieren</button><button class="btn ghost" data-act="asec" data-v="bestell">Bestellung ansehen</button>','gold');

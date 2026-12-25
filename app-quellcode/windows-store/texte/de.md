@@ -34,16 +34,16 @@ Die App ist gemeinfrei, der ganze Quellcode ist offen. Sie ist ein Hilfsmittel u
 
 ## Neuigkeiten in dieser Version
 
-Belege auf Papier: Die App liest Kassenzettel und Rechnungen vom Foto oder Scan, auf dem Gerät, ohne KI und ohne Internet, in sieben Schriften. Terminerinnerungen gehen auf Wunsch von selbst an die Kunden, in ihrer Sprache. Zeiterfassung, Spesen, Bilanz, Etiketten und Excel-Dateien stehen in der Sprache der App. Aus den letzten Versionen: Rechnungen und jedes andere PDF direkt per E-Mail senden, Buchhaltung mit Vorschlägen, Bankauszug (camt.053) einlesen.
+Nach einer Pause genügt ein kurzer PIN statt des ganzen Passworts, und es geht dort weiter, wo du warst. Belege fotografieren oder als Datei ablegen und später buchen, alle auf einmal für den Treuhänder speichern. Arbeitsrapport mit Zeit, Material und Unterschrift auf einer Seite, danach gleich die Rechnung. Kunden aus einer kopierten Nachricht einfügen, die eigene Firma aus einer alten Rechnung einlesen. Die Suche findet auch Funktionen und die Anleitung. Firmen ohne MWST bekommen Rechnungen ohne MWST-Zeilen.
 
 ## Produktfeatures
 
 - Kundenkartei mit allen Aufträgen, Geräten, E-Mails und Dokumenten
-- Aufträge mit Terminen, Kalender, Status und Unterschrift auf dem Bildschirm
+- Aufträge mit Terminen, Kalender und Status; Arbeitsrapport mit Unterschrift auf einer Seite
 - Rechnungen, Offerten und Mahnungen als PDF, mit Schweizer QR-Zahlteil
 - Zahlungsabgleich mit der Bankdatei (camt.053 und camt.054)
 - Buchhaltung mit Vorschlägen, Bilanz und Erfolgsrechnung
-- Kassenzettel und Lieferantenrechnungen vom Foto, Scan oder PDF lesen, ohne Internet
+- Kassenzettel und Lieferantenrechnungen vom Foto, Scan oder PDF lesen, ohne Internet; für den Treuhänder als Paket mit Liste
 - E-Rechnung (UBL, ZUGFeRD, FatturaPA)
 - Eigenes E-Mail-Konto in der App: Rechnungen direkt senden, Kunden von selbst an Termine erinnern
 - Zeiterfassung, Spesen und Rollen für das Team

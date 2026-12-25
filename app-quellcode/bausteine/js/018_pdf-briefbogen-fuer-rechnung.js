@@ -23,7 +23,7 @@ async function letterDoc(lg,st,mail){if(lg&&lg!=='de')setDocLg(lg);
     var yy=ay-14;adresseZeilen(k).forEach(function(z){p.drawText(w.clean(z),{x:ax,y:yy,size:10.5,font:F.r,color:w.ink});yy-=13.5});w.y=w.H-98*mm};
   w.link=function(x,y,ww,hh,url){var c=doc.context,ref=c.register(c.obj({Type:'Annot',Subtype:'Link',Rect:[x,y,x+ww,y+hh],Border:[0,0,0],A:{Type:'Action',S:'URI',URI:PDFLib.PDFString.of(url)}})),key=PDFLib.PDFName.of('Annots'),ex=w.page.node.lookup(key);if(ex&&ex.push)ex.push(ref);else w.page.node.set(key,c.obj([ref]))};
   w.footLines=function(){return [w.clean([st.firma,st.kStrasse+' '+st.kHausnr,st.kPlz+' '+st.kOrt,'T '+st.telefon].join(' · ')),
-    w.clean((st.adresse2+(st.uid?(w.EN?' · VAT no. ':t_(' · MWST-Nr. '))+st.uid:'')+(w.mail?' · '+w.mail:'')+(st.web?' · '+st.web:'')).replace(/^\s*·\s*/,''))]};
+    w.clean((st.adresse2+(st.uid?mwUidWort(st,w.EN)+st.uid:'')+(w.mail?' · '+w.mail:'')+(st.web?' · '+st.web:'')).replace(/^\s*·\s*/,''))]};
   w.footer=function(skip){var n=w.pages.length,fl=w.footLines();w.pages.forEach(function(p,i){if(skip&&skip(i,n,p))return;
     p.drawLine({start:{x:w.L,y:18*mm},end:{x:w.R,y:18*mm},thickness:0.4,color:rgb(0.78,0.78,0.78)});
     p.drawText(fl[0],{x:w.L,y:14*mm,size:7,font:F.r,color:w.grey});p.drawText(fl[1],{x:w.L,y:10.5*mm,size:7,font:F.r,color:w.grey});
@@ -67,7 +67,7 @@ function pdfCalc(w,pos,t,o){
   function tot(l,v,b,it){w.need(18);var f=b?F.b:(it?F.i:F.r),vv=w.clean(v),ts=EL?RS:9.5;if(l)w.page.drawText(w.clean(l),{x:R-260,y:w.y,size:ts,font:f,color:w.ink});w.page.drawText(vv,{x:R-3-f.widthOfTextAtSize(vv,ts),y:w.y,size:ts,font:f,color:PC});w.y-=EL?15.5:15}
   function gapIf(need){if(w.y-12-need>=w.bottom)w.y-=12}
   function labourRabatt(){if(t.rabArb>0.004)tot((EN?'Discount on labour ':t_('Rabatt auf Arbeit '))+String(t.rabPct).replace('.',',')+' %','– '+chf(t.rabArb))}
-  var note=EN?'The total includes VAT of '+mwNoteTail(t,true)+(t.hasL&&t.hasP?' (devices and material CHF '+chf(t.mwst)+', services CHF '+chf(t.mwstLeist)+')':'')+'. '+(t.hasL?LEIST_NOTE_EN:''):
+  var note=mwOhneDoc(t)?mwSatzDoc():EN?'The total includes VAT of '+mwNoteTail(t,true)+(t.hasL&&t.hasP?' (devices and material CHF '+chf(t.mwst)+', services CHF '+chf(t.mwstLeist)+')':'')+'. '+(t.hasL?LEIST_NOTE_EN:''):
     t_('Im Total enthaltene MWST ')+mwNoteTail(t)+(t.hasL&&t.hasP?t_(' (Geräte und Material CHF ')+chf(t.mwst)+t_(', Leistungen CHF ')+chf(t.mwstLeist)+')':'')+'. '+(t.hasL?LEIST_NOTE:'');
   /* 1.71: Summenblock bleibt mit der letzten Zeile zusammen – nie eine Total-Zeile allein oben auf einer Seite, nie ein Tabellenkopf ohne Zeilen */
   var TAIL=new Map(),rab0=t.rabatt>0.004,RH=EL?15.5:15,nAuf=t.aufschlag>0.004?2:0,SFn=w.SF||1;
@@ -94,7 +94,7 @@ function pdfCalc(w,pos,t,o){
   if(kvz)kvr.forEach(row);
   prod.forEach(row);
   if(rab){labourBlock();w.y-=2;tot(EN?'Subtotal':t_('Zwischensumme'),chf(t.netto));tot((EN?'Discount ':t_('Rabatt '))+rateTxt(o.rabatt||0,EN)+' %','– '+chf(t.rabatt))}
-  if(prod.length||!leis.length){w.y-=2;tot(EN?'Net price devices and material':t_('Nettopreis Geräte und Material'),chf(t.exkl));if(t.aufschlag>0.004){tot((EN?'Material surcharge ':t_('Materialaufschlag '))+String(t.aufschlagPct).replace('.',',')+' %',chf(t.aufschlag));tot(EN?'Devices and material incl. surcharge':t_('Geräte und Material inkl. Aufschlag'),chf(t.matTot))}mwTotP(t,EN,tot)}
+  if((prod.length||!leis.length)&&!(mwOhneDoc(t)&&!(t.aufschlag>0.004))){w.y-=2;tot(EN?'Net price devices and material':t_('Nettopreis Geräte und Material'),chf(t.exkl));if(t.aufschlag>0.004){tot((EN?'Material surcharge ':t_('Materialaufschlag '))+String(t.aufschlagPct).replace('.',',')+' %',chf(t.aufschlag));tot(EN?'Devices and material incl. surcharge':t_('Geräte und Material inkl. Aufschlag'),chf(t.matTot))}mwTotP(t,EN,tot)}
   if(leis.length){if(rab)tot(EN?'Services (incl. VAT)':t_('Leistungen (inkl. MWST)'),chf(t.leist),false,true);else{w.y-=4;w.need(Math.min(leis.length*28,180)+60);labourBlock()}}
   w.onNewPage=prev;
   var _rd=Math.abs(t.rundung||0)>0.001;if(!(_rd&&(!leis.length||t.rabatt>0.004)))gapIf(120);if(_rd){w.need(18);tot('',(t.rundung<0?'– ':'')+chf(Math.abs(t.rundung)))   /* 1.72: Abzug ohne Bezeichnung */}w.need(58);w.page.drawLine({start:{x:R-260,y:w.y+11},end:{x:R,y:w.y+11},thickness:EL?0.6:0.8,color:EL?w.steD:w.ink});

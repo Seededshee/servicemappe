@@ -58,7 +58,8 @@ function kvCostSplit(w,zeilen,st,o){
   var ges=r2(cP.t.total+cD.t.total),mw=r2(cP.t.mwstTotal+cD.t.mwstTotal);
   w.need(44);w.page.drawLine({start:{x:w.R-260,y:w.y+11},end:{x:w.R,y:w.y+11},thickness:w.FS?0.6:0.8,color:w.FS?w.steD:w.ink});
   kvTotLine(w,o.totalLabel||(EN?'Total':t_('Total')),ges);w.y-=2;
-  w.para(EN?('The total includes VAT of '+mwNoteTailN([cP.t,cD.t],true,mw)+' (products CHF '+chf(cP.t.mwstTotal)+', services CHF '+chf(cD.t.mwstTotal)+'). '+LEIST_NOTE_EN):
+  if(mwOhneDoc(cP.t)&&mwOhneDoc(cD.t)){if(mwSatzDoc())w.para(mwSatzDoc(),7.8,{color:w.grey,lh:10.5})}
+  else w.para(EN?('The total includes VAT of '+mwNoteTailN([cP.t,cD.t],true,mw)+' (products CHF '+chf(cP.t.mwstTotal)+', services CHF '+chf(cD.t.mwstTotal)+'). '+LEIST_NOTE_EN):
     (t_('Im Total enthaltene MWST ')+mwNoteTailN([cP.t,cD.t],false,mw)+t_(' (Produkte CHF ')+chf(cP.t.mwstTotal)+t_(', Dienstleistungen CHF ')+chf(cD.t.mwstTotal)+'). '+LEIST_NOTE),7.8,{color:w.grey,lh:10.5});
 }
 

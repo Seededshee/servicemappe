@@ -577,7 +577,7 @@ if(typeof oeffNeuTeamHTML==='function'){var oeffNeuTeamHTMLV217=oeffNeuTeamHTML;
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act^="um-"]');if(!b||b.disabled)return;var act=b.getAttribute('data-act');
   ev.preventDefault();ev.stopPropagation();
   if(act==='um-open'){closeDialog();umAdminSeite('umstieg',null)}
-  else if(act==='um-firma'){closeDialog();umAdminSeite('firma','fin')}
+  else if(act==='um-firma'){closeDialog();if(isAdmin()&&typeof firmaDialog==='function'){FD=null;firmaDialog()}else umAdminSeite('firma','fin')}
   else if(act==='um-heute-weg'){lsSet(UM_HEUTE_K,'1');stay();toast('Ausgeblendet. Umsteigen bleibt im Admin ganz vorne.')}
   else if(act==='um-datei'){var fi=document.getElementById('umFile');if(fi)fi.click()}
   else if(act==='um-art'){closeDialog();umArtWahl(UM.d&&UM.d.art)}

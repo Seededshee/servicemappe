@@ -54,6 +54,8 @@ import com.getcapacitor.BridgeActivity;
  *    Offline-Übersetzung von Google Übersetzer). Ein Sprachpaket (ca. 30 MB) wird einmal geladen, danach ohne Internet.
  * 5. E-Mail ohne Server (2.22): Plugin «MailNetz», siehe unten.
  * 6. Kamera-Erlaubnis (2.22): «Ablage.appEinstellungen» öffnet die Einstellungen der App bei Android.
+ * 7. Schnell entsperren (2.31): Plugin «Schloss», siehe unten.
+ * 8. Teilen und Kurzbefehle (2.31): Plugin «Eingang», siehe unten.
  */
 public class MainActivity extends BridgeActivity {
 
@@ -69,6 +71,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AblagePlugin.class);
         registerPlugin(UebersetzerPlugin.class);
         registerPlugin(MailNetzPlugin.class);
+        registerPlugin(SchlossPlugin.class);
+        registerPlugin(EingangPlugin.class);
         super.onCreate(savedInstanceState);
         WebView wv = smWebView();
         if (wv == null) {
@@ -906,4 +910,397 @@ public class MainActivity extends BridgeActivity {
         }
     }
     // MAILNETZ-KERN-ENDE
+
+    // SCHLOSS-ANFANG
+    /**
+     * 7. Schnell entsperren (2.31): Plugin «Schloss». Der Zugang zur App wird mit einem Schlüssel verschlüsselt, der im
+     *    Schlüsselspeicher des Handys (Android Keystore) liegt und ihn nie verlässt. Android gibt ihn für jede Verwendung nur nach
+     *    Fingerabdruck, Gesicht oder (ab Android 11) Bildschirmsperre frei. Das verschlüsselte Paket speichert die App selbst;
+     *    ohne diesen Schlüssel ist es wertlos. Ab Android 9; auf älteren Handys gilt das Passwort.
+     */
+    @CapacitorPlugin(name = "Schloss")
+    public static class SchlossPlugin extends Plugin {
+
+        @PluginMethod
+        public void stand(PluginCall call) {
+            JSObject r = new JSObject();
+            boolean geht = false;
+            String art = "sperre";
+            try {
+                if (Build.VERSION.SDK_INT >= 28) {
+                    geht = SchlossKern.geht(getContext());
+                    art = SchlossKern.art(getContext());
+                }
+            } catch (Throwable e) {
+                geht = false;
+            }
+            r.put("geht", geht);
+            r.put("art", art);
+            call.resolve(r);
+        }
+
+        /** Einschalten: neuer Schlüssel, einmal bestätigen, Zugang verschlüsselt zurückgeben */
+        @PluginMethod
+        public void merken(final PluginCall call) {
+            final String daten = call.getString("daten", "");
+            if (Build.VERSION.SDK_INT < 28 || daten == null || daten.isEmpty()) {
+                call.reject("geht nicht");
+                return;
+            }
+            getActivity().runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        SchlossKern.verschluesseln(getActivity(), call, daten);
+                    } catch (Throwable e) {
+                        call.reject("fehler: " + e);
+                    }
+                }
+            });
+        }
+
+        /** Entsperren: bestätigen, Zugang entschlüsselt zurückgeben. «ungueltig»: Fingerabdrücke oder Bildschirmsperre wurden geändert. */
+        @PluginMethod
+        public void holen(final PluginCall call) {
+            if (Build.VERSION.SDK_INT < 28) {
+                call.reject("geht nicht");
+                return;
+            }
+            getActivity().runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        SchlossKern.entschluesseln(getActivity(), call);
+                    } catch (Throwable e) {
+                        call.reject("ungueltig: " + e);
+                    }
+                }
+            });
+        }
+
+        @PluginMethod
+        public void vergessen(PluginCall call) {
+            try {
+                java.security.KeyStore ks = java.security.KeyStore.getInstance("AndroidKeyStore");
+                ks.load(null);
+                ks.deleteEntry("davidsapp-schloss");
+            } catch (Exception e) {
+                // kein Schlüssel da
+            }
+            call.resolve();
+        }
+    }
+
+    @androidx.annotation.RequiresApi(28)
+    static final class SchlossKern {
+        private static final String NAME = "davidsapp-schloss";
+
+        private interface Weiter { void tun(javax.crypto.Cipher c) throws Exception; }
+
+        @SuppressWarnings("deprecation")
+        static boolean geht(android.content.Context x) {
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.hardware.biometrics.BiometricManager m = x.getSystemService(android.hardware.biometrics.BiometricManager.class);
+                return m != null && m.canAuthenticate(arten()) == android.hardware.biometrics.BiometricManager.BIOMETRIC_SUCCESS;
+            }
+            if (Build.VERSION.SDK_INT >= 29) {
+                android.hardware.biometrics.BiometricManager m = x.getSystemService(android.hardware.biometrics.BiometricManager.class);
+                return m != null && m.canAuthenticate() == android.hardware.biometrics.BiometricManager.BIOMETRIC_SUCCESS;
+            }
+            android.hardware.fingerprint.FingerprintManager f = x.getSystemService(android.hardware.fingerprint.FingerprintManager.class);
+            return f != null && f.isHardwareDetected() && f.hasEnrolledFingerprints();
+        }
+
+        static String art(android.content.Context x) {
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.hardware.biometrics.BiometricManager m = x.getSystemService(android.hardware.biometrics.BiometricManager.class);
+                if (m == null || m.canAuthenticate(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG)
+                    != android.hardware.biometrics.BiometricManager.BIOMETRIC_SUCCESS) {
+                    return "sperre";
+                }
+            }
+            android.content.pm.PackageManager p = x.getPackageManager();
+            boolean gesicht = p.hasSystemFeature("android.hardware.biometrics.face");
+            return gesicht && !p.hasSystemFeature("android.hardware.fingerprint") ? "gesicht" : "finger";
+        }
+
+        @androidx.annotation.RequiresApi(30)
+        private static int arten() {
+            return android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG
+                | android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL;
+        }
+
+        static void verschluesseln(android.app.Activity a, final PluginCall call, String daten) throws Exception {
+            javax.crypto.KeyGenerator g = javax.crypto.KeyGenerator.getInstance(
+                android.security.keystore.KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+            android.security.keystore.KeyGenParameterSpec.Builder b = new android.security.keystore.KeyGenParameterSpec.Builder(NAME,
+                android.security.keystore.KeyProperties.PURPOSE_ENCRYPT | android.security.keystore.KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(android.security.keystore.KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(android.security.keystore.KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setKeySize(256)
+                .setUserAuthenticationRequired(true);
+            if (Build.VERSION.SDK_INT >= 30) {
+                b.setUserAuthenticationParameters(0, android.security.keystore.KeyProperties.AUTH_BIOMETRIC_STRONG
+                    | android.security.keystore.KeyProperties.AUTH_DEVICE_CREDENTIAL);
+            }
+            g.init(b.build());
+            javax.crypto.SecretKey k = g.generateKey();
+            javax.crypto.Cipher c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+            c.init(javax.crypto.Cipher.ENCRYPT_MODE, k);
+            final byte[] klar = daten.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            fragen(a, call, c, new Weiter() {
+                @Override
+                public void tun(javax.crypto.Cipher c) throws Exception {
+                    byte[] ct = c.doFinal(klar);
+                    JSObject r = new JSObject();
+                    r.put("iv", Base64.encodeToString(c.getIV(), Base64.NO_WRAP));
+                    r.put("ct", Base64.encodeToString(ct, Base64.NO_WRAP));
+                    call.resolve(r);
+                }
+            });
+        }
+
+        static void entschluesseln(android.app.Activity a, final PluginCall call) throws Exception {
+            java.security.KeyStore ks = java.security.KeyStore.getInstance("AndroidKeyStore");
+            ks.load(null);
+            java.security.Key k = ks.getKey(NAME, null);
+            if (k == null) {
+                call.reject("ungueltig");
+                return;
+            }
+            byte[] iv = Base64.decode(call.getString("iv", ""), Base64.NO_WRAP);
+            final byte[] ct = Base64.decode(call.getString("ct", ""), Base64.NO_WRAP);
+            javax.crypto.Cipher c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+            c.init(javax.crypto.Cipher.DECRYPT_MODE, k, new javax.crypto.spec.GCMParameterSpec(128, iv));
+            fragen(a, call, c, new Weiter() {
+                @Override
+                public void tun(javax.crypto.Cipher c) throws Exception {
+                    JSObject r = new JSObject();
+                    r.put("daten", new String(c.doFinal(ct), java.nio.charset.StandardCharsets.UTF_8));
+                    call.resolve(r);
+                }
+            });
+        }
+
+        private static void fragen(android.app.Activity a, final PluginCall call, javax.crypto.Cipher c, final Weiter w) {
+            android.hardware.biometrics.BiometricPrompt.Builder b = new android.hardware.biometrics.BiometricPrompt.Builder(a)
+                .setTitle(call.getString("titel", "David’s APP"))
+                .setSubtitle(call.getString("text", "David’s APP"));
+            if (Build.VERSION.SDK_INT >= 30) {
+                b.setAllowedAuthenticators(arten());
+            } else {
+                b.setNegativeButton(call.getString("abbrechen", "Abbrechen"), a.getMainExecutor(), new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface d, int i) {
+                        call.reject("abbruch");
+                    }
+                });
+            }
+            if (Build.VERSION.SDK_INT >= 29) {
+                b.setConfirmationRequired(false);
+            }
+            b.build().authenticate(new android.hardware.biometrics.BiometricPrompt.CryptoObject(c), new android.os.CancellationSignal(), a.getMainExecutor(),
+                new android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
+                    @Override
+                    public void onAuthenticationSucceeded(android.hardware.biometrics.BiometricPrompt.AuthenticationResult r) {
+                        try {
+                            w.tun(r.getCryptoObject().getCipher());
+                        } catch (Throwable e) {
+                            call.reject("ungueltig: " + e);
+                        }
+                    }
+
+                    @Override
+                    public void onAuthenticationError(int code, CharSequence text) {
+                        call.reject("abbruch " + code + ": " + text);
+                    }
+                });
+        }
+    }
+
+    /**
+     * 8. Teilen und Kurzbefehle (2.31): Plugin «Eingang». Nimmt entgegen, was andere Apps an David’s APP senden («Teilen»:
+     *    Text, Bilder, PDF, Kontakte), und die Kurzbefehle am App-Symbol (gedrückt halten). Die App holt es nach dem Entsperren ab.
+     */
+    @CapacitorPlugin(name = "Eingang")
+    public static class EingangPlugin extends Plugin {
+        private static final String KURZ = "io.github.seededshee.servicemappe.KURZ";
+        private static final long HOECHSTENS = 30L * 1024 * 1024;
+        private final java.util.ArrayList<Object[]> wartet = new java.util.ArrayList<>();
+
+        @Override
+        public void load() {
+            nimm(getActivity().getIntent());
+        }
+
+        @Override
+        protected void handleOnNewIntent(Intent i) {
+            super.handleOnNewIntent(i);
+            nimm(i);
+        }
+
+        @SuppressWarnings("deprecation")
+        private void nimm(Intent i) {
+            try {
+                if (i == null || i.getAction() == null || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) {
+                    return;
+                }
+                String a = i.getAction();
+                synchronized (wartet) {
+                    if (KURZ.equals(a)) {
+                        wartet.add(new Object[]{"kurz", i.getStringExtra("wert"), null, null});
+                    } else if (Intent.ACTION_SEND.equals(a) || Intent.ACTION_SEND_MULTIPLE.equals(a)) {
+                        java.util.ArrayList<Uri> u = new java.util.ArrayList<>();
+                        if (Intent.ACTION_SEND.equals(a)) {
+                            Uri x = i.getParcelableExtra(Intent.EXTRA_STREAM);
+                            if (x != null) {
+                                u.add(x);
+                            }
+                        } else {
+                            java.util.ArrayList<Uri> l = i.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
+                            if (l != null) {
+                                u.addAll(l);
+                            }
+                        }
+                        CharSequence t = i.getCharSequenceExtra(Intent.EXTRA_TEXT);
+                        if (u.isEmpty() && t != null && t.length() > 0) {
+                            wartet.add(new Object[]{"text", t.toString(), i.getStringExtra(Intent.EXTRA_SUBJECT), null});
+                        }
+                        for (int n = 0; n < u.size() && n < 20; n++) {
+                            wartet.add(new Object[]{"datei", null, null, u.get(n)});
+                        }
+                    } else {
+                        return;
+                    }
+                }
+                getActivity().setIntent(new Intent(Intent.ACTION_MAIN));
+                getBridge().triggerWindowJSEvent("davidsapp-eingang");
+            } catch (Exception e) {
+                // Nichts Brauchbares dabei
+            }
+        }
+
+        /** Text aus der Zwischenablage, nur auf Tippen («Adresse einfügen»): {text} */
+        @PluginMethod
+        public void zwischenablage(PluginCall call) {
+            JSObject r = new JSObject();
+            String t = "";
+            try {
+                android.content.ClipboardManager m = (android.content.ClipboardManager) getContext().getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+                android.content.ClipData d = m == null ? null : m.getPrimaryClip();
+                if (d != null && d.getItemCount() > 0) {
+                    CharSequence x = d.getItemAt(0).coerceToText(getContext());
+                    if (x != null) {
+                        t = x.length() > 8000 ? x.subSequence(0, 8000).toString() : x.toString();
+                    }
+                }
+            } catch (Exception e) {
+                // Nichts da oder nicht lesbar: Dann fügt man von Hand ein
+            }
+            r.put("text", t);
+            call.resolve(r);
+        }
+
+        /** Alles abholen: {liste:[{art:'text',text,betreff},{art:'datei',name,mime,daten},{art:'kurz',wert}]} */
+        @PluginMethod
+        public void holen(PluginCall call) {
+            java.util.ArrayList<Object[]> l;
+            synchronized (wartet) {
+                l = new java.util.ArrayList<>(wartet);
+                wartet.clear();
+            }
+            JSArray aus = new JSArray();
+            for (Object[] x : l) {
+                JSObject o = new JSObject();
+                o.put("art", (String) x[0]);
+                if ("kurz".equals(x[0])) {
+                    o.put("wert", (String) x[1]);
+                } else if ("text".equals(x[0])) {
+                    o.put("text", (String) x[1]);
+                    o.put("betreff", x[2] == null ? "" : (String) x[2]);
+                } else {
+                    try {
+                        datei((Uri) x[3], o);
+                    } catch (Throwable e) {
+                        o.put("fehler", String.valueOf(e.getMessage()));
+                    }
+                }
+                aus.put(o);
+            }
+            JSObject r = new JSObject();
+            r.put("liste", aus);
+            call.resolve(r);
+        }
+
+        private void datei(Uri u, JSObject o) throws Exception {
+            ContentResolver cr = getContext().getContentResolver();
+            String name = "";
+            if ("file".equals(u.getScheme())) {
+                throw new Exception("Datei nicht lesbar");     // nur Inhalte, die eine andere App ausdrücklich freigibt
+            }
+            Cursor c = cr.query(u, new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null);
+            if (c != null) {
+                try {
+                    if (c.moveToFirst() && !c.isNull(0)) {
+                        name = c.getString(0);
+                    }
+                } finally {
+                    c.close();
+                }
+            }
+            InputStream in = cr.openInputStream(u);
+            if (in == null) {
+                throw new Exception("Datei nicht lesbar");
+            }
+            ByteArrayOutputStream b = new ByteArrayOutputStream();
+            try {
+                byte[] p = new byte[65536];
+                int n;
+                while ((n = in.read(p)) > 0) {
+                    b.write(p, 0, n);
+                    if (b.size() > HOECHSTENS) {
+                        throw new Exception("Datei zu gross");
+                    }
+                }
+            } finally {
+                in.close();
+            }
+            String m = cr.getType(u);
+            o.put("name", name);
+            o.put("mime", m == null ? "" : m);
+            o.put("daten", Base64.encodeToString(b.toByteArray(), Base64.NO_WRAP));
+        }
+
+        /** Kurzbefehle am App-Symbol, in der Sprache der App: {liste:[{id,kurz,lang}]} */
+        @PluginMethod
+        public void kurzwege(PluginCall call) {
+            try {
+                if (Build.VERSION.SDK_INT >= 25) {
+                    android.content.Context x = getContext();
+                    android.content.pm.ShortcutManager m = x.getSystemService(android.content.pm.ShortcutManager.class);
+                    java.util.ArrayList<android.content.pm.ShortcutInfo> l = new java.util.ArrayList<>();
+                    JSArray w = call.getArray("liste");
+                    for (int n = 0; m != null && w != null && n < w.length() && n < 4; n++) {
+                        org.json.JSONObject o = w.getJSONObject(n);
+                        String id = o.getString("id");
+                        Intent i = new Intent(KURZ, null, x, MainActivity.class).putExtra("wert", id);
+                        int bild = x.getResources().getIdentifier("kurz_" + id, "drawable", x.getPackageName());
+                        android.content.pm.ShortcutInfo.Builder b = new android.content.pm.ShortcutInfo.Builder(x, id)
+                            .setShortLabel(o.getString("kurz")).setLongLabel(o.optString("lang", o.getString("kurz"))).setIntent(i).setRank(n);
+                        if (bild != 0) {
+                            b.setIcon(android.graphics.drawable.Icon.createWithResource(x, bild));
+                        }
+                        l.add(b.build());
+                    }
+                    if (m != null) {
+                        m.setDynamicShortcuts(l);
+                    }
+                }
+            } catch (Exception e) {
+                // Kurzbefehle sind nur eine Abkürzung
+            }
+            call.resolve();
+        }
+    }
+    // SCHLOSS-ENDE
 }

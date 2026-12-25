@@ -34,7 +34,7 @@ L’app est dans le domaine public et son code source est entièrement ouvert. C
 
 ## Nouveautés de cette version
 
-Justificatifs papier : l’app lit les tickets de caisse et les factures à partir d’une photo ou d’un scan, sur l’appareil, sans IA et sans Internet, dans sept systèmes d’écriture. Sur demande, les rappels de rendez-vous partent d’eux-mêmes chez les clients, dans leur langue. Heures, frais, bilan, étiquettes et fichiers Excel sont dans la langue de l’app. Des dernières versions : envoi direct des factures et de tous les PDF par e-mail, comptabilité avec propositions, import du relevé bancaire (camt.053).
+Après une pause, un court code PIN suffit à la place du mot de passe complet, et vous reprenez là où vous étiez. Photographiez les justificatifs ou classez-les comme fichier et comptabilisez-les plus tard, ou enregistrez-les tous d’un coup pour le fiduciaire. Rapport de travail avec heures, matériel et signature sur une seule page, puis directement la facture. Collez un client depuis un message copié, faites lire votre entreprise depuis une ancienne facture. La recherche trouve aussi les fonctions et le guide. Les entreprises sans TVA obtiennent des factures sans lignes de TVA.
 
 ## Caractéristiques du produit
 

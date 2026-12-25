@@ -51,7 +51,7 @@ fi
 echo "3. Startbild"
 find "$RES" -name 'splash.png' -delete
 for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do mkdir -p "$RES/drawable-$d"; cp android-res/drawable-$d/app_splash_logo.png "$RES/drawable-$d/"; done
-mkdir -p "$RES/drawable"; cp android-res/drawable/splash.xml "$RES/drawable/splash.xml"
+mkdir -p "$RES/drawable"; cp android-res/drawable/splash.xml android-res/drawable/kurz_*.xml "$RES/drawable/"   # Startbild und Symbole der Kurzbefehle
 S=$RES/values/styles.xml
 if [ -f "$S" ] && grep -q 'parent="Theme.SplashScreen"' "$S" && grep -q '@drawable/splash</item>' "$S"; then
   grep -q 'windowSplashScreenBackground' "$S" || sed -i -E 's|^([[:space:]]*)(<item name="android:background">@drawable/splash</item>)|\1\2\n\1<item name="windowSplashScreenBackground">@color/ic_launcher_background</item>|' "$S"
@@ -66,6 +66,8 @@ recht 'android.hardware.camera"' '<uses-feature android:name="android.hardware.c
 recht 'android.permission.RECORD_AUDIO"' '<uses-permission android:name="android.permission.RECORD_AUDIO" />'   # Messenger: Sprachnotizen, Videos mit Ton
 recht 'MODIFY_AUDIO_SETTINGS' '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />'
 recht 'android.hardware.microphone"' '<uses-feature android:name="android.hardware.microphone" android:required="false" />'
+recht 'USE_BIOMETRIC' '<uses-permission android:name="android.permission.USE_BIOMETRIC" />'   # Schnell entsperren (Plugin «Schloss»)
+recht 'USE_FINGERPRINT' '<uses-permission android:name="android.permission.USE_FINGERPRINT" android:maxSdkVersion="28" />'
 recht 'WRITE_EXTERNAL_STORAGE' '<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />'
 recht 'READ_EXTERNAL_STORAGE' '<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29" />'
 if grep -q 'android:allowBackup=' "$MAN"; then sed -i -E 's|android:allowBackup="[^"]*"|android:allowBackup="false"|' "$MAN"
@@ -73,6 +75,24 @@ else sed -i 's|<application|<application\n        android:allowBackup="false"|' 
 mkdir -p "$RES/xml"; cp android-res/xml/data_extraction_rules.xml "$RES/xml/"
 grep -q 'android:dataExtractionRules' "$MAN" || sed -i 's|<application|<application\n        android:dataExtractionRules="@xml/data_extraction_rules"|' "$MAN"
 grep -q 'requestLegacyExternalStorage' "$MAN" || sed -i 's|<application|<application\n        android:requestLegacyExternalStorage="true"|' "$MAN"
+
+echo "4b. Teilen: Text, Bilder, PDF und Kontakte aus anderen Apps annehmen (Plugin «Eingang»)"
+if ! grep -q 'android.intent.action.SEND"' "$MAN"; then
+  python3 - "$MAN" <<'PY' || hinweis "Teilen liess sich nicht eintragen."
+import re, sys
+p = sys.argv[1]; s = open(p, encoding='utf-8').read()
+m = re.search(r'<activity\b[^>]*android:name="[^"]*MainActivity"[\s\S]*?</activity>', s)
+if not m: sys.exit(1)
+daten = lambda L: ''.join('                <data android:mimeType="%s" />\n' % x for x in L)
+neu = lambda a, L: ('            <intent-filter>\n                <action android:name="android.intent.action.%s" />\n'
+                    '                <category android:name="android.intent.category.DEFAULT" />\n%s            </intent-filter>\n') % (a, daten(L))
+t = m.group(0); i = t.rindex('</activity>'); i = t.rfind('\n', 0, i) + 1
+t = t[:i] + neu('SEND', ['text/plain', 'text/x-vcard', 'text/vcard', 'image/*', 'application/pdf']) + neu('SEND_MULTIPLE', ['image/*', 'application/pdf']) + t[i:]
+s = s[:m.start()] + t + s[m.end():]
+open(p, 'w', encoding='utf-8').write(s)
+PY
+fi
+grep -q 'android.intent.action.SEND"' "$MAN" && echo "   ok: Teilen" || hinweis "Teilen fehlt im Manifest."
 
 echo "5. Text in 100 % und Ränder (Statusleiste, Handytasten) an die App melden"
 MA=$(find "$A/src/main/java" -name MainActivity.java 2>/dev/null | head -1)
@@ -86,7 +106,7 @@ else
 fi
 
 echo "6. Kontrolle"
-for x in 'android:allowBackup="false"' 'android:dataExtractionRules' 'android.permission.CAMERA' 'android.permission.RECORD_AUDIO' 'android.permission.INTERNET'; do
+for x in 'android:allowBackup="false"' 'android:dataExtractionRules' 'android.permission.CAMERA' 'android.permission.RECORD_AUDIO' 'android.permission.USE_BIOMETRIC' 'android.permission.INTERNET'; do
   grep -q "$x" "$MAN" && echo "   ok: $x" || hinweis "fehlt im Manifest: $x"; done
 [ -f "$RES/mipmap-xxxhdpi/ic_launcher_foreground.png" ] && echo "   ok: App-Symbol" || hinweis "App-Symbol fehlt"
 [ -z "$(find "$RES" -name 'splash.png')" ] && echo "   ok: Startbild" || hinweis "alte splash.png gefunden"

@@ -38,6 +38,12 @@ async def main(lg):
           return out}""")
         await pg.wait_for_timeout(200)
         await pg.pdf(path=D+'/ANLT_%s.pdf'%lg,prefer_css_page_size=True,print_background=True)
+        # Text je Seite und Überschrift für die Suche der App (anlS_xx): [Seite, Überschrift, Absatz]
+        txt=await pg.evaluate("""()=>{var out=[];document.querySelectorAll('.pg').forEach(function(pg,i){var h='';var tl=pg.querySelector('h1,h2');if(tl)h=tl.innerText;
+          pg.querySelectorAll('h1,h2,h3,h4,p,li,td,.k,.box').forEach(function(e){if(/^H[1-4]$/.test(e.tagName)){h=e.innerText.replace(/\\s+/g,' ').trim();return}
+            if(e.closest('.ft')||(e.classList.contains('box')&&e.querySelector('p,li,h3'))||(e.tagName==='LI'&&e.querySelector('p'))||(e.classList.contains('k')&&e.closest('p,li,td')))return;
+            var t=e.innerText.replace(/\\s+/g,' ').trim();if(t.length>12)out.push([i+1,h,t])})});return out}""")
+        open(D+'/ANLS_%s.json'%lg,'w').write(__import__('json').dumps(txt,separators=(',',':'),ensure_ascii=False))
         open(D+'/ANLT_%s.json'%lg,'w').write(__import__('json').dumps(lage,separators=(',',':')))
         await b.close()
 asyncio.run(main(sys.argv[1]))

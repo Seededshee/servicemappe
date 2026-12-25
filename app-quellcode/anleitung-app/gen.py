@@ -57,7 +57,7 @@ body{font-family:I,'DejaVu Sans',sans-serif;color:#0c2a2f;-webkit-print-color-ad
 .ft{position:absolute;bottom:28pt;left:43pt;right:43pt;border-top:0.6pt solid #d5e3e5;padding-top:9pt;font-size:7pt;color:#6b8a8e;display:flex;justify-content:space-between}
 .ft b{color:#0e5f69;font-weight:600}
 h1{font-size:23pt;font-weight:700;letter-spacing:-0.2pt;margin-top:74pt;line-height:1.15}
-.lead{font-size:10.5pt;color:#385859;line-height:1.6;margin-top:6pt;max-width:440pt}
+.lead{font-size:10.5pt;color:#385859;line-height:1.6;margin-top:6pt;max-width:500pt}
 h3{font-size:11.5pt;font-weight:700;margin:0 0 7pt}
 p,li{font-size:9.6pt;line-height:1.55}
 ul{padding-left:12pt;margin:0}ul li{margin-bottom:3.5pt}
@@ -158,7 +158,8 @@ def build(L, v):
     # 3
     b = title(L, 'p3') + two_shots(3, L['p3_cap'])
     b += '<div class="abs" id="r3" style="left:373pt;top:159pt;width:179pt">%s%s%s</div>' % (ol(L['p3_steps']), box(L, 'ACHTUNG', L['p3_achtung']), box(L, 'TIPP', L['p3_tipp']))
-    b += '<div class="abs" data-after="r3" style="left:43pt;top:668pt;width:245pt"><h3>%s</h3><p>%s</p></div><div class="abs" data-after="r3" style="left:307pt;top:668pt;width:245pt"><h3>%s</h3><p>%s</p></div>' % (
+    # Unter den Bildern ist Platz: beide Erklärungen dort, nicht unter der rechten Spalte
+    b += '<div class="abs" style="left:43pt;top:478pt;width:308pt"><h3>%s</h3><p>%s</p><h3 style="margin-top:14pt">%s</h3><p>%s</p></div>' % (
         md(L['p3_h1']), md(L['p3_t1']), md(L['p3_h2']), md(L['p3_t2']))
     P.append(page(L, v, 3, 'sec_grund', b))
     # 4
@@ -171,19 +172,21 @@ def build(L, v):
     b = title(L, 'p5') + two_shots(5, L['p5_cap'])
     b += '<div class="abs" id="r5" style="left:373pt;top:155pt;width:179pt"><h3>%s</h3><p style="margin-bottom:6pt">%s</p>%s%s</div>' % (
         md(L['p5_h']), md(L['p5_p']), ul(L['p5_li']), box(L, 'MERKE', L['p5_merke']))
-    b += '<div class="abs" data-after="r5" style="left:43pt;top:543pt;width:250pt"><h3>%s</h3>%s</div>' % (md(L['p5_h2']), ol(L['p5_steps']))
-    b += '<div class="abs" data-after="r5" style="left:307pt;top:543pt;width:245pt"><h3>%s</h3><p>%s</p>%s</div>' % (md(L['p5_h3']), md(L['p5_p3']), box(L, 'TIPP', L['p5_tipp']))
+    b += '<div class="abs" style="left:43pt;top:486pt;width:308pt"><h3>%s</h3>%s<h3 style="margin-top:14pt">%s</h3><p>%s</p>%s</div>' % (
+        md(L['p5_h2']), ol(L['p5_steps']), md(L['p5_h3']), md(L['p5_p3']), box(L, 'TIPP', L['p5_tipp']))
     P.append(page(L, v, 5, 'sec_grund', b))
     # 6
     b = title(L, 'p6') + two_shots(6, L['p6_cap'], top=143)
-    b += '<div class="abs" style="left:373pt;top:140pt;width:179pt"><h3>%s</h3>%s<h3 style="margin-top:10pt">%s</h3><p>%s</p><h3 style="margin-top:10pt">%s</h3><p>%s</p><h3 style="margin-top:10pt">%s</h3>%s%s</div>' % (
-        md(L['p6_h1']), ol(L['p6_steps']), md(L['p6_h2']), md(L['p6_p2']), md(L['p6_h3']), md(L['p6_p3']), md(L['p6_h4']), ul(L['p6_li']), box(L, 'ACHTUNG', L['p6_achtung']))
+    b += '<div class="abs" style="left:373pt;top:140pt;width:179pt"><h3>%s</h3>%s<h3 style="margin-top:10pt">%s</h3><p>%s</p><h3 style="margin-top:10pt">%s</h3><p>%s</p><h3 style="margin-top:10pt">%s</h3>%s</div>' % (
+        md(L['p6_h1']), ol(L['p6_steps']), md(L['p6_h2']), md(L['p6_p2']), md(L['p6_h3']), md(L['p6_p3']), md(L['p6_h4']), ul(L['p6_li']))
+    b += '<div class="abs" style="left:43pt;top:492pt;width:308pt">%s</div>' % box(L, 'ACHTUNG', L['p6_achtung'])
     P.append(page(L, v, 6, 'sec_grund', b))
     # 7
     rows = ''.join('<tr><td>%s</td><td><b>%s</b></td></tr>' % (md(a), md(c)) for a, c in L['p7_rows'])
     b = title(L, 'p7') + two_shots(7, L['p7_cap'])
-    b += '<div class="abs" style="left:373pt;top:155pt;width:179pt"><table class="t"><tr><th style="width:55%%">%s</th><th>%s</th></tr>%s</table><h3 style="margin-top:14pt">%s</h3>%s<p>%s</p>%s</div>' % (
-        L['p7_th'][0], L['p7_th'][1], rows, md(L['p7_h']), ol(L['p7_steps']), md(L['p7_p']), box(L, 'MERKE', L['p7_merke']))
+    b += '<div class="abs" style="left:373pt;top:155pt;width:179pt"><table class="t"><tr><th style="width:55%%">%s</th><th>%s</th></tr>%s</table><h3 style="margin-top:14pt">%s</h3>%s</div>' % (
+        L['p7_th'][0], L['p7_th'][1], rows, md(L['p7_h']), ol(L['p7_steps']))
+    b += '<div class="abs" style="left:43pt;top:508pt;width:308pt"><p>%s</p>%s</div>' % (md(L['p7_p']), box(L, 'MERKE', L['p7_merke']))
     P.append(page(L, v, 7, 'sec_arb', b))
     # 8
     b = title(L, 'p8') + '<div class="abs" style="left:43pt;top:143pt;width:509pt"><img class="shot" src="%s" style="width:509pt"><div class="cap">%s</div></div>' % (img('p8_0.jpg'), md(L['p8_cap']))
@@ -221,10 +224,8 @@ def build(L, v):
              '<div class="abs" style="left:211pt;top:148pt;width:146pt"><img class="shot" src="%s" style="width:146pt"><div class="cap">%s</div></div>') % (
              img('bu_0.jpg'), md(L['bu_cap'][0]), img('bu_1.jpg'), md(L['bu_cap'][1]))
         b += '<div class="abs" id="rb" style="left:373pt;top:148pt;width:179pt">%s%s</div>' % (ol(L['bu_steps']), box(L, 'MERKE', L['bu_merke']))
-        b += '<div class="abs" data-after="rb" style="left:43pt;top:512pt;width:245pt"><h3>%s</h3><p>%s</p><h3 style="margin-top:10pt">%s</h3><p>%s</p></div>' % (
-            md(L['bu_h1']), md(L['bu_p1']), md(L['bu_h2']), md(L['bu_p2']))
-        b += '<div class="abs" data-after="rb" style="left:307pt;top:512pt;width:245pt"><h3>%s</h3><p>%s</p>%s</div>' % (
-            md(L['bu_h3']), md(L['bu_p3']), box(L, 'TIPP', L['bu_tipp']))
+        b += '<div class="abs" style="left:43pt;top:492pt;width:308pt"><h3>%s</h3><p>%s</p><h3 style="margin-top:10pt">%s</h3><p>%s</p><h3 style="margin-top:10pt">%s</h3><p>%s</p>%s</div>' % (
+            md(L['bu_h1']), md(L['bu_p1']), md(L['bu_h2']), md(L['bu_p2']), md(L['bu_h3']), md(L['bu_p3']), box(L, 'TIPP', L['bu_tipp']))
         P.append(page(L, v, 12, 'sec_arb', b))
     NR = len(P) + 1
     # 13 (früher 11)

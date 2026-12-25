@@ -34,16 +34,16 @@ The app is in the public domain and its complete source code is open. It is a to
 
 ## What’s new in this version
 
-Paper receipts: the app reads till receipts and invoices from a photo or scan, on the device, without AI and without internet, in seven scripts. If you wish, appointment reminders go out to customers by themselves, in their language. Time sheets, expenses, balance sheet, labels and Excel files come in the language of the app. From the last versions: send invoices and every other PDF straight by email, bookkeeping with suggestions, bank statement import (camt.053).
+After a break, a short PIN is enough instead of the whole password, and you continue where you were. File receipts as a photo or file and book them later, or save them all at once for your accountant. Work report with time, material and signature on one page, followed by the invoice. Paste a customer from a copied message, read your own company from an old invoice. The search also finds functions and the guide. Companies without VAT get invoices without VAT lines.
 
 ## Product features
 
 - Customer file with all orders, devices, emails and documents
-- Orders with appointments, calendar, status and signature on the screen
+- Orders with appointments, calendar and status; work report with signature on one page
 - Invoices, quotes and reminders as PDF, with the Swiss QR payment slip
 - Payment matching with the bank file (camt.053 and camt.054)
 - Bookkeeping with suggestions, balance sheet and income statement
-- Reads till receipts and supplier invoices from a photo, scan or PDF, without internet
+- Reads till receipts and supplier invoices from a photo, scan or PDF, without internet; as a package with a list for your accountant
 - E-invoicing (UBL, ZUGFeRD, FatturaPA)
 - Your own email account in the app: send invoices directly, remind customers of appointments automatically
 - Time tracking, expenses and roles for the team

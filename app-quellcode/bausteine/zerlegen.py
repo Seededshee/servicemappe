@@ -112,7 +112,7 @@ def raus(t):
         z = t.find('</%s>' % m.group(1), m.end()); inh = t[m.end():z]; x = re.search(r'id="(\w+)"', m.group(2))
         if len(inh) < 4000 or '⟦text js/' in inh[:200] or re.fullmatch(r'⟦[^⟧]*⟧', inh): continue
         if m.group(1) == 'style': n = 'stil/stil.css'
-        elif x: n = {'anlLage': 'anleitung/bildlage.json', 'anlBild': 'anleitung/bilder.json', 'smFonts': 'schriften/kundendokumente.json'}.get(x.group(1), 'daten/%s.json' % x.group(1))
+        elif x: n = {'anlLage': 'anleitung/bildlage.json', 'anlBild': 'anleitung/bilder.json', 'smFonts': 'schriften/kundendokumente.json'}.get(x.group(1), 'anleitung/suche_%s.json' % x.group(1)[5:] if x.group(1).startswith('anlS_') else 'daten/%s.json' % x.group(1))
         else: n = 'bibliotheken/' + ('fontkit.js' if 'fontkit' in inh[:200] else 'start.js' if erste else 'pdf-lib.js' if 'PDFDocument' in inh else 'qr-lesen.js' if 'jsQR' in inh else 'qr-schreiben.js')
         if m.group(1) == 'script' and not x: erste = False
         if os.path.exists(os.path.join(ZIEL, n)): n = n.replace('.', '_2.', 1)

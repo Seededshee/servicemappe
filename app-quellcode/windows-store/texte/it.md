@@ -34,7 +34,7 @@ L’app è di pubblico dominio e il codice sorgente è completamente aperto. È 
 
 ## Novità di questa versione
 
-Ricevute cartacee: l’app legge scontrini e fatture da una foto o una scansione, sul dispositivo, senza IA e senza Internet, in sette sistemi di scrittura. Se lo desideri, i promemoria degli appuntamenti partono da soli verso i clienti, nella loro lingua. Ore, spese, bilancio, etichette e file Excel sono nella lingua dell’app. Dalle ultime versioni: invio diretto di fatture e di ogni altro PDF via e-mail, contabilità con proposte, importazione dell’estratto conto (camt.053).
+Dopo una pausa basta un breve PIN al posto della password completa, e riprendi da dove eri rimasto. Fotografa le ricevute o archiviale come file e registrale più tardi, oppure salvale tutte insieme per il fiduciario. Rapporto di lavoro con ore, materiale e firma su una sola pagina, poi subito la fattura. Incolla un cliente da un messaggio copiato, leggi i dati della tua ditta da una vecchia fattura. La ricerca trova anche le funzioni e la guida. Le ditte senza IVA ricevono fatture senza righe IVA.
 
 ## Caratteristiche del prodotto
 

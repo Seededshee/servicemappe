@@ -285,22 +285,25 @@ async function bbPdf(u8,D){var lib=await PDFV.load(),doc=await lib.getDocument({
 function buDateien(fs){BU.reihe=Array.prototype.slice.call(fs||[]);BU.msg=null;return buNaechste()}
 async function buNaechste(){var f=(BU.reihe||[]).shift();if(!f)return false;await buDatei(f);return true}
 function buWeiter(D){if(D&&D.weitere&&D.weitere.length){var w=D.weitere[0];w.weitere=D.weitere.slice(1);w.datei=D.datei;w.bilder=D.bilder;buBelegOeffnen(w);return true}if((BU.reihe||[]).length){buNaechste();return true}return false}
-async function buDatei(f){if(bilGesperrt()||!f)return;
-  openDialog('<h2>Beleg wird gelesen …</h2><p class="hint notr">'+esc(f.name||'')+'</p><div class="bblauf" id="bbLauf" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div><div class="foot"><button type="button" class="btn" id="bbOhne" data-act="bb-ohne" hidden>Von Hand ausfüllen</button></div>',{center:true,modal:true});await buPause();
-  try{var u8=new Uint8Array(await f.arrayBuffer()),D=bbLeer(),k0=u8[0],k1=u8[1];
-    if(k0===0x50&&k1===0x4b){var E=(await sbZipEntries(u8)).filter(function(x){return /\.xml$/i.test(x.name)}),bank=0;for(var i=0;i<E.length;i++){var tx=sbDecode(await E[i].read());if(/BkToCstmr(Stmt|DbtCdtNtfctn)/.test(tx)){buBankLesen(tx,E[i].name);bank++}}
-      closeDialog();if(!bank)throw new Error('format');stay();return buNaechste()}
+/* Datei lesen: Bild, PDF oder E-Rechnung → Angaben zum Beleg. Bankauszüge übernimmt die Buchhaltung direkt (Ergebnis null); in der Ablage geht das nicht (ablage) */
+async function buLesen(f,ablage){var u8=new Uint8Array(await f.arrayBuffer()),D=bbLeer(),k0=u8[0],k1=u8[1];
+    if(k0===0x50&&k1===0x4b){if(ablage)throw new Error('format');var E=(await sbZipEntries(u8)).filter(function(x){return /\.xml$/i.test(x.name)}),bank=0;for(var i=0;i<E.length;i++){var tx=sbDecode(await E[i].read());if(/BkToCstmr(Stmt|DbtCdtNtfctn)/.test(tx)){buBankLesen(tx,E[i].name);bank++}}
+      if(!bank)throw new Error('format');return null}
     if(k0===0x25&&k1===0x50){D.datei={mime:'application/pdf',name:f.name||'Beleg.pdf',data:u8.length<=BB_MAX?await capB64(u8,'application/pdf'):''};try{D=await bbPdf(u8,D)}catch(e){if(!e||e.message!=='alt')throw e}}
     else{var kopf=new TextDecoder().decode(u8.slice(0,300)).replace(/^\ufeff/,'').trim();
       if(kopf[0]==='<'||/\.(xml|p7m)$/i.test(f.name||'')){var t=/\.p7m$/i.test(f.name||'')?(typeof fpaP7m==='function'?fpaP7m(u8)||'':''):sbDecode(u8);
-        if(/BkToCstmr(Stmt|DbtCdtNtfctn)/.test(t)){closeDialog();buBankLesen(t,f.name);stay();return buNaechste()}
+        if(/BkToCstmr(Stmt|DbtCdtNtfctn)/.test(t)){if(ablage)throw new Error('bank');buBankLesen(t,f.name);return null}
         D=buXmlLesen(bbXmlDoc(t));if(!D)throw new Error('format');D.datei={mime:'application/xml',name:f.name||'Rechnung.xml',data:await capB64(u8,'application/xml')}}
       else{var b;try{b=await bbBild(f)}catch(e){throw new Error('format')}var Q=await buQrBild(b),j=bbJpeg(b,1600,0.7);if(Q.length){Q[0].weitere=Q.slice(1);Q[0].datei=D.datei;D=Q[0]}
         /* Texterkennung: ohne Code alles, mit einem Code nur, was dieser nicht nennt */
         if(buLesbar()&&(!Q.length||(Q.length===1&&!bbVoll(D))))try{buLauf(1);var tx2=await buFotoText(b,buLauf);if(tx2&&!Q.length)D=buAusFoto(tx2);else if(tx2){var vor=JSON.stringify([D.name,D.nr,D.datum,D.fael,D.L]);bbMische(D,tx2);if(JSON.stringify([D.name,D.nr,D.datum,D.fael,D.L])!==vor){D.art='fotoqr';D.gelesen=tx2.gelesen;buBekannt(D)}}}catch(e){if(!e||e.message!=='ende')console.warn('Texterkennung',e)}
         D.datei={mime:'image/jpeg',name:String(f.name||'Beleg').replace(/\.\w+$/,'')+'.jpg',data:j};D.bilder=[j]}}
-    closeDialog();buBelegOeffnen(D)}
-  catch(e){console.warn('Beleg',e);closeDialog();toast(e&&e.message==='format'?'Dieses Format kennt die App nicht. Möglich sind Foto, PDF, E-Rechnung (XML) und Bankauszug (camt.053).':'Die Datei konnte nicht gelesen werden.');return buNaechste()}}
+    return D}
+function buLeseFenster(f){openDialog('<h2>Beleg wird gelesen …</h2><p class="hint notr">'+esc(f.name||'')+'</p><div class="bblauf" id="bbLauf" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div><div class="foot"><button type="button" class="btn" id="bbOhne" data-act="bb-ohne" hidden>Von Hand ausfüllen</button></div>',{center:true,modal:true});return buPause()}
+function buLeseFehler(e){var m=e&&e.message;return m==='format'?'Dieses Format kennt die App nicht. Möglich sind Foto, PDF, E-Rechnung (XML) und Bankauszug (camt.053).':m==='bank'?'Das ist ein Bankauszug. Er gehört in den Admin: Bilanz › Vorschläge.':'Die Datei konnte nicht gelesen werden.'}
+async function buDatei(f){if(bilGesperrt()||!f)return;await buLeseFenster(f);
+  try{var D=await buLesen(f);closeDialog();if(!D){stay();return buNaechste()}buBelegOeffnen(D)}
+  catch(e){console.warn('Beleg',e);closeDialog();toast(buLeseFehler(e));return buNaechste()}}
 function buDateiWahl(cam){var inp=document.createElement('input');inp.type='file';inp.multiple=!cam;inp.accept=cam?'image/*':'image/*,application/pdf,.pdf,.xml,.p7m,.zip';if(cam)inp.setAttribute('capture','environment');inp.style.display='none';document.body.appendChild(inp);
   inp.addEventListener('change',function(){var f=Array.prototype.slice.call(inp.files||[]);inp.remove();if(f.length)buDateien(f)});if(cam)Cam.gate(function(){inp.click()},function(){inp.remove()});else inp.click()}
 
@@ -383,7 +386,7 @@ async function buBelegOk(){if(bilGesperrt())return;var D=buBelegStand(),K=bilKMa
   var dat=D.datei&&D.datei.data?D.datei:null,neu=dat&&!dat.bb;if(dat)d.bb=dat.bb||'bb-'+newId();
   var r=bilBuchungErzeugen(d);if(neu)try{await buBelegAblegen(d.bb,r,dat);dat.bb=d.bb}catch(e){console.error(e);toast('Der Beleg selbst konnte nicht gespeichert werden.')}
   buSetze(function(s){buLernen(s,D.name,D.iban,{k:D.L[0].k,mw:+D.L[0].mw||0,g:D.bez},D.vat,D.gelesen)});
-  audit('Bilanz: Beleg gebucht ('+r.nr+')');BU.D=null;closeDialog();BIL.tab='vorschlag';stay();toast('Gebucht: '+r.nr);buWeiter(D)}
+  audit('Bilanz: Beleg gebucht ('+r.nr+')');BU.D=null;closeDialog();BIL.tab='vorschlag';if(D.zettel&&typeof zettelGebucht==='function')zettelGebucht(D.zettel);stay();toast('Gebucht: '+r.nr);buWeiter(D)}
 
 /* ---------- Bild und PDF zum Beleg (Tresor) ---------- */
 async function buBelegAblegen(id,r,dat){if(!BILK.k1)throw new Error('gesperrt');var now=Date.now(),o={id:id,kind:'bilbeleg',createdAt:now,updatedAt:now,dataChangedAt:now,name:dat.name||'Beleg',mime:dat.mime,data:dat.data};

@@ -4,7 +4,7 @@
 #   python3 app-quellcode/tests/pruefen.py --nur backup       nur eine Prüfung
 # Braucht: pip install playwright und Google Chrome (oder «playwright install chromium»).
 # GitHub führt das vor jeder neuen Version aus (.github/workflows/pruefen.yml). Schlägt etwas fehl, entsteht keine Version.
-import asyncio, datetime, functools, http.server, json, os, re, shutil, sys, tempfile, threading, time
+import asyncio, datetime, functools, http.server, json, os, re, shutil, sys, tempfile, threading, time, zipfile
 from playwright.async_api import async_playwright
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -146,9 +146,13 @@ async def einstellungen(neu):
     g = await neu(); await g.firma_gruenden()
     extra = {'land': 'AT', 'waehrung': 'EUR', 'iban': 'AT611904300234573201', 'zahlungsfrist': 14, 'pruefungA': {'x': [1, 2]}, 'pruefungB': 'bleibt'}
     await g.js("x=>{var s=settings();Object.assign(s,x);saveSettings(s)}", extra); await g.js("()=>{navTo('admin')}"); await g.pg.wait_for_timeout(400)
-    await g.js("()=>{var b=document.querySelector('[data-act=um-firma]');if(b)b.click()}"); await g.pg.wait_for_function("!!document.querySelector('[data-set=\"firma\"]')", timeout=20000)
+    await g.js("()=>{navTo('admin',{admSub:'firma',admDir:'fin'})}"); await g.pg.wait_for_function("!!document.querySelector('[data-set=\"firma\"]')", timeout=20000)
     await g.js("()=>{var e=document.querySelector('[data-set=\"firma\"]');e.value='Neuer Name GmbH';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}"); await g.pg.wait_for_timeout(600)
     s = await g.js("settings()"); soll(s['firma'] == 'Neuer Name GmbH', 'Der neue Firmenname ist gespeichert')
+    for k, v in extra.items(): soll(s.get(k) == v, '%s ist geblieben' % k)
+    await g.js("()=>{FD=null;firmaDialog()}"); await g.pg.fill('[data-fd="firma"]', 'Zweiter Name GmbH'); await g.pg.fill('[data-fd="strasse"]', 'Dorfweg'); await g.pg.fill('[data-fd="plz"]', '4020'); await g.pg.fill('[data-fd="ort"]', 'Linz'); await g.tippe('[data-act="fd-mw"][data-v="1"]')
+    if not await g.pg.input_value('[data-fd="satz"]'): await g.pg.fill('[data-fd="satz"]', '20')
+    await g.tippe('[data-act="fd-ok"]'); await g.warte("!document.querySelector('#scrim')", 20); s = await g.js("settings()"); soll(s['firma'] == 'Zweiter Name GmbH' and s['kOrt'] == 'Linz', 'Fenster «Deine Firma»: Name und Adresse gespeichert')
     for k, v in extra.items(): soll(s.get(k) == v, '%s ist geblieben' % k)
 
 async def buchhaltung(neu):
@@ -181,7 +185,7 @@ async def buchhaltung(neu):
 
 async def andere_geraete(neu):
     'Fenster «App für andere Geräte»: erscheint von selbst, führt zu den Downloads und bleibt auf Wunsch weg'
-    g = await neu(hinweis=True); await g.firma_gruenden(); await g.beispiele(); await g.js("()=>{lsSet('servicemappe.remindDay',isoOf(Date.now()))}")
+    g = await neu(hinweis=True); await g.firma_gruenden(); await g.beispiele(); await g.js("()=>{lsSet('servicemappe.remindDay',isoOf(Date.now()));lsSet('davidsapp.start',String(Date.now()-9*864e5))}")      # in den ersten Tagen bleibt es weg
     async def kommt():
         await g.pg.reload(); await g.anmelden()
         for _ in range(30):
@@ -354,7 +358,7 @@ async def boese_eingaben(neu):
     for t in ('dash', 'alle', 'kunden', 'rech', 'mail'): await g.js("t=>navTo(t)", t); await rein('Seite ' + t)
     await g.js("()=>{S.stack=[];S.view='kunde';S.id=recs('kunde')[0].id;render()}"); await rein('Kundenseite')
 
-ZETTEL = """Z=>{window.zettel=async function(Z){var c=document.createElement('canvas');c.width=1500;c.height=2000;var x=c.getContext('2d');x.fillStyle='#6b5238';x.fillRect(0,0,1500,2000);x.translate(760,1000);x.rotate(-0.06);var h=Z.length*62+150;
+ZETTEL = """Z=>{window.malZettel=async function(Z){var c=document.createElement('canvas');c.width=1500;c.height=2000;var x=c.getContext('2d');x.fillStyle='#6b5238';x.fillRect(0,0,1500,2000);x.translate(760,1000);x.rotate(-0.06);var h=Z.length*62+150;
   x.shadowColor='#0008';x.shadowBlur=30;x.shadowOffsetX=14;x.shadowOffsetY=18;x.fillStyle='#f3f0ea';x.fillRect(-470,-h/2,940,h);x.shadowColor='transparent';x.fillStyle='#262626';x.textBaseline='alphabetic';
   Z.forEach(function(z,i){var y=-h/2+110+i*62;x.font=(z[2]?'bold 46px ':'36px ')+'"DejaVu Sans","Liberation Sans",Arial,sans-serif';if(z[1]===null){x.textAlign='center';x.fillText(z[0],0,y)}else{x.textAlign='left';x.fillText(z[0],-410,y);x.textAlign='right';x.fillText(z[1],410,y)}});
   x.setTransform(1,0,0,1,0,0);var g=x.createLinearGradient(0,0,1500,2000);g.addColorStop(0,'#0000');g.addColorStop(1,'#0007');x.fillStyle=g;x.fillRect(0,0,1500,2000);
@@ -364,7 +368,7 @@ async def texterkennung(neu):
     h = datetime.date.today() - datetime.timedelta(days=2); g = await neu(); await g.firma_gruenden(); await g.js("w=>bilSetup(w,w,'')", 'Pruefung Schluesselwort 2026'); await g.js("()=>{var s=settings();s.firma='Muster AG';s.mwst=8.1;saveSettings(s)}"); await g.js(ZETTEL, 0)
     soll(await g.js("ocrGeht()"), 'Die Texterkennung läuft in diesem Browser')
     feld = "()=>['#bbName','#bbNr','#bbDat','#bbBez'].map(s=>(document.querySelector(s)||{}).value).concat([...document.querySelectorAll('[data-bb=\"b\"],[data-bb=\"mw\"]')].map(e=>e.value))"
-    async def lies(zeilen): await g.js("async z=>{await buDatei(await zettel(z))}", zeilen); f = await g.js(feld); t = await g.text(); await g.js("closeDialog()"); return f, t
+    async def lies(zeilen): await g.js("async z=>{await buDatei(await malZettel(z))}", zeilen); f = await g.js(feld); t = await g.text(); await g.js("closeDialog()"); return f, t
     f, t = await lies([['Dorfladen Huber', None, 1], ['Hauptstrasse 12, 8400 Winterthur', None], ['CHE-123.456.788 MWST', None], ['', ''], [h.strftime('%d.%m.%Y') + '  14:32', ''], ['Beleg-Nr.', '004711'], ['Kabelbinder 100 Stk.', '26.50'], ['Isolierband schwarz', '4.50'], ['Mineralwasser', '5.40'], ['TOTAL CHF', '36.40', 1], ['Karte', '36.40'], ['MWST 8.1%  31.00', '2.32'], ['MWST 2.6%  5.40', '0.14']])
     soll(f == ['Dorfladen Huber', '004711', h.isoformat(), 'karte', '31.00', '8.1', '5.40', '2.6'], 'Schweizer Kassenzettel: Geschäft, Nummer, Datum, Karte, zwei MWST-Sätze: %s' % f); soll('Mit der Texterkennung gelesen' in t, 'Die App bittet um Kontrolle')
     f, t = await lies([['Werkzeug Krause GmbH', None, 1], ['79618 Rheinfelden', None], ['', ''], [h.strftime('%d.%m.%y') + '  09:14  Bon 8842', ''], ['Bohrer HSS 6 mm', '8,95'], ['Schrauben 4x40', '12,99'], ['SUMME', '21,94', 1], ['Gegeben Bar', '50,00'], ['Rückgeld', '28,06']])
@@ -387,7 +391,73 @@ async def erinnerungen(neu):
     soll(await g.js("async()=>{var e=rec(T1);e.termin=Object.assign({},e.termin,{zeit:'16:00'});touch(e,{now:true,keepStatus:true});TA.ruhe=1800000;TA.am=0;var a=await taLauf();e.updatedAt-=1800000;TA.am=0;return [a,await taLauf(),/16:00/.test(POST[2].text)].join()}") == '0,1,true', 'Termin verschoben: eine halbe Stunde später neue Erinnerung mit der neuen Zeit')
     soll(await g.js("async()=>{TA.ruhe=0;taSetze({geraet:'x'});neuT('6','f@kunde.example',1);TA.am=0;return [await taLauf(),POST.length].join()}") == '0,3', 'Nur das gewählte Gerät sendet')
 
-PRUEFUNGEN = [rechnung, briefe, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, backup, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, boese_eingaben]
+async def unterschreiben(g):
+    await g.tippe('[data-act="sign"]'); await g.pg.wait_for_selector('#sigOverlay canvas'); await g.pg.wait_for_timeout(500); x, y, w, h = await g.js("(()=>{var r=document.querySelector('#sigOverlay canvas').getBoundingClientRect();return [r.left,r.top,r.width,r.height]})()")
+    m = g.pg.mouse; await m.move(x + w * .4, y + h * .3); await m.down()
+    for i in range(12): await m.move(x + w * (.4 + .02 * (i % 3)), y + h * (.3 + .035 * i))
+    await m.up(); await g.pg.click('[data-sig="ok"]'); await g.pg.wait_for_timeout(500)
+
+async def entsperren(neu):
+    'Schnell entsperren: Nach der automatischen Sperre genügt der PIN, nach fünf Fehlern gilt das Passwort'
+    g = await neu(); await g.firma_gruenden(); await g.beispiele(); await g.js("switchTab('einst')"); await g.tippe('[data-act="pin-neu"]'); await g.pg.wait_for_selector('#pinPw')
+    async def setze(pw, a, b):
+        for f, w in (('#pinPw', pw), ('#pin1', a), ('#pin2', b)): await g.pg.fill(f, w)
+        await g.pg.click('#pinOk'); await g.pg.wait_for_function("()=>{var e=document.querySelector('#pinErr'),b=document.querySelector('#pinOk');return !e||(e.textContent&&!b.disabled)}", timeout=60000); return await g.js("(document.querySelector('#pinErr')||{textContent:''}).textContent")
+    a, b = await setze(PASSWORT, '1234', '1234'), await setze('falsch', '4711', '4711'); soll(a and b and a != b, 'Zu einfacher PIN und falsches Passwort werden abgelehnt'); soll(await setze(PASSWORT, '4711', '4711') == '', 'PIN festgelegt')
+    ort = await g.js("()=>{var i=recs('auftrag')[1].id;S.view='auftrag';S.id=i;S.stack=[];render();return i}")
+    async def sperren(): await g.js("lockApp('Automatisch gesperrt')"); await g.pg.wait_for_selector('#pinEin', timeout=30000)
+    async def pin(z): await g.pg.type('#pinEin', z); await g.pg.wait_for_function("()=>{var e=document.querySelector('#pinEin');return !e||(!e.value&&!document.querySelector('#lockBtn').disabled)}", timeout=60000)
+    await sperren(); soll(await g.js("!Auth.unlocked&&Sec.teamRaw==null"), 'Gesperrt: Der Schlüssel der Firma ist aus dem Speicher'); await pin('4712'); soll(await g.js("!Auth.unlocked"), 'Falscher PIN öffnet nicht')
+    await pin('4711'); await g.warte("Auth.unlocked&&S.view==='auftrag'"); soll(await g.js("S.id") == ort, 'Richtiger PIN: weiter am gleichen Ort'); await g.pg.wait_for_timeout(600); await sperren()
+    for i in range(5): await pin('90%02d' % i)
+    soll(await g.js("!Auth.unlocked&&!!document.querySelector('#pw')&&!document.querySelector('#pinEin')&&SCHN.mem===null"), 'Nach fünf Fehlern gilt nur noch das Passwort'); await g.anmelden()
+    await g.js("lockApp()"); await g.pg.wait_for_selector('#pw', timeout=30000); soll(await g.js("!document.querySelector('#pinEin')"), '«Jetzt sperren» verlangt das Passwort')
+
+async def belege(neu):
+    'Belege unterwegs: fotografieren, ablegen, später buchen; Paket für den Treuhänder'
+    h = datetime.date.today() - datetime.timedelta(days=2); g = await neu(); await g.firma_gruenden(); await g.js("()=>{var s=settings();s.firma='Muster AG';s.mwst=8.1;saveSettings(s)}"); await g.js(ZETTEL, 0)
+    await g.js("newDialog()"); await g.pg.wait_for_timeout(300); soll(await g.js("!!document.querySelector('#scrim [data-act=\"zt-start\"]')"), '«Beleg» steht beim Plus'); await g.js("()=>{closeDialog();navTo('belege')}")
+    Z = [['Dorfladen Huber', None, 1], ['Hauptstrasse 12, 8400 Winterthur', None], ['CHE-123.456.788 MWST', None], ['', ''], [h.strftime('%d.%m.%Y') + '  14:32', ''], ['Kabelbinder 100 Stk.', '26.50'], ['Isolierband schwarz', '4.50'], ['TOTAL CHF', '31.00', 1], ['Karte', '31.00'], ['MWST 8.1%  31.00', '2.32']]
+    async def nimm(): await g.js("async z=>{zettelDateien([await malZettel(z)])}", Z); await g.pg.wait_for_selector('#ztName', timeout=90000); return await g.js("()=>['ztName','ztBetrag','ztDat','ztBez'].map(i=>document.getElementById(i).value)")
+    f = await nimm(); soll(f[0] == 'Dorfladen Huber' and float(f[1].replace(',', '.')) == 31 and f[2:] == [h.isoformat(), 'karte'], 'Gelesen: %s' % f); await g.tippe('[data-act="zt-ok"]'); await g.warte("recs('zettel').length===1")
+    await nimm(); soll('gibt es vermutlich schon' in await g.text(), 'Derselbe Beleg ein zweites Mal fällt auf'); await g.js("()=>{closeDialog();S.stack=[];navTo('belege')}"); await g.tippe('[data-act="zt-paket"]')
+    for _ in range(40):
+        z = [v for k, v in g.dateien.items() if k.endswith('.zip')]
+        if z: break
+        await g.pg.wait_for_timeout(250)
+    n = zipfile.ZipFile(z[0]).namelist(); soll(any(x.endswith('.xlsx') for x in n) and any(x.endswith('.jpg') for x in n), 'Für den Treuhänder: Liste und Bild: %s' % n)
+    await g.js("w=>bilSetup(w,w,'')", 'Pruefung Schluesselwort 2026'); await g.js("()=>{BIL.tab='vorschlag';S.stack=[];S.view='home';S.tab='admin';S.admDir='fin';S.admSub='bilanz';render()}"); await g.tippe('.ztbuch [data-act="zt-buchen"]'); await g.pg.wait_for_selector('#bbName', timeout=30000)
+    await g.js("()=>{document.querySelectorAll('[data-bb=\"k\"]').forEach(s=>{if(!s.value)s.value='6500'});buBelegStand()}"); await g.tippe('[data-act="bb-ok"]'); await g.warte("bilRecs('buchung').length===1"); soll(await g.js("recs('zettel').length") == 0 and await g.js("bilModell(bilGjOf(todayISO())).diff") == 0, 'Gebucht: Die Ablage ist leer, die Bilanz geht auf')
+
+async def kurzrapport(neu):
+    'Kurz-Rapport: Arbeiten, Zeit, Material und Unterschrift auf einer Seite, danach die Rechnung'
+    g = await neu(); await g.firma_gruenden(); await g.js("()=>{var s=settings();s.firma='Muster Service GmbH';s.mwst=8.1;s.iban='CH4431999123000889012';saveSettings(s)}")
+    await g.js("""()=>{var k=newRec('kunde',{anrede:'Frau',vorname:'Anna',nachname:'Beispiel',strasse:'Dorfstrasse 5',plz:'8400',ort:'Winterthur'}),a=newRec('auftrag',{nr:'',kundeId:k.id,art:'reparatur',status:'offen',docs:[]}),e=neuerEinsatz(a,'SF',{datum:todayISO(),zeit:'09:30'},'geplant');touch(e,{now:true,keepStatus:true});go('einsatz',{eid:e.id,section:'kunde'})}""")
+    await g.tippe('[data-act="t-start"]'); await g.pg.wait_for_timeout(600); await g.pg.fill('[data-k="sa_a1"]', 'Storenband ersetzt'); await g.tippe('[data-act="kr-mat"]'); await g.pg.keyboard.type('Storenband 14 mm'); await g.pg.fill('[data-col="menge"]', '6'); await g.pg.fill('[data-col="preis"]', '4.50')
+    await g.tippe('[data-act="kr-ok"]'); soll(await g.js("!!document.querySelector('#scrim [data-act=\"kr-stopp\"]')&&laeuft(E())"), 'Die Uhr läuft noch: Die App fragt nach'); await g.js("closeDialog()"); await g.js("()=>{var e=E();e.zeit.segs=[{start:Date.now()-60*6e4,stop:Date.now()}];touch(e);render()}")
+    await g.tippe('[data-act="kr-fertig"][data-v="ja"]'); await unterschreiben(g); soll(await g.js("!!(E().sig||{}).kunde"), 'Der Kunde hat unterschrieben'); await g.tippe('[data-act="kr-ok"]'); await g.warte("!!document.querySelector('#scrim [data-act=\"open-rech\"]')", 60)
+    d = await g.js("()=>{var a=recs('auftrag')[0];return [recs('einsatz')[0].status,a.status,(a.docs||[]).length]}"); soll(d == ['erledigt', 'abgeschlossen', 1], 'Servicegang und Auftrag abgeschlossen, Rapport abgelegt: %s' % d)
+    await g.tippe('[data-act="open-rech"]'); await g.pg.wait_for_timeout(800); r = await g.js("()=>{var a=A();return [a.rechnung.nr,(a.rechnung.positionen||[]).map(p=>[p.text,+p.menge,+p.preis])]}"); soll(any('Storenband' in p[0] and p[1:] == [6, 4.5] for p in r[1]) and any(p[1] == 1 for p in r[1]), 'Die Rechnung hat Arbeit und Material: %s' % r)
+
+async def einfacher(neu):
+    'Einfügen statt abtippen, Suche für alles, «Noch einrichten», Firma ohne MWST'
+    g = await neu(); await g.firma_gruenden(); await g.js("()=>{NF={kind:'telefon',kundeId:null};nfKunde()}"); await g.tippe('[data-act="ef-text"]'); await g.pg.wait_for_timeout(300)
+    await g.js("t=>{var e=document.querySelector('#efTa');e.value=t;e.dispatchEvent(new Event('input',{bubbles:true}))}", 'Hallo, hier Anna Beispiel. Bei mir klemmt der Storen im Wohnzimmer. Dorfstrasse 5, 8400 Winterthur, 079 123 45 67. Gruss Anna'); await g.pg.wait_for_timeout(500)
+    f = await g.js("()=>['vorname','nachname','strasse','plz','ort'].map(f=>NF.nk[f]||'').concat([String(NF.nk.mobil||'').replace(/\\D/g,'').slice(-9)])"); soll(f == ['Anna', 'Beispiel', 'Dorfstrasse 5', '8400', 'Winterthur', '791234567'], 'Aus der Nachricht wird ein Kunde: %s' % f)
+    await g.tippe('[data-act="nk-save"]'); await g.pg.wait_for_timeout(500); soll('Storen' in await g.js("(document.querySelector('#nfText')||{value:''}).value"), 'Der übrige Text steht beim Auftrag'); await g.js("()=>{closeDialog();S.stack=[];navTo('dash')}")
+    for q, w in (('Mahnung', 'Mahn'), ('Backup', 'Backup'), ('Treuhänder', '')): t = await g.js("q=>suTreffer(q).map(x=>x.t)", q); soll(t and any(w in x for x in t), 'Suche «%s»: %s' % (q, ' · '.join(t[:3])))
+    soll(await g.js("suAnlTreffer('Mahnung').length>0"), 'Die Suche findet auch Stellen der Anleitung')
+    await g.js("()=>{ansSpeichern({allein:true,arbeit:['service'],aus:[]});var s=settings();s.firma='Anna Muster Gartenpflege';s.kStrasse='Weg';s.kHausnr='1';s.kPlz='8000';s.kOrt='Zürich';s.adresse='Weg 1, 8000 Zürich';s.mwst=0;s.uid='';saveSettings(s);newRec('auftrag',{nr:naechsteNr(),kundeId:recs('kunde')[0].id,art:'reparatur',status:'offen',docs:[]});S.stack=[];navTo('dash')}"); await g.pg.wait_for_timeout(300)
+    L = await g.js("einrListe().map(x=>x.k)"); soll('iban' in L and 'preise' in L and 'firma' not in L and await g.js("!!document.querySelector('#einr')"), '«Noch einrichten» nennt, was fehlt: %s' % L)
+    d = await g.js("""async()=>{var k=recs('kunde')[0],a=direktNeu(k.id);a.rechnung.positionen=[{text:'Hecke schneiden',menge:3,einheit:'Std.',preis:85,mw:'leist',src:'manuell'}];touch(a);var d=makeDoc(a,'rechnung'),b=await docBytes(d),l=await (await PDFV.load()).getDocument({data:b}).promise,o='';for(var i=1;i<=l.numPages;i++)o+=(await (await l.getPage(i)).getTextContent()).items.map(x=>x.str).join(' ')+' ';return [d.snap.totals.total,o]}"""); soll(d[0] == 255 and 'Hecke' in d[1] and 'MWST' not in d[1], 'Firma ohne MWST: Die Rechnung nennt keine MWST')
+    r = await g.js("""()=>{var k=recs('kunde')[0],ich=Auth.user.id;[1,2].forEach(function(n){var a=newRec('auftrag',{nr:'T-'+n,kundeId:k.id,art:'reparatur',status:'offen',docs:[]});touch(a);var e=neuerEinsatz(a,'SF',{datum:isoOf(Date.now()+n*864e5),zeit:'10:00'},'geplant');e.zugewiesen=ich;touch(e,{now:true,keepStatus:true})});
+      var T=function(){S.stack=[];navTo('dash');return [].map.call(document.querySelectorAll('.main .dsec>h2,.main .mterm>summary>span:first-child,.main .kmauf>h2'),function(x){return x.firstChild.nodeValue.trim()})},eins=T(),m=document.querySelector('.mterm'),o=[eins,!!m&&!m.open,m?m.querySelectorAll('[data-act="termin-waehlen"]').length:0];
+      var e=recs('einsatz').filter(function(x){return x.status==='geplant'})[0];e.zugewiesen='jemand';touch(e,{now:true,keepStatus:true});o.push(T());return o}""")
+    i = lambda L, w: L.index(w) if w in L else -1
+    soll(0 <= i(r[0], 'Morgen') < i(r[0], 'Nächste Tage') < i(r[0], 'Meine Termine im Kalender') < i(r[0], 'Zu benachrichtigen') and r[1] and r[2] == 2, '«Heute» zeigt zuerst die Termine, dann die zugeklappte Liste, dann das Büro: %s' % ' · '.join(r[0]))
+    soll(0 <= i(r[3], 'Meine Termine im Kalender') < i(r[3], 'Morgen'), 'Sind auch andere im Einsatz, steht die eigene Liste oben')
+
+PRUEFUNGEN = [rechnung, briefe, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, boese_eingaben]
 async def main():
     schlecht, t0 = [], time.time(); shutil.rmtree(BILDER, ignore_errors=True); print('Geprüft wird', APP, '\n')
     async with async_playwright() as p:

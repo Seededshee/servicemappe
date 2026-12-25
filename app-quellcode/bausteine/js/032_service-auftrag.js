@@ -54,7 +54,7 @@ SCHEMA.SF={code:'SA-01',name:'Service-Auftrag',long:'Service-Auftrag',nrKey:'auf
     {id:'unterschrift',t:'Unterschrift',special:'sign'}]};
 NEWKIND.SF={t:'Service-Auftrag',d:'Das gewohnte Formular: vor Ort ausfüllen, abhaken, der Kunde unterschreibt.',ic:'clip'};
 NEWKIND.sg={t:'Servicegang',d:'Vor Ort beginnen oder mit Termin vorbereiten. Auch Werkstatt und Installation.',ic:'wrench'};
-NEWKIND.termin.t='Servicegang vorbereiten';
+NEWKIND.termin.t='Servicegang planen';
 
 /* ---------- Hilfen ---------- */
 function sgFormPref(){return lsGet('servicemappe.sgForm')==='SR'?'SR':'SF'}

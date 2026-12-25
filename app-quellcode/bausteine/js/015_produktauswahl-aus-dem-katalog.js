@@ -70,7 +70,7 @@ function nfDetails(){
       '<div class="frei"><span class="lab">Artikel, der nicht im Katalog ist</span><div class="fldrow"><input id="nfFreiText" placeholder="Bezeichnung"><input id="nfFreiPreis" class="preisin" inputmode="decimal" placeholder="CHF inkl. MWST"><button type="button" class="btn" data-act="nf-frei">'+I.plus+'Hinzufügen</button></div><span class="fhint">Preis leer lassen, wenn er noch offen ist.</span></div>'+
       '<h3 class="sub3">Gewählte Artikel <span id="nfCartN" class="cnt">'+((NF.cart||[]).length||'')+'</span></h3><div id="nfCart" class="cart">'+nfCartHTML()+'</div>';
   }
-  h+='<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="nf-create">'+(kind==='bestellung'?'Bestellung anlegen':(kind==='IA'?'Installation starten':(kind==='SF'?'Service-Auftrag beginnen':(kind==='termin'?'Vorbereiten':'Anlegen'))))+'</button></div>';
+  h+='<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="nf-create">'+(kind==='bestellung'?'Bestellung anlegen':(kind==='IA'?'Installation starten':(kind==='SF'?'Service-Auftrag beginnen':(kind==='termin'?'Termin speichern':'Anlegen'))))+'</button></div>';
   openDialog(h,{modal:true});
 }
 function nfCreate(){

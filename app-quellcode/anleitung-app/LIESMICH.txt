@@ -6,7 +6,7 @@ die deutsche Oberfläche und sind für alle Sprachen gleich.
 
 Erzeugen (Python 3, Playwright mit Chromium, fontTools, qpdf; Schrift Inter,
 für Japanisch und Chinesisch Noto Sans CJK, für Thai Noto Sans Thai):
-  ./alle.sh 2.25.1    -> ANL_xx.pdf (ganz, für anleitungen/sprachen/)
+  ./alle.sh 2.31.0    -> ANL_xx.pdf (ganz, für anleitungen/sprachen/)
                          ANLT_xx.pdf und ANLT_xx.json (ohne Bilder, für die App)
   ./appdaten.sh       -> app/: verdichtete PDFs ohne Bilder, Lage der Bilder,
                          die Bilder einmal
@@ -15,9 +15,10 @@ Texte ändern: nur in den Sprachdateien.
   **fett**, [[dunkler Knopf]], [(heller Knopf)], {{Admin › Menü › Seite}}
   Knöpfe und Menüs auf Deutsch schreiben: gen.py setzt die Beschriftung der App
   in der jeweiligen Sprache ein (aus ui_anleitung.json). So stimmt die
-  Anleitung immer mit der App überein.
+  Anleitung immer mit der App überein. Kommt ein neuer Knopf dazu, holt
+  «python3 woerter.py» die Namen in allen Sprachen aus den Texten der App.
 
 In der App: Pro Sprache steckt das PDF ohne Bilder in der App, die Bilder nur
 einmal. Beim Anzeigen oder Herunterladen setzt die App die Bilder mit pdf-lib
 an ihren Platz (spart rund 25 MB). Der Dateiname trägt das Wort für
-«Anleitung» in der jeweiligen Sprache, z. B. Guide_EN_App-2.25.1_2026-12-23.pdf.
+«Anleitung» in der jeweiligen Sprache, z. B. Guide_EN_App-2.31.0_2026-12-25.pdf.

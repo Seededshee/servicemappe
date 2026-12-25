@@ -260,22 +260,19 @@ cdSchritt1=function(){(async function(){var r=null;try{r=codesRec()||(await code
   var gh=false;try{gh=gHat()}catch(e){}
   CD={inh:null,bil:null,dep:gh&&!!(Sec.teamRaw&&ASig.privJwk),neu:cdErzeugen(),erst:true};cdSchritt2()})()};
 /* Hinweis oben, solange das Team keine eigenen Codes hat */
-/* 2.3: Balken nie über Dialogen und Eingaben, nicht während des Erzeugens, «Später» blendet ihn bis zum nächsten Start aus */
+/* Balken nie über Fenstern, nicht während des Erzeugens, «Später» blendet ihn bis zum nächsten Start aus */
 var CDBAR={spaeter:false,meta:false,metaAt:0};
 function oeffCodesHinweis(){try{var bar=document.getElementById('cdBar'),zeigen=false;
     if(typeof Auth!=='undefined'&&Auth.unlocked&&isAdmin()&&!codesRec())zeigen=true;
     if(zeigen&&Date.now()-CDBAR.metaAt>10000){CDBAR.metaAt=Date.now();codesMeta().then(function(m){CDBAR.meta=!!m}).catch(function(){})}
-    if(zeigen&&(CDBAR.spaeter||CDBAR.meta||document.getElementById('scrim')||(typeof CD!=='undefined'&&CD)))zeigen=false;
-    if(zeigen){var ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&ae.type!=='button'&&ae.type!=='checkbox')zeigen=false}
+    if(zeigen&&(CDBAR.spaeter||CDBAR.meta||(typeof CD!=='undefined'&&CD)))zeigen=false;
+    if(zeigen&&(bar||document.getElementById('scrim')))return;
     if(!zeigen){if(bar)bar.remove();return}
     if(!bar){bar=document.createElement('div');bar.id='cdBar';bar.className='lzbar cdbar';document.body.appendChild(bar)}
     bar.innerHTML='<span class="lz-ic" aria-hidden="true">'+I.key+'</span><div class="lz-t"><b>Noch keine eigenen Codes.</b><span>Generalschlüssel und Wiederherstellungsschlüssel braucht ihr für Notfälle, neue Mitarbeitende und Backups. Einmal erzeugen und auf Papier notieren.</span></div><button type="button" class="btn primary" data-act="cd-start">Jetzt erzeugen</button><button type="button" class="lz-x" aria-label="Später" title="Später">Später</button>';
     var bx=bar.querySelector('.lz-x');if(bx)bx.addEventListener('click',function(){CDBAR.spaeter=true;var b=document.getElementById('cdBar');if(b)b.remove()});
     var bs=bar.querySelector('[data-act="cd-start"]');if(bs)bs.addEventListener('click',function(){setTimeout(function(){var b=document.getElementById('cdBar');if(b)b.remove()},0)})}catch(e){}}
-document.addEventListener('focusin',function(){var b=document.getElementById('cdBar');if(b){var ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))b.remove()}});
-document.addEventListener('focusout',function(){setTimeout(oeffCodesHinweis,300)});
-(function(){var od=openDialog;openDialog=function(){var b=document.getElementById('cdBar');if(b)b.remove();return od.apply(this,arguments)};
-  var cd=closeDialog;closeDialog=function(){var r=cd.apply(this,arguments);setTimeout(oeffCodesHinweis,200);return r}})();
+(function(){var cd=closeDialog;closeDialog=function(){var r=cd.apply(this,arguments);setTimeout(oeffCodesHinweis,200);return r}})();
 (function(){var rw=WD.renderWarn;WD.renderWarn=function(){var r=rw.apply(this,arguments);oeffCodesHinweis();return r}})();
 setInterval(oeffCodesHinweis,3000);
 
