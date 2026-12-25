@@ -53,6 +53,8 @@ async function main() {
   try { sh('locksettings clear --old ' + PIN); } catch (e) {}
   API = +sh('getprop ro.build.version.sdk').trim();
   try { adb('logcat', '-G', '16M'); } catch (e) {}
+  // Kurz nach dem ersten Start erneuert der Emulator die Google-Dienste; dabei beendet Android jede App mit offenem WebView. Das abwarten
+  if (API >= 33) { let p = '', seit = Date.now(); const t0 = Date.now(); while (Date.now() - t0 < 300000 && Date.now() - seit < 80000) { let n = ''; try { n = sh('pidof com.google.android.gms.persistent').trim(); } catch (e) {} if (n !== p) { p = n; seit = Date.now(); } await warte(3000); } sag(`  Google-Dienste ruhig nach ${(Date.now() - t0) / 1000 | 0} s`); }
   if (API >= 34) tippText(['Close app', 'Wait']); sh(`am start -n ${AKT}`); await seite(); if (API >= 34) tippText(['Close app', 'Wait']);
 
   await abschnitt('Erster Start', async () => {
@@ -174,7 +176,7 @@ async function main() {
     const fuellen = () => { const f = df()[1], soll = grenze - knapp; if (Math.abs(f - soll) < 5) return; voll += f - soll; sh(f > soll ? `fallocate -l ${voll}M /data/local/tmp/fuell` : `truncate -s ${voll}M /data/local/tmp/fuell`); };
     sh(`fallocate -l ${voll}M /data/local/tmp/fuell`); fuellen(); sag('  Gefüllt: frei ' + df()[1] + ' MB');
     const t9 = Date.now(); let z = z0; for (let i = 0; i < 40 && z[0] === z0[0] && z[3] === z0[3]; i++) { await warte(12000); fuellen(); try { z = await zahl(); } catch (e) { sag('  ' + String(e.message).slice(0, 100)); } } await warte(4000); sag(`  Danach (${(Date.now() - t9) / 1000 | 0} s): Datensätze ${z.join('/')}, jetzt ${(await zahl()).join('/')} · frei ${df()[1]} MB · ${await kopie()}`); bild('fast_voll');
-    await neuStart(); const seiteDa = await bis("/Passwort|Neu anfangen|Keine Daten|nicht erreichbar/.test(document.body.innerText)&&document.body.innerText.replace(/\\s+/g,' ').slice(0,160)", 180, 'Startseite'); await warte(1500); bild('nach_neustart'); sag('    ' + seiteDa); const da = await js("!!(document.querySelector('#pw')||{}).offsetParent"); soll(da, 'Nach dem Neustart kennt die App das Konto noch');
+    await neuStart(); await bis("!!DB.idb&&!document.getElementById('kopSeite')&&(typeof KOP==='undefined'||KOP.stand!=='pruefen'||DB.ram.has('auth2'))", 120, 'Zurückholen'); await warte(1500); const seiteDa = await bis("/Passwort|Neu anfangen|Keine Daten|nicht erreichbar/.test(document.body.innerText)&&document.body.innerText.replace(/\\s+/g,' ').slice(0,160)", 180, 'Startseite'); await warte(1500); bild('nach_neustart'); sag('    ' + seiteDa); const da = await js("!!(document.querySelector('#pw')||{}).offsetParent"); soll(da, 'Nach dem Neustart kennt die App das Konto noch');
     if (da) { await entsperren(); const n = await js("async()=>{let f=0,g=0;for(const a of recs('auftrag'))for(const x of (a.anlagen||[]))if(/^Foto/.test(x.name)){g++;if((await datHolen(x.data)).length>190000)f++}return [recs('auftrag').length,g,f]}", undefined, 300); sag('  Aufträge, Fotos, davon lesbar: ' + n.join(' / ')); soll(n[0] > 0 && n[1] > 0 && n[1] === n[2], 'Alle Aufträge und Fotos sind da'); }
     sh('rm -f /data/local/tmp/fuell');
   });

@@ -96,24 +96,6 @@ PY
 fi
 grep -q 'android.intent.action.SEND"' "$MAN" && echo "   ok: Teilen" || hinweis "Teilen fehlt im Manifest."
 
-echo "4c. Keine Emoji-Schrift von Google laden: Sonst hängt die App an den Google-Diensten und Android beendet sie, sobald diese sich erneuern"
-python3 - "$MAN" <<'PY' || hinweis "Der Emoji-Eintrag liess sich nicht entfernen."
-import re, sys
-p = sys.argv[1]; s = open(p, encoding='utf-8').read()
-if 'EmojiCompatInitializer' not in s:
-    if 'xmlns:tools=' not in s: s = re.sub(r'<manifest\b', '<manifest xmlns:tools="http://schemas.android.com/tools"', s, count=1)
-    b = '''        <provider
-            android:name="androidx.startup.InitializationProvider"
-            android:authorities="${applicationId}.androidx-startup"
-            android:exported="false"
-            tools:node="merge">
-            <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" tools:node="remove" />
-        </provider>
-'''
-    i = s.rindex('</application>'); i = s.rfind('\n', 0, i) + 1
-    s = s[:i] + b + s[i:]; open(p, 'w', encoding='utf-8').write(s)
-PY
-
 echo "5. Text in 100 % und Ränder (Statusleiste, Handytasten) an die App melden"
 MA=$(find "$A/src/main/java" -name MainActivity.java 2>/dev/null | head -1)
 if [ -n "$MA" ] && grep -q 'extends BridgeActivity' "$MA"; then
@@ -209,7 +191,7 @@ open(p, 'w', encoding='utf-8').write(s); print('   ok: Seite wird durchgereicht'
 PY
 
 echo "6. Kontrolle"
-for x in 'android:allowBackup="false"' 'android:dataExtractionRules' 'EmojiCompatInitializer' 'android.permission.CAMERA' 'android.permission.RECORD_AUDIO' 'android.permission.USE_BIOMETRIC' 'android.permission.INTERNET'; do
+for x in 'android:allowBackup="false"' 'android:dataExtractionRules' 'android.permission.CAMERA' 'android.permission.RECORD_AUDIO' 'android.permission.USE_BIOMETRIC' 'android.permission.INTERNET'; do
   grep -q "$x" "$MAN" && echo "   ok: $x" || hinweis "fehlt im Manifest: $x"; done
 [ -f "$RES/mipmap-xxxhdpi/ic_launcher_foreground.png" ] && echo "   ok: App-Symbol" || hinweis "App-Symbol fehlt"
 [ -z "$(find "$RES" -name 'splash.png')" ] && echo "   ok: Startbild" || hinweis "alte splash.png gefunden"

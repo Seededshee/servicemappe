@@ -15,7 +15,8 @@ async function starten() {
   for (let i = 0; i < 90; i++) {
     try { const z = (await (await fetch(`http://127.0.0.1:${PORT}/json`, { signal: AbortSignal.timeout(4000) })).json()).find(x => x.type === 'page' && !/^(devtools|about)/.test(x.url)); ws = new WebSocket(z.webSocketDebuggerUrl); await new Promise((ja, nein) => { ws.onopen = ja; ws.onerror = () => nein(new Error('keine Verbindung')); }); ws.onmessage = e => { const m = JSON.parse(e.data), f = offen.get(m.id); if (f) { offen.delete(m.id); f(m); } }; await js('1'); sag('  Seite: ' + z.url); return; } catch (e) { await warte(1000); }
   }
-  throw new Error('Die App zeigt keine Seite');
+  for (const b of ['tasklist /FI "IMAGENAME eq servicemappe.exe"', 'tasklist /FI "IMAGENAME eq msedgewebview2.exe"', `netstat -ano | findstr ${PORT}`, `curl -s http://127.0.0.1:${PORT}/json`, 'reg query "HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate\\Clients\\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" /v pv']) { let t; try { t = execSync(b, { encoding: 'utf8', shell: 'cmd.exe', timeout: 20000 }); } catch (e) { t = 'Fehler ' + String(e.message).slice(0, 200); } sag('  > ' + b + '\n' + t.slice(0, 1500)); }
+  throw new Error('Die App zeigt keine Seite' + (app.exitCode === null ? '' : ', beendet mit ' + app.exitCode));
 }
 const beenden = async () => { try { ws.close(); } catch (e) {} try { execSync(`taskkill /PID ${app.pid} /T /F`, { stdio: 'ignore' }); } catch (e) {} await warte(2500); };
 const setz = (s, w) => js(([s, w]) => { const e = document.querySelector(s); e.focus(); e.value = w; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, [s, w]);

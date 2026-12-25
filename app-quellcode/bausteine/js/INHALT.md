@@ -122,7 +122,7 @@ Alle Dateien in `js/` ergeben hintereinander das Programm. Die Reihenfolge zähl
 - **`118_firma-ohne-mwst.js`** (4 KB): Firma ohne MWST
 - **`119_abgleich-bei-dem-nichts-verloren-geht.js`** (17 KB): Abgleich, bei dem nichts verloren geht · Server · Angefangener Text bleibt erhalten
 - **`120_backup-auch-mit-vielen-fotos.js`** (13 KB): Backup auch mit vielen Fotos · Einlesen · Grosse Dateien stückweise auf das Handy schreiben · Grosse Dateien im Ordner-Backup und in ZIP-Dateien
-- **`121_zweite-kopie-der-daten-im-geschuetzten.js`** (17 KB): Zweite Kopie der Daten im geschützten Ordner der App · Der Ordner: Dateien schreiben, lesen, löschen (Android: Plugin Filesystem, Windows und Mac: Befehle kp_…) · Die Kopie der Datensätze und Konten · Fotos und Dateien im Ordner · Die Datenbank wurde geleert, während die App offen ist
+- **`121_zweite-kopie-der-daten-im-geschuetzten.js`** (18 KB): Zweite Kopie der Daten im geschützten Ordner der App · Der Ordner: Dateien schreiben, lesen, löschen (Android: Plugin Filesystem, Windows und Mac: Befehle kp_…) · Die Kopie der Datensätze und Konten · Fotos und Dateien im Ordner · Die Datenbank wurde geleert, während die App offen ist
 - **`122_jede-nummer-nur-einmal-auch.js`** (13 KB): Jede Nummer nur einmal, auch mit mehreren Geräten · Rechnungen · gleiche Quelle, gleiche Kennung · Lagerbestand: Zwei Geräte buchen gleichzeitig ab
 - **`123_zahlungen-finden-ihre-rechnung.js`** (11 KB): Zahlungen finden ihre Rechnung · Buchhaltung
 - **`124_die-rechnung-folgt-dem-auftrag.js`** (5 KB): Die Rechnung folgt dem Auftrag

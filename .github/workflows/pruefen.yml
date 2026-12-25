@@ -86,5 +86,11 @@ jobs:
           workspaces: app-quellcode/src-tauri -> target
           save-if: false
       - run: npx --yes @tauri-apps/cli@^2 build --no-bundle
+      - name: WebView2 bereitstellen
+        shell: pwsh
+        run: |
+          $k = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+          if (-not (Test-Path $k)) { Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile "$env:RUNNER_TEMP\wv2.exe"; Start-Process "$env:RUNNER_TEMP\wv2.exe" -ArgumentList '/silent','/install' -Wait }
+          (Get-ItemProperty $k).pv
       - name: Ausprobieren
         run: EXE="$(cygpath -w "$PWD/src-tauri/target/release/servicemappe.exe")" node tests/windows-probe.mjs

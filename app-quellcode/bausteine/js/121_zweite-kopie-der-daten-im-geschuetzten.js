@@ -41,8 +41,8 @@ var NAT={ok:null,art:'',p:null,STUECK:1500000,
    stand: 'aus' (kein Ordner), 'pruefen' (Start: Änderungen sammeln), 'an' (Änderungen anhängen), 'neu' (ganzer Stand nötig) */
 var KOP={stand:'pruefen',n:0,gen:0,gr:0,basis:0,q:Promise.resolve(),warte:[],MAX:6e6,plan:null,geholt:null,n0:0,
   /* gleich nach dem Öffnen der Datenbank */
-  start:async function(){var k=DB.ram.get('kop'),leer=!DB.ram.has('auth2')&&!DB.ram.has('auth'),self=this;this.n=k?+k.n||0:0;
-    if(!NAT.da()){this.stand='aus';return}
+  start:async function(){lsSet('davidsapp.da','1');var k=DB.ram.get('kop'),leer=!DB.ram.has('auth2')&&!DB.ram.has('auth'),self=this;this.n=k?+k.n||0:0;
+    if(!NAT.da()){this.stand='aus';try{navigator.storage.persist().then(function(x){DB.fest=x},function(){})}catch(e){}return}
     if(leer){if(!(await NAT.start())){this.stand='aus';return}
       if(lsGet('davidsapp.kopWeg')==='1'){try{await NAT.leeren();localStorage.removeItem('davidsapp.kopWeg')}catch(e){console.warn(e)}this.stand='neu';return}
       try{this.geholt=await this.holen()}catch(e){console.error('Zweite Kopie',e)}if(this.geholt)leerSagen(0)}
@@ -118,16 +118,19 @@ var KOD={laeuft:false,noch:false,t:null,TAG:864e5,
       for(i=0;i<A.length&&DAT.an;i+=40){var T=A.slice(i,i+40);T.forEach(function(m){m.o=2});await DAT.lauf(function(idb){return dbSchreiben(idb,['d','m'],function(tx){T.forEach(function(m){tx.objectStore('d').delete(m.h);tx.objectStore('m').put(m)})})});await warteMs(20)}}
     catch(e){console.warn('Fotos im Ordner',e)}finally{this.laeuft=false;if(this.noch){this.noch=false;this.planen(800)}}},
   /* Verzeichnis der Fotos aus dem Ordner neu aufbauen */
-  zeilen:async function(){var L=await NAT.liste('dat'),N=Object.keys(L).filter(function(h){return /^[\w-]{22}$/.test(h)}),R=[],n=0;
-    for(var i=0;i<N.length;i++){var k=this.auf(await NAT.lies('dat/'+N[i],0,400),N[i]);if(!k||L[N[i]]!==k.i+12+k.n+16)continue;R.push({h:k.h,n:k.n,l:k.l,s:k.s,t:k.t,o:2,g:L[N[i]]});n++;
-      if(R.length>=200||i===N.length-1){var T=R;R=[];await DAT.lauf(function(idb){return dbSchreiben(idb,['m'],function(tx){T.forEach(function(m){tx.objectStore('m').put(m)})})})}}
-    if(R.length){await DAT.lauf(function(idb){return dbSchreiben(idb,['m'],function(tx){R.forEach(function(m){tx.objectStore('m').put(m)})})})}return n}
+  zeilen:async function(){var L=await NAT.liste('dat'),N=Object.keys(L).filter(function(h){return /^[\w-]{22}$/.test(h)}),R=[],n=0,self=this;
+    async function eine(h){var k=self.auf(await NAT.lies('dat/'+h,0,400),h);if(k&&L[h]===k.i+12+k.n+16)R.push({h:k.h,n:k.n,l:k.l,s:k.s,t:k.t,o:2,g:L[h]})}
+    for(var i=0;i<N.length;i+=16){await Promise.all(N.slice(i,i+16).map(eine));   /* nur die erste Zeile jeder Datei */
+      if(R.length<200&&i+16<N.length)continue;var T=R;R=[];n+=T.length;await DAT.lauf(function(idb){return dbSchreiben(idb,['m'],function(tx){T.forEach(function(m){tx.objectStore('m').put(m)})})})}
+    return n}
 };
 
 /* ---------- Die Datenbank wurde geleert, während die App offen ist ----------
    Angemeldet: Alles steht noch im Arbeitsspeicher und wird neu geschrieben. Gesperrt: aus der zweiten Kopie. */
 var LEER={p:null,n:0};
-function dbLeer(){if(LEER.p)return LEER.p;console.error('Die Datenbank wurde von aussen geleert');LEER.p=(async function(){
+function dbLeer(){if(LEER.p)return LEER.p;
+  if(lsGet('davidsapp.da')!=='1'){location.reload();return}   /* Auch die Merker sind weg: Jemand hat die Browserdaten absichtlich gelöscht, dann bleibt es dabei */
+  console.error('Die Datenbank wurde von aussen geleert');LEER.p=(async function(){
     var fehlt=0,offen=!!(Sec.key&&Auth.unlocked),mm=[];DAT.war=false;
     if(!offen&&KOP.stand!=='an'){DB.ram.clear();await storageHeartbeat();await renderLock();return}   /* gesperrt und keine Kopie: Die Anmeldeseite sagt, was zu tun ist */
     DB.ram.forEach(function(r){mm.push({store:'meta',put:r})});if(mm.length)await DB.roh(mm);
@@ -141,4 +144,9 @@ function leerSagen(fehlt){
   var t='<h2>Speicher fast voll</h2><p>Weil der Speicher dieses Geräts fast voll ist, hat das System die Daten der App gelöscht. Die App hat sie zurückgeholt.</p>'+(fehlt?'<p>Einige Fotos fehlen noch. Die App holt sie beim nächsten Abgleich, falls ein anderes Gerät oder dein Webspace sie hat.</p>':'')+
     '<p><b>Bitte Platz schaffen, zum Beispiel alte Videos oder Apps löschen, und danach ein Backup machen.</b></p><div class="foot"><button class="btn primary" data-act="dlg-close">Verstanden</button></div>';
   (function zeigen(n){if(!Auth.unlocked||document.querySelector('#scrim')){if(n<400)setTimeout(function(){zeigen(n+1)},1500);return}openDialog(t);try{audit('Das System hatte die Daten der App gelöscht (Speicher fast voll). Die App hat sie zurückgeholt.')}catch(e){}})(0)}
+/* Hinweis unter Admin › Abgleich & Geräte, wo es keine zweite Kopie gibt */
+var admGerHTMLV232k=admGerHTML;
+admGerHTML=function(){var h=admGerHTMLV232k.apply(this,arguments),t=KOP.stand!=='aus'||DB.ohne?'':NAT.da()?'Diese App für Windows oder Mac ist älter. Bitte einmal neu herunterladen und installieren: Dann führt sie eine zweite Kopie der Daten.':DB.fest?'':
+    'Ist der Speicher fast voll, darf der Browser die Daten der App löschen. Sicherer ist die App für Windows, Mac oder Android.';
+  if(!t)return h;try{var d=document.createElement('div');d.innerHTML=h;var k=d.querySelector('.agcard');if(k){var p=document.createElement('p');p.className='hint kophint';p.style.margin='10px 0 0';p.textContent=t;k.appendChild(p)}return d.innerHTML}catch(e){return h}};
 
