@@ -6,7 +6,7 @@ Alle Dateien in `js/` ergeben hintereinander das Programm. Die Reihenfolge zähl
 - **`002_formular-schemas.js`** (29 KB): Formular-Schemas · Datenmodell
 - **`003_sprache-der-kundendokumente.js`** (148 KB): Sprache der Kundendokumente (Deutsch / English)
 - **`004_werkstattreparatur.js`** (33 KB): Werkstattreparatur (WR) · Telefonnummern: Handy und Festnetz getrennt, nur Schweizer Nummern · Arbeitszeit des Servicegangs
-- **`005_arbeitszeit-und-kosten.js`** (58 KB): Arbeitszeit und Kosten (Berechnung) · Verschlüsselung · Zwei Geräte ändern denselben Datensatz · Speicher (IndexedDB), nur verschlüsselte Datensätze
+- **`005_arbeitszeit-und-kosten.js`** (60 KB): Arbeitszeit und Kosten (Berechnung) · Verschlüsselung · Zwei Geräte ändern denselben Datensatz · Speicher (IndexedDB), nur verschlüsselte Datensätze
 - **`006_laufende-nummer-was-hat-sich.js`** (30 KB): Laufende Nummer: Was hat sich auf diesem Gerät seit dem letzten Abgleich geändert? · Fotos und Dateien: einzeln abgelegt · Anmeldung, Benutzer und Sperre
 - **`007_geraet-hinzufuegen-neues-geraet-oder.js`** (56 KB): Gerät hinzufügen (Anmeldung oder Startseite): neues Gerät oder bereits benutztes Gerät mit Update · Admin-Signatur (ECDSA P-256)
 - **`008_versionsschutz-abgleich-zwischen-geraeten.js`** (52 KB): Versionsschutz: Abgleich zwischen Geräten mit verschiedenen App-Versionen · Unterschrift im Vollbild · Abgleich ohne Netzwerk: QR-Codes oder verschlüsselte Datei (Quick Share) · Hauptgerät (Gerät 1) und wöchentliche Sicherung
@@ -121,16 +121,12 @@ Alle Dateien in `js/` ergeben hintereinander das Programm. Die Reihenfolge zähl
 - **`117_kurze-wege-im-auftrag-unter-mehr.js`** (7 KB): Kurze Wege im Auftrag, unter «Mehr» und beim Erfassen · «Mehr» in Gruppen · Erfassen: Auftragsnummer vorgeschlagen, klare Worte, passende Formulare · Brief zur Rechnung und zum Kostenvoranschlag ohne Gerät
 - **`118_firma-ohne-mwst.js`** (4 KB): Firma ohne MWST
 - **`119_abgleich-bei-dem-nichts-verloren-geht.js`** (17 KB): Abgleich, bei dem nichts verloren geht · Server · Angefangener Text bleibt erhalten
-- **`120_backup-auch-mit-vielen-fotos.js`** (14 KB): Backup auch mit vielen Fotos · Einlesen · Grosse Dateien stückweise auf das Handy schreiben · Grosse Dateien im Ordner-Backup und in ZIP-Dateien
-- **`121_nummern232.js`** (1 KB): nummern232
+- **`120_backup-auch-mit-vielen-fotos.js`** (13 KB): Backup auch mit vielen Fotos · Einlesen · Grosse Dateien stückweise auf das Handy schreiben · Grosse Dateien im Ordner-Backup und in ZIP-Dateien
+- **`121_zweite-kopie-der-daten-im-geschuetzten.js`** (17 KB): Zweite Kopie der Daten im geschützten Ordner der App · Der Ordner: Dateien schreiben, lesen, löschen (Android: Plugin Filesystem, Windows und Mac: Befehle kp_…) · Die Kopie der Datensätze und Konten · Fotos und Dateien im Ordner · Die Datenbank wurde geleert, während die App offen ist
 - **`122_jede-nummer-nur-einmal-auch.js`** (13 KB): Jede Nummer nur einmal, auch mit mehreren Geräten · Rechnungen · gleiche Quelle, gleiche Kennung · Lagerbestand: Zwei Geräte buchen gleichzeitig ab
-- **`123_zahlung232.js`** (1 KB): zahlung232
-- **`124_zahlungen-finden-ihre-rechnung.js`** (11 KB): Zahlungen finden ihre Rechnung · Buchhaltung
-- **`125_rechnung232.js`** (1 KB): rechnung232
-- **`126_die-rechnung-folgt-dem-auftrag.js`** (5 KB): Die Rechnung folgt dem Auftrag
-- **`127_zeit232.js`** (1 KB): zeit232
-- **`128_arbeit-ueber-mitternacht-und-saldo-des.js`** (4 KB): Arbeit über Mitternacht und Saldo des Vormonats
-- **`129_bilschluessel232.js`** (1 KB): bilschluessel232
-- **`130_buchhaltung-auf-zwei-geraeten-getrennt.js`** (6 KB): Buchhaltung auf zwei Geräten getrennt eingerichtet
-- **`131_zusammengesetzte-saetze-uebersetzen.js`** (9 KB): Zusammengesetzte Sätze übersetzen
-- **`132_uebersetzung-der-oberflaeche.js`** (33 KB): Übersetzung der Oberfläche
+- **`123_zahlungen-finden-ihre-rechnung.js`** (11 KB): Zahlungen finden ihre Rechnung · Buchhaltung
+- **`124_die-rechnung-folgt-dem-auftrag.js`** (5 KB): Die Rechnung folgt dem Auftrag
+- **`125_arbeit-ueber-mitternacht-und-saldo-des.js`** (4 KB): Arbeit über Mitternacht und Saldo des Vormonats
+- **`126_buchhaltung-auf-zwei-geraeten-getrennt.js`** (6 KB): Buchhaltung auf zwei Geräten getrennt eingerichtet
+- **`127_zusammengesetzte-saetze-uebersetzen.js`** (9 KB): Zusammengesetzte Sätze übersetzen
+- **`128_uebersetzung-der-oberflaeche.js`** (33 KB): Übersetzung der Oberfläche

@@ -1,2 +1,0 @@
-/* ⟪Baustein nummern232⟫ */
-

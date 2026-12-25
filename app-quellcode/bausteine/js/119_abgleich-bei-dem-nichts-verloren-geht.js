@@ -99,7 +99,7 @@ document.addEventListener('click',async function(ev){var b=ev.target&&ev.target.
 abgOffen=function(seit){var n=0;LF.m.forEach(function(l,id){if(l.s>seit&&!l.q&&id.slice(0,5)!=='hold:')n++});return n};
 var openSessionV232=openSession;
 openSession=async function(){var r=await openSessionV232.apply(this,arguments);
-  setTimeout(function(){if(Auth.unlocked)datUmzug().then(abgFehltSuchen).then(datPutzen).catch(function(e){console.warn(e)})},6000);return r};
+  setTimeout(function(){if(Auth.unlocked)datUmzug().then(abgFehltSuchen).then(datPutzen).then(function(){KOD.planen(1000)}).catch(function(e){console.warn(e)})},6000);return r};
 
 /* ---------- Angefangener Text bleibt erhalten ----------
    Wird die App gesperrt oder vom Handy beendet, während in einem Fenster noch nicht gespeicherter Text steht (E-Mail, Notiz …), legt sie

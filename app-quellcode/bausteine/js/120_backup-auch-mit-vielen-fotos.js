@@ -8,7 +8,7 @@
 var BK={ab:new WeakMap(),datei:null,voll:false},BK_KLEIN=15e6;
 /* Verweise auf Fotos und Dateien in diesen Datensätzen */
 function bkVerweise(L){var o={};L.forEach(function(r){if(r&&!r.deleted&&DAT_ORTE[r.kind])datStellen(r).forEach(function(x){var h=datHash(x.o[x.k]);if(h)o[h]=1})});return Object.keys(o)}
-async function bkRoh(h){return DAT.lauf(function(idb){return dbAnfrage(idb.transaction('d','readonly').objectStore('d').get(h))})}
+async function bkRoh(h){return datZeile(h)}
 /* erste Zeile + Dateien als Blob. H: welche Dateien */
 async function bkBlob(o,H,nf){var teile=[],n=0,buf='',i;
   for(i=0;i<H.length;i++){var z=await bkRoh(H[i]);if(!z)continue;

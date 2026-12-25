@@ -93,13 +93,16 @@ async function datAblegen(s,o){var h=b64ue(new Uint8Array(await crypto.subtle.di
   if(!b){kopf=null;b=TE.encode(s)}
   await datRoh(h,kopf,b,s.length,o&&o.q);datKurz(h,s);return ref}
 async function datRoh(h,kopf,b,len,q){var iv=rnd(12),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},Sec.key,b),m={h:h,n:b.length,l:len,s:LF.nr(),t:Date.now()};if(q==='srv')m.v=1;if(q)m.q=q;
-  await DAT.lauf(function(idb){return dbSchreiben(idb,['d','m'],function(tx){tx.objectStore('d').put({h:h,k:kopf,iv:iv,ct:ct});tx.objectStore('m').put(m)},true)});DAT.da.set(h,m);delete DAT.fehlt[h]}
+  await DAT.lauf(function(idb){return dbSchreiben(idb,['d','m'],function(tx){tx.objectStore('d').put({h:h,k:kopf,iv:iv,ct:ct});tx.objectStore('m').put(m)},true)});DAT.da.set(h,m);delete DAT.fehlt[h];KOD.planen()}
 async function datAlleMerken(x){DAT.da.forEach(function(m){Object.assign(m,x)});await DAT.lauf(function(idb){return dbSchreiben(idb,['m'],function(tx){var st=tx.objectStore('m');DAT.da.forEach(function(m){st.put(m)})})})}
 async function datMerken(h,x){var m=DAT.da.get(h);if(!m)return;Object.assign(m,x);await DAT.lauf(function(idb){return dbSchreiben(idb,['m'],function(tx){tx.objectStore('m').put(m)})})}
 function datKurz(h,s){if(s.length>6e6)return;DAT.merk.set(h,s);DAT.mn+=s.length;while(DAT.mn>24e6&&DAT.merk.size){var k=DAT.merk.keys().next().value;DAT.mn-=DAT.merk.get(k).length;DAT.merk.delete(k)}}
+/* Zeile {h, k, iv, ct} aus der Datenbank oder dem Ordner der App (zweite Kopie) */
+async function datDb(h){return (await DAT.lauf(function(idb){return dbAnfrage(idb.transaction('d','readonly').objectStore('d').get(h))}))||null}
+async function datZeile(h){var m=DAT.da.get(h),z=null;if(!m||m.o!==2)z=await datDb(h);if(!z&&m&&m.o)z=await KOD.holen(h);if(!z&&m&&m.o===2)z=await datDb(h);return z}
 /* {k: Kopf, b: Bytes} oder null, wenn die Datei auf diesem Gerät (noch) fehlt */
 async function datBytes(h){if(!h||!DAT.da.has(h)&&DAT.an){if(h)DAT.fehlt[h]=1;return null}
-  var z=await DAT.lauf(function(idb){return dbAnfrage(idb.transaction('d','readonly').objectStore('d').get(h))});if(!z){DAT.fehlt[h]=1;return null}
+  var z=await datZeile(h);if(!z){DAT.fehlt[h]=1;return null}
   var b;try{b=await crypto.subtle.decrypt({name:'AES-GCM',iv:z.iv},Sec.key,z.ct)}catch(e){if(!z.ct2)throw e;b=await crypto.subtle.decrypt({name:'AES-GCM',iv:z.iv2},Sec.key,z.ct2)}
   return {k:z.k,b:new Uint8Array(b)}}
 async function datHolen(s){var h=datHash(s);if(!h)return s;var x=DAT.merk.get(h);if(x!==undefined)return x;var z=await datBytes(h);if(!z)return '';
@@ -126,10 +129,11 @@ async function datUmzug(){if(!DAT.an||!Sec.key)return 0;if(lsGet('servicemappe.d
 async function datPutzen(){if(!DAT.an||!Sec.key||DAT.schlecht)return 0;var l=+lsGet('servicemappe.datPutz')||0;if(Date.now()-l<7*864e5)return 0;lsSet('servicemappe.datPutz',String(Date.now()));
   var da={},n=0,i=0;for(var c of Array.from(Store.cases.values()).concat(Hold.recs())){var m=JSON.stringify(c).match(/;ref,[\w-]{22}/g);if(m)m.forEach(function(x){da[x.slice(5)]=1});if(++i%400===0)await warteMs(0);if(!Auth.unlocked)return 0}
   for(var m2 of Array.from(DAT.da.values())){if(da[m2.h]){if(m2.f)await datMerken(m2.h,{f:0});continue}
-    if(!m2.f)await datMerken(m2.h,{f:Date.now()});else if(Date.now()-m2.f>60*864e5){await DAT.lauf(function(idb){return dbSchreiben(idb,['d','m'],function(tx){tx.objectStore('d').delete(m2.h);tx.objectStore('m').delete(m2.h)})});DAT.da.delete(m2.h);n++}}return n}
+    if(!m2.f)await datMerken(m2.h,{f:Date.now()});else if(Date.now()-m2.f>60*864e5){await DAT.lauf(function(idb){return dbSchreiben(idb,['d','m'],function(tx){tx.objectStore('d').delete(m2.h);tx.objectStore('m').delete(m2.h)})});DAT.da.delete(m2.h);if(m2.o)await KOD.weg(m2.h);n++}}return n}
 /* Beitritt zu einem anderen Team: Dateien zusätzlich mit dem neuen Schlüssel ablegen, danach gilt nur noch dieser */
-async function datNeuerSchluessel(neu){if(!DAT.an)return;lsSet('servicemappe.datNeu','1');for(var h of Array.from(DAT.da.keys())){var z=await datBytes(h);if(!z)continue;var iv=rnd(12),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},neu,z.b);
-    await DAT.lauf(function(idb){return new Promise(function(res,rej){var tx=idb.transaction('d','readwrite'),st=tx.objectStore('d'),q=st.get(h);q.onsuccess=function(){var e=q.result;if(e){e.iv2=iv;e.ct2=ct;st.put(e)}};tx.oncomplete=function(){res()};tx.onerror=tx.onabort=function(){rej(tx.error)}})})}}
+async function datNeuerSchluessel(neu){if(!DAT.an)return;lsSet('servicemappe.datNeu','1');for(var h of Array.from(DAT.da.keys())){var z=await datZeile(h);if(!z)continue;
+    var b=await crypto.subtle.decrypt({name:'AES-GCM',iv:z.iv},Sec.key,z.ct);z.iv2=rnd(12);z.ct2=await crypto.subtle.encrypt({name:'AES-GCM',iv:z.iv2},neu,b);
+    var m=DAT.da.get(h);if(!m)continue;m.o=0;await DAT.lauf(function(idb){return dbSchreiben(idb,['d','m'],function(tx){tx.objectStore('d').put(z);tx.objectStore('m').put(m)})})}}
 /* nach dem Beitritt: nur noch die Fassung behalten, die der jetzige Schlüssel öffnet */
 async function datNeuFertig(){if(!DAT.an||!Sec.key)return;lsSet('servicemappe.datNeu','1');
   for(var h of Array.from(DAT.da.keys())){var z=await DAT.lauf(function(idb){return dbAnfrage(idb.transaction('d','readonly').objectStore('d').get(h))});if(!z||!z.ct2)continue;var neu=false;

@@ -507,11 +507,13 @@ function miEntscheid(l,d){
 function warteMs(n){return new Promise(function(r){setTimeout(r,n)})}
 function dbVerloren(e){var n=String(e&&e.name||''),m=String(e&&e.message||'');return /InvalidStateError|UnknownError|TransactionInactiveError|AbortError|NotFoundError/.test(n)&&!/quota/i.test(m)||/closing|connection|lost|internal error/i.test(m)}
 /* Datenbank mit eigener Wiederverbindung */
-function dbNeu(name,version,einrichten){return {idb:null,fehler:null,
-  einmal:function(){var self=this;return new Promise(function(res){var fertig=false,t;function f(ok){if(!fertig){fertig=true;clearTimeout(t);res(ok)}}
-    try{var rq=indexedDB.open(name,version);rq.onupgradeneeded=function(){einrichten(rq.result)};
+function dbNeu(name,version,einrichten){return {idb:null,fehler:null,war:false,
+  einmal:function(){var self=this;return new Promise(function(res){var fertig=false,t,leer=false;function f(ok){if(!fertig){fertig=true;clearTimeout(t);res(ok)}}
+    try{var rq=indexedDB.open(name,version);rq.onupgradeneeded=function(){leer=!rq.result.objectStoreNames.length;einrichten(rq.result)};
       rq.onsuccess=function(){var d=rq.result;if(self.idb&&self.idb!==d){d.close();f(true);return}self.idb=d;self.fehler=null;
-        d.onclose=function(){if(self.idb===d)self.idb=null};d.onversionchange=function(){try{d.close()}catch(e){}if(self.idb===d)self.idb=null};f(true)};
+        /* in diesem Lauf schon offen gewesen und jetzt leer: Das System hat aufgeräumt (dbLeer, zweite Kopie) */
+        if(leer&&self.war)setTimeout(dbLeer,0);self.war=true;
+        d.onclose=function(){if(self.idb!==d)return;self.idb=null;setTimeout(function(){self.lauf(function(){}).catch(function(e){console.warn(e)})},300)};d.onversionchange=function(){try{d.close()}catch(e){}if(self.idb===d)self.idb=null};f(true)};
       rq.onerror=function(ev){try{ev.preventDefault()}catch(e){}self.fehler=rq.error;f(false)};   /* onblocked: weiter warten */
       t=setTimeout(function(){self.fehler=self.fehler||new Error('Datenbank antwortet nicht');f(false)},9000)
     }catch(e){self.fehler=e;f(false)}})},
@@ -525,10 +527,10 @@ function dbSchreiben(idb,stores,fn,streng){return new Promise(function(res,rej){
   try{fn(tx)}catch(e){try{tx.abort()}catch(x){}rej(e)}})}
 var DB=Object.assign(dbNeu('servicemappe-faelle',2,function(d){
     if(!d.objectStoreNames.contains('cases'))d.createObjectStore('cases',{keyPath:'id'});
-    if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta',{keyPath:'k'})}),{ohne:false,
+    if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta',{keyPath:'k'})}),{ohne:false,ram:new Map(),   /* ram: Konten und Schlüssel, wie sie in der Datenbank stehen */
   open:async function(){
     if(typeof indexedDB==='undefined'||!indexedDB){this.ohne=true;return false}
-    for(var i=0;i<4;i++){if(await this.einmal()){await this.lsHolen();lsSet('servicemappe.idb','1');return true}await warteMs(300*(i+1))}
+    for(var i=0;i<4;i++){if(await this.einmal()){await this.lsHolen();lsSet('servicemappe.idb','1');var self=this;(await this.alles('meta')).forEach(function(r){self.ram.set(r.k,r)});await KOP.start();return true}await warteMs(300*(i+1))}
     /* noch nie eine Datenbank benutzt (z. B. privates Fenster): wie früher in localStorage */
     if(lsGet('servicemappe.idb')!=='1'&&(lsGet('servicemappe.store')||!lsGet('servicemappe.hb'))){this.ohne=true;return false}
     dbSeite('oeffnen',this.fehler);return false},
@@ -538,8 +540,9 @@ var DB=Object.assign(dbNeu('servicemappe-faelle',2,function(d){
       if(await this.get('meta','auth2'))return;
       await this.write(Object.keys(o.cases).map(function(k){return {store:'cases',put:o.cases[k]}}).concat(Object.keys(o.meta).map(function(k){return {store:'meta',put:o.meta[k]}})));localStorage.removeItem('servicemappe.store')}catch(e){console.warn(e)}},
   ls:function(){try{var o=JSON.parse(lsGet('servicemappe.store')||'null');return o&&o.cases&&o.meta?o:{meta:{},cases:{}}}catch(e){return {meta:{},cases:{}}}},
+  all:async function(store){var a=await this.alles(store);return store==='meta'?a.filter(function(r){return r.k!=='kop'}):a},   /* 'kop': Nummer der zweiten Kopie */
   /* alles lesen: vollständig oder mit Fehler, nie nur ein Teil */
-  all:async function(store){
+  alles:async function(store){
     if(this.ohne){var o=this.ls()[store];return Object.keys(o).map(function(k){return o[k]})}
     try{return await this.lauf(async function(idb){var out=[],von=null;
       for(;;){var st=idb.transaction(store,'readonly').objectStore(store),a=await dbAnfrage(st.getAll(von===null?null:IDBKeyRange.lowerBound(von,true),500));
@@ -557,11 +560,15 @@ var DB=Object.assign(dbNeu('servicemappe-faelle',2,function(d){
     if(this.ohne){var o=this.ls();
       ops.forEach(function(op){var k=op.store==='meta'?'k':'id';if(op.clear)o[op.store]={};else if(op.del!=null)delete o[op.store][op.del];else o[op.store][op.put[k]]=op.put});
       localStorage.setItem('servicemappe.store',JSON.stringify(o));return}
-    var r=await this.lauf(function(idb){return dbSchreiben(idb,['cases','meta'],function(tx){
-      ops.forEach(function(op){var st=tx.objectStore(op.store);if(op.clear)st.clear();else if(op.del!=null)st.delete(op.del);else st.put(op.put)})},ops.length<200)});
     /* Gerät geleert (Zurücksetzen, neues Team): auch die Fotos und Dateien. Beim Wiederherstellen kommt im selben Schritt Neues dazu, dann bleiben sie. */
-    if(ops.some(function(o){return o.clear&&o.store==='meta'})&&ops.every(function(o){return o.clear||(o.put&&o.put.k==='gen')}))await datLeeren();   /* 'gen': Vermerk, den die App nach jedem Leeren setzt */
-    return r}
+    var weg=ops.some(function(o){return o.clear&&o.store==='meta'})&&ops.every(function(o){return o.clear||(o.put&&o.put.k==='gen')}),n=0,A=ops;   /* 'gen': Vermerk, den die App nach jedem Leeren setzt */
+    if(weg)await KOP.wegwerfen();
+    if(KOP.stand!=='aus'){n=++KOP.n;A=ops.concat([{store:'meta',put:{k:'kop',n:n}}])}
+    var r=await this.roh(A);if(weg)await datLeeren();if(n)KOP.dazu(ops,n);
+    return r},
+  roh:async function(ops){var self=this,r=await this.lauf(function(idb){return dbSchreiben(idb,['cases','meta'],function(tx){
+      ops.forEach(function(op){var st=tx.objectStore(op.store);if(op.clear)st.clear();else if(op.del!=null)st.delete(op.del);else st.put(op.put)})},ops.length<200)});
+    ops.forEach(function(o){if(o.store!=='meta')return;if(o.clear)self.ram.clear();else if(o.del!=null)self.ram.delete(o.del);else self.ram.set(o.put.k,o.put)});return r}
 });
 /* Seite statt einer scheinbar leeren App */
 function dbSeite(was,e){console.error('Speicher',was,e);if(document.getElementById('dbSeite')||!document.body)return;

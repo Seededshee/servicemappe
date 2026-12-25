@@ -3,6 +3,8 @@
 // Links mit target="_blank" (Route, Postfach) öffnet das Opener-Plugin im Standardbrowser.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod kopie;
+mod kopie_kern;
 mod mailnetz;
 mod mailnetz_kern;
 
@@ -95,7 +97,14 @@ fn main() {
             mailnetz::mn_senden,
             mailnetz::mn_lesen,
             mailnetz::mn_tls,
-            mailnetz::mn_schliessen
+            mailnetz::mn_schliessen,
+            // Zweite Kopie der Daten im Ordner der App (2.32)
+            kopie::kp_version,
+            kopie::kp_schreib,
+            kopie::kp_lies,
+            kopie::kp_liste,
+            kopie::kp_weg,
+            kopie::kp_leeren
         ])
         .setup(|_app| {
             // Mac: Das Fenster wird hier gebaut (tauri.macos.conf.json: "create": false), weil WebKit
