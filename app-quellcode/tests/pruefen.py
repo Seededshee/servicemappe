@@ -543,7 +543,41 @@ async def sicher_speichern(neu):
     d = await sichern(g); L = open(d, encoding='utf-8').read().split('\n'); soll(json.loads(L[0])['dateien'] == 60 and json.loads(L[-2]) == {'ende': 60}, 'Backup enthält alle 60 Fotos'); h = await aus_backup(neu, d, g.code); soll(await h.js(FOTOSUMME) == s, 'Aus dem Backup kommen alle Fotos unverändert zurück')
     await g.js("i=>noteAdd(i,null,'notiz')", aid); await g.pg.wait_for_timeout(400); await g.pg.type('#scrim textarea', 'Schlüssel beim Nachbarn holen, vorher anrufen.'); await g.js("lockApp('Automatisch gesperrt')"); await g.anmelden(); await g.warte("!!document.querySelector('#entw0')", 20); soll('Nachbarn' in await g.pg.input_value('#entw0'), 'Mitten im Schreiben gesperrt: Der Text ist wieder da')
 
-PRUEFUNGEN = [rechnung, briefe, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, sicher_speichern, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, boese_eingaben]
+async def rechnung_folgt(neu):
+    'Rechnung folgt dem Auftrag: Material gelöscht, später dazu, zwei Personen am selben Servicegang; Zahlungen aus der Bankdatei'
+    a = await neu(); await a.firma_gruenden(); weg = '/sync3.php'; SYNC.pop(weg, None)
+    await a.js("u=>{var s=settings();s.srvUrl=u;s.srvToken='T'.repeat(30);s.srvAuto=false;s.iban='CH9300762011623852957';s.kStrasse='Dorfstrasse';s.kHausnr='1';s.kPlz='8000';s.kOrt='Zürich';s.firma='Test AG';saveSettings(s)}", URL.replace('/app.html', weg)); d = await sichern(a); b = await aus_backup(neu, d, a.code); ab = lambda g: g.js("srvAbgleich(false)")
+    await a.js("()=>{var k=newRec('kunde',{anrede:'Frau',nachname:'Muster',strasse:'Weg 1',plz:'8000',ort:'Zürich'}),x=newRec('auftrag',{nr:'A-00077',kundeId:k.id,art:'reparatur',status:'offen',docs:[]}),e=neuerEinsatz(x,'SF',null,'laufend');e.rows=[{bezeichnung:'Kabel',menge:'1',preis:'10',mw:'inkl'},{bezeichnung:'Stecker',menge:'2',preis:'20',mw:'inkl'},{bezeichnung:'Dose',menge:'1',preis:'30',mw:'inkl'}];touch(e);ensureRechnung(x);touch(x)}")
+    for g in (a, b, a): await ab(g)
+    POS = "()=>{go('auftrag',{id:recs('auftrag')[0].id,asec:'rech'});return recs('auftrag')[0].rechnung.positionen.filter(p=>/:m/.test(p.key||'')).map(p=>p.text+' '+p.menge+'x'+p.preis).sort()}"
+    await a.js("()=>{var e=recs('einsatz')[0];e.rows.splice(0,1);touch(e,{now:true});e.zeit.segs=[{start:1000,stop:5000,uid:'a'}];touch(e,{now:true})}"); await b.pg.wait_for_timeout(30); await b.js("()=>{var e=recs('einsatz')[0];e.rows.push({bezeichnung:'Lampe',menge:'1',preis:'99',mw:'inkl'});e.zeit.segs=[{start:2000,stop:7000,uid:'b'}];touch(e,{now:true})}")
+    for g in (a, b, a, b): await ab(g)
+    z = [await g.js(POS) for g in (a, b)]; soll(z[0] == z[1] == ['Dose 1x30', 'Lampe 1x99', 'Stecker 2x20'], 'Gelöschtes weg, Neues drauf, nichts doppelt: %s' % z[0]); soll(await a.js("recs('einsatz')[0].zeit.segs.length") == 2, 'Beide Zeitmessungen sind da')
+    await a.js("()=>document.querySelector('[data-act=\"rp-del\"][data-i=\"'+recs('auftrag')[0].rechnung.positionen.findIndex(p=>/Lampe/.test(p.text))+'\"]').click()"); await a.pg.wait_for_timeout(200); soll(not any('Lampe' in x for x in await a.js(POS)), 'Auf der Rechnung gelöscht: bleibt weg')
+    r = await a.js("""async()=>{var x=recs('auftrag')[0],e=recs('einsatz')[0];e.zeit.segs=[{start:0,stop:3600000,uid:'a'}];e.zeit.ansatz=100;touch(e);x.status='abgeschlossen';touch(x);var q=[],alt=QRB.payload;QRB.payload=function(d){q.push({ref:d.ref,betrag:d.amount});return alt.call(QRB,d)};var d=await docCreate(x,'rechnung',null,false,{silent:true,noMask:true});if(!q.length)await docBytes(d);QRB.payload=alt;
+      var g={};q=q.filter(y=>{if(g[y.ref])return false;g[y.ref]=1;return true});var E=q.map((y,i)=>({id:'b'+i,dt:todayISO(),betrag:y.betrag,cd:'CRDT',ccy:'CHF',ref:zahlNormRef(y.ref),text:'',typ:'camt.054'})),L=zahlAbgleich(E,zahlRechnungen());zahlAnwenden(L);return [q.length,L.map(y=>y.status),!!x.rechnung.bezahltAt,x.docs.slice(-1)[0].snap.rechnung.positionen.length]}""")
+    soll(r[0] == 2 and set(r[1]) == {'passt'} and r[2], 'Rechnung mit Arbeit und Material: Beide Zahlungen aus der Bankdatei gefunden, bezahlt %s' % r)
+
+async def nacht_und_monat(neu):
+    'Zeiterfassung: Schicht über Mitternacht, Saldo geht in den nächsten Monat mit'
+    def uhr(j, m, t, h, mi): import zoneinfo; return int((datetime.datetime(j, m, t, h, mi, tzinfo=zoneinfo.ZoneInfo('Europe/Zurich')).timestamp() - time.time()) * 1000)
+    g = await neu(); u = uhr(2027, 1, 6, 0, 40); await g.ctx.add_init_script(UHR % (u, u)); await g.pg.reload(); await g.firma_gruenden()
+    i = await g.js("""()=>{var u=newRec('benutzer',{name:'Max',role:'mitarbeiter'});Auth.user={id:u.id,name:'Max',role:'mitarbeiter'};var r=zeEnsure(u.id,'2026-12','Max'),d;for(d=1;d<=31;d++){var x='2026-12-'+pad2(d);if(zePersonArbeitstag(x,u.id))r.days[x]={beginn:'08:00',ende:'17:30',pausen:[{von:'12:00',bis:'12:45'}]}}touch(r);
+      r=zeEnsure(u.id,'2027-01','Max');r.days['2027-01-05']={beginn:'20:00',pausen:[{von:'23:50',bis:'00:10'}]};touch(r);S.stack=[];S.view='home';S.tab='zeit';render();return u.id}"""); await g.pg.wait_for_timeout(300)
+    soll(await g.js("()=>[].some.call(document.querySelectorAll('[data-act=\"ze-punch\"][data-p=\"ende\"]'),b=>b.dataset.d==='2027-01-05')"), 'Nach Mitternacht lässt sich die Schicht von gestern beenden'); await g.js("()=>document.querySelector('[data-act=\"ze-punch\"][data-p=\"ende\"]').click()"); await g.pg.wait_for_timeout(200)
+    r = await g.js("u=>[zeArbeitMin(zeDay(zeRec(u,'2027-01'),'2027-01-05')),zeMonth(u,'2026-12').neu,zeMonth(u,'2027-01').vor,zeArbeitMin({beginn:'08:00',ende:'07:00',pausen:[]})]", i); soll(r[0] == 260 and r[1] == r[2] and r[1] > 0 and r[3] == 0, '20:00 bis 00:40 mit Pause sind 4:20 Stunden; der Saldo vom Dezember steht im Januar %s' % r)
+
+async def eigene_codes(neu):
+    'Backup mit eigenen Codes: auf einem leeren Gerät sind auch die Fotos da'
+    g = await neu(); await g.firma_gruenden(); await g.js("()=>{CD={inh:null,bil:null,dep:false,neu:cdErzeugen()};cdSchritt3()}"); c = await g.js("CD.neu"); await g.pg.fill('#cdGs2', c['gs']); await g.pg.fill('#cdWk2', c['wk']); await g.pg.click('#cdGo'); await g.warte("/Codes geändert/.test(document.body.innerText)", 60); await g.js("()=>closeDialog()"); await g.js("async c=>{if(!nfBereit())await inhEinrichten(c)}", c['wk'])
+    s = await g.js(FOTOS, 10); await g.js("()=>{exportJson()}")
+    for _ in range(120):
+        d = [z for n, z in g.dateien.items() if n.startswith('Backup_')]
+        if d: break
+        await g.pg.wait_for_timeout(250)
+    h = await neu(); await h.tippe('[data-act="add-used"]'); await h.pg.set_input_files('#updBk', d[-1]); await h.pg.wait_for_timeout(600); await h.pg.fill('#updRc', c['wk']); await h.tippe('[data-act="upd-go"]'); await h.warte("/Backup eingespielt/.test(document.body.innerText)", 120); await h.anmelden(); soll(await h.js(FOTOSUMME) == s, 'Alle Fotos zurück')
+
+PRUEFUNGEN = [rechnung, briefe, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, sicher_speichern, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, boese_eingaben]
 async def main():
     schlecht, t0 = [], time.time(); shutil.rmtree(BILDER, ignore_errors=True); print('Geprüft wird', APP, '\n')
     async with async_playwright() as p:

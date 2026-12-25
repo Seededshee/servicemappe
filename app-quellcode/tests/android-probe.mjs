@@ -145,7 +145,14 @@ async function main() {
     await neuStart(); t0 = Date.now(); await entsperren(); sag(`  Neu gestartet und angemeldet nach ${((Date.now() - t0) / 1000).toFixed(0)} s · ${PSS()}`);
     soll(await js(async n => { let da = 0; for (const a of recs('auftrag')) for (const x of (a.anlagen || [])) if (/^Foto/.test(x.name) && (await datHolen(x.data)).length > 190000) da++; return da >= n; }, N, 300), `Alle ${N} Fotos lesbar`);
   });
+  await abschnitt('Drehen und Zurück-Taste', async () => {
+    await zu(); if (!(await js('Auth.unlocked'))) await entsperren(); await js("()=>{S.stack=[];navTo('dash');openDialog('<h2>Probe</h2><textarea id=\"prTxt\"></textarea><div class=\"foot\"><button class=\"btn\" data-act=\"dlg-close\">Zu</button></div>')}"); await setz('#prTxt', 'halb getippt');
+    sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 1'); await warte(2500); soll(await js("innerWidth>innerHeight&&!!document.querySelector('#prTxt')&&document.querySelector('#prTxt').value==='halb getippt'"), 'Quer gedreht: Fenster und Text sind noch da'); bild('quer');
+    sh('settings put system user_rotation 0'); await warte(2000); soll(await js("innerWidth<innerHeight&&(document.querySelector('#prTxt')||{}).value==='halb getippt'"), 'Zurück gedreht: Text ist noch da');
+    sh('input keyevent 4'); await warte(1200); if (await js("!!document.querySelector('#prTxt')")) { sh('input keyevent 4'); await warte(1200); } soll(await js("!document.querySelector('#prTxt')&&Auth.unlocked"), 'Zurück-Taste schliesst das Fenster, die App bleibt offen'); await zu();
+  });
   await abschnitt('Backup mit vielen Fotos', async () => {
+    if (API < 30) for (const r of ['READ', 'WRITE']) try { sh(`pm grant ${PKG} android.permission.${r}_EXTERNAL_STORAGE`); } catch (e) {}   // sonst wartet Android auf eine Antwort im Fenster
     let t0 = Date.now(); const r = await js(async () => { const b = await kombiPayload(allLive()); const ok = await saveFile('Backup_Probe.json', b, 'application/json'); return [ok, b.size, b.fotos]; }, undefined, 900); sag('  ' + JSON.stringify(r) + ` nach ${((Date.now() - t0) / 1000).toFixed(0)} s · ${PSS()}`); soll(r[0] && r[2] >= N, `Backup mit ${r[2]} Fotos geschrieben (${(r[1] / 1048576).toFixed(0)} MB)`); bild('backup');
     t0 = Date.now(); const l = await js(async () => { const L = await cwListe(/^Backup_Probe.*\.json$/), f = L[0]; if (!f) return null; const d = await cwLesen(f), t = await bkText(d), k = JSON.parse(t); const e = await bkDateienLesen(d, k.dateien, true); return [f.size, d.size, k.count, k.dateien, e.n, e.ende]; }, undefined, 900); sag('  ' + JSON.stringify(l) + ` nach ${((Date.now() - t0) / 1000).toFixed(0)} s · ${PSS()}`);
     soll(l && l[1] === r[1] && l[3] === r[2] && l[4] === r[2] && l[5], 'Backup wieder gelesen: vollständig');
