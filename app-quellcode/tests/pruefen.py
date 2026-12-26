@@ -4,7 +4,7 @@
 #   python3 app-quellcode/tests/pruefen.py --nur backup       nur eine Prüfung
 # Braucht: pip install playwright und Google Chrome (oder «playwright install chromium»).
 # GitHub führt das vor jeder neuen Version aus (.github/workflows/pruefen.yml). Schlägt etwas fehl, entsteht keine Version.
-import asyncio, base64, datetime, functools, http.server, json, os, re, shutil, subprocess, sys, tempfile, threading, time, urllib.parse, zipfile
+import asyncio, base64, datetime, functools, http.server, json, os, re, shutil, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse, zipfile
 from playwright.async_api import async_playwright
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -78,9 +78,11 @@ class Geraet:
     ordnerApp = None     # Pfad: Die App hat einen geschützten Ordner wie unter Windows und Mac
     hinweis = False      # True: Das Fenster «App für andere Geräte» darf von selbst erscheinen
     alt = False          # True: ein älteres Safari nachstellen
+    englisch = False     # True: Gerät und Browser sind englisch eingestellt (Zahlenfelder nehmen dort kein Komma)
     def __init__(self, p, ordner): self.p, self.ordner, self.fehler, self.dateien = p, ordner, [], {}
     async def an(self, breite=412):
-        o = dict(args=['--no-sandbox', '--disable-features=PasswordLeakDetection'], viewport={'width': breite, 'height': 900}, locale='de-CH', timezone_id='Europe/Zurich', accept_downloads=True)
+        o = dict(args=['--no-sandbox', '--disable-features=PasswordLeakDetection'], viewport={'width': breite, 'height': 900}, locale='en-US' if self.englisch else 'de-CH', timezone_id='Europe/Zurich', accept_downloads=True)
+        if self.englisch: o['args'].append('--lang=en-US'); o['env'] = {**os.environ, 'LANGUAGE': 'en', 'LANG': 'en_US.UTF-8'}
         if BROWSER in ('webkit', 'firefox'): o.pop('args'); self.ctx = await getattr(self.p, BROWSER).launch_persistent_context(self.ordner, **o)
         else:
             try: self.ctx = await self.p.chromium.launch_persistent_context(self.ordner, channel='chrome', **o)
@@ -103,7 +105,7 @@ class Geraet:
     async def js(self, code, arg=None): return await self.pg.evaluate(code, arg) if arg is not None else await self.pg.evaluate(code)
     async def warte(self, bedingung, sekunden=60): await self.pg.wait_for_function(bedingung, timeout=sekunden * 1000)
     async def tippe(self, sel):
-        await self.pg.wait_for_function("s=>[...document.querySelectorAll(s)].some(x=>x.offsetParent)", arg=sel, timeout=30000); await self.pg.evaluate(KLICK, sel); await self.pg.wait_for_timeout(250)
+        await self.pg.wait_for_function("s=>{var L=[...document.querySelectorAll(s)];if(L.length&&!L.some(x=>x.offsetParent)&&typeof faltZeigen==='function')faltZeigen(L[0]);return L.some(x=>x.offsetParent)}", arg=sel, timeout=30000); await self.pg.evaluate(KLICK, sel); await self.pg.wait_for_timeout(250)   # zugeklappte Kästchen zuerst aufklappen
     async def text(self): return re.sub(r'\s+', ' ', await self.js("(document.querySelector('#scrim')||document.body).innerText"))
     async def firma_gruenden(self):
         await self.tippe('[data-act="oeff-neu-team"]'); await self.pg.wait_for_selector('#mkVor')
@@ -395,6 +397,50 @@ async def boese_eingaben(neu):
     await rein('Rechnung')
     for t in ('dash', 'alle', 'kunden', 'rech', 'mail'): await g.js("t=>navTo(t)", t); await rein('Seite ' + t)
     await g.js("()=>{S.stack=[];S.view='kunde';S.id=recs('kunde')[0].id;render()}"); await rein('Kundenseite')
+    # Orte von Backup und Code, Vorlagen, Verträge, Firmendaten
+    await g.js("""p=>{var s=settings();s.nfbOrt=p;s.firma=p;s.uid=p;s.adresse=p;s.kmTpl={de:{termin:{b:p,t:p+' {'+p+'} {datum}'}}};saveSettings(s);var k=recs('kunde')[0],v=newRec('vertrag',{kundeId:k.id,bezeichnung:p,geraet:p,intervall:'jahr',betrag:10,start:todayISO(),aktiv:true});touch(v,{now:true});var w=newRec('wvwunsch',{kundeId:k.id,am:Date.now(),von:p});if(w)touch(w,{now:true})}""", P)
+    for sub in ('vertraege', 'daten', 'firma', 'steuern', 'mitarbeiter'): await g.js("t=>{S.stack=[];S.view='home';S.tab='admin';S.admSub=t;render()}", sub); await rein('Admin ' + sub)
+    await g.js("()=>{try{if(typeof nfbDialog==='function')nfbDialog()}catch(e){}}"); await rein('Notfall-Blatt'); await g.js("()=>{if(document.querySelector('#scrim'))closeDialog()}")
+    # zweite Sperre: Selbst wenn einmal etwas Fremdes in die Seite käme, führt es nichts aus
+    await g.js("""()=>{window.__xss=0;var d=document.createElement('div');d.id='fremd';d.innerHTML='<img src="data:," onerror="window.__xss=1"><a href="javascript:window.__xss=2">x</a>';document.body.appendChild(d);d.querySelector('a').click();var s=document.createElement('script');s.textContent='window.__xss=3';document.body.appendChild(s)}"""); await g.pg.wait_for_timeout(600)
+    soll(await g.js("window.__xss") == 0, 'Die Sperre hält auch dann, wenn fremder Programmtext in der Seite steht'); await g.js("()=>document.querySelector('#fremd').remove()")
+
+async def betraege(neu):
+    'Beträge: Komma und Punkt gelten auf jedem Gerät gleich, auch auf englisch eingestellten'
+    for englisch in (False, True):
+        g = await neu(englisch=englisch); await g.firma_gruenden()
+        await g.js("()=>document.body.insertAdjacentHTML('beforeend','<div style=\"position:fixed;z-index:99999;top:0;left:0;background:#fff\"><input id=zz type=number step=0.05 inputmode=decimal><input id=yy></div>')")
+        f = []
+        for x, w in (('12,50', 12.5), ('12.50', 12.5), ("1'234.50", 1234.5), ('1.234,50', 1234.5), ('0,5', .5), ('45', 45), ('-3,2', -3.2)):
+            await g.pg.fill('#zz', ''); await g.pg.click('#zz'); await g.pg.keyboard.type(x); await g.pg.click('#yy'); v = await g.pg.input_value('#zz')
+            if not v or abs(float(v) - w) > 1e-9: f.append((x, v))
+        soll(not f, '%s: getippte Beträge stimmen %s' % ('Englisch' if englisch else 'Deutsch', f))
+
+PDFTEXT = """window.pdfText=async function(b){var l=await PDFV.load(),d=await l.getDocument({data:b.slice()}).promise,T=[];for(var i=1;i<=d.numPages;i++)T.push((await (await d.getPage(i)).getTextContent()).items.map(x=>x.str).join(' '));return T}"""
+async def fremde_namen(neu):
+    'PDFs: Namen aus aller Welt, lange Adressen, Rechnung über null Franken'
+    g = await neu(); await g.firma_gruenden(); await g.beispiele(); await g.js("()=>{" + PDFTEXT + ";var s=settings();s.iban='CH9300762011623852957';saveSettings(s)}")
+    mach = """async([k0,pos,l])=>{var a=recs('auftrag').filter(a=>a.rechnung)[0],k=rec(a.kundeId),re=a.rechnung;Object.assign(k,k0);k.sprache=l||'de';touch(k,{now:true});window.P0=window.P0||clone(re.positionen[0]);re.positionen=pos.map(p=>({...clone(P0),id:newId(),kat:'d',text:p[0],menge:1,preis:p[1]}));DOCLG=l||'de';var d=makeDoc(a,'rechnung'),T=await pdfText(await docBytes(d));DOCLG='de';return T}"""
+    for vor, nach, ort in (('Željka', 'Kovačević', 'Čakovec'), ('Gülşen', 'Şahin-Yılmaz', 'Eskişehir'), ('Łukasz', 'Wiśniewski', 'Łódź'), ('Ωμέγα', 'Παπαδόπουλος', 'Αθήνα'), ('Лариса', 'Щукина', 'Київ'), ('Nguyễn', 'Đặng', 'Huế')):
+        T = ' '.join(await g.js(mach, [{'vorname': vor, 'nachname': nach, 'firma': '', 'strasse': 'Weg 1', 'plz': '8000', 'ort': ort}, [['Arbeit für ' + nach, 100]], '']))
+        T = re.sub(r'\s+', '', unicodedata.normalize('NFC', T)); soll(nach in T and ort in T,   # im PDF wechselt mitten im Wort die Schrift
+              '%s aus %s steht richtig im PDF' % (nach, ort))
+    lang = 'Wohnbaugenossenschaft für gemeinnütziges und altersgerechtes Wohnen in der Region Zürcher Oberland und Umgebung'
+    T = await g.js(mach, [{'vorname': '', 'nachname': '', 'firma': lang, 'strasse': 'Untere Hauptstrasse am alten Bahnhofplatz hinter der Kirche 123a', 'plz': '8000', 'ort': 'Zürich'}, [['Beratung', 100]], '']); flach = re.sub(r'\s+', ' ', ' '.join(T))
+    soll('Oberland und Umgebung' in flach and '123a' in flach, 'Langer Firmenname und lange Strasse stehen ganz da'); soll('Zahlteil' in flach and 'Empfangsschein' in flach, 'Mit Betrag: Zahlteil ist da')
+    T = await g.js(mach, [{'firma': 'Muster AG'}, [['Garantie', 0]], '']); soll('Zahlteil' not in ' '.join(T), 'Null Franken: kein Einzahlungsschein')
+
+async def mwst_datei(neu):
+    'MWST-Abrechnung als Datei fürs Steuerportal: Ziffern und Steuer stimmen'
+    g = await neu(); await g.firma_gruenden()
+    await g.js("""()=>{var s=settings();s.firma='Muster AG';s.adresse='Weg 1, 8000 Zürich';s.uid='CHE-116.281.271 MWST';s.mwst=8.1;s.steuerMethode='vereinbart';saveSettings(s);var K=newRec('kunde',{nachname:'Muster'});touch(K,{now:true});var T=d=>new Date(d+'T10:00:00').getTime(),n=0;
+      function A(d,pos){n++;var a=newRec('auftrag',{kundeId:K.id,art:'installation',status:'abgeschlossen',nr:'A-'+n,docs:[]});a.rechnung={nr:'R-'+n,datum:d,positionen:pos.map(p=>({text:'x',menge:1,preis:p[0],mw:'exkl',kat:'p',vs:p[1]})),status:'verrechnet',versandt:1,verrechnetAt:T(d),versandAt:T(d)};touch(a,{now:true})}
+      A('2026-10-05',[[1000,8.1]]);A('2026-11-01',[[200,8.1],[100,2.6]]);A('2026-09-30',[[5000,8.1]]);S.stack=[];S.view='home';S.tab='admin';S.admSub='steuern';S.admDir='rw';render();mwdOeffnen()}""")
+    await g.pg.select_option('[data-mwdw=per]', '2026-Q4'); await g.pg.wait_for_timeout(400)
+    W = await g.js("(()=>{var W=MWD.W;return {z200:W.z200/100,z299:W.z299/100,z399:W.z399/100,zahl:W.zahl/100,f:mwdFehler(W)}})()"); steuer = round(1200 * .081 + 100 * .026, 2)
+    soll(abs(W['z299'] - 1300) < .01 and not W['f'], 'Umsatz des Quartals CHF 1300, ohne die Rechnung vom September'); soll(abs(W['z399'] - steuer) < .02, 'Geschuldete Steuer %.2f' % steuer)
+    await g.js("()=>{window.__x=[];saveFile=async function(n,b){__x.push([n,await b.text()]);return true}}"); await g.tippe('[data-act=mwd-datei]'); await g.pg.wait_for_timeout(700); x = await g.js("__x")
+    soll(len(x) == 1 and 'VATDeclaration' in x[0][1], 'Die Datei entsteht: %s' % (x[0][0] if x else '')); m = re.search(r'payableTax>([\d.]+)<', x[0][1]); soll(m and abs(float(m[1]) - steuer) < .02, 'In der Datei steht derselbe Betrag (%s)' % (m and m[1]))
 
 ZETTEL = """Z=>{window.malZettel=async function(Z){var c=document.createElement('canvas');c.width=1500;c.height=2000;var x=c.getContext('2d');x.fillStyle='#6b5238';x.fillRect(0,0,1500,2000);x.translate(760,1000);x.rotate(-0.06);var h=Z.length*62+150;
   x.shadowColor='#0008';x.shadowBlur=30;x.shadowOffsetX=14;x.shadowOffsetY=18;x.fillStyle='#f3f0ea';x.fillRect(-470,-h/2,940,h);x.shadowColor='transparent';x.fillStyle='#262626';x.textBaseline='alphabetic';
@@ -603,7 +649,7 @@ async def eigene_codes(neu):
         await g.pg.wait_for_timeout(250)
     h = await neu(); await h.tippe('[data-act="add-used"]'); await h.pg.set_input_files('#updBk', d[-1]); await h.pg.wait_for_timeout(600); await h.pg.fill('#updRc', c['wk']); await h.tippe('[data-act="upd-go"]'); await h.warte("/Backup eingespielt/.test(document.body.innerText)", 120); await h.anmelden(); soll(await h.js(FOTOSUMME) == s, 'Alle Fotos zurück')
 
-PRUEFUNGEN = [rechnung, briefe, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, sicher_speichern, zweite_kopie, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, boese_eingaben]
+PRUEFUNGEN = [rechnung, briefe, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, sicher_speichern, zweite_kopie, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, betraege, fremde_namen, mwst_datei, boese_eingaben]
 async def main():
     schlecht, t0 = [], time.time(); shutil.rmtree(BILDER, ignore_errors=True); print('Geprüft wird', APP, '\n')
     async with async_playwright() as p:
@@ -611,7 +657,7 @@ async def main():
             if NUR and f.__name__ != NUR: continue
             for versuch in (1, 2):                       # ein zweiter Versuch, falls der Rechner gerade langsam war
                 print('■ %s%s' % (f.__doc__, '' if versuch == 1 else ' (zweiter Versuch)'), flush=True); geraete, basis = [], tempfile.mkdtemp(prefix='pruefung_'); t = time.time()
-                async def neu(breite=412, hinweis=False, alt=False, ordner=False): g = Geraet(p, os.path.join(basis, 'g%d' % len(geraete))); g.hinweis, g.alt, g.ordnerApp = hinweis, alt, ordner and tempfile.mkdtemp(dir=basis); geraete.append(g); return await g.an(breite)
+                async def neu(breite=412, hinweis=False, alt=False, ordner=False, englisch=False): g = Geraet(p, os.path.join(basis, 'g%d' % len(geraete))); g.hinweis, g.alt, g.englisch, g.ordnerApp = hinweis, alt, englisch, ordner and tempfile.mkdtemp(dir=basis); geraete.append(g); return await g.an(breite)
                 try:
                     await f(neu); js = [x for g in geraete for x in g.fehler]; soll(not js, 'Keine Programmfehler' if not js else 'Programmfehler: ' + ' | '.join(js[:3])); gut = True
                 except Exception as e:

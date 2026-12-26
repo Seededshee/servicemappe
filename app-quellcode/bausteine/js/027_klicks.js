@@ -319,7 +319,7 @@ document.addEventListener('click',function(ev){
     case 'et-new-admin':etAddDialog(null,'');break;
     case 'et-del':if(isAdmin()){saveErsatzteile(ersatzteile().filter(function(x){return x.id!==b.dataset.id}));etImportDialog()}break;
     case 'et-save':{var _bez=$('#etnBez').value.trim();if(!_bez){toast('Bitte eine Bezeichnung eintragen.');return}
-      var _pr=$('#etnPreis').value.trim().replace(',','.').replace(/[^0-9.]/g,'');
+      var _pr=$('#etnPreis').value.trim();_pr=/\d/.test(_pr)?String(num(_pr)):'';
       var _eit={id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),artnr:$('#etnArt').value.trim(),bez:_bez,preis:_pr,hersteller:$('#etnHer').value.trim(),modell:$('#etnMod').value.trim(),plattform:$('#etnPlat').value.trim(),src:'app'};
       var _ean=artAssign('et',_eit);var _it=_eit;saveErsatzteile(ersatzteile().concat([_it]));if(_ean)artRaise('et',_ean);audit('Ersatzteil erfasst: '+_bez);
       var _tg=ET_ADD_TARGET;ET_ADD_TARGET=null;

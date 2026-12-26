@@ -48,6 +48,9 @@ async function sperrePin() { await warte(1800); bild('systemabfrage'); sag('  Vo
 const TEIL = process.env.TEIL && process.env.TEIL !== 'alles' ? process.env.TEIL.split(',') : null;
 async function abschnitt(name, f) { if (TEIL && name !== 'Erster Start' && !TEIL.some(t => name.toLowerCase().includes(t.toLowerCase()))) return; sag('■ ' + name); try { await f(); } catch (e) { schlecht++; sag('  ✗ ' + String(e && e.message || e).split('\n')[0].slice(0, 400)); bild('fehler'); } }
 
+// Fünfmal nacheinander sichern (mit eigenen Zeitstempeln, sonst hiessen die Dateien in derselben Minute gleich)
+const AUTO = async () => { const alt = fnS, erg = []; let n = 0; fnS = () => alt() + '0' + n++; try { aubSetze({ g: 1, m: 0, w: 0, takt: 't' }); for (let i = 0; i < 5; i++) { const e = await aubLauf(['g'], true), s = aubStand('g'); erg.push([s.name || '', s.err || (e ? '' : 'nicht gelaufen'), s.bytes || 0]); if (document.querySelector('#scrim')) closeDialog(); } } finally { fnS = alt; aubSetze({ g: 0 }); } return erg; };
+
 async function main() {
   sag('Android ' + sh('getprop ro.build.version.release').trim() + ' (API ' + sh('getprop ro.build.version.sdk').trim() + ') · ' + (/versionName=(\S+)/.exec(sh('dumpsys webviewupdate; dumpsys package com.google.android.webview')) || [])[1]);
   try { sh('locksettings clear --old ' + PIN); } catch (e) {}
@@ -143,6 +146,13 @@ async function main() {
     await Local.q; return Local.offen.size; };
   const entsperren = async () => { await bis("typeof Auth!=='undefined'&&!!document.querySelector('#pw')", 180, 'Anmeldeseite'); await warte(2500); if (await js("!!document.querySelector('#fingerBtn')")) { sh('input keyevent 4'); await warte(1200); } await setz('#pw', PW); await js("document.querySelector('[data-act=\"unlock\"]').click()"); await bis('Auth.unlocked', 120, 'Passwort'); };
   const neuStart = async () => { sh('am force-stop ' + PKG); await warte(1500); sh(`am start -n ${AKT}`); await seite(); };
+  await abschnitt('Automatisches Backup', async () => {
+    await zu(); if (!(await js('Auth.unlocked'))) await entsperren();
+    if (API < 30) for (const r of ['READ', 'WRITE']) try { sh(`pm grant ${PKG} android.permission.${r}_EXTERNAL_STORAGE`); } catch (e) {}
+    const r = await js(AUTO, undefined, 600); sag('  ' + r.map(x => x[0] + (x[1] ? ' ✗ ' + x[1] : '') + ` (${x[2]} Bytes)`).join(', ')); soll(r.length === 5 && r.every(x => x[0] && !x[1]), 'Fünfmal hintereinander gesichert');
+    const l = (await js("async()=>(await cwListe(/^Backup-Auto_.*\\.json$/)).map(f=>f.name)")).sort(); sag('  Im Ordner: ' + l.join(', ')); soll(l.length === 3 && l[2] === r[4][0] && l[0] === r[2][0], 'Die drei neusten liegen im Ordner, ältere hat die App weggeräumt');
+    const k = await js(async () => { const L = (await cwListe(/^Backup-Auto_.*\.json$/)).sort((a, b) => a.name < b.name ? 1 : -1), d = await cwLesen(L[0]), o = JSON.parse(await bkText(d)); return [o.count, d.size]; }, undefined, 300); soll(k[0] > 0 && k[1] === r[4][2], `Das neuste lässt sich lesen: ${k[0]} Einträge, ${k[1]} Bytes`);
+  });
   await abschnitt('Viele Fotos', async () => {
     await zu(); if (!(await js('Auth.unlocked'))) await entsperren(); let t0 = Date.now(); for (let i = 0; i < N; i += 50) soll((await js(FOTOS, [i, 50], 300)) === 0 || i % 100 > 0, `${i + 50} Fotos gespeichert (${((Date.now() - t0) / 1000).toFixed(0)} s)`); sag('  ' + PSS());
     await neuStart(); t0 = Date.now(); await entsperren(); sag(`  Neu gestartet und angemeldet nach ${((Date.now() - t0) / 1000).toFixed(0)} s · ${PSS()}`);

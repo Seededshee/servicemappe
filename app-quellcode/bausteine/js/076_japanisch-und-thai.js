@@ -35,7 +35,7 @@ try{var adrZJ=adresseZeilen;adresseZeilen=function(k){if(typeof DOCLG==='undefin
 /* Lange Hinweise zeigt die App gekürzt: erster Satz sichtbar, der Rest hinter «?». Die Übersetzung holt die Teile aus dem
    ganzen Satz. Thai setzt keine Satzpunkte, und manche japanische Übersetzung fasst Sätze zusammen: dann bleibt der Hinweis
    ganz (übersetzt) stehen, statt Deutsch zu zeigen. */
-function uiTeilOk(t,l){var D=UI_I18N[l];if(!D||!t)return true;var v=D.__voll,r=null;D.__voll=true;try{r=uiText(t,l)}catch(e){}if(v)D.__voll=v;else delete D.__voll;return r!=null}
+function uiTeilOk(t,l){var D=UI_I18N[l];if(!D||!t)return true;var v=D.__voll,r=null;D.__voll=true;UI_STRENG=true;try{r=uiText(t,l)}catch(e){}UI_STRENG=false;if(v)D.__voll=v;else delete D.__voll;return r!=null}
 try{var hkJ=hinweiseKuerzen;hinweiseKuerzen=function(root){var l='de';try{l=uiLang()||'de'}catch(e){}
   if(l!=='de'&&typeof UI_I18N!=='undefined'&&UI_I18N[l]){var L=(root||document).querySelectorAll('p.hint,span.fhint,p.lead');
     for(var i=0;i<L.length;i++){var el=L[i];if(el.dataset.kurz||el.children.length)continue;var t=el.textContent;if(t.length<130)continue;

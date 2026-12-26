@@ -45,6 +45,8 @@ function egFehlerText(e){var c=e&&e.egCode||'',t=e&&e.egText||'';
     anfrage:'Der Server kennt diese Funktion noch nicht: bitte die neue sync.php hochladen (Admin › Abgleich & Geräte › «sync.php»).',server:'Zuerst den Abgleich über Server einrichten (Admin › Abgleich & Geräte).',
     zuviel:'Zu viele Anfragen. Bitte später nochmals.',groesse:'Zu gross für den Webspace.'};
   return t||T[c]||(c?'Fehler: '+c:'Das hat nicht geklappt.')}
+/* Text der Test-E-Mail, in der Sprache der App */
+function egTestText(ueber){return uiWort('Diese E-Mail kommt direkt aus David’s APP.')+(ueber?' ('+ueber+')':'')+'\n\n'+uiWort('Der Versand funktioniert.')}
 async function egRuf(q,o){o=o||{};var c=srvConf();if(!c.url||!c.token)throw egFehler('server');
   var h={'X-Token':c.token,'X-Dev':Dev.id()};if(o.key){var k=egSrvKey();if(!k)throw egFehler('schluessel','Der Schlüssel für den Server fehlt auf diesem Gerät. Bitte zuerst abgleichen.');h['X-Schluessel']=k}
   var body=o.body==null?undefined:JSON.stringify(o.body);if(body!=null)h['Content-Type']='application/json';
@@ -222,7 +224,7 @@ async function egFormSpeichern(aktiv){var g=function(id){var x=document.getEleme
     await egRuf('a=eingang-setup',{body:{spki:spki,kid:kid,aktiv:!!aktiv,origins:origins,form:form}});
     egSetzen(function(st){var x=Object.assign({},st.eingang||{});if(neu){if(x.kid&&x.priv)x.alt=[{kid:x.kid,priv:x.priv}].concat(x.alt||[]).slice(0,3);x.kid=neu.kid;x.spki=neu.spki;x.priv=neu.priv}
       x.aktiv=!!aktiv;x.origins=origins;x.form=form;x.am=Date.now();st.eingang=x});
-    audit(aktiv?'Kontaktformular der Webseite eingeschaltet':'Kontaktformular der Webseite ausgeschaltet');closeDialog();toast(aktiv?'Formular eingeschaltet. Jetzt den Einbau-Code in die Webseite setzen.':'Formular ausgeschaltet.');
+    audit(aktiv?'Kontaktformular für die Webseite eingeschaltet':'Kontaktformular für die Webseite ausgeschaltet');closeDialog();toast(aktiv?'Formular eingeschaltet. Jetzt den Einbau-Code in die Webseite setzen.':'Formular ausgeschaltet.');
     egStatusLaden(true).then(function(){render()});if(aktiv&&!e.aktiv)setTimeout(egCodeDialog,300)}
   catch(x){toast(egFehlerText(x));if(b)b.disabled=false}}
 function egKopierFeld(id,wert){return '<div class="egcopy"><input id="'+id+'" readonly value="'+esc(wert)+'" class="notr"><button type="button" class="btn sm" data-act="eg-copy" data-ziel="'+id+'">Kopieren</button></div>'}
@@ -317,7 +319,7 @@ async function egMailSpeichern(){var g=function(id){var x=document.getElementByI
     await egRuf('a=mail-setup',{key:true,body:body});
     egSetzen(function(st){st.mailSrv={aktiv:true,art:art,absender:abs,name:body.name,host:body.host||'',sicherheit:body.sicherheit||'',port:body.port||0,benutzer:body.benutzer||'',am:Date.now()}});
     audit('E-Mail-Versand über den Server eingerichtet ('+abs+')');
-    if(test&&validEmail(test)){try{await egRuf('a=mail-senden',{key:true,body:{an:[test],betreff:'Test von David’s APP',text:uiL()?'This email comes directly from David’s APP via '+(art==='smtp'?body.host:'the web space')+'.\n\nSending works.':'Diese E-Mail kommt direkt aus David’s APP über '+(art==='smtp'?body.host:'den Webspace')+'.\n\nDer Versand funktioniert.',name:body.name},timeout:90000});
+    if(test&&validEmail(test)){try{await egRuf('a=mail-senden',{key:true,body:{an:[test],betreff:uiWort('Test von David’s APP'),text:egTestText(art==='smtp'?body.host:''),name:body.name},timeout:90000});
         closeDialog();toast('Gespeichert. Die Test-E-Mail ist unterwegs.')}
       catch(x){closeDialog();toast('Gespeichert, aber der Test schlug fehl: '+egFehlerText(x))}}
     else{closeDialog();toast('Gespeichert.')}
@@ -343,7 +345,7 @@ async function kmDirekt(){if(EG.senden)return;var v=kmWerte();if(!v.to&&!v.bcc){
     var pf=postfaecher().filter(function(p){return p.a===v.from})[0],eigen=!pf||!pf.team,name=(eigen?(userName()+' · '):'')+(firmaName()||'')+(pf&&pf.team&&pf.n?' · '+pf.n:'');
     var anh=A.map(function(f){return {name:f.name,typ:f.mime,b64:b64e(f.bytes)}}),gr=anh.reduce(function(s,a){return s+a.b64.length},0)+v.body.length*2+4096;
     if(!EG.vb)await egStatusLaden(true);if(gr>egMaxBytes()){throw egFehler('groesse','Die Anhänge sind zu gross für den Webspace (höchstens etwa '+Math.floor(egMaxBytes()/1048576*0.74)+' MB). Bitte «Für Outlook» oder «Senden mit Anhang» verwenden.')}
-    await egRuf('a=mail-senden',{key:true,body:{an:liste(v.to),cc:liste(v.cc),bcc:bcc,antwort:v.from||ich||'',name:name.replace(/^ · | · $/g,''),betreff:v.subject,text:v.body,anhaenge:anh},timeout:180000});
+    await ekRuf('a=mail-senden',{key:true,body:{an:liste(v.to),cc:liste(v.cc),bcc:bcc,antwort:v.from||ich||'',name:name.replace(/^ · | · $/g,''),betreff:v.subject,text:v.body,anhaenge:anh},timeout:420000});
     kmLog(v,'Server',A.map(function(f){return f.name}));closeDialog();stay();toast('Gesendet'+(A.length?' (mit '+(A.length===1?'1 Anhang':A.length+' Anhängen')+')':'')+'.')}
   catch(x){toast(egFehlerText(x));if(b){b.disabled=false;b.innerHTML=I.mail+'Senden'}}
   finally{EG.senden=false}}
@@ -382,7 +384,7 @@ document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closes
   if(a==='eg-mail-art'){EG.mailArt=b.dataset.v;[].forEach.call(document.querySelectorAll('[data-act="eg-mail-art"]'),function(x){x.setAttribute('aria-pressed',String(x===b))});
     var sm=document.getElementById('egSmtp'),ph=document.getElementById('egPhpHint');if(sm)sm.hidden=EG.mailArt!=='smtp';if(ph)ph.hidden=EG.mailArt==='smtp';return}
   if(a==='eg-mail-test'){var m=egMail(),u=meRec(),to=(u&&(u.sendMail||u.email))||m.absender;b.disabled=true;
-    egRuf('a=mail-senden',{key:true,body:{an:[to],betreff:'Test von David’s APP',text:'Diese E-Mail kommt direkt aus David’s APP.\n\nDer Versand funktioniert.',name:m.name||''},timeout:90000}).then(function(){toast('Test-E-Mail gesendet.')},function(x){toast(egFehlerText(x))}).then(function(){b.disabled=false});return}
+    egRuf('a=mail-senden',{key:true,body:{an:[to],betreff:uiWort('Test von David’s APP'),text:egTestText(m.host||''),name:m.name||''},timeout:90000}).then(function(){toast('Test-E-Mail gesendet.')},function(x){toast(egFehlerText(x))}).then(function(){b.disabled=false});return}
 },true);
 document.addEventListener('change',function(ev){var t=ev.target;if(t&&t.dataset&&t.dataset.eglag!=null)egLagerKnopf()});
 

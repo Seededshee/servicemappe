@@ -12,7 +12,7 @@ async function bkRoh(h){return datZeile(h)}
 /* erste Zeile + Dateien als Blob. H: welche Dateien */
 async function bkBlob(o,H,nf){var teile=[],n=0,buf='',i;
   for(i=0;i<H.length;i++){var z=await bkRoh(H[i]);if(!z)continue;
-    buf+=JSON.stringify({h:z.h,k:z.k,l:(DAT.da.get(z.h)||{}).l||0,iv:b64e(z.iv),ct:b64e(new Uint8Array(z.ct))})+'\n';n++;
+    var zm=DAT.da.get(z.h)||{},zo={h:z.h,k:z.k,l:zm.l||0,iv:b64e(z.iv),ct:b64e(new Uint8Array(z.ct))};if(zm.kl)zo.kl=1;buf+=JSON.stringify(zo)+'\n';n++;
     if(buf.length>3e6){teile.push(new Blob([buf]));buf='';bkZeigen(n,H.length);await warteMs(0)}}
   if(n)o.dateien=n;teile.unshift(new Blob([JSON.stringify(o)+(n?'\n':'')]));if(n)teile.push(new Blob([buf+JSON.stringify({ende:n})+'\n']));
   var b=new Blob(teile,{type:'application/json'});b.nf=!!nf;b.fotos=n;return b}
@@ -41,11 +41,11 @@ async function bkDateienLesen(f,soll,pruefe){var ab=BK.ab.get(f),e={n:0,soll:+so
   var dec=new TextDecoder(),rest='',stapel=[],S=3145728;
   async function weg(){if(!stapel.length)return;var L=stapel;stapel=[];
     await DAT.lauf(function(idb){return dbSchreiben(idb,['d','m'],function(tx){var d=tx.objectStore('d'),m=tx.objectStore('m');L.forEach(function(x){d.put(x.d);m.put(x.m)})})});
-    if(DAT.an)L.forEach(function(x){DAT.da.set(x.m.h,x.m);delete DAT.fehlt[x.m.h]})}
+    if(DAT.an)L.forEach(function(x){DAT.da.set(x.m.h,x.m);delete DAT.fehlt[x.m.h];DAT.merk.delete(x.m.h)})}
   async function zeile(t){if(!t)return;var x;try{x=JSON.parse(t)}catch(er){return}if(x.ende!=null){e.ende=true;return}if(!/^[\w-]{22}$/.test(x.h||'')||!x.iv||!x.ct)return;
-    if(DAT.an&&DAT.da.has(x.h)){e.n++;return}
+    if(DAT.an&&DAT.da.has(x.h)&&(x.kl||!DAT.da.get(x.h).kl)){e.n++;return}   /* ein Original ersetzt die verkleinerte Fassung (autobackup233) */
     var iv=b64d(x.iv),ct=b64d(x.ct),n=ct.length-16;if(pruefe)await crypto.subtle.decrypt({name:'AES-GCM',iv:iv},Sec.key,ct);
-    stapel.push({d:{h:x.h,k:x.k==null?null:String(x.k),iv:iv,ct:ct.buffer},m:{h:x.h,n:n,l:+x.l||0,s:LF.nr(),t:Date.now()}});e.h[x.h]=1;e.n++;if(stapel.length>=20){await weg();bkZeigen(e.n,e.soll)}}
+    stapel.push({d:{h:x.h,k:x.k==null?null:String(x.k),iv:iv,ct:ct.buffer},m:Object.assign({h:x.h,n:n,l:+x.l||0,s:LF.nr(),t:Date.now()},x.kl?{kl:1}:null)});e.h[x.h]=1;e.n++;if(stapel.length>=20){await weg();bkZeigen(e.n,e.soll)}}
   while(ab<f.size){var u=await f.slice(ab,ab+S).arrayBuffer();if(!u.byteLength)break;ab+=u.byteLength;var L=(rest+dec.decode(u,{stream:true})).split('\n');rest=L.pop();for(var i=0;i<L.length;i++)await zeile(L[i])}
   await zeile(rest);await weg();return e}
 function bkFehlt(e){return e&&e.soll>e.n?e.soll-e.n:0}

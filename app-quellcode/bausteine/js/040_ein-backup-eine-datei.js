@@ -547,7 +547,7 @@ buildRechnungPdf=async function(snap){
       var qr=snap.qr?qrDaten(snap.auftrag||{},re,sub.t,st,snap.kunde,lg):null;
       /* eindeutige QR-Referenz je Teil: QRR nimmt nur Ziffern (die Kennung fiele sonst weg); SCOR behält -I/-S/-V (alte: -D/-P) */
       if(qr&&qr.refType==='QRR')qr.ref=qrrFuer(base,kat);
-      var s2={};for(var k in snap)s2[k]=snap[k];s2.rechnung=re;s2.qr=qr;s2.teilrechnungen=[];s2.keinBrief=keinBrief;
+      var s2={};for(var k in snap)s2[k]=snap[k];s2.rechnung=re;s2.qr=qr;if((+sub.t.total||0)<=0.004&&!sub.t.offen)s2.voll=1;s2.teilrechnungen=[];s2.keinBrief=keinBrief;
       return await buildRechnungPdfV164(s2);
     }
     var _suf=(snap.rechnung.teilSuffix&&snap.rechnung.teilSuffix.d)?snap.rechnung.teilSuffix:{d:'-D',p:'-P'};   /* 1.69: neue Kennungen; alte Schnappschüsse behalten -D/-P */

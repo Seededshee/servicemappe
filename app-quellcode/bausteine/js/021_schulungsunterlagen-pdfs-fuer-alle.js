@@ -209,7 +209,7 @@ function adminHTML(){
   var _ip=infoPdfItems();
   var sI=h.length;
   h+='<div class="card"><h2>Kunden-Info (PDF)</h2><p class="hint" style="margin:0 0 12px">Ein oder mehrere PDFs im Querformat, die man dem Kunden zeigen kann. Für alle abrufbar unter „Mehr → Kunden-Info" und wird mit abgeglichen. Am besten ein PDF unter 8 MB.</p>'+
-    (_ip.length?'<div class="menu">'+_ip.map(function(it){return '<button data-act="info-show" data-id="'+esc(it.id)+'">'+I.pdf+'<div>'+esc(it.name||'Info')+'<span>Hinzugefügt '+esc(fmtDate(isoOf(it.at)))+' · tippen zum Ansehen</span></div><span class="linkbtn danger infodel" data-act="info-del" data-id="'+esc(it.id)+'" onclick="event.stopPropagation()">Löschen</span></button>'}).join('')+'</div>':'<p class="hint" style="margin:0 0 12px">Noch kein Info-PDF hinterlegt.</p>')+
+    (_ip.length?'<div class="menu">'+_ip.map(function(it){return '<button data-act="info-show" data-id="'+esc(it.id)+'">'+I.pdf+'<div>'+esc(it.name||'Info')+'<span>Hinzugefügt '+esc(fmtDate(isoOf(it.at)))+' · tippen zum Ansehen</span></div><span class="linkbtn danger infodel" data-act="info-del" data-id="'+esc(it.id)+'">Löschen</span></button>'}).join('')+'</div>':'<p class="hint" style="margin:0 0 12px">Noch kein Info-PDF hinterlegt.</p>')+
     '<div class="menu" style="margin-top:10px"><button data-act="info-upload">'+I.upload+'<div>Info-PDFs hochladen<span>Ein oder mehrere PDFs wählen</span></div></button></div></div>';
   var cInfo=h.slice(sI);
   var cSchul=schulCard();

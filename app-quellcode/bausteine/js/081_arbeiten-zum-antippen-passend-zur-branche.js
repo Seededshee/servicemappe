@@ -11,6 +11,7 @@
   '.arbcard .seg{margin-top:2px}.arbcard .grp{margin:0 0 18px}.arbliste{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}'+
   '.arbliste .chip{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 6px 0 14px;font-size:15px;cursor:default}'+
   '.arbliste .chip button{border:0;background:transparent;font-size:19px;line-height:1;width:30px;height:30px;border-radius:50%;cursor:pointer;color:var(--ink-3)}'+
+  '.arbliste .chip button.arbt{width:auto;height:auto;min-height:38px;border-radius:19px;font:inherit;color:inherit;text-align:start;margin-inline-start:-14px;padding:4px 4px 4px 14px}'+
   '.arbliste .chip button:hover{background:var(--surface-2);color:var(--ink)}.arbneu{display:flex;gap:8px;align-items:center}.arbneu input{flex:1;min-width:0}';
   document.head.appendChild(st)})();
 
@@ -47,7 +48,7 @@ function arbKarteHTML(){var a=arbSt(),L=arbListe(),dis=(typeof isLehrling==='fun
   return '<div class="card arbcard" id="arbKarte"><h2>Arbeiten zum Antippen</h2><p class="hint" style="margin:0 0 14px">Erscheinen im Service-Auftrag unter «Arbeiten». Gilt für die ganze Firma.'+qh('Jede Branche bringt eine Startliste mit. Ergänzen, streichen oder alles selbst schreiben: Der Service-Auftrag zeigt genau diese Liste, dazu die eigenen Textvorlagen für ausgeführte Arbeiten.')+'</p>'+
     '<div class="grp"><span class="lab">Woran arbeitet ihr?</span><span class="fhint">Mehrere möglich.</span>'+arbBrSegHTML(a.br,'arb-br',dis)+'</div>'+
     '<div class="grp" style="margin:0"><span class="lab">'+(a.eigen&&a.eigen.length?'Eigene Liste':'Startliste')+'</span>'+
-    '<div class="arbliste">'+L.map(function(t,i){return '<span class="chip">'+esc(t)+(dis?'':'<button type="button" data-act="arb-weg" data-i="'+i+'" aria-label="Streichen">×</button>')+'</span>'}).join('')+'</div>'+
+    '<div class="arbliste">'+L.map(function(t,i){return '<span class="chip">'+(dis?esc(t):'<button type="button" class="arbt" data-act="arb-um" data-i="'+i+'">'+esc(t)+'</button><button type="button" data-act="arb-weg" data-i="'+i+'" aria-label="Streichen">×</button>')+'</span>'}).join('')+'</div>'+
     (dis?'':'<div class="arbneu"><input id="arbNeu" placeholder="Eigene Arbeit, z. B. Bremsflüssigkeit gewechselt" autocomplete="off" enterkeyhint="done" maxlength="70"><button type="button" class="btn" data-act="arb-neu">'+I.plus+'Hinzufügen</button></div>')+
     (a.eigen&&a.eigen.length&&!dis?'<div class="actions" style="margin-top:10px"><button type="button" class="btn ghost" data-act="arb-reset">Zurück zu den Vorschlägen</button></div>':'')+'</div></div>'}
 var einstHTMLV225a=einstHTML;
@@ -58,7 +59,7 @@ function arbNeu(){var inp=document.getElementById('arbNeu');if(!inp)return;var t
   var L=arbListe();if(L.some(function(x){return arbOhnePunkt(arbTr(x)).toLowerCase()===t.toLowerCase()})){toast('Steht schon in der Liste.');return}
   L.push(t);arbSpeichern(null,L);stay();setTimeout(function(){var x=document.getElementById('arbNeu');if(x)x.focus()},50)}
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act^="arb-"]');if(!b||b.disabled||!Auth.unlocked)return;
-  var act=b.dataset.act;if(['arb-br','arb-weg','arb-neu','arb-reset'].indexOf(act)<0)return;ev.preventDefault();ev.stopPropagation();
+  var act=b.dataset.act;if(['arb-br','arb-weg','arb-neu','arb-reset','arb-um','arb-um-ok'].indexOf(act)<0)return;ev.preventDefault();ev.stopPropagation();
   if(typeof isLehrling==='function'&&isLehrling()){toast('Nur für Mitarbeitende mit vollen Rechten.');return}
   var a=arbSt();
   if(act==='arb-br'){var v=b.dataset.v,br=a.br.slice(),i=br.indexOf(v),an=i<0,neuL;if(an)br.push(v);else br.splice(i,1);
@@ -71,9 +72,12 @@ document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closes
     arbSpeichern(br,neuL);stay();return}
   if(act==='arb-weg'){var L=arbListe();L.splice(+b.dataset.i,1);arbSpeichern(null,L.length?L:[]);stay();return}
   if(act==='arb-neu'){arbNeu();return}
+  /* 2.33: Eintrag antippen = umschreiben */
+  if(act==='arb-um'){var tx=arbListe()[+b.dataset.i];if(tx==null)return;openDialog('<h2>Arbeit ändern</h2><label class="fld"><span class="lab">So steht sie im Service-Auftrag</span><input id="arbUm" maxlength="70" autocomplete="off" value="'+esc(arbTr(tx))+'"></label><div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="arb-um-ok" data-i="'+b.dataset.i+'">Speichern</button></div>');setTimeout(function(){var x=document.getElementById('arbUm');if(x){x.focus();x.select()}},60);return}
+  if(act==='arb-um-ok'){var ne=arbOhnePunkt((document.getElementById('arbUm')||{}).value||'').slice(0,70),LL=arbListe(),ix=+b.dataset.i;if(!ne){toast('Bitte einen Text eingeben.');return}if(arbTr(LL[ix])!==ne){LL[ix]=ne;arbSpeichern(null,LL)}closeDialog();stay();return}
   if(act==='arb-reset'){arbSpeichern(null,null);stay();toast('Startliste der Branche wieder aktiv.');return}
 },true);
-document.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&ev.target&&ev.target.id==='arbNeu'){ev.preventDefault();arbNeu()}},true);
+document.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&ev.target&&ev.target.id==='arbNeu'){ev.preventDefault();arbNeu()}else if(ev.key==='Enter'&&ev.target&&ev.target.id==='arbUm'){ev.preventDefault();var o=document.querySelector('[data-act="arb-um-ok"]');if(o)o.click()}},true);
 /* Platzhalter der ersten Arbeitszeile: das Multimedia-Beispiel nur, wenn es in der Liste der Firma steht */
 function saBeispiel(){try{return arbListe().indexOf('Gerät installiert und eingerichtet')>=0?'z. B. Gerät installiert und eingerichtet':'Ausgeführte Arbeit'}catch(e){return 'z. B. Gerät installiert und eingerichtet'}}
 

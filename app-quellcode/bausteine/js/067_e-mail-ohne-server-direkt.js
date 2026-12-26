@@ -50,7 +50,7 @@ async function mnTauriPruefen(){var W=typeof window!=='undefined'?window:{},T=W.
 /* Installierte App ohne Leitung (nur die HTML-Datei aktualisiert): neue App installieren */
 function mnAlteApp(){if(mnDa())return false;var W=typeof window!=='undefined'?window:{};try{if(typeof capNativ==='function'&&capNativ())return true}catch(e){}return !!(W.__TAURI_INTERNALS__&&MN.tauri===false)}
 
-function MnLeitung(was){this.was=was;this.id=null;this.puf='';this.pos=0;this.eof=false;this.lokal=''}
+function MnLeitung(was){this.was=was;this.id=null;this.puf='';this.pos=0;this.eof=false;this.lokal='';this.geduld=0}
 MnLeitung.prototype.oeffnen=async function(host,port,sich,warte){var B=mnBruecke();if(!B)throw mnFehler(this.was+': keine Leitung auf diesem Gerät');
   host=mnHost(host);port=+port;if(!host||!(port>0&&port<65536))throw mnFehler(this.was+': Server oder Port fehlt');
   if(sich==='keine'&&!mnLokal(host))sich='starttls';   /* unverschlüsselt nur zum Gerät selbst (Test) */
@@ -59,6 +59,7 @@ MnLeitung.prototype.oeffnen=async function(host,port,sich,warte){var B=mnBruecke
   this.B=B;this.host=host;this.sich=sich;this.lokal=String(r.lokal||'')};
 MnLeitung.prototype.mehr=async function(warte){if(this.eof)throw mnFehler(this.was+': Verbindung unterbrochen');var r;
   try{r=await this.B.lesen(this.id,262144,warte||MN.WARTE)}catch(e){this.eof=true;throw mnFehler(this.was+': Verbindung unterbrochen'+mnGrund(e))}
+  if(r.zeit&&!r.d&&!r.zu&&this.geduld>Date.now())return;   /* 2.33: nach der Übergabe geduldig warten */
   if(r.zeit)throw mnFehler(this.was+': Zeitüberschreitung');
   if(r.d){if(this.pos>65536){this.puf=this.puf.slice(this.pos);this.pos=0}this.puf+=r.d}
   if(r.zu){this.eof=true;if(!r.d)throw mnFehler(this.was+': Verbindung unterbrochen')}};
@@ -154,6 +155,7 @@ async function mnSmtpRede(L,befehl,ok,zeige){if(befehl!=null)await L.schreib(bef
   do{z=await L.zeile();t+=z}while(z.length>=4&&z[3]==='-');var code=parseInt(t.slice(0,3),10);ok=[].concat(ok);
   if(ok.indexOf(code)<0)throw mnFehler((zeige||(befehl!=null?befehl.split(' ')[0]:'Start'))+': '+(t.trim()?mnKurz(t).slice(0,300):'keine Antwort'));return t}
 function mnEhloName(lokal){lokal=String(lokal||'');if(/^\d{1,3}(\.\d{1,3}){3}$/.test(lokal))return '['+lokal+']';if(/^[0-9a-f:]+$/i.test(lokal)&&lokal.indexOf(':')>=0)return '[IPv6:'+lokal+']';return 'localhost'}
+var MN_UNKLAR='Der Mailserver hat die E-Mail angenommen, den Empfang aber nicht bestätigt. Vielleicht ist sie angekommen: Bitte zuerst nachfragen, bevor du sie nochmals sendest.';
 /* ohne Empfänger: nur anmelden (Prüfung) */
 async function mnSmtp(k,pw,empf,roh){var a=k.aus,L=new MnLeitung('Versand');await L.oeffnen(a.host,a.port,a.sich);
   try{await mnSmtpRede(L,null,220,'Versand');var ich=mnEhloName(L.lokal),ehlo=await mnSmtpRede(L,'EHLO '+ich,250,'Versand');
@@ -165,7 +167,12 @@ async function mnSmtp(k,pw,empf,roh){var a=k.aus,L=new MnLeitung('Versand');awai
     if(empf){var gm=/^250[ -]SIZE\s+(\d+)/mi.exec(ehlo);if(gm&&+gm[1]>0&&roh.length>+gm[1])throw mnFehler('Die E-Mail ist zu gross für den Server des Anbieters (höchstens '+Math.floor(+gm[1]/1048576)+' MB).','groesse');
       await mnSmtpRede(L,'MAIL FROM:<'+k.adresse+'>'+(gm?' SIZE='+roh.length:''),250,'Absender');
       for(var i=0;i<empf.length;i++)await mnSmtpRede(L,'RCPT TO:<'+empf[i]+'>',[250,251],'Empfänger '+empf[i]);
-      await mnSmtpRede(L,'DATA',354,'Versand');await L.schreib(roh.replace(/(^|\n)\./g,'$1..')+'\r\n.\r\n');await mnSmtpRede(L,null,250,'Übergabe')}
+      await mnSmtpRede(L,'DATA',354,'Versand');await L.schreib(roh.replace(/(^|\n)\./g,'$1..')+'\r\n.\r\n');
+      /* 2.33: Grosse Nachrichten prüft der Mailserver erst jetzt, das kann Minuten dauern (RFC 5321: bis 10). Bisher galt nach 45 Sekunden
+         «nicht gesendet», obwohl die Nachricht ankam; wer sie nochmals schickte, schickte sie doppelt. */
+      L.geduld=Date.now()+600000;
+      try{await mnSmtpRede(L,null,250,'Übergabe')}catch(e){if(!/Verbindung unterbrochen|Zeitüberschreitung/.test(String(e&&e.message)))throw e;throw mnFehler(MN_UNKLAR,'unklar')}
+      L.geduld=0}
     try{await mnSmtpRede(L,'QUIT',[221,250])}catch(e){}}
   finally{L.ende()}}
 
@@ -303,8 +310,8 @@ async function mnHolen(b,markieren){var uid=String(b.uid||''),gelesen=!!b.gelese
 async function mnSenden(b){var id=b.konto,k=mnKontoCfg(id);if(!k)throw mnFehler('Dieses E-Mail-Konto ist auf diesem Gerät nicht eingerichtet: bitte neu anmelden.','konto');
   var pw=await mnPassLesen(id);if(pw==null)throw mnFehler('Das Passwort fehlt auf diesem Gerät: bitte unter E-Mail › Einstellungen anmelden.','konto');
   var M=mnMailBauen(k,b);if(M.roh.length>MN.MAILMAX)throw mnFehler('Die E-Mail ist zu gross (höchstens '+Math.floor(MN.MAILMAX/1048576)+' MB).','groesse');
-  try{await mnSmtp(k,pw,M.empf,M.roh)}catch(e){throw mnFehler(mnTipp(k,e.message,'aus'),e.egCode)}
-  var abgelegt=null;if(k.ein.proto==='imap')try{abgelegt=await mnMit(id,async function(c){var box=await c.ordnerGesendet();if(box){await c.anhaengen(box,M.roh);c.box=null}return box})}catch(e){abgelegt=''}
+  try{await mnSmtp(k,pw,M.empf,M.roh)}catch(e){throw e&&e.egCode==='unklar'?e:mnFehler(mnTipp(k,e.message,'aus'),e.egCode)}
+  var abgelegt=null;if(k.ein.proto==='imap'&&!b.ohneKopie)try{abgelegt=await mnMit(id,async function(c){var box=await c.ordnerGesendet();if(box){await c.anhaengen(box,M.roh);c.box=null}return box})}catch(e){abgelegt=''}
   return {ok:true,empfaenger:M.empf.length,gesendetOrdner:abgelegt,msgid:M.msgid,direkt:true}}
 async function mnAktion(a,b){b=b||{};
   if(a==='konto-erkennen'){var adr=String(b.adresse||'').trim();if(!validEmail(adr))throw mnFehler('Ungültige Adresse.','anfrage');var e=await mnErkennen(adr);return {ok:true,gefunden:!!e,ergebnis:e}}
@@ -321,6 +328,8 @@ var MN_AKT={'konto-erkennen':1,'konto-pruefen':1,'post-liste':1,'post-holen':1,'
 /* Weiche: Konten-Aktionen direkt (diese App mit Leitung), sonst über sync.php */
 async function ekRuf(q,o){o=o||{};var a=(/(?:^|&)a=([^&]+)/.exec(q)||[])[1]||'',b=o.body||{};
   if(MN_AKT[a]&&mnDa()){if(a==='konto-erkennen'||a==='konto-pruefen')return mnAktion(a,b);var id=a==='mail-senden'?b.konto:b.id;if(id&&mnPassDa(id))return mnAktion(a,b)}
-  return egRuf(q,o)}
+  if(a!=='mail-senden')return egRuf(q,o);
+  /* Bricht die Verbindung zum Webspace erst nach dem Hochladen ab, ist offen, ob die E-Mail draussen ist */
+  var t0=Date.now();try{return await egRuf(q,o)}catch(e){var c=String(e&&e.egCode||'');if(/^http(408|502|504|52\d)$/.test(c)||(c==='netz'&&Date.now()-t0>8000))throw mnFehler(MN_UNKLAR,'unklar');throw e}}
 if(typeof window!=='undefined'&&window.__TAURI_INTERNALS__)mnTauriPruefen().then(function(){try{if(MN.tauri&&typeof S!=='undefined'&&S.tab==='mail')stay()}catch(e){}});
 

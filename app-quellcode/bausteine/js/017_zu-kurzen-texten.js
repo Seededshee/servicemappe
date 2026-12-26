@@ -408,7 +408,7 @@ function lstApply(kind,aoa){
   var hasHeader=head.some(function(h){return /art|bez|preis|name|kategorie|plattform|intern/.test(h)});
   var rows=hasHeader?aoa.slice(1):aoa;
   function g(r,i){return (i>=0&&i<r.length)?String(r[i]==null?'':r[i]).trim():''}
-  function numS(s){var t=String(s||'').replace(/[^0-9.,]/g,'').replace(',','.');return t===''?null:t}
+  function numS(s){return /\d/.test(String(s||''))?String(zfRein(s)):null}
   var isKat=kind==='katalog';
   var cfg=isKat?{id:col(['intern']),artnr:col(['art','nr']),kat:col(['kategorie','kat','gruppe']),name:col(['bezeichn','produkt','name','artikel']),preis:col(['preis','chf']),ek:col(['bezug','einkauf']),marge:col(['marge']),plat:col(['plattform','generation'])}
                :{id:col(['intern']),artnr:col(['art','nr']),bez:col(['bezeichn','artikel','name','benennung']),preis:col(['preis','chf']),her:col(['hersteller','marke']),mod:col(['modell','gerät','geraet']),plat:col(['plattform','generation'])};
@@ -529,7 +529,7 @@ async function etImportRead(file){
     if(!hasHeader)ci={artnr:0,bez:1,preis:2,hersteller:3,modell:4,plattform:5};
     function g(r,i){return (i>=0&&i<r.length)?String(r[i]==null?'':r[i]).trim():''}
     var items=[];rows.forEach(function(r){var bez=g(r,ci.bez),art=g(r,ci.artnr);if(!bez&&!art)return;
-      var pr=g(r,ci.preis).replace(/[^0-9.,]/g,'').replace(',','.');
+      var pr=g(r,ci.preis);pr=/\d/.test(pr)?String(zfRein(pr)):'';
       items.push({id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),artnr:art,bez:bez,preis:pr,hersteller:g(r,ci.hersteller),modell:g(r,ci.modell),plattform:g(r,ci.plattform)})});
     if(!items.length){toast('Keine Zeilen erkannt. Bitte Kopfzeile und Spalten prüfen.');return}
     saveErsatzteile(items);audit('Ersatzteilliste importiert: '+items.length+' Einträge');closeDialog();toast(items.length+' Ersatzteile importiert');if(S.tab==='admin')render();

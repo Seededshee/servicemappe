@@ -24,7 +24,7 @@ function taListe(){var h=todayISO(),L=[];recs('einsatz').forEach(function(e){var
 /* Unterschrift der Firma, nicht der Person, die gerade angemeldet ist */
 function taSignatur(k){var st=kmSt(),tel=String(st.telefon||'').trim();return [firmaName(),st.firmaZeile,st.adresse,tel?'T '+tel:'',k.adresse].filter(function(x){return String(x||'').trim()})}
 async function taSenden(x,k){var lg=kmLg(x.k,x.a),ctx={kundeId:x.k.id,auftragId:x.a.id,einsatzId:x.e.id},T=kmTplText('erinnerung',lg),s=kmFuellen(T[0],ctx,lg),b=kmFuellen(T[1],ctx,lg).replace(/\s+$/,'')+'\n\n'+taSignatur(k).join('\n'),to=String(x.k.email).trim(),f=kmIcsTermin(x.e,x.a,x.k);
-  var r=await ekRuf('a=mail-senden',{key:true,body:{konto:k.id,an:[to],cc:[],bcc:[],betreff:s,text:b,anhaenge:f?[{name:f.name,typ:f.mime,b64:b64e(f.bytes)}]:[]},timeout:120000});
+  var r=null;try{r=await ekRuf('a=mail-senden',{key:true,body:{konto:k.id,an:[to],cc:[],bcc:[],betreff:s,text:b,anhaenge:f?[{name:f.name,typ:f.mime,b64:b64e(f.bytes)}]:[]},timeout:420000})}catch(e){if(!(e&&e.egCode==='unklar'))throw e}   /* 2.33: nicht bestätigt, vielleicht angekommen: lieber keine zweite Erinnerung */
   var m=newRec('mailout',{at:Date.now(),from:k.adresse,to:to,cc:'',bcc:'',subject:s,body:b,via:'Von selbst gesendet',kundeId:x.k.id,ktId:null,auftragId:x.a.id,einsatzId:x.e.id,tpl:'erinnerung',anh:f?[f.name]:[],byName:'',byId:'',konto:k.id,auto:1});
   if(r&&r.msgid){m.msgid=String(r.msgid).slice(0,200);touch(m,{now:true})}
   var a=rec(x.a.id),e=rec(x.e.id);if(a){a.mails=(a.mails||[]).concat([{id:m.id,at:m.at,kind:'frei',to:to,subject:s,body:b,via:'Von selbst gesendet',docTitle:f?f.name:''}]);touch(a,{meta:true,now:true})}

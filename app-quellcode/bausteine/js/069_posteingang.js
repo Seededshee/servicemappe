@@ -141,6 +141,7 @@ async function peAbrufen(laut,aelter){if(PE.laedt||!Auth.unlocked||!pMail())retu
         PE.info[k.id]={gesamt:r.gesamt,ungelesen:r.ungelesen,bis:aelter||!info.bis||info.bis>r.bis?r.bis:info.bis,mehr:r.mehr,proto:r.proto,uidv:r.uidvalidity||''};
         for(var j=0;j<(r.liste||[]).length;j++){var it=r.liste[j],id=await peId(k.id+'|'+(r.uidvalidity||'')+'|'+it.uid),alt=Store.cases.get(id);
           if(alt){if(!alt.deleted&&r.proto==='imap'){var gl=(it.flags||[]).indexOf('\\Seen')>=0;if(!!alt.gelesen!==gl){alt.gelesen=gl;touch(alt,{meta:true})}}continue}
+          var bt='';try{bt=peParse(peBin(b64d(it.kopf||''))+'\r\n\r\n').betreff}catch(e){}if(typeof aubEigeneMail==='function'&&aubEigeneMail(bt))continue;   /* 2.33: eigene Backup-E-Mails nicht anzeigen und nicht laden */
           if(budget<=0){PE.rest=true;continue}budget--;
           var h=await ekRuf('a=post-holen',{key:true,body:{id:k.id,uid:it.uid},timeout:120000}),p=peParse(peBin(b64d(h.roh||'')));
           var m=newRec('mailin',{id:id,konto:k.id,inh:k.inh||'team',kadr:k.adresse,uid:String(it.uid),uidv:String(r.uidvalidity||''),proto:r.proto,msgid:p.msgid,irt:p.irt,refs:p.refs,von:p.von,an:p.an.slice(0,30),cc:p.cc.slice(0,30),rt:p.rt,

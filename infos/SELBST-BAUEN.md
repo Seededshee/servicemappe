@@ -6,7 +6,7 @@
 ├── app-quellcode/   ← die App und alles zum Bauen
 │   ├── bausteine/   ← die App in Teilen: Programm, 32 Sprachen, Vorlagen; bauen.py setzt sie zusammen
 │   └── tests/       ← pruefen.py bedient die App von selbst und rechnet nach
-├── funkbox/         ← der Messenger einzeln (funkbox.php) und der Quellcode der sync.php
+├── breo/            ← der Messenger Breo einzeln (breo.php) und der Quellcode der sync.php
 │   └── anleitungen/ ← Anleitung Messenger als PDF in 32 Sprachen
 └── infos/           ← Video, Steuern je Land, diese Seite
     ├── bilder/      ← Logo und Schemas fürs README

@@ -834,8 +834,8 @@ var DOC_TTF={r:'Z1:⟦z64 schriften/Liberation-Sans.ttf⟧',b:'Z1:⟦z64 schrift
 var DOC_TTF_AF={r:'Z1:⟦z64 schriften/DejaVu-Sans-Condensed.ttf⟧',b:'Z1:⟦z64 schriften/DejaVu-Sans-Condensed-Bold.ttf⟧',i:'Z1:⟦z64 schriften/DejaVu-Sans-Condensed-Oblique.ttf⟧',sr:'Z1:⟦z64 schriften/DejaVu-Serif-Condensed.ttf⟧',sb:'Z1:⟦z64 schriften/DejaVu-Serif-Condensed-Bold.ttf⟧',si:'Z1:⟦z64 schriften/DejaVu-Serif-Condensed-Italic.ttf⟧'};
 /* 2.14: Arabisch: DejaVu Sans Condensed mit arabischen Präsentationsformen (auch für die Serifenschrift) */
 var AR_TTF_R='Z1:⟦z64 schriften/DejaVu-Sans-Condensed_2.ttf⟧',AR_TTF_B='Z1:⟦z64 schriften/DejaVu-Sans-Condensed-Bold_2.ttf⟧',DOC_TTF_AR={r:AR_TTF_R,b:AR_TTF_B,i:AR_TTF_R,sr:AR_TTF_R,sb:AR_TTF_B,si:AR_TTF_R};
-/* 2.14: Hindi (Devanagari): FreeSans, Formen über fontkit (Indic-Shaper, braucht regeneratorRuntime) */
-var HI_TTF_R='Z1:⟦z64 schriften/FreeSans.ttf⟧',HI_TTF_B='Z1:⟦z64 schriften/FreeSans-Bold.ttf⟧',DOC_TTF_HI={r:HI_TTF_R,b:HI_TTF_B,i:HI_TTF_R,sr:HI_TTF_R,sb:HI_TTF_B,si:HI_TTF_R};
+/* 2.14: Hindi (Devanagari), seit 2.33 Noto Sans Devanagari statt FreeSans (freie Lizenz OFL): Formen über fontkit (Indic-Shaper, braucht regeneratorRuntime) */
+var HI_TTF_R='Z1:⟦z64 schriften/DavidsDevanagari-Regular.ttf⟧',HI_TTF_B='Z1:⟦z64 schriften/DavidsDevanagari-Bold.ttf⟧',DOC_TTF_HI={r:HI_TTF_R,b:HI_TTF_B,i:HI_TTF_R,sr:HI_TTF_R,sb:HI_TTF_B,si:HI_TTF_R};
 /* 2.16: Chinesisch (traditionell): Noto Sans CJK TC, Teilmenge Big5 Stufe 1, immer als Teilmenge eingebettet */
 var ZH_TTF_R='Z1:⟦z64 schriften/Noto-Sans-CJK-TC.ttf⟧',ZH_TTF_B='Z1:⟦z64 schriften/Noto-Sans-CJK-TC-Bold.ttf⟧',DOC_TTF_ZH={r:ZH_TTF_R,b:ZH_TTF_B,i:ZH_TTF_R,sr:ZH_TTF_R,sb:ZH_TTF_B,si:ZH_TTF_R};
 /* 2.24: Japanisch: Noto Sans JP (Teilmenge JIS X 0208 Stufe 1, Kana, Zeichen); Thai: Sarabun (Thai und Latein), beide als Teilmenge eingebettet.

@@ -88,7 +88,7 @@ async function datStart(){DAT.da.clear();DAT.merk.clear();DAT.mn=0;DAT.fehlt={};
 /* Inhalt ablegen, Verweis zurück. o: {q: woher} */
 async function datAblegen(s,o){var h=b64ue(new Uint8Array(await crypto.subtle.digest('SHA-256',TE.encode(s)))).slice(0,22),i=s.indexOf(';base64,'),kopf=s.slice(0,5)==='data:'&&i>0&&i<200?s.slice(0,i+8):'',mime=kopf?/^data:([^;,]*)/.exec(kopf)[1]:'',
     ref='data:'+mime+';ref,'+h+'.'+s.length,b=null;
-  if(DAT.da.has(h)){if(o&&o.q==='srv'&&!DAT.da.get(h).v)await datMerken(h,{v:1});return ref}
+  if(DAT.da.has(h)&&!DAT.da.get(h).kl){if(o&&o.q==='srv'&&!DAT.da.get(h).v)await datMerken(h,{v:1});return ref}   /* kl: nur die verkleinerte Fassung da, das Original ersetzt sie */
   try{b=b64d(s.slice(kopf.length));if(kopf+b64e(b)!==s)b=null}catch(e){b=null}
   if(!b){kopf=null;b=TE.encode(s)}
   await datRoh(h,kopf,b,s.length,o&&o.q);datKurz(h,s);return ref}

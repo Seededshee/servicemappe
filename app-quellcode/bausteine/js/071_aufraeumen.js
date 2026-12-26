@@ -44,7 +44,7 @@ if(typeof mehrHTML==='function'){var mehrHTMLV222a=mehrHTML;mehrHTML=function(){
 
 /* ---------- Anleitung zur App mit der Anleitung Messenger ---------- */
 function anlMsgHTML(){var b='';try{b=fbxDocB64()}catch(e){}if(!b)return '';
-  return '<div class="anlblk"><h3>Messenger (Chat)</h3><p class="hint" style="margin:0 0 10px">Einrichten, einladen, Fotos, Sprachnotizen und Sicherheit, mit Bildern. A4, 10 Seiten, '+(b.length*0.75/1048576).toFixed(1).replace('.',',')+' MB.</p>'+
+  return '<div class="anlblk"><h3>Breo (Messenger)</h3><p class="hint" style="margin:0 0 10px">Einrichten, einladen, Fotos, Sprachnotizen und Sicherheit, mit Bildern. A4, 10 Seiten, '+(b.length*0.75/1048576).toFixed(1).replace('.',',')+' MB.</p>'+
     '<div class="menu"><button data-act="fbxdoc-open">'+I.eye+'<div>Anzeigen<span>Direkt in der App lesen, mit Suche</span></div></button><button data-act="fbxdoc-dl">'+I.pdf+'<div>Herunterladen (PDF)<span class="notr">'+esc(fbxDocName())+'</span></div></button></div></div>'}
 function anlBeideHTML(){return '<div class="anlblk"><h3>App</h3><p class="hint" style="margin:0 0 10px">'+anlText()+'</p>'+anlMenuHTML()+'</div>'+anlMsgHTML()}
 anlCardHTML=function(){return '<div class="card anlcard"><h2>Anleitung zur App</h2>'+anlBeideHTML()+'</div>'};

@@ -50,19 +50,21 @@ function nfbHTML(){return '<div class="nfb"><p class="hint" style="margin:0 0 6p
 function nfbDialog(){openDialog('<h2>Notfall: Was tun, wenn …</h2>'+nfbHTML()+
   '<div class="foot"><button class="btn" data-act="dlg-close">Schliessen</button><button class="btn primary" data-act="nfb-pdf">'+I.pdf+'Als PDF speichern</button></div>',{wide:true})}
 async function nfbPdf(){var l=hlfLg(),EN=l==='en';try{setDocLg(l)}catch(e){}
-  try{var o=await reportDoc(l),ink=o.ink;
+  try{for(var G=9.5,o,ink;;G-=.4){o=await reportDoc(l);ink=o.ink;   /* alles auf eine Seite: passt es nicht, etwas kleiner */
     o.head(hlfT('NOTFALL',l),hlfT('Was tun, wenn …',l));
-    o.para(hlfT(NFB_INTRO,l),9.5,{color:o.grey});o.y-=6;
+    o.para(hlfT(NFB_INTRO,l),G,{color:o.grey});o.y-=3;o.unten=Math.max(58,o.unten||0);
     /* Arabisch und Persisch: Titel und Aufzählungspunkte rechts */
     var rtl=/^(ar|fa)$/.test(l),C=smPal();
     function bar(t){if(!rtl){o.bar(t);return}o.need(30+4*13.5);o.y-=6;smSpaced(o.page,o.clean(String(t)),o.R,o.y,7.4,o.helvB,C.steD,0,true);
       o.page.drawLine({start:{x:o.L,y:o.y-5},end:{x:o.R,y:o.y-5},thickness:0.4,color:C.steM});o.y-=21}
     NFB_TEILE.forEach(function(t){o.need(48);bar(hlfT(t[0],l));
-      t[1].forEach(function(x){o.need(16);o.page.drawText('•',{x:rtl?o.R-o.helvB.widthOfTextAtSize('•',9.5):o.L,y:o.y,size:9.5,font:o.helvB,color:ink});
-        o.para(hlfT(x,l),9.5,rtl?{x:o.L,w:o.R-o.L-12}:{x:o.L+12,w:o.R-o.L-12});o.y-=2})});
-    o.need(90);o.y-=10;var top=o.y;o.para(hlfT(NFB_NOTIZ,l),9,{x:o.L+8,w:o.R-o.L-16,color:o.grey});
-    for(var i=0;i<3;i++){o.y-=20;o.page.drawLine({start:{x:o.L+8,y:o.y},end:{x:o.R-8,y:o.y},thickness:0.5,color:o.grey})}
-    o.y-=10;o.page.drawRectangle({x:o.L,y:o.y,width:o.R-o.L,height:top-o.y+14,borderColor:o.grey,borderWidth:0.6});
+      t[1].forEach(function(x){o.need(16);o.page.drawText('•',{x:rtl?o.R-o.helvB.widthOfTextAtSize('•',G):o.L,y:o.y,size:G,font:o.helvB,color:ink});
+        o.para(hlfT(x,l),G,rtl?{x:o.L,w:o.R-o.L-12}:{x:o.L+12,w:o.R-o.L-12});o.y-=2})});
+    /* 2.33: die Notiz des Admins und die Orte des automatischen Backups; ist nichts notiert, leere Linien zum Ausfüllen von Hand */
+    var Z=[];try{Z=nfbZeilen(l)}catch(e){}var W=o.R-o.L-16,leer=nfbOrt()?0:3,hoch=34+leer*20;Z.forEach(function(z){hoch+=pdfWrap(o.helv,o.clean(z),10,W).length*13.8+3});
+    o.need(hoch);o.y-=10;var top=o.y;o.para(hlfT(NFB_NOTIZ,l),9,{x:o.L+8,w:W,color:o.grey});if(Z.length)o.y-=5;Z.forEach(function(z){o.para(z,10,{x:o.L+8,w:W});o.y-=3});
+    for(var i=0;i<leer;i++){o.y-=20;o.page.drawLine({start:{x:o.L+8,y:o.y},end:{x:o.R-8,y:o.y},thickness:0.5,color:o.grey})}
+    o.y-=10;o.page.drawRectangle({x:o.L,y:o.y,width:o.R-o.L,height:top-o.y+14,borderColor:o.grey,borderWidth:0.6});if(o.pages.length<2||G<8.4)break}
     o.footer(hlfT('David’s APP · Notfall-Blatt',l)+' · '+fmtDate(todayISO()));
     o.doc.setTitle(hlfT('Notfall: Was tun, wenn …',l));o.doc.setAuthor(firmaName());
     var by=await o.doc.save(),fn=(anlSafe(hlfT('Notfall',l))||'Notfall')+'_'+fnD()+'.pdf';

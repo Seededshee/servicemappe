@@ -236,6 +236,7 @@ if(typeof makeDoc==='function'){var makeDocV219=makeDoc;makeDoc=function(){var d
   '.grside .grvor svg{width:min(34vw,150px);max-width:none}.grside>.card>.fld{grid-column:2;grid-row:1;margin:0}'+
   '.grside>.card>.grakt{grid-column:2;grid-row:2;margin:0}.grside>.card>.btn{grid-column:2;grid-row:3;justify-self:start;white-space:normal;text-align:start;max-width:100%}}'+
   '.grbild{min-height:64px;display:flex;align-items:center;padding:10px;border:1px dashed var(--line-strong);border-radius:10px;margin:0 0 10px;background:repeating-conic-gradient(#eef0f2 0 25%,#fff 0 50%) 0 0/16px 16px}'+
+  'button.grbild.leer{width:100%;min-height:84px;justify-content:center;gap:10px;border:1.5px dashed var(--accent);border-radius:18px;background:var(--surface-2);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}button.grbild.leer svg{width:22px;height:22px;color:var(--accent)}'+
   '.grbild img{max-width:100%;max-height:96px;object-fit:contain}.grbild .hint{margin:0;color:#56636a}'+
   '.grbtns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}'+
   '.grfarb{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.grfarb input[type=color]{width:46px;height:38px;padding:2px;border-radius:8px;border:1px solid var(--line);background:var(--surface);cursor:pointer}'+
@@ -313,8 +314,7 @@ function grUebCard(){var E=GR.edit,g=E.cfg,st=settings(),nm=String(st.firma||'')
   h+='<div class="grthumbs">'+B.map(function(b){return '<figure class="grthumb"><span class="grthumb-bild"><img src="'+b.src+'" alt=""></span><figcaption>'+b.t+'</figcaption><button type="button" class="btn sm ghost danger" data-act="gr-del" data-v="'+b.v+'"'+(b.i!=null?' data-i="'+b.i+'"':'')+'>'+I.trash+'Löschen</button></figure>'}).join('')+'</div>';
   return h+'<div class="actions" style="margin:12px 0 0"><button type="button" class="btn ghost danger" data-act="gr-del-alle">'+I.trash+'Alle Bilder löschen</button></div><p class="hint" style="margin:8px 0 0">Gelöscht wird mit «Speichern». Bereits erstellte Dokumente bleiben, wie sie sind.</p></div>'}
 function grLogoCard(){var E=GR.edit,g=E.cfg;
-  var h='<div class="card"><h2>Logo</h2><div class="grbild">'+(E.docLogo?'<img src="'+E.docLogo+'" alt="Logo">':'<span class="hint">Noch kein Logo.</span>')+'</div>';
-  h+='<div class="grbtns"><button type="button" class="btn" data-act="gr-pick" data-v="logo">'+I.upload+(E.docLogo?'Anderes Logo':'Logo wählen')+'</button>'+(E.docLogo?'<button type="button" class="btn ghost danger" data-act="gr-del" data-v="logo">Entfernen</button>':'')+'</div>';
+  var h='<div class="card"><h2>Logo</h2>'+(E.docLogo?'<div class="grbild"><img src="'+E.docLogo+'" alt="Logo"></div><div class="grbtns"><button type="button" class="btn" data-act="gr-pick" data-v="logo">'+I.upload+'Anderes Logo</button><button type="button" class="btn ghost danger" data-act="gr-del" data-v="logo">Entfernen</button></div>':'<button type="button" class="grbild leer" data-act="gr-pick" data-v="logo">'+I.upload+'<span>Logo wählen</span></button>');
   if(E.docLogo){h+='<div class="grid">'+grNum('logo.b','Breite (mm)',g.logo.b,8,80,0.5)+grNum('logo.h','Höhe (mm)',g.logo.h,4,30,0.5)+'</div><p class="fhint" style="margin:-4px 0 10px">Das Seitenverhältnis bleibt gleich.</p><div id="grDpiLogo">'+grDpiLogo()+'</div>';
     h+='<div class="fld"><span class="lab">Position im Kopf</span><div class="seg">'+[['rechts','Rechts'],['links','Links']].map(function(o){return '<button type="button" data-act="gr-set" data-k="logo.pos" data-v="'+o[0]+'" aria-pressed="'+(g.logo.pos===o[0])+'">'+o[1]+'</button>'}).join('')+'</div></div>';
     h+='<label class="grchk"><input type="checkbox" data-gr="logo.name"'+(g.logo.name?' checked':'')+'><span>Firmenname zusätzlich als Text. Ausschalten, wenn er schon im Logo steht.</span></label>';
@@ -337,8 +337,7 @@ function grFarbCard(){var g=GR.edit.cfg;
     '<button type="button" class="btn sm" data-act="gr-farbstd">Standardfarben</button></div>'}
 function grSignCard(){var g=GR.edit.cfg,src=g.sign.bild?grBildSrc(g.sign.bild):'';
   return '<div class="card"><h2>Unterschrift oder Stempel</h2><p class="hint" style="margin:0 0 10px">Gescannte Unterschrift oder Firmenstempel. Einen hellen Hintergrund und leere Ränder entfernt die App beim Hochladen. Erscheint in Briefen beim Gruss, über dem Firmennamen.</p>'+
-    '<div class="grbild">'+(src?'<img src="'+src+'" alt="">':'<span class="hint">Noch kein Bild.</span>')+'</div>'+
-    '<div class="grbtns"><button type="button" class="btn" data-act="gr-pick" data-v="sign">'+I.upload+(src?'Anderes Bild':'Bild wählen')+'</button>'+(src?'<button type="button" class="btn ghost danger" data-act="gr-del" data-v="sign">Entfernen</button>':'')+'</div>'+
+    (src?'<div class="grbild"><img src="'+src+'" alt=""></div><div class="grbtns"><button type="button" class="btn" data-act="gr-pick" data-v="sign">'+I.upload+'Anderes Bild</button><button type="button" class="btn ghost danger" data-act="gr-del" data-v="sign">Entfernen</button></div>':'<button type="button" class="grbild leer" data-act="gr-pick" data-v="sign">'+I.upload+'<span>Bild wählen</span></button>')+
     (src?grNum('sign.b','Breite (mm)',g.sign.b,15,80,1)+'<div id="grDpiSign">'+grDpiSign()+'</div>':'')+'</div>'}
 function grFussCard(){var g=GR.edit.cfg;
   var h='<div class="card"><h2>Fusszeile</h2><label class="fld"><span class="lab">Zusatzzeile (freiwillig)</span><input data-gr="fuss.text" maxlength="160" value="'+esc(g.fuss.text)+'" placeholder="z. B. Mitglied des Fachverbands · Zertifizierter Partner"></label>';

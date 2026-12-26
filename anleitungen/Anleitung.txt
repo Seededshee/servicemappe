@@ -1,6 +1,6 @@
-DAVID’S APP 2.32.0 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.33.0 – AUSFÜHRLICHE ANLEITUNG
 ========================================
-Stand: 25. Dezember 2026
+Stand: 26. Dezember 2026
 
 Inhalt
   1.  Was ist David’s APP? Für wen ist sie?
@@ -501,6 +501,10 @@ Kunden
   Adresse, Telefon und E-Mail aus einer kopierten Nachricht oder
   Signatur, «Visitenkarte» aus einem Foto. Kurz prüfen, speichern.
   Die Kundenkarte zeigt Kontakt, E-Mails und alle Aufträge.
+  Wartungsvertrag (ab 2.33): Hat der Kunde schon einen, «Hat einen»
+  antippen; das Formular öffnet sich mit seinen Angaben. Hätte er
+  gern einen, «Möchte einen»: Der Wunsch steht dann beim Admin
+  zuoberst bei den Wartungsverträgen.
   Pro Kunde wählbar: Sprache der Dokumente und E-Mails (alle
   fertigen Sprachen).
 
@@ -629,7 +633,10 @@ E-Mail und SMS an Kunden (ab 2.17)
     Werkstattreparaturen sind ausgenommen, weil der Kunde dort meist
     nicht dabei ist.
   • Vorlagen anpassen (Admin): E-Mail › Einstellungen › «Vorlagen für
-    E-Mails», ab 2.30 in jeder Sprache.
+    E-Mails», ab 2.30 in jeder Sprache. Was in { } steht, zum
+    Beispiel {datum}, füllt die App selber aus. Ab 2.33 setzt ein
+    Knopf diese Wörter ein, darunter steht, wie die E-Mail aussieht;
+    ein falsch geschriebenes Wort meldet die App.
   • Rundschreiben: eine E-Mail an viele Kunden als Blindkopie in
     Paketen zu 40 Adressen (Werbung nur an Kunden mit Zustimmung).
     Jedes Paket geht mit «Senden» direkt über das angemeldete Konto
@@ -812,6 +819,16 @@ Weitere Funktionen
     und geteilten Rechnungen. Jede Übernahme lässt sich rückgängig
     machen.
   • Umsatz und MWST: Admin › Bilanz & Firma.
+  • MWST-Abrechnung als Datei (ab 2.33, Firmen in der Schweiz): auf
+    derselben Seite. Quartal, Halbjahr oder Jahr wählen und
+    angeben, wie du abrechnest (effektiv oder mit
+    Saldosteuersätzen). Die App füllt die Ziffern aus Rechnungen und
+    Buchhaltung aus; jede Zahl lässt sich ändern. «Datei speichern»,
+    dann im Portal der Steuerverwaltung «MWST-Abrechnung pro» öffnen,
+    «Abrechnungsdaten importieren» wählen, vergleichen, einreichen
+    und bezahlen. Eingereicht wird nie aus der App heraus. Ändert
+    sich danach eine Rechnung, sagt die App, dass es eine Korrektur
+    braucht. Vor dem Termin erinnert sie den Admin.
   Auf Kundendokumenten steht immer der Firmenname, nie der Name
   eines Mitarbeiters.
 
@@ -918,14 +935,15 @@ Zwei Geräte, derselbe Auftrag (ab 2.32)
   Abgleich in Ordnung. Sind beide Rechnungen schon verschickt, sagt
   sie es dem Admin.
 
-Messenger (ab 2.15)
-  Über dieselbe sync.php läuft auch ein sicherer Messenger
-  (Funkbox): Admin › Abgleich & Geräte › «sync.php» neu laden und
-  hochladen, dann «Messenger einschalten». Nach dem nächsten
-  Abgleich sehen sich alle im Team automatisch (Menü Messenger,
-  am Handy unter Mehr). Weitere Leute, z. B. mit iPhone, lädt man
-  im Messenger per QR-Code ein; sie öffnen die sync.php im
-  Browser. Alles ist Ende-zu-Ende-verschlüsselt.
+Breo, der Messenger (ab 2.15, seit 2.33 mit diesem Namen)
+  Über dieselbe sync.php läuft auch ein sicherer Messenger: Admin ›
+  Abgleich & Geräte › «sync.php» neu laden und hochladen, dann
+  «Messenger einschalten». Nach dem nächsten Abgleich sehen sich
+  alle im Team automatisch (Menü Breo, am Handy unter Mehr).
+  Weitere Leute, z. B. mit iPhone, lädt man in Breo per QR-Code
+  ein; sie öffnen die sync.php im Browser. Alles ist
+  Ende-zu-Ende-verschlüsselt. Unter jeder Nachricht steht, wie weit
+  sie ist: wartet, gesendet, angekommen, gelesen.
 
 Webseite, Shop und E-Mail anbinden (ab 2.18, E-Mail-Konten ab 2.20)
   Auch das läuft über die eigene sync.php. Auf dem Server liegt nur
@@ -996,20 +1014,40 @@ Webseite, Shop und E-Mail anbinden (ab 2.18, E-Mail-Konten ab 2.20)
 
 16. BACKUP UND WIEDERHERSTELLUNG
 --------------------------------
-Backup erstellen
+Automatisches Backup (ab 2.33, nur Admin)
+  Admin › Daten & Archiv › «Automatisches Backup». Ankreuzen, wohin
+  es gehen soll; am sichersten sind zwei Orte:
+  • Auf diesem Gerät: Android und Windows legen es in den Ordner
+    «Downloads › DavidsAPP». Hilft, wenn die App gelöscht wird,
+    aber nicht, wenn das Gerät weg ist.
+  • Per E-Mail an mich selber: alle Daten, dazu die Fotos
+    verkleinert. Dafür braucht es ein angemeldetes E-Mail-Konto.
+    Ist die Datei zu gross oder nimmt der Anbieter sie nicht an,
+    sagt es die App. E-Mails mit Fotos bitte alle behalten; von den
+    E-Mails mit den Daten genügt die neueste.
+  • Auf meinen Webspace: alle Daten und Fotos in voller Grösse, über
+    die neue sync.php.
+  Dann wählen, wie oft: jeden Tag, jede Woche oder jeden Monat. Die
+  App macht es, sobald sie offen ist, Fotos nur im WLAN. Alles ist
+  verschlüsselt; ohne den Wiederherstellungscode kann es niemand
+  öffnen. Klappt etwas nicht, steht es im Admin, und die App
+  versucht es später nochmals.
+
+Backup von Hand
   Admin › Daten & Archiv › «Backup erstellen».
   Beim ersten Mal fragt die App nach dem Wiederherstellungscode (20
   Zeichen, beim Einrichten der Firma gezeigt) und prüft ihn. Danach
   genügt ein Tipp.
-  Regelmässig, z. B. jede Woche. Die Datei Backup_….json ausser
-  Haus aufbewahren (USB-Stick, zweiter Ort). Sie ist verschlüsselt;
-  der Code steht nicht darin.
+  Die Datei Backup_….json ausser Haus aufbewahren (USB-Stick,
+  zweiter Ort). Sie ist verschlüsselt; der Code steht nicht darin.
   Code verlegt? Solange du angemeldet bist: Einstellungen › «Neuen
   Wiederherstellungscode erstellen», danach ein neues Backup machen.
 
 Wiederherstellen
   Auf einem leeren Gerät: «Aus Backup wiederherstellen», Datei
-  wählen, Wiederherstellungscode eingeben (bei Teams mit eigenen
+  wählen (aus der E-Mail auch mehrere: die mit den Daten und alle
+  mit Fotos) oder «Vom eigenen Webspace holen».
+  Wiederherstellungscode eingeben (bei Teams mit eigenen
   Codes den Wiederherstellungsschlüssel, 16 Ziffern; die App sagt,
   welcher es ist). Danach anmelden wie bisher. Die App fragt, ob das
   bisherige Hauptgerät noch da ist; wenn nicht, übernimmt dieses
@@ -1058,6 +1096,14 @@ weg. Es gibt keine Kopie bei einem Anbieter.
     Fall einer erzwungenen Eingabe, optionale Geräte-Zeitsperre
     (standardmässig aus). Details im Sicherheits-Merkblatt
     (Admin › Daten & Archiv).
+  • Schutz vor fremden Inhalten (ab 2.33): Was von aussen kommt
+    (E-Mails, Nachrichten in Breo, eingelesene Listen und Dateien),
+    kann in der App nichts ausführen. Dafür sorgt eine zweite
+    Sperre, falls einmal ein Fehler übersehen wird.
+  • Verlässt jemand das Team: unter Admin › Mitarbeiter sperren,
+    neuen Zugangscode setzen und die sync.php neu hochladen.
+  • Der Verlauf von Breo liegt im Speicher der App auf dem Gerät.
+    Das Handy selbst darum mit PIN oder Fingerabdruck sperren.
   • Webseite und Shop (ab 2.18): Der eigene Webspace speichert nur
     Verschlüsseltes. Formulare verschlüsselt der Browser des
     Besuchers, Bestellungen die sync.php gleich beim Eingang.
@@ -1108,6 +1154,20 @@ F: Handy verloren oder kaputt.
 A: Neues Gerät: App installieren, «Aus Backup wiederherstellen»,
    Backup-Datei und Wiederherstellungscode (Kapitel 16). Gibt es noch
    ein zweites Gerät im Team, stattdessen «QR-Code vom Admin-Gerät».
+
+F: Das automatische Backup per E-Mail kommt nicht an.
+A: Admin › Daten & Archiv zeigt den Grund. Häufig ist es zu gross
+   oder das Postfach voll. Dann alte E-Mails löschen oder zusätzlich
+   «Auf meinen Webspace» ankreuzen.
+
+F: «Dafür braucht es die neue sync.php».
+A: Admin › Abgleich & Geräte › «sync.php» herunterladen und auf dem
+   Webspace die alte ersetzen. Daten gehen dabei keine verloren.
+
+F: Ein Foto lässt sich nicht auswählen oder ist grau (HEIC).
+A: Das iPhone speichert Fotos so. Auf dem iPhone unter Einstellungen
+   › Kamera › Formate «Maximale Kompatibilität» wählen oder das Foto
+   als JPG schicken lassen.
 
 F: Ein Menü fehlt.
 A: Das ist für deine Rolle gesperrt. Der Admin kann die Rolle

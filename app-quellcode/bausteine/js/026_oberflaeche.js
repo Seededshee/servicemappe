@@ -175,10 +175,11 @@ async function buildZeitPdf(uid,ym){
       code?'':(day&&day.ende||''),code?'':(zePausenMin(day)?hm(zePausenMin(day)):''),
       schule?hm(soll):(frei?'':(code&&code!=='KO'?'':(day&&(day.beginn||day.code)?hm(arbeit):''))),(ft||frei)?'0:00':hm(soll),
       schule?hmSign(0):(frei?'–':((code&&code!=='KO')||ft?'–':((day&&(day.beginn||day.code))?hmSign(saldo):''))),(frei?'':code),clean(schule?'Schule':(frei?'Frei':(ft?ft:roh((day&&day.bemerkung)||''))))];
-    cols.forEach(function(c,i){if(i>=row.length)return;var tx=clean(i===13?roh(row[i]||''):String(row[i]||''));if(i===13)tx=pdfWrap(helv,tx,7,c[2]-4)[0]||'';page.drawText(tx,{x:c[1]+2,y:y,size:inPass(helv,tx,7.5,c[2]-3),font:helv,color:ink})});
-    page.drawLine({start:{x:L,y:y-3},end:{x:R,y:y-3},thickness:0.3,color:rule});
+    var bz=pdfWrap(helv,clean(roh(row[13]||'')),7,cols[13][2]-4).filter(Boolean),bh=8*Math.max(0,bz.length-1);if(bh)need(14+bh);
+    cols.forEach(function(c,i){if(i>=row.length)return;if(i===13){bz.forEach(function(z,n){page.drawText(z,{x:c[1]+2,y:y-8*n,size:7,font:helv,color:ink})});return}var tx=clean(String(row[i]||''));page.drawText(tx,{x:c[1]+2,y:y,size:inPass(helv,tx,7.5,c[2]-3),font:helv,color:ink})});
+    page.drawLine({start:{x:L,y:y-3-bh},end:{x:R,y:y-3-bh},thickness:0.3,color:rule});
     weekRows.push({y:y});if(schule)kwIst+=soll;else if(frei){}else if(!ft&&!(day&&day.code))kwIst+=arbeit;else if(code==='KO')kwIst+=arbeit;
-    y-=14;lastWorkIso=iso;
+    y-=14+bh;lastWorkIso=iso;
   });
   flushWeek(curKw);
   /* Monatszusammenfassung */

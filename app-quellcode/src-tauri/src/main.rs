@@ -3,6 +3,7 @@
 // Links mit target="_blank" (Route, Postfach) öffnet das Opener-Plugin im Standardbrowser.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod ablage;
 mod kopie;
 mod kopie_kern;
 mod mailnetz;
@@ -104,7 +105,13 @@ fn main() {
             kopie::kp_lies,
             kopie::kp_liste,
             kopie::kp_weg,
-            kopie::kp_leeren
+            kopie::kp_leeren,
+            // Automatisches Backup in «Downloads/DavidsAPP» (2.33)
+            ablage::ab_ort,
+            ablage::ab_schreib,
+            ablage::ab_fertig,
+            ablage::ab_liste,
+            ablage::ab_weg
         ])
         .setup(|_app| {
             // Mac: Das Fenster wird hier gebaut (tauri.macos.conf.json: "create": false), weil WebKit

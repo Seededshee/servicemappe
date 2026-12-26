@@ -7,6 +7,7 @@ function ledWeg(PG,ty,PDFLib){var W=PDFLib.rgb(1,1,1),G=PDFLib.rgb(0.541,0.541,0
 function pdfCleaner(font){
   var ok={};
   return function(s){
+    if(font&&font.__zs&&typeof zsSauber==='function')return zsSauber(font,s);
     s=String(s==null?'':s).replace(/\r\n?/g,'\n').replace(/\t/g,' ').replace(/[\u2192\u21D2]/g,'->').replace(/\u2026/g,'...').replace(/\u2212/g,'-');
     var out='';
     for(var i=0;i<s.length;i++){var ch=s[i];if(ch==='\n'){out+=ch;continue}

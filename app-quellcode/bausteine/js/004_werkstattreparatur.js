@@ -344,7 +344,7 @@ function auftragUhrHTML(a){
   if(!istService(a))return '';   /* ab 1.30: keine Arbeitszeit ohne Servicegang */
   var e=aktivesEinsatz(a);
   if(e)return svcUhrBtnHTML(e);
-  return '<button type="button" class="uhrbtn leer" data-act="svc-neu" data-aid="'+esc(a.id)+'"><span class="uhr-txt"><small>Arbeitszeit</small><b>Servicegang anlegen</b></span></button>';
+  return '<button type="button" class="uhrbtn leer" data-act="svc-neu" data-aid="'+esc(a.id)+'" title="Servicegang anlegen">'+I.plus+'<span class="uhr-txt"><b>Servicegang</b></span></button>';
 }
 function laufBannerHTML(){
   var me=meId();

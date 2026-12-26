@@ -21,8 +21,10 @@ async function srvVersionen(){var s=abgJ('servicemappe.srvNeu');if(s&&Date.now()
   lsSet('servicemappe.srvNeu',JSON.stringify({at:Date.now(),ok:ok}));return ok}
 /* Dateien, die ein Paket braucht oder ein anderes Gerät vermisst */
 function abgDateiNoetig(h,ziel,seit){var m=DAT.da.get(h);if(!m)return false;if(ziel==='srv')return !m.v;return m.s>seit&&m.q!==ziel}
-function abgFehlt(){return Object.keys(DAT.fehlt).filter(function(h){return !DAT.da.has(h)}).slice(0,400)}
-function abgGewuenscht(L){var j=Date.now();(Array.isArray(L)?L:[]).slice(0,400).forEach(function(h){if(typeof h==='string'&&DAT.da.has(h)&&!(WILL[h]&&j-WILL[h].t<3600000))WILL[h]={t:0}})}
+function abgFehlt(){var L=Object.keys(DAT.fehlt).filter(function(h){return !DAT.da.has(h)}),g=Date.now()-60*864e5;
+  /* nur verkleinert da (aus einer E-Mail zurückgeholt): Hat ein anderes Gerät noch das Original, soll es kommen */
+  if(L.length<400)DAT.da.forEach(function(m){if(m.kl&&m.t>g&&L.length<400)L.push(m.h)});return L.slice(0,400)}
+function abgGewuenscht(L){var j=Date.now();(Array.isArray(L)?L:[]).slice(0,400).forEach(function(h){if(typeof h==='string'&&DAT.da.has(h)&&!DAT.da.get(h).kl&&!(WILL[h]&&j-WILL[h].t<3600000))WILL[h]={t:0}})}
 /* alle Verweise durchsehen: Was fehlt auf diesem Gerät? */
 async function abgFehltSuchen(){if(!DAT.an)return 0;var n=0,i=0;DAT.fehlt={};for(var c of Array.from(Store.cases.values())){if(c.deleted||!DAT_ORTE[c.kind])continue;datStellen(c).forEach(function(x){var h=datHash(x.o[x.k]);if(h&&!DAT.da.has(h)){DAT.fehlt[h]=1;n++}});if(++i%500===0)await warteMs(0)}return n}
 /* Dieselbe Angabe auf zwei Geräten gleichzeitig geändert: Die spätere gilt, die andere steht im Protokoll */

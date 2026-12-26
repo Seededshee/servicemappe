@@ -212,7 +212,7 @@ function e2Form(id,inhVor,inline){var k=id?ekKonto(id):null,adm=isAdmin(),me=ekM
       '<p class="hint e2srvh">Gut für Mailings auf allen Geräten: Jedes Gerät sendet und empfängt dann mit diesem Konto, auch Browser und iPhone, ohne eigene Anmeldung. Das Passwort liegt dafür verschlüsselt auf deinem Server.</p>':
      (kann&&!e2Bruecke()?'<p class="hint e2srvh">Im Browser und auf dem iPhone meldet sich die App über deinen Server an. Das Passwort liegt dort verschlüsselt.</p>':''))+
     '<div id="ekErk" class="ekerk"></div>'+
-    '<details class="ekman" id="ekMan"'+(nurPw?' hidden':'')+'><summary>Server-Einstellungen</summary><div class="grid">'+
+    '<details class="ekman" id="ekMan"'+(nurPw?' hidden':'')+(k&&(!ein.host||!aus.host||k.fehler||(s&&s.fehler))?' open':'')+'><summary><span class="faltt">'+(k?'Server-Einstellungen':'Server selber eintragen')+(k&&ein.host&&aus.host?'<small class="notr">'+esc(ein.host+' · '+aus.host)+'</small>':'<small>Nur nötig, wenn die App sie nicht findet</small>')+'</span></summary><div class="grid">'+
       '<label class="fld"><span class="lab">Eingang</span>'+sel('ekProto',ein.proto||'imap',[['imap','IMAP (empfohlen)'],['pop3','POP3']])+'</label>'+
       '<label class="fld"><span class="lab">Server für den Eingang</span><input id="ekEinHost" autocapitalize="off" autocomplete="off" spellcheck="false" value="'+esc(ein.host||'')+'" placeholder="z. B. imap.firma.ch"'+ro+'></label>'+
       '<label class="fld"><span class="lab">Verschlüsselung</span>'+sel('ekEinSich',ein.sich==='starttls'?'starttls':'ssl',[['ssl','SSL/TLS'],['starttls','STARTTLS']])+'</label>'+

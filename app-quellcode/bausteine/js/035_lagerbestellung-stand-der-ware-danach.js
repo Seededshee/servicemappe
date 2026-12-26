@@ -56,7 +56,7 @@ document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closes
   else return;
   stay()});
 document.addEventListener('input',function(ev){var t=ev.target;if(!t||!t.dataset||t.dataset.lf==null)return;var a=A();if(!a||a.kind!=='auftrag')return;
-  var l=a.lieferung||(a.lieferung={}),k=t.dataset.lf;l[k]=k==='sendung'?t.value:(String(t.value).trim()===''?null:String(t.value).replace(',','.'));touch(a);
+  var l=a.lieferung||(a.lieferung={}),k=t.dataset.lf;l[k]=k==='sendung'?t.value:(String(t.value).trim()===''?null:String(num(t.value)));touch(a);
   var inf=$('#lfInfo');if(inf)inf.textContent=liefInfoText(a);
   if(k==='kg'){var pi=document.querySelector('[data-lf="preis"]'),kg=liefKg(l);if(pi)pi.placeholder=kg==null?'nach Gewicht':chf(versandPreis(kg))}});
 document.addEventListener('change',function(ev){var t=ev.target;if(!t||!t.dataset||t.dataset.lf==null)return;var a=A();if(!a)return;try{if(a.rechnung&&a.rechnung.status!=='bezahlt')syncPositionen(a,false)}catch(err){}});
@@ -339,7 +339,7 @@ document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closes
   if(act==='pak-del'){if(!isAdmin())return;confirmDialog('Paket löschen?','Der Eintrag verschwindet aus Pakete und Auftrag.','Löschen',function(){var a3=p.auftragId?rec(p.auftragId):null;if(a3&&liefOf(a3).paketId===p.id){delete a3.lieferung.paketId;touch(a3)}delRec(p);PAK_ID=null;try{stay()}catch(err){}},true);return}
   if(act==='pak-auftrag'){var a4=rec(p.auftragId);PAK_ID=null;closeDialog();if(a4)go('auftrag',{id:a4.id});return}});
 document.addEventListener('input',function(ev){var t=ev.target;if(!t||!t.dataset||t.dataset.pak==null)return;var p=rec(PAK_ID);if(!p)return;var k=t.dataset.pak;
-  if(k==='kg'||k==='preis')p[k]=String(t.value).trim()===''?null:String(t.value).replace(',','.');else p[k]=t.value;
+  if(k==='kg'||k==='preis')p[k]=String(t.value).trim()===''?null:String(num(t.value));else p[k]=t.value;
   if(k==='auftragId'){var a=rec(t.value);p.kundeId=a?a.kundeId:p.kundeId;touch(p);pakNeuZeichnen();return}
   touch(p);if(k==='kg'){var pi=document.querySelector('[data-pak="preis"]'),kg=pakKg(p);if(pi)pi.placeholder=kg==null?'nach Gewicht':chf(versandPreis(kg))}});
 document.addEventListener('change',function(ev){var t=ev.target;if(!t||!t.dataset||t.dataset.pakc==null)return;var p=rec(PAK_ID);if(!p)return;p.verrechnen=!!t.checked;pakLog(p,t.checked?'Wird verrechnet':'Wird nicht verrechnet');touch(p)});

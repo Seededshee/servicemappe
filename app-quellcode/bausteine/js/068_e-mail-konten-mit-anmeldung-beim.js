@@ -279,7 +279,7 @@ var kmDirektV220=kmDirekt;kmDirekt=async function(){var k=null;try{k=ekVonKonto(
     var dir=mnDirekt(k.id);if(dir){if(gr>MN.MAILMAX*1.33)throw egFehler('groesse','Die Anhänge sind zu gross (höchstens etwa '+Math.floor(MN.MAILMAX/1048576*0.74)+' MB).')}else{if(!EG.vb)await egStatusLaden(true);if(gr>egMaxBytes())throw egFehler('groesse','Die Anhänge sind zu gross für den Webspace (höchstens etwa '+Math.floor(egMaxBytes()/1048576*0.74)+' MB).')}
     var body={konto:k.id,an:liste(v.to),cc:liste(v.cc),bcc:bcc,betreff:v.subject,text:v.body,anhaenge:anh};
     if(KM.bezug&&KM.bezug.id){body.bezug=KM.bezug.id;body.referenzen=(KM.bezug.refs||[]).slice(-11).concat([KM.bezug.id])}
-    var r=await ekRuf('a=mail-senden',{key:true,body:body,timeout:180000});
+    var r=await ekRuf('a=mail-senden',{key:true,body:body,timeout:420000});
     var m=kmLog(v,dir?'Direkt':'Server',A.map(function(f){return f.name}));if(m){m.konto=k.id;if(r&&r.msgid)m.msgid=String(r.msgid).slice(0,200);if(KM.antwortAuf)m.antwortAuf=KM.antwortAuf;touch(m,{now:true})}
     try{if(KM.antwortAuf)peBeantwortet(KM.antwortAuf)}catch(e){}
     KM.bezug=null;KM.antwortAuf=null;closeDialog();stay();toast('Gesendet'+(A.length?' (mit '+(A.length===1?'1 Anhang':A.length+' Anhängen')+')':'')+'.')}

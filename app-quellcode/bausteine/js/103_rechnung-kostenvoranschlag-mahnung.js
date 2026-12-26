@@ -42,7 +42,7 @@ async function dsSenden(b){var kv=KVM;if(!kv||EG.senden||!kvmFormOk())return;var
     var anh=[{name:kv.file.name,typ:'application/pdf',b64:b64e(new Uint8Array(await kv.file.arrayBuffer()))}],gr=anh[0].b64.length+body.length*2+4096;
     if(mnDirekt(k.id)){if(gr>MN.MAILMAX*1.33)throw egFehler('groesse','Die Anhänge sind zu gross (höchstens etwa '+Math.floor(MN.MAILMAX/1048576*0.74)+' MB).')}
     else{if(!EG.vb)await egStatusLaden(true);if(gr>egMaxBytes())throw egFehler('groesse','Die Anhänge sind zu gross für den Webspace (höchstens etwa '+Math.floor(egMaxBytes()/1048576*0.74)+' MB).')}
-    var r=await ekRuf('a=mail-senden',{key:true,body:{konto:k.id,an:[to],cc:[],bcc:[],betreff:subj,text:body,anhaenge:anh},timeout:180000}),a=dsLog(kv,k,to,subj,body,r);
+    var r=await ekRuf('a=mail-senden',{key:true,body:{konto:k.id,an:[to],cc:[],bcc:[],betreff:subj,text:body,anhaenge:anh},timeout:420000}),a=dsLog(kv,k,to,subj,body,r);
     if(KVM===kv)closeDialog();
     if(a&&kv.kind==='rechnung'&&!reBezahlt(a.rechnung))reMarkSent(a,{via:'E-Mail',to:to});else toast('Gesendet (mit 1 Anhang).');
     stay()}

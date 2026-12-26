@@ -356,7 +356,7 @@ docCreate=async function(a,typ,e,download,opt){
     var grA=[],grB=[],grC=[];vis.forEach(function(it){if(fremd&&txmDeutsch(it.n,lg))grA.push(it);else if(it.n.length>=40||it.n.split(/\s+/).length>=6)grB.push(it);else grC.push(it)});
     function feld(it,ue){var ch=it.n!==it.o;return '<div class="txmF'+(ch?' chg':'')+'" data-i="'+it.i+'">'+(ue?'<button type="button" class="txmUe" data-act="ueb-1" data-i="'+it.i+'">Übersetzen</button>':'')+'<textarea id="txm'+it.i+'" rows="'+Math.min(8,Math.max(2,Math.ceil(it.n.length/60)))+'" aria-label="Text im PDF">'+esc(it.n)+'</textarea><span class="txmTag">geändert</span></div>'}
     function gruppe(t,hint,arr,offen,cls){if(!arr.length)return '';var ue=cls==='warn'&&typeof uebKopfHTML==='function';return '<details class="txmG'+(cls?' '+cls:'')+'"'+(offen?' open':'')+'><summary>'+t+' <span class="cnt">'+arr.length+'</span></summary>'+(hint?'<p class="txmH">'+hint+'</p>':'')+(ue?uebKopfHTML(lg):'')+arr.map(function(it){return feld(it,ue)}).join('')+'</details>'}
-    var h='<h2>Texte im PDF prüfen</h2><p class="txmK">«'+esc(d0.title||'Dokument')+'»'+(fremd?' · <span class="notr">'+esc(nm)+'</span>':'')+'. Nur ändern, was nicht passt.</p><div class="txmList">'+
+    var h='<h2>Texte im PDF prüfen</h2><p class="txmK"><span class="notr">«'+esc(uiWortGanz(d0.title||'Dokument'))+'»'+(fremd?' · '+esc(nm):'')+'</span><span>. Nur ändern, was nicht passt.</span></p><div class="txmList">'+
       gruppe('Noch auf Deutsch','Diese Texte stehen noch deutsch im Dokument. Meist eigene Eingaben (Befund, Positionen). Bitte auf <span class="notr">'+esc(nm)+'</span> umschreiben.',grA,true,'warn')+
       gruppe('Sätze und Absätze','',grB,!grA.length)+
       gruppe('Kurze Texte und Beschriftungen','',grC,false)+

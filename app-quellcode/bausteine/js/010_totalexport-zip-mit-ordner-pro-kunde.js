@@ -399,6 +399,7 @@ var QRB={
 };
 /* Zahlteil unten auf eine A4-Seite zeichnen (pdf-lib) */
 async function drawQrBill(page,helv,helvB,clean,d){
+  d=zsQrDaten(d);
   var EN=d.lang==='en',mm=72/25.4,ink=PDFLib.rgb(0,0,0),W=210*mm;
   function T(s,x,ymm,size,bold){page.drawText(clean(s),{x:x*mm,y:(105-ymm)*mm-size*0.8,size:size,font:bold?helvB:helv,color:ink})}
   function dash(x1,y1,x2,y2){page.drawLine({start:{x:x1*mm,y:y1*mm},end:{x:x2*mm,y:y2*mm},thickness:0.5,color:ink,dashArray:[2,2]})}
@@ -408,12 +409,13 @@ async function drawQrBill(page,helv,helvB,clean,d){
   function addr(x){return [x.name,[x.strasse,x.nr].filter(Boolean).join(' '),[x.plz,x.ort].filter(Boolean).join(' ')]}
   var crLines=[QRB.fmtIban(d.iban)].concat(addr(d.cr));
   var refTxt=d.refType==='QRR'?QRB.fmtQrr(d.ref):(d.refType==='SCOR'?QRB.fmtScor(d.ref):'');
+  var SZ=zsScheinZeilen(d,helv,clean,!!refTxt);
   // Empfangsschein (links, 62 mm)
   var y=5;T(EN?'Receipt':t_('Empfangsschein'),5,y,11,true);y+=12;
-  T((EN?'Account / Payable to':t_('Konto / Zahlbar an')),5,y,6,true);y+=3.2;crLines.forEach(function(l){pdfWrap(helv,clean(l),8,52*mm).slice(0,3).forEach(function(z){T(z,5,y,8);y+=3.4})});y+=2.2;
+  T((EN?'Account / Payable to':t_('Konto / Zahlbar an')),5,y,6,true);y+=3.2;SZ.cr.forEach(function(z){T(z,5,y,SZ.sz);y+=SZ.lh});y+=2.2;
   if(refTxt){T((EN?'Reference':t_('Referenz')),5,y,6,true);y+=3.2;T(refTxt,5,y,8);y+=5.6}
   T((EN?(d.db?'Payable by':'Payable by (name/address)'):(d.db?t_('Zahlbar durch'):t_('Zahlbar durch (Name/Adresse)'))),5,y,6,true);y+=3.2;
-  if(d.db){addr(d.db).forEach(function(l){pdfWrap(helv,clean(l),8,52*mm).slice(0,3).forEach(function(z){T(z,5,y,8);y+=3.4})})}else{corner(5,y,52,20);y+=20}
+  if(d.db){SZ.db.forEach(function(z){T(z,5,y,SZ.sz);y+=SZ.lh})}else{corner(5,y,52,20);y+=20}
   T((EN?'Currency':t_('Währung')),5,68,6,true);T((EN?'Amount':t_('Betrag')),22,68,6,true);T(d.ccy||'CHF',5,71.5,8);
   if(d.amount!=null)T(QRB.fmtAmount(d.amount),22,71.5,8);else corner(27,70,30,10);
   var an=clean(EN?'Acceptance point':t_('Annahmestelle'));page.drawText(an,{x:57*mm-helvB.widthOfTextAtSize(an,6),y:(105-82)*mm-5,size:6,font:helvB,color:ink});

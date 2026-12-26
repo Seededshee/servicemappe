@@ -55,15 +55,17 @@ function pdfCalc(w,pos,t,o){
     var bt=EN?'Amount CHF':t_('Betrag CHF');w.page.drawText(bt,{x:R-3-F.b.widthOfTextAtSize(bt,7.5),y:w.y,size:7.5,font:F.b,color:w.ink});w.y-=18}
   function row(p){var c=posCalc(p,rate),isL=c.m==='leist',suf=isL?(EN?' (incl. VAT)':t_(' (inkl. MWST)')):'';
     var font=isL?F.i:F.r,ls=pdfWrap(font,w.clean(posTxtL(p.text)+suf),RS,cx[2]-cx[1]-8),dl=p.det?pdfWrap(EL?F.i:F.r,w.clean(String(p.det)),DS,cx[2]-cx[1]-8):[];
-    w.need(ls.length*RL+dl.length*DL+14+(TAIL.get(p)||0));no++;
+    var hoch=ls.length*RL+dl.length*DL+14,lang=hoch>(w.H-40*w.mm-w.bottom)*0.6;w.need(lang?RL*5:hoch+(TAIL.get(p)||0));no++;
     w.page.drawText(String(no),{x:cx[0]+3,y:w.y,size:RS,font:F.r,color:w.ink});
-    ls.forEach(function(l,k){w.page.drawText(l,{x:cx[1],y:w.y-k*RL,size:RS,font:font,color:w.ink})});
-    var yd=w.y-ls.length*RL-1;dl.forEach(function(l,k){w.page.drawText(l,{x:cx[1],y:yd-k*DL,size:DS,font:EL?F.i:F.r,color:w.grey})});
+    if(!lang)ls.forEach(function(l,k){w.page.drawText(l,{x:cx[1],y:w.y-k*RL,size:RS,font:font,color:w.ink})});
+    var yd=w.y-ls.length*RL-1;if(!lang)dl.forEach(function(l,k){w.page.drawText(l,{x:cx[1],y:yd-k*DL,size:DS,font:EL?F.i:F.r,color:w.grey})});
     (function(){var qt=w.clean(String(r2(+p.menge||0)).replace('.',EN?'.':',')+' '+unitL(p.einheit||'',EN)),qs=RS,ql=(EL?UR-F.r.widthOfTextAtSize(p.unbekannt?'':chf(isL?(+p.preis||0):c.unit),RS):cx[3])-cx[2]-5;while(qs>6&&F.r.widthOfTextAtSize(qt,qs)>ql)qs-=0.25;w.page.drawText(qt,{x:cx[2],y:w.y,size:qs,font:F.r,color:w.ink})})();
     var unit=isL?(+p.preis||0):c.unit,amt=isL?c.amt:c.net,at=p.unbekannt?(EN?'Price to follow':t_('Preis folgt')):chf(amt);
     if(!p.unbekannt){var ut=chf(unit);w.page.drawText(ut,{x:EL?UR-F.r.widthOfTextAtSize(ut,RS):cx[3],y:w.y,size:RS,font:F.r,color:PC})}
     w.page.drawText(w.clean(at),{x:R-3-F.r.widthOfTextAtSize(w.clean(at),RS),y:w.y,size:RS,font:F.r,color:p.unbekannt?w.grey:PC});
-    w.y-=ls.length*RL+dl.length*DL+4;w.page.drawLine({start:{x:L,y:w.y},end:{x:R,y:w.y},thickness:EL?0.3:0.4,color:w.rule});w.y-=11}
+    if(lang){ls.forEach(function(l,k){if(k)w.need(RL);w.page.drawText(l,{x:cx[1],y:w.y,size:RS,font:font,color:w.ink});w.y-=RL});w.y-=1;dl.forEach(function(l){w.need(DL);w.page.drawText(l,{x:cx[1],y:w.y,size:DS,font:EL?F.i:F.r,color:w.grey});w.y-=DL});w.y-=3}
+    else w.y-=ls.length*RL+dl.length*DL+4;
+    w.page.drawLine({start:{x:L,y:w.y},end:{x:R,y:w.y},thickness:EL?0.3:0.4,color:w.rule});w.y-=11;if(lang&&TAIL.get(p))w.need(Math.min(TAIL.get(p),300))}
   function tot(l,v,b,it){w.need(18);var f=b?F.b:(it?F.i:F.r),vv=w.clean(v),ts=EL?RS:9.5;if(l)w.page.drawText(w.clean(l),{x:R-260,y:w.y,size:ts,font:f,color:w.ink});w.page.drawText(vv,{x:R-3-f.widthOfTextAtSize(vv,ts),y:w.y,size:ts,font:f,color:PC});w.y-=EL?15.5:15}
   function gapIf(need){if(w.y-12-need>=w.bottom)w.y-=12}
   function labourRabatt(){if(t.rabArb>0.004)tot((EN?'Discount on labour ':t_('Rabatt auf Arbeit '))+String(t.rabPct).replace('.',',')+' %','– '+chf(t.rabArb))}
@@ -88,7 +90,7 @@ function pdfCalc(w,pos,t,o){
   var p0=firstPart[0]||dispL[0],infoH=o.info?pdfWrap(F.i,w.clean(o.info),8.5,R-L-30).length*11+15:0;
   var lbN=(!rab0&&!firstPart.length&&dispL.length)?4+Math.min(leis.length*28,180)+60:0;   /* Tabelle beginnt mit Leistungen: Platz wie beim Leistungsblock */
   var need0=p0?19+infoH+Math.max(lbN,4+rowH(p0)+(TAIL.get(p0)||0)+((!firstPart.length&&zGrp(p0))?20:0)):0;
-  w.need(Math.max(EL?((prod.length||kvz||o.info)?104:Math.min(leis.length*28,180)+84):70,need0)+(+o.preH||0));if(o.pre)o.pre();headRow();var prev=w.onNewPage;w.onNewPage=headRow;
+  w.need(Math.max(EL?((prod.length||kvz||o.info)?104:Math.min(leis.length*28,180)+84):70,Math.min(need0,(w.H-40*w.mm-w.bottom)*0.5))+(+o.preH||0));if(o.pre)o.pre();headRow();var prev=w.onNewPage;w.onNewPage=headRow;
   if(o.info){var il=pdfWrap(F.i,w.clean(o.info),8.5,R-L-30);w.need(il.length*11+10);il.forEach(function(l,k){w.page.drawText(l,{x:cx[1],y:w.y-k*11,size:8.5,font:F.i,color:w.grey})});w.y-=il.length*11+4;w.page.drawLine({start:{x:L,y:w.y},end:{x:R,y:w.y},thickness:0.4,color:w.rule});w.y-=11}
   var rab=t.rabatt>0.004;
   if(kvz)kvr.forEach(row);

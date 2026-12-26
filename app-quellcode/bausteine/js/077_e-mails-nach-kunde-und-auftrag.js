@@ -183,7 +183,7 @@ async function kmRsDirekt(i){var L=kmRsListe().slice(i*40,(i+1)*40);if(!L.length
   if(!s.trim()){toast('Bitte einen Betreff eintragen.');return}var k=rsKonto();if(!k){kmRsGo(i);return}if(EG.senden)return;
   var btn=document.querySelector('[data-act="km-rs-direkt"][data-i="'+i+'"]');if(btn){btn.disabled=true;btn.textContent='Wird gesendet …'}EG.senden=true;
   try{var bcc=L.map(function(x){return String(x.email).trim()}).filter(Boolean);
-    var r=await ekRuf('a=mail-senden',{key:true,body:{konto:k.id,an:[k.adresse],cc:[],bcc:bcc,betreff:s,text:b,anhaenge:[]},timeout:180000});
+    var r=await ekRuf('a=mail-senden',{key:true,body:{konto:k.id,an:[k.adresse],cc:[],bcc:bcc,betreff:s,text:b,anhaenge:[]},timeout:420000});
     var v={from:k.adresse,to:k.adresse,cc:'',bcc:bcc.join(','),subject:s,body:b};KM.ctx={};KM.tpl='rundschreiben';
     var m=kmLog(v,'Rundschreiben (BCC)',[]);if(m){m.konto=k.id;if(r&&r.msgid)m.msgid=String(r.msgid).slice(0,200);touch(m,{now:true})}
     audit('Rundschreiben «'+s+'»: Paket '+(i+1)+' mit '+bcc.length+' Empfängern über '+k.adresse+' gesendet');

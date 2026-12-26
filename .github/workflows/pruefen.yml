@@ -36,7 +36,7 @@ jobs:
 
       - name: sync.php auf Schreibfehler prüfen
         if: inputs.technik != 'safari-mac'
-        run: php -l funkbox/dist/sync-davidsapp.php
+        run: php -l breo/dist/sync-davidsapp.php
 
       - name: Prüfprogramm einrichten
         run: |

@@ -6,7 +6,7 @@ Stand Dezember 2026. Die App rechnet und dokumentiert, meldet aber **nichts live
 
 | Land | Stand in der App |
 |---|---|
-| 🇨🇭 Schweiz, 🇱🇮 Liechtenstein | Vollständig: QR-Rechnung, MWST vereinbart oder vereinnahmt, Sätze 8,1 / 2,6 / 3,8 / 0 %, Mahnungen mit OR/SchKG. |
+| 🇨🇭 Schweiz, 🇱🇮 Liechtenstein | Vollständig: QR-Rechnung, MWST vereinbart oder vereinnahmt, Sätze 8,1 / 2,6 / 3,8 / 0 %, Mahnungen mit OR/SchKG. Schweiz: MWST-Abrechnung als Datei für «MWST-Abrechnung pro» im Portal der Steuerverwaltung (eCH-0217), effektiv oder mit Saldosteuersatz. |
 | 🇩🇪 Deutschland | E-Rechnung der App (UBL) ist zulässig (Empfang Pflicht seit 2025, Ausstellen ab 2027/2028). Sätze 19 / 7 / 0 %. Kasse: TSE und DSFinV-K nötig, die App liest nur DSFinV-K-Exporte ein. |
 | 🇦🇹 Österreich | Sätze 20 / 13 / 10 / 0 %, E-Rechnung UBL. Kasse: Registrierkasse (RKSV) nötig, die App ist keine. |
 | 🇮🇹 Italien | FatturaPA (XML) mit Prüfung, je MWST-Satz, Natura, Bollo virtuale und Regime forfettario; Antworten des SdI und .p7m einlesen. Hochladen von Hand im Portal «Fatture e Corrispettivi». Kasse: RT nötig. |

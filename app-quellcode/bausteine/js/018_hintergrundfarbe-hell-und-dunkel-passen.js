@@ -254,7 +254,7 @@ async function kvmMailto(){
 }
 document.addEventListener('input',function(ev){var t=ev.target;if(t&&t.dataset&&t.dataset.kvk){var a=A();if(!a)return;a.kv=a.kv||{};a.kv[t.dataset.kvk]=t.value;touch(a);if(t.dataset.kvk==='versandPreis')updKvTotals()}});
 function anlagenHTML(a){var an=a.anlagen||[];
-  return '<div class="card"><h2>Unterlagen und Auftragsblätter <span class="cnt">'+an.length+'</span> '+qh('Begleitschein, Fehlerbericht oder Antwort des Reparaturcenters, auch bestehende Auftragsblätter und Belege aus dem bisherigen System. Pro Datei max. 8 MB. Die Dateien bleiben im Auftrag gespeichert und werden abgeglichen.')+'</h2>'+
+  return '<div class="card"><h2>Unterlagen und Auftragsblätter <span class="cnt">'+an.length+'</span> '+qh('Begleitschein, Fehlerbericht oder Antwort des Reparaturcenters, auch bestehende Auftragsblätter und Belege aus dem bisherigen System. Fotos verkleinert die App von selber, PDFs dürfen bis 25 MB gross sein. Die Dateien bleiben im Auftrag gespeichert und werden abgeglichen.')+'</h2>'+
   an.map(function(x,i){return '<div class="erow"><span class="n">'+(i+1)+'</span><span class="t"><b>'+esc(x.name)+'</b><span>'+esc(fmtStamp(x.at))+'</span></span><button class="btn" data-act="anlage-open" data-i="'+i+'">Ansehen</button><button class="chip" data-act="anlage-del" data-i="'+i+'" aria-label="Entfernen">×</button></div>'}).join('')+
   '<div class="actions">'+(isPC()?'':'<button class="btn primary" data-act="anlage-add" data-cam="1">'+I.camera+'Dokument fotografieren</button>')+'<button class="btn'+(isPC()?' primary':'')+'" data-act="anlage-add">'+(isPC()?I.upload:'')+'Foto oder PDF wählen</button></div></div>'}
 function anlageAdd(a,cam){
@@ -262,11 +262,7 @@ function anlageAdd(a,cam){
   inp.addEventListener('change',async function(){
     var files=Array.from(inp.files||[]);inp.remove();if(!files.length)return;a.anlagen=a.anlagen||[];var ok=0;
     for(var i=0;i<files.length;i++){var f=files[i];try{
-      if(f.size>8e6){toast('Datei zu gross (max. 8 MB): '+(f.name||''));continue}
-      var data=await new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=rej;r.readAsDataURL(f)}),type=f.type||'image/jpeg';
-      if(type==='application/pdf'){if(f.size>4e6){toast('PDF zu gross (max. 4 MB)');continue}}
-      else{var im=await new Promise(function(res,rej){var m=new Image();m.onload=function(){res(m)};m.onerror=rej;m.src=data}),sc=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');
-        c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);data=c.toDataURL('image/jpeg',0.72);type='image/jpeg'}
+      var dz=await daLesen(f);if(!dz)continue;var data=dz.d,type=dz.t;
       a.anlagen.push({id:newId(),name:(a.nr?fileSafe(a.nr):'Auftrag')+'_Unterlage_'+(a.anlagen.length+1),type:type,at:Date.now(),data:data});ok++;
     }catch(e){toast('Datei konnte nicht gelesen werden')}}
     if(ok){touch(a,{now:true});render();toast(ok+(ok===1?' Unterlage gespeichert':' Unterlagen gespeichert'))}

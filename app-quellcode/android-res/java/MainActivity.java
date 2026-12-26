@@ -489,6 +489,37 @@ public class MainActivity extends BridgeActivity {
             }
         }
 
+        /* Ältere Dateien des automatischen Backups wegräumen (ab 2.33). Andere Dateien löscht die App nie, darum die Prüfung des Namens. */
+        @PluginMethod
+        public void loeschen(PluginCall call) {
+            String name = call.getString("name", "");
+            if (!name.matches("Backup-Auto_[^/\\\\]{1,120}\\.json")) { call.reject("Diese Datei löscht die App nicht"); return; }
+            boolean std = Boolean.TRUE.equals(call.getBoolean("std", true));
+            try {
+                boolean weg = false;
+                ContentResolver cr = getContext().getContentResolver();
+                if (!std) {
+                    Uri t = baum();
+                    String id = t == null ? null : findeId(t, name);
+                    if (id != null) weg = DocumentsContract.deleteDocument(cr, DocumentsContract.buildDocumentUriUsingTree(t, id));
+                } else if (Build.VERSION.SDK_INT >= 29) {
+                    Cursor c = cr.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, new String[]{MediaStore.MediaColumns._ID},
+                        MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + "=?", new String[]{STD_REL, name}, null);
+                    long id = -1;
+                    if (c != null) { try { if (c.moveToFirst()) id = c.getLong(0); } finally { c.close(); } }
+                    if (id >= 0) weg = cr.delete(android.content.ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, id), null, null) > 0;
+                } else {
+                    File f = new File(stdDir(), name);
+                    weg = f.isFile() && f.delete();
+                }
+                JSObject r = new JSObject();
+                r.put("ok", weg);
+                call.resolve(r);
+            } catch (Exception e) {
+                call.reject("Löschen ging nicht: " + e.getMessage());
+            }
+        }
+
         @PluginMethod
         public void standardLesen(PluginCall call) {
             String name = call.getString("name", "");

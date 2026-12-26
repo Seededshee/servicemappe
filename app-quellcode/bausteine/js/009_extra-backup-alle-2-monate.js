@@ -160,7 +160,7 @@ var QRS=(function(){
     if(!flt)Hold.m.forEach(function(h,id){take(h.rec,'hold:'+id)});   /* Zurückgestelltes geht unverändert weiter an andere Geräte */
     L.sort(function(a,b){return a.s-b.s});
     var T=[],dat={},datL=[],spaeter=[],n=0,i,wunsch=Object.keys(WILL).filter(function(h){return ref&&!WILL[h].t&&DAT.da.has(h)});
-    async function datei(h){if(dat[h])return;var z=await datBytes(h);if(!z)return;dat[h]={k:z.k,l:DAT.da.get(h).l,b:b64e(z.b)};datL.push(h);n+=dat[h].b.length}
+    async function datei(h){if(dat[h])return;var z=await datBytes(h);if(!z)return;dat[h]={k:z.k,l:DAT.da.get(h).l,b:b64e(z.b)};if(DAT.da.get(h).kl)dat[h].kl=1;datL.push(h);n+=dat[h].b.length}
     for(i=0;i<L.length;i++){var c=L[i].c,t;
       /* ältere Geräte brauchen das Foto im Datensatz. Fehlt es hier noch, wartet der Datensatz, sonst ginge es dort verloren */
       if(DAT_ORTE[c.kind]&&!c.deleted&&!ref){if(datFehlt(c)){spaeter.push(c);datStellen(c).forEach(function(x){var h=datHash(x.o[x.k]);if(h&&!DAT.da.has(h))DAT.fehlt[h]=1});continue}c=await datFuellen(c)}
@@ -199,7 +199,7 @@ var QRS=(function(){
     var _app=d.app||null;delete d.app;   /* ab 1.77: neue App-Version erst nach den Datensätzen prüfen (z. B. Sperre des Admins) */
     var hk={},quelle=von||(d.dev&&d.dev.id)||'x',neuCtx=function(){return {dev:(d.dev&&d.dev.name)||'',bad:0,b:(d.dev&&parseInt(d.dev.b,10))||0,hk:hk,q:quelle}};
     /* Fotos und Dateien zuerst: Die Datensätze verweisen darauf */
-    if(d.dat&&typeof d.dat==='object'&&DAT.an)for(var dh in d.dat){var dx=d.dat[dh];if(!/^[\w-]{22}$/.test(dh)||!dx||typeof dx.b!=='string')continue;if(DAT.da.has(dh)){if(quelle==='srv'&&!DAT.da.get(dh).v)await datMerken(dh,{v:1});continue}await datRoh(dh,dx.k==null?null:String(dx.k),b64d(dx.b),+dx.l||0,quelle)}
+    if(d.dat&&typeof d.dat==='object'&&DAT.an)for(var dh in d.dat){var dx=d.dat[dh];if(!/^[\w-]{22}$/.test(dh)||!dx||typeof dx.b!=='string')continue;if(DAT.da.has(dh)&&(dx.kl||!DAT.da.get(dh).kl)){if(quelle==='srv'&&!DAT.da.get(dh).v)await datMerken(dh,{v:1});continue}await datRoh(dh,dx.k==null?null:String(dx.k),b64d(dx.b),+dx.l||0,quelle);if(dx.kl)await datMerken(dh,{kl:1})}
     delete d.dat;MERGE_CTX=neuCtx();
     /* Benutzer und Einstellungen zuerst, damit die Prüfung der übrigen Datensätze aktuell ist */
     var order=d.cases.filter(function(x){return x&&typeof x==='object'}).sort(function(a,b){function w(x){return x.kind==='benutzer'?0:(x.kind==='settings'?1:2)}return w(a)-w(b)});
