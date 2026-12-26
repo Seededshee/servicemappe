@@ -2,13 +2,15 @@
 # Start: im Breo-Ordner «php -S 127.0.0.1:8080», dann «python3 tests/backup.py».
 # Vorher den Ordner funkbox-daten löschen (frischer Server). Braucht: pip install playwright pillow; playwright install chromium
 import os
-import asyncio
+import asyncio, tempfile
 from playwright.async_api import async_playwright
 URL=os.environ.get('FUNKBOX_URL', 'http://localhost:8080/breo.php')
+SAFARI=os.environ.get('BROWSER')=='webkit'      # in der Technik von iPhone und Mac prüfen
 async def main():
     async with async_playwright() as p:
-        br=await p.chromium.launch(executable_path=os.environ.get('CHROME') or None)
+        br=None if SAFARI else await p.chromium.launch(executable_path=os.environ.get('CHROME') or None)
         async def dev():
+            if SAFARI: c=await p.webkit.launch_persistent_context(tempfile.mkdtemp(prefix='breo_'),accept_downloads=True); return c.pages[0]
             c=await br.new_context(accept_downloads=True); return await c.new_page()
         A=await dev(); await A.goto(URL); await A.fill('#nm','David'); await A.click('[data-a=admin]'); await A.wait_for_selector('#qrHere canvas')
         inv=await A.evaluate('inviteUrl()'); await A.click('[data-x]')
@@ -25,5 +27,6 @@ async def main():
         await A.wait_for_selector('#chatList .row', timeout=15000); await A.click('#chatList .row')
         await A.fill('#txt','nach der Wiederherstellung'); await A.click('#btnSend')
         await N.wait_for_selector("text=nach der Wiederherstellung", timeout=20000)
-        print('OK: Sicherung wiederhergestellt, Empfang funktioniert'); await br.close()
+        print('OK: Sicherung wiederhergestellt, Empfang funktioniert')
+        if br: await br.close()
 asyncio.run(main())

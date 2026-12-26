@@ -12,7 +12,7 @@ on:
         description: 'leer für Chrome, sonst safari oder safari-mac'
         default: ''
       nur:
-        description: 'leer für alles, sonst eine einzelne Prüfung, zum Beispiel betraege'
+        description: 'leer für alles, sonst eine einzelne Prüfung, zum Beispiel betraege (mit safari auch breo)'
         default: ''
   pull_request:
 
@@ -52,7 +52,23 @@ jobs:
           "$RUNNER_TEMP/pruefung/bin/python" -m playwright install --with-deps webkit
           echo BROWSER=webkit >> "$GITHUB_ENV"
 
+      # Eingeladene öffnen Breo auf dem iPhone in Safari: Nachrichten, Fotos, Gruppen und Sicherung auch dort ausprobieren
+      - name: Breo in der Safari-Technik prüfen
+        if: inputs.technik == 'safari' && (inputs.nur == '' || inputs.nur == 'breo')
+        working-directory: breo
+        env:
+          FUNKBOX_URL: http://127.0.0.1:8080/breo.php
+          PHP_CLI_SERVER_WORKERS: '4'
+        run: |
+          "$RUNNER_TEMP/pruefung/bin/pip" install -q --disable-pip-version-check pillow
+          php -S 127.0.0.1:8080 > /dev/null 2>&1 &
+          sleep 2
+          "$RUNNER_TEMP/pruefung/bin/python" tests/e2e.py
+          rm -rf funkbox-daten
+          "$RUNNER_TEMP/pruefung/bin/python" tests/backup.py
+
       - name: App prüfen
+        if: inputs.nur != 'breo'
         env:
           EINE: ${{ inputs.nur }}
         run: |

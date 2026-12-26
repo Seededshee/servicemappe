@@ -2,12 +2,13 @@
 # Start: im Breo-Ordner «php -S 127.0.0.1:8080», dann «python3 tests/e2e.py».
 # Vorher den Ordner funkbox-daten löschen (frischer Server). Braucht: pip install playwright pillow; playwright install chromium
 import os
-import asyncio, sys, io, base64
+import asyncio, sys, io, base64, tempfile
 from playwright.async_api import async_playwright
 from PIL import Image
 
 URL = os.environ.get('FUNKBOX_URL', 'http://localhost:8080/breo.php')
 SHOTS = os.path.join(os.path.dirname(__file__), 'bilder') + '/'
+SAFARI = os.environ.get('BROWSER') == 'webkit'      # in der Technik von iPhone und Mac prüfen (playwright install webkit); dort gibt es keine künstliche Kamera
 errors = []
 
 def jpeg_bytes():
@@ -18,8 +19,10 @@ def jpeg_bytes():
     b = io.BytesIO(); im.save(b, 'JPEG', quality=95); return b.getvalue()
 
 async def newdev(br, name, mobile=True):
-    ctx = await br.new_context(viewport={'width': 390, 'height': 800} if mobile else {'width': 1200, 'height': 800}, permissions=['microphone', 'camera'], locale='de-CH')
-    pg = await ctx.new_page()
+    if SAFARI:
+        i = br.devices['iPhone 14']; ctx = await br.webkit.launch_persistent_context(tempfile.mkdtemp(prefix='breo_'), user_agent=i['user_agent'], viewport=i['viewport'], device_scale_factor=2, is_mobile=True, has_touch=True, locale='de-CH')
+    else: ctx = await br.new_context(viewport={'width': 390, 'height': 800} if mobile else {'width': 1200, 'height': 800}, permissions=['microphone', 'camera'], locale='de-CH')
+    pg = ctx.pages[0] if SAFARI else await ctx.new_page()
     pg.on('console', lambda m: m.type in ('error', 'warning') and errors.append(f'{name}: {m.text}'))
     pg.on('pageerror', lambda e: errors.append(f'{name} PAGEERROR: {e}'))
     return ctx, pg
@@ -30,7 +33,7 @@ async def wait_text(pg, sel, text, t=20000):
 async def main():
     os.makedirs(SHOTS, exist_ok=True)
     async with async_playwright() as p:
-        br = await p.chromium.launch(executable_path=os.environ.get('CHROME') or None, args=['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'])
+        br = p if SAFARI else await p.chromium.launch(executable_path=os.environ.get('CHROME') or None, args=['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'])
         # Admin
         ca, A = await newdev(br, 'A')
         await A.goto(URL); await A.fill('#nm', 'David')
@@ -65,23 +68,24 @@ async def main():
         size = await B.evaluate("(async()=>{const ms=await DB.all('msgs');const m=ms.find(x=>x.f);const b=await DB.get('files',m.f[0].b);return [b.size,m.f[0].w,m.f[0].h]})()")
         print('Foto bei B:', size, 'Original', len(jb), 'Bytes')
         assert size[0] == len(jb) and size[1] == 2400, 'Foto nicht in Originalgrösse!'
-        # Video mit der Kamera (Auslöser halten)
-        await A.click('#btnCam'); await A.wait_for_function("()=>{const v=document.querySelector('#cam video');return v&&v.videoWidth>0}", timeout=15000)
-        bb = await (await A.query_selector('#shutter')).bounding_box(); await A.mouse.move(bb['x'] + 40, bb['y'] + 40); await A.mouse.down(); await A.wait_for_timeout(2600); await A.mouse.up()
-        await A.wait_for_selector('#sendv video', timeout=15000); await A.click('[data-send]')
-        await B.wait_for_selector('#msgs [data-vid]', timeout=30000)
-        vsize = await B.evaluate("(async()=>{for(let k=0;k<40;k++){const ms=await DB.all('msgs');const m=ms.find(x=>x.f&&x.f[0].mt.startsWith('video/'));if(m){const b=await DB.get('files',m.f[0].b);if(b)return [b.size,m.f[0].s,m.f[0].mt,m.f[0].d];}await sleep(500)}return null})()")
-        print('Video bei B:', vsize)
-        assert vsize and vsize[0] == vsize[1], 'Video nicht vollständig angekommen!'
-        # Sprachnotiz (künstliches Mikrofon)
-        await A.click('#btnMic'); await A.wait_for_timeout(2500); assert await A.is_visible('#recBar') and await A.evaluate("document.querySelectorAll('#recWave i').length")>8; await A.click('#recSend')
-        await B.wait_for_selector('#msgs .voice', timeout=30000)
-        vinfo = await B.evaluate("(async()=>{const ms=await DB.all('msgs');const m=ms.find(x=>x.v);await sleep(3000);const b=await DB.get('files',m.v.b);return [m.v.mt, m.v.d, b&&b.size]})()")
-        print('Sprachnotiz bei B:', vinfo); assert vinfo[2]
-        # Aufnahme verwerfen: nichts geht raus; Chat verlassen während der Aufnahme: auch nichts
-        n0 = await A.evaluate("DB.all('msgs').then(x=>x.length)"); await A.click('#btnMic'); await A.wait_for_timeout(1200); await A.click('#recCancel'); await A.wait_for_timeout(300)
-        await A.click('#btnMic'); await A.wait_for_timeout(1200); await A.click('#btnBack'); await A.wait_for_timeout(600); assert not await A.evaluate("rec.on") and await A.evaluate("rec.stream.getTracks().every(t=>t.readyState==='ended')")
-        assert await A.evaluate("DB.all('msgs').then(x=>x.length)") == n0; await A.click('#chatList .row'); print('Verwerfen: ok')
+        if not SAFARI:
+            # Video mit der Kamera (Auslöser halten)
+            await A.click('#btnCam'); await A.wait_for_function("()=>{const v=document.querySelector('#cam video');return v&&v.videoWidth>0}", timeout=15000)
+            bb = await (await A.query_selector('#shutter')).bounding_box(); await A.mouse.move(bb['x'] + 40, bb['y'] + 40); await A.mouse.down(); await A.wait_for_timeout(2600); await A.mouse.up()
+            await A.wait_for_selector('#sendv video', timeout=15000); await A.click('[data-send]')
+            await B.wait_for_selector('#msgs [data-vid]', timeout=30000)
+            vsize = await B.evaluate("(async()=>{for(let k=0;k<40;k++){const ms=await DB.all('msgs');const m=ms.find(x=>x.f&&x.f[0].mt.startsWith('video/'));if(m){const b=await DB.get('files',m.f[0].b);if(b)return [b.size,m.f[0].s,m.f[0].mt,m.f[0].d];}await sleep(500)}return null})()")
+            print('Video bei B:', vsize)
+            assert vsize and vsize[0] == vsize[1], 'Video nicht vollständig angekommen!'
+            # Sprachnotiz (künstliches Mikrofon)
+            await A.click('#btnMic'); await A.wait_for_timeout(2500); assert await A.is_visible('#recBar') and await A.evaluate("document.querySelectorAll('#recWave i').length")>8; await A.click('#recSend')
+            await B.wait_for_selector('#msgs .voice', timeout=30000)
+            vinfo = await B.evaluate("(async()=>{const ms=await DB.all('msgs');const m=ms.find(x=>x.v);await sleep(3000);const b=await DB.get('files',m.v.b);return [m.v.mt, m.v.d, b&&b.size]})()")
+            print('Sprachnotiz bei B:', vinfo); assert vinfo[2]
+            # Aufnahme verwerfen: nichts geht raus; Chat verlassen während der Aufnahme: auch nichts
+            n0 = await A.evaluate("DB.all('msgs').then(x=>x.length)"); await A.click('#btnMic'); await A.wait_for_timeout(1200); await A.click('#recCancel'); await A.wait_for_timeout(300)
+            await A.click('#btnMic'); await A.wait_for_timeout(1200); await A.click('#btnBack'); await A.wait_for_timeout(600); assert not await A.evaluate("rec.on") and await A.evaluate("rec.stream.getTracks().every(t=>t.readyState==='ended')")
+            assert await A.evaluate("DB.all('msgs').then(x=>x.length)") == n0; await A.click('#chatList .row'); print('Verwerfen: ok')
         # Kein Netz: «wartet», danach von selbst; abgelehnt: «Nicht gesendet, nochmals?» lässt sich antippen
         await ca.set_offline(True); await A.fill('#txt', 'Ohne Netz geschrieben'); await A.click('#btnSend'); await A.wait_for_timeout(1500); assert await A.locator('.m.me.last .stand.s0').count() == 1
         await ca.set_offline(False); await wait_text(B, '#msgs .m', 'Ohne Netz geschrieben', 40000); print('Ohne Netz geschrieben, danach angekommen')
@@ -117,6 +121,7 @@ async def main():
         # Server darf nichts Lesbares haben
         await A.wait_for_timeout(4000)
         print('FEHLER:', errors[:15])
-        await br.close()
+        assert not [e for e in errors if 'PAGEERROR' in e], 'Programmfehler'
+        if not SAFARI: await br.close()
 
 asyncio.run(main())
