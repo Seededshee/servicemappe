@@ -45,7 +45,8 @@ const klick = async s => { await bis(`document.querySelector(${JSON.stringify(s)
 const setz = (s, w) => js(([s, w]) => { const e = document.querySelector(s); e.focus(); e.value = w; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, [s, w]);
 const text = () => js("(document.querySelector('#scrim')||document.body).innerText.replace(/\\s+/g,' ')");
 const zu = () => js("()=>{if(document.querySelector('#scrim'))closeDialog()}");
-async function sperrePin() { await warte(1800); bild('systemabfrage'); sag('  Vorne: ' + vorne()); sh(`input text ${PIN}`); await warte(400); sh('input keyevent 66'); await warte(1500); }
+// Die Abfrage des Systems kommt im Emulator manchmal erst nach einigen Sekunden
+async function sperrePin() { await warte(1800); for (let i = 0; i < 24 && /MainActivity/.test(vorne()); i++) await warte(500); await warte(700); bild('systemabfrage'); sag('  Vorne: ' + vorne()); sh(`input text ${PIN}`); await warte(400); sh('input keyevent 66'); await warte(1500); }
 
 const TEIL = process.env.TEIL && process.env.TEIL !== 'alles' ? process.env.TEIL.split(',') : null;
 async function abschnitt(name, f) { if (TEIL && name !== 'Erster Start' && !TEIL.some(t => name.toLowerCase().includes(t.toLowerCase()))) return; sag('■ ' + name); try { await f(); } catch (e) { schlecht++; sag('  ✗ ' + String(e && e.message || e).split('\n')[0].slice(0, 400)); bild('fehler'); } }

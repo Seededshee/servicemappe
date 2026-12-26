@@ -90,8 +90,8 @@ async def main():
         # Kein Netz: «wartet», danach von selbst; abgelehnt: «Nicht gesendet, nochmals?» lässt sich antippen
         await ca.set_offline(True); await A.fill('#txt', 'Ohne Netz geschrieben'); await A.click('#btnSend'); await A.wait_for_timeout(1500); assert await A.locator('.m.me.last .stand.s0').count() == 1
         await ca.set_offline(False); await wait_text(B, '#msgs .m', 'Ohne Netz geschrieben', 40000); print('Ohne Netz geschrieben, danach angekommen')
-        await A.route('**/*a=put*', lambda x: x.fulfill(status=403, body='{"fehler":"Kein Zugang.","code":"zugang"}', headers={'content-type': 'application/json'}))
-        await A.fill('#txt', 'Zuerst abgelehnt'); await A.click('#btnSend'); await A.wait_for_selector('.m.fehl .stand.sf', timeout=15000); await A.unroute('**/*a=put*'); await A.click('.m.fehl .stand.sf')
+        await A.evaluate("()=>{const f=window.fetch;window.fetch=(u,o)=>/a=put/.test(String(u))?Promise.resolve(new Response('{\"fehler\":\"Kein Zugang.\",\"code\":\"zugang\"}',{status:403,headers:{'content-type':'application/json'}})):f(u,o);window.__zurueck=()=>{window.fetch=f}}")
+        await A.fill('#txt', 'Zuerst abgelehnt'); await A.click('#btnSend'); await A.wait_for_selector('.m.fehl .stand.sf', timeout=15000); await A.evaluate('window.__zurueck()'); await A.click('.m.fehl .stand.sf')
         await wait_text(B, '#msgs .m', 'Zuerst abgelehnt', 30000); assert await A.locator('.m.fehl').count() == 0; print('Nochmals gesendet: ok')
         # Antworten + Reaktion
         await B.evaluate("(async()=>{const ms=await DB.byChat(S.cur);const m=ms.filter(x=>x.from!=='me'&&x.x).pop();setReply(m);})()")
