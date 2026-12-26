@@ -34,7 +34,7 @@ Bis 2.33 hiess er «Breo», davor «Funkbox». Eine eigene Fassung ohne David’
 | `build.py` | macht daraus `dist/sync-davidsapp.php` und `dist/briefanger-embed.html`; beide baut die App ein. Den Platzhalter `__ZUGANG__` ersetzt die App durch den Fingerabdruck des Zugangscodes. |
 | `anleitung/` | Texte und Bilder der Anleitung; `python3 anleitung/doc.py de en …` macht die PDFs |
 
-**Prüfen** (braucht PHP und `pip install playwright pillow`; der Server startet von selbst): `python3 tests/e2e.py` (drei Handys), `tuecken.py` (Entwürfe, zwei Fenster, Unterbrüche, lange Chats), `passwort.py`, `backup.py`, `angriff.py`. Mit `SAFARI=1` in der Technik des iPhones. Für Webseite, Shop und E-Mail: `eingang.py`, `konten.py` (dazu `pip install cryptography aiosmtpd`).
+**Prüfen** (braucht PHP und `pip install playwright pillow`; der Server startet von selbst): `python3 tests/e2e.py` (drei Handys), `tuecken.py` (Entwürfe, zwei Fenster, Unterbrüche, lange Chats), `schloss.py`, `backup.py`, `angriff.py`. Mit `SAFARI=1` in der Technik des iPhones. Für Webseite, Shop und E-Mail: `eingang.py`, `konten.py` (dazu `pip install cryptography aiosmtpd`).
 
 ## Sicherheit
 
