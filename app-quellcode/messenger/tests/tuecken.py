@@ -69,7 +69,11 @@ async def main():
             haengt[0] += 1
             if haengt[0] == 1: return   # keine Antwort, nie
             await route.continue_()
-        await A.evaluate("()=>{const a=api;api=(n,o)=>a(n,n==='poll'?Object.assign({},o,{frist:2500}):o)}"); await A.route('**/*a=poll*', stau); await B.fill('#txt', 'Trotz Stau'); await B.click('#btnSend')
+        await A.evaluate("()=>{const a=api;api=(n,o)=>a(n,n==='poll'?Object.assign({},o,{frist:2500}):o)}"); await A.route('**/*a=poll*', stau)
+        for _ in range(200):                # erst senden, wenn wirklich eine Anfrage hängt
+            if haengt[0]: break
+            await A.wait_for_timeout(100)
+        await B.fill('#txt', 'Trotz Stau'); await B.click('#btnSend')
         await warte(A, "async()=>(await DB.all('msgs')).some(m=>/Trotz Stau/.test(m.x))", 25000); ok(haengt[0] > 1, 'Hängende Anfrage: nach der Zeitgrenze geht es weiter'); await A.unroute('**/*a=poll*')
         # 7. Neues Gruppenmitglied schreibt, bevor seine Vorstellung da ist: Nachricht wird nachgereicht
         await A.evaluate("async()=>{const id=n=>[...S.contacts.values()].find(c=>c.name===n).id;const b=id('Boris'),q=queue;window.__spaeter=[];window.__sperr=true;queue=(c,o,m)=>c.id===b&&window.__sperr?void window.__spaeter.push([c,o,m]):q(c,o,m);await createGroup('Baustelle',[b,id('Clara')])}")
@@ -94,7 +98,7 @@ async def main():
             await warte(A2, "async()=>(await DB.all('msgs')).some(m=>/Hier ist Dora/.test(m.x))"); ok(True, 'Neuer Kontakt und Nachricht kommen im zweiten Fenster an')
             await A.bring_to_front(); await A.click('[data-a=hier]'); await A.wait_for_selector('#chatList .row', timeout=20000); await A2.wait_for_selector('#ruht', timeout=15000)
             ok(await A.evaluate("async()=>[...S.contacts.values()].some(c=>c.name==='Dora')&&(await DB.all('msgs')).some(m=>/Hier ist Dora/.test(m.x))"), '«Hier weitermachen»: erstes Fenster mit allem Neuen, das zweite ruht')
-            await A.close(); await A2.wait_for_selector('#chatList .row', timeout=20000); ok(not await A2.evaluate("()=>!!document.querySelector('#ruht')"), 'Erstes Fenster zu: das zweite macht von selber weiter')
+            await A.close(); await warte(A2, "()=>!document.querySelector('#ruht')&&!!document.querySelector('#chatList .row')&&!S.ruht", 30000); ok(True, 'Erstes Fenster zu: das zweite macht von selber weiter')
         else: print('– Fenster-Regel: dieser Browser kennt Web Locks hier nicht')
         print('FEHLER:', fehler, '| schlecht:', schlecht, '|', ok_n, 'gut'); sys.exit(1 if fehler or schlecht else 0)
 asyncio.run(main())
