@@ -27,6 +27,7 @@ Bis 2.33 hiess er «Breo», davor «Funkbox». Eine eigene Fassung ohne David’
 | | |
 |---|---|
 | `src/app.js`, `index.html`, `sw.js` | der Messenger selber; `l10n.json` enthält die Texte in 31 weiteren Sprachen |
+| `src/geraete.js` | mehrere Geräte derselben Person: verbinden, gleicher Stand überall, zwei Einträge zusammenlegen; `build.py` setzt es in `app.js` ein |
 | `src/sync-davidsapp.php` | Abgleich und Messenger auf dem Webspace; ganz oben die Einstellungen (Frist 140 Tage, Speichergrenzen) |
 | `src/sync-eingang.php`, `formular.js` | Webseite, Shop, Online-Termine und E-Mail-Versand |
 | `src/sync-konten.php` | E-Mail-Konten (IMAP, POP3, SMTP) |
@@ -34,13 +35,15 @@ Bis 2.33 hiess er «Breo», davor «Funkbox». Eine eigene Fassung ohne David’
 | `build.py` | macht daraus `dist/sync-davidsapp.php` und `dist/briefanger-embed.html`; beide baut die App ein. Den Platzhalter `__ZUGANG__` ersetzt die App durch den Fingerabdruck des Zugangscodes. |
 | `anleitung/` | Texte und Bilder der Anleitung; `python3 anleitung/doc.py de en …` macht die PDFs |
 
-**Prüfen** (braucht PHP und `pip install playwright pillow`; der Server startet von selbst): `python3 tests/e2e.py` (drei Handys), `tuecken.py` (Entwürfe, zwei Fenster, Unterbrüche, lange Chats), `schloss.py`, `backup.py`, `angriff.py`. Mit `SAFARI=1` in der Technik des iPhones. Für Webseite, Shop und E-Mail: `eingang.py`, `konten.py` (dazu `pip install cryptography aiosmtpd`).
+**Prüfen** (braucht PHP und `pip install playwright pillow`; der Server startet von selbst): `python3 tests/e2e.py` (drei Handys), `tuecken.py` (Entwürfe, zwei Fenster, Unterbrüche, lange Chats), `geraete.py` (Handy und Computer derselben Person, Angriffe, Abbrüche), `schloss.py`, `backup.py`, `angriff.py`. Mit `SAFARI=1` in der Technik des iPhones. Für Webseite, Shop und E-Mail: `eingang.py`, `konten.py` (dazu `pip install cryptography aiosmtpd`).
 
 ## Sicherheit
 
 - **Unterwegs:** ECDH P-256, HKDF-SHA-256, AES-GCM-256. Noch ohne «Forward Secrecy».
 - **In der App** liegt auf dem Gerät alles verschlüsselt. Der Schlüssel entsteht aus dem der App und ist nur nach dem Anmelden da.
 - **Im Browser** verschlüsselt das Passwort die Unterhaltungen (PBKDF2 mit 600 000 Runden, AES-GCM). Es ist freiwillig; ohne Passwort schützt nur die Bildschirmsperre des Geräts.
+- **Mehrere Geräte einer Person** teilen sich in der App Postfach und Schlüssel. Verbunden wird nur ein Gerät, das einen Nachweis aus dem Passwort der Person mitbringt (PBKDF2 mit 310 000 Runden, HMAC-SHA-256); das bisherige Gerät meldet es. Der Server löscht ein Paket, sobald alle angemeldeten Geräte es haben, und wartet höchstens 60 Tage auf eines.
+- **Zwei Einträge derselben Person** legt Briefanger nur zusammen, wenn beide Schlüssel es bestätigen. Ist das alte Gerät verloren, steht im Chat, dass die Person einen neuen Schlüssel hat.
 - **Nur ein Fenster** ist aktiv. Ein zweites übernimmt, das erste ruht; so geht keine Nachricht verloren.
 - **Auf dem Webspace** liegt alles in den Ordnern `servicemappe-daten/` und `funkbox-daten/` (die Namen von früher bleiben, damit nichts verloren geht). Apache sperrt die Ordner von selbst. Bei Nginx bitte eintragen: `location ~ /(servicemappe|funkbox)-daten/ { deny all; }`
 

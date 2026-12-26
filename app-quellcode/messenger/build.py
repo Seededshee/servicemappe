@@ -12,6 +12,9 @@ def nowdoc(marker, text):
     assert ('\n' + marker) not in text, marker
     return f"<<<'{marker}'\n{text}\n{marker}"
 
+# app.js mit dem Teil für mehrere Geräte einer Person
+APPJS = rd('app.js'); assert APPJS.count('/*__GERAETE__*/') == 1
+APPJS = APPJS.replace('/*__GERAETE__*/', rd('geraete.js').rstrip())
 L10N = json.load(open(os.path.join(S, 'l10n.json'), encoding='utf-8'))
 l10n_js = 'window.FUNKBOX_L10N=' + json.dumps(L10N, ensure_ascii=False, separators=(',', ':')) + ';'
 icons = {'192': 'icons/icon-192.png', '512': 'icons/icon-512.png', 'mask': 'icons/maskable-512.png', 'apple': 'icons/apple-touch-icon.png', 'fav': 'icons/favicon.png'}
@@ -55,7 +58,7 @@ function funkbox_app() {{
 function funkbox_html() {{ return {nowdoc('FBX_HTML_END', rd('index.html'))}; }}
 function funkbox_sw() {{ return {nowdoc('FBX_SW_END', rd('sw.js'))}; }}
 function funkbox_manifest() {{ return {nowdoc('FBX_MANIFEST_END', rd('manifest.json'))}; }}
-function funkbox_js_app() {{ return {nowdoc('FBX_APP_END', rd('app.js'))}; }}
+function funkbox_js_app() {{ return {nowdoc('FBX_APP_END', APPJS)}; }}
 function funkbox_js_l10n() {{ return {nowdoc('FBX_L10N_END', l10n_js)}; }}
 function funkbox_js_qr() {{ return {nowdoc('FBX_QR_END', rd('vendor/qrcode.js'))}; }}
 function funkbox_js_jsqr() {{ return {nowdoc('FBX_JSQR_END', jsqr)}; }}
@@ -73,7 +76,7 @@ uri = lambda p: 'data:image/png;base64,' + b64(p)
 icon_map = {'?icon=192': uri('icons/icon-192.png'), '?icon=apple': uri('icons/apple-touch-icon.png'), '?icon=fav': uri('icons/favicon.png')}
 inl = lambda code: '<script>\n' + code.replace('</script', '<\\/script') + '\n</script>'
 def single(extra_head_js, title):
-    html = rd('index.html'); js_app = rd('app.js')
+    html = rd('index.html'); js_app = APPJS
     html = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>\n', '', html)
     html = html.replace('<link rel="manifest" href="?manifest">\n', '')
     for k, v in icon_map.items(): html = html.replace(k, v); js_app = js_app.replace(k, v)

@@ -133,5 +133,12 @@
  "tagD6": "Vsakdanja raba, stran 6",
  "b3P3": "<b>Geslo (neobvezno)</b>: Tako tvoji klepeti na tej napravi ostanejo zaklenjeni. Briefanger vpraša za geslo ob vsakem odpiranju.",
  "tr7": "Odprto v drugem oknu",
- "tr7d": "Briefanger vedno deluje samo v enem oknu, da se nobeno sporočilo ne izgubi. <b>Nadaljuj tukaj</b>."
+ "tr7d": "Briefanger vedno deluje samo v enem oknu, da se nobeno sporočilo ne izgubi. <b>Nadaljuj tukaj</b>.",
+ "mgH": "Na telefonu in računalniku",
+ "mgP1": "Uporabljaš David’s APP tudi na drugi napravi? Tam odpri <b>Briefanger</b> in tapni <b>Da, tudi tukaj</b>. Potem so na obeh ista sporočila, drugi pa te vidijo samo enkrat.",
+ "mgP2": "Prvič mora biti aplikacija za kratek čas odprta tudi na dosedanji napravi. Morda vpraša za tvoje geslo: tako nihče drug ne more pridobiti tvojih sporočil.",
+ "mgP3": "Naprave ni več? Spodaj <b>Nastavitve</b>, nato <b>Moje naprave</b>: tam jo odstraniš.",
+ "d_myPhone": "tvoj telefon",
+ "d_myPc": "tvoj računalnik",
+ "d_same": "ista sporočila"
 }

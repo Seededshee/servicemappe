@@ -133,5 +133,12 @@
  "tagD6": "Elke dag, bladsy 6",
  "b3P3": "<b>Wagwoord (opsioneel)</b>: So bly jou kletse op hierdie toestel gesluit. Briefanger vra daarvoor elke keer as jy dit oopmaak.",
  "tr7": "Oop in ’n ander venster",
- "tr7d": "Briefanger loop altyd net in een venster, sodat geen boodskap verlore gaan nie. <b>Gaan hier voort</b>."
+ "tr7d": "Briefanger loop altyd net in een venster, sodat geen boodskap verlore gaan nie. <b>Gaan hier voort</b>.",
+ "mgH": "Op selfoon en rekenaar",
+ "mgP1": "Gebruik jy David’s APP ook op 'n tweede toestel? Maak <b>Briefanger</b> daar oop en tik op <b>Ja, ook hier</b>. Daarna is dieselfde boodskappe op albei, en die ander sien jou net een keer.",
+ "mgP2": "Die eerste keer moet die app ook kortliks op die vorige toestel oop wees. Dalk vra dit jou wagwoord: so kan niemand anders jou boodskappe haal nie.",
+ "mgP3": "Is 'n toestel weg? Onder <b>Instellings</b>, dan <b>My toestelle</b>: daar verwyder jy dit.",
+ "d_myPhone": "jou selfoon",
+ "d_myPc": "jou rekenaar",
+ "d_same": "dieselfde boodskappe"
 }

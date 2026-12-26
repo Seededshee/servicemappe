@@ -133,5 +133,12 @@
  "tagD6": "Au quotidien, page 6",
  "b3P3": "<b>Mot de passe (facultatif)</b> : Ainsi, tes chats restent verrouillés sur cet appareil. Briefanger le demande à chaque ouverture.",
  "tr7": "Ouvert dans une autre fenêtre",
- "tr7d": "Briefanger ne fonctionne que dans une seule fenêtre à la fois, pour qu’aucun message ne se perde. <b>Continuer ici</b>."
+ "tr7d": "Briefanger ne fonctionne que dans une seule fenêtre à la fois, pour qu’aucun message ne se perde. <b>Continuer ici</b>.",
+ "mgH": "Sur le portable et l’ordinateur",
+ "mgP1": "Tu utilises David’s APP aussi sur un deuxième appareil ? Ouvre-y <b>Briefanger</b> et touche <b>Oui, ici aussi</b>. Ensuite, les deux affichent les mêmes messages et les autres ne te voient qu’une fois.",
+ "mgP2": "La première fois, l’app doit aussi être ouverte un instant sur l’appareil utilisé jusqu’ici. Elle demandera peut-être ton mot de passe : ainsi, personne d’autre ne peut récupérer tes messages.",
+ "mgP3": "Un appareil a disparu ? En bas <b>Paramètres</b>, puis <b>Mes appareils</b> : tu peux le retirer là.",
+ "d_myPhone": "ton portable",
+ "d_myPc": "ton ordinateur",
+ "d_same": "les mêmes messages"
 }

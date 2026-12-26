@@ -133,5 +133,12 @@
  "tagD6": "Dagelijks, pagina 6",
  "b3P3": "<b>Wachtwoord (optioneel)</b>: Zo blijven je chats op dit apparaat op slot. Briefanger vraagt er elke keer bij het openen naar.",
  "tr7": "Open in een ander venster",
- "tr7d": "Briefanger draait altijd maar in één venster, zodat er geen bericht verloren gaat. <b>Hier verdergaan</b>."
+ "tr7d": "Briefanger draait altijd maar in één venster, zodat er geen bericht verloren gaat. <b>Hier verdergaan</b>.",
+ "mgH": "Op mobiel en computer",
+ "mgP1": "Gebruik je David’s APP ook op een tweede apparaat? Open daar <b>Briefanger</b> en tik op <b>Ja, ook hier</b>. Daarna staan op beide dezelfde berichten en zien de anderen je maar één keer.",
+ "mgP2": "De eerste keer moet de app ook op het vorige apparaat even open zijn. Misschien vraagt ze om je wachtwoord: zo kan niemand anders je berichten ophalen.",
+ "mgP3": "Is een apparaat weg? Onderaan <b>Instellingen</b>, dan <b>Mijn apparaten</b>: daar verwijder je het.",
+ "d_myPhone": "je mobiel",
+ "d_myPc": "je computer",
+ "d_same": "dezelfde berichten"
 }

@@ -133,5 +133,12 @@
  "tagD6": "Arjessa, sivu 6",
  "b3P3": "<b>Salasana (vapaaehtoinen)</b>: Näin keskustelusi pysyvät lukittuina tällä laitteella. Briefanger kysyy sitä joka avauksella.",
  "tr7": "Auki toisessa ikkunassa",
- "tr7d": "Briefanger toimii aina vain yhdessä ikkunassa, jotta yksikään viesti ei katoa. <b>Jatka tässä</b>."
+ "tr7d": "Briefanger toimii aina vain yhdessä ikkunassa, jotta yksikään viesti ei katoa. <b>Jatka tässä</b>.",
+ "mgH": "Puhelimella ja tietokoneella",
+ "mgP1": "Käytätkö David’s APPia myös toisella laitteella? Avaa siellä <b>Briefanger</b> ja napauta <b>Kyllä, myös tänne</b>. Sen jälkeen molemmilla on samat viestit, ja muut näkevät sinut vain kerran.",
+ "mgP2": "Ensimmäisellä kerralla sovelluksen täytyy olla hetki auki myös aiemmalla laitteella. Se voi kysyä salasanaasi: näin kukaan muu ei voi hakea viestejäsi.",
+ "mgP3": "Onko laite kadonnut? Alhaalla <b>Asetukset</b>, sitten <b>Omat laitteet</b>: siellä voit poistaa sen.",
+ "d_myPhone": "puhelimesi",
+ "d_myPc": "tietokoneesi",
+ "d_same": "samat viestit"
 }

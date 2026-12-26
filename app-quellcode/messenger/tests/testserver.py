@@ -4,10 +4,9 @@ H = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 TOKEN = 'test-zugangscode-nur-hier-' + secrets.token_hex(8)
 
 class Server:
-    def __init__(self):
+    def __init__(self, alt=''):   # alt: sync.php einer älteren Version
         self.ordner = tempfile.mkdtemp(prefix='briefanger_'); s = socket.socket(); s.bind(('127.0.0.1', 0)); self.port = s.getsockname()[1]; s.close()
-        php = open(os.path.join(H, 'dist', 'sync-davidsapp.php'), encoding='utf-8').read(); assert php.count("'__ZUGANG__'") >= 1
-        open(os.path.join(self.ordner, 'sync.php'), 'w', encoding='utf-8').write(php.replace("'__ZUGANG__'", "'" + hashlib.sha256(TOKEN.encode()).hexdigest() + "'"))
+        self.neu(alt)
         self.p = subprocess.Popen(['php', '-S', f'127.0.0.1:{self.port}', '-t', self.ordner], env={**os.environ, 'PHP_CLI_SERVER_WORKERS': '4'}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); atexit.register(self.zu)
         self.url = f'http://localhost:{self.port}/sync.php'; self.admin = secrets.token_urlsafe(24); self.join = secrets.token_urlsafe(24)
         for i in range(50):
@@ -16,6 +15,16 @@ class Server:
                 if i == 49: raise
                 time.sleep(.1)
         self._post('a=join', self.join.encode(), {'X-Admin': self.admin})
+    def neu(self, alt='', ersetze=()):
+        """sync.php auf den Webspace legen. ersetze: Paare (alt, neu), z. B. kleinere Grenzen"""
+        php = open(alt or os.path.join(H, 'dist', 'sync-davidsapp.php'), encoding='utf-8').read(); assert php.count("'__ZUGANG__'") >= 1
+        for a, b in ersetze: assert php.count(a) == 1, a; php = php.replace(a, b)
+        open(os.path.join(self.ordner, 'sync.php'), 'w', encoding='utf-8').write(php.replace("'__ZUGANG__'", "'" + hashlib.sha256(TOKEN.encode()).hexdigest() + "'"))
+    def leeren(self):
+        """Der Webspace verlor alle Daten; der Admin schaltet den Messenger mit denselben Codes wieder ein"""
+        for n in os.listdir(self.ordner):
+            if os.path.isdir(os.path.join(self.ordner, n)): shutil.rmtree(os.path.join(self.ordner, n), ignore_errors=True)
+        self._post('a=setup', b'', {'X-Token': TOKEN, 'X-Admin': self.admin}); self._post('a=join', self.join.encode(), {'X-Admin': self.admin})
     def _post(self, q, body, kopf):
         r = urllib.request.Request(f'http://127.0.0.1:{self.port}/sync.php?fb&{q}', data=body, headers=kopf, method='POST'); return urllib.request.urlopen(r, timeout=20).read()
     def zu(self):

@@ -1,4 +1,4 @@
-DAVID’S APP 2.34.0 – LIES MICH ZUERST
+DAVID’S APP 2.35.0 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -24,6 +24,22 @@ Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.35.0: BRIEFANGER AUF HANDY UND COMPUTER
+  Dieselben   Wer die App auf mehreren Geräten nutzt, hat in
+  Nachrichten Briefanger jetzt überall dieselben Nachrichten,
+              Gruppen und Fotos. Was auf einem Gerät gelesen oder
+              gelöscht ist, ist es auf allen. Die anderen sehen
+              jede Person nur noch einmal.
+  So geht es  1. Einmal die neue sync.php hochladen:
+                 Admin › Abgleich & Geräte.
+              2. Auf dem zweiten Gerät Briefanger öffnen und auf
+                 «Ja, auch hier» tippen. Gab es auf beiden schon
+                 eigene Chats: «Ja, verbinden».
+              3. Die App auch auf dem anderen Gerät kurz öffnen.
+  Geschützt   Ein Gerät kommt nur mit deinem Passwort dazu. In
+              Briefanger unter Einstellungen › Meine Geräte stehen
+              alle, und dort entfernst du sie auch.
 
 NEU IN 2.34.0: BRIEFANGER, RICHTIGE MAHNUNGEN, WENIGER FEHLGRIFFE
   Briefanger  So heisst jetzt der Messenger (bisher Breo). Kontakte

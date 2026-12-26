@@ -133,5 +133,12 @@
  "tagD6": "Día a día, página 6",
  "b3P3": "<b>Contraseña (opcional)</b>: Así tus chats quedan cerrados en este dispositivo. Briefanger la pide cada vez que lo abres.",
  "tr7": "Abierto en otra ventana",
- "tr7d": "Briefanger solo funciona en una ventana a la vez, para que no se pierda ningún mensaje. <b>Continuar aquí</b>."
+ "tr7d": "Briefanger solo funciona en una ventana a la vez, para que no se pierda ningún mensaje. <b>Continuar aquí</b>.",
+ "mgH": "En el móvil y el ordenador",
+ "mgP1": "¿Usas David’s APP también en un segundo dispositivo? Abre allí <b>Briefanger</b> y toca <b>Sí, también aquí</b>. Después, los dos muestran los mismos mensajes y los demás te ven una sola vez.",
+ "mgP2": "La primera vez, la app también tiene que estar abierta un momento en el dispositivo que usabas hasta ahora. Puede que te pida tu contraseña: así nadie más puede obtener tus mensajes.",
+ "mgP3": "¿Ya no tienes un dispositivo? Abajo <b>Ajustes</b>, luego <b>Mis dispositivos</b>: allí lo eliminas.",
+ "d_myPhone": "tu móvil",
+ "d_myPc": "tu ordenador",
+ "d_same": "los mismos mensajes"
 }

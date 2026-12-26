@@ -133,5 +133,12 @@
  "tagD6": "Every day, page 6",
  "b3P3": "<b>Password (optional)</b>: This keeps your chats on this device locked. Briefanger asks for it every time you open it.",
  "tr7": "Open in another window",
- "tr7d": "Briefanger only ever runs in one window, so that no message gets lost. <b>Continue here</b>."
+ "tr7d": "Briefanger only ever runs in one window, so that no message gets lost. <b>Continue here</b>.",
+ "mgH": "On phone and computer",
+ "mgP1": "Do you also use David’s APP on a second device? Open <b>Briefanger</b> there and tap <b>Yes, here too</b>. After that both show the same messages, and the others see you only once.",
+ "mgP2": "The first time, the app also has to be open briefly on your previous device. It may ask for your password: that way nobody else can fetch your messages.",
+ "mgP3": "Lost a device? At the bottom <b>Settings</b>, then <b>My devices</b>: you can remove it there.",
+ "d_myPhone": "your phone",
+ "d_myPc": "your computer",
+ "d_same": "the same messages"
 }

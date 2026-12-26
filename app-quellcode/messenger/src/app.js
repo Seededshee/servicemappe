@@ -2,7 +2,7 @@
    Speichernamen, Protokoll-Kennungen und «?fb» heissen weiter «funkbox»: So bleiben Chats, Schlüssel und alte Geräte verbunden.
    Alles wird auf dem Gerät verschlüsselt (ECDH P-256 + AES-GCM-256). Der Server (relais.php) sieht nur Datensalat. */
 'use strict';
-const APP_NAME = 'Briefanger', APP_VERSION = 6;
+const APP_NAME = 'Briefanger', APP_VERSION = 7;
 /* Eingebettet in David's APP: dort kommt die Einrichtung (Server, Name, Beitritt, Team) von der App */
 const EMB = window.FUNKBOX_EMBED || null;
 const DBNAME = EMB && EMB.db ? 'funkbox-' + EMB.db : 'funkbox';   /* in der App: eigener Speicher pro Person */
@@ -25,7 +25,7 @@ function T(s, ...a) { const t = (LANG !== 'de' && L10N[s]) || s; return a.length
 document.documentElement.lang = LANG; if (LANG === 'ar' || LANG === 'fa') document.documentElement.dir = 'rtl';
 const $ = s => document.querySelector(s);
 const te = new TextEncoder(), td = new TextDecoder();
-const S = { me: null, contacts: new Map(), byHint: new Map(), chats: new Map(), cur: null, reply: null, urls: new Map(), dl: new Set(), acks: new Map(), reads: new Map(), net: true, uploading: new Set(), weg: new Set(), ruht: false, gezeichnet: 0, zeige: 500 };
+const S = { me: null, contacts: new Map(), byHint: new Map(), chats: new Map(), cur: null, reply: null, urls: new Map(), dl: new Set(), acks: new Map(), reads: new Map(), net: true, uploading: new Set(), weg: new Set(), ruht: false, gezeichnet: 0, zeige: 500, paar: new Map(), nachher: [], vorab: new Set(), gelesen: [], holt: new Set(), gefragt: new Set(), gefragtAm: 0, fehltBei: new Map(), bedient: new Set(), andere: [], fraglich: null, ga: 0 };
 
 /* ---------- Hilfen ---------- */
 const b64u = {
@@ -225,14 +225,14 @@ const EC = { name: 'ECDH', namedCurve: 'P-256' };
 const AD = te.encode('funkbox1');
 async function importPub(b) { return crypto.subtle.importKey('raw', typeof b === 'string' ? b64u.dec(b) : b, EC, true, []); }
 async function hkdf(bits, salt, info, len) { const k = await crypto.subtle.importKey('raw', bits, 'HKDF', false, ['deriveBits']); return new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info: te.encode(info) }, k, len * 8)); }
-async function pairKeys(theirPub) {
-  const bits = await crypto.subtle.deriveBits({ name: 'ECDH', public: await importPub(theirPub) }, S.me.priv, 256);
-  const a = b64u.dec(S.me.pub), b = b64u.dec(theirPub); const [x, y] = cmp(a, b) < 0 ? [a, b] : [b, a];
+async function pairKeys(theirPub, ich = S.me) {   /* ich: unter welcher eigenen Kennung */
+  const bits = await crypto.subtle.deriveBits({ name: 'ECDH', public: await importPub(theirPub) }, await privVon(ich), 256);
+  const a = b64u.dec(ich.pub), b = b64u.dec(theirPub); const [x, y] = cmp(a, b) < 0 ? [a, b] : [b, a];
   const out = await hkdf(bits, cat(x, y), 'funkbox-paar-v1', 40);
   return { key: await crypto.subtle.importKey('raw', out.slice(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt']), hint: b64u.enc(out.slice(32, 40)) };
 }
-async function safetyNumber(theirPub) {
-  const a = b64u.dec(S.me.pub), b = b64u.dec(theirPub); const [x, y] = cmp(a, b) < 0 ? [a, b] : [b, a];
+async function safetyNumber(theirPub, ich = S.me) {
+  const a = b64u.dec(ich.pub), b = b64u.dec(theirPub); const [x, y] = cmp(a, b) < 0 ? [a, b] : [b, a];
   const h = new Uint8Array(await crypto.subtle.digest('SHA-512', cat(te.encode('funkbox-sicherheitsnummer'), x, y)));
   const g = []; for (let i = 0; i < 12; i++) g.push(String(((h[i * 3] << 16) | (h[i * 3 + 1] << 8) | h[i * 3 + 2]) % 100000).padStart(5, '0')); return g;
 }
@@ -249,22 +249,23 @@ async function sealHello(card, obj) {   /* an jemanden, der mich noch nicht kenn
   const iv = rnd(12); const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: AD }, k, pad(te.encode(JSON.stringify(obj)))));
   return cat([2], ep, iv, ct);
 }
-async function openPkt(p) {
+async function openPkt(p, ich = S.me) {   /* ich: Postfach, aus dem das Paket kommt */
   if (p[0] === 1) {
     const c = S.byHint.get(b64u.enc(p.subarray(1, 9))); if (!c) throw new Error('unknown sender');
     const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: p.subarray(9, 21), additionalData: AD }, c.key, p.subarray(21));
-    return { c, o: JSON.parse(td.decode(unpad(new Uint8Array(pt)))) };
+    return { c: c.c, b: c.b, o: JSON.parse(td.decode(unpad(new Uint8Array(pt)))) };
   }
   if (p[0] === 2) {
-    const ep = p.subarray(1, 66), mine = b64u.dec(S.me.pub);
-    const bits = await crypto.subtle.deriveBits({ name: 'ECDH', public: await importPub(ep) }, S.me.priv, 256);
+    const ep = p.subarray(1, 66), mine = b64u.dec(ich.pub);
+    const bits = await crypto.subtle.deriveBits({ name: 'ECDH', public: await importPub(ep) }, await privVon(ich), 256);
     const k = await crypto.subtle.importKey('raw', await hkdf(bits, cat(ep, mine), 'funkbox-hallo-v1', 32), 'AES-GCM', false, ['decrypt']);
     const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: p.subarray(66, 78), additionalData: AD }, k, p.subarray(78));
-    return { hello: true, o: JSON.parse(td.decode(unpad(new Uint8Array(pt)))) };
+    return { hello: true, b: ich.box, o: JSON.parse(td.decode(unpad(new Uint8Array(pt)))) };
   }
   throw new Error('packet type');
 }
 
+/*__GERAETE__*/
 /* ---------- Server ---------- */
 /* Jede Anfrage hat eine Zeitgrenze: Bleibt eine Verbindung hängen (Handy wechselt vom WLAN ins Mobilnetz), käme sonst nichts mehr an, bis man neu öffnet */
 async function api(a, { q = '', method = 'GET', h = {}, body, server, raw = false, frist = 45000 } = {}) {
@@ -279,16 +280,16 @@ async function api2(r, raw) {
   if (!r.ok) { const e = new Error(j.fehler ? T(j.fehler) : T('Fehler {0}', r.status)); e.code = j.code; e.status = r.status; throw e; }
   return j;
 }
-const own = () => ({ 'X-Box': S.me.box, 'X-Key': S.me.rk });
+const own = (k = S.me) => ({ 'X-Box': k.box, 'X-Key': k.rk });
 async function register(server, join) {
   const box = rid(18), rk = rid(32), wk = rid(32);
   await api('reg', { method: 'POST', server, h: { 'X-Join': join, 'Content-Type': 'application/json' }, body: JSON.stringify({ id: box, rh: await fpHex(rk), wh: await fpHex(wk) }) });
   return { box, rk, wk };
 }
 /* In David's APP: Kennt der Server das Postfach nicht mehr (Server neu aufgesetzt), dasselbe Postfach mit denselben Schlüsseln neu anmelden */
-async function reRegister() {
-  if (S.rereg || !EMB || !EMB.join || !S.me) return; S.rereg = true;
-  try { await api('reg', { method: 'POST', server: S.me.server, h: { 'X-Join': EMB.join, 'Content-Type': 'application/json' }, body: JSON.stringify({ id: S.me.box, rh: await fpHex(S.me.rk), wh: await fpHex(S.me.wk) }) }); S.me.lastSeq = 0; await saveMe(); } catch (e) { setTimeout(() => { S.rereg = false; }, 30000); }
+async function reRegister(k = S.me) {
+  if (!EMB || !EMB.join || !S.me) return; S.rereg = S.rereg || new Set(); if (S.rereg.has(k.box)) return; S.rereg.add(k.box);
+  try { await api('reg', { method: 'POST', server: k.server, h: { 'X-Join': EMB.join, 'Content-Type': 'application/json' }, body: JSON.stringify({ id: k.box, rh: await fpHex(k.rk), wh: await fpHex(k.wk) }) }); k.lastSeq = 0; await saveMe(); setNet(true); poll(); } catch (e) { if (e.status !== 409) console.warn(e); }
 }
 /* Hinweis über der Liste und im offenen Chat */
 function netText(t) { document.querySelectorAll('.netst').forEach(e => { e.textContent = t; e.classList.toggle('hide', !t); }); }
@@ -317,13 +318,14 @@ function reinDatei(f, c) {
   return o;
 }
 /* Nur wer im Chat ist, darf dort etwas ändern (Gelesen, Reaktion, Frist) */
-function imChat(c, id) { const ch = S.chats.get(id); return !!ch && (ch.type === 'c' ? id === 'c:' + c.id : (ch.members || []).includes(c.id)); }
+function imChat(c, id) { const ch = S.chats.get(id); return !!ch && (ch.type === 'c' ? id === 'c:' + c.id : dabei(ch, c)); }
 const reinFrist = e => EXP.some(x => x[0] === Number(e)) ? Number(e) : 0;
 
 /* ---------- Kontakte und Karten ---------- */
-const myCard = (withJoin) => { const c = { n: S.me.name, b: S.me.box, w: S.me.wk, p: S.me.pub, s: S.me.server }; if (withJoin && S.me.join) c.j = S.me.join; return c; };
+const karteVon = k => ({ n: S.me.name, b: k.box, w: k.wk, p: k.pub, s: k.server });
+const myCard = (withJoin) => { const c = karteVon(S.me); if (withJoin && S.me.join) c.j = S.me.join; return c; };
 const cardOf = c => ({ n: c.name, b: c.id, w: c.w, p: c.p, s: c.s });
-const cName = id => id === 'me' || id === S.me.box ? T('Du') : (S.contacts.get(id) ? (S.contacts.get(id).alias || S.contacts.get(id).name) : T('Unbekannt'));
+const cName = id => { if (istIch(id)) return T('Du'); const c = haupt(S.contacts.get(id)); return c ? c.alias || c.name : T('Unbekannt'); };
 function inviteUrl() { const u = new URL(EMB ? pageUrl(S.me.server) : location.href); u.hash = 'i=' + b64u.enc(te.encode(JSON.stringify(myCard(true)))); u.search = ''; return u.toString(); }
 function parseInvite(text) {
   const t = String(text || '').trim(); const i = t.indexOf('#i='); const raw = i >= 0 ? t.slice(i + 3) : t;
@@ -334,12 +336,12 @@ async function addContact(card, opt = {}) {
   let c = S.contacts.get(card.b);
   if (c && c.p !== card.p) throw new Error('schluessel');   /* Ein Postfach wechselt seinen Schlüssel nie: Wer das versucht, gibt sich als jemand anderes aus */
   const pk = await pairKeys(card.p);
-  if (c) S.byHint.delete(c.hint);
+  if (c) hintsWeg(c.id);
   c = Object.assign(c || { added: Date.now(), verified: false }, { id: card.b, name: reinText(card.n, 40).trim() || T('Unbekannt'), w: card.w, p: card.p, s: card.s, key: pk.key, hint: pk.hint });
   if (opt.verified) { c.verified = true; c.keyChanged = false; }
   if (opt.via && !c.via) c.via = opt.via;
   if (opt.direct) c.via = null;
-  if (!S.contacts.has(c.id)) S.neuDa = true; S.contacts.set(c.id, c); S.byHint.set(c.hint, c); await DB.put('contacts', c);
+  if (!S.contacts.has(c.id)) S.neuDa = true; S.contacts.set(c.id, c); await paareFuer(c); await DB.put('contacts', c);
   if (!opt.noChat) await ensureChat('c:' + c.id);
   return c;
 }
@@ -349,16 +351,19 @@ async function ensureChat(id, init = {}) {
   return ch;
 }
 const saveChat = ch => DB.put('chats', ch);
-function chatTitle(ch) { if (ch.type === 'g') return ch.name || T('Gruppe'); const c = S.contacts.get(ch.id.slice(2)); return c ? (c.alias || c.name) : T('Unbekannt'); }
+function chatTitle(ch) { if (ch.type === 'g') return ch.name || T('Gruppe'); if (istIch(ch.id.slice(2))) return T('Du'); const c = S.contacts.get(ch.id.slice(2)); return c ? (c.alias || c.name) : T('Unbekannt'); }
 function recipients(ch) {
   if (ch.type === 'c') { const c = S.contacts.get(ch.id.slice(2)); return c ? [c] : []; }
-  return (ch.members || []).filter(b => b !== S.me.box).map(b => S.contacts.get(b)).filter(Boolean);
+  return [...new Set((ch.members || []).filter(b => !istIch(b)).map(b => haupt(S.contacts.get(b))).filter(Boolean))];
 }
 
 /* ---------- Senden ---------- */
 let outBusy = false, outMehr = false, outMarke = 0;
-async function queue(c, obj, msgId) { const pkt = c.known === false ? await sealHello(cardOf(c), obj) : await seal(c, obj); await DB.put('out', { id: rid(9), to: c.id, pkt, msg: msgId || null, at: outMarke = Math.max(Date.now(), outMarke + 0.01) }); }   /* «at» steigt immer: Was zuerst geschrieben wurde, geht zuerst raus */
-async function sendObj(cs, obj, msgId) { for (const c of cs) await queue(c, obj, msgId); kickOut(); }
+const marke = () => outMarke = Math.max(Date.now(), outMarke + 0.01);
+async function queue(c, obj, msgId, b) {   /* b: unter welcher eigenen Kennung; ohne Angabe die, unter der mich diese Person kennt */
+  const von = b || c.mit || S.me.box, paar = von !== S.me.box && S.paar.get(von + '|' + c.id) || c; const pkt = c.known === false ? await sealHello(cardOf(c), obj) : await seal(paar, obj); await DB.put('out', { id: rid(9), to: c.id, pkt, msg: msgId || null, at: marke() }); }   /* «at» steigt immer: Was zuerst geschrieben wurde, geht zuerst raus */
+async function sendObj(cs, obj, msgId, b) { for (const c of cs) await queue(c, obj, msgId, b); kickOut(); }
+const anAlle = (ch, obj, msgId, m) => sendObj(recipients(ch), obj, msgId, m ? anBox(m, ch) : ichIn(ch));   /* an alle im Chat; m: Es geht um diese Nachricht */
 async function kickOut() {
   if (!S.me || S.ruht) return; if (outBusy) { outMehr = true; return; } outBusy = true;
   try { do { outMehr = false; await outLeeren(); } while (outMehr && !S.ruht); } finally { outBusy = false; }
@@ -366,11 +371,13 @@ async function kickOut() {
 async function outLeeren() {
     const items = (await DB.all('out')).sort((a, b) => a.at - b.at); const stumm = new Set();
     for (const it of items) {
-      if (S.ruht) return;
-      const c = S.contacts.get(it.to); if (!c) { await DB.del('out', it.id); continue; }
+      if (S.ruht || !S.me) return;
+      const c = it.ziel || (it.eigen ? eigenZiel(it.to) : S.contacts.get(it.to)); if (!c) { await DB.del('out', it.id); continue; }
       if (stumm.has(c.s)) continue;   /* dieser Server antwortet gerade nicht: die anderen trotzdem beliefern, Reihenfolge bleibt */
       try { await api('put', { method: 'POST', server: c.s, h: { 'X-Box': c.id, 'X-Write': c.w }, body: it.pkt }); if (c.s === S.me.server) setNet(true); }
       catch (e) {
+        if (!S.me) return;
+        if (e.status === 403 && it.eigen) { if (Date.now() - it.at > 7 * 86400000) await DB.del('out', it.id); continue; }   /* eigenes Postfach gerade nicht angelegt: hält die anderen nicht auf */
         if (e.status === 403 || e.status === 413 || e.status === 400) { await DB.del('out', it.id); if (it.msg) await msgFailed(it.msg, e); continue; }
         stumm.add(c.s); if (c.s === S.me.server) setNet(false, e); continue;
       }
@@ -382,20 +389,20 @@ async function msgSent(id) { const m = await aendern(id, m => { m.pend = Math.ma
 async function nochmal(id) {
   const v = await DB.get('msgs', id), ch = v && S.chats.get(v.chat); if (!ch) return; const rc = recipients(ch); let hoch = false;
   const m = await aendern(id, m => { if (m.from !== 'me' || !m.fail || m.del || m.up) return false; hoch = (m.f || []).concat(m.v ? [m.v] : []).some(f => f.err); m.fail = null; if (hoch) m.up = 1; else { m.st = 0; m.pend = rc.length; } });
-  if (!m) return; updMsg(m); if (hoch) doUpload(m.id); else await sendObj(rc, wire(m, ch), m.id);
+  if (!m) return; updMsg(m); if (hoch) doUpload(m.id); else await sendObj(rc, wire(m, ch), m.id, anBox(m, ch));
 }
 async function msgFailed(id, e) { const m = await aendern(id, m => { m.fail = e.message; }); if (!m || m.del) return; updMsg(m); toast(T('Nicht zustellbar: {0}', e.message)); }
 
 async function newMsg(ch, payload, local = {}) {
   const id = rid(12), ts = Date.now(); const rc = recipients(ch);
-  const m = Object.assign({ id, chat: ch.id, ts, from: 'me', x: payload.x || '', r: payload.r || null, f: payload.f || null, v: payload.v || null, st: rc.length ? 0 : 1, pend: rc.length, n: rc.length, dl: [], rd: [], re: {}, exp: ch.exp ? ts + ch.exp * 1000 : 0 }, local);
+  const m = Object.assign({ id, chat: ch.id, ts, from: 'me', x: payload.x || '', r: payload.r || null, f: payload.f || null, v: payload.v || null, st: rc.length ? 0 : 1, pend: rc.length, n: rc.length, dl: [], rd: [], re: {}, exp: ch.exp ? ts + ch.exp * 1000 : 0 }, local); if (ch.type === 'c' && rc.length) m.an = rc[0].mit || S.me.box;
   await DB.put('msgs', m); await touchChat(ch, m); return m;
 }
 function wire(m, ch) { const o = { t: 'm', id: m.id, ts: m.ts }; if (m.x) o.x = m.x; if (m.r) o.r = m.r; if (m.f) o.f = m.f.map((f, i) => ({ b: f.b, k: f.k, s: f.s, mt: f.mt, n: f.n, w: f.w, h: f.h, d: f.d, th: i < 4 ? f.th : undefined, sv: f.sv })); if (m.v) { const v = m.v; o.v = { b: v.b, k: v.k, s: v.s, mt: v.mt, d: v.d, w: v.w, sv: v.sv }; } if (ch.type === 'g') o.g = ch.id.slice(2); if (ch.exp) o.e = ch.exp; return o; }
 async function sendText(ch, x) {
   const r = S.reply ? { id: S.reply.id, x: S.reply.x, a: S.reply.from === 'me' ? S.me.box : S.reply.from } : null; setReply(null);
   const m = await newMsg(ch, { x, r }); renderMsgs(true); renderList();
-  await sendObj(recipients(ch), wire(m, ch), m.id);
+  await meldeGesendet(m); await anAlle(ch, wire(m, ch), m.id, m);
 }
 async function touchChat(ch, m) { ch.last = { x: preview(m), ts: m.ts, from: m.from }; ch.lastTs = m.ts; if (ch.hidden) ch.hidden = false; await saveChat(ch); }
 function preview(m) {
@@ -437,10 +444,15 @@ function fetchFile(m, f) {   /* läuft der Download schon, warten alle auf dense
   if (!dlRunning[f.b]) dlRunning[f.b] = fetchFile2(m, f).finally(() => { delete dlRunning[f.b]; });
   return dlRunning[f.b];
 }
+/* Was von selber geladen wird: Bilder und Sprachnotizen bis 40 MB, Videos bis 25 MB */
+const autoLaden = (f, ton) => (f.s <= 40 * 1048576 && (/^(image|audio)\//.test(f.mt) || ton)) || (/^video\//.test(f.mt) && f.s <= 25 * 1048576);
+const selberLaden = m => { for (const f of (m.f || []).concat(m.v ? [m.v] : [])) if (autoLaden(f, !!m.v)) fetchFile(m, f); };
+/* «habe ich»: Mit mehreren eigenen Geräten bleibt die Datei auf dem Server, bis alle sie haben */
+const habeIch = async (m, f) => api('bdone', { method: 'POST', q: '&id=' + f.b + (mehrere() && m.from !== 'me' && andereZahl() > 0 ? `&p=${(await fpHex(S.me.box)).slice(0, 16)}&g=${S.me.dev}&n=${andereZahl() + 1}` : ''), server: f.sv }).catch(() => { });
 async function fetchFile2(m, f) {
   if (await DB.da('files', f.b)) return; S.dl.add(f.b); updMsg(m);
-  try { const blob = await download(f), da = await DB.get('msgs', m.id); if (da && !da.del) await DB.put('files', blob, f.b); api('bdone', { method: 'POST', q: '&id=' + f.b, server: f.sv }).catch(() => { }); }
-  catch (e) { f.err = e.status === 404 ? T('nicht mehr auf dem Server') : T('Laden fehlgeschlagen'); await aendern(m.id, mm => { (mm.f || []).concat(mm.v ? [mm.v] : []).forEach(x => { if (x.b === f.b) x.err = f.err; }); }); }
+  try { const blob = await download(f), da = await DB.get('msgs', m.id); if (da && !da.del) await DB.put('files', blob, f.b); habeIch(m, f); }
+  catch (e) { if (e.status === 404 && mehrere()) { S.dl.delete(f.b); return dateiBitten(m, f); } f.err = e.status === 404 ? T('nicht mehr auf dem Server') : T('Laden fehlgeschlagen'); await aendern(m.id, mm => { (mm.f || []).concat(mm.v ? [mm.v] : []).forEach(x => { if (x.b === f.b) x.err = f.err; }); }); }
   finally { S.dl.delete(f.b); const mm = await DB.get('msgs', m.id); if (mm) updMsg(mm); }
 }
 async function thumb(blob) {
@@ -509,13 +521,13 @@ async function sendVoice(ch, blob, d, w) {
 async function doUpload(id) {
   if (S.uploading.has(id)) return; S.uploading.add(id);
   try {
-    let m = await DB.get('msgs', id); if (!m || !m.up || m.del) { S.pendingUp.delete(id); return; } const ch = S.chats.get(m.chat); const dl = recipients(ch).length;
+    let m = await DB.get('msgs', id); if (!m || !m.up || m.del) { S.pendingUp.delete(id); return; } const ch = S.chats.get(m.chat); const dl = recipients(ch).length + (mehrere() ? andereZahl() : 0);
     for (const f of (m.f || []).concat(m.v ? [m.v] : [])) {
       if (f.ok) continue; const blob = await DB.get('files', f.b); if (!blob) continue; const weg = () => S.weg.has(id) || S.ruht;
       if (!await upload(blob, f, dl, p => { S.prog = S.prog || {}; S.prog[f.b] = p; if (!weg()) updMsg(m); }, weg)) { S.pendingUp.delete(id); return; }
       f.ok = 1; const neu = await aendern(id, x => { if (x.del) return false; (x.f || []).concat(x.v ? [x.v] : []).forEach(y => { if (y.b === f.b) y.ok = 1; }); }); if (!neu) { S.pendingUp.delete(id); return; }   /* unterwegs gelöscht: nichts mehr schicken */
     }
-    m = await aendern(id, x => { if (x.del) return false; x.up = false; }); S.pendingUp.delete(id); if (m) { updMsg(m); await sendObj(recipients(ch), wire(m, ch), m.id); }
+    m = await aendern(id, x => { if (x.del) return false; x.up = false; }); S.pendingUp.delete(id); if (m) { updMsg(m); await meldeGesendet(m); await anAlle(ch, wire(m, ch), m.id, m); }
   } catch (e) { S.pendingUp.add(id); setNet(false, e); } finally { S.uploading.delete(id); }
 }
 
@@ -524,23 +536,29 @@ let polling = false;
 async function poll() {
   if (!S.me || polling || S.ruht) return; polling = true;
   try {
-    const j = await api('poll', { q: '&nach=' + (S.me.lastSeq || 0), h: own() }); setNet(true);
-    if (j.n < (S.me.lastSeq || 0)) { S.me.lastSeq = 0; await saveMe(); }
+    await holen(S.me); if (S.nachher.length) await danach();
+    if ((S.me.alias || []).length && Date.now() - (S.aliasAm || 0) > 15000) { S.aliasAm = Date.now(); for (const k of [...S.me.alias]) { try { await holen(k); } catch (e) { if (e.status === 403) reRegister(k); else console.warn('Briefanger', e); } if (S.nachher.length) { await danach(); break; } } }
+    await flushReceipts();
+  } catch (e) { setNet(false, e); } finally { polling = false; }
+  kickOut(); for (const id of [...(S.pendingUp || [])]) doUpload(id); arbeiten().catch(e => console.warn('Briefanger', e));
+}
+/* Eine eigene Kennung dazubekommen oder gewechselt: erst wenn gerade nichts abgeholt wird */
+async function danach() { while (S.nachher.length) { try { await S.nachher.shift()(); } catch (e) { console.warn('Briefanger', e); } } setTimeout(poll, 50); }
+async function holen(k) {   /* ein Postfach leeren */
+    const g = S.me.ger ? '&g=' + S.me.dev : '', j = await api('poll', { q: '&nach=' + (k.lastSeq || 0) + g, h: own(k), server: k.server }); if (k === S.me) setNet(true);
+    if (j.n < (k.lastSeq || 0)) { k.lastSeq = 0; await saveMe(); }
     const done = [], fremd = []; let voll = false;
     for (const it of j.m) {
       if (S.ruht) return;   /* ein anderes Fenster hat übernommen: Es holt sich die Nachrichten */
-      let r = null; try { r = await openPkt(b64u.dec(it.d)); } catch (e) { if (e && e.message === 'unknown sender') fremd.push(it.d); console.warn('Paket nicht lesbar', e); }
+      let r = null; try { r = await openPkt(b64u.dec(it.d), k); } catch (e) { if (e && e.message === 'unknown sender') fremd.push(it.d); console.warn('Paket nicht lesbar', e); }
       /* Kann das Gerät nicht speichern (Speicher voll), bleibt die Nachricht auf dem Server und kommt beim nächsten Mal wieder */
       if (r) try { if (await handle(r) === 'spaeter') fremd.push(it.d); } catch (e) { if (S.ruht) return; if (e instanceof DOMException && /Quota|Abort|Unknown|InvalidState|TransactionInactive|ReadOnly|Constraint/.test(e.name)) { console.warn('Speichern nicht möglich', e); voll = true; break; } console.warn('Nachricht nicht verarbeitet', e); }
-      done.push(it.s); if (it.s > (S.me.lastSeq || 0)) S.me.lastSeq = it.s;
+      done.push(it.s); if (it.s > (k.lastSeq || 0)) k.lastSeq = it.s; if (S.nachher.length) break;
     }
     if (S.voll && !voll) { S.voll = false; setNet(true); } if (voll) { S.voll = true; speicherVoll(); }
     if (fremd.length) await aufheben(fremd); if (S.neuDa) await nachholen();
-    if (done.length) { await saveMe(); await api('del', { method: 'POST', h: Object.assign(own(), { 'Content-Type': 'application/json' }), body: JSON.stringify(done) }); renderList(); if (S.cur) renderMsgs(); }
-    await flushReceipts();
-    if (j.m.length >= 100) setTimeout(poll, 50);
-  } catch (e) { setNet(false, e); } finally { polling = false; }
-  kickOut(); for (const id of [...(S.pendingUp || [])]) doUpload(id);
+    if (done.length) { await saveMe(); await api('del', { method: 'POST', q: g, server: k.server, h: Object.assign(own(k), { 'Content-Type': 'application/json' }), body: JSON.stringify(done) }); renderList(); if (S.cur) renderMsgs(); }
+    if (j.m.length >= 100) setTimeout(poll, 50); if (g && !S.nachher.length) await geraetStand(k, j);
 }
 /* Eine Nachricht von jemandem, den dieses Gerät noch nicht kennt (z. B. ein neues Mitglied einer Gruppe, dessen Vorstellung noch unterwegs ist),
    wird aufgehoben und nochmals versucht, sobald ein Kontakt oder eine Gruppe dazukommt. Höchstens 200 Pakete, 30 Tage */
@@ -556,10 +574,13 @@ async function nachholen() {
 }
 function speicherVoll() { netText(T('Auf diesem Gerät ist kein Speicherplatz mehr frei. Neue Nachrichten warten auf dem Server, bis wieder Platz ist.')); }
 async function handle(r) {
-  if (r.hello) return onHello(r.o);
-  const c = r.c, o = r.o; if (c.known === false) { c.known = true; await DB.put('contacts', c); }
+  if (r.hello) return r.o && r.o.t === 'bund' ? onBund(r.o) : r.o && r.o.t === 'wunsch' ? onWunsch(r.o) : onHello(r.o, r.b);
+  if (r.c.eigen) return r.o && r.o.t === 'ich' ? eigenes(r.o) : undefined;
+  if (r.c.known === false) { r.c.known = true; await DB.put('contacts', r.c); }
+  const c = haupt(r.c), o = r.o;   /* zwei alte Einträge derselben Person: Es gilt der heutige */
+  if (o.t === 'm' && !o.g && (c.mit || S.me.box) !== r.b) { c.mit = r.b; await DB.put('contacts', c); }   /* antworten unter der Kennung, an die geschrieben wurde */
   switch (o.t) {
-    case 'm': return onMsg(c, o);
+    case 'm': return onMsg(c, o, r);
     case 'ack': return onAck(c, o.ids, 2);
     case 'rd': return onAck(c, o.ids, 3);
     case 're': return onReact(c, o);
@@ -567,16 +588,19 @@ async function handle(r) {
     case 'gi': return onGroup(c, o.g);
     case 'gl': return onLeave(c, o.g);
     case 'set': return onSetExp(c, o);
+    case 'ist': return onIst(r.c, o);
+    case 'eins': return onEins(c, o);
     case 'card': c.name = reinText(o.n, 40).trim() || c.name; if (istServer(o.s)) c.s = o.s; await DB.put('contacts', c); renderList(); return;   /* neuer Name oder neuer Server: gilt, weil das Paket mit dem gemeinsamen Schlüssel kam */
   }
 }
-async function onHello(o) {
-  const card = o.c; if (!karteOk(card) || card.b === S.me.box) return;
+async function onHello(o, b) {
+  const card = o.c; if (!karteOk(card) || istIch(card.b)) return;
   const had = S.contacts.get(card.b);
   if (had && had.p !== card.p) { if (Date.now() - (had.warn || 0) > 86400000) { had.warn = Date.now(); await DB.put('contacts', had); await sysMsg(await ensureChat('c:' + had.id), T('Achtung: Jemand hat versucht, sich als {0} auszugeben. Briefanger hat das abgewiesen, es wurde nichts geändert.', had.alias || had.name)); renderList(); } return; }
+  if (had && had.fuer) return;   /* früheres Postfach einer bekannten Person */
   if (had) { card.w = had.w; card.s = had.s; if (had.name) card.n = had.name; }   /* bekannt: Eine Begrüssung allein ändert nichts */
   const team = o.team && teamCard(card.b); const tv = team && team.p === card.p;   /* Teamkollege aus der App: Karte kommt verschlüsselt über den Abgleich */
-  const c = await addContact(card, { direct: true, verified: tv, noChat: false });
+  const c = await addContact(card, { direct: true, verified: tv, noChat: false }); if (!had && b && b !== S.me.box) { c.mit = b; await DB.put('contacts', c); }
   if (tv) { c.team = true; await DB.put('contacts', c); const ch = S.chats.get('c:' + c.id); if (ch && !ch.team) { ch.team = true; await saveChat(ch); } renderList(); return; }
   if (!had) await sysMsg(S.chats.get('c:' + c.id), T('{0} hat deinen QR-Code gescannt. Vergleicht die Sicherheitsnummer, um sicherzugehen.', c.name), { hallo: 1 });
   renderList();
@@ -584,31 +608,33 @@ async function onHello(o) {
 /* Bestätigt der Abgleich der App den neuen Kontakt als Teamkollegen, ist der Hinweis vom Scannen überholt */
 async function halloWeg(id) { let weg = false; for (const m of await DB.byChat(id)) if (m.hallo) { await wipeMsg(m, false, true); weg = true; } if (weg) { await vorschauNeu(id); if (S.cur === id) renderMsgs(); } }
 async function sysMsg(ch, x, mehr) { if (!ch) return; const m = Object.assign({ id: rid(12), chat: ch.id, ts: Date.now(), from: 'sys', sys: true, x }, mehr || {}); await DB.put('msgs', m); await touchChat(ch, m); if (S.cur === ch.id) renderMsgs(true); }
-async function onMsg(c, o) {
+async function onMsg(c, o, r) {
   if (!istId(o.id) || (o.g && !istId(o.g))) return;
   const chatId = o.g ? 'g:' + o.g : 'c:' + c.id;
   let ch = S.chats.get(chatId);
-  if (o.g && (!ch || !(ch.members || []).includes(c.id))) return ch && (ch.left || ch.admin === S.me.box) ? undefined : 'spaeter';   /* Gruppe oder Mitglied noch nicht bekannt */
+  if (o.g && (!ch || !dabei(ch, c))) return ch && (ch.left || istIch(ch.admin)) ? undefined : 'spaeter';   /* Gruppe oder Mitglied noch nicht bekannt */
   if (!ch) ch = await ensureChat(chatId);
-  addReceipt(S.acks, c.id, o.id);
+  addReceipt(S.acks, r.c.id, o.id, r.b);
   if (await DB.get('msgs', o.id)) return;
   const m = { id: o.id, chat: chatId, ts: Math.min(zahl(o.ts) || Date.now(), Date.now() + 60000), rcv: Date.now(), from: c.id, x: reinText(o.x, 65000), r: null, f: null, v: null, re: {}, exp: 0 };
   if (o.r && typeof o.r === 'object') m.r = { id: istId(o.r.id) ? o.r.id : '', x: reinText(o.r.x, 200), a: istId(o.r.a) ? o.r.a : '' };
   if (Array.isArray(o.f)) { m.f = o.f.slice(0, 30).map(f => reinDatei(f, c)).filter(Boolean).map(f => Object.assign(f, { n: f.n || T('Datei') })); if (!m.f.length) m.f = null; }
   if (o.v && typeof o.v === 'object') { m.v = reinDatei(o.v, c); if (m.v) m.v.w = (Array.isArray(o.v.w) ? o.v.w : []).slice(0, 40).map(x => zahl(x, 31)); }
-  if (!m.x && !m.f && !m.v) return;
+  if (!m.x && !m.f && !m.v) return; if (!o.g) m.an = r.b;
   const frist = reinFrist(o.e); if (frist) { m.exp = Date.now() + frist * 1000; ch.exp = frist; }
   await DB.put('msgs', m); await touchChat(ch, m);
-  const vis = S.cur === chatId && !document.hidden && !(EMB && EMB.hidden && EMB.hidden());
-  if (vis) { if (S.me.receipts !== false) addReceipt(S.reads, c.id, m.id); await aendern(m.id, x => { x.seen = 1; }); } else { ch.unread = (ch.unread || 0) + 1; await saveChat(ch); notify(ch, c, m); }
-  for (const f of (m.f || []).concat(m.v ? [m.v] : [])) if ((f.s <= 40 * 1048576 && (/^(image|audio)\//.test(f.mt) || m.v)) || (/^video\//.test(f.mt) && f.s <= 25 * 1048576)) fetchFile(m, f);
+  const vis = S.cur === chatId && !document.hidden && !(EMB && EMB.hidden && EMB.hidden()), dort = S.vorab.delete(m.id);   /* dort: auf einem anderen eigenen Gerät schon gelesen */
+  if (dort) await aendern(m.id, x => { x.seen = 1; });
+  else if (vis) { if (S.me.receipts !== false) addReceipt(S.reads, r.c.id, m.id, r.b); await aendern(m.id, x => { x.seen = 1; }); S.gelesen.push(m.id); } else { ch.unread = (ch.unread || 0) + 1; await saveChat(ch); notify(ch, c, m); }
+  selberLaden(m);
   badge();
 }
-function addReceipt(map, to, id) { if (!map.has(to)) map.set(to, []); map.get(to).push(id); }
+function addReceipt(map, to, id, b) { const k = to + '|' + (b || ''); if (!map.has(k)) map.set(k, []); map.get(k).push(id); }
 async function flushReceipts() {
   for (const [map, t] of [[S.acks, 'ack'], [S.reads, 'rd']]) {
-    for (const [to, ids] of map) { const c = S.contacts.get(to); map.delete(to); if (c && ids.length) await sendObj([c], { t, ids: ids.slice(0, 500) }); }
+    for (const [k, ids] of map) { const [to, b] = k.split('|'), c = S.contacts.get(to); map.delete(k); if (c && ids.length) await sendObj([c], { t, ids: ids.slice(0, 500) }, null, b || undefined); }
   }
+  while (S.gelesen.length) await anMich({ k: 'gel', ids: S.gelesen.splice(0, 500) });
 }
 async function onAck(c, ids, lvl) {
   for (const id of (ids || []).slice(0, 500)) {
@@ -619,7 +645,7 @@ async function onAck(c, ids, lvl) {
   }
 }
 async function onReact(c, o) { const m = istId(o.id) && await aendern(o.id, m => { if (m.del || !imChat(c, m.chat)) return false; if (o.e) m.re[c.id] = reinText(o.e, 8); else delete m.re[c.id]; }); if (m) updMsg(m); }
-async function onDelete(c, o) { const m = istId(o.id) && await DB.get('msgs', o.id); if (!m || m.from !== c.id) return; await wipeMsg(m, true); await vorschauNeu(m.chat); }
+async function onDelete(c, o) { const m = istId(o.id) && await DB.get('msgs', o.id); if (!m || person(m.from) !== c.id) return; await wipeMsg(m, true); await vorschauNeu(m.chat); }
 async function wipeMsg(m, forAll, still) {
   if (S.uploading.has(m.id)) S.weg.add(m.id);
   for (const f of (m.f || []).concat(m.v ? [m.v] : [])) { await DB.del('files', f.b); const u = S.urls.get(f.b); if (u) { URL.revokeObjectURL(u); S.urls.delete(f.b); } }
@@ -642,31 +668,32 @@ const expName = e => { const x = EXP.find(x => x[0] === e); return x ? T(x[1]) :
 
 /* ---------- Gruppen ---------- */
 async function onGroup(c, g) {
-  if (!g || !istId(g.id) || !Array.isArray(g.m)) return; g.m = g.m.slice(0, 256).filter(k => k && (k.b === S.me.box || karteOk(k)));
+  if (!g || !istId(g.id) || !Array.isArray(g.m)) return; g.m = g.m.slice(0, 256).filter(k => k && (istIch(k.b) || karteOk(k)));
   const id = 'g:' + g.id; let ch = S.chats.get(id);
-  if (ch && ch.admin && ch.admin !== c.id) return;          /* nur der Gruppen-Admin darf ändern */
-  if (!ch && g.a !== c.id) return;
-  for (const card of g.m) if (card.b !== S.me.box && !S.contacts.has(card.b)) await addContact(card, { via: g.id, noChat: true });
+  if (ch && ch.admin && person(ch.admin) !== c.id) return;          /* nur der Gruppen-Admin darf ändern */
+  if (!ch && person(g.a) !== c.id) return;
+  for (const card of g.m) if (!istIch(card.b) && !S.contacts.has(card.b)) await addContact(card, { via: g.id, noChat: true });
   const members = g.m.map(x => x.b); const isNew = !ch;
   ch = await ensureChat(id, { type: 'g' }); const before = ch.members || [];
-  Object.assign(ch, { name: reinText(g.n, 60).trim() || T('Gruppe'), admin: istId(g.a) ? g.a : c.id, members, left: !members.includes(S.me.box) }); await saveChat(ch);
+  Object.assign(ch, { name: reinText(g.n, 60).trim() || T('Gruppe'), admin: istId(g.a) ? g.a : c.id, members, left: !members.some(istIch) }); const ich = members.find(istIch); if (ich) ch.ich = ich; await saveChat(ch);
   if (isNew) await sysMsg(ch, T('{0} hat die Gruppe «{1}» erstellt.', c.alias || c.name, ch.name));
   else {
-    const add = members.filter(b => !before.includes(b)), rem = before.filter(b => !members.includes(b));
+    const wer = l => [...new Set(l.map(b => istIch(b) ? S.me.box : person(b)))], vor = wer(before), nach = wer(members), add = nach.filter(b => !vor.includes(b)), rem = vor.filter(b => !nach.includes(b));
     if (add.length) await sysMsg(ch, T('{0} hat {1} hinzugefügt.', c.alias || c.name, add.map(cName).join(', ')));
-    if (rem.length) await sysMsg(ch, rem.includes(S.me.box) ? T('Du wurdest aus der Gruppe entfernt.') : T('{0} hat {1} entfernt.', c.alias || c.name, rem.map(cName).join(', ')));
+    if (rem.length) await sysMsg(ch, rem.some(istIch) ? T('Du wurdest aus der Gruppe entfernt.') : T('{0} hat {1} entfernt.', c.alias || c.name, rem.map(cName).join(', ')));
   }
   S.neuDa = true; renderList(); if (S.cur === id) openChat(id);
 }
 async function onLeave(c, gid) {
-  const ch = S.chats.get('g:' + gid); if (!ch || !(ch.members || []).includes(c.id)) return;
-  ch.members = ch.members.filter(b => b !== c.id); if (ch.admin === c.id) ch.admin = ch.members.slice().sort()[0] || null;
+  const ch = S.chats.get('g:' + gid); if (!ch || !dabei(ch, c)) return;
+  ch.members = ch.members.filter(b => person(b) !== c.id); if (person(ch.admin) === c.id) ch.admin = ch.members.slice().sort()[0] || null;
   await saveChat(ch); await sysMsg(ch, T('{0} hat die Gruppe verlassen.', c.alias || c.name)); renderList();
 }
-function groupWire(ch) { return { t: 'gi', g: { id: ch.id.slice(2), n: ch.name, a: ch.admin, m: ch.members.map(b => b === S.me.box ? myCard() : cardOf(S.contacts.get(b))).filter(x => x && x.p) } }; }
+function groupWire(ch) { return { t: 'gi', g: { id: ch.id.slice(2), n: ch.name, a: ch.admin, m: ch.members.map(b => istIch(b) ? karteVon(kennung(b)) : S.contacts.has(b) ? cardOf(S.contacts.get(b)) : null).filter(x => x && x.p) } }; }
+const meldeGruppe = async ch => { const am = stempel(ch, 'giAm'); await saveChat(ch); await anMich({ k: 'gi', am, left: ch.left ? 1 : 0, ich: ichIn(ch), g: groupWire(ch).g }); };
 async function createGroup(name, ids) {
-  const ch = await ensureChat('g:' + rid(12), { type: 'g', name, admin: S.me.box, members: [S.me.box, ...ids] });
-  await sysMsg(ch, T('Du hast die Gruppe «{0}» erstellt.', name)); await sendObj(recipients(ch), groupWire(ch)); renderList(); openChat(ch.id);
+  const ch = await ensureChat('g:' + rid(12), { type: 'g', name, admin: S.me.box, members: [S.me.box, ...ids], ich: S.me.box }); await meldeGruppe(ch);
+  await sysMsg(ch, T('Du hast die Gruppe «{0}» erstellt.', name)); await anAlle(ch, groupWire(ch)); renderList(); openChat(ch.id);
 }
 
 /* ---------- Benachrichtigungen ---------- */
@@ -677,12 +704,12 @@ function notify(ch, c, m) {
   if ('Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker && navigator.serviceWorker.controller)
     navigator.serviceWorker.ready.then(r => r.showNotification(chatTitle(ch), { body: S.me.notifyText === false ? T('Neue Nachricht') : preview(m).slice(0, 100), tag: ch.id, icon: '?icon=192', badge: '?icon=192', data: { chat: ch.id } })).catch(() => { });
 }
-function badge() { const n = [...S.chats.values()].reduce((a, x) => a + (x.unread || 0), 0); document.title = n ? `(${n}) ${APP_NAME}` : APP_NAME; try { if (navigator.setAppBadge) n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch (e) { } if (EMB && EMB.onUnread) try { EMB.onUnread(n); } catch (e) { } }
+function badge() { const n = [...S.chats.values()].reduce((a, x) => a + (x.unread || 0), 0); document.title = n ? `(${n}) ${APP_NAME}` : APP_NAME; try { if (navigator.setAppBadge) n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch (e) { } if (EMB && EMB.onUnread) try { EMB.onUnread(n + (S.fraglich ? 1 : 0)); } catch (e) { } }
 
 /* ---------- Oberfläche: Chatliste ---------- */
 const EMPTY_ART = `<svg class="art" viewBox="0 0 210 120" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="30" width="56" height="56" rx="18"/><circle cx="38" cy="51" r="8"/><path d="M24 75a14 14 0 0 1 28 0"/><rect x="144" y="30" width="56" height="56" rx="18"/><circle cx="172" cy="51" r="8"/><path d="M158 75a14 14 0 0 1 28 0"/><path d="M76 58h8c4 0 4-10 8-10s4 20 8 20 4-24 9-24 4 24 8 24 4-10 8-10h9" stroke="url(#ng)" stroke-width="3.4"/></svg>`;
 function renderList() {
-  if (!S.me) return; const q = ($('#q').value || '').trim().toLowerCase();
+  if (!S.me) return; const q = ($('#q').value || '').trim().toLowerCase(); if (S.me.neu && !S.chats.size) { $('#chatList').innerHTML = ''; return; }   /* wartet auf das andere eigene Gerät */
   const list = [...S.chats.values()].filter(ch => !ch.hidden && (ch.last || ch.type === 'g' || ch.team || ch.entwurf || q)).filter(ch => !q || chatTitle(ch).toLowerCase().includes(q) || (ch.last && String(ch.last.x).toLowerCase().includes(q)))
     .sort((a, b) => (b.pinned - a.pinned) || ((b.lastTs || b.created) - (a.lastTs || a.created)));
   const el = $('#chatList');
@@ -703,8 +730,8 @@ async function openChat(id) {
   $('#chatName').textContent = chatTitle(ch);
   $('#chatAv').outerHTML = ch.type === 'g' ? `<div class="av s" id="chatAv" style="background:${GRUPPE}">${ico('group', 'style="width:21px;height:21px"')}</div>` : avatar(ch.id, chatTitle(ch), 's" id="chatAv');
   let sub;
-  if (ch.type === 'g') sub = ch.left ? T('Du bist nicht mehr Mitglied') : (ch.members || []).map(cName).join(', ');
-  else { const c = S.contacts.get(id.slice(2)); sub = c && c.verified ? T('Verschlüsselt und bestätigt') : T('Verschlüsselt, noch nicht bestätigt'); }
+  if (ch.type === 'g') sub = ch.left ? T('Du bist nicht mehr Mitglied') : mitglieder(ch).map(cName).join(', ');
+  else if (istIch(id.slice(2))) sub = T('Verschlüsselt und bestätigt'); else { const c = S.contacts.get(id.slice(2)); sub = c && c.verified ? T('Verschlüsselt und bestätigt') : T('Verschlüsselt, noch nicht bestätigt'); }
   $('#chatSub').textContent = (ch.exp ? expName(ch.exp) + ' · ' : '') + sub;
   $('#inputBar').classList.toggle('hide', !!ch.left);
   setReply(null); anhZu();
@@ -722,7 +749,7 @@ function entwurfZeigen(ch) { const t = $('#txt'); t.value = ch.entwurf || ''; t.
 function closeChat() { entwurfMerken(); $('#txt').value = ''; $('#txt').style.height = ''; if (rec.on) { rec.cancel = true; recStop(false); toast(T('Aufnahme verworfen')); } anhZu(); S.cur = null; document.body.classList.remove('inchat'); renderList(); }
 async function markRead(ch) {
   if (document.hidden || (EMB && EMB.hidden && EMB.hidden())) return; const ms = await DB.byChat(ch.id); let any = false;
-  for (const m of ms) if (m.from !== 'me' && m.from !== 'sys' && !m.seen) { await aendern(m.id, x => { x.seen = 1; }); if (S.me.receipts !== false) { addReceipt(S.reads, m.from, m.id); any = true; } }
+  for (const m of ms) if (m.from !== 'me' && m.from !== 'sys' && !m.seen) { await aendern(m.id, x => { x.seen = 1; }); any = true; if (mehrere()) S.gelesen.push(m.id); if (S.me.receipts !== false) addReceipt(S.reads, m.from, m.id, anBox(m, ch)); }
   if (any) flushReceipts().then(kickOut);
 }
 /* Stand einer Nachricht in Worten, mit einem Punkt, der sich füllt: wartet · gesendet · angekommen · gelesen */
@@ -751,8 +778,8 @@ function msgHtml(m, prev, next) {
   let nach = ''; const rs = Object.values(m.re || {}); if (rs.length) { const cnt = {}; rs.forEach(e => cnt[e] = (cnt[e] || 0) + 1); nach = `<div class="reacts">${Object.entries(cnt).map(([e, n]) => `<span>${esc(e)}${n > 1 ? ' ' + n : ''}</span>`).join('')}</div>`; }
   return `<div class="m${me ? ' me' : ''}${grp ? ' g' : ''}${first ? ' first' : ''}${last ? ' last' : ''}${m.fail ? ' fehl' : ''}${m.del ? ' del' : ''}" data-id="${esc(m.id)}">${vor}<div class="k">${h}</div>${nach}<div class="meta">${m.exp ? ico('timer', 'style="width:14px;height:14px"') : ''}<span>${fmtTime(m.ts)}</span>${me ? '<span>·</span>' + tick(m) : ''}</div></div>`;
 }
-function fileState(m, f) { if (S.prog && S.prog[f.b] < 1 && m.up) return `<div class="prog">${Math.round(S.prog[f.b] * 100)} %</div>`; if (m.up) return `<div class="prog">…</div>`; if (S.dl.has(f.b)) return `<div class="prog">${T('lädt …')}</div>`; if (f.err) return `<div class="prog">${esc(f.err)}</div>`; return ''; }
-function fileStateText(m, f) { if (m.up) return '· ' + T('wird gesendet'); if (S.dl.has(f.b)) return '· ' + T('lädt …'); if (f.err) return '· ' + esc(f.err); return ''; }
+function fileState(m, f) { if (S.holt.has(f.b)) return `<div class="prog">${T('kommt vom anderen Gerät …')}</div>`; if (S.prog && S.prog[f.b] < 1 && m.up) return `<div class="prog">${Math.round(S.prog[f.b] * 100)} %</div>`; if (m.up) return `<div class="prog">…</div>`; if (S.dl.has(f.b)) return `<div class="prog">${T('lädt …')}</div>`; if (f.err) return `<div class="prog">${esc(f.err)}</div>`; return ''; }
+function fileStateText(m, f) { if (S.holt.has(f.b)) return '· ' + T('kommt vom anderen Gerät …'); if (m.up) return '· ' + T('wird gesendet'); if (S.dl.has(f.b)) return '· ' + T('lädt …'); if (f.err) return '· ' + esc(f.err); return ''; }
 const isVid = f => /^video\//.test(f.mt || ''), isMedia = f => /^(image|video)\//.test(f.mt || '');
 async function renderMsgs(bottom) {
   if (!S.cur) return; const cur = S.cur, nr = ++S.gezeichnet, box = $('#msgs'); const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120; if (bottom) S.nachUnten = cur;
@@ -879,15 +906,18 @@ function scanner(onText) {
 async function scanContact(verifyId) {
   scanner(async t => {
     const card = parseInvite(t); if (!card) return toast(T('Das ist kein Briefanger-Code.'));
-    if (verifyId) { const c = S.contacts.get(verifyId); if (card.b !== verifyId) return toast(T('Das ist der Code einer anderen Person.')); if (card.p !== c.p) { await ask(T('Achtung'), T('Der gescannte Schlüssel passt <b>nicht</b> zum gespeicherten. Jemand könnte sich dazwischengeschaltet haben. Nicht bestätigt.'), 'OK', true); return; } c.verified = true; c.keyChanged = false; await DB.put('contacts', c); toast(T('✔ Bestätigt: Schlüssel stimmt.')); if (S.cur === 'c:' + c.id) openChat(S.cur); return; }
+    if (verifyId) { const c = S.contacts.get(verifyId), x = S.contacts.get(card.b); if (!x || haupt(x) !== c || x.ohne) return toast(T('Das ist der Code einer anderen Person.')); if (card.p !== x.p) { await ask(T('Achtung'), T('Der gescannte Schlüssel passt <b>nicht</b> zum gespeicherten. Jemand könnte sich dazwischengeschaltet haben. Nicht bestätigt.'), 'OK', true); return; } c.verified = true; c.qr = 1; c.keyChanged = false; await DB.put('contacts', c); await meldeKontakt(c); toast(T('✔ Bestätigt: Schlüssel stimmt.')); if (S.cur === 'c:' + c.id) openChat(S.cur); return; }
     await acceptInvite(card, true);
   });
 }
+const meldeKontakt = async c => { const am = stempel(c, 'koAm'); await DB.put('contacts', c); await anMich({ k: 'ko', l: [{ am, c: cardOf(c), v: c.verified ? 1 : 0, a: c.alias || '', t: c.team ? 1 : 0, via: c.via || '', kn: c.known !== false, mit: c.mit || S.me.box, jetzt: 1 }] }); };
 async function acceptInvite(card, scanned) {
-  if (card.b === S.me.box) return toast(T('Das ist dein eigener Code.'));
+  if (istIch(card.b)) return toast(T('Das ist dein eigener Code.'));
   const had = S.contacts.get(card.b);
   if (had && had.p !== card.p) { await ask(T('Achtung'), T('Der gescannte Schlüssel passt <b>nicht</b> zum gespeicherten. Jemand könnte sich dazwischengeschaltet haben. Nicht bestätigt.'), 'OK', true); return; }
-  const c = await addContact(card, { verified: scanned, direct: true });
+  const c = await addContact(card, { verified: scanned, direct: true, noChat: !!(had && had.fuer) }); if (scanned) { c.qr = 1; await DB.put('contacts', c); }
+  if (c.fuer) { const n = haupt(c); if (scanned && !c.ohne) { n.verified = true; await DB.put('contacts', n); } toast(T('{0} aktualisiert', cName(n.id))); renderList(); return openChat('c:' + n.id); }
+  if (!had) await anMich({ k: 'ko', l: [{ c: cardOf(c), v: c.verified ? 1 : 0, a: '', mit: S.me.box, ch: 1, neu: scanned ? 'qr' : 'link' }] }); else if (scanned) await meldeKontakt(c);
   c.known = false; await sendObj([c], { t: 'hello', c: myCard() }); c.known = true; await DB.put('contacts', c);
   if (!had || had.via) await sysMsg(S.chats.get('c:' + c.id), scanned ? T('Du hast {0} per QR-Code hinzugefügt. Der Schlüssel ist bestätigt.', c.name) : T('Du hast {0} über einen Link hinzugefügt. Vergleicht die Sicherheitsnummer.', c.name));
   toast(had && !had.via ? T('{0} aktualisiert', c.name) : T('{0} hinzugefügt', c.name)); renderList(); openChat('c:' + c.id);
@@ -900,7 +930,7 @@ function newSheet() {
     <button class="mi" data-a="scan">${ico('scan')} <div><div>${T('QR-Code scannen')}</div><div class="small">${T('Kontakt hinzufügen')}</div></div></button>
     <button class="mi" data-a="group">${ico('group')} <div><div>${T('Neue Gruppe')}</div><div class="small">${T('aus deinen Kontakten')}</div></div></button>
     <h3 class="small" style="margin:14px 0 4px">${T('Kontakte')}</h3><div id="cl"></div>`);
-  const cs = [...S.contacts.values()].filter(c => !c.via).sort((a, b) => (a.alias || a.name).localeCompare(b.alias || b.name));
+  const cs = [...S.contacts.values()].filter(c => !c.via && !c.fuer).sort((a, b) => (a.alias || a.name).localeCompare(b.alias || b.name));
   s.querySelector('#cl').innerHTML = cs.length ? cs.map(c => `<div class="row" data-c="${esc(c.id)}">${avatar('c:' + c.id, c.alias || c.name, 's')}<div class="mid"><div class="nm">${esc(c.alias || c.name)}</div><div class="small">${c.team ? T('Team') + ' · ' : ''}${c.verified ? '✔ ' + T('bestätigt') : T('nicht bestätigt')}</div></div></div>`).join('') : `<p>${T('Noch keine Kontakte.')}</p>`;
   s.onclick = async e => {
     const a = e.target.closest('[data-a]'), r = e.target.closest('[data-c]');
@@ -909,19 +939,23 @@ function newSheet() {
   };
 }
 function groupPicker(ch) {
-  const cs = [...S.contacts.values()].filter(c => !c.via && (!ch || !ch.members.includes(c.id))).sort((a, b) => (a.alias || a.name).localeCompare(b.alias || b.name));
+  const cs = [...S.contacts.values()].filter(c => !c.via && !c.fuer && (!ch || !dabei(ch, c))).sort((a, b) => (a.alias || a.name).localeCompare(b.alias || b.name));
   if (!cs.length) return toast(ch ? T('Alle Kontakte sind schon drin.') : T('Füge zuerst Kontakte hinzu (QR-Code).'));
   const s = sheet(`<h2>${ch ? T('Mitglieder hinzufügen') : T('Neue Gruppe')}</h2>${ch ? '' : `<label class="fld"><span>${T('Name der Gruppe')}</span><input id="gn" maxlength="60"></label>`}
     ${cs.map(c => `<label class="chk"><input type="checkbox" value="${esc(c.id)}"> ${esc(c.alias || c.name)} ${c.verified ? '' : `<span class="pill warn">${T('nicht bestätigt')}</span>`}</label>`).join('')}
     <button class="btn" data-ok>${ch ? T('Hinzufügen') : T('Gruppe erstellen')}</button>`);
   s.querySelector('[data-ok]').onclick = async () => {
     const ids = [...s.querySelectorAll('input[type=checkbox]:checked')].map(i => i.value); if (!ids.length) return toast(T('Wähle mindestens eine Person.'));
-    if (ch) { ch.members = [...ch.members, ...ids]; await saveChat(ch); await sendObj(recipients(ch), groupWire(ch)); await sysMsg(ch, T('Du hast {0} hinzugefügt.', ids.map(cName).join(', '))); s.remove(); openChat(ch.id); return; }
+    if (ch) { ch.members = [...ch.members, ...ids]; await saveChat(ch); await meldeGruppe(ch); await anAlle(ch, groupWire(ch)); await sysMsg(ch, T('Du hast {0} hinzugefügt.', ids.map(cName).join(', '))); s.remove(); openChat(ch.id); return; }
     const n = s.querySelector('#gn').value.trim(); if (!n) return toast(T('Gib der Gruppe einen Namen.')); s.remove(); createGroup(n, ids);
   };
 }
+async function kontaktLoeschen(id) {
+  const c = S.contacts.get(id); await deleteChat('c:' + id); if (!c) return;
+  if (![...S.chats.values()].some(ch => ch.type === 'g' && dabei(ch, c))) for (const x of [...S.contacts.values()]) { if (x.id === id || x.fuer === id) { hintsWeg(x.id); S.contacts.delete(x.id); await DB.del('contacts', x.id); } } else { c.via = 'gruppe'; await DB.put('contacts', c); }
+}
 async function contactPage(id) {
-  const c = S.contacts.get(id); if (!c) return; const sn = await safetyNumber(c.p);
+  const c = haupt(S.contacts.get(id)); if (!c) return; id = c.id; const sn = await safetyNumber(c.p, kennung(c.mit));
   const p = page(c.alias || c.name, `<div style="text-align:center;padding:20px">${avatar('c:' + c.id, c.alias || c.name).replace('class="av ', 'class="av " style="width:96px;height:96px;font-size:36px;margin:0 auto;').replace('" style="background', ';background')}<h2 style="margin:10px 0 2px">${esc(c.alias || c.name)}</h2><div class="small">${T('nennt sich «{0}»', esc(c.name))}${c.team ? ' · ' + T('Team') : ''}</div></div>
   <div class="card"><h3>${T('Sicherheitsnummer')}</h3><p class="small">${T('Vergleicht diese Zahlen auf beiden Handys – oder scannt euch gegenseitig. Stimmen sie, liest niemand mit.')}</p><div class="safety">${sn.map(x => `<span>${x}</span>`).join('')}</div>
   <p>${c.verified ? `<span class="pill ok">✔ ${T('bestätigt')}</span>` : c.keyChanged ? `<span class="pill warn">${T('Schlüssel hat sich geändert')}</span>` : `<span class="pill warn">${T('noch nicht bestätigt')}</span>`}</p>
@@ -932,43 +966,44 @@ async function contactPage(id) {
   p.onclick = async e => {
     const a = e.target.closest('[data-a]'); if (!a) return;
     if (a.dataset.a === 'scan') { p.remove(); scanContact(c.id); }
-    if (a.dataset.a === 'ok') { c.verified = true; c.keyChanged = false; await DB.put('contacts', c); p.remove(); contactPage(id); toast('✔ ' + T('Bestätigt')); }
-    if (a.dataset.a === 'name') { const n = await prompt2(T('Umbenennen'), T('Name, den nur du siehst'), c.alias || c.name); if (n !== null) { c.alias = n.trim() || null; await DB.put('contacts', c); p.remove(); renderList(); if (S.cur) openChat(S.cur); } }
+    if (a.dataset.a === 'ok') { c.verified = true; c.qr = 1; c.keyChanged = false; await DB.put('contacts', c); await meldeKontakt(c); p.remove(); contactPage(id); toast('✔ ' + T('Bestätigt')); }
+    if (a.dataset.a === 'name') { const n = await prompt2(T('Umbenennen'), T('Name, den nur du siehst'), c.alias || c.name); if (n !== null) { c.alias = n.trim() || null; await DB.put('contacts', c); await meldeKontakt(c); p.remove(); renderList(); if (S.cur) openChat(S.cur); } }
     if (a.dataset.a === 'exp') { p.remove(); expPicker(S.chats.get('c:' + id)); }
-    if (a.dataset.a === 'del') { if (!await ask(T('Kontakt löschen?'), T('Chat, Fotos und Schlüssel dieses Kontakts werden auf diesem Gerät gelöscht.'), T('Löschen'), true)) return; await deleteChat('c:' + id); if (![...S.chats.values()].some(ch => ch.type === 'g' && (ch.members || []).includes(id))) { S.byHint.delete(c.hint); S.contacts.delete(id); await DB.del('contacts', id); } else { c.via = 'gruppe'; await DB.put('contacts', c); } p.remove(); closeChat(); }
+    if (a.dataset.a === 'del') { if (!await ask(T('Kontakt löschen?'), T('Chat, Fotos und Schlüssel dieses Kontakts werden auf diesem Gerät gelöscht.'), T('Löschen'), true)) return; await anMich({ k: 'kw', c: 'c:' + id }); await kontaktLoeschen(id); p.remove(); closeChat(); }
   };
 }
 async function groupPage(id) {
-  const ch = S.chats.get(id); const amAdmin = ch.admin === S.me.box && !ch.left;
-  const p = page(ch.name, `<div style="text-align:center;padding:20px"><div class="av" style="width:96px;height:96px;margin:0 auto;background:#5e5e5e">${ico('group', 'style="width:48px;height:48px"')}</div><h2 style="margin:10px 0 2px">${esc(ch.name)}</h2><div class="small">${T('{0} Mitglieder', (ch.members || []).length)}</div></div>
-  <div class="card"><h3>${T('Mitglieder')}</h3>${(ch.members || []).map(b => { const c = S.contacts.get(b); return `<div class="row" data-m="${esc(b)}" style="padding:8px 0">${avatar('c:' + b, cName(b), 's')}<div class="mid" style="border:0"><div class="nm">${esc(cName(b))}${b === ch.admin ? ' <span class="pill">Admin</span>' : ''}</div><div class="small">${b === S.me.box ? '' : c && c.verified ? '✔ ' + T('bestätigt') : T('nicht selbst bestätigt')}</div></div>${amAdmin && b !== S.me.box ? `<button class="ib" data-rm="${esc(b)}" style="color:var(--danger)">${ico('x')}</button>` : ''}</div>`; }).join('')}
+  const ch = S.chats.get(id); const amAdmin = istIch(ch.admin) && !ch.left, wer = mitglieder(ch), chef = istIch(ch.admin) ? S.me.box : person(ch.admin);
+  const p = page(ch.name, `<div style="text-align:center;padding:20px"><div class="av" style="width:96px;height:96px;margin:0 auto;background:#5e5e5e">${ico('group', 'style="width:48px;height:48px"')}</div><h2 style="margin:10px 0 2px">${esc(ch.name)}</h2><div class="small">${T('{0} Mitglieder', wer.length)}</div></div>
+  <div class="card"><h3>${T('Mitglieder')}</h3>${wer.map(b => { const c = S.contacts.get(b); return `<div class="row" data-m="${esc(b)}" style="padding:8px 0">${avatar('c:' + b, cName(b), 's')}<div class="mid" style="border:0"><div class="nm">${esc(cName(b))}${b === chef ? ' <span class="pill">Admin</span>' : ''}</div><div class="small">${b === S.me.box ? '' : c && c.verified ? '✔ ' + T('bestätigt') : T('nicht selbst bestätigt')}</div></div>${amAdmin && b !== S.me.box ? `<button class="ib" data-rm="${esc(b)}" style="color:var(--danger)">${ico('x')}</button>` : ''}</div>`; }).join('')}
   ${amAdmin ? `<button class="mi" data-a="add">${ico('plus')} ${T('Mitglieder hinzufügen')}</button><button class="mi" data-a="name">${ico('edit')} ${T('Gruppe umbenennen')}</button>` : ''}</div>
   <div class="card"><button class="mi" data-a="exp">${ico('timer')} ${T('Selbstlöschende Nachrichten')}</button>${ch.left ? `<button class="mi dan" data-a="del">${ico('trash')} ${T('Gruppe löschen')}</button>` : `<button class="mi dan" data-a="leave">${ico('out')} ${T('Gruppe verlassen')}</button>`}</div>
   <p class="small" style="padding:0 16px">${T('Mitglieder, die du nicht selbst gescannt hast, kennst du über den Admin der Gruppe. Für volle Sicherheit: Sicherheitsnummer vergleichen (auf das Mitglied tippen).')}</p>`);
   p.onclick = async e => {
-    const rm = e.target.closest('[data-rm]'); if (rm) { e.stopPropagation(); if (!await ask(T('Entfernen?'), T('{0} aus der Gruppe entfernen?', esc(cName(rm.dataset.rm))), T('Entfernen'), true)) return; const old = recipients(ch); ch.members = ch.members.filter(b => b !== rm.dataset.rm); await saveChat(ch); await sendObj(old, groupWire(ch)); await sysMsg(ch, T('Du hast {0} entfernt.', cName(rm.dataset.rm))); p.remove(); groupPage(id); return; }
+    const rm = e.target.closest('[data-rm]'); if (rm) { e.stopPropagation(); if (!await ask(T('Entfernen?'), T('{0} aus der Gruppe entfernen?', esc(cName(rm.dataset.rm))), T('Entfernen'), true)) return; const old = recipients(ch); ch.members = ch.members.filter(b => person(b) !== rm.dataset.rm); await saveChat(ch); await meldeGruppe(ch); await sendObj(old, groupWire(ch), null, ichIn(ch)); await sysMsg(ch, T('Du hast {0} entfernt.', cName(rm.dataset.rm))); p.remove(); groupPage(id); return; }
     const mm = e.target.closest('[data-m]'); if (mm && mm.dataset.m !== S.me.box) { contactPage(mm.dataset.m); return; }
     const a = e.target.closest('[data-a]'); if (!a) return;
     if (a.dataset.a === 'add') { p.remove(); groupPicker(ch); }
-    if (a.dataset.a === 'name') { const n = await prompt2(T('Gruppe umbenennen'), T('Name'), ch.name); if (n && n.trim()) { ch.name = n.trim().slice(0, 60); await saveChat(ch); await sendObj(recipients(ch), groupWire(ch)); p.remove(); openChat(id); } }
+    if (a.dataset.a === 'name') { const n = await prompt2(T('Gruppe umbenennen'), T('Name'), ch.name); if (n && n.trim()) { ch.name = n.trim().slice(0, 60); await saveChat(ch); await meldeGruppe(ch); await anAlle(ch, groupWire(ch)); p.remove(); openChat(id); } }
     if (a.dataset.a === 'exp') { p.remove(); expPicker(ch); }
-    if (a.dataset.a === 'leave') { if (!await ask(T('Gruppe verlassen?'), T('Du bekommst danach keine Nachrichten dieser Gruppe mehr.'), T('Verlassen'), true)) return; await sendObj(recipients(ch), { t: 'gl', g: id.slice(2) }); ch.left = true; ch.members = ch.members.filter(b => b !== S.me.box); await saveChat(ch); await sysMsg(ch, T('Du hast die Gruppe verlassen.')); p.remove(); openChat(id); }
-    if (a.dataset.a === 'del') { await deleteChat(id); p.remove(); closeChat(); }
+    if (a.dataset.a === 'leave') { if (!await ask(T('Gruppe verlassen?'), T('Du bekommst danach keine Nachrichten dieser Gruppe mehr.'), T('Verlassen'), true)) return; await anMich({ k: 'gl', c: id }); await anAlle(ch, { t: 'gl', g: id.slice(2) }); ch.left = true; ch.members = ch.members.filter(b => !istIch(b)); await saveChat(ch); await sysMsg(ch, T('Du hast die Gruppe verlassen.')); p.remove(); openChat(id); }
+    if (a.dataset.a === 'del') { await anMich({ k: 'kw', c: id }); await deleteChat(id); p.remove(); closeChat(); }
   };
 }
 function expPicker(ch) {
   const s = sheet(`<h2>${T('Selbstlöschende Nachrichten')}</h2><p>${T('Neue Nachrichten in diesem Chat verschwinden nach der gewählten Zeit – bei allen.')}</p>${EXP.map(([v, n]) => `<label class="chk"><input type="radio" name="ex" value="${v}" ${ch.exp === v ? 'checked' : ''}> ${T(n)}</label>`).join('')}<button class="btn" data-ok>${T('Speichern')}</button>`);
-  s.querySelector('[data-ok]').onclick = async () => { const v = +s.querySelector('input:checked').value; s.remove(); if (v === ch.exp) return; ch.exp = v; await saveChat(ch); const o = { t: 'set', e: v }; if (ch.type === 'g') o.g = ch.id.slice(2); await sendObj(recipients(ch), o); await sysMsg(ch, v ? T('Du hast selbstlöschende Nachrichten eingeschaltet ({0}).', expName(v)) : T('Du hast selbstlöschende Nachrichten ausgeschaltet.')); openChat(ch.id); };
+  s.querySelector('[data-ok]').onclick = async () => { const v = +s.querySelector('input:checked').value; s.remove(); if (v === ch.exp) return; ch.exp = v; const am = stempel(ch, 'expAm'); await saveChat(ch); const o = { t: 'set', e: v }; if (ch.type === 'g') o.g = ch.id.slice(2); await anMich({ k: 'set', c: ch.id, e: v, am }); await anAlle(ch, o); await sysMsg(ch, v ? T('Du hast selbstlöschende Nachrichten eingeschaltet ({0}).', expName(v)) : T('Du hast selbstlöschende Nachrichten ausgeschaltet.')); openChat(ch.id); };
 }
 async function deleteChat(id) { for (const m of await DB.byChat(id)) await wipeMsg(m, false, true); S.drawn = null; if (S.cur === id) renderMsgs(); const ch = S.chats.get(id); if (ch && ch.type === 'c') { ch.last = null; ch.lastTs = 0; ch.unread = 0; ch.hidden = true; if (S.cur === id) $('#txt').value = ''; delete ch.entwurf; await saveChat(ch); } else { S.chats.delete(id); await DB.del('chats', id); } renderList(); }
+async function chatLeeren(id, bis) { for (const m of await DB.byChat(id)) if (m.ts <= bis + 60000) await wipeMsg(m, false, true); await vorschauNeu(id); if (S.cur === id) renderMsgs(); }
 function chatMenu() {
   const ch = S.chats.get(S.cur); if (!ch) return;
   const s = sheet(`<button class="mi" data-a="info">${ico('info')} ${ch.type === 'g' ? T('Gruppen-Info') : T('Kontakt-Info und Sicherheitsnummer')}</button><button class="mi" data-a="exp">${ico('timer')} ${T('Selbstlöschende Nachrichten')}</button><button class="mi" data-a="pin">${ico('pin')} ${ch.pinned ? T('Nicht mehr anheften') : T('Chat anheften')}</button><button class="mi dan" data-a="clear">${ico('trash')} ${T('Chat leeren')}</button>`);
   s.onclick = async e => { const a = e.target.closest('[data-a]'); if (!a) return; s.remove(); const k = a.dataset.a;
     if (k === 'info') ch.type === 'g' ? groupPage(ch.id) : contactPage(ch.id.slice(2));
     if (k === 'exp') expPicker(ch);
-    if (k === 'pin') { ch.pinned = !ch.pinned; await saveChat(ch); renderList(); }
-    if (k === 'clear') { if (!await ask(T('Chat leeren?'), T('Alle Nachrichten und Fotos dieses Chats werden auf diesem Gerät gelöscht.'), T('Leeren'), true)) return; for (const m of await DB.byChat(ch.id)) await wipeMsg(m, false, true); await vorschauNeu(ch.id); renderMsgs(); }
+    if (k === 'pin') { ch.pinned = !ch.pinned; const am = stempel(ch, 'pinAm'); await saveChat(ch); await anMich({ k: 'cm', c: ch.id, p: ch.pinned ? 1 : 0, am }); renderList(); }
+    if (k === 'clear') { if (!await ask(T('Chat leeren?'), T('Alle Nachrichten und Fotos dieses Chats werden auf diesem Gerät gelöscht.'), T('Leeren'), true)) return; const bis = Date.now(); await anMich({ k: 'leer', c: ch.id, bis }); await chatLeeren(ch.id, bis); }
   };
 }
 function msgMenu(el, x, y) {
@@ -984,14 +1019,14 @@ function msgMenu(el, x, y) {
     const off = e => { if (!d.contains(e.target)) { d.remove(); document.removeEventListener('pointerdown', off, true); } }; setTimeout(() => document.addEventListener('pointerdown', off, true), 10);
     d.onclick = async e => {
       const em = e.target.closest('[data-e]'), a = e.target.closest('[data-a]'); d.remove(); const ch = S.chats.get(m.chat);
-      if (em) { const v = myR === em.dataset.e ? '' : em.dataset.e, n = await aendern(m.id, x => { if (x.del) return false; if (v) x.re.me = v; else delete x.re.me; }); if (!n) return; updMsg(n); const o = { t: 're', id: m.id, e: v }; if (ch.type === 'g') o.g = ch.id.slice(2); sendObj(recipients(ch), o); return; }
+      if (em) { const v = myR === em.dataset.e ? '' : em.dataset.e, n = await aendern(m.id, x => { if (x.del) return false; if (v) x.re.me = v; else delete x.re.me; stempel(x, 'reAm'); }); if (!n) return; updMsg(n); const o = { t: 're', id: m.id, e: v }; if (ch.type === 'g') o.g = ch.id.slice(2); await anMich({ k: 're', id: m.id, e: v, am: n.reAm }); anAlle(ch, o, null, m); return; }
       if (!a) return; const k = a.dataset.a;
       if (k === 'reply') setReply(m);
       if (k === 'copy') { try { await navigator.clipboard.writeText(m.x); toast(T('Kopiert')); } catch (e) { } }
       if (k === 'save') saveFiles(m);
       if (k === 'info') { const n = m.n || 1; sheet(`<h2>${T('Nachricht')}</h2><p>${T('Gesendet: {0}', new Date(m.ts).toLocaleString(LOC))}</p><p>${T('Zugestellt: {0} von {1}', m.dl.length, n)}${m.dl.length ? ' (' + m.dl.map(cName).map(esc).join(', ') + ')' : ''}</p><p>${T('Gelesen: {0} von {1}', m.rd.length, n)}${m.rd.length ? ' (' + m.rd.map(cName).map(esc).join(', ') + ')' : ''}</p><p class="small">${T('«Gelesen» erscheint nur, wenn die andere Seite Lesebestätigungen eingeschaltet hat.')}</p>`); }
-      if (k === 'delme') { await wipeMsg(m, false); await vorschauNeu(m.chat); }
-      if (k === 'delall') { if (!await ask(T('Für alle löschen?'), T('Die Nachricht wird bei allen ersetzt durch «gelöscht». Wer sie schon gesehen hat, hat sie gesehen.'), T('Löschen'), true)) return; const o = { t: 'del', id: m.id }; await wipeMsg(m, true); await vorschauNeu(m.chat); sendObj(recipients(ch), o); }
+      if (k === 'delme') { await anMich({ k: 'weg', ids: [m.id] }); await wipeMsg(m, false); await vorschauNeu(m.chat); }
+      if (k === 'delall') { if (!await ask(T('Für alle löschen?'), T('Die Nachricht wird bei allen ersetzt durch «gelöscht». Wer sie schon gesehen hat, hat sie gesehen.'), T('Löschen'), true)) return; const o = { t: 'del', id: m.id }; await wipeMsg(m, true); await vorschauNeu(m.chat); await anMich({ k: 'del', id: m.id }); anAlle(ch, o, null, m); }
     };
   });
 }
@@ -1160,16 +1195,18 @@ function settings() {
    <label class="chk"><input type="checkbox" data-k="notifyText" ${me.notifyText !== false ? 'checked' : ''}> ${T('Text in Benachrichtigungen zeigen')}</label>
    ${EMB ? '' : `<button class="mi" data-a="notif">${ico('bell')} ${T('Benachrichtigungen erlauben')}</button>`}</div>
   ${EMB ? '' : `<div class="card"><h3>${T('Passwort')}</h3><p class="small">${T('Damit bleiben deine Chats auf diesem Gerät verschlossen. Briefanger fragt bei jedem Öffnen danach.')}</p>${SCHLOSS.zu ? `<button class="mi" data-a="pwneu">${ico('key')} ${T('Passwort ändern')}</button><button class="mi" data-a="pwaus">${ico('x')} ${T('Passwort ausschalten')}</button>` : `<button class="mi" data-a="pwneu">${ico('lock')} ${T('Mit Passwort sperren')}</button>`}</div>`}
+  ${geraeteKarte()}
   <div class="card"><h3>${T('Sicherung')}</h3><p class="small">${T('Wichtig auf dem iPhone: Safari kann Daten löschen. Sichere regelmässig – die Datei ist mit deinem Passwort verschlüsselt.')}</p>
    <button class="mi" data-a="export">${ico('save')} ${T('Sicherung erstellen')}</button><button class="mi" data-a="import">${ico('refresh')} ${T('Sicherung wiederherstellen')}</button></div>
   <div class="card"><h3>${T('Server')}${me.admin ? ' · ' + T('du bist Admin') : ''}</h3><p class="small mono">${esc(me.server)}</p><p class="small" id="srvState">${T('wird geprüft …')}</p>${me.admin ? `<button class="mi" data-a="stats">${ico('server')} ${T('Statistik (Admin)')}</button><button class="mi dan" data-a="rejoin">${ico('lock')} ${T('Neue Leute nur noch über mich')}</button>` : ''}</div>
   <div class="card"><h3>${T('Über')}</h3><p class="small">${APP_NAME} ${T('Version')} ${APP_VERSION} · ${T('gemeinfrei (The Unlicense)')}<br>${T('Verschlüsselung: ECDH P-256, HKDF-SHA-256, AES-GCM-256. Pakete auf feste Grössen aufgefüllt.')}</p>${EMB && EMB.guide ? `<button class="mi" data-a="guide">${ico('file')} ${esc(EMB.guide.text)}</button>` : ''}${EMB ? '' : `<button class="mi" data-a="update">${ico('refresh')} ${T('Nach Update suchen')}</button>`}<button class="mi dan" data-a="wipe">${ico('trash')} ${T('Alles auf diesem Gerät löschen')}</button></div>`);
   const ls = p.querySelector('#lang'); if (ls) ls.onchange = () => { try { localStorage.setItem('funkbox-lang', ls.value); } catch (e) { } location.reload(); };
   api('ping').then(j => { p.querySelector('#srvState').textContent = '✔ ' + T('erreichbar · Pakete werden nach {0} Tagen gelöscht', j.frist); }).catch(e => { p.querySelector('#srvState').textContent = '✖ ' + e.message; });
+  geraeteKarteBereit(p, () => { p.remove(); settings(); });
   p.onchange = async e => { const k = e.target.dataset.k; if (k) { me[k] = e.target.checked; await saveMe(); } };
   p.onclick = async e => {
     const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.a;
-    if (k === 'name') { const n = await prompt2(T('Dein Name'), T('So sehen dich neue Kontakte'), me.name); if (n && n.trim()) { me.name = n.trim().slice(0, 40); await saveMe(); await sendObj([...S.contacts.values()], { t: 'card', n: me.name }); publishCard(); p.remove(); settings(); } }
+    if (k === 'name') { const n = await prompt2(T('Dein Name'), T('So sehen dich neue Kontakte'), me.name); if (n && n.trim()) { me.name = n.trim().slice(0, 40); const am = stempel(me, 'nameAm'); await saveMe(); await anMich({ k: 'name', n: me.name, am }); await sendObj([...S.contacts.values()].filter(c => !c.fuer), { t: 'card', n: me.name }); publishCard(); p.remove(); settings(); } }
     if (k === 'qr') showMyQr();
     if (k === 'guide') EMB.guide.open();
     if (k === 'notif') { if (!('Notification' in window)) return toast(isIOS && !standalone() ? T('Zuerst zum Home-Bildschirm hinzufügen.') : T('Nicht möglich auf diesem Gerät.')); const r = await Notification.requestPermission(); toast(r === 'granted' ? T('Erlaubt. Hinweis: Ohne Push nur, solange die App offen ist.') : T('Nicht erlaubt.')); }
@@ -1184,7 +1221,7 @@ function settings() {
     if (k === 'stats') { try { const j = await api('stats', { h: { 'X-Admin': me.admin } }); sheet(`<h2>${T('Server-Statistik')}</h2><p>${T('Postfächer: {0} (aktiv in 30 Tagen: {1})', j.postfaecher, j.aktiv30)}</p><p>${T('Wartende Pakete: {0} ({1})', j.pakete, fmtSize(j.paketBytes))}</p><p>${T('Dateien: {0} ({1})', j.dateien, fmtSize(j.dateiBytes))}</p><p>${T('Frist: {0} Tage · frei: {1}', j.frist, j.frei ? fmtSize(j.frei) : '?')}</p><p class="small">${T('Inhalte sieht auch der Admin nicht.')}</p>`); } catch (e) { toast(e.message); } }
     if (k === 'rejoin') { if (!await ask(T('Neue Leute nur noch über dich?'), T('Ab jetzt können nur noch Personen beitreten, die <b>deinen</b> QR-Code scannen. Alle bestehenden Chats laufen normal weiter.'), T('Ja, so machen'), true)) return; const j = rid(24); try { await api('join', { method: 'POST', h: { 'X-Admin': me.admin }, body: j }); me.join = j; await saveMe(); if (EMB && EMB.onJoin) EMB.onJoin(j); toast(T('Erledigt: Neue Leute nur noch über dich.')); } catch (e) { toast(e.message); } }
     if (k === 'update') { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); toast(T('Geprüft. Neue Version wird beim nächsten Start aktiv.')); }
-    if (k === 'wipe') { if (!await ask(T('Alles löschen?'), T('Schlüssel, Kontakte, Chats und Fotos auf diesem Gerät werden gelöscht. Ohne Sicherung ist das endgültig.'), T('Alles löschen'), true)) return; allesWeg(); }
+    if (k === 'wipe') { if (!await ask(T('Alles löschen?'), T('Schlüssel, Kontakte, Chats und Fotos auf diesem Gerät werden gelöscht. Ohne Sicherung ist das endgültig.'), T('Alles löschen'), true)) return; if (mehrere()) { toast(T('Einen Moment …')); await geraetWeg(S.me.dev); } else if (EMB && EMB.geraetWeg) try { EMB.geraetWeg(S.me.dev); } catch (e) { } allesWeg(); }
   };
 }
 
@@ -1212,7 +1249,12 @@ async function importBackup(file) {
   /* Alles in einem Zug: Reicht der Platz nicht, bleibt der alte Stand vollständig erhalten */
   const ST = ['kv', 'contacts', 'chats', 'msgs', 'files', 'out'], alt = S.me;
   try {
-    data.me.priv = await crypto.subtle.importKey('jwk', data.me.priv, EC, true, ['deriveBits']); S.me = data.me;
+    S.ruht = true;   /* bis zum Neuladen nichts mehr abholen */
+    const mich = data.me, andere = verlinkbar() ? (EMB.geraete || []).filter(g => g && !(alt && g.dev === alt.dev)) : [];
+    /* Das bisherige Postfach dieses Geräts bleibt als weitere Kennung, sonst gingen Nachrichten verloren, die noch dorthin kommen */
+    const raus = alt && !alt.neu && alt.box !== mich.box && !(mich.alias || []).some(k => k.box === alt.box) && (EMB || S.contacts.size) ? await Promise.all(kennungen().map(kennungRaus)) : [];
+    mich.priv = await crypto.subtle.importKey('jwk', mich.priv, EC, true, ['deriveBits']); mich.dev = 'g' + rid(9); for (const k of ['auf', 'will', 'neu', 'neuGer', 'dazu']) delete mich[k]; if (alt && alt.dev) { if (mich.ger) delete mich.ger[alt.dev]; mich.fort = [...(mich.fort || []), alt.dev].slice(-30); }
+    if (raus.length) mich.dazu = { ids: raus, an: [...S.contacts.keys()] }; if (andere.length) mich.will = Date.now(); S.me = mich;   /* läuft dasselbe Postfach noch auf einem anderen Gerät, melden sie sich an */
     for (const c of data.contacts) { const pk = await pairKeys(c.p); c.key = pk.key; c.hint = pk.hint; }
     const ein = [], dazu = async (st, v, k) => { ein.push([st, TRESOR.key ? await tresorZu(st, k === undefined ? v.id : k, v)() : v, k]); };
     await dazu('kv', data.me, 'me'); for (const c of data.contacts) await dazu('contacts', c); for (const ch of data.chats) await dazu('chats', ch); for (const m of data.msgs) await dazu('msgs', m);
@@ -1222,8 +1264,9 @@ async function importBackup(file) {
       const t = DB.db.transaction(ST, 'readwrite'); t.oncomplete = res; t.onerror = t.onabort = () => rej(t.error || new Error('abort')); const o = n => t.objectStore(n);
       ST.forEach(n => o(n).clear()); ein.forEach(([st, v, k]) => k === undefined ? o(st).put(v) : o(st).put(v, k)); if (sl) o('kv').put(sl, 'schloss'); if (TRESOR.key) o('kv').put({ v: 1, at: Date.now() }, 'tresor');
     });
-  } catch (e) { S.me = alt; console.warn(e); return toast(T('Wiederherstellen ging nicht, es wurde nichts geändert. Ist genug Speicherplatz frei?'), 6000); }
-  toast(T('Wiederhergestellt.')); setTimeout(() => location.reload(), 600);
+  } catch (e) { S.me = alt; S.ruht = false; console.warn(e); return toast(T('Wiederherstellen ging nicht, es wurde nichts geändert. Ist genug Speicherplatz frei?'), 6000); }
+  toast(T('Wiederhergestellt.')); if (alt && verlinkbar()) { S.me = alt; try { await (alt.neu ? postfachEnde(alt) : abmelden(alt.dev)); } catch (e) { console.warn('Briefanger', e); } }
+  setTimeout(() => location.reload(), 600);
 }
 
 /* ---------- Start (Onboarding) ---------- */
@@ -1233,16 +1276,16 @@ const pageUrl = s => String(s || '').replace(/([?&])fb(=[^&#]*)?(?=&|#|$)/, '$1'
 const teamCard = b => (EMB && Array.isArray(EMB.team) ? EMB.team.find(x => x && x.b === b) : null) || null;
 /* Teamkollegen aus David's APP als Kontakte übernehmen: Ihre Karten kommen verschlüsselt über den Abgleich der App */
 async function importTeam(cards) {
-  if (!S.me || !Array.isArray(cards)) return; if (EMB) EMB.team = cards; let any = false;
+  if (!S.me || !Array.isArray(cards)) return; if (EMB) EMB.team = cards; if (S.me.neu) return; let any = false;   /* neu: wartet noch auf das andere eigene Gerät */
   for (const card of cards) {
-    if (!card || typeof card.b !== 'string' || typeof card.p !== 'string' || typeof card.w !== 'string' || !/^https?:\/\//.test(card.s || '') || card.b === S.me.box) continue;
-    const had = S.contacts.get(card.b); if (had && had.p !== card.p) continue;
-    if (had && had.team && had.p === card.p && had.w === card.w && had.s === card.s && had.name === String(card.n || had.name).slice(0, 40)) continue;
+    if (!card || typeof card.b !== 'string' || typeof card.p !== 'string' || typeof card.w !== 'string' || !/^https?:\/\//.test(card.s || '') || istIch(card.b)) continue;
+    const had = S.contacts.get(card.b); if (had && (had.p !== card.p || (had.fuer && !had.ohne))) continue;   /* die Karte eines früheren Postfachs ist veraltet */
+    if (had && had.team && had.p === card.p && had.w === card.w && had.s === card.s && had.name === String(card.n || had.name).slice(0, 40)) { if (await teamStand(had, card, cards)) any = true; continue; }
     const c = await addContact(card, { verified: true, direct: true, noChat: true }); c.team = true; await DB.put('contacts', c);
     const ch = await ensureChat('c:' + c.id, { team: true }); if (!ch.team) { ch.team = true; await saveChat(ch); }
     if (had) await halloWeg(ch.id);
     if (!had) { c.known = false; await sendObj([c], { t: 'hello', c: myCard(), team: true }); c.known = true; await DB.put('contacts', c); }
-    any = true;
+    await teamStand(c, card, cards); any = true;
   }
   if (any) renderList();
 }
@@ -1254,7 +1297,7 @@ async function serverAbgleich() {
   const vor = S.me.nameApp || (S.me.name === 'Admin' ? 'Admin' : ''), umbenannt = !!EMB.name && EMB.name !== S.me.name && !!vor && S.me.name === vor;
   if (umbenannt) S.me.name = String(EMB.name).slice(0, 40); if (EMB.name && S.me.nameApp !== EMB.name) { S.me.nameApp = EMB.name; neu = true; }
   if (EMB.server && EMB.server !== S.me.server) {
-    S.me.server = EMB.server; S.me.lastSeq = 0; S.rereg = false; await saveMe();
+    for (const k of kennungen()) { k.server = EMB.server; k.lastSeq = 0; } S.rereg = null; S.kann = undefined; await saveMe();
     try { await poll(); } catch (e) { }   /* kennt der neue Server das Postfach nicht, meldet setNet es neu an */
     await sendObj([...S.contacts.values()].filter(c => c.known !== false), { t: 'card', n: S.me.name, s: S.me.server }); publishCard(); return;
   }
@@ -1267,8 +1310,8 @@ window.funkboxTeam = cards => S.ruht ? null : importTeam(cards);
 window.funkboxBack = () => { const o = OV[OV.length - 1]; if (o) { ovClose(o, false); return true; } if (S.cur) { closeChat(); return true; } return false; };
 window.funkboxOpen = id => { if (S.chats.has(id)) openChat(id); };
 /* Die App zeigt den Messenger wieder: offenen Chat als gelesen markieren */
-window.funkboxShown = async () => { if (S.ruht) return location.reload(); const ch = S.cur && S.chats.get(S.cur); if (ch && ch.unread) { entwurfMerken(); const id = S.cur; S.cur = null; await openChat(id); } };
-function publishCard() { if (EMB && EMB.onCard && S.me) try { EMB.onCard(myCard()); } catch (e) { } }
+window.funkboxShown = async () => { if (S.ruht) return location.reload(); if (!S.me) return; const ch = S.cur && S.chats.get(S.cur); if (ch && ch.unread) { entwurfMerken(); const id = S.cur; S.cur = null; await openChat(id); } };
+function publishCard() { if (EMB && EMB.onCard && S.me && !S.me.neu) try { EMB.onCard(myCard(), S.me.ersetzt || []); } catch (e) { } }
 /* In David's APP: kein Onboarding mit QR-Code, die App liefert Server, Name und Beitritts-Code */
 function embedStart() {
   const d = document.createElement('div'); d.className = 'onb'; d.id = 'onb'; S.onb = d;
@@ -1277,13 +1320,23 @@ function embedStart() {
   document.body.appendChild(d);
   if (!EMB.server) return msg(T('Noch kein Server'), T('Der Messenger läuft über die sync.php der App. Der Admin richtet sie unter Admin › Abgleich & Geräte ein.'));
   if (!EMB.join) return msg(T('Noch nicht eingerichtet'), T('Der Admin schaltet den Messenger unter Admin › Abgleich & Geräte › Messenger ein. Danach einmal abgleichen.'));
-  const go = async () => {
+  const andere = () => (EMB.geraete || []).filter(g => geraetOk(g));
+  const go = async (warten, ohne) => {   /* warten: Dieses Gerät übernimmt gleich die Nachrichten eines anderen eigenen Geräts. ohne: Das andere ist verloren */
     msg(T('Einen Moment …'), T('Dein Postfach wird eingerichtet.'));
-    try { const reg = await register(EMB.server, EMB.join); await makeMe(EMB.name || T('Ich'), EMB.server, EMB.join, reg); await boot(); publishCard(); importTeam(EMB.team || []); }
-    catch (e) { msg(T('Das hat nicht geklappt'), esc(e.status === 403 ? T('Der Beitritts-Code gilt nicht mehr. Bitte zuerst abgleichen.') : e.message), T('Nochmals versuchen')); }
+    try {
+      const reg = await register(EMB.server, EMB.join); await makeMe(EMB.name || T('Ich'), EMB.server, EMB.join, reg); if (warten || ohne) { S.me.neu = 1; await saveMe(); }
+      await boot(); if (warten) { if (!await verbinden()) geraetZeigen(); } else if (ohne) await neuBeginnen(); else { publishCard(); importTeam(EMB.team || []); }
+    } catch (e) { msg(T('Das hat nicht geklappt'), esc(e.status === 403 ? T('Der Beitritts-Code gilt nicht mehr. Bitte zuerst abgleichen.') : e.message), T('Nochmals versuchen')); }
   };
-  d.onclick = e => { if (e.target.closest('[data-a=go]')) go(); };
-  go();
+  const start = async () => {
+    if (!istAus() && EMB.abgeglichen) { msg(T('Einen Moment …'), T('Dein Postfach wird eingerichtet.')); await EMB.abgeglichen(); }   /* neues Gerät: zuerst wissen, ob es schon andere eigene gibt */
+    if (istAus()) { msg(T('Briefanger ist auf diesem Gerät ausgeschaltet.'), T('Deine Nachrichten siehst du auf deinem anderen Gerät.'), T('Einschalten')); d.querySelector('[data-a=go]').dataset.a = 'an'; return; }
+    const l = andere(); if (!l.length || await serverKann() === false) return go();
+    msg(T('Deine Nachrichten auch hier?'), T('Du benutzt Briefanger schon auf einem anderen Gerät: {0}. Hier erscheinen dann dieselben Nachrichten.', `<b>${esc(geraetNamen(l))}</b>`), T('Ja, auch hier'));
+    d.querySelector('[data-a=go]').dataset.a = 'ja'; d.querySelector('.deck').insertAdjacentHTML('beforeend', `<button class="btn sec" data-a="aus">${T('Nicht auf diesem Gerät')}</button><button class="btn sec" data-a="neu">${T('Das andere Gerät gibt es nicht mehr')}</button>`);
+  };
+  d.onclick = async e => { const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.a; if (k === 'go') go(); if (k === 'ja') go(true); if (k === 'aus') { setzAus(true); start(); } if (k === 'an') { setzAus(false); start(); } if (k === 'neu' && await ohneFrage()) go(false, true); };
+  start();
 }
 /* ---------- Nur ein Fenster auf einmal ----------
    Zwei offene Fenster derselben Person würden sich gegenseitig Nachrichten wegholen und alte Stände zurückschreiben (neue Kontakte, Gruppen).
@@ -1417,16 +1470,20 @@ function loop() {
   if (now - lastPoll >= iv && S.me && !S.ruht) { lastPoll = now; poll(); }
 }
 async function cleanup() {
+  if (S.me && !S.ruht) { geraetZeigen(); if (Date.now() - (S.sagUhr || 0) > 3600000) { S.sagUhr = Date.now(); sagFaellig().catch(e => console.warn('Briefanger', e)); } }
   if (S.ruht) return;
   const now = Date.now();
   for (const ch of S.chats.values()) { if (!ch.exp && !ch.hadExp) continue; ch.hadExp = true; let weg = false; for (const m of await DB.byChat(ch.id)) if (m.exp && m.exp < now) { await wipeMsg(m, false, true); weg = true; } if (weg) { await vorschauNeu(ch.id); if (S.cur === ch.id) renderMsgs(); } }
 }
 async function boot() {
   if (S.onb) { S.onb.remove(); S.onb = null; }
-  for (const c of await DB.all('contacts')) { S.contacts.set(c.id, c); S.byHint.set(c.hint, c); }
+  if (!S.me.dev) { S.me.dev = 'g' + rid(9); await saveMe(); }
+  for (const c of await DB.all('contacts')) S.contacts.set(c.id, c);
+  if ((S.me.alias || []).length) await schluesselNeu(); else { for (const c of S.contacts.values()) S.byHint.set(c.hint, { c, key: c.key, b: S.me.box }); if (verlinkbar()) await selbstPaar(S.me); }
   for (const ch of await DB.all('chats')) S.chats.set(ch.id, ch);
   S.pendingUp = new Set((await DB.roh('msgs')).filter(m => m.up).map(m => m.id));
-  wireUi(); renderList(); updSendBtn(); badge(); if (EMB) { publishCard(); importTeam(EMB.team || []); window.funkboxServer(); }
+  wireUi(); renderList(); updSendBtn(); badge(); if (S.me.dazu) { const l = S.me.dazu; delete S.me.dazu; await uebernehmen(l.ids, S.me.ger, [], l.an).catch(e => console.warn('Briefanger', e)); }
+  if (EMB) { publishCard(); importTeam(EMB.team || []); window.funkboxServer(); geraeteStart().catch(e => console.warn('Briefanger', e)); }
   setInterval(loop, 1000); setInterval(cleanup, 30000); poll(); cleanup(); setTimeout(() => tresorUmzug().catch(e => console.warn('Briefanger', e)), 4000);
 }
 /* Feste Texte aus index.html übersetzen */

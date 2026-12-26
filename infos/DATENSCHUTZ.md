@@ -9,6 +9,8 @@ Deine Eingaben: Kunden, Aufträge, Termine, Rechnungen, Belege, E-Mails, Zeiten 
 
 Wer ohne die App eingeladen ist, nutzt Briefanger als Seite im Browser. Mit einem Passwort liegen die Unterhaltungen auch dort verschlüsselt; ohne Passwort schützt sie nur die Bildschirmsperre des Geräts.
 
+Nutzt du Briefanger auf mehreren eigenen Geräten, tauschen sie den Verlauf verschlüsselt über deinen Webspace aus. Ein neues Gerät kommt nur mit deinem Passwort dazu.
+
 ## Wann die App ins Internet geht
 Von sich aus sendet die App nichts an den Herausgeber. Verbindungen entstehen nur für Funktionen, die du einschaltest oder antippst:
 
@@ -56,6 +58,8 @@ Applies to David’s APP on Android, Windows, Mac and in the browser · as of 26
 What you enter: customers, orders, appointments, invoices, receipts, emails, working hours and photos. It is stored encrypted (AES-GCM) on your device. Only you hold the key: your password and your recovery code. Backup files and the conversations in the messenger Briefanger are encrypted too. On Android, Windows and Mac the app keeps a second copy, encrypted in the same way, in its own folder in case the system deletes the data when the storage is almost full.
 
 People invited without the app use Briefanger as a page in the browser. With a password, the conversations are kept encrypted there too; without one, only the device’s screen lock protects them.
+
+If you use Briefanger on several devices of your own, they exchange the history encrypted through your web space. A new device can only be added with your password.
 
 ## When the app uses the internet
 The app never sends anything to the publisher on its own. Connections are made only for functions you switch on or tap:

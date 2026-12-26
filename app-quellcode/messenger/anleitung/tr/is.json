@@ -133,5 +133,12 @@
  "tagD6": "Dags daglega, síða 6",
  "b3P3": "<b>Lykilorð (valfrjálst)</b>: Þannig haldast spjöllin þín læst á þessu tæki. Briefanger spyr um það í hvert sinn sem opnað er.",
  "tr7": "Opið í öðrum glugga",
- "tr7d": "Briefanger keyrir alltaf aðeins í einum glugga svo að engin skilaboð tapist. <b>Halda áfram hér</b>."
+ "tr7d": "Briefanger keyrir alltaf aðeins í einum glugga svo að engin skilaboð tapist. <b>Halda áfram hér</b>.",
+ "mgH": "Í síma og tölvu",
+ "mgP1": "Notar þú David’s APP líka á öðru tæki? Opnaðu <b>Briefanger</b> þar og ýttu á <b>Já, líka hér</b>. Eftir það eru sömu skilaboð á báðum og hinir sjá þig aðeins einu sinni.",
+ "mgP2": "Í fyrsta skipti þarf appið líka að vera opið stutta stund á fyrra tækinu. Kannski biður það um lykilorðið þitt: þannig getur enginn annar sótt skilaboðin þín.",
+ "mgP3": "Er tæki horfið? Neðst <b>Stillingar</b>, síðan <b>Tækin mín</b>: þar fjarlægir þú það.",
+ "d_myPhone": "síminn þinn",
+ "d_myPc": "tölvan þín",
+ "d_same": "sömu skilaboð"
 }

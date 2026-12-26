@@ -133,5 +133,12 @@
  "tagD6": "Günlük kullanım, sayfa 6",
  "b3P3": "<b>Şifre (isteğe bağlı)</b>: Böylece sohbetlerin bu cihazda kilitli kalır. Briefanger her açılışta şifreyi sorar.",
  "tr7": "Başka bir pencerede açık",
- "tr7d": "Hiçbir mesaj kaybolmasın diye Briefanger her zaman yalnızca tek pencerede çalışır. <b>Burada devam et</b>."
+ "tr7d": "Hiçbir mesaj kaybolmasın diye Briefanger her zaman yalnızca tek pencerede çalışır. <b>Burada devam et</b>.",
+ "mgH": "Telefonda ve bilgisayarda",
+ "mgP1": "David’s APP’i ikinci bir cihazda da mı kullanıyorsun? Orada <b>Briefanger</b>’i aç ve <b>Evet, burada da</b> seçeneğine dokun. Ondan sonra ikisinde de aynı mesajlar olur, diğerleri de seni yalnızca bir kez görür.",
+ "mgP2": "İlk seferde uygulamanın önceki cihazda da kısa süre açık olması gerekir. Belki şifreni sorar: Böylece mesajlarını başka kimse alamaz.",
+ "mgP3": "Bir cihaz artık yok mu? Altta <b>Ayarlar</b>, sonra <b>Cihazlarım</b>: Onu orada kaldırırsın.",
+ "d_myPhone": "telefonun",
+ "d_myPc": "bilgisayarın",
+ "d_same": "aynı mesajlar"
 }

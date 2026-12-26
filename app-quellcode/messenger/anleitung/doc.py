@@ -71,12 +71,18 @@ def build(L):
 <div class="box"><h4>{t('andH')}</h4><p>{num(1)} {t('and1')}</p><p class="sm">{t('andAlt')}</p><p>{num(2)} {t('and2')}</p></div><p class="sm">{t('why')}</p>'''
     pages.append(page('gr', hd('partB', 'forAll', 'g'), step(1, 'b1H', P('b1P'), 'g') + step(2, 'b2H', f'<div class="row in">{ph("b_ios", 180)}<div>{ios}</div></div>', 'g'), t('f_user'), 4))
     pages.append(page('gr', hd('partB', 'forAll', 'g'), f'<div class="row">{ph("b_name")}{step(3, "b3H", P("b3P1", "b3P2", "b3P3") + f"<div class=box>{t('b3box')}</div>", "g")}</div><div class="row">{ph("b_chat")}{step(4, "b4H", P("b4P1", "b4P2"), "g")}</div>', t('f_user'), 5))
+    # Handy und Computer derselben Person: ein Postfach auf dem Server, zwei Geräte
+    mgr = f'''<svg viewBox="0 0 640 118" width="88%" style="display:block;margin:6px auto 8px"><g fill="none" stroke="#1a1a1a" stroke-width="1.6"><rect x="86" y="10" width="44" height="78" rx="8"/><path d="M101 80h14"/>
+<rect x="286" y="22" width="68" height="50" rx="6" stroke-dasharray="5 4"/><path d="M298 38h44M298 50h44" stroke-width="1.2"/><rect x="484" y="16" width="96" height="58" rx="6"/><path d="M470 86h124M518 74l-4 12M546 74l4 12"/>
+<g stroke="#1684e8"><path d="M144 48H272M368 48H470"/><path d="M152 42l-9 6 9 6M264 42l9 6-9 6M376 42l-9 6 9 6M462 42l9 6-9 6"/></g><g stroke="#1684e8" stroke-width="1.4"><path d="M95 30h26M95 40h18M95 50h22"/><path d="M500 32h42M500 42h30M500 52h36"/></g></g>
+<g font-size="11" text-anchor="middle"><text x="108" y="106" font-weight="700">{t('d_myPhone')}</text><text x="532" y="106" font-weight="700">{t('d_myPc')}</text><text x="320" y="90" font-weight="700" direction="ltr">sync.php</text><text x="320" y="12" fill="#777">{t('d_same')}</text></g></svg>'''
     # 6 Alltag
     pages.append(page('gr', hd(None, 'daily1'), f'<div class="row">{ph("c_cam", 142)}<div class="sb">{ih("cam", "camH")}{P("camP")}{UL("cam1", "cam2", "cam3")}{P("camP2")}</div></div>'
         f'<div class="row">{ph("c_attach", 142)}<div class="sb">{ih("plus", "attH")}{P("attP")}{UL("att1", "att3")}{P("attP2")}</div></div>'
         f'<div class="row">{ph("c_voice", 142)}<div class="sb">{ih("mic", "voiceH")}{P("voiceP")}</div></div>', t('f_daily'), 6))
     pages.append(page('gr', hd(None, 'daily2'), f'<div class="row">{ph("d_new", 142)}<div class="sb">{ih("group", "newH")}{P("newP")}{UL("new1", "new2", "new3")}{ih("reply", "repH")}{P("repP1", "repP2")}</div></div>'
-        f'<div class="row">{ph("d_safety", 142)}<div class="sb">{ih("shield", "safeH")}{P("safeP1", "safeP2")}</div></div>', t('f_daily'), 7))
+        f'<div class="row">{ph("d_safety", 142)}<div class="sb">{ih("shield", "safeH")}{P("safeP1", "safeP2")}</div></div>'
+        + f'<div class="mg">{ih("group", "mgH")}{P("mgP1")}{mgr}{P("mgP2", "mgP3")}</div>', t('f_daily'), 7))
     tk = ''.join(f'<tr><td class="s s{i - 1}"><b>{t("tk%d" % i)}</b></td><td>{t("tk%dd" % i)}</td></tr>' for i in range(1, 5))
     trb = ''.join(f'<tr><td><b>{t("tr%d" % i)}</b></td><td>{t("tr%dd" % i)}</td></tr>' for i in range(1, 8))
     pages.append(page('gr', hd(None, 'stay'), f'<div class="row">{ph("e_settings", 142)}<div class="sb">{ih("save", "bakH")}{P("bakP1", "bakP2")}{ih("chat", "ticksH")}<table>{tk}</table></div></div>'

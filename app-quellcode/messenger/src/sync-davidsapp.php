@@ -1,5 +1,5 @@
 <?php
-/* David’s APP: sync.php, Version 9 – Abgleich der App, Messenger (Briefanger), Eingang von Webseite und Shop,
+/* David’s APP: sync.php, Version 10 – Abgleich der App, Messenger (Briefanger), Eingang von Webseite und Shop,
    Online-Termine, E-Mail-Versand und Backup-Ablage in einer Datei.
    Gemeinfrei (The Unlicense). Diese Datei erzeugt die App (Admin › Abgleich & Geräte › «sync.php»).
 
@@ -40,6 +40,7 @@ $MAX_TEIL = 2 * 1048576;                  /* ein Teil einer Datei */
 $MAX_TEILE = 400;                         /* Teile pro Datei (also gut 400 MB) */
 $MAX_POSTFACH_MB = 300;                   /* höchstens so viel wartet in einem Postfach */
 $MAX_POSTFAECHER = 5000;
+$GERAET_TAGE = 60;                        /* ein eigenes Gerät, das so lange nicht mehr da war, hält keine Nachrichten mehr zurück */
 $NEU_PRO_TAG_UND_IP = 10;                 /* so viele neue Postfächer pro Tag und Internet-Anschluss */
 
 /* Messenger: «?fb» oder im Browser ohne «?a=…»; alles andere ist der Abgleich der App */
@@ -95,6 +96,7 @@ function kopf($name) { $k = 'HTTP_' . strtoupper(str_replace('-', '_', $name)); 
 function fp($code) { return hash('sha256', $code); }
 function istId($s) { return is_string($s) && preg_match('/^[A-Za-z0-9_-]{16,64}$/', $s); }
 function istCode($s) { return is_string($s) && strlen($s) >= 20 && strlen($s) <= 200; }
+function istGeraetId($g) { return is_string($g) && preg_match('/^[a-z][A-Za-z0-9_-]{6,40}$/', $g); }
 function istHash($s) { return is_string($s) && preg_match('/^[0-9a-f]{64}$/', $s); }
 function nein() { usleep(300000); fehler('zugang', 403, 'Kein Zugang.'); }
 function geheimLesen($datei) {   /* Datei beginnt mit einer PHP-Sperre, danach JSON */
@@ -128,7 +130,7 @@ function aufraeumen($ORDNER, $FRIST_TAGE) {
 aufraeumen($ORDNER, $FRIST_TAGE);
 
 /* ---------- öffentlich ---------- */
-if ($a === 'ping') antwort(['ok' => true, 'version' => 1, 'app' => true, 'eingerichtet' => $adminSoll !== '' && $joinSoll !== '', 'beitritt' => $joinSoll !== '', 'frist' => $FRIST_TAGE, 'zeit' => time()]);
+if ($a === 'ping') antwort(['ok' => true, 'version' => 1, 'app' => true, 'geraete' => 1, 'eingerichtet' => $adminSoll !== '' && $joinSoll !== '', 'beitritt' => $joinSoll !== '', 'frist' => $FRIST_TAGE, 'zeit' => time()]);
 
 /* ---------- Admin ---------- */
 if ($a === 'setup' && $post) {   /* In David's APP: einrichten nur mit dem Zugangscode der App (keine 3-Tage-Frist) */
@@ -189,6 +191,11 @@ if ($a === 'bget') {
 if ($a === 'bdone' && $post) {   /* «habe ich»: nach dem letzten Empfänger wird die Datei gelöscht */
   $id = isset($_GET['id']) ? (string)$_GET['id'] : ''; if (!istId($id) || strlen($id) < 24) fehler('anfrage', 400);
   $s = sperren($ORDNER); $mf = $ORDNER . '/dateien/' . $id . '.json'; $m = jsonLesen($mf);
+  /* Hat die Person mehrere Geräte (p = Kennzeichen der Person, n = wie viele), zählt sie erst als bedient, wenn alle die Datei haben */
+  $p = isset($_GET['p']) ? (string)$_GET['p'] : ''; $anz = isset($_GET['n']) ? (int)$_GET['n'] : 1;
+  if ($m && $anz > 1 && $anz <= 12 && preg_match('/^[0-9a-f]{16}$/', $p) && isset($_GET['g']) && istGeraetId($_GET['g'])) {
+    $m['p'][$p][(string)$_GET['g']] = 1; if (count($m['p'][$p]) < $anz) { jsonSchreiben($mf, $m); entsperren($s); antwort(['ok' => true]); } unset($m['p'][$p]);
+  }
   if ($m) { $m['dl'] = (int)$m['dl'] - 1; if ($m['dl'] <= 0) { @unlink($ORDNER . '/dateien/' . $id . '.bin'); @unlink($mf); } else jsonSchreiben($mf, $m); }
   entsperren($s); antwort(['ok' => true]);
 }
@@ -200,12 +207,53 @@ $bd = $ORDNER . '/boxen/' . $box;
 $meta = jsonLesen($bd . '/meta.json');
 function istBesitzer($meta) { $k = kopf('X-Key'); return $k !== '' && isset($meta['rh']) && hash_equals($meta['rh'], fp($k)); }
 
+/* Mehrere Geräte einer Person teilen sich ein Postfach (ab Version 10). Der Server merkt sich pro Gerät, bis wohin es abgeholt hat («b»), und wann es
+   zuletzt da war («z»). Ein Paket verschwindet erst, wenn jedes Gerät es hat. Ohne angemeldete Geräte gilt wie bisher: abgeholt heisst gelöscht. */
+function gAlle($meta) { return isset($meta['g']) && is_array($meta['g']) ? $meta['g'] : []; }
+function gAktiv($meta) { global $GERAET_TAGE; return array_filter(gAlle($meta), function ($x) use ($GERAET_TAGE) { return isset($x['z']) && $x['z'] > time() - $GERAET_TAGE * 86400; }); }
+function gWeg($bd, $meta) {   /* löschen, was alle aktiven Geräte haben */
+  $g = gAktiv($meta); if (!$g) return 0; $bis = min(array_map(function ($x) { return (int)$x['b']; }, $g)); $n = 0;
+  foreach (glob($bd . '/*.bin') ?: [] as $f) if ((int)basename($f, '.bin') <= $bis) { @unlink($f); $n++; }
+  return $n;
+}
+$dieses = isset($_GET['g']) && istGeraetId($_GET['g']) ? (string)$_GET['g'] : '';
+
+if ($a === 'geraet') {   /* eigene Geräte anmelden, abmelden, auflisten (nur Besitzer) */
+  if (!istBesitzer($meta)) nein();
+  if ($post) {
+    $j = json_decode((string)file_get_contents('php://input'), true); $g = is_array($j) && isset($j['g']) ? $j['g'] : '';
+    if (!istGeraetId($g)) fehler('anfrage', 400);
+    $s = sperren($ORDNER); $m2 = jsonLesen($bd . '/meta.json'); if ($m2) $meta = $m2; $alle = gAlle($meta);
+    $fort = isset($meta['gw']) && is_array($meta['gw']) ? $meta['gw'] : [];   /* entfernte Geräte: Sie erfahren es beim nächsten Abholen, auch Wochen später */
+    if (!empty($j['weg'])) { unset($alle[$g]); $fort[$g] = time(); arsort($fort); $meta['gw'] = array_slice($fort, 0, 30, true); }
+    elseif (isset($fort[$g])) { entsperren($s); fehler('entfernt', 409, 'Dieses Gerät wurde entfernt.'); }
+    else {
+      if (!isset($alle[$g])) { if (count($alle) >= 12) { uasort($alle, function ($x, $y) { return (int)$x['z'] - (int)$y['z']; }); $alle = array_slice($alle, 1, null, true); } $alle[$g] = ['b' => isset($j['bis']) ? max(0, min((int)$j['bis'], (int)$meta['n'])) : (int)$meta['n'], 'z' => time()]; }
+      else $alle[$g]['z'] = time();
+    }
+    $meta['g'] = $alle; if (!jsonSchreiben($bd . '/meta.json', $meta)) { entsperren($s); fehler('voll', 507, 'Der Server ist voll.'); }
+    gWeg($bd, $meta); entsperren($s);
+  }
+  $o = []; foreach (gAlle($meta) as $k => $x) $o[] = ['g' => $k, 'z' => (int)$x['z'], 'b' => (int)$x['b']];
+  antwort(['ok' => true, 'g' => $o]);
+}
+
+if ($a === 'ende' && $post) {   /* Postfach auflösen (nur Besitzer): Ein neues Gerät brauchte es nur, bis es das gemeinsame kannte */
+  if (!istBesitzer($meta)) nein();
+  $s = sperren($ORDNER); loeschen($bd); entsperren($s); antwort(['ok' => true]);
+}
 if ($a === 'put' && $post) {   /* Paket einwerfen: braucht den Einwurf-Schlüssel des Postfachs */
   $w = kopf('X-Write');
   if ($w === '' || !isset($meta['wh']) || !hash_equals($meta['wh'], fp($w))) nein();
   $daten = file_get_contents('php://input');
   if ($daten === false || strlen($daten) < 16 || strlen($daten) > $MAX_PAKET) fehler('groesse', 413, 'Das Paket ist zu gross.');
-  if (ordnerGroesse($bd) + strlen($daten) > $MAX_POSTFACH_MB * 1048576) fehler('voll', 507, 'Das Postfach ist voll.');
+  if (ordnerGroesse($bd) + strlen($daten) > $MAX_POSTFACH_MB * 1048576) {
+    /* Ein eigenes Gerät war lange weg und hält alles zurück: nicht länger auf es warten. Es erfährt beim nächsten Abholen, dass etwas fehlt, und holt es beim anderen Gerät */
+    $s = sperren($ORDNER); $m2 = jsonLesen($bd . '/meta.json'); if ($m2) $meta = $m2; $alle = gAlle($meta);
+    if (count($alle) > 1) { $max = max(array_map(function ($x) { return (int)$x['b']; }, $alle)); foreach ($alle as $k => $x) if ((int)$x['b'] < $max) { $alle[$k]['b'] = $max; $alle[$k]['v'] = 1; } $meta['g'] = $alle; if (jsonSchreiben($bd . '/meta.json', $meta)) gWeg($bd, $meta); }
+    entsperren($s);
+    if (ordnerGroesse($bd) + strlen($daten) > $MAX_POSTFACH_MB * 1048576) fehler('voll', 507, 'Das Postfach ist voll.');
+  }
   $s = sperren($ORDNER); $m2 = jsonLesen($bd . '/meta.json'); if ($m2) $meta = $m2;
   $seq = isset($meta['n']) ? (int)$meta['n'] : 0; foreach (glob($bd . '/*.bin') ?: [] as $f) $seq = max($seq, (int)basename($f, '.bin'));   /* nie eine wartende Nachricht überschreiben */
   $meta['n'] = ++$seq; $f = $bd . '/' . sprintf('%010d', $seq) . '.bin';
@@ -218,7 +266,16 @@ if ($a === 'put' && $post) {   /* Paket einwerfen: braucht den Einwurf-Schlüsse
 if ($a === 'poll') {   /* neue Pakete abholen (nur Besitzer) */
   if (!istBesitzer($meta)) nein();
   $nach = isset($_GET['nach']) ? max(0, (int)$_GET['nach']) : 0;
-  $n = (int)$meta['n'];
+  $n = (int)$meta['n']; $ger = $dieses !== '' && isset($meta['gw'][$dieses]) ? 3 : 0;   /* 0: Dieses Gerät ist nicht angemeldet · 1: angemeldet · 2: angemeldet, aber es fehlt vielleicht etwas · 3: entfernt */
+  if ($ger === 3) antwort(['n' => $n, 'm' => [], 'g' => 3, 'ga' => count(gAktiv($meta))]);
+  if ($dieses !== '' && isset(gAlle($meta)[$dieses])) {
+    $x = gAlle($meta)[$dieses]; $ger = !empty($x['v']) || (int)$x['z'] < time() - $GERAET_TAGE * 86400 ? 2 : 1;
+    if ($ger === 2 || $nach > (int)$x['b'] || (int)$x['z'] < time() - 600) {
+      $s = sperren($ORDNER); $m2 = jsonLesen($bd . '/meta.json');
+      if (isset($m2['g'][$dieses])) { $m2['g'][$dieses] = ['b' => max((int)$m2['g'][$dieses]['b'], min($nach, (int)$m2['n'])), 'z' => time()]; $m2['zuletzt'] = time(); if (jsonSchreiben($bd . '/meta.json', $m2)) { $meta = $m2; gWeg($bd, $m2); } }
+      entsperren($s);
+    }
+  }
   if (!isset($meta['zuletzt']) || $meta['zuletzt'] < time() - 600) { $s = sperren($ORDNER); $m2 = jsonLesen($bd . '/meta.json'); if (isset($m2['rh'])) { $m2['zuletzt'] = time(); jsonSchreiben($bd . '/meta.json', $m2); } entsperren($s); }
   $out = []; $summe = 0;
   if ($n > $nach || $nach === 0) {
@@ -229,12 +286,17 @@ if ($a === 'poll') {   /* neue Pakete abholen (nur Besitzer) */
       if (count($out) >= 100 || $summe > 4 * 1048576) break;
     }
   }
-  antwort(['n' => $n, 'm' => $out]);
+  antwort(['n' => $n, 'm' => $out, 'g' => $ger, 'ga' => count(gAktiv($meta))]);
 }
 
 if ($a === 'del' && $post) {   /* abgeholte Pakete löschen (nur Besitzer) */
   if (!istBesitzer($meta)) nein();
   $j = json_decode((string)file_get_contents('php://input'), true); $weg = 0;
+  if (gAlle($meta)) {   /* mehrere Geräte: nur merken, wie weit dieses ist; gelöscht wird, was alle haben */
+    $s = sperren($ORDNER); $m2 = jsonLesen($bd . '/meta.json'); if ($m2) $meta = $m2; $bis = is_array($j) && $j ? max(array_map('intval', array_slice($j, 0, 1000))) : 0;
+    if ($dieses !== '' && isset($meta['g'][$dieses]) && $bis > (int)$meta['g'][$dieses]['b']) { $meta['g'][$dieses]['b'] = min($bis, (int)$meta['n']); $meta['g'][$dieses]['z'] = time(); jsonSchreiben($bd . '/meta.json', $meta); }
+    $weg = gWeg($bd, $meta); entsperren($s); antwort(['ok' => true, 'weg' => $weg]);
+  }
   if (is_array($j)) foreach (array_slice($j, 0, 1000) as $seq) { $f = $bd . '/' . sprintf('%010d', (int)$seq) . '.bin'; if (file_exists($f)) { @unlink($f); $weg++; } }
   antwort(['ok' => true, 'weg' => $weg]);
 }
@@ -321,7 +383,7 @@ $geraeteDatei = $ORDNER . '/geraete.json';
 
 if ($a === 'ping') {
   geraetMerken($ORDNER, $gerat, []);
-  antwort(['ok' => true, 'version' => 2, 'sync' => 9, 'seq' => letzteSeq(jsonLesen($indexDatei)), 'zeit' => time()]);
+  antwort(['ok' => true, 'version' => 2, 'sync' => 10, 'seq' => letzteSeq(jsonLesen($indexDatei)), 'zeit' => time()]);
 }
 
 /* Webseite, Shop und E-Mail (ab Version 4) */

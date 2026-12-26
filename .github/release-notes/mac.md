@@ -1,3 +1,13 @@
+## Neu in 2.35.0: Briefanger auf Handy und Computer
+- **Dieselben Nachrichten auf allen eigenen Geräten:** Wer die App auf Handy, Tablet und Computer nutzt, hat in Briefanger jetzt überall denselben Verlauf, dieselben Gruppen und Fotos. Was auf einem Gerät gesendet, gelesen oder gelöscht ist, ist es auf allen.
+- **Jede Person nur noch einmal:** Bisher hatte jedes Gerät ein eigenes Postfach. Die anderen sahen dieselbe Person doppelt, und eine Nachricht kam nur auf einem Gerät an. Aus zwei Einträgen wird jetzt einer, mit allen Nachrichten.
+- **So geht es:** Auf dem zweiten Gerät Briefanger öffnen und auf «Ja, auch hier» tippen, dann die App auch auf dem ersten kurz öffnen. Gab es auf beiden schon eigene Chats, führt «Ja, verbinden» sie zusammen. Nichts geht verloren.
+- **Geschützt:** Ein Gerät kommt nur mit deinem Passwort dazu. Das bisherige Gerät meldet jedes neue. Unter Einstellungen › Meine Geräte stehen alle, und dort entfernst du sie auch.
+- **Handy verloren?** Auf dem neuen Gerät «Das andere Gerät gibt es nicht mehr» wählen. Die anderen sehen dich weiterhin nur einmal, und in ihrem Chat steht, dass du einen neuen Schlüssel hast.
+- **Sicherung:** Eine Briefanger-Sicherung einspielen geht auch, wenn mehrere Geräte im Spiel sind. Was seither dazukam, holt sich das Gerät bei den anderen.
+- **Anleitungen:** neuer Teil «Auf Handy und Computer» in der Anleitung zu Briefanger, in 32 Sprachen.
+- Die App in «Programme» ersetzen, die Daten bleiben. **Bitte einmal die neue sync.php hochladen** (Admin › Abgleich & Geräte): Ohne sie bleibt in Briefanger alles wie bisher. Der Abgleich läuft auch mit der alten und mit Geräten auf 2.26 bis 2.34.
+
 ## Neu in 2.34.0: Briefanger, richtige Mahnungen, weniger Fehlgriffe
 - **Der Messenger heisst jetzt Briefanger** (bisher «Breo»). Kontakte und Unterhaltungen bleiben. Die Fassung ohne David’s APP gibt es nicht mehr; wer eingeladen ist, öffnet Briefanger weiterhin im Browser.
 - **Passwort im Browser:** Eingeladene ohne die App, zum Beispiel mit einem iPhone, schützen ihre Chats jetzt mit einem Passwort. Dann liegen Nachrichten und Fotos auch dort verschlüsselt.

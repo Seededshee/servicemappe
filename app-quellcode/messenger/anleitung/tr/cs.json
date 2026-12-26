@@ -133,5 +133,12 @@
  "tagD6": "Běžné používání, strana 6",
  "b3P3": "<b>Heslo (nepovinné)</b>: Díky tomu zůstanou tvoje chaty na tomto zařízení zamčené. Briefanger se na heslo zeptá při každém otevření.",
  "tr7": "Otevřeno v jiném okně",
- "tr7d": "Briefanger běží vždy jen v jednom okně, aby se žádná zpráva neztratila. <b>Pokračovat zde</b>."
+ "tr7d": "Briefanger běží vždy jen v jednom okně, aby se žádná zpráva neztratila. <b>Pokračovat zde</b>.",
+ "mgH": "Na mobilu a počítači",
+ "mgP1": "Používáš David’s APP i na druhém zařízení? Otevři tam <b>Briefanger</b> a klepni na <b>Ano, i tady</b>. Potom jsou na obou stejné zprávy a ostatní tě vidí jen jednou.",
+ "mgP2": "Poprvé musí být aplikace chvíli otevřená i na dosavadním zařízení. Možná se zeptá na tvoje heslo: tak nikdo jiný nemůže tvoje zprávy získat.",
+ "mgP3": "Některé zařízení už nemáš? Dole <b>Nastavení</b>, potom <b>Moje zařízení</b>: tam ho odebereš.",
+ "d_myPhone": "tvůj mobil",
+ "d_myPc": "tvůj počítač",
+ "d_same": "stejné zprávy"
 }

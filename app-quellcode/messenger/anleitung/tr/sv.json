@@ -133,5 +133,12 @@
  "tagD6": "I vardagen, sida 6",
  "b3P3": "<b>Lösenord (valfritt)</b>: Så förblir dina chattar låsta på den här enheten. Briefanger frågar efter det varje gång du öppnar.",
  "tr7": "Öppet i ett annat fönster",
- "tr7d": "Briefanger körs alltid bara i ett fönster, så att inget meddelande går förlorat. <b>Fortsätt här</b>."
+ "tr7d": "Briefanger körs alltid bara i ett fönster, så att inget meddelande går förlorat. <b>Fortsätt här</b>.",
+ "mgH": "På mobil och dator",
+ "mgP1": "Använder du David’s APP även på en andra enhet? Öppna <b>Briefanger</b> där och tryck på <b>Ja, även här</b>. Sedan finns samma meddelanden på båda, och de andra ser dig bara en gång.",
+ "mgP2": "Första gången måste appen också vara öppen en kort stund på den tidigare enheten. Den kanske frågar efter ditt lösenord: då kan ingen annan hämta dina meddelanden.",
+ "mgP3": "Är en enhet borta? Längst ner <b>Inställningar</b>, sedan <b>Mina enheter</b>: där tar du bort den.",
+ "d_myPhone": "din mobil",
+ "d_myPc": "din dator",
+ "d_same": "samma meddelanden"
 }

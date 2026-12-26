@@ -133,5 +133,12 @@
  "tagD6": "Im Alltag, Seite 6",
  "b3P3": "<b>Passwort (freiwillig)</b>: Damit bleiben deine Chats auf diesem Gerät verschlossen. Briefanger fragt bei jedem Öffnen danach.",
  "tr7": "In einem anderen Fenster offen",
- "tr7d": "Briefanger läuft immer nur in einem Fenster, damit keine Nachricht verloren geht. <b>Hier weitermachen</b>."
+ "tr7d": "Briefanger läuft immer nur in einem Fenster, damit keine Nachricht verloren geht. <b>Hier weitermachen</b>.",
+ "mgH": "Auf Handy und Computer",
+ "mgP1": "Du nutzt David’s APP auch auf einem zweiten Gerät? Öffne dort <b>Briefanger</b> und tippe auf <b>Ja, auch hier</b>. Danach stehen auf beiden dieselben Nachrichten, und die anderen sehen dich nur einmal.",
+ "mgP2": "Beim ersten Mal muss die App auch auf dem bisherigen Gerät kurz offen sein. Vielleicht fragt sie nach deinem Passwort: So kann niemand sonst deine Nachrichten holen.",
+ "mgP3": "Ein Gerät ist weg? Unten <b>Einstellungen</b>, dann <b>Meine Geräte</b>: Dort entfernst du es.",
+ "d_myPhone": "dein Handy",
+ "d_myPc": "dein Computer",
+ "d_same": "dieselben Nachrichten"
 }

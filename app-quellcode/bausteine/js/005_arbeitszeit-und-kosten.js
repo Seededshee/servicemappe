@@ -350,7 +350,7 @@ var Sec={key:null,syncKey:null,expKey:null,teamRaw:null,
    auf denselben Stand. Reine Rechenfunktionen, ohne Zugriff auf Speicher oder Bildschirm (tests/mischen.mjs prüft sie). */
 var MI_OHNE={id:1,kind:1,updatedAt:1,dataChangedAt:1,createdAt:1,createdBy:1,createdByName:1,createdByKz:1,rxAt:1,rxUpd:1,rxFrom:1,deleted:1,_v:1};
 /* nicht mischen: verschlüsselt oder unterschrieben als Ganzes, oder unveränderlich */
-var MI_NICHT={konto:1,buchung:1,gjahr:1,bilkey:1,bilbeleg:1,protokoll:1,inhlog:1,inhlogkey:1,codes:1,aufnahme:1,appsperre:1,pdfdatei:1,grafikbild:1,fbxkarte:1,standard:1,_hold:1};
+var MI_NICHT={konto:1,buchung:1,gjahr:1,bilkey:1,bilbeleg:1,protokoll:1,inhlog:1,inhlogkey:1,codes:1,aufnahme:1,appsperre:1,pdfdatei:1,grafikbild:1,fbxkarte:1,fbxgeraet:1,standard:1,_hold:1};
 /* gehört immer zusammen */
 var MI_GANZ={'~':1,freigabe:1,sig:1,cred:1,abr:1,termin:1,apub:1,'v.grafik':1};
 var MI_MAX=120;

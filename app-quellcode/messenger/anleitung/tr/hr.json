@@ -133,5 +133,12 @@
  "tagD6": "Svakodnevno, stranica 6",
  "b3P3": "<b>Lozinka (neobavezno)</b>: Tako tvoji razgovori na ovom uređaju ostaju zaključani. Briefanger je traži pri svakom otvaranju.",
  "tr7": "Otvoreno u drugom prozoru",
- "tr7d": "Briefanger uvijek radi samo u jednom prozoru, da se nijedna poruka ne izgubi. <b>Nastavi ovdje</b>."
+ "tr7d": "Briefanger uvijek radi samo u jednom prozoru, da se nijedna poruka ne izgubi. <b>Nastavi ovdje</b>.",
+ "mgH": "Na mobitelu i računalu",
+ "mgP1": "Koristiš David’s APP i na drugom uređaju? Otvori tamo <b>Briefanger</b> i dodirni <b>Da, i ovdje</b>. Nakon toga na oba su iste poruke, a drugi te vide samo jednom.",
+ "mgP2": "Prvi put aplikacija mora nakratko biti otvorena i na dosadašnjem uređaju. Možda pita za tvoju lozinku: tako nitko drugi ne može dohvatiti tvoje poruke.",
+ "mgP3": "Uređaja više nema? Dolje <b>Postavke</b>, zatim <b>Moji uređaji</b>: tamo ga uklanjaš.",
+ "d_myPhone": "tvoj mobitel",
+ "d_myPc": "tvoje računalo",
+ "d_same": "iste poruke"
 }

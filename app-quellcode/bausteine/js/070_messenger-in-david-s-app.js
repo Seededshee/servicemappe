@@ -9,7 +9,7 @@
    Eingeladene ohne App (z. B. iPhone) nutzen die Seite der sync.php im Browser und kommen per QR-Code dazu. */
 var FBX_HTML=⟦jstext ../messenger/dist/briefanger-embed.html⟧;
 SRV_PHP=⟦jstext ../messenger/dist/sync-davidsapp.php⟧;   /* sync.php Version 3: Abgleich und Messenger in einer Datei */
-KINDS.fbxkarte=1;
+KINDS.fbxkarte=1;KINDS.fbxgeraet=1;
 I.msg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5.5h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4.5 3.5v-3.5h-1a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/></svg>';
 (function(){var i=NAVS_ALL.map(function(x){return x[0]}).indexOf('mail');NAVS_ALL.splice(i<0?NAVS_ALL.length:i+1,0,['msg','Briefanger','msg'])})();
 TITEL.msg='Briefanger';
@@ -20,12 +20,12 @@ function fbxCode(){var a=new Uint8Array(24);crypto.getRandomValues(a);return Arr
 /* Karten der Teamkollegen (nur aktive Benutzer, ohne mich) */
 /* Unter diesem Namen sehen mich die anderen: der Admin mit Vor- und Nachname statt «Admin» */
 function fbxName(){var n=userName();try{return anzeigeName(meId(),n)||n}catch(e){return n}}
-function fbxTeam(){var ids={};try{benutzer().forEach(function(u){if(!u.deleted)ids[u.id]=1})}catch(e){}
-  return recs('fbxkarte').filter(function(r){return r.card&&r.uid!==meId()&&(!Object.keys(ids).length||ids[r.uid])}).map(function(r){var c=JSON.parse(JSON.stringify(r.card));c.n=r.name||c.n;return c})}
-function fbxSaveCard(card){if(!card||!card.b||!Auth.user)return;var id='fbxk_'+meId(),r=Store.cases.get(id);
-  if(r&&!r.deleted&&r.card&&r.card.b===card.b&&r.card.p===card.p&&r.card.w===card.w&&r.card.s===card.s&&r.name===fbxName())return;
+function fbxTeam(){var ids={},v={};recs('fbxgeraet').forEach(function(r){v[r.uid]=1});try{benutzer().forEach(function(u){if(!u.deleted)ids[u.id]=1})}catch(e){}
+  return recs('fbxkarte').filter(function(r){return r.card&&r.uid!==meId()&&(!Object.keys(ids).length||ids[r.uid])}).map(function(r){var c=JSON.parse(JSON.stringify(r.card));c.n=r.name||c.n;c.u=r.uid;if(v[r.uid])c.v=1;if(r.alt)c.alt=r.alt;return c})}
+function fbxSaveCard(card,alt){if(!card||!card.b||!Auth.user)return;var id='fbxk_'+meId(),r=Store.cases.get(id),gleich=r&&!r.deleted&&r.card&&r.card.b===card.b,a=(alt&&alt.length?alt:gleich&&r.alt)||null;
+  if(gleich&&r.card.p===card.p&&r.card.w===card.w&&r.card.s===card.s&&r.name===fbxName()&&JSON.stringify(r.alt||null)===JSON.stringify(a))return;
   if(!r||r.deleted){var now=Date.now();r={id:id,kind:'fbxkarte',createdAt:now,updatedAt:now,dataChangedAt:now,createdBy:Auth.user.id,createdByName:Auth.user.name};Store.cases.set(id,r)}
-  r.uid=meId();r.name=fbxName();r.card=card;r.deleted=false;touch(r,{now:true})}
+  r.uid=meId();r.name=fbxName();r.card=card;if(a)r.alt=a;else delete r.alt;r.deleted=false;touch(r,{now:true})}
 function fbxVisible(){return !!(Auth.unlocked&&S.view==='home'&&S.tab==='msg'&&!$('#scrim'))}
 function fbxPlace(){var h=FBX.host;if(!h)return;var m=fbxVisible()&&document.querySelector('.shell-main .main');
   if(!m){h.style.visibility='hidden';h.style.pointerEvents='none';return}
@@ -47,7 +47,11 @@ function fbxStart(){
   window.FBX_EMBED={lang:lang,db:meId(),key:fbxSchluessel().catch(function(e){console.warn('Briefanger',e);return null}),name:fbxName(),server:fbxServer(),join:cf.join||'',admin:isAdmin()?(cf.admin||''):'',team:fbxTeam(),
     hidden:function(){return !fbxVisible()},
     theme:fbxThema,guide:{text:uiWort('Anleitung Messenger'),open:function(){fbxDocDialog()}},
-    onCard:function(c){try{fbxSaveCard(c)}catch(e){}},
+    /* 2.35: mehrere Geräte einer Person */
+    geraet:fbxGeraetName(),get geraete(){return fbxGeraete()},get meine(){var r=Store.cases.get('fbxk_'+meId());return r&&!r.deleted&&r.card||null},
+    onGeraet:function(g){try{fbxGeraetSpeichern(g)}catch(e){console.warn('Briefanger',e)}},geraetWeg:function(d){try{fbxGeraetWeg(d)}catch(e){console.warn('Briefanger',e)}},
+    beweis:fbxBeweis,pruefen:fbxPruefen,passwort:fbxPasswort,abgleichen:function(){try{srvAbgleich(true)}catch(e){}},abgeglichen:fbxAbgeglichen,
+    onCard:function(c,alt){try{fbxSaveCard(c,alt)}catch(e){}},
     onJoin:function(j){if(!isAdmin())return;var st=settings();st.fbx=Object.assign({},st.fbx||{},{join:j,am:Date.now()});saveSettings(st)},
     onUnread:function(n){if(FBX.unread!==n){FBX.unread=n;try{fbxBadge()}catch(e){}}},
     onNotify:function(t,x){if(!fbxVisible())toast(t+': '+x)},
@@ -55,14 +59,50 @@ function fbxStart(){
   var h=document.createElement('div');h.id='fbxHost';h.style.cssText='position:fixed;z-index:30;visibility:hidden;pointer-events:none;left:0;top:0;width:0;height:0';
   var f=document.createElement('iframe');f.title='Briefanger';f.setAttribute('allow','camera; microphone; clipboard-write; fullscreen');
   f.style.cssText='border:0;width:100%;height:100%;display:block';f.srcdoc=FBX_HTML;h.appendChild(f);document.body.appendChild(h);
-  FBX.host=h;FBX.frame=f;FBX.user=meId();FBX.lang=lang;FBX.sig=JSON.stringify(window.FBX_EMBED.team);fbxFarbe();fbxPlace()}
+  FBX.host=h;FBX.frame=f;FBX.user=meId();FBX.lang=lang;FBX.sig=JSON.stringify(window.FBX_EMBED.team);FBX.sigG=JSON.stringify(fbxGeraete());fbxFarbe();fbxPlace()}
 /* Neue Karten aus dem Abgleich an den Messenger geben */
-function fbxTick(){if(!Auth.unlocked){if(FBX.host)fbxDestroy();return}
+function fbxTick(){if(!Auth.unlocked){if(BEW.key)BEW={uid:'',salt:'',key:null};if(FBX.host)fbxDestroy();return}
   if(!FBX.host||FBX.user!==meId()){fbxStart();return}
   var cf=fbxConf()||{},E=window.FBX_EMBED,lang=(typeof uiLang==='function'&&uiLang())||'de';
   if(E&&((!E.join&&cf.join)||(!E.server&&fbxServer())||FBX.lang!==lang)){fbxDestroy();fbxStart();return}
   if(E){var sv=fbxServer(),neu=(cf.join&&E.join!==cf.join)||(sv&&E.server!==sv);if(cf.join)E.join=cf.join;if(sv)E.server=sv;var nm=fbxName();if(nm&&E.name!==nm){E.name=nm;neu=true}E.admin=isAdmin()?(cf.admin||''):'';if(neu)try{FBX.frame.contentWindow.funkboxServer()}catch(e){}}
+  var gl=fbxGeraete(),gs=JSON.stringify(gl);if(gs!==FBX.sigG){try{if(FBX.frame.contentWindow.funkboxGeraete){FBX.sigG=gs;FBX.frame.contentWindow.funkboxGeraete(gl)}}catch(e){}}
   var t=fbxTeam(),sg=JSON.stringify(t);if(sg!==FBX.sig){FBX.sig=sg;try{FBX.frame.contentWindow.funkboxTeam(t)}catch(e){}}}
+/* ===== 2.35: Briefanger auf allen Geräten einer Person =====
+   Jedes Gerät einer Person legt einen Datensatz «fbxgeraet» ab (Name, Postfach, ob es dazukommen möchte). So wissen die eigenen Geräte voneinander.
+   Datensätze kann im Team jede Person schreiben. Darum trägt der Wunsch einen Nachweis, der aus dem Passwort der Person entsteht:
+   Nur ein Gerät, auf dem dieses Passwort eingegeben wurde, kann ihn erzeugen oder prüfen. Die Chats selber gehen nie durch den Abgleich. */
+/* So heisst dieses Gerät für die eigenen anderen Geräte: der Name aus «Abgleich & Geräte» oder die Art */
+function fbxGeraetName(){var n=lsGet('servicemappe.devName');if(n)return n;var a=navigator.userAgent||'',i=/iPhone/.test(a),p=/iPad/.test(a)||(/Macintosh/.test(a)&&navigator.maxTouchPoints>1),d=/Android/.test(a);
+  return uiWort(i||(d&&/Mobile/.test(a))?'Handy':p||d?'Tablet':'Computer')+' ('+(i?'iPhone':p?'iPad':d?'Android':/Windows/.test(a)?'Windows':/Mac/.test(a)?'Mac':'Linux')+')'}
+function fbxGeraete(){var m=meId();return recs('fbxgeraet').filter(function(r){return r.uid===m&&r.st!=='weg'&&r.g&&r.g.dev}).map(function(r){return r.g})}
+function fbxGeraetSpeichern(g){if(!g||!g.dev||!Auth.user)return;var id='fbxg_'+meId()+'_'+g.dev,r=Store.cases.get(id);if(r&&!r.deleted&&r.st!=='weg'&&JSON.stringify(r.g)===JSON.stringify(g))return;
+  if(!r||r.deleted){var now=Date.now();r={id:id,kind:'fbxgeraet',createdAt:now,updatedAt:now,dataChangedAt:now,createdBy:Auth.user.id,createdByName:Auth.user.name};Store.cases.set(id,r)}
+  r.uid=meId();r.g=g;r.st='da';r.deleted=false;touch(r,{now:true})}
+function fbxGeraetWeg(d){var r=Store.cases.get('fbxg_'+meId()+'_'+d);if(!r||r.deleted||r.st==='weg')return;r.st='weg';r.g={dev:d};touch(r,{now:true})}
+/* Der Nachweis: ein Schlüssel aus dem Passwort. Er entsteht im Hintergrund nach dem Anmelden mit Passwort und bleibt nur im Arbeitsspeicher, bis die App sperrt.
+   Auf dem Gerät liegt er nie: Dort könnte ihn eine andere Person aus dem Team lesen. Nach Fingerabdruck oder PIN fragt Briefanger darum beim Verbinden nach dem Passwort */
+var BEW={uid:'',salt:'',key:null};
+async function bewLaden(){if(!BEW.key||BEW.uid!==meId())return null;var u=await DB.get('meta','user:'+BEW.uid);return u&&u.salt===BEW.salt?BEW.key:null}   /* neues Passwort: gilt nicht mehr */
+async function bewSetzen(pw){var id=meId(),u=await DB.get('meta','user:'+id),a2=await DB.get('meta','auth2');if(!u||!u.salt||!pw)return false;
+  try{await Sec.unwrap(await Sec.kek(pw,u.salt,u.iter),u.wrap)}catch(e){return false}   /* Lehrlinge entsperrt auch der Admin mit seinem Passwort: Das zählt hier nicht */
+  var b=await Sec.bits(pw,TE.encode('servicemappe-briefanger/'+((a2&&a2.team)||'')+'/'+id),KDF_ITER2),k=await crypto.subtle.importKey('raw',b,{name:'HMAC',hash:'SHA-256'},false,['sign']);if(!Auth.unlocked||meId()!==id)return false;
+  BEW={uid:id,salt:u.salt,key:k};return true}
+async function fbxBeweis(t){var k=await bewLaden();return k?hexVon(await crypto.subtle.sign('HMAC',k,TE.encode(t))):''}
+async function fbxPruefen(t,mac){var k=await bewLaden();if(!k)return null;var h=hexVon(await crypto.subtle.sign('HMAC',k,TE.encode(t))),x=0;if(!mac||mac.length!==h.length)return false;for(var i=0;i<h.length;i++)x|=h.charCodeAt(i)^mac.charCodeAt(i);return x===0}
+function hexVon(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
+/* Passwort bestätigen: true, wenn es stimmt; false, wenn abgebrochen */
+function fbxPasswort(){return new Promise(function(fertig){var zu=false,uhr=null,ende=function(w){if(zu)return;zu=true;clearInterval(uhr);closeDialog();setTimeout(fbxPlace,0);fertig(w)};
+  openDialog('<h2>Dein Passwort</h2><p>Damit ist klar, dass beide Geräte dir gehören.</p><form id="bewF">'+pwField('bewPw','Passwort','current-password')+'<p class="err" id="bewErr" role="alert"></p>'+
+    '<div class="foot"><button type="button" class="btn" id="bewNein">Abbrechen</button><button type="submit" class="btn primary" id="bewOk">Weiter</button></div></form>',{center:true});
+  var p=$('#bewPw'),f=$('#bewF');if(p)p.focus();$('#bewNein').addEventListener('click',function(){ende(false)});uhr=setInterval(function(){if(!document.body.contains(f))ende(false)},300);
+  f.addEventListener('submit',async function(ev){ev.preventDefault();var b=$('#bewOk'),er=$('#bewErr');if(!p.value||b.disabled)return;var nm=Auth.user&&Auth.user.name;if(Throttle.wait(nm)){er.textContent='Passwort falsch.';return}
+    b.disabled=true;er.textContent='Wird geprüft …';var gut=false;try{gut=await bewSetzen(p.value)}catch(e){console.warn(e)}if(gut){Throttle.ok(nm);ende(true)}else{Throttle.fail(nm);er.textContent='Passwort falsch.';b.disabled=false;p.select()}})})}
+/* Neues Gerät: Zuerst einmal abgleichen, damit klar ist, ob es schon andere eigene Geräte gibt */
+async function fbxAbgeglichen(){if(!srvBereit()||!srvConf().auto)return;var t0=Date.now(),an=false;while(Date.now()-t0<25000&&Auth.unlocked){if(!SRV.busy){if(an||Date.now()-(SRV.letzt||0)<120000)break;an=true;try{await srvAbgleich(true)}catch(e){}}else await new Promise(function(r){setTimeout(r,300)})}}
+var openSessionV235=openSession;openSession=async function(raw,u,pw){var r=await openSessionV235.apply(this,arguments);
+  if(pw)setTimeout(async function(){try{if(Auth.unlocked&&meId()===u.id&&!(await bewLaden()))await bewSetzen(pw)}catch(e){console.warn(e)}},5000);return r};
+var savePwV235=savePw;savePw=async function(){var neu=($('#pwN1')||{}).value,r=await savePwV235.apply(this,arguments);try{if(neu&&Auth.unlocked&&!(await bewLaden()))await bewSetzen(neu)}catch(e){console.warn(e)}return r};
 function fbxBadge(){try{var b=document.querySelectorAll('[data-act="nav"][data-t="msg"],[data-act="nav"][data-t="mehr"],[data-act="tab"][data-t="mehr"]');b.forEach(function(x){var i=x.querySelector('i.fbxnb');if(!FBX.unread){if(i)i.remove();return}if(!i){i=document.createElement('i');i.className='nb fbxnb';x.appendChild(i)}i.textContent=FBX.unread})}catch(e){}}
 var renderV215=render;render=function(){var r=renderV215.apply(this,arguments);try{if(Auth.unlocked&&!FBX.host)fbxStart();fbxFarbe();fbxPlace();fbxBadge()}catch(e){}return r};
 var renderHomeBodyV215=renderHomeBody;renderHomeBody=function(){

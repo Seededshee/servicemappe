@@ -133,5 +133,12 @@
  "tagD6": "Yonke imihla, iphepha 6",
  "b3P3": "<b>Iphasiwedi (ukuba uyathanda)</b>: Ngolu hlobo iincoko zakho zihlala zitshixiwe kwesi sixhobo. I-Briefanger iyayibuza qho xa uyivula.",
  "tr7": "Ivulwe kwenye iwindow",
- "tr7d": "I-Briefanger isebenza rhoqo kwiwindow enye kuphela, ukuze kungalahleki myalezo. <b>Qhubeka apha</b>."
+ "tr7d": "I-Briefanger isebenza rhoqo kwiwindow enye kuphela, ukuze kungalahleki myalezo. <b>Qhubeka apha</b>.",
+ "mgH": "Kwiselfowuni nakwikhompyutha",
+ "mgP1": "Ingaba usebenzisa iDavid’s APP nakwisixhobo sesibini? Vula <b>Briefanger</b> apho uze ucofe <b>Ewe, nalapha</b>. Emva koko zombini zinemiyalezo efanayo, kwaye abanye bakubona kanye kuphela.",
+ "mgP2": "Okokuqala iapp kufuneka ivulwe ixeshana nakwisixhobo sangaphambili. Isenokubuza iphasiwedi yakho: ngaloo ndlela akukho mntu wumbi unokulanda imiyalezo yakho.",
+ "mgP3": "Ingaba isixhobo asisekho? Ezantsi <b>Iisetingi</b>, emva koko <b>Izixhobo zam</b>: usisusa apho.",
+ "d_myPhone": "iselfowuni yakho",
+ "d_myPc": "ikhompyutha yakho",
+ "d_same": "imiyalezo efanayo"
 }

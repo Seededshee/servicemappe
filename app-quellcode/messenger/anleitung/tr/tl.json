@@ -133,5 +133,12 @@
  "tagD6": "Araw-araw, pahina 6",
  "b3P3": "<b>Password (opsyonal)</b>: Sa ganito, nananatiling nakakandado ang mga chat mo sa device na ito. Hinihingi ito ng Briefanger sa bawat pagbukas.",
  "tr7": "Bukas sa ibang window",
- "tr7d": "Isang window lang palagi ang Briefanger, para walang mensaheng mawala. <b>Magpatuloy dito</b>."
+ "tr7d": "Isang window lang palagi ang Briefanger, para walang mensaheng mawala. <b>Magpatuloy dito</b>.",
+ "mgH": "Sa mobile at computer",
+ "mgP1": "Ginagamit mo rin ba ang David’s APP sa ikalawang device? Buksan doon ang <b>Briefanger</b> at i-tap ang <b>Oo, dito rin</b>. Pagkatapos nito, pareho na ang mga mensahe sa dalawa, at isang beses ka lang makikita ng iba.",
+ "mgP2": "Sa unang beses, kailangang nakabukas din sandali ang app sa dati mong device. Maaaring hingin nito ang password mo: sa ganitong paraan, walang ibang makakakuha ng mga mensahe mo.",
+ "mgP3": "Nawala ang isang device? Sa ibaba <b>Mga setting</b>, saka <b>Mga device ko</b>: doon mo ito aalisin.",
+ "d_myPhone": "ang mobile mo",
+ "d_myPc": "ang computer mo",
+ "d_same": "parehong mga mensahe"
 }

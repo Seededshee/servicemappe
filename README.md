@@ -33,15 +33,13 @@ Oberfläche, Kundendokumente, E-Mail- und SMS-Vorlagen, Messenger und Anleitunge
 
 Anklicken, der Download startet. Windows und Mac fragen beim ersten Öffnen nach, weil die App ohne gekauftes Zertifikat kommt; der ganze Quellcode liegt hier offen. Die App als HTML-Datei und ältere Stände: [Releases](../../releases).
 
-## 🆕 Neu in 2.34
+## 🆕 Neu in 2.35
 
-- **Briefanger:** So heisst jetzt der Messenger (bisher «Breo»). Angefangenes bleibt stehen, grosse Fotos gehen nach einem Unterbruch dort weiter, wo sie waren, und in langen Chats sind auch die ältesten Nachrichten erreichbar. Eingeladene schützen ihre Chats im Browser mit einem Passwort.
-- **Mahnungen:** Der rechtliche Hinweis steht in jeder Sprache richtig, auch auf der 3. Mahnung.
-- **Keine Gebühr, die niemand bestellt hat:** Neue Firmen beginnen ohne Mahngebühr, ohne Gebühr für Kostenvoranschläge und ohne Euro-Kurs. Wer sie will, trägt sie ein.
-- **Weniger Fehlgriffe:** Wer aus Versehen doppelt tippt, löst nichts Zweites aus.
-- **Klarer:** Zeiterfassung auch für alle, die allein arbeiten; Auftragsnummern und Überschriften ganz lesbar; Hinweise nennen die Menüs so, wie sie heissen.
+- **Briefanger auf Handy und Computer:** Wer die App auf mehreren Geräten nutzt, hat jetzt überall dieselben Nachrichten, Gruppen und Fotos. Was auf einem Gerät gelesen oder gelöscht ist, ist es auf allen, und die anderen sehen jede Person nur noch einmal.
+- **So geht es:** Auf dem zweiten Gerät Briefanger öffnen und auf «Ja, auch hier» tippen. Gab es auf beiden schon eigene Chats, führt «Ja, verbinden» sie zusammen. Dafür einmal die neue sync.php hochladen (Admin › Abgleich & Geräte).
+- **Geschützt:** Ein Gerät kommt nur mit dem eigenen Passwort dazu. Unter Einstellungen › Meine Geräte stehen alle, und dort entfernt man sie auch.
 
-Seit 2.28 bis 2.33: automatisches Backup auf das Gerät, per E-Mail oder auf den eigenen Webspace, MWST-Abrechnung als Datei für das Schweizer Steuerportal, Wartungsvertrag direkt beim Kunden, zu zweit am selben Auftrag ohne Datenverlust, Belege vom Foto lesen ohne KI und ohne Internet, schnell entsperren mit Fingerabdruck oder PIN, Kurz-Rapport auf einer Seite, Einfügen statt abtippen, Suche für alles, Rechnungen direkt per E-Mail, Terminerinnerungen, Buchhaltung mit Vorschlägen und Bankauszug.
+Seit 2.28 bis 2.34: der Messenger Briefanger mit Entwürfen und Passwort im Browser, Mahnungen mit richtigem Hinweis in jeder Sprache, automatisches Backup auf das Gerät, per E-Mail oder auf den eigenen Webspace, MWST-Abrechnung als Datei für das Schweizer Steuerportal, Wartungsvertrag direkt beim Kunden, zu zweit am selben Auftrag ohne Datenverlust, Belege vom Foto lesen ohne KI und ohne Internet, schnell entsperren mit Fingerabdruck oder PIN, Kurz-Rapport auf einer Seite, Einfügen statt abtippen, Suche für alles, Rechnungen direkt per E-Mail, Terminerinnerungen, Buchhaltung mit Vorschlägen und Bankauszug.
 
 ## Was sie kann
 
@@ -85,7 +83,7 @@ Business software for small and **new companies**: customers, orders, appointmen
 **Download:** [Android](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP.apk) · [Windows](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP-Setup.exe) · [Mac](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP-Mac.dmg) · [HTML file and older builds](../../releases) · [Guide (English)](anleitungen/sprachen/App-Anleitung_EN_English.pdf) · [guides in 32 languages](#-anleitungen--guides) · [video, 24 s (German)](https://github.com/Seededshee/servicemappe/raw/main/infos/Davids-APP_Video.mp4)
 <br><sub>The first time, Android asks to allow this source, Windows shows a blue warning (“More info” › “Run anyway”) and Mac needs “Open Anyway”: the app comes without a paid certificate, its whole source code is open here.</sub>
 
-**New in 2.34:** the messenger is now called **Briefanger** (formerly “Breo”): drafts are kept, large photos continue after an interruption, long chats can be read back to the first message, and invited people can protect their chats in the browser with a password; the legal notice on reminders is right in every language; new companies start without any reminder fee, quote fee or euro rate until you enter one; an accidental double tap no longer triggers anything; own time tracking also without staff. **Since 2.28:** automatic encrypted backup (device, email or your own web space), VAT return as a file for the Swiss tax portal, two devices can work on the same order, read receipts from a photo without AI or internet, fingerprint or PIN unlock, one-page work report, search for everything, invoices sent straight by email, accounting with suggestions.
+**New in 2.35:** the messenger **Briefanger** on phone and computer: all your devices show the same messages, groups and photos; read or deleted on one means read or deleted on all, and the others see each person only once. Open Briefanger on the second device and tap “Yes, here too”; a device can only be added with your own password. Please upload the new sync.php once (Admin › Sync & devices). **Since 2.28:** messenger with drafts and a password in the browser, correct legal notices on reminders in every language, automatic encrypted backup (device, email or your own web space), VAT return as a file for the Swiss tax portal, two devices can work on the same order, read receipts from a photo without AI or internet, fingerprint or PIN unlock, one-page work report, search for everything, invoices sent straight by email, accounting with suggestions.
 
 **First start:** open the app › **Start new** (alone or with staff) › write down the recovery code (with it and a backup file, everything is back on a new device) › enter your company, fastest with **Read an old invoice**.
 

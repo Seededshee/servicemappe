@@ -133,5 +133,12 @@
  "tagD6": "Na co dzień, strona 6",
  "b3P3": "<b>Hasło (opcjonalnie)</b>: Dzięki temu twoje czaty na tym urządzeniu są zamknięte. Briefanger pyta o hasło przy każdym otwarciu.",
  "tr7": "Otwarte w innym oknie",
- "tr7d": "Briefanger działa zawsze tylko w jednym oknie, żeby żadna wiadomość nie zginęła. <b>Kontynuuj tutaj</b>."
+ "tr7d": "Briefanger działa zawsze tylko w jednym oknie, żeby żadna wiadomość nie zginęła. <b>Kontynuuj tutaj</b>.",
+ "mgH": "Na komórce i komputerze",
+ "mgP1": "Używasz David’s APP także na drugim urządzeniu? Otwórz tam <b>Briefanger</b> i dotknij <b>Tak, także tutaj</b>. Potem na obu są te same wiadomości, a inni widzą cię tylko raz.",
+ "mgP2": "Za pierwszym razem aplikacja musi być na chwilę otwarta także na dotychczasowym urządzeniu. Może zapytać o twoje hasło: dzięki temu nikt inny nie pobierze twoich wiadomości.",
+ "mgP3": "Nie masz już któregoś urządzenia? Na dole <b>Ustawienia</b>, potem <b>Moje urządzenia</b>: tam je usuniesz.",
+ "d_myPhone": "twoja komórka",
+ "d_myPc": "twój komputer",
+ "d_same": "te same wiadomości"
 }

@@ -1,4 +1,4 @@
-DAVID’S APP 2.34.0 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.35.0 – AUSFÜHRLICHE ANLEITUNG
 ========================================
 Stand: 26. Dezember 2026
 
@@ -948,6 +948,17 @@ Briefanger, der Messenger (ab 2.15, seit 2.34 mit diesem Namen)
   sie ist: wartet, gesendet, angekommen, gelesen. Angefangenes
   bleibt als Entwurf stehen; ältere Nachrichten holt «Frühere
   Nachrichten anzeigen» ganz oben im Chat.
+  Mehrere Geräte (ab 2.35): Auf Handy und Computer stehen dieselben
+  Nachrichten. Zuerst einmal die neue sync.php hochladen. Dann auf
+  dem zweiten Gerät Briefanger öffnen, «Ja, auch hier» antippen und
+  die App auf dem ersten Gerät kurz öffnen; vielleicht fragt sie
+  dort nach deinem Passwort. Gab es auf beiden Geräten schon eigene
+  Chats, führt «Ja, verbinden» sie zusammen. Fotos, die nicht mehr
+  auf dem Webspace liegen, schickt das andere Gerät nach, sobald es
+  offen ist. Ein Gerät entfernen: in Briefanger unten Einstellungen
+  › Meine Geräte. War das verlorene Gerät dein einziges, wähle auf
+  dem neuen «Das andere Gerät gibt es nicht mehr»; die Nachrichten
+  darauf sind dann weg, ausser du hast eine Briefanger-Sicherung.
 
 Webseite, Shop und E-Mail anbinden (ab 2.18, E-Mail-Konten ab 2.20)
   Auch das läuft über die eigene sync.php. Auf dem Server liegt nur
