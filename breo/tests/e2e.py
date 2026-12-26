@@ -21,6 +21,7 @@ def jpeg_bytes():
 async def newdev(br, name, mobile=True):
     if SAFARI:
         i = br.devices['iPhone 14']; ctx = await br.webkit.launch_persistent_context(tempfile.mkdtemp(prefix='breo_'), user_agent=i['user_agent'], viewport=i['viewport'], device_scale_factor=2, is_mobile=True, has_touch=True, locale='de-CH')
+        await ctx.add_init_script("Object.defineProperty(navigator,'standalone',{get:()=>true})")      # wie vom Home-Bildschirm geöffnet
     else: ctx = await br.new_context(viewport={'width': 390, 'height': 800} if mobile else {'width': 1200, 'height': 800}, permissions=['microphone', 'camera'], locale='de-CH')
     pg = ctx.pages[0] if SAFARI else await ctx.new_page()
     pg.on('console', lambda m: m.type in ('error', 'warning') and errors.append(f'{name}: {m.text}'))
