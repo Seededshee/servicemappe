@@ -77,14 +77,16 @@ jobs:
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           F=www/index.html
-          if grep -q $'\r' "$F"; then tr -d '\r' < "$F" > "$F.lf" && mv "$F.lf" "$F"; fi
+          # LC_ALL=C: Das grep von macOS liest sonst Zeichen für Zeichen und braucht bei den langen Zeilen der App viele Minuten
+          if LC_ALL=C grep -q $'\r' "$F"; then LC_ALL=C tr -d '\r' < "$F" > "$F.lf" && mv "$F.lf" "$F"; fi
           node scripts/signieren.mjs "$F" && exit 0
           if [ -z "${KS:-}" ] || [ -z "${KS_PASS:-}" ]; then
             echo "::warning::$F ist nicht gültig unterschrieben und es ist kein Schlüssel hinterlegt. Installierte Geräte nehmen diese Version beim Abgleich nicht an."
             exit 0
           fi
           T="$RUNNER_TEMP/sm-sig"; mkdir -p "$T"
-          python3 -m venv "$T/venv" && "$T/venv/bin/pip" install -q --disable-pip-version-check cryptography
+          # only-binary: Neuere Fassungen gibt es für Intel-Macs nicht mehr fertig; pip würde sie minutenlang selber bauen
+          python3 -m venv "$T/venv" && "$T/venv/bin/pip" install -q --disable-pip-version-check --only-binary=:all: cryptography
           "$T/venv/bin/python" - "$T/s.pem" <<'PY'
           import base64, os, re, sys
           from cryptography.hazmat.primitives.serialization import pkcs12, Encoding, PrivateFormat, NoEncryption
