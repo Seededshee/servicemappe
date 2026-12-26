@@ -43,7 +43,8 @@ NEU IN 2.34.0: BRIEFANGER, RICHTIGE MAHNUNGEN, WENIGER FEHLGRIFFE
               trägt sie unter Admin › Rechnungswesen › Preise ein.
               Bestehende Firmen behalten ihre Werte.
   Antippen    Wer aus Versehen doppelt tippt, löst nichts Zweites
-              aus.
+              aus. Wer gleich nach dem Öffnen eines Fensters
+              schreibt, landet nicht mehr im falschen Feld.
   Zeit        Auch wer allein arbeitet, hat jetzt eine
               Zeiterfassung.
   Behoben     Mit zwei offenen Fenstern konnte im Messenger eine
