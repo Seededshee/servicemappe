@@ -10,7 +10,7 @@
 - **Notfall-Blatt:** mit richtigem Feld, wo Backup und Code liegen; es steht auch im PDF.
 - **Dokumente:** Namen wie Kovačević, Şahin oder Łukasz und Zeichen wie Ω standen im PDF als «?». Lange Adressen und Texte wurden abgeschnitten. Rechnungen über null Franken trugen einen Einzahlungsschein. Der QR-Zahlteil enthält nur noch, was die Bank annimmt.
 - **MWST früherer Quartale:** Eine spätere Stornierung oder Schlussrechnung verändert abgerechnete Zeiträume nicht mehr.
-- **Beträge:** Auf englisch eingestellten Geräten wurde aus 12,50 der Betrag 1250. Komma und Punkt gelten jetzt überall gleich.
+- **Beträge:** Auf Macs, die auf Englisch oder die Schweiz eingestellt sind, wurde aus 12,50 der Betrag 1250. Komma und Punkt gelten jetzt überall gleich.
 - **Fotos und Listen:** Fotos über 8 MB wurden abgewiesen. Eingelesene Listen mit wenigen Umlauten standen mit falschen Zeichen da.
 - **E-Mail und Webspace:** Bei einem langsamen Mailserver hiess es «nicht gesendet», obwohl die E-Mail ankam. Ist der Webspace voll, sagt es die App, und nichts geht verloren.
 - **Spesen:** Der Admin steht selber in der Auswahl. Bisher war sie leer oder zeigte jemand anderen.
