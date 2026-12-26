@@ -36,10 +36,10 @@ marken.append((a, a + n, '⟦saetze texte/oberflaeche/_saetze.json⟧'))
 a = s.index('var DOC_I18N=') + 13; D, n = json.JSONDecoder().raw_decode(s[a:a+6000000]); assert json.dumps(D, ensure_ascii=False) == s[a:a+n]
 for l in D: schreib('texte/dokumente/%s.json' % l, tabelle(D[l]))
 schreib('texte/dokumente/_reihenfolge.json', json.dumps(list(D)) + '\n'); marken.append((a, a + n, '⟦sprachen texte/dokumente⟧'))
-# 3) Messenger und sync.php (Quelle: breo/)
-for p in ('breo/dist/breo-embed.html', 'breo/dist/sync-davidsapp.php'):
-    t = jstext(open(os.path.join(REPO, p), encoding='utf-8', newline='').read()); a = s.find(t)
-    if a >= 0: marken.append((a, a + len(t), '⟦jstext ../../%s⟧' % p))
+# 3) Messenger und sync.php (Quelle: app-quellcode/messenger/)
+for p in ('messenger/dist/briefanger-embed.html', 'messenger/dist/sync-davidsapp.php'):
+    t = jstext(open(os.path.join(REPO, 'app-quellcode', p), encoding='utf-8', newline='').read()); a = s.find(t)
+    if a >= 0: marken.append((a, a + len(t), '⟦jstext ../%s⟧' % p))
     else: print('Hinweis: %s ist nicht dieselbe Fassung wie in der App; sie bleibt im JavaScript.' % p)
 # 4) Schriften, Formulare, PDF, Bilder
 def schriftname(b):

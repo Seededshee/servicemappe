@@ -5,12 +5,12 @@
    2) Neuer Währungsrechner (Admin und Menü «Mehr»): alle Währungen, Kurs von Hand oder von der EZB holen,
       eigener Aufschlag (z. B. Kreditkarte), eingebauter Taschenrechner. Kurse merkt sich das Gerät pro Währungspaar. */
 var eurBoxHTMLV299=eurBoxHTML;
-eurBoxHTML=function(){try{if(sbCur()!=='CHF')return ''}catch(e){}return eurBoxHTMLV299.apply(this,arguments)};
+eurBoxHTML=function(){try{if(sbCur()!=='CHF'||!eurKurs())return ''}catch(e){}return eurBoxHTMLV299.apply(this,arguments)};
 var WR={von:null,nach:null,ausdruck:'',aufschlag:0};
 function wrLs(k,v){try{if(v===undefined)return localStorage.getItem('davidsapp.wr.'+k);localStorage.setItem('davidsapp.wr.'+k,v)}catch(e){return null}}
 function wrKurse(){try{return JSON.parse(wrLs('kurse')||'{}')||{}}catch(e){return {}}}
 function wrKursGet(a,b){if(a===b)return {k:1};var K=wrKurse();if(K[a+'>'+b])return K[a+'>'+b];if(K[b+'>'+a]&&K[b+'>'+a].k>0)return {k:1/K[b+'>'+a].k,d:K[b+'>'+a].d,q:K[b+'>'+a].q};
-  if(a==='CHF'&&b==='EUR')return {k:eurKurs(),q:'Admin'};if(a==='EUR'&&b==='CHF')return {k:1/eurKurs(),q:'Admin'};return null}
+  if(!eurKurs())return null;if(a==='CHF'&&b==='EUR')return {k:eurKurs(),q:'Admin'};if(a==='EUR'&&b==='CHF')return {k:1/eurKurs(),q:'Admin'};return null}
 function wrKursSet(a,b,k,d,q){var K=wrKurse();K[a+'>'+b]={k:k,d:d||'',q:q||'von Hand'};delete K[b+'>'+a];wrLs('kurse',JSON.stringify(K))}
 function wrName(c){try{var x=APP_CURS.filter(function(y){return y[0]===c})[0];return sprNameIn(c,'currency',x&&x[1]||c)}catch(e){return c}}
 function wrOpts(sel){return APP_CURS.map(function(c){return c[0]==='-'?'<option disabled>──────────</option>':'<option value="'+c[0]+'"'+(sel===c[0]?' selected':'')+'>'+c[0]+' · '+esc(wrName(c[0]))+'</option>'}).join('')}
@@ -34,7 +34,7 @@ function wrHTML(){var v=WR.von,n=WR.nach,kk=wrKursGet(v,n),k=kk&&kk.k,betr=wrRec
     '<label class="fld"><span class="lab">Nach</span><select id="wrNach" class="notr">'+wrOpts(n)+'</select></label></div>'+
     '<div class="wrkurs"><label class="fld"><span class="lab">Kurs: 1 <span class="notr">'+v+'</span> = … <span class="notr">'+n+'</span></span><input id="wrKurs" inputmode="decimal" value="'+(k?wrKursTxt(k):'')+'" placeholder="z. B. 1.05"></label>'+
     '<button type="button" class="btn sm" data-act="wr-ezb">Kurs online holen</button></div>'+
-    '<p class="fhint" id="wrQ">'+(kk&&k?(kk.q==='online'||kk.q==='EZB'?'Tageskurs von frankfurter.dev (Zentralbanken) vom '+esc(kk.d||'')+'.':kk.q==='Admin'?'Kurs aus Admin › Rechnung (Euro-Umrechnung).':'Von Hand eingetragen'+(kk.d?' am '+esc(kk.d):'')+'.'):'Noch kein Kurs: von Hand eintragen oder online holen.')+'</p>'+
+    '<p class="fhint" id="wrQ">'+(kk&&k?(kk.q==='online'||kk.q==='EZB'?'Tageskurs von frankfurter.dev (Zentralbanken) vom '+esc(kk.d||'')+'.':kk.q==='Admin'?'Kurs aus Admin › Preise.':'Von Hand eingetragen'+(kk.d?' am '+esc(kk.d):'')+'.'):'Noch kein Kurs: von Hand eintragen oder online holen.')+'</p>'+
     '<label class="fld"><span class="lab">Betrag in <span class="notr">'+v+'</span> (rechnen geht auch: 120+35*2)</span><input id="wrAus" inputmode="decimal" value="'+esc(WR.ausdruck)+'" placeholder="0"></label>'+
     '<div class="wrres"><div><span>'+(betr!=null?esc(wrFmt(betr,v)):'')+'</span><b>'+(res!=null?esc(wrFmt(res,n)):'–')+'</b></div>'+(res2!=null?'<div><span>mit '+esc(String(au))+' % Aufschlag</span><b>'+esc(wrFmt(res2,n))+'</b></div>':'')+'</div>'+
     '<div class="wrkeys">'+keys.map(function(x){return '<button type="button" class="wrk" data-act="wr-key" data-k="'+esc(x[1]||x[0])+'">'+x[0]+'</button>'}).join('')+'</div>'+

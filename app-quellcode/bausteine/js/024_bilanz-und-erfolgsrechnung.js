@@ -245,7 +245,7 @@ function bilHinweise(m,gj){
     else if(r.typ==='pas'&&r.c>0)odd.push(k+' '+r.name+' (CHF '+bilFmt(-r.c)+')')});
   if(odd.length)o.push({lvl:'gelb',t:'Ungewöhnlicher Saldo auf der falschen Seite: '+odd.slice(0,4).join('; ')+(odd.length>4?' und '+(odd.length-4)+' weitere':'')+'. Bitte die Buchungen prüfen.'});
   var seen={},dup=0;bilRecs('buchung').forEach(function(r){if(r.gj!==gj)return;if(seen[r.nr])dup++;seen[r.nr]=1});
-  if(dup)o.push({lvl:'info',t:dup+' Belegnummer(n) kommen doppelt vor (z. B. bei gleichzeitigem Buchen auf zwei Geräten). Die Buchungen sind trotzdem korrekt erfasst.'});
+  if(dup)o.push({lvl:'info',t:'Doppelte Belegnummern: '+dup+' (z. B. bei gleichzeitigem Buchen auf zwei Geräten). Die Buchungen sind trotzdem korrekt erfasst.'});
   return o}
 /* ---- Darstellung: Zeilen für Bildschirm, PDF und Excel ---- */
 function bilZeilen(gj){
@@ -397,7 +397,7 @@ function bilAbsPruefung(gj,m){
   if(!m.nb)it.push(['warn','In diesem Jahr gibt es noch keine Buchungen.']);else it.push(['ok',m.nb+' Buchungen erfasst.']);
   var ende=todayISO()>bilBis(gj);it.push([ende?'ok':'warn',ende?'Das Geschäftsjahr ist beendet.':'Das Geschäftsjahr läuft noch bis '+fmtDate(bilBis(gj))+'.']);
   var w=hn.filter(function(x){return x.lvl!=='info'&&x.t.indexOf('Die Bilanz geht nicht auf')!==0});
-  if(w.length)it.push(['warn',w.length+' Hinweis(e) in der Übersicht prüfen.']);
+  if(w.length)it.push(['warn','Hinweise in der Übersicht prüfen: '+w.length]);
   return {items:it,block:block}}
 /* ---- Gesamte Seite ---- */
 function bilanzHTML(){

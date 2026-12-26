@@ -243,7 +243,7 @@ L = {
              ('Hyvitys','Vapaaehtoisesti maksutta, ilman takuuta. Vaatii syyn ja hyväksyjän.'),
              ('Takuun jatko','Lisätakuu lakisääteisen ajan jälkeen.'),
              ('Kiertokirje','Yksi sähköposti monelle asiakkaalle kerralla, piilokopiona.'),
-             ('Breo','{{Sicher schreiben im Team und mit Eingeladenen}}'),
+             ('Briefanger','{{Sicher schreiben im Team und mit Eingeladenen}}'),
              ('{{Online-Termine}}','Verkkosivusi kävijät valitsevat vapaan ajan; sinä vahvistat sen sovelluksessa.'),
              ('Synkronointi','Laitteet vaihtavat muutoksensa: QR-koodilla, tiedostolla tai palvelimen kautta.'),
              ('Laite 1','Päälaite, jolle sovellus otettiin ensimmäisenä käyttöön.'),

@@ -243,7 +243,7 @@ L = {
              ('Coulance','Vrijwillig gratis, zonder garantie. Vraagt een reden en wie het heeft goedgekeurd.'),
              ('Verlengde garantie','Extra garantie na de wettelijke termijn.'),
              ('Rondschrijven','Eén e-mail aan veel klanten tegelijk, als bcc.'),
-             ('Breo','{{Sicher schreiben im Team und mit Eingeladenen}}'),
+             ('Briefanger','{{Sicher schreiben im Team und mit Eingeladenen}}'),
              ('{{Online-Termine}}','Bezoekers van je website kiezen een vrije afspraak; jij bevestigt die in de app.'),
              ('Synchronisatie','De apparaten wisselen hun wijzigingen uit: via QR-code, bestand of server.'),
              ('Apparaat 1','Het hoofdapparaat, waarop de app als eerste is ingesteld.'),

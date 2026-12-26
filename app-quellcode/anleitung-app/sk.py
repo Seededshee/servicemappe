@@ -243,7 +243,7 @@ L = {
              ('Ústretovosť','Dobrovoľne zadarmo, mimo záruky. Potrebuje dôvod a kto ju schválil.'),
              ('Predĺžená záruka','Dodatočná záruka nad zákonnú lehotu.'),
              ('Hromadný e-mail','Jeden e-mail mnohým zákazníkom naraz, ako skrytá kópia.'),
-             ('Breo','{{Sicher schreiben im Team und mit Eingeladenen}}'),
+             ('Briefanger','{{Sicher schreiben im Team und mit Eingeladenen}}'),
              ('{{Online-Termine}}','Návštevníci tvojho webu si vyberú voľný termín; ty ho potvrdíš v aplikácii.'),
              ('Synchronizácia','Zariadenia si vymieňajú zmeny: QR kódom, súborom alebo cez server.'),
              ('Zariadenie 1','Hlavné zariadenie, na ktorom bola aplikácia nastavená ako prvá.'),

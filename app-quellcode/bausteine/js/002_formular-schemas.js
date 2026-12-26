@@ -193,9 +193,9 @@ var HILFE={
   (it.grid||it.stack||[]).forEach(function(f){if(h[f.k]&&!f.hint)f.hint=h[f.k]});
   var key=it.id?'#'+it.id:(it.type?'#'+it.type:'');if(key&&h[key]&&!it.hint)it.hint=h[key];
 })})}})();
-var DEFAULT_SETTINGS={ansaetze:[120,160],kvGebuehren:[120,160],kvGebAnsatzA:120,kvGebAnsatzB:160,kvGebWerkstatt:180,kvGebBestellung:60,kvGebAnfrage:0,antwortMail:'',anfahrtProH:50,rundungArbeit:60,rundungAnfahrt:15,mwst:8.1,preiseInkl:false,steuerMethode:'vereinnahmt',zahlungsfrist:30,mahnFrist:10,mahnGebuehr:150,versandKosten:0,versandTiers:[{kg:2,chf:15},{kg:10,chf:18},{kg:30,chf:26}],
+var DEFAULT_SETTINGS={ansaetze:[120,160],kvGebuehren:[120,160],kvGebAnsatzA:0,kvGebAnsatzB:0,kvGebWerkstatt:0,kvGebBestellung:0,kvGebAnfrage:0,antwortMail:'',anfahrtProH:50,rundungArbeit:60,rundungAnfahrt:15,mwst:8.1,preiseInkl:false,steuerMethode:'vereinnahmt',zahlungsfrist:30,mahnFrist:10,mahnGebuehr:0,versandKosten:0,versandTiers:[{kg:2,chf:15},{kg:10,chf:18},{kg:30,chf:26}],
   rechnungPrefix:'R',kStrasse:'Musterstrasse',kHausnr:'1',kPlz:'8000',kOrt:'Zürich',email:'',web:'',unterzeichner:'Max Muster',iban:'',uid:'',firma:'Muster AG',firmaZeile:'Service · Installation · Verkauf',partnerZeile:'',docLogo:'',
-  adresse:'Musterstrasse 1, 8000 Zürich',telefon:'+41 44 000 00 00',adresse2:'',tageBisRechnung:14,zeitWoche:42,zeitTage:[2,3,4,5,6],zeitFerien:25,bilGjEndeM:12,eurKurs:1.2,eurKarteProz:1.3};
+  adresse:'Musterstrasse 1, 8000 Zürich',telefon:'+41 44 000 00 00',adresse2:'',tageBisRechnung:14,zeitWoche:42,zeitTage:[2,3,4,5,6],zeitFerien:25,bilGjEndeM:12,eurKurs:0,eurKarteProz:1.3};
 
 /* ---------- Datenmodell ---------- */
 var KINDS={kunde:1,auftrag:1,einsatz:1,settings:1,katalog:1,benutzer:1,uebersicht:1,vorlagen:1,protokoll:1,kontakt:1,mailout:1,spese:1,zeiterf:1,feiertage:1,infopdf:1,standard:1,praef:1,schulung:1,vertrag:1,terminereignis:1,vorgang:1,vgnotiz:1,lager:1,konto:1,buchung:1,gjahr:1,bilkey:1};

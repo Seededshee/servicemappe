@@ -234,7 +234,7 @@ L = {
              ('通融','自願免費，不屬保固。需要理由與核准人。'),
              ('延長保固','超出法定期間的額外保固。'),
              ('群發郵件','一封郵件同時寄給多位客戶，以密件副本寄出。'),
-             ('Breo','{{Sicher schreiben im Team und mit Eingeladenen}}'),
+             ('Briefanger','{{Sicher schreiben im Team und mit Eingeladenen}}'),
              ('{{Online-Termine}}','網站訪客選擇空閒時段，你在 App 中確認。'),
              ('同步','裝置互相交換變更：透過 QR 碼、檔案或伺服器。'),
              ('裝置 1','最先設定 App 的主要裝置。'),

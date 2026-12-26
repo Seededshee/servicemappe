@@ -242,7 +242,7 @@ L = {
              ('好意','保証外の自主的な無償対応。理由と承認者が必要です。'),
              ('延長保証','法定期間を超える追加の保証。'),
              ('一斉送信','多くの顧客に BCC で一度に送る1通のメール。'),
-             ('Breo','{{Sicher schreiben im Team und mit Eingeladenen}}'),
+             ('Briefanger','{{Sicher schreiben im Team und mit Eingeladenen}}'),
              ('{{Online-Termine}}','ウェブサイトの訪問者が空いている時間を選び、あなたがアプリで確定します。'),
              ('同期','端末どうしが変更をやり取りすること。QR コード、ファイル、サーバーで。'),
              ('端末1','最初にアプリを設定したメイン端末。'),

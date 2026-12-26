@@ -243,7 +243,7 @@ L = {
              ('Goodwill','Frivilligt gratis, utan garanti. Kräver en orsak och vem som godkände.'),
              ('Förlängd garanti','Extra garanti utöver den lagstadgade tiden.'),
              ('Massutskick','Ett mejl till många kunder på en gång, som dold kopia.'),
-             ('Breo','{{Sicher schreiben im Team und mit Eingeladenen}}'),
+             ('Briefanger','{{Sicher schreiben im Team und mit Eingeladenen}}'),
              ('{{Online-Termine}}','Besökare på din webbplats väljer en ledig tid; du bekräftar den i appen.'),
              ('Synkronisering','Enheterna utbyter sina ändringar: via QR-kod, fil eller server.'),
              ('Enhet 1','Huvudenheten, där appen ställdes in först.'),

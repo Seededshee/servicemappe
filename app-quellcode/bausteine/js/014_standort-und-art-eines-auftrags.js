@@ -46,7 +46,7 @@ function awNice(v){if(!(v>0))return 1;var p=Math.pow(10,Math.floor(Math.log10(v)
 function awTick(v,kz){if(kz==='umsatz'&&v>=1000)return (Math.round(v/10)/100).toLocaleString('de-CH')+'k';return (Math.round(v*10)/10).toLocaleString('de-CH')}
 function awTop(x,y,w,h,r){r=Math.min(r,h,w/2);return 'M'+x+','+(y+h)+'V'+(y+r)+'Q'+x+','+y+' '+(x+r)+','+y+'H'+(x+w-r)+'Q'+(x+w)+','+y+' '+(x+w)+','+(y+r)+'V'+(y+h)+'Z'}
 function awChartHTML(D,aw){
-  var W=640,H=250,L=48,R=8,T=20,B=26,pw=W-L-R,ph=H-T-B,n=D.cats.length,band=pw/n,bw=Math.min(24,band*0.62),kz=aw.kz;
+  var eng=Math.min(innerWidth,screen.width||9999)<620,W=eng?380:640,H=eng?230:250,L=eng?40:48,R=eng?4:8,T=20,B=26,pw=W-L-R,ph=H-T-B,n=D.cats.length,band=pw/n,bw=Math.min(24,band*0.62),kz=aw.kz;
   var mx=Math.max.apply(null,D.tot.concat([0])),i,c,si;
   mx=kz==='anz'?Math.max(5,Math.ceil(mx/5)*5):awNice(mx);
   var titel=(aw.kz==='umsatz'?'Umsatz netto':aw.kz==='std'?'Arbeitszeit':'Abgeschlossene Aufträge')+' · '+(aw.grp==='standort'?'Standort':'Art')+' · '+(D.monat?AW_MONL[aw.m]+' '+aw.y:String(aw.y));
@@ -150,7 +150,7 @@ function offeneAuftraegeHTML(){var of=offState(),all=offeneAuftraege(),stuck=all
     '<div class="seg filters" style="margin-bottom:10px">'+chip('p','alle','Alle Personen',p)+persons.map(function(u){return chip('p',u.id,esc(u.name||'?'),p)}).join('')+chip('p','frei','Nicht zugewiesen',p)+'</div>'+
     (nos.length?'<div class="actions" style="margin:0 0 10px"><button type="button" class="btn" data-act="sync">'+I.sync+'Jetzt abgleichen</button></div>':'')+
     '<div class="listhead"><span class="hint">'+list.length+(list.length===1?' Auftrag':' Aufträge')+'</span></div>'+
-    (list.length?list.slice(0,200).map(function(x){var ex='geändert vor '+x.tage+(x.tage===1?' Tag':' Tagen')+' ('+esc(fmtKurz(x.ch))+') · '+abgleichKurz(x.ab);
+    (list.length?list.slice(0,200).map(function(x){var ex=(x.tage<1?'heute geändert':x.tage===1?'gestern geändert':'geändert vor '+x.tage+' Tagen')+' ('+esc(fmtKurz(x.ch))+') · '+abgleichKurz(x.ab);
       return orderRow(x.a,{extra:ex,cls:(x.tage>=OFF_TAGE?'red':'')+' nar'})}).join('')+(list.length>200?'<p class="hint">Es werden die ersten 200 angezeigt.</p>':''):'<div class="empty"><h2>Nichts gefunden</h2><div>Für diese Auswahl gibt es keine offenen Aufträge.</div></div>')+'</div>';
   return h}
 /* ---------- Dialoge ---------- */
@@ -260,7 +260,7 @@ function renderAuftrag(){
   else if(s==='kv')body=kvHTML(a);
   else if(s==='rech')body=rechSecHTML(a);
   else if(s==='docs')body='<div class="cols2"><div>'+docsHTML(a)+'</div><div>'+fotosHTML(a)+anlagenHTML(a)+'</div></div>';
-  else if(s==='verlauf')body='<div class="card"><h2><span>Verlauf <span class="cnt">'+verlaufListe(a).length+'</span></span></h2><p class="hint" style="margin:0 0 8px">'+VERLAUF_KURZ+qh(VERLAUF_TIP)+'</p>'+verlaufFilterHTML(a,false)+verlaufHTML(a,0,false,true)+'</div>';
+  else if(s==='verlauf')body='<div class="card"><h2><span>Verlauf <span class="cnt">'+verlaufListe(a).length+'</span></span></h2><p class="hint" style="margin:0 0 8px">'+VERLAUF_KURZ+qh(VERLAUF_TIP)+'</p>'+verlaufFilterHTML(a,false)+verlaufHTML(a,0,false,false)+'</div>';
   else if(s==='vk')body=vkHTML(a);
   else if(s==='vorb')body=vorbHTML(a);
   else body=aufOrdnen(auftragMetaHTML(a),uebersichtHTML(a));
@@ -282,12 +282,12 @@ function copyrightHTML(){return '<p class="copyright">D.F.R.E. · Gemeinfrei, ke
 function uebersichtHTML(a){
   var k=kundeOf(a),st=auftragStatus(a),closed=a.status==='abgeschlossen';
   var h='<div class="cols2"><div>';
-  h+='<div class="card"><h2><span>'+esc(kName(k)||'Kunde fehlt')+'</span>'+(a.nr||(k&&k.kundenNr)?'<span class="hint">'+[a.nr?'Auftrag: '+esc(a.nr):'',k&&k.kundenNr?'Kunde: '+esc(k.kundenNr):''].filter(Boolean).join(' · ')+'</span>':'')+'</h2>'+
+  h+='<div class="card"><h2><span>'+esc(kName(k)||'Kunde fehlt')+'</span></h2>'+(a.nr||(k&&k.kundenNr)?'<p class="hint aknr">'+[a.nr?'Auftrag: '+esc(a.nr):'',k&&k.kundenNr?'Kunde: '+esc(k.kundenNr):''].filter(Boolean).join(' · ')+'</p>':'')+
     (k?'<div class="contact">'+kontaktHTML(k)+'</div>':'<div class="note warn">Diesem Auftrag ist noch kein Kunde zugeordnet.</div>')+
     '<div class="actions">'+(k?'<button class="btn" data-act="open-k" data-id="'+k.id+'">Kunde bearbeiten</button>':'')+'<button class="btn" data-act="a-kunde-wechseln">'+(k?'Anderen Kunden zuordnen':'Kunden zuordnen')+'</button></div></div>';
   h+='<div class="card next"><h2>Nächster Schritt</h2>'+naechsteSchritte(a)+'</div>'+geraeteCardHTML(a)+uebBausteineHTML(a)+'</div><div>';
   h+='<div class="card"><h2>Auftrag <span class="pill '+pillCls(st)+'">'+STATUS_LABEL[st]+'</span></h2>'+
-    '<div class="grid" style="margin:0"><label class="fld"><span class="lab">Auftrags-Nr.</span><input data-ak="nr" data-norm="1" value="'+esc(a.nr||'')+'" placeholder="'+esc(naechsteNr())+'" autocapitalize="characters" autocomplete="off"><span class="fhint">Format A-Nummer (fünfstellig). Eine kurze Zahl wird ergänzt, aus 12 wird '+esc(normNr('12'))+'.</span></label>'+
+    '<div class="grid" style="margin:0"><label class="fld"><span class="lab">Auftrags-Nr.</span><input data-ak="nr" data-norm="1" value="'+esc(a.nr||'')+'" placeholder="'+esc(naechsteNr())+'" autocapitalize="characters" autocomplete="off"><span class="fhint">Eine kurze Zahl wird ergänzt, aus 12 wird '+esc(normNr('12'))+'.</span></label>'+
     '<label class="fld"><span class="lab">Art des Auftrags</span><select data-ak="art">'+(a.art==='verkauf'?ART_SEL.concat([['verkauf','Verkauf']]):ART_SEL).map(function(o){return '<option value="'+o[0]+'"'+(a.art===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label></div>'+
     abrechnungZeileHTML(a)+(closed?'<p class="hint" style="margin:12px 0 0">Abgeschlossen am '+esc(fmtStamp(a.closedAt))+'. Weitere Arbeiten sind nicht vorgesehen.</p><div class="actions"><button class="btn" data-act="a-reopen">Wieder öffnen</button></div>':
       '<p class="hint" style="margin:12px 0 0">Der Status ändert sich nur von Hand oder mit der Unterschrift.</p><div class="actions"><button class="btn" data-act="abr-status">Status ändern</button><button class="btn" data-act="a-close">'+I.check+'Auftrag abschliessen</button></div>')+'</div>';
@@ -295,7 +295,7 @@ function uebersichtHTML(a){
   if(a.anfrage)h+=anfrageCardHTML(a);
   h+=(istService(a)?arbCardHTML(a):sgPlanCardHTML(a))+notizenCardHTML(a)+vgAuftragCard(a);   /* ab 1.30: Aufwand erst mit einem Servicegang */
   var k2=k?auftraegeOf(k).filter(function(x){return x.id!==a.id}):[];
-  if(k2.length)h+='<div class="card"><h2>Frühere Aufträge dieses Kunden <span class="cnt">'+k2.length+'</span></h2>'+k2.slice(0,4).map(function(x){return orderRow(x,{extra:lastWork(x)})}).join('')+'</div>';
+  if(k2.length)h+='<div class="card"><h2>Weitere Aufträge dieses Kunden <span class="cnt">'+k2.length+'</span></h2>'+k2.slice(0,4).map(function(x){return orderRow(x,{extra:lastWork(x)})}).join('')+'</div>';
   return h+'</div></div>';
 }
 /* Was ist als Nächstes zu tun? Höchstens vier Hinweise mit passender Schaltfläche */

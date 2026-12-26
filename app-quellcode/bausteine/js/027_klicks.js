@@ -346,7 +346,7 @@ document.addEventListener('click',function(ev){
       archivieren(sel0,true);S.delMode=false;S.delSel={};render();toast(sel0.length+(sel0.length===1?' Auftrag archiviert':' Aufträge archiviert'));break}
     case 'knr-next':{var nn0=naechsteKundenNr(),pf=b.dataset.pfx,ki=$('[data-'+pf+'="kundenNr"]');if(ki)ki.value=nn0;
       if(pf==='nk'){NF.nk=NF.nk||{};NF.nk.kundenNr=NF.nk.knrAuto=nn0}else{var kc=curKunde();if(kc){kc.knrAuto=nn0;kSet(kc,'kundenNr',nn0)}}b.remove();toast('Kunden-Nr. '+nn0+' vergeben');break}
-    case 'open-e':{closeDialog();var ee=rec(b.dataset.id);if(S.view!=='auftrag'){stackPush();S.view='auftrag';S.id=ee.auftragId;S.asec='termine'}
+    case 'open-e':{closeDialog();var ee=rec(b.dataset.id);if(!ee){stay();break}if(S.view!=='auftrag'){stackPush();S.view='auftrag';S.id=ee.auftragId;S.asec='termine'}
       var secs=SCHEMA[ee.type].sections;go('einsatz',{eid:ee.id,section:ee.status==='erledigt'?'unterschrift':((S.section&&S.eid===ee.id&&secs.some(function(s){return s.id===S.section}))?S.section:'kunde')});break}
     case 'open-k':closeDialog();go('kunde',{id:b.dataset.id});break;
     case 'new-kunde':NF={kind:'kunde-only'};nfKunde();break;

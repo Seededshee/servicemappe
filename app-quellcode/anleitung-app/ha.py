@@ -243,7 +243,7 @@ L = {
              ('Rangwamen alheri','Kyauta da yardar rai, ba a ƙarƙashin garanti ba. Yana buƙatar dalili da wanda ya amince.'),
              ('Ƙarin garanti','Ƙarin garanti bayan lokacin doka.'),
              ('Imel na gama-gari','Imel ɗaya ga abokan ciniki da yawa lokaci ɗaya, a matsayin kwafi na ɓoye.'),
-             ('Breo','{{Sicher schreiben im Team und mit Eingeladenen}}'),
+             ('Briefanger','{{Sicher schreiben im Team und mit Eingeladenen}}'),
              ('{{Online-Termine}}','Masu ziyartar shafinka suna zaɓar lokacin da babu kowa; kai kuma ka tabbatar da shi a manhajar.'),
              ('Daidaitawa','Na’urori suna musayar canje-canje: ta lambar QR, fayil ko sabar.'),
              ('Na’ura 1','Babbar na’ura, wadda aka fara saita manhajar a kanta.'),

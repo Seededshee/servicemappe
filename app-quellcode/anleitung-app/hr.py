@@ -242,7 +242,7 @@ L = {
              ('Kulanca','Besplatno iz dobre volje, bez jamstva. Potrebni su razlog i tko ju je odobrio.'),
              ('Produženo jamstvo','Dodatno jamstvo nakon zakonskog roka.'),
              ('Okružnica','Jedna e-poruka mnogim kupcima odjednom, kao skrivena kopija.'),
-             ('Breo','{{Sicher schreiben im Team und mit Eingeladenen}}'),
+             ('Briefanger','{{Sicher schreiben im Team und mit Eingeladenen}}'),
              ('{{Online-Termine}}','Posjetitelji tvoje web-stranice biraju slobodan termin; ti ga potvrđuješ u aplikaciji.'),
              ('Sinkronizacija','Uređaji razmjenjuju promjene: QR kodom, datotekom ili poslužiteljem.'),
              ('Uređaj 1','Glavni uređaj na kojem je aplikacija prva postavljena.'),

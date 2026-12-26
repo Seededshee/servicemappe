@@ -346,7 +346,7 @@ function grFussCard(){var g=GR.edit.cfg;
   if(g.fuss.logos.length)h+=grNum('fuss.h','Höhe der Partnerlogos (mm)',g.fuss.h,4,15,0.5)+'<div id="grDpiFuss">'+grDpiFuss()+'</div>';
   return h+'<p class="hint" style="margin:8px 0 0">Partnerlogos stehen rechts über der Fusszeile, die Zusatzzeile ganz unten.</p></div>'}
 function grQrCard(){var E=GR.edit,g=E.cfg;
-  return '<div class="card"><h2>QR-Code mit Link</h2><p class="hint" style="margin:0 0 10px">Zum Beispiel zur Webseite oder zu Ihren Bewertungen. Auf Rechnungen steht er auf der ersten Seite beim Gruss, nie beim Einzahlungsschein.</p>'+
+  return '<div class="card"><h2>QR-Code mit Link</h2><p class="hint" style="margin:0 0 10px">Zum Beispiel zur Webseite oder zu deinen Bewertungen. Auf Rechnungen steht er auf der ersten Seite beim Gruss, nie beim Einzahlungsschein.</p>'+
     '<label class="fld"><span class="lab">Link</span><input type="url" inputmode="url" autocapitalize="off" spellcheck="false" data-gr="qr.url" value="'+esc(E.qrRoh||g.qr.url)+'" placeholder="https://…"></label>'+
     '<div class="grid"><label class="fld"><span class="lab">Text unter dem Code (freiwillig)</span><input data-gr="qr.text" maxlength="60" value="'+esc(g.qr.text)+'" placeholder="z. B. Bewerten Sie uns"></label>'+grNum('qr.mm','Grösse (mm)',g.qr.mm,14,30,1)+'</div>'+
     '<p class="fhint" id="grQrHint" style="margin:0">'+(E.qrRoh&&!g.qr.url?'Der Link muss mit https:// beginnen.':'')+'</p></div>'}
@@ -508,13 +508,13 @@ function grBilderAufraeumen(g){var used={};[g.sign.bild].concat(g.fuss.logos).fo
   var n=0;recs('grafikbild').forEach(function(r){if(!used[r.id]){delRec(r);GR.bild.delete(r.id);n++}});return n}
 /* Muster: echte PDFs mit den Einstellungen der Seite (noch nicht gespeichert) */
 function grVorschauSt(){var E=GR.edit,st=settings();st.docLogo=E.docLogo||'';st.__vorschau={cfg:grNorm(E.cfg),docLogo:E.docLogo||'',bilder:E.bilder};return st}
-var GR_MUSTER_TEXT='Dies ist ein Muster. Es zeigt, wo Logo, Farben, Fusszeile und QR-Code auf diesem Dokument erscheinen. Der Text Ihrer echten Dokumente bleibt, wie er ist.';
+var GR_MUSTER_TEXT='Dies ist ein Muster. Es zeigt, wo Logo, Farben, Fusszeile und QR-Code auf diesem Dokument erscheinen. Der Text der echten Dokumente bleibt, wie er ist.';
 var GR_MUSTER_TITEL={rechnung:'Rechnung R-00042 · Muster',mahnung:'1. Mahnung · Rechnung R-00042',kv:'Kostenvoranschlag K-00042 · Muster',eu:'Erste Übersicht · Muster',zahlung:'Zahlungseinladung · Muster'};
 async function grMusterBrief(st,typ){var w=await letterDoc(PDF_UI||'de',st,st.antwortMail||'',typ),L=w.L;
   w.addPage(false);w.address({anrede:'Frau',vorname:'Laura',nachname:'Muster',strasse:'Musterweg 1',plz:'8000',ort:'Zürich'});
   w.text(roh((st.kOrt||'Zürich')+', '+datumLang(todayISO(),PDF_UI||'de')),L,10);w.gap(26);
   w.para(inZ.apply(null,String(GR_MUSTER_TITEL[typ]||'').replace(/ · Muster$/,'').split(/( · )/).concat(/ · Muster$/.test(GR_MUSTER_TITEL[typ]||'')?[' · ',inMuster()]:[])),11,{font:'b',lh:15});w.gap(10);w.para(PDF_UI?roh(anredeZeile({anrede:'Frau',vorname:'Laura',nachname:'Muster'},DOCLG)+','):'Sehr geehrte Frau Muster,',10,{lh:14});w.gap(4);
-  w.para(PDF_UI?GR_MUSTER_TEXT:'dies ist ein Muster. Es zeigt, wo Logo, Farben, Unterschrift, Fusszeile und QR-Code auf diesem Dokument erscheinen. Der Text Ihrer echten Dokumente bleibt, wie er ist.',10,{lh:14});w.gap(6);
+  w.para(PDF_UI?GR_MUSTER_TEXT:'dies ist ein Muster. Es zeigt, wo Logo, Farben, Unterschrift, Fusszeile und QR-Code auf diesem Dokument erscheinen. Der Text der echten Dokumente bleibt, wie er ist.',10,{lh:14});w.gap(6);
   w.para('Mit «Speichern» gelten die Einstellungen für alle neuen Dokumente dieser Art.',10,{lh:14,keepNext:smSchlussH(w)});
   w.gap(14);w.text('Freundliche Grüsse',L,10);w.gap(w.sign?26:34);if(w.sign)w.sign();else w.text(st.firma,L,10,'b');
   w.footer();return await w.doc.save()}

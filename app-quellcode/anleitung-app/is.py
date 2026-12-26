@@ -243,7 +243,7 @@ L = {
              ('Velvild','Ókeypis af fúsum vilja, utan ábyrgðar. Þarf ástæðu og hver samþykkti.'),
              ('Framlengd ábyrgð','Viðbótarábyrgð umfram lögbundinn tíma.'),
              ('Fjöldapóstur','Einn tölvupóstur til margra viðskiptavina í einu, sem falið afrit.'),
-             ('Breo','{{Sicher schreiben im Team und mit Eingeladenen}}'),
+             ('Briefanger','{{Sicher schreiben im Team und mit Eingeladenen}}'),
              ('{{Online-Termine}}','Gestir á vefnum þínum velja lausan tíma; þú staðfestir hann í appinu.'),
              ('Samstilling','Tækin skiptast á breytingum: með QR-kóða, skrá eða netþjóni.'),
              ('Tæki 1','Aðaltækið, þar sem appið var fyrst sett upp.'),

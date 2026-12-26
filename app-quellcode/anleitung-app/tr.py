@@ -242,7 +242,7 @@ L = {
              ('İyi niyet','İsteğe bağlı ücretsiz, garanti dışı. Bir gerekçe ve onaylayan kişi gerekir.'),
              ('Garanti uzatma','Yasal sürenin ötesinde ek garanti.'),
              ('Toplu yazı','Birçok müşteriye aynı anda gizli kopya olarak tek e-posta.'),
-             ('Breo','{{Sicher schreiben im Team und mit Eingeladenen}}'),
+             ('Briefanger','{{Sicher schreiben im Team und mit Eingeladenen}}'),
              ('{{Online-Termine}}','Web sitenizin ziyaretçileri boş bir randevu seçer; siz onu uygulamada onaylarsınız.'),
              ('Senkronizasyon','Cihazlar değişikliklerini paylaşır: QR kod, dosya veya sunucu ile.'),
              ('Cihaz 1','Uygulamanın ilk kurulduğu ana cihaz.'),

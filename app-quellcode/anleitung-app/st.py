@@ -242,7 +242,7 @@ L = {
              ('Ka mosa','Mahala ka boithaopo, ntle le waranti. Ho hlokahala lebaka le hore na ke mang ya e dumelletseng.'),
              ('Waranti e atolositsweng','Waranti e eketsehileng ka mora nako e behilweng ke molao.'),
              ('Lengolo la kakaretso','Imeile e le nngwe ho bareki ba bangata ka nako e le nngwe, e le kopi e patilweng.'),
-             ('Breo','{{Sicher schreiben im Team und mit Eingeladenen}}'),
+             ('Briefanger','{{Sicher schreiben im Team und mit Eingeladenen}}'),
              ('{{Online-Termine}}','Baeti ba webosaete ya hao ba kgetha nako e lokolohileng; wena o e netefatsa ho app.'),
              ('Ho lumellanya','Disebediswa di fapanyetsana diphetoho tsa tsona: ka khoutu ya QR, faele kapa seva.'),
              ('Sesebediswa 1','Sesebediswa se seholo, moo app e hlophisitsweng teng la pele.'),

@@ -1,4 +1,4 @@
-DAVID’S APP 2.33.0 – LIES MICH ZUERST
+DAVID’S APP 2.34.0 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -24,6 +24,33 @@ Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.34.0: BRIEFANGER, RICHTIGE MAHNUNGEN, WENIGER FEHLGRIFFE
+  Briefanger  So heisst jetzt der Messenger (bisher Breo). Kontakte
+              und Chats bleiben. Angefangenes bleibt stehen, grosse
+              Fotos gehen nach einem Unterbruch weiter, statt von
+              vorne zu beginnen. In langen Chats führt «Frühere
+              Nachrichten anzeigen» bis zum Anfang. Eingeladene
+              schützen ihre Chats im Browser mit einem Passwort.
+              Bitte die neue sync.php hochladen:
+              Admin › Abgleich & Geräte.
+              Die Fassung ohne David’s APP gibt es nicht mehr.
+  Mahnungen   Der rechtliche Hinweis steht in jeder Sprache richtig.
+              Bei Schweizer Firmen war er auf der 3. Mahnung bisher
+              deutsch, auch wenn die Mahnung französisch war.
+  Gebühren    Neue Firmen beginnen ohne Mahngebühr, ohne Gebühr für
+              Kostenvoranschläge und ohne Euro-Kurs. Wer sie will,
+              trägt sie unter Admin › Rechnungswesen › Preise ein.
+              Bestehende Firmen behalten ihre Werte.
+  Antippen    Wer aus Versehen doppelt tippt, löst nichts Zweites
+              aus.
+  Zeit        Auch wer allein arbeitet, hat jetzt eine
+              Zeiterfassung.
+  Behoben     Mit zwei offenen Fenstern konnte im Messenger eine
+              Nachricht verloren gehen. Angefangener Text stand nach
+              dem Wechsel im falschen Chat. Das wöchentliche Fenster
+              zum Backup kam auch mit automatischem Backup. Einige
+              Hinweise nannten Menüs, die anders heissen.
 
 NEU IN 2.33.0: BACKUP VON SELBST, BREO, MWST-DATEI
   Backup      Admin › Daten & Archiv › Automatisches Backup:

@@ -1253,6 +1253,16 @@ a.btn.primary{color:var(--btn-ink)}
 .todo.zeit b{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;justify-self:center;background:var(--zeit-bg)}
 .todo.zeit svg{width:22px;height:22px;color:var(--zeit-ink)}
 .copyright{margin:auto 0 0;padding:20px 12px 8px;text-align:center;font-size:11.5px;letter-spacing:.02em;color:rgba(255,255,255,.5) !important}
+.page .copyright{color:var(--ink-2) !important}
+.menu button:last-child,.kmrow:last-child,.kmhits button:last-child{border-bottom:0}
+.aknr{margin:-6px 0 10px}
+.sbar.eng1 .sb-abr,.sbar.eng1 .sb-abr+i,.sbar.eng2 .sb-art,.sbar.eng2 .sb-art+i{display:none}
+.sbar .sb-st{flex:none}
+.qhj{white-space:nowrap}
+.linkbtn{text-align:start}
+.ze-d{white-space:nowrap}
+.zk-leg .zk-sw{display:inline;padding:0 6px;font-size:10px;vertical-align:1px}
+@media (max-width:600px){.ze-row{grid-template-columns:70px 1fr 48px 62px}}
 .uhr-gelb{color:#8A5A00;background:#FFF0BF;padding:0 7px;border-radius:999px;font-weight:600;white-space:nowrap}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .uhr-gelb{color:#F5C84B;background:#4A3A12}}
 :root[data-theme="dark"] .uhr-gelb{color:#F5C84B;background:#4A3A12}

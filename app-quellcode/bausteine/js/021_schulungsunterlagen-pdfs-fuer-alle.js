@@ -81,11 +81,11 @@ function loeschKandidaten(){var grenze=Date.now()-LOESCH_JAHRE*365.25*86400000;r
     var offen=auf.some(function(a){return a.status!=='abgeschlossen'||(!!a.rechnung&&!reBezahlt(a.rechnung))})||recs('vertrag').some(function(v){return v.kundeId===k.id&&v.aktiv!==false})||recs('einsatz').some(function(e){return e.status!=='erledigt'&&ids.indexOf(e.auftragId)>=0})||recs('vorgang').some(function(v){return v.kundeId===k.id&&v.status!=='abgeschlossen'});
     return {k:k,auf:auf,last:loeschLetzte(k),offen:offen}}).filter(function(x){return !x.offen&&x.last>0&&x.last<grenze})}
 function loeschCardHTML(){var ks=loeschKandidaten(),summe=ks.reduce(function(s,x){return s+x.auf.length},0);
-  var rows=ks.slice(0,60).map(function(x){return '<div class="kvrow"><div class="kvt"><b>'+esc(kName(x.k))+'</b><span>'+x.auf.length+' Auftrag/Aufträge · letzte Aktivität '+esc(fmtDate(isoOf(x.last)))+'</span></div></div>'}).join('');
+  var rows=ks.slice(0,60).map(function(x){return '<div class="kvrow"><div class="kvt"><b>'+esc(kName(x.k))+'</b><span>'+'Aufträge: '+x.auf.length+' · letzte Aktivität '+esc(fmtDate(isoOf(x.last)))+'</span></div></div>'}).join('');
   return '<div class="card"><h2>Löschung nach '+LOESCH_JAHRE+' Jahren <span class="cnt">'+ks.length+'</span></h2><p class="hint" style="margin:0 0 8px">Gelöscht werden Kunden, deren letzte Aktivität (Auftrag, Vertrag, Übersicht oder Kundendaten) mehr als '+LOESCH_JAHRE+' Jahre zurückliegt. Kunden mit offenem Auftrag, offener Rechnung oder aktivem Vertrag bleiben. Auch Rechnungs- und Zahlungsdatum zählen als Aktivität. Die Löschung ist endgültig. Die Buchhaltung (Bilanz) wird nie automatisch gelöscht.</p>'+
-   (ks.length?'<p class="hint" style="margin:0 0 8px">Vorschau: '+ks.length+' Kunde(n), '+summe+' Auftrag/Aufträge.</p>'+rows+'<div class="actions" style="margin-top:12px"><button class="btn primary" data-act="loesch-vorbereiten">Löschung vorbereiten</button></div>':'<div class="emptyline">Kein Kunde hat die Frist erreicht.</div>')+'</div>'}
+   (ks.length?'<p class="hint" style="margin:0 0 8px"><span>Kunden</span>: <b class="notr">'+ks.length+'</b> · <span>Aufträge</span>: <b class="notr">'+summe+'</b></p>'+rows+'<div class="actions" style="margin-top:12px"><button class="btn primary" data-act="loesch-vorbereiten">Löschung vorbereiten</button></div>':'<div class="emptyline">Kein Kunde hat die Frist erreicht.</div>')+'</div>'}
 function loeschVorbereiten(){var ks=loeschKandidaten();if(!ks.length){toast('Keine Kunden zum Löschen');return}var summe=ks.reduce(function(s,x){return s+x.auf.length},0);
-  openDialog('<h2>Endgültig löschen?</h2><p>'+ks.length+' Kunde(n) und '+summe+' Auftrag/Aufträge werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.</p><label class="fld"><span class="lab">Zur Bestätigung LÖSCHEN eingeben</span><input id="loeschWort" type="text" autocomplete="off"></label><div class="actions"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="loesch-ausfuehren">Endgültig löschen</button></div>')}
+  openDialog('<h2>Endgültig löschen?</h2><p><span>Kunden</span>: <b class="notr">'+ks.length+'</b> · <span>Aufträge</span>: <b class="notr">'+summe+'</b></p><p>Sie werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.</p><label class="fld"><span class="lab">Zur Bestätigung LÖSCHEN eingeben</span><input id="loeschWort" type="text" autocomplete="off"></label><div class="actions"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="loesch-ausfuehren">Endgültig löschen</button></div>')}
 async function loeschAusfuehren(){var ks=loeschKandidaten(),n=0,m=0;
   for(var i=0;i<ks.length;i++){var x=ks[i],k=x.k,auf=x.auf,ids=auf.map(function(a){return a.id});
     var es=recs('einsatz').filter(function(e){return ids.indexOf(e.auftragId)>=0}),ue=recs('uebersicht').filter(function(h){return h.kundeId===k.id}),vt=recs('vertrag').filter(function(v){return v.kundeId===k.id}),ml=recs('mailout').filter(function(q){return q.kundeId===k.id}),vg=recs('vorgang').filter(function(v){return v.kundeId===k.id}),vn=recs('vgnotiz').filter(function(n){return vg.some(function(v){return v.id===n.vorgangId})});
@@ -94,7 +94,7 @@ async function loeschAusfuehren(){var ks=loeschKandidaten(),n=0,m=0;
     for(var j=0;j<alle.length;j++)await adminDel(alle[j]);
     n++;m+=auf.length}
   audit('Löschung nach '+LOESCH_JAHRE+' Jahren: '+n+' Kunde(n), '+m+' Auftrag/Aufträge endgültig gelöscht');
-  toast(n?n+' Kunde(n) gelöscht':'Nichts zu löschen');stay()}
+  toast(n?'Gelöschte Kunden: '+n:'Nichts zu löschen');stay()}
 /* ---- Termine: Vorschläge des Admins, Auswahl durch den Mitarbeitenden, Verlauf (Rückkopplung) ---- */
 /* Konflikt: anderer eigener, festgelegter Termin (nicht erledigt) am gleichen Tag und zur gleichen Uhrzeit */
 function konfliktNamen(e,datum,zeit){var others=recs('einsatz').filter(function(o){return o.id!==e.id&&o.status!=='erledigt'&&!!o.zugewiesen&&o.zugewiesen===e.zugewiesen&&!!o.termin&&!!o.termin.datum&&o.termin.datum===datum&&(o.termin.zeit||'')===(zeit||'')});return others.map(function(o){var a=rec(o.auftragId),k=a?rec(a.kundeId):null;return k?kName(k):'einem anderen Auftrag'}).join(', ')}
@@ -151,7 +151,7 @@ function adminHTML(){
   h+='<div class="card"><h2>Rechnungswesen <span class="cnt">'+_rd.rech.length+'</span></h2>'+
     '<p class="hint" style="margin:0 0 10px">Abgeschlossene Aufträge, die noch abgerechnet werden müssen. Antippen öffnet die Rechnung zum Bearbeiten, Verschicken oder für „keine Rechnung nötig".</p>'+
     (_rd.rech.length?'<div class="menu">'+_rd.rech.slice(0,40).map(function(a){var t=a.rechnung&&a.rechnung.positionen?totals(a.rechnung).total:totals({positionen:quellZeilen(a)}).total;return '<button data-act="open-rech" data-id="'+esc(a.id)+'">'+I.invoice+'<div>'+esc(kShort(kundeOf(a)))+(a.nr?' · '+esc(a.nr):'')+'<span>abgeschlossen '+esc(fmtDate(isoOf(a.closedAt)))+' · CHF '+chf(t)+'</span></div></button>'}).join('')+'</div>':'<p class="hint" style="margin:0 0 6px">Alles abgerechnet – nichts offen.</p>')+
-    (_rd.zahlung.length?'<p class="hint" style="margin:10px 0 0">'+_rd.zahlung.length+' Rechnung(en) verschickt, Zahlung noch offen.</p>':'')+
+    (_rd.zahlung.length?'<p class="hint" style="margin:10px 0 0">Verschickt, Zahlung noch offen: '+_rd.zahlung.length+'</p>':'')+
     '<div class="actions"><button class="btn" data-act="nav" data-t="rech">Ganzer Rechnungen-Bereich</button></div></div>';
   var cRech=h.slice(sR);
   var cKv=kvNachfassenHTML();
@@ -175,8 +175,8 @@ function adminHTML(){
   var sG=h.length;
   h+='<div class="card"><h2>Geräte und Abgleich</h2><p class="sub">Dieses Gerät: <b>'+esc(Dev.label())+'</b> · Browser: <b>'+esc(browserName())+'</b> <button class="linkbtn inline" data-act="dev-rename">Name / Nr. ändern</button></p>'+
     (primaryId()?'<div class="note '+(isPrimary()?'':'gold')+'" style="margin:0 0 10px">'+
-        (isPrimary()?'<b>Dieses Gerät ist das Hauptgerät (Gerät 1).</b> Letztes Backup: '+(lastExportAt()?esc(fmtStamp(lastExportAt()))+' ('+daysSince(lastExportAt())+' Tage her)':'noch keine')+'. Bitte mindestens 1x pro Woche ein Backup erstellen.':
-          '<b>Dieses Gerät ist '+(isPrimary()?'':(Dev.num()?'Gerät '+Dev.num()+', ':'')+'nicht das Hauptgerät. ')+'</b><b>Hauptgerät (Gerät 1): „'+esc(primaryName())+'“.</b> Letzter Abgleich damit: '+(daysSincePrimarySync()<9999?'vor '+daysSincePrimarySync()+' Tagen':'noch nie')+'. Bitte mindestens 1x pro Woche damit abgleichen.')+'</div>':'')+
+        (isPrimary()?'<b>Dieses Gerät ist das Hauptgerät (Gerät 1).</b> Letztes Backup: '+(lastExportAt()?'<span>'+esc(fmtStamp(lastExportAt()))+'</span>'+(daysSince(lastExportAt())>1?' ('+daysSince(lastExportAt())+' Tage her)':''):'noch keine')+'.'+(aubAn()?'':' Bitte mindestens 1x pro Woche ein Backup erstellen.'):
+          '<b>Dieses Gerät ist '+(isPrimary()?'':(Dev.num()?'Gerät '+Dev.num()+', ':'')+'nicht das Hauptgerät. ')+'</b><b>Hauptgerät (Gerät 1): „'+esc(primaryName())+'“.</b> Letzter Abgleich damit: '+(daysSincePrimarySync()<9999?vorTagen(daysSincePrimarySync()):'noch nie')+'. Bitte mindestens 1x pro Woche damit abgleichen.')+'</div>':'')+
     (primaryId()?exbInfoHTML().replace('style="margin:10px 0 0"','style="margin:0 0 10px"'):'')+'<div class="actions" style="margin:0 0 10px">'+(primaryId()?'':'<button class="btn" data-act="primary-set">Dieses Gerät als Gerät 1 festlegen</button>')+(maxAdminDevices()>=2&&!primaryId2()&&primaryId()!==Dev.id()?'<button class="btn" data-act="primary-set-2">Dieses Gerät als Gerät 2 festlegen</button>':'')+(isPrimary()?'<button class="btn primary" data-act="backup-now">'+I.json+'Backup erstellen</button>':'')+'</div>'+
     '<p class="hint" style="margin:0 0 8px">Die Daten liegen in diesem Browser.'+qh('Neue Versionen im gleichen Browser und vom gleichen Ort aus öffnen, sonst wirkt die App leer.')+'</p>'+syncLogHTML()+
     '<div class="actions"><button class="btn primary" data-act="sync">'+I.sync+'Abgleichen</button><button class="btn" data-act="invite">'+I.key+'Neuer Mitarbeiter einrichten</button><button class="btn" data-act="app-upd">'+I.upload+'Neue Version installieren</button></div>'+
@@ -185,7 +185,7 @@ function adminHTML(){
   /* Archiv und Daten */
   var archN=recs('auftrag').filter(function(a){return a.archiviert}).length,archBar=recs('auftrag').filter(function(a){return !a.archiviert&&a.status==='abgeschlossen'&&reBezahlt(a.rechnung)&&!fgOffen(a)}).length;
   var sA=h.length;
-  h+='<div class="card"><h2>Archiv</h2><p class="hint" style="margin:0 0 8px">'+archN+' archivierte Aufträge. '+archBar+' bezahlte, abgeschlossene Aufträge sind noch nicht archiviert.</p><div class="actions"><button class="btn" data-act="arch-open">Archiv öffnen</button>'+(archBar?'<button class="btn" data-act="arch-paid">Alle bezahlten archivieren</button>':'')+'</div></div>';
+  h+='<div class="card"><h2>Archiv</h2><p class="hint" style="margin:0 0 8px">Archivierte Aufträge: '+archN+'. Bezahlt und abgeschlossen, aber noch nicht archiviert: '+archBar+'.</p><div class="actions"><button class="btn" data-act="arch-open">Archiv öffnen</button>'+(archBar?'<button class="btn" data-act="arch-paid">Alle bezahlten archivieren</button>':'')+'</div></div>';
   var cArch=h.slice(sA);
   var sP=h.length;
   h+='<div class="card"><h2>Produkte</h2><p class="hint" style="margin:0 0 8px">Katalog, Ersatzteilliste und Standardkatalog.</p><div class="menu">'+
@@ -208,7 +208,7 @@ function adminHTML(){
   /* Info-PDF (Kunden-Info) */
   var _ip=infoPdfItems();
   var sI=h.length;
-  h+='<div class="card"><h2>Kunden-Info (PDF)</h2><p class="hint" style="margin:0 0 12px">Ein oder mehrere PDFs im Querformat, die man dem Kunden zeigen kann. Für alle abrufbar unter „Mehr → Kunden-Info" und wird mit abgeglichen. Am besten ein PDF unter 8 MB.</p>'+
+  h+='<div class="card"><h2>Kunden-Info (PDF)</h2><p class="hint" style="margin:0 0 12px">Ein oder mehrere PDFs im Querformat, die man dem Kunden zeigen kann. Für alle abrufbar unter «Mehr › Kunden-Info» und wird mit abgeglichen. Am besten ein PDF unter 8 MB.</p>'+
     (_ip.length?'<div class="menu">'+_ip.map(function(it){return '<button data-act="info-show" data-id="'+esc(it.id)+'">'+I.pdf+'<div>'+esc(it.name||'Info')+'<span>Hinzugefügt '+esc(fmtDate(isoOf(it.at)))+' · tippen zum Ansehen</span></div><span class="linkbtn danger infodel" data-act="info-del" data-id="'+esc(it.id)+'">Löschen</span></button>'}).join('')+'</div>':'<p class="hint" style="margin:0 0 12px">Noch kein Info-PDF hinterlegt.</p>')+
     '<div class="menu" style="margin-top:10px"><button data-act="info-upload">'+I.upload+'<div>Info-PDFs hochladen<span>Ein oder mehrere PDFs wählen</span></div></button></div></div>';
   var cInfo=h.slice(sI);
@@ -294,7 +294,7 @@ async function userResetOk(id){var u=rec(id),pw=$('#rsPw').value,err=$('#rsErr')
 async function userOkHere(id){var m=await DB.get('meta','user:'+id);if(!m){toast('Die Anmeldedaten fehlen noch. Bitte zuerst abgleichen.');return}m.ok=true;await DB.write([{store:'meta',put:m}]);audit('Benutzer auf Gerät „'+Dev.name()+'“ freigegeben: '+m.name);admUserListRender();toast(m.name+' kann sich hier jetzt anmelden')}
 /* ---------- Profil (jeder Benutzer) ---------- */
 function profilHTML(adm){var r=meRec()||{};
-  return '<div class="grid" style="margin:0"><div class="fld"><span class="lab">Anmeldename</span><div class="valbtn" style="cursor:default">'+esc(userName())+'</div><span class="fhint">'+(adm?'Das Admin-Konto meldet sich mit „Admin“ an.':'Den Namen ändert der Admin.')+'</span></div>'+
+  return '<div class="grid" style="margin:0"><div class="fld"><span class="lab">Anmeldename</span><div class="valbtn" style="cursor:default;justify-content:flex-start;gap:10px">'+esc(userName())+'</div><span class="fhint">'+(adm?'Das Admin-Konto meldet sich mit „Admin“ an.':'Den Namen ändert der Admin.')+'</span></div>'+
     
     '<label class="fld wide"><span class="lab">Absender-E-Mail</span><input data-prof="sendMail" type="email" inputmode="email" autocapitalize="off" value="'+esc(r.sendMail||'')+'"><span class="fhint">Die Geschäfts-E-Mail dieser Person.'+qh('Hier E-Mail angeben, welche vom Geschäft für den Nutzer bestimmt wurde. Sie wird für die Kundenemails als Link aus der App gespeichert.')+'</span></label>'+
     (adm?'':'<label class="fld"><span class="lab">Zweites Postfach (optional)</span><input data-prof="mail2" type="email" inputmode="email" autocapitalize="off" value="'+esc(r.mail2||'')+'" placeholder="z. B. info@…"><span class="fhint">Zum Beispiel die Hauptadresse des Geschäfts. Erscheint unter Mail als eigenes Postfach.</span></label>')+'</div>'+

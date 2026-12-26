@@ -243,7 +243,7 @@ L = {
              ('Gesto comercial','Gratis por voluntad propia, sin garantía. Necesita un motivo y quién lo aprobó.'),
              ('Ampliación de garantía','Garantía adicional más allá del plazo legal.'),
              ('Circular','Un correo a muchos clientes a la vez, en copia oculta.'),
-             ('Breo','{{Sicher schreiben im Team und mit Eingeladenen}}'),
+             ('Briefanger','{{Sicher schreiben im Team und mit Eingeladenen}}'),
              ('{{Online-Termine}}','Los visitantes de tu web eligen una cita libre; tú la confirmas en la app.'),
              ('Sincronización','Los dispositivos intercambian sus cambios: por código QR, archivo o servidor.'),
              ('Dispositivo 1','El dispositivo principal, donde se configuró la app primero.'),

@@ -210,7 +210,7 @@ function zePensum(uid){var f=zeWocheMin();return f>0?Math.round(zeWocheEffU(uid)
 function zePensumHTML(uid){return '<div class="zpensum"><span>Pensum</span><b>'+zePensum(uid)+' %</b><span>'+hm(zeWocheEffU(uid))+' von '+hm(zeWocheMin())+' h pro Woche</span></div>'}
 document.addEventListener('change',function(ev){var t=ev.target;if(t&&t.isConnected&&t.dataset&&t.dataset.set==='zeitWoche'&&t.closest('#maCard'))setTimeout(maRefresh,30)});
 /* ---------- Admin-Benachrichtigung: Backup (Zeitpunkt merkt sich die App bereits beim Export) ---------- */
-ADM_NOTIF.push(function(){if(!isAdmin())return [];var t=lastExportAt(),d=daysSince(t);if(d<7)return [];
+ADM_NOTIF.push(function(){if(!isAdmin())return [];var t=lastExportAt(),d=daysSince(t);if(d<bkFrist())return [];
   return [{lvl:d>=14?'rot':'gelb',t:t?'Letztes Backup vor '+d+' Tagen':'Auf diesem Gerät wurde noch kein Backup erstellt',act:'backup-now',btn:'Backup erstellen'}]});
 /* ---------- Verkauf (Laden) ----------
    Ablauf: Neu erfassen → Verkauf → Kunde wählen oder „Anonym“ → Reiter „Verkauf“: Geräte (Katalog oder frei, ohne Ersatzteile),

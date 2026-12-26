@@ -115,7 +115,7 @@ var kontaktHTMLV233=kontaktHTML;
 kontaktHTML=function(k){var h=kontaktHTMLV233.apply(this,arguments);if(!k||!k.id||!h)return h;return h.replace('<span class="tlink none">'+I.call+'<span><small>Telefon</small>Keine Nummer erfasst</span></span>','<button type="button" class="tlink nrneu" data-act="k-nummer" data-id="'+esc(k.id)+'">'+I.call+'<span><small>Telefon</small>Nummer eintragen</span></button>')};
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="k-nummer"]');if(!b||!Auth.unlocked)return;ev.preventDefault();ev.stopPropagation();var f=function(){return $('[data-kd="mobil"]')};if(!f()||S.view!=='kunde')go('kunde',{id:b.dataset.id});
   setTimeout(function(){var i=f();if(!i)return;faltZeigen(i);i.scrollIntoView({block:'center'});i.focus({preventScroll:true})},S.view==='kunde'?60:200)},true);
-if(typeof SU_WORT==='object')SU_WORT['Breo']='Messenger, Chat, Nachricht, Sprachnotiz, schreiben';
+if(typeof SU_WORT==='object')SU_WORT['Briefanger']='Messenger, Chat, Nachricht, Sprachnotiz, schreiben, Breo, Funkbox';
 
 /* ---------- 4. Server-Felder ---------- */
 var srvSetupHTMLV233=srvSetupHTML;srvSetupHTML=function(){return srvSetupHTMLV233.apply(this,arguments).replace('<span><b>Abgleich über Server</b> · Zugangscode eintippen</span>','<span class="faltt">Über den eigenen Webspace abgleichen<small>Hier den Zugangscode vom Admin eingeben</small></span>')};

@@ -56,7 +56,7 @@ function faltMerken(k,auf){var m=faltMerk(),K;delete m[k];m[k]=auf?1:0;K=Object.
 function faltSeite(){try{return S.view&&S.view!=='home'?S.view+'.'+(S.asec||''):(S.tab||'')+'.'+(S.admSub||'')+(S.kmSeite?'.'+S.kmSeite:'')}catch(e){return ''}}
 /* Seiten zum Einstellen: dort ist zuerst nur das oberste Kästchen offen */
 function faltStill(){try{return (!S.view||S.view==='home')&&(S.tab==='admin'||S.tab==='einst'||S.tab==='profil'||(S.tab==='mail'&&/einst|konten/.test(S.kmSeite||'')))}catch(e){return false}}
-function faltTitel(h){var t='';[].forEach.call(h.childNodes,function(n){if(n.nodeType===3)t+=n.__uiDe||n.nodeValue;else if(n.nodeType===1&&!n.matches('.cnt,.faltp,.faltpunkt,.qh,button,small'))t+=n.textContent});return t.replace(/[\d\s]+/g,' ').trim().slice(0,40)}
+function faltTitel(h){var t='';[].forEach.call(h.childNodes,function(n){if(n.nodeType===3)t+=n.__uiDe||n.nodeValue;else if(n.nodeType===1&&!n.matches('.cnt,.faltp,.faltpunkt,.qh,.qhj,button,small'))t+=n.textContent});return t.replace(/[\d\s]+/g,' ').trim().slice(0,40)}
 function faltPfeil(tag){var b=document.createElement(tag||'button');b.className='faltp';if(!tag){b.type='button';b.setAttribute('aria-label',uiWort('Auf- oder zuklappen'))}else b.setAttribute('aria-hidden','true');
   b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';return b}
 function faltKarten(){var P=new Map();

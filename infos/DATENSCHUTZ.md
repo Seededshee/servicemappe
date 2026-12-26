@@ -5,16 +5,16 @@
 **Kurz gesagt:** Kein Konto, keine Cloud des Herausgebers, keine Werbung, keine Statistik. Was du eingibst, liegt verschlüsselt auf deinen eigenen Geräten. Der Herausgeber bekommt nichts und kann nichts davon sehen.
 
 ## Was die App speichert
-Deine Eingaben: Kunden, Aufträge, Termine, Rechnungen, Belege, E-Mails, Zeiten und Fotos. Sie liegen verschlüsselt (AES-GCM) auf deinem Gerät. Den Schlüssel hast nur du: dein Passwort und dein Wiederherstellungscode. Auch Backup-Dateien und die Unterhaltungen im Messenger Breo sind verschlüsselt. Auf Android, Windows und Mac führt die App in ihrem eigenen Ordner eine zweite, ebenso verschlüsselte Kopie, falls das System die Daten bei fast vollem Speicher löscht.
+Deine Eingaben: Kunden, Aufträge, Termine, Rechnungen, Belege, E-Mails, Zeiten und Fotos. Sie liegen verschlüsselt (AES-GCM) auf deinem Gerät. Den Schlüssel hast nur du: dein Passwort und dein Wiederherstellungscode. Auch Backup-Dateien und die Unterhaltungen im Messenger Briefanger sind verschlüsselt. Auf Android, Windows und Mac führt die App in ihrem eigenen Ordner eine zweite, ebenso verschlüsselte Kopie, falls das System die Daten bei fast vollem Speicher löscht.
 
-Wer ohne die App eingeladen ist, nutzt Breo als Seite im Browser. Dort gibt es kein Passwort: Die Unterhaltungen liegen im Speicher des Browsers, geschützt durch die Bildschirmsperre des Geräts.
+Wer ohne die App eingeladen ist, nutzt Briefanger als Seite im Browser. Mit einem Passwort liegen die Unterhaltungen auch dort verschlüsselt; ohne Passwort schützt sie nur die Bildschirmsperre des Geräts.
 
 ## Wann die App ins Internet geht
 Von sich aus sendet die App nichts an den Herausgeber. Verbindungen entstehen nur für Funktionen, die du einschaltest oder antippst:
 
 | Funktion | Wohin | Was übertragen wird |
 |---|---|---|
-| Abgleich zwischen Geräten, automatisches Backup auf den Webspace, Messenger Breo, Webseite und Shop | zu deinem eigenen Webspace (Datei «sync.php») | nur verschlüsselte Pakete; auch dein Webhoster kann sie nicht lesen |
+| Abgleich zwischen Geräten, automatisches Backup auf den Webspace, Messenger Briefanger, Webseite und Shop | zu deinem eigenen Webspace (Datei «sync.php») | nur verschlüsselte Pakete; auch dein Webhoster kann sie nicht lesen |
 | E-Mail | zu deinem E-Mail-Anbieter | deine E-Mails und die Anmeldung, über eine verschlüsselte Verbindung; schaltest du die Terminerinnerungen ein, auch diese E-Mails an deine Kunden; schaltest du das automatische Backup per E-Mail ein, verschlüsselte Backup-Dateien an deine eigene Adresse |
 | Server-Suche beim Einrichten der E-Mail | zu deinem E-Mail-Anbieter (Adresse); zu autoconfig.thunderbird.net (Mozilla) und dns.quad9.net (Quad9) | dort nur der Teil nach dem @ |
 | Tageskurs im Währungsrechner | api.frankfurter.dev | nur die zwei Währungen |
@@ -53,16 +53,16 @@ Applies to David’s APP on Android, Windows, Mac and in the browser · as of 26
 **In short:** no account, no cloud run by the publisher, no advertising, no statistics. What you enter is stored encrypted on your own devices. The publisher receives nothing and cannot see any of it.
 
 ## What the app stores
-What you enter: customers, orders, appointments, invoices, receipts, emails, working hours and photos. It is stored encrypted (AES-GCM) on your device. Only you hold the key: your password and your recovery code. Backup files and the conversations in the messenger Breo are encrypted too. On Android, Windows and Mac the app keeps a second copy, encrypted in the same way, in its own folder in case the system deletes the data when the storage is almost full.
+What you enter: customers, orders, appointments, invoices, receipts, emails, working hours and photos. It is stored encrypted (AES-GCM) on your device. Only you hold the key: your password and your recovery code. Backup files and the conversations in the messenger Briefanger are encrypted too. On Android, Windows and Mac the app keeps a second copy, encrypted in the same way, in its own folder in case the system deletes the data when the storage is almost full.
 
-People invited without the app use Breo as a page in the browser. There is no password there: the conversations are kept in the browser’s storage, protected by the device’s screen lock.
+People invited without the app use Briefanger as a page in the browser. With a password, the conversations are kept encrypted there too; without one, only the device’s screen lock protects them.
 
 ## When the app uses the internet
 The app never sends anything to the publisher on its own. Connections are made only for functions you switch on or tap:
 
 | Function | Where to | What is sent |
 |---|---|---|
-| Sync between devices, automatic backup to the web space, messenger Breo, website and shop | your own web space (the file “sync.php”) | encrypted packages only; your hosting provider cannot read them either |
+| Sync between devices, automatic backup to the web space, messenger Briefanger, website and shop | your own web space (the file “sync.php”) | encrypted packages only; your hosting provider cannot read them either |
 | Email | your email provider | your emails and login, over an encrypted connection; if you switch on appointment reminders, also these emails to your customers; if you switch on the automatic backup by email, encrypted backup files to your own address |
 | Looking up the servers when you set up email | your email provider (address); autoconfig.thunderbird.net (Mozilla) and dns.quad9.net (Quad9) | there only the part after the @ |
 | Daily rate in the currency converter | api.frankfurter.dev | only the two currencies |

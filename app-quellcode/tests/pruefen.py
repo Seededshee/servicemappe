@@ -657,7 +657,32 @@ async def eigene_codes(neu):
         await g.pg.wait_for_timeout(250)
     h = await neu(); await h.tippe('[data-act="add-used"]'); await h.pg.set_input_files('#updBk', d[-1]); await h.pg.wait_for_timeout(600); await h.pg.fill('#updRc', c['wk']); await h.tippe('[data-act="upd-go"]'); await h.warte("/Backup eingespielt/.test(document.body.innerText)", 120); await h.anmelden(); soll(await h.js(FOTOSUMME) == s, 'Alle Fotos zurück')
 
-PRUEFUNGEN = [namen, rechnung, briefe, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, sicher_speichern, zweite_kopie, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, betraege, fremde_namen, mwst_datei, boese_eingaben]
+async def mahnungen(neu):
+    'Mahnungen in allen Sprachen: kein deutscher Rest, keine Gebühr und kein Zins, die niemand eingetragen hat'
+    g = await neu(); await g.firma_gruenden(); await g.beispiele(); w = await g.js("(()=>{var s=settings();return [s.mahnGebuehr,s.eurKurs,s.kvGebAnsatzA,s.kvGebWerkstatt,s.kvGebBestellung].map(Number)})()"); soll(not any(w), 'Neue Firma: keine Gebühr und kein Euro-Kurs von Haus aus')
+    R = await g.js("""()=>{var A=recs('auftrag').filter(a=>a.rechnung&&(a.rechnung.positionen||[]).length)[0],re=A.rechnung,out=[],alt=DOCLG,k=kundeOf(A);re.datum='2025-06-01';re.status='offen';delete re.bezahltAt;re.mahnAt={1:Date.parse('2025-08-01'),2:Date.parse('2025-09-01')};
+      for(const land of ['CH','DE'])for(const [geb,zins] of [[0,5],[40,0]]){var s=settings();s.land=land;s.mahnGebuehr=geb;s.verzugPct=zins;saveSettings(s);settings();
+        for(const l of ['de','en'].concat(Object.keys(DOC_I18N).filter(l=>l!=='en')))for(const st of [2,3]){DOCLG=l;if(k)k.sprache=l;A.sprache=l;re.mahnstufe=st;var s2=settings(),tt=totals(re),en=l==='en',b=en?mahnVorschlagEn(A,re,tt,s2,st,'2026-12-31'):mahnVorschlag(A,re,tt,s2,st,'2026-12-31'),r=en?mahnRechtEn(st,'2026-12-31'):mahnRecht(st,'2026-12-31');
+          if(!en&&l!=='de'){b=docTxtL(b);r=docTxtL(r)}out.push([land+' '+l+' '+st+'. Mahnung, Gebühr '+geb+', Zins '+zins,l,geb,b+' | '+r+' | '+rechnungMailText(A,st)])}}DOCLG=alt;return out}""")
+    schlecht = [n + ': ' + x[:120] for n, l, geb, x in R if re.search(r'undefined|NaN|\[object|CHF 0\.00|\b0 ?%|%0\b', x) or l not in ('de', 'af') and re.search(r'\b(und|der|die|das|wir|nicht|Mahnung|Zahlung|Mahngebühr|Verzugszins|offen|bitte|Rechnung|damit)\b', x) or not geb and l in ('de', 'en') and re.search('Mahngebühr|reminder fee', x)]
+    soll(len(R) == 256 and not schlecht, '%d Mahnungen in 32 Sprachen stimmen%s' % (len(R), '' if not schlecht else ', auffällig: ' + ' · '.join(schlecht[:3])))
+async def doppelt(neu):
+    'Zweimal schnell angetippt: Das zweite Mal trifft nichts Neues, Ziffern und Kästchen gehen wie immer'
+    g = await neu(); await g.firma_gruenden(); await g.beispiele(); await g.js("()=>{window.__d=0;saveFile=async()=>{__d++;return true}}")
+    async def zweimal(sel, pause):
+        l = g.pg.locator(sel).first; await l.scroll_into_view_if_needed(); await g.pg.wait_for_timeout(150); b = await l.bounding_box(); x, y = b['x'] + b['width'] / 2, b['y'] + b['height'] / 2
+        await g.pg.mouse.click(x, y); await g.pg.wait_for_timeout(pause); await g.pg.mouse.click(x, y); await g.pg.wait_for_timeout(500)
+    await g.js("()=>{S.stack=[];navTo('mehr')}"); await g.pg.wait_for_timeout(300); await zweimal('.mrow[data-act="sync"]', 90); soll(await g.js("__d===0&&!!document.querySelector('#scrim')"), 'Fenster geht auf, der Knopf darunter wird nicht getroffen')
+    zahl = "recs('einsatz').length+recs('auftrag').length"; v = await g.js("(()=>{closeDialog();S.stack=[];go('auftrag',{id:recs('auftrag').filter(x=>x.status!=='abgeschlossen')[0].id});S.asec='termine';render();return %s})()" % zahl); await g.pg.wait_for_timeout(300)
+    await zweimal('[data-act="sg-wahl"]', 90); soll(await g.js(zahl) == v, 'Neuer Servicegang: nichts aus Versehen angelegt'); await g.js("()=>{if(document.querySelector('#scrim'))closeDialog();wrOeffnen('')}"); await g.pg.wait_for_timeout(300)
+    await zweimal('.wrk[data-k="1"]', 80); soll(await g.js("WR.ausdruck") == '11', 'Rechner nimmt dieselbe Ziffer zweimal'); await g.js("()=>{closeDialog();openDialog('<h2>T</h2><label id=\"l1\"><input type=\"checkbox\" id=\"c1\"> Innen</label>')}"); await g.pg.wait_for_timeout(600); await g.pg.click('#l1'); soll(await g.js("document.querySelector('#c1').checked"), 'Kästchen über den Titel anhaken')
+    await g.js("()=>{closeDialog();openDialog('<h2>T</h2><input id=\"f1\"><input id=\"f2\" type=\"password\"><button id=\"b1\">Weiter</button>');b1.onclick=()=>setTimeout(()=>f1.focus(),60);setTimeout(()=>f1.focus(),700)}"); await g.pg.wait_for_timeout(500); await g.pg.click('#f2'); await g.pg.keyboard.type('geheim', delay=90); soll(await g.js("f1.value+'|'+f2.value") == '|geheim', 'Der Cursor springt beim Tippen nicht in ein anderes Feld')
+    await g.pg.click('#b1'); await g.pg.wait_for_timeout(250); soll(await g.js("document.activeElement===f1"), 'Nach einem Knopf darf er springen')
+async def allein(neu):
+    'Allein im Betrieb: eigene Zeiterfassung ohne Mitarbeitende'
+    g = await neu(); await g.firma_gruenden(); await g.js("()=>{S.stack=[];navTo('zeit')}"); await g.pg.wait_for_timeout(500); t = await g.text(); soll('Keine Mitarbeiter' not in t and await g.js("!!document.querySelector('[data-act^=\"ze-\"],[data-act^=\"stempel\"],[data-act^=\"zs-\"]')"), 'Die eigene Karte ist da: ' + t[:120])
+
+PRUEFUNGEN = [namen, rechnung, briefe, mahnungen, doppelt, allein, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, sicher_speichern, zweite_kopie, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, betraege, fremde_namen, mwst_datei, boese_eingaben]
 async def main():
     schlecht, t0 = [], time.time(); shutil.rmtree(BILDER, ignore_errors=True); print('Geprüft wird', APP, '\n')
     async with async_playwright() as p:

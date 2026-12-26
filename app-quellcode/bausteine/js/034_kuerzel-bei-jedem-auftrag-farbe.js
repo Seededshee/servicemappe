@@ -38,10 +38,10 @@ function admGerHTML(){
   var h='<div class="card agcard"><h2><span class="agic">'+I.sync+'</span>Abgleich</h2>'+
     '<div class="agstat">'+agRow('Letzter Abgleich',last?'mit „'+esc(last.name)+'“ · '+esc(fmtStamp(last.last)):'noch nie',last?'':'warn')+
       (l.length?agRow('Seither geändert',p?p+(p===1?' Änderung':' Änderungen')+' noch nicht gesendet':'alles gesendet',p?'warn':'ok'):'')+
-      (prim?(istP?agRow('Backup (Hauptgerät)',be?esc(fmtStamp(be))+' · vor '+daysSince(be)+' Tagen':'noch keins',(!be||daysSince(be)>7)?'warn':'ok'):
-        agRow('Mit dem Hauptgerät',dps<9999?'vor '+dps+' Tagen':'noch nie',dps>7?'warn':'ok')):'')+'</div>'+
+      (prim?(istP?agRow('Backup (Hauptgerät)',be?esc(fmtStamp(be))+' · '+vorTagen(daysSince(be)):'noch keins',(!be||daysSince(be)>bkFrist())?'warn':'ok'):
+        agRow('Mit dem Hauptgerät',dps<9999?vorTagen(dps):'noch nie',dps>7?'warn':'ok')):'')+'</div>'+
     '<div class="actions"><button class="btn primary" data-act="sync">'+I.sync+'Jetzt abgleichen</button>'+(istP?'<button class="btn" data-act="backup-now">'+I.json+'Backup erstellen</button>':'')+'</div>'+
-    '<p class="hint" style="margin:10px 0 0">'+(istP?'Auf dem Hauptgerät mindestens 1x pro Woche ein Backup erstellen.':(prim?'Mindestens 1x pro Woche mit dem Hauptgerät abgleichen.':'Geräte auf denselben Stand bringen: per Datei oder QR-Code.'))+'</p>'+
+    '<p class="hint" style="margin:10px 0 0">'+(istP?(aubAn()?'':'Auf dem Hauptgerät mindestens 1x pro Woche ein Backup erstellen.'):(prim?'Mindestens 1x pro Woche mit dem Hauptgerät abgleichen.':'Geräte auf denselben Stand bringen: per Datei oder QR-Code.'))+'</p>'+
     (l.length?'<details class="agdet"><summary>Abgeglichene Geräte ('+l.length+')</summary>'+syncLogHTML()+'</details>':'')+
     (prim?exbInfoHTML():'')+'</div>';
   h+='<div class="card agcard"><h2><span class="agic">'+I.tablet+'</span>Geräte</h2>'+

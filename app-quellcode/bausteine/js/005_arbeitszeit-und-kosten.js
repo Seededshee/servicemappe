@@ -128,7 +128,7 @@ function arbeitFormHTML(a){
       '<div class="v"><small>Vorarbeit</small><b>'+fmtHM(s.v)+' h</b><em>CHF '+chf(sc.v)+'</em></div>'+
       '<div class="n"><small>Nacharbeit</small><b>'+fmtHM(s.n)+' h</b><em>CHF '+chf(sc.n)+'</em></div>'+
       '<div class="all"><small>Gesamt</small><b>'+fmtHM(s.t)+' h</b><em>CHF '+chf(sc.t)+'</em></div></div>'+
-    (sc.ohne?'<p class="hint warn" style="margin:-8px 0 14px">'+sc.ohne+' Position(en) ohne Preis zählen noch nicht in die Summe.</p>':'')+
+    (sc.ohne?'<p class="hint warn" style="margin:-8px 0 14px">Positionen ohne Preis: '+sc.ohne+'. Sie zählen noch nicht in die Summe.</p>':'')+
     sect('vorgaengig','Vorarbeit','Arbeit vorab. Steht in der Rechnung zuerst.')+
     sect('nachtraeglich','Nacharbeit','Arbeit im Nachgang. Steht in der Rechnung danach.')+
     '</div>';

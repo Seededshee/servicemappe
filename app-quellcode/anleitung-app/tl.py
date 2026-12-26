@@ -242,7 +242,7 @@ L = {
              ('Goodwill','Libre nang kusang-loob, walang warranty. Kailangan ng dahilan at kung sino ang pumayag.'),
              ('Pinalawig na warranty','Dagdag na warranty lampas sa legal na panahon.'),
              ('Mass email','Isang email sa maraming kustomer nang sabay, bilang blind copy.'),
-             ('Breo','{{Sicher schreiben im Team und mit Eingeladenen}}'),
+             ('Briefanger','{{Sicher schreiben im Team und mit Eingeladenen}}'),
              ('{{Online-Termine}}','Pumipili ng bakanteng oras ang mga bisita ng website mo; ikaw ang nagkukumpirma sa app.'),
              ('Sync','Nagpapalitan ng pagbabago ang mga device: sa QR code, file o server.'),
              ('Device 1','Ang pangunahing device kung saan unang na-set up ang app.'),

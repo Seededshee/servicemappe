@@ -115,7 +115,7 @@ function anfOrteCardHTML(){var L=anfOrte(),bs=anfBasen(),ab=(S.anfAdm&&bs.indexO
   return '<div class="card" id="anfOrteCard"><h2>Anfahrt nach Ort</h2><div class="seg anfbas">'+bs.map(function(b){return '<button type="button" data-act="anf-adm" data-v="'+esc(b)+'" aria-pressed="'+(b===ab)+'">von '+esc(b)+' aus'+(b===std?' · Standard':'')+'</button>'}).join('')+'</div>'+
     '<p class="hint" style="margin:8px 0 10px">'+(ab===std?'Standard der Firma (gilt für alle ohne eigenen Standort). ':'<button type="button" class="linkbtn inline" data-act="anf-std" data-v="'+esc(ab)+'">Als Standard festlegen</button>. ')+'Neue Preise gelten nur für neue Servicegänge; bestehende Aufträge bleiben, wie sie sind.</p>'+
     '<div class="anftab">'+rows+'</div>'+
-    '<div class="fld" style="margin-top:12px"><label class="lab" for="anfImp">Orte einfügen (von '+esc(ab)+' aus)</label><textarea id="anfImp" rows="3" placeholder="Eine Zeile pro Ort, z. B.&#10;8713 Uerikon 65&#10;Meilen 85 Bestellung"></textarea></div>'+
+    '<div class="fld" style="margin-top:12px"><label class="lab" for="anfImp">Orte einfügen (von '+esc(ab)+' aus)</label><textarea id="anfImp" rows="3" class="notr" placeholder="8400 Winterthur 65&#10;7000 Chur 85"></textarea><span class="fhint">Eine Zeile pro Ort: Postleitzahl, Ort, Preis.</span></div>'+
     '<div class="actions"><button class="btn primary" data-act="anf-imp">Übernehmen</button></div></div>'}
 function anfAdmRefresh(){setTimeout(function(){var c=$('#anfOrteCard');if(c&&c.isConnected)c.outerHTML=anfOrteCardHTML()},0)}
 function anfImport(){if(!isAdmin())return;var ta=$('#anfImp');if(!ta)return;var ab=(S.anfAdm&&anfBasen().indexOf(S.anfAdm)>=0)?S.anfAdm:anfStdBasis(),r=anfParse(ta.value);

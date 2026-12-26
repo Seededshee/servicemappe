@@ -243,7 +243,7 @@ L = {
              ('Kulanz','Freiwillig gratis, ohne Garantie. Braucht einen Grund und wer sie bewilligt hat.'),
              ('Garantieverlängerung','Zusätzliche Garantie über die gesetzliche Dauer hinaus.'),
              ('Rundschreiben','Eine E-Mail an viele Kunden auf einmal, als Blindkopie.'),
-             ('Breo','{{Sicher schreiben im Team und mit Eingeladenen}}'),
+             ('Briefanger','{{Sicher schreiben im Team und mit Eingeladenen}}'),
              ('{{Online-Termine}}','Besucher deiner Webseite wählen einen freien Termin; du bestätigst ihn in der App.'),
              ('Abgleich','Die Geräte tauschen ihre Änderungen aus: per QR-Code, Datei oder Server.'),
              ('Gerät 1','Das Hauptgerät, auf dem die App zuerst eingerichtet wurde.'),

@@ -242,7 +242,7 @@ L = {
              ('Welwillendheid','Vrywillig gratis, sonder waarborg. Het ’n rede nodig en wie dit goedgekeur het.'),
              ('Verlengde waarborg','Bykomende waarborg ná die wetlike tydperk.'),
              ('Omsendbrief','Een e-pos aan baie kliënte tegelyk, as blinde afskrif.'),
-             ('Breo','{{Sicher schreiben im Team und mit Eingeladenen}}'),
+             ('Briefanger','{{Sicher schreiben im Team und mit Eingeladenen}}'),
              ('{{Online-Termine}}','Besoekers aan jou webwerf kies ’n vry tyd; jy bevestig dit in die app.'),
              ('Sinkronisering','Die toestelle ruil hul veranderinge uit: per QR-kode, lêer of bediener.'),
              ('Toestel 1','Die hooftoestel waarop die app eerste opgestel is.'),

@@ -243,7 +243,7 @@ L = {
              ('Amara','N’efu site n’obi ọma, na-abụghị garantị. Ọ chọrọ ihe kpatara ya na onye kwadoro ya.'),
              ('Garantị agbatịrị','Garantị agbakwunyere karịa oge iwu.'),
              ('Ozi-e izugbe','Otu ozi-e nye ọtụtụ ndị ahịa otu mgbe, dịka mbipụta zoro ezo.'),
-             ('Breo','{{Sicher schreiben im Team und mit Eingeladenen}}'),
+             ('Briefanger','{{Sicher schreiben im Team und mit Eingeladenen}}'),
              ('{{Online-Termine}}','Ndị ọbịa na webụsaịtị gị na-ahọrọ oge dị efu; ị na-akwado ya n’ime ngwa ahụ.'),
              ('Nhazi ọnụ','Ngwaọrụ na-agbanwe mgbanwe ha: site na koodu QR, faịlụ ma ọ bụ sava.'),
              ('Ngwaọrụ 1','Ngwaọrụ isi, ebe a buru ụzọ hazie ngwa ahụ.'),

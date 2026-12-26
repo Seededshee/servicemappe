@@ -44,7 +44,7 @@ if(typeof mehrHTML==='function'){var mehrHTMLV222a=mehrHTML;mehrHTML=function(){
 
 /* ---------- Anleitung zur App mit der Anleitung Messenger ---------- */
 function anlMsgHTML(){var b='';try{b=fbxDocB64()}catch(e){}if(!b)return '';
-  return '<div class="anlblk"><h3>Breo (Messenger)</h3><p class="hint" style="margin:0 0 10px">Einrichten, einladen, Fotos, Sprachnotizen und Sicherheit, mit Bildern. A4, 10 Seiten, '+(b.length*0.75/1048576).toFixed(1).replace('.',',')+' MB.</p>'+
+  return '<div class="anlblk"><h3>Briefanger (Messenger)</h3><p class="hint" style="margin:0 0 10px">Einrichten, einladen, Fotos, Sprachnotizen und Sicherheit, mit Bildern. A4, 8 Seiten, '+(b.length*0.75/1048576).toFixed(1).replace('.',',')+' MB.</p>'+
     '<div class="menu"><button data-act="fbxdoc-open">'+I.eye+'<div>Anzeigen<span>Direkt in der App lesen, mit Suche</span></div></button><button data-act="fbxdoc-dl">'+I.pdf+'<div>Herunterladen (PDF)<span class="notr">'+esc(fbxDocName())+'</span></div></button></div></div>'}
 function anlBeideHTML(){return '<div class="anlblk"><h3>App</h3><p class="hint" style="margin:0 0 10px">'+anlText()+'</p>'+anlMenuHTML()+'</div>'+anlMsgHTML()}
 anlCardHTML=function(){return '<div class="card anlcard"><h2>Anleitung zur App</h2>'+anlBeideHTML()+'</div>'};
@@ -55,7 +55,7 @@ function e2Inp(k,l,type,step,hint){var s=settings();return '<label class="fld"><
 function e2ArbeitszeitFirmaHTML(){return ''}   /* 2.22.1: Ferientage nur pro Person (Mitarbeiter › Arbeitszeit) */
 function e2EuroCardHTML(){var c='CHF';try{c=CUR()}catch(e){}if(c!=='CHF')return '';
   return '<div class="card"><h2>Euro-Umrechnung bei der Bezahlung</h2><p class="hint" style="margin:0 0 8px">Zeigt bei Verkauf und Rechnung, wie viel Euro der Kunde bezahlt. Gilt für alle Geräte (nach dem Abgleich).</p><div class="grid">'+
-    e2Inp('eurKurs','Umrechnungssatz: Euro für 1 Franken','number','0.0001','Standard 1.20 (1 Franken = 1.20 Euro).')+e2Inp('eurKarteProz','Aufschlag bei Kreditkarte (%)','number','0.1','Standard 1.3 %. Gilt nur für Zahlungen in Euro.')+'</div></div>'}
+    e2Inp('eurKurs','Umrechnungssatz: Euro für 1 Franken','number','0.0001','Leer: keine Beträge in Euro. Beispiel: 1.05 heisst 1 Franken = 1.05 Euro.')+e2Inp('eurKarteProz','Aufschlag bei Kreditkarte (%)','number','0.1','Standard 1.3 %. Gilt nur für Zahlungen in Euro.')+'</div></div>'}
 
 /* ---------- Schulungsunterlagen: hochladen für alle ---------- */
 function schulDarf(r){if(!r)return false;if(isAdmin())return true;var me=Auth.user&&Auth.user.id;return r.byId?r.byId===me:normLogin(r.by||'')===normLogin(userName())}

@@ -242,7 +242,7 @@ L = {
              ('Geste commercial','Gratuit par choix, sans garantie. Il faut un motif et qui l’a accordé.'),
              ('Extension de garantie','Garantie supplémentaire au-delà de la durée légale.'),
              ('Circulaire','Un e-mail à de nombreux clients à la fois, en copie cachée.'),
-             ('Breo','{{Sicher schreiben im Team und mit Eingeladenen}}'),
+             ('Briefanger','{{Sicher schreiben im Team und mit Eingeladenen}}'),
              ('{{Online-Termine}}','Les visiteurs de ton site choisissent un créneau libre ; tu le confirmes dans l’app.'),
              ('Synchronisation','Les appareils échangent leurs modifications : par code QR, fichier ou serveur.'),
              ('Appareil 1','L’appareil principal, sur lequel l’app a été configurée en premier.'),

@@ -104,7 +104,7 @@ mehrHTML=function(){var h=mehrHTMLV225h.apply(this,arguments);
 var srvKarteHTMLV225=srvKarteHTML;
 srvKarteHTML=function(){var h=srvKarteHTMLV225.apply(this,arguments);if(!isAdmin())return h;
   var b='<p class="hint" style="margin:10px 0 0"><button type="button" class="linkbtn inline" data-act="host-open">Webspace Schritt für Schritt (Infomaniak, IONOS, Hostpoint …)</button></p>';
-  var i=h.lastIndexOf('</div>');return i>0?h.slice(0,i)+b+h.slice(i):h+b};
+  var j=h.indexOf('<div class="card"',5),i=h.lastIndexOf('</div>',j<0?undefined:j);return i>0?h.slice(0,i)+b+h.slice(i):h+b};
 
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act^="nfb-"],[data-act^="host-"]');if(!b||b.disabled||!Auth.unlocked)return;
   ev.preventDefault();ev.stopPropagation();var act=b.dataset.act;

@@ -71,16 +71,16 @@ function zeDaysListHTML(uid,ym){
     var d=new Date(iso+'T12:00:00'),dow=d.getDay();
     var day=r?zeDay(r,iso):null,dk=zeDayKind(iso,day,uid);if(dk!=='arbeit'&&dk!=='schule'&&!zeHasEntry(day)&&!(day&&day.o)&&dk!=='code')return;   /* Arbeits-/Schultage + Einträge + Einzel-Übersteuerungen */
     var ft=feiertag(iso),k=zeDayKind(iso,day,uid),soll=zeDaySoll(iso,day,uid),arbeit=zeArbeitMin(day),hasE=zeHasEntry(day);
-    var schule=!hasE&&k==='schule',frei=!hasE&&k==='frei',saldo=(schule||frei)?0:((day&&day.code&&day.code!=='KO')?0:(arbeit-soll));
+    var schule=!hasE&&k==='schule',frei=!hasE&&k==='frei',kommt=!hasE&&k==='arbeit'&&iso>todayISO(),saldo=(schule||frei||kommt)?0:((day&&day.code&&day.code!=='KO')?0:(arbeit-soll));
     var kw=isoWeek(d);if(curKw!==null&&kw!==curKw)rows+='<div class="ze-wsep"></div>';curKw=kw;
     var locked=!zeEditable(iso),canEdit=(admin||own)&&!locked;
     var info=schule?'<span class="pill">S Schule</span>':(frei?'<span class="pill">Frei</span>':(ft?'<span class="pill">FT '+esc(ft)+'</span>':(day&&day.code?'<span class="pill gold">'+esc(day.code)+' '+esc(zeCodeLabel(day.code))+'</span>':
-      (day&&day.beginn?esc(day.beginn)+'–'+esc(day.ende||'…')+(zePausenMin(day)?' · Pause '+hm(zePausenMin(day)):''):'<span class="hint">nicht erfasst</span>'))));
+      (day&&day.beginn?esc(day.beginn)+'–'+esc(day.ende||'…')+(zePausenMin(day)?' · Pause '+hm(zePausenMin(day)):''):kommt?'':'<span class="hint">nicht erfasst</span>'))));
     rows+='<div class="ze-row'+(k==='arbeit'&&!hasE&&iso<todayISO()?' miss':'')+'">'+
       '<span class="ze-d"><b>'+esc(fmtDate(iso).slice(0,5))+'</b> '+['So','Mo','Di','Mi','Do','Fr','Sa'][dow]+'</span>'+
       '<span class="ze-i">'+info+(day&&day.bemerkung?' <span class="hint">· '+esc(day.bemerkung)+'</span>':'')+(locked&&own&&!admin?' <span class="hint">· eingefroren</span>':'')+'</span>'+
       '<span class="ze-a">'+(schule?hm(soll):(frei?'–':(hasE?hm(arbeit):'–')))+'</span>'+
-      '<span class="ze-s '+(saldo<0?'neg':saldo>0?'pos':'')+'">'+((schule||frei)?(schule?hmSign(0):'–'):(ft||(day&&day.code&&day.code!=='KO')?'–':hmSign(saldo)))+'</span>'+
+      '<span class="ze-s '+(saldo<0?'neg':saldo>0?'pos':'')+'">'+((schule||frei||kommt)?(schule?hmSign(0):'–'):(ft||(day&&day.code&&day.code!=='KO')?'–':hmSign(saldo)))+'</span>'+
       (canEdit?'<button class="btn sm" data-act="ze-edit" data-d="'+iso+'"'+(admin&&!own?' data-u="'+esc(uid)+'"':'')+'>Bearbeiten</button>':'<span></span>')+'</div>';
   });
   return '<div class="ze-list"><div class="ze-row head"><span class="ze-d">Tag</span><span class="ze-i">Zeiten / Code</span><span class="ze-a">Ist</span><span class="ze-s">Saldo</span><span></span></div>'+rows+'</div>';
@@ -226,7 +226,7 @@ document.addEventListener('change',function(ev){var el=ev.target;if(el&&el.match
 /* ---------- Euro-Umrechnung bei der Bezahlung ----------
    Kurs: Euro für 1 Franken (Standard 1.20), im Admin einstellbar. Bei Kreditkarte kommt der Aufschlag dazu (Standard 1.3 %).
    Alle Beträge in ganzen Rappen bzw. Cent. */
-function eurKurs(){var k=+settings().eurKurs;return k>0.05&&k<20?k:1.2}
+function eurKurs(){var k=+settings().eurKurs;return k>0.05&&k<20?k:0}
 function eurProz(){var p=+settings().eurKarteProz;return p>=0&&p<=20?p:1.3}
 function eurFaktor(karte){return eurKurs()*(karte?1+eurProz()/100:1)}
 function chfZuEur(c,karte){return r2((+c||0)*eurFaktor(karte))}
@@ -250,7 +250,7 @@ function eurResHTML(chfV,eurV,fromEur){
   return h}
 function eurDialog(v){
   var s=num(v)>0?r2(num(v)):'';
-  openDialog('<h2>Euro-Rechner</h2><p class="hint" style="margin:0 0 10px">Umrechnung zum Kurs des Hauses: <b>1 CHF = '+eurKursTxt()+' EUR</b>. Bei Kreditkarte kommen <b>'+eurProzTxt()+' %</b> Aufschlag dazu. Der Kurs steht im Admin unter «Firma &amp; Preise».</p>'+
+  openDialog('<h2>Euro-Rechner</h2><p class="hint" style="margin:0 0 10px">Umrechnung zum Kurs des Hauses: <b>1 CHF = '+eurKursTxt()+' EUR</b>. Bei Kreditkarte kommen <b>'+eurProzTxt()+' %</b> Aufschlag dazu. Der Kurs steht im Admin unter «Preise».</p>'+
     '<div class="grid"><label class="fld"><span class="lab">Betrag in CHF</span><input id="eurChf" inputmode="decimal" autocomplete="off" placeholder="0.00" value="'+esc(s===''?'':s.toFixed(2))+'"></label>'+
     '<label class="fld"><span class="lab">Oder: erhaltene Euro</span><input id="eurEur" inputmode="decimal" autocomplete="off" placeholder="0.00"></label></div>'+
     '<div class="eurbox" id="eurRes" aria-live="polite">'+(s===''?'<span class="hint">Betrag eintragen.</span>':eurResHTML(s,0,false))+'</div>'+

@@ -242,7 +242,7 @@ L = {
              ('Ububele','Simahla ngokuzithandela, ngaphandle kwewaranti. Kufuneka isizathu nokuba ngubani okuvumileyo.'),
              ('Iwaranti eyandisiweyo','Iwaranti eyongezelelweyo ngaphaya kwexesha elimiselwe ngumthetho.'),
              ('Isetyhula','I-imeyile enye eya kubathengi abaninzi ngaxeshanye, njengekopi efihliweyo.'),
-             ('Breo','{{Sicher schreiben im Team und mit Eingeladenen}}'),
+             ('Briefanger','{{Sicher schreiben im Team und mit Eingeladenen}}'),
              ('{{Online-Termine}}','Iindwendwe zewebhusayithi yakho zikhetha ixesha elikhululekileyo; wena uyaliqinisekisa kwi-app.'),
              ('Ukuvumelanisa','Iidivayisi zitshintshiselana ngotshintsho lwazo: ngekhowudi ye-QR, ifayile okanye iseva.'),
              ('Idivayisi 1','Idivayisi ephambili, apho i-app yamiselwa khona okokuqala.'),

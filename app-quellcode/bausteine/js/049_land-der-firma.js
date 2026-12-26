@@ -14,17 +14,17 @@ function verzugPct(){try{return verzugOf(settings())}catch(e){return 5}}
 var settingsV293=settings;
 settings=function(){var o=settingsV293.apply(this,arguments);try{var l=landOf(o);VERZUG_PCT=(l==='CH'||l==='LI')?5:verzugOf(o)}catch(e){}return o};
 /* Neutrale Rechtstexte für Firmen ausserhalb der Schweiz */
-function landRecht(stf,faellig){var p=VERZUG_PCT,g=chf(mahnGebuehr()),fd=fmtDate(faellig);
+function landRecht(stf,faellig){var p=VERZUG_PCT,mg=mahnGebuehr(),g=chf(mg),fd=fmtDate(faellig);
   var ende=t_(' Geht die Zahlung nicht bis zum ')+fd+t_(' ein, leiten wir ohne weitere Mitteilung rechtliche Schritte ein. Die Kosten dafür gehen zu Ihren Lasten.');
   if(stf<=1)return t_('Hinweis: Mit dieser Mahnung befinden Sie sich in Zahlungsverzug.')+(p>0?t_(' Ab diesem Zeitpunkt können wir einen Verzugszins von ')+p+t_(' % pro Jahr verrechnen.'):'');
-  if(stf===2)return t_('Hinweis: Sie befinden sich in Zahlungsverzug.')+t_(' Wir verrechnen eine Mahngebühr von CHF ')+g+(p>0?t_(' und ab Fälligkeit einen Verzugszins von ')+p+t_(' % pro Jahr.'):t_('.','mg'))+
-    t_(' Dauert der Verzug länger als ein Jahr, verrechnen wir ab dann zusätzlich eine auftragsberücksichtigte Zusatzgebühr für den entstehenden Aufwand.')+ende;
-  return t_('Hinweis: Sie befinden sich seit über einem Jahr in Zahlungsverzug.')+(p>0?t_(' Verrechnet werden die Mahngebühr, der Verzugszins und die auftragsberücksichtigte Zusatzgebühr gemäss der Erklärung auf der 2. Mahnung.'):t_(' Verrechnet werden die Mahngebühr und die auftragsberücksichtigte Zusatzgebühr gemäss der Erklärung auf der 2. Mahnung.'))+ende}
-function landRechtEn(stf,faellig){var p=VERZUG_PCT,g=chf(mahnGebuehr()),fd=fmtDate(faellig);
+  if(stf===2)return t_('Hinweis: Sie befinden sich in Zahlungsverzug.')+(mg>0?t_(' Wir verrechnen eine Mahngebühr von CHF ')+g+(p>0?t_(' und ab Fälligkeit einen Verzugszins von ')+p+t_(' % pro Jahr.'):t_('.','mg')):p>0?t_(' Ab diesem Zeitpunkt können wir einen Verzugszins von ')+p+t_(' % pro Jahr verrechnen.'):'')+
+    (p>0?t_(' Dauert der Verzug länger als ein Jahr, verrechnen wir ab dann zusätzlich eine auftragsberücksichtigte Zusatzgebühr für den entstehenden Aufwand.'):'')+ende;
+  return t_('Hinweis: Sie befinden sich seit über einem Jahr in Zahlungsverzug.')+(mg>0?(p>0?t_(' Verrechnet werden die Mahngebühr, der Verzugszins und die auftragsberücksichtigte Zusatzgebühr gemäss der Erklärung auf der 2. Mahnung.'):t_(' Verrechnet werden die Mahngebühr und die auftragsberücksichtigte Zusatzgebühr gemäss der Erklärung auf der 2. Mahnung.')):p>0?t_(' Verrechnet werden der Verzugszins und die auftragsberücksichtigte Zusatzgebühr gemäss der Erklärung auf der 2. Mahnung.'):'')+ende}
+function landRechtEn(stf,faellig){var p=VERZUG_PCT,mg=mahnGebuehr(),g=chf(mg),fd=fmtDate(faellig);
   var ende=' If payment is not received by '+fd+', we will take legal action without further notice. The costs are at your expense.';
   if(stf<=1)return 'Notice: With this reminder you are in default of payment.'+(p>0?' From this point on we may charge default interest of '+p+' % per year.':'');
-  if(stf===2)return 'Notice: You are in default of payment. We charge a reminder fee of CHF '+g+(p>0?' and default interest of '+p+' % per year from the due date.':'.')+' If the default lasts longer than one year, we will additionally charge an order-related additional fee for the resulting effort from then on.'+ende;
-  return 'Notice: You have been in default of payment for more than one year. We charge the reminder fee, '+(p>0?'default interest ':'')+'and the order-related additional fee as announced in the 2nd reminder.'.replace(', and',' and')+ende}
+  if(stf===2)return 'Notice: You are in default of payment.'+(mg>0?' We charge a reminder fee of CHF '+g+(p>0?' and default interest of '+p+' % per year from the due date.':'.'):p>0?' We charge default interest of '+p+' % per year from the due date.':'')+(p>0?' If the default lasts longer than one year, we will additionally charge an order-related additional fee for the resulting effort from then on.':'')+ende;
+  return 'Notice: You have been in default of payment for more than one year.'+(p>0?' We charge '+(mg>0?'the reminder fee, ':'')+'default interest and the order-related additional fee as announced in the 2nd reminder.':mg>0?' We charge the reminder fee as announced in the 2nd reminder.':'')+ende}
 var mahnRechtV293=mahnRecht,mahnRechtEnV293=mahnRechtEn;
 mahnRecht=function(stf,faellig){settings();return landCH()?mahnRechtV293.apply(this,arguments):landRecht(stf,faellig)};
 mahnRechtEn=function(stf,faellig){settings();return landCH()?mahnRechtEnV293.apply(this,arguments):landRechtEn(stf,faellig)};

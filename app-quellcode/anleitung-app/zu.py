@@ -242,7 +242,7 @@ L = {
              ('Umusa','Mahhala ngokuzithandela, ngaphandle kwewaranti. Kudingeka isizathu nokuthi ubani okugunyazile.'),
              ('Iwaranti eyandisiwe','Iwaranti eyengeziwe ngaphezu kwesikhathi esishiwo ngumthetho.'),
              ('Incwadi yokusabalalisa','I-imeyili eyodwa eya kumakhasimende amaningi ngesikhathi esisodwa, njengekhophi efihliwe.'),
-             ('Breo','{{Sicher schreiben im Team und mit Eingeladenen}}'),
+             ('Briefanger','{{Sicher schreiben im Team und mit Eingeladenen}}'),
              ('{{Online-Termine}}','Izivakashi zewebhusayithi yakho zikhetha isikhathi esikhululekile; wena usiqinisekisa ohlelweni.'),
              ('Ukuvumelanisa','Amadivayisi ashintshana ngezinguquko zawo: ngekhodi ye-QR, ifayela noma iseva.'),
              ('Idivayisi 1','Idivayisi eyinhloko, lapho i-app yasethwa khona okokuqala.'),

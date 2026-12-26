@@ -45,7 +45,7 @@ function vrFelderHTML(p,v){var re=(v&&v.re)||{},iv=+re.intervall||12;
     '<label class="fld"><span class="lab">Rechnung</span><select id="'+p+'Int">'+VR_INT.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===iv?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'+
     '<label class="fld"><span class="lab">Nächste Rechnung am</span><input id="'+p+'Ab" type="date" value="'+esc(re.naechste||todayISO())+'"></label>'}
 function vrFelderLesen(p){var el=function(x){return document.getElementById(p+x)};if(!el('Bet'))return null;
-  var b=num(String(el('Bet').value||'').replace(/'/g,'').replace(',','.')),ab=el('Ab')?el('Ab').value:'',iv=+(el('Int')?el('Int').value:12)||12,mw=el('Mw')&&el('Mw').value==='exkl'?'exkl':'inkl';
+  var b=num(el('Bet').value),ab=el('Ab')?el('Ab').value:'',iv=+(el('Int')?el('Int').value:12)||12,mw=el('Mw')&&el('Mw').value==='exkl'?'exkl':'inkl';
   return {betrag:b>0?r2(b):0,naechste:/^\d{4}-\d{2}-\d{2}$/.test(ab)?ab:todayISO(),intervall:iv,mw:mw}}
 function vrDialog(id){var v=rec(id);if(!v||!isAdmin())return;var k=rec(v.kundeId),log=((v.re&&v.re.log)||[]).filter(function(x,i,L){return !L.slice(i+1).some(function(y){return y.auftragId===x.auftragId})}).slice(-6).reverse();
   openDialog('<h2>Verrechnung des Vertrags</h2><p class="hint" style="margin:0 0 10px"><b class="notr">'+esc((k?kName(k):'–')+' · '+(v.bezeichnung||'Vertrag'))+'</b><br><span>Verrechnet wird im Voraus für den nächsten Zeitraum.</span></p><div class="grid">'+vrFelderHTML('vrD',v)+'</div>'+

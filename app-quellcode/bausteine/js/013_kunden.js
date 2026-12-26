@@ -46,7 +46,7 @@ function setField(t){
   if(k==='iban'){var ih=$('#ibanHint');if(ih)ih.innerHTML=ibanHint(v);var cl=QRB.clean(v);if(cl&&!QRB.ibanAny(cl))return;s.iban=cl}
   else if(k==='antwortMail'){v=v.trim();if(v&&!validEmail(v))return;s.antwortMail=v}
   else if(k==='ans0'||k==='ans1'){if(String(v).trim()==='')return;markAnsatzKeys();s.ansaetze=s.ansaetze.slice();s.ansaetze[k==='ans0'?0:1]=num(v)||0}
-  else if(k==='eurKurs'){if(!isAdmin())return;var ek=num(v);if(!(ek>0.05&&ek<20)){toast('Umrechnungssatz: bitte einen Wert zwischen 0.05 und 20 eintragen, z. B. 1.20');return}s.eurKurs=Math.round(ek*10000)/10000}
+  else if(k==='eurKurs'){if(!isAdmin())return;var ek=num(v);if(!ek)ek=0;else if(!(ek>0.05&&ek<20)){toast('Umrechnungssatz: bitte einen Wert zwischen 0.05 und 20 eintragen, z. B. 1.20');return}s.eurKurs=Math.round(ek*10000)/10000}
   else if(k==='eurKarteProz'){if(!isAdmin())return;var ep=num(v);if(!(ep>=0&&ep<=20)){toast('Aufschlag: bitte einen Wert zwischen 0 und 20 % eintragen, z. B. 1.3');return}s.eurKarteProz=Math.round(ep*100)/100}
   else if(t.type==='number'){if(String(v).trim()==='')return;s[k]=num(v)||0}
   else s[k]=v;
@@ -322,7 +322,7 @@ function newsletterAdminHTML(){
     '<p class="hint" style="margin:0 0 10px">Wer den Newsletter bekommen will.'+qh('Wer sich für den Newsletter angemeldet hat. Den Haken setzt man beim Kunden unter „Kundendaten“. Der Versand selbst wird manuell ausgelöst.')+'</p>'+
     '<div class="kzgrid"><div><span>Angemeldet</span><b>'+z.an.length+'</b></div><div><span>Noch nicht angemeldet</span><b>'+z.no.length+'</b></div>'+
     '<div class="'+(z.anOhne?'red':'')+'"><span>Angemeldet, aber ohne E-Mail</span><b>'+z.anOhne+'</b></div><div><span>Nicht angemeldet, mit E-Mail</span><b>'+z.noMit+'</b></div></div>'+
-    '<div style="margin-top:14px">'+lst('Angemeldet',z.an,z.anOhne?z.anOhne+' angemeldete(r) Kunde(n) ohne E-Mail-Adresse. Die Adresse beim Kunden ergänzen.':'')+lst('Noch nicht angemeldet',z.no,'')+'</div></div>';
+    '<div style="margin-top:14px">'+lst('Angemeldet',z.an,z.anOhne?'Ohne E-Mail-Adresse: '+z.anOhne+'. Die Adresse beim Kunden ergänzen.':'')+lst('Noch nicht angemeldet',z.no,'')+'</div></div>';
 }
 
 /* ---------- Rückruf-Erinnerung: 10 Minuten vorher und solange fällig. Banner auf jeder Seite, Block ganz oben auf „Heute“ ---------- */

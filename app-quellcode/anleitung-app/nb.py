@@ -243,7 +243,7 @@ L = {
              ('Kulanse','Frivillig gratis, uten garanti. Krever en grunn og hvem som godkjente.'),
              ('Forlenget garanti','Ekstra garanti utover den lovfestede tiden.'),
              ('Masseutsendelse','Én e-post til mange kunder samtidig, som blindkopi.'),
-             ('Breo','{{Sicher schreiben im Team und mit Eingeladenen}}'),
+             ('Briefanger','{{Sicher schreiben im Team und mit Eingeladenen}}'),
              ('{{Online-Termine}}','Besøkende på nettstedet ditt velger en ledig time; du bekrefter den i appen.'),
              ('Synkronisering','Enhetene utveksler endringene sine: via QR-kode, fil eller server.'),
              ('Enhet 1','Hovedenheten, der appen først ble satt opp.'),

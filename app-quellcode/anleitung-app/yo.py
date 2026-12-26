@@ -243,7 +243,7 @@ L = {
              ('Iyọnda','Ọfẹ nipasẹ ifẹ, laisi atilẹyin ọja. O nilo idi ati ẹni ti o fọwọsi.'),
              ('Atilẹyin ọja ti o gbooro','Atilẹyin afikun lẹhin akoko ofin.'),
              ('Imeeli gbogbogbo','Imeeli kan si ọpọlọpọ onibara ni ẹẹkan, bi ẹda ti o farasin.'),
-             ('Breo','{{Sicher schreiben im Team und mit Eingeladenen}}'),
+             ('Briefanger','{{Sicher schreiben im Team und mit Eingeladenen}}'),
              ('{{Online-Termine}}','Awọn alejo oju opo rẹ yan akoko ti o ṣofo; iwọ yoo jẹrisi rẹ ninu app.'),
              ('Imuṣiṣẹpọ','Awọn ẹrọ paarọ iyipada wọn: pẹlu koodu QR, faili tabi olupin.'),
              ('Ẹrọ 1','Ẹrọ akọkọ, nibi ti a kọkọ ṣeto ohun elo naa.'),

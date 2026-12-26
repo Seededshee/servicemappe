@@ -242,7 +242,7 @@ L = {
              ('Cortesia','Gratis per scelta, senza garanzia. Servono un motivo e chi l’ha approvata.'),
              ('Estensione di garanzia','Garanzia aggiuntiva oltre la durata legale.'),
              ('Circolare','Una e-mail a molti clienti insieme, in copia nascosta.'),
-             ('Breo','{{Sicher schreiben im Team und mit Eingeladenen}}'),
+             ('Briefanger','{{Sicher schreiben im Team und mit Eingeladenen}}'),
              ('{{Online-Termine}}','I visitatori del tuo sito scelgono un orario libero; tu lo confermi nell’app.'),
              ('Sincronizzazione','I dispositivi si scambiano le modifiche: con codice QR, file o server.'),
              ('Dispositivo 1','Il dispositivo principale, su cui l’app è stata configurata per prima.'),

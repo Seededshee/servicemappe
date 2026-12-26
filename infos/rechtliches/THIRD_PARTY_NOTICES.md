@@ -15,7 +15,7 @@ Sie stehen unter ihren eigenen, freien Lizenzen. Die Lizenztexte liegen im Ordne
 | tesseract.js-core | 6.1.2 | Tesseract für den Browser gebaut | Apache-2.0, © Jerome Wu und weitere | https://github.com/naptha/tesseract.js-core |
 | tessdata_fast (Netze Latin, Cyrillic, Arabic, Devanagari, HanT, Japanese, Thai) | 4.1 | Schrifterkennung; geändert: ohne Wörterlisten, nur Netz und Zeichensatz | Apache-2.0, © Google Inc. | https://github.com/tesseract-ocr/tessdata_fast |
 | Leptonica, zlib, libpng, libjpeg, libtiff, libwebp, giflib (in tesseract.js-core enthalten) | – | Bilder für Tesseract lesen | BSD-2-Clause, zlib, libpng, IJG, libtiff, BSD-3-Clause, MIT: [Texterkennung.txt](LICENSES/Texterkennung.txt) | http://www.leptonica.org |
-| Exo 2 (Schrift, Teilmengen) | – | Schrift im Messenger Breo | SIL Open Font License 1.1, © The Exo 2 Project Authors | https://github.com/googlefonts/Exo-2.0 |
+| Exo 2 (Schrift, Teilmengen) | – | Schrift im Messenger Briefanger | SIL Open Font License 1.1, © The Exo 2 Project Authors | https://github.com/googlefonts/Exo-2.0 |
 | Hanken Grotesk (Schrift) | – | Schrift der App | SIL Open Font License 1.1 | https://github.com/marcologous/hanken-grotesk |
 | Cardo (Schrift, Teilmengen; ergänzende Buchstaben als «CardoZusatz») | – | Schrift in Rechnungen und Briefen | SIL Open Font License 1.1, © 2002–2011 David J. Perry | https://scripts.sil.org/cardo |
 | Carlito (Schrift, Teilmenge) | – | Schrift der Formularvorlagen | SIL Open Font License 1.1, © 2010–2013 tyPoland Łukasz Dziedzic | https://github.com/googlefonts/carlito |

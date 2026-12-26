@@ -416,7 +416,7 @@ function cdFertig(o){
       '<li><b>Gleich ein neues Backup erstellen.</b> Ältere Backups öffnen weiterhin nur mit dem alten Wiederherstellungsschlüssel. Nicht mehr gebrauchte ältere Backups löschen.</li>'+
       '<li>'+(o.dep?'Notfall-Zugang: umgestellt.':'Notfall-Zugang: nicht hinterlegt (Einstellungen › Mein Profil › Generalschlüssel hinterlegen).')+'</li>'+
       (o.inh==='neu'?'<li>Inhaberprotokoll: neu gestartet. Ältere Einträge liessen sich mit dem bisherigen Schlüssel nicht öffnen.</li>':'')+
-      (o.bil==='alt'?'<li>Bilanz: Ihr Notfall-Zugang liess sich nicht umstellen und braucht weiterhin den bisherigen Wiederherstellungsschlüssel.</li>':'')+'</ul>'+
+      (o.bil==='alt'?'<li>Bilanz: Dein Notfall-Zugang liess sich nicht umstellen und braucht weiterhin den bisherigen Wiederherstellungsschlüssel.</li>':'')+'</ul>'+
     '<div class="foot"><button class="btn" data-act="backup-now">Backup erstellen</button><button class="btn primary" data-act="cd-fertig">Fertig</button></div>',{center:true,modal:true})}
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act^="cd-"]');if(!b||b.disabled)return;var act=b.dataset.act;
   if(['cd-start','cd-weiter','cd-notiert','cd-zurueck','cd-ok','cd-abbrechen','cd-fertig'].indexOf(act)<0)return;
@@ -463,7 +463,7 @@ keDialog=function(k,iso,kundeId){
   keDialogV162.call(this,k,iso);
   if(!KE_KUNDE)return;
   try{var sc=document.getElementById('scrim');if(!sc)return;
-    var h2=sc.querySelector('.dialog h2')||sc.querySelector('h2');if(h2)h2.textContent=neu?'Neuer Kunden-Reminder':'Kunden-Reminder';
+    var h2=sc.querySelector('.dialog h2')||sc.querySelector('h2');if(h2)h2.textContent=neu?'Neue Erinnerung':'Erinnerung';
     var kk=rec(KE_KUNDE),hint=sc.querySelector('.dialog .hint')||sc.querySelector('.hint');
     if(kk&&hint)hint.innerHTML='Erinnerung für <b>'+esc(kName(kk))+'</b>. Nur Datum, keine Zeit – erscheint am Stichtag auf der Startseite.';
     var zf=sc.querySelector('#keZeit');if(zf){zf.value='';var fld=zf.closest('.fld');if(fld)fld.style.display='none';}
@@ -477,18 +477,18 @@ keSpeichern=function(id){var k=keSpeichernV162.apply(this,arguments);
   return k};
 var keRowHTMLV162=keRowHTML;
 keRowHTML=function(k){var h=keRowHTMLV162.apply(this,arguments);
-  try{if(k&&k.kundeId){var kk=rec(k.kundeId);if(kk)h=h.replace('Kalendereintrag','Reminder · '+esc(kShort(kk)))}}catch(e){}
+  try{if(k&&k.kundeId){var kk=rec(k.kundeId);if(kk)h=h.replace('Kalendereintrag','Erinnerung · '+esc(kShort(kk)))}}catch(e){}
   return h};
 /* Kundenansicht: Reminder-Knopf in der Aktionsreihe + Karte mit offenen Remindern */
 function kReminderEinfuegen(){var k=S.view==='kunde'?rec(S.id):null;if(!k)return;
   var nb=document.querySelector('#app [data-act="new-for-k"][data-id="'+k.id+'"]');
   if(nb&&nb.parentNode&&!nb.parentNode.querySelector('[data-act="k-reminder"]'))
-    nb.insertAdjacentHTML('afterend','<button class="btn" data-act="k-reminder" data-id="'+esc(k.id)+'">'+(I.cal||'')+'Reminder</button>');
+    nb.insertAdjacentHTML('afterend','<button class="btn" data-act="k-reminder" data-id="'+esc(k.id)+'">'+(I.cal||'')+'Erinnerung</button>');
   var col=document.querySelector('#app .kpage .c-form');var old=document.getElementById('kRemCard');if(old)old.remove();
   if(!col)return;
   var t=todayISO(),L=recs('kaleintrag').filter(function(x){return x.kundeId===k.id&&!x.erledigt&&!kalZiel(x)}).sort(function(a,b){return (a.datum||'').localeCompare(b.datum||'')});
-  var rows=L.length?L.map(function(x){var h=keRowHTML(x);return x.datum<t?h.replace('<span class="pill gold">Offen</span>','<span class="pill red">Überfällig</span>'):h}).join(''):'<p class="hint" style="margin:0">Keine offenen Reminder.</p>';
-  col.insertAdjacentHTML('beforeend','<div class="card" id="kRemCard"><h2>Reminder</h2>'+rows+'<div class="actions" style="margin-top:10px"><button class="btn" data-act="k-reminder" data-id="'+esc(k.id)+'">'+(I.cal||'')+'Reminder hinzufügen</button></div></div>')}
+  var rows=L.length?L.map(function(x){var h=keRowHTML(x);return x.datum<t?h.replace('<span class="pill gold">Offen</span>','<span class="pill red">Überfällig</span>'):h}).join(''):'<p class="hint" style="margin:0">Keine offenen Erinnerungen.</p>';
+  col.insertAdjacentHTML('beforeend','<div class="card" id="kRemCard"><h2>Erinnerungen</h2>'+rows+'<div class="actions" style="margin-top:10px"><button class="btn" data-act="k-reminder" data-id="'+esc(k.id)+'">'+(I.cal||'')+'Erinnerung hinzufügen</button></div></div>')}
 var kKartenEinfuegenV162=kKartenEinfuegen;
 kKartenEinfuegen=function(){kKartenEinfuegenV162.apply(this,arguments);try{kReminderEinfuegen()}catch(e){console.warn(e)}};
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="k-reminder"]');if(!b)return;

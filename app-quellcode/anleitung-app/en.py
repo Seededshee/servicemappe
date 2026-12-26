@@ -242,7 +242,7 @@ L = {
              ('Goodwill','Voluntarily free of charge, without warranty. Needs a reason and who approved it.'),
              ('Extended warranty','Additional warranty beyond the legal period.'),
              ('Circular','One email to many customers at once, as blind copy.'),
-             ('Breo','{{Sicher schreiben im Team und mit Eingeladenen}}'),
+             ('Briefanger','{{Sicher schreiben im Team und mit Eingeladenen}}'),
              ('{{Online-Termine}}','Visitors to your website choose a free slot; you confirm it in the app.'),
              ('Sync','The devices exchange their changes: by QR code, file or server.'),
              ('Device 1','The main device, on which the app was first set up.'),

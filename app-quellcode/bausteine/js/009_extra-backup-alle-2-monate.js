@@ -72,7 +72,7 @@ function backupReminder(){
   if(lsGet('servicemappe.remindDay')===heute)return;   /* höchstens 1x pro Tag */
   var zeigen=false,grund='';
   if(!pid&&!pseudoP1()){ /* Ohne bekanntes Hauptgerät keine Meldung: ein Gerät kann das von sich aus nicht sicher wissen */ }
-  else if(isPrimary()){ if(daysSince(lastExportAt())>=7){zeigen=true;grund='export'} }
+  else if(isPrimary()){ if(daysSince(lastExportAt())>=bkFrist()){zeigen=true;grund='export'} }
   else { if(daysSincePrimarySync()>=7){zeigen=true;grund='sync'} }
   if(!zeigen)return;
   lsSet('servicemappe.remindDay',heute);

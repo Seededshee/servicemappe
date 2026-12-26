@@ -242,7 +242,7 @@ L = {
              ('Gest dobrej woli','Dobrowolnie za darmo, bez gwarancji. Potrzebny powód i kto to zatwierdził.'),
              ('Przedłużona gwarancja','Dodatkowa gwarancja ponad okres ustawowy.'),
              ('Okólnik','Jeden e-mail do wielu klientów naraz, jako ukryta kopia.'),
-             ('Breo','{{Sicher schreiben im Team und mit Eingeladenen}}'),
+             ('Briefanger','{{Sicher schreiben im Team und mit Eingeladenen}}'),
              ('{{Online-Termine}}','Odwiedzający twoją stronę wybierają wolny termin; ty potwierdzasz go w aplikacji.'),
              ('Synchronizacja','Urządzenia wymieniają zmiany: kodem QR, plikiem lub przez serwer.'),
              ('Urządzenie 1','Główne urządzenie, na którym aplikację skonfigurowano jako pierwszą.'),

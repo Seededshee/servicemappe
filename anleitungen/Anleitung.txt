@@ -1,4 +1,4 @@
-DAVID’S APP 2.33.0 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.34.0 – AUSFÜHRLICHE ANLEITUNG
 ========================================
 Stand: 26. Dezember 2026
 
@@ -935,15 +935,19 @@ Zwei Geräte, derselbe Auftrag (ab 2.32)
   Abgleich in Ordnung. Sind beide Rechnungen schon verschickt, sagt
   sie es dem Admin.
 
-Breo, der Messenger (ab 2.15, seit 2.33 mit diesem Namen)
+Briefanger, der Messenger (ab 2.15, seit 2.34 mit diesem Namen)
   Über dieselbe sync.php läuft auch ein sicherer Messenger: Admin ›
   Abgleich & Geräte › «sync.php» neu laden und hochladen, dann
   «Messenger einschalten». Nach dem nächsten Abgleich sehen sich
-  alle im Team automatisch (Menü Breo, am Handy unter Mehr).
-  Weitere Leute, z. B. mit iPhone, lädt man in Breo per QR-Code
-  ein; sie öffnen die sync.php im Browser. Alles ist
+  alle im Team automatisch (Menü Briefanger, am Handy unter Mehr).
+  Weitere Leute, z. B. mit iPhone, lädt man in Briefanger per
+  QR-Code ein; sie öffnen die sync.php im Browser und können ihre
+  Chats dort mit einem Passwort schützen. Vergisst man dieses
+  Passwort, hilft nur ein Neuanfang. Alles ist
   Ende-zu-Ende-verschlüsselt. Unter jeder Nachricht steht, wie weit
-  sie ist: wartet, gesendet, angekommen, gelesen.
+  sie ist: wartet, gesendet, angekommen, gelesen. Angefangenes
+  bleibt als Entwurf stehen; ältere Nachrichten holt «Frühere
+  Nachrichten anzeigen» ganz oben im Chat.
 
 Webseite, Shop und E-Mail anbinden (ab 2.18, E-Mail-Konten ab 2.20)
   Auch das läuft über die eigene sync.php. Auf dem Server liegt nur
@@ -1097,12 +1101,12 @@ weg. Es gibt keine Kopie bei einem Anbieter.
     (standardmässig aus). Details im Sicherheits-Merkblatt
     (Admin › Daten & Archiv).
   • Schutz vor fremden Inhalten (ab 2.33): Was von aussen kommt
-    (E-Mails, Nachrichten in Breo, eingelesene Listen und Dateien),
+    (E-Mails, Nachrichten, eingelesene Listen und Dateien),
     kann in der App nichts ausführen. Dafür sorgt eine zweite
     Sperre, falls einmal ein Fehler übersehen wird.
   • Verlässt jemand das Team: unter Admin › Mitarbeiter sperren,
     neuen Zugangscode setzen und die sync.php neu hochladen.
-  • Der Verlauf von Breo liegt im Speicher der App auf dem Gerät.
+  • Der Verlauf von Briefanger liegt verschlüsselt auf dem Gerät.
     Das Handy selbst darum mit PIN oder Fingerabdruck sperren.
   • Webseite und Shop (ab 2.18): Der eigene Webspace speichert nur
     Verschlüsseltes. Formulare verschlüsselt der Browser des
