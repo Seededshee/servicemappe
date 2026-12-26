@@ -34,7 +34,7 @@ async def neu(br):
     await pc.fr.wait_for_selector('.onb'); t = await pc.seite(); ok('Frage «auch hier?»', 'Deine Nachrichten auch hier?' in t and 'Handy' in t and 'Ja, auch hier' in t, t)
     await pc.fr.click('.onb [data-a=ja]'); await pc.bereit(); await bis(lambda: ist(pc, "()=>!!S.me.will"))
     ok('wartet, keine eigene Karte', await pc.pg.evaluate("()=>meine().b") == d != await pc.box())
-    t = await pc.kasten(); ok('Hinweis: App auf dem Handy öffnen', 'Öffne die App jetzt auch auf dem anderen Gerät: Handy' in t, t)
+    await bis(lambda: enthaelt(pc, 'Öffne die App')); t = await pc.kasten(); ok('Hinweis: App auf dem Handy öffnen', 'Öffne die App jetzt auch auf dem anderen Gerät: Handy' in t, t)
     await abgleich(handy, pc, anna); await ruhe(handy, pc, anna, n=4)
     ok('gleiches Postfach', await pc.box() == d and await handy.box() == d, [await pc.box(), d]); ok('beide Geräte bekannt', await ist(handy, "()=>Object.keys(S.me.ger).length===2") and await ist(pc, "()=>Object.keys(S.me.ger).length===2"))
     await quitt(handy, 'Computer'); ok('Kasten weg', await pc.kasten() == '' and await handy.kasten() == '', [await pc.kasten(), await handy.kasten()])
@@ -156,6 +156,17 @@ async def dateien(br):
     x = await pc.ev("async c=>{const m=(await DB.byChat(c)).find(m=>m.f&&m.f[0].n==='bild2.jpg');return [m.f[0].err||'',S.holt.size]}", ca); ok('nirgends mehr da: klare Meldung', 'nicht mehr auf dem Server' in x[0] and x[1] == 0, x)
     await asyncio.sleep(.5); await ruhe(pc, handy, anna); n = sum(len(f) for w, _, f in os.walk(srv.ordner) if '/blobs' in w); ok('Server hat keine Dateien mehr', n == 0, n); await br_ende(handy, pc, anna); srv.zu()
 
+async def dateien2(br):
+    """Ein neues Gerät holt ein Foto, das für andere noch auf dem Server liegt: Wer später kommt, bekommt es trotzdem"""
+    print('Dateien, auf die andere noch warten'); srv = Server(); g = lambda *a, **k: Geraet(br, srv, *a, fehler=KONSOLE, **k); handy, anna, ben, pc = g('u1', 'David Muster', 'Handy', 'pw-david'), g('u2', 'Anna Beispiel', 'Annas Handy', 'pw-anna'), g('u3', 'Ben Muster', 'Bens Handy', 'pw-ben'), g('u1', 'David Muster', 'Computer', 'pw-david', breite=1100)
+    for d in (handy, anna, ben): await (await d.auf()).bereit()
+    await abgleich(handy, anna, ben); await ruhe(handy, anna, ben); a, b, h = await anna.box(), await ben.box(), await handy.box(); gid = await handy.ev("async b=>{await createGroup('Baustelle',b);const i=S.cur;closeChat();return i}", [a, b]); await ruhe(handy, anna, ben); await ben.zu()
+    bild = "async([c,n])=>{const k=document.createElement('canvas');k.width=k.height=200;k.getContext('2d').fillRect(0,0,100,200);const b=await new Promise(r=>k.toBlob(r,'image/jpeg'));await sendFiles(S.chats.get(c),[new File([b],n+'.jpg',{type:'image/jpeg'}),new File([new Uint8Array(60000).fill(9)],n+'.bin',{type:'application/octet-stream'})])}"
+    await handy.ev(bild, [gid, 'handy']); await ruhe(handy, anna, n=4); await anna.ev(bild, [gid, 'anna']); await ruhe(anna, handy, n=4); lade = "async c=>{for(const m of await DB.byChat(c))for(const f of m.f||[])await fetchFile(m,f);let n=0;for(const m of await DB.byChat(c))for(const f of m.f||[])if(await DB.da('files',f.b))n++;return n}"
+    ok('Anna und das Handy haben alle vier', [await anna.ev(lade, gid), await handy.ev(lade, gid)] == [4, 4]); await asyncio.sleep(.6)
+    await vorladen(pc, await handy.pg.evaluate('()=>REC')); await pc.auf(); await pc.fr.wait_for_selector('.onb [data-a=ja]'); await pc.fr.click('.onb [data-a=ja]'); await pc.bereit2(); await bis(lambda: ist(pc, "()=>!!S.me.will")); await abgleich(handy, pc, anna); await ruhe(handy, pc, anna, n=8); n = await pc.ev(lade, gid); await ruhe(pc, handy, n=6); n = await pc.ev(lade, gid); await asyncio.sleep(.8); ok('der neue Computer hat sie auch', n == 4, n)
+    await ben.auf(); await ben.bereit(); await ruhe(ben, anna, handy, n=4); n = await ben.ev(lade, gid); ok('Ben kommt als Letzter und bekommt alle vier', n == 4, [n, await ben.ev("async c=>(await DB.byChat(c)).filter(m=>m.f).map(m=>m.f.map(f=>[f.n,f.err||'']))", gid)]); await br_ende(handy, anna, ben, pc); srv.zu()
+
 async def fremd(br):
     """Niemand ausser der Person selber darf ein Gerät dazunehmen"""
     print('Angriffe'); srv = Server(); handy, pc, anna, ca, cd = await paar(br, srv); d = await handy.box()
@@ -166,8 +177,9 @@ async def fremd(br):
         await abgleich(handy, pc, anna, eve); await ruhe(handy, pc, eve)
         ok(f'Eintrag mit Nachweis «{mac}»: kein Zugang', await eve.box() == e and not await ist(handy, "()=>!!S.me.ger.gEVEEVEEVE1") and not await ist(eve, "()=>!!(S.me.alias||[]).length"))
         k = await handy.kasten(); ok('David wird gefragt, statt dass etwas passiert', 'Davids Tablet' in k and 'Bist du das' in k, k)
-        await handy.ev("async g=>{await onWunsch({g})}", g); ok('auch der direkte Wunsch bewirkt nichts', not await ist(handy, "()=>!!S.me.ger.gEVEEVEEVE1"))
+        await handy.ev("async g=>{S.fraglich=null;S.andere=[];await onWunsch({g});geraetZeigen()}", g); ok('auch der direkte Wunsch bewirkt nichts, nicht einmal eine Frage', not await ist(handy, "()=>!!S.me.ger.gEVEEVEEVE1") and await handy.kasten() == '', await handy.kasten())
     # Das richtige Passwort ändert nichts am falschen Nachweis
+    await abgleich(handy, pc, anna, eve); await bis(lambda: enthaelt(handy, 'Bist du das'))
     await handy.pg.evaluate("()=>{TIPPT='pw-david'}"); await handy.fr.click('#gerBox [data-g=pw]'); await asyncio.sleep(1); await ruhe(handy, eve); ok('David gibt sogar sein Passwort ein: Eve kommt nicht hinein', not await ist(handy, "()=>!!S.me.ger.gEVEEVEEVE1") and await eve.box() == e)
     await handy.fr.click('#gerBox [data-g=fremd]'); await asyncio.sleep(.3); ok('«Das bin ich nicht» räumt den Hinweis weg', await handy.kasten() == '', await handy.kasten())
     # Eve schickt Davids Geräten ein Bündel mit ihrer eigenen Kennung
@@ -189,7 +201,7 @@ async def fremd(br):
     await eve.pg.evaluate("([b,p])=>{const r=JSON.parse(JSON.stringify(REC['k_u4']));r.alt=[{b,p}];setz('k_u4',r)}", [ab, ap]); await abgleich(handy, pc, anna, eve); await ruhe(handy, pc, anna, eve)
     ok('fremdes Postfach als eigenes angegeben: Annas Chat bleibt Annas Chat', await handy.texte(ca) == v and [c['t'] for c in await handy.chats()] == ['Anna Beispiel', 'Eve'], await handy.chats())
     # Sie überschreibt sogar Annas Eintrag im Abgleich mit ihrem eigenen Postfach: Das steht dann gross im Chat, und mit Annas nächstem Start ist es wieder richtig
-    await eve.pg.evaluate("([b,p])=>{const r=JSON.parse(JSON.stringify(REC['k_u2']));r.card=Object.assign({},REC['k_u4'].card,{n:r.name});r.alt=[{b,p}];const w=REC['k_u4'];delete REC['k_u4'];setz('k_u2',r)}", [ab, ap]); rec = await eve.pg.evaluate('()=>REC'); await handy.pg.evaluate('r=>uebernimm(r)', rec); await ruhe(handy)
+    await eve.pg.evaluate("([b,p])=>{const r=JSON.parse(JSON.stringify(REC['k_u2']));r.card=Object.assign({},REC['k_u4'].card,{n:r.name});r.alt=[{b,p}];const w=REC['k_u4'];delete REC['k_u4'];setz('k_u2',r)}", [ab, ap]); rec = await eve.pg.evaluate('()=>REC'); await handy.pg.evaluate('r=>uebernimm(r)', rec); await ruhe(handy); await bis(lambda: ist(handy, "async()=>(await DB.all('msgs')).some(m=>m.sys&&/neues Gerät mit einem neuen/.test(m.x))"), 8)
     s = await handy.ev("async c=>(await DB.byChat('c:'+c)).filter(m=>m.sys).map(m=>m.x)", e); ok('gefälschter Eintrag: Warnung im Chat', any('neues Gerät mit einem neuen Schlüssel' in x for x in s), s)
     await anna.pg.evaluate("r=>{REC=r;halten()}", rec); await anna.auf(); await anna.bereit(); await asyncio.sleep(.3); await abgleich(handy, pc, anna); await ruhe(handy, pc, anna); ok('Anna meldet sich wieder: eigener Chat', 'c:' + ab in [c['id'] for c in await handy.chats()], await handy.chats())
     await br_ende(handy, pc, anna, eve); srv.zu()
@@ -203,6 +215,10 @@ async def alter_server(br):
     await handy.senden(ca, 'geht wie bisher'); await anna.senden(cd, 'ja'); await ruhe(handy, anna); ok('schreiben wie bisher', await anna.texte(cd) == ['<geht wie bisher', '>ja'])
     await vorladen(pc, await handy.pg.evaluate('()=>REC')); await (await pc.auf()).bereit(); await asyncio.sleep(1); ok('zweites Gerät bekommt wie bisher ein eigenes Postfach, ohne Frage', await pc.box() != await handy.box() and await pc.kasten() == '', await pc.kasten()); await abgleich(handy, pc, anna); await ruhe(handy, pc, anna)
     await handy.pg.evaluate("()=>{window.FBX_EMBED.admin='x'}"); await handy.ev('()=>geraetZeigen()'); k = [await handy.kasten(), await pc.kasten()]; ok('Admin liest, dass die sync.php alt ist, die anderen nicht', 'ältere sync.php' in k[0] and k[1] == '', k)
+    # Beim ersten Öffnen war der Server gerade nicht erreichbar, darum kam die Frage trotzdem. Danach zeigt sich, dass er alt ist: eigenes Postfach, das Handy gilt nicht als verloren
+    tab = g('u1', 'David Muster', 'Tablet', 'pw-david', breite=820); await vorladen(tab, await handy.pg.evaluate('()=>REC')); await tab.ctx.add_init_script("window.__p=1;if(!location.pathname.endsWith('eltern.html')){const f=window.fetch;let n=0;window.fetch=(u,...x)=>String(u).includes('a=ping')&&n++<1?Promise.reject(new TypeError('Netz (Test)')):f(u,...x)}"); await tab.auf(); await tab.fr.wait_for_selector('.onb [data-a=ja], .dock'); w = await ist(tab, "()=>!!document.querySelector('.onb [data-a=ja]')")
+    if w: await tab.fr.click('.onb [data-a=ja]')
+    await bis(lambda: ist(tab, "()=>!!S.me&&!S.me.neu&&!document.querySelector('.onb')")); await asyncio.sleep(.6); ok('Frage trotz altem Server: Das Tablet beginnt wie bisher mit eigenem Postfach', w and await ist(tab, '()=>!S.me.ersetzt||!S.me.ersetzt.length') and [c['t'] for c in await tab.chats()] == ['Anna Beispiel'], [w, await tab.chats(), await tab.ev('()=>S.me.ersetzt||null')]); await tab.zu()
     # neue sync.php hochgeladen: Es geht weiter
     srv.neu(); await asyncio.sleep(2.6); await pc.auf(); await pc.bereit(); await bis(lambda: enthaelt(pc, 'Ja, verbinden')); k = await pc.kasten(); ok('nach dem Hochladen: Frage', 'Ja, verbinden' in k, k); await pc.fr.click('#gerBox [data-g=ja]'); await bis(lambda: ist(pc, "()=>!!S.me.will")); await handy.auf(); await handy.bereit(); await abgleich(handy, pc, anna); await ruhe(handy, pc, anna, n=5)
     ok('verbunden, Verlauf da', await pc.box() == await handy.box() and await pc.texte(ca) == ['>geht wie bisher', '<ja'], [await pc.texte(ca), await pc.kasten()]); await br_ende(handy, pc, anna); srv.zu()
@@ -299,7 +315,8 @@ async def abbruch(br):
     ok('abgestürzt: noch kein Verlauf', await pc.box() == await handy.box() and await pc.texte(ca) == [], [await pc.box(), await pc.texte(ca)]); await pc.auf(); await pc.bereit(); await ruhe(pc, handy, anna, n=5); ok('nach dem Neustart fertig verbunden', await pc.texte(ca) == ['>eins', '<zwei'] and await ist(handy, "()=>mehrere()"), await pc.texte(ca)); await br_ende(handy, pc, anna); srv.zu()
     # Bündel verloren: Das Gerät wartet, der nächste Start fragt nochmals
     srv = Server(); handy, pc, anna, ca, cd = await paar(br, srv, vorher=vorher, nur=True); await pc.ev("()=>{onBund=async()=>{}}"); await abgleich(handy, pc, anna); await ruhe(handy, pc, n=3); ok('Bündel verloren: wartet weiter', await pc.box() != await handy.box() and 'Öffne die App' in await pc.kasten(), await pc.kasten())
-    await pc.auf(); await pc.bereit2(); await asyncio.sleep(.6); await abgleich(handy, pc, anna); await ruhe(handy, pc, anna, n=5); ok('nächster Start: verbunden', await pc.box() == await handy.box() and await pc.texte(ca) == ['>eins', '<zwei'], [await pc.kasten(), await pc.texte(ca)]); await br_ende(handy, pc, anna); srv.zu()
+    # Beim Start kennt die App das Passwort erst nach einigen Sekunden: Der Wunsch mit gültigem Nachweis darf dabei nicht verloren gehen
+    vor = await pc.pg.evaluate("()=>Object.values(REC).find(r=>r.k==='g'&&r.g.st==='will').g"); await pc.ctx.add_init_script("window.SPAET=true"); await pc.auf(); await pc.bereit2(); await asyncio.sleep(1); n = await pc.pg.evaluate("()=>Object.values(REC).find(r=>r.k==='g'&&r.g.st==='will').g"); ok('ohne Passwort bleibt der alte Wunsch stehen', n == vor and n['mac'], [vor, n]); await pc.pg.evaluate("()=>{window.SPAET=false}"); await pc.ev('()=>geraetZeigen()'); await asyncio.sleep(.6); n = await pc.pg.evaluate("()=>Object.values(REC).find(r=>r.k==='g'&&r.g.st==='will').g"); ok('sobald es da ist, meldet er sich neu', n['am'] > vor['am'] and n['mac'] != vor['mac'], [vor, n]); await abgleich(handy, pc, anna); await ruhe(handy, pc, anna, n=5); ok('nächster Start: verbunden', await pc.box() == await handy.box() and await pc.texte(ca) == ['>eins', '<zwei'], [await pc.kasten(), await pc.texte(ca)]); await br_ende(handy, pc, anna); srv.zu()
 
 async def voll(br):
     """Der Computer ist lange aus, das Postfach wird voll: Es wartet nicht länger auf ihn. Er holt sich danach alles beim Handy"""
@@ -326,6 +343,13 @@ async def gross(br):
     await bis(lambda: gleichviel(pc, z, 6000), 90); n = await pc.ev(z); ok('alle 6000 Nachrichten sind da', n >= 6000, n); print('   übertragen in', round(time.time() - t), 's'); l = await pc.chats(); ok('60 Gruppen', len(l) == 61, len(l)); await br_ende(handy, pc, anna); srv.zu()
 async def so_viele(d, anderes, c, n): await ruhe(d, anderes, n=1); return len(await d.texte(c)) >= n
 async def gleichviel(d, js, n): await d.holen(); return (await d.ev(js)) >= n
+
+async def allein(br):
+    """Das neue Gerät wartet auf das alte, dort wird aber alles gelöscht: Es beginnt von selbst neu, statt ewig zu warten"""
+    print('das andere Gerät meldet sich ab'); srv = Server()
+    async def vorher(handy, anna, ca, cd): await handy.senden(ca, 'eins'); await ruhe(handy, anna)
+    handy, pc, anna, ca, cd = await paar(br, srv, vorher=vorher, nur=True); await handy.ev('()=>settings()'); await handy.fr.click('[data-a=wipe]'); await handy.fr.click('.sheet [data-ok]'); await asyncio.sleep(1.5); await abgleich(handy, pc, anna); await bis(lambda: ist(pc, '()=>!S.me.neu')); await asyncio.sleep(.6); await abgleich(pc, anna); await ruhe(pc, anna, n=4)
+    n = await pc.box(); ok('Computer beginnt von selbst', await pc.kasten() == '' and [c['t'] for c in await pc.chats()] == ['Anna Beispiel'], [await pc.kasten(), await pc.chats()]); ok('Anna sieht David einmal', [c['t'] for c in await anna.chats()] == ['David Muster'] and await anna.texte('c:' + n) == ['<eins'], [await anna.chats()]); await anna.senden('c:' + n, 'hallo'); await ruhe(anna, pc); ok('schreiben geht', await pc.texte(ca) == ['<hallo'], await pc.texte(ca)); await br_ende(handy, pc, anna); srv.zu()
 
 async def sicherung(br):
     """Briefanger-Sicherung einspielen: auf demselben Gerät, und nach einem verlorenen Handy"""
@@ -370,7 +394,7 @@ async def br_ende(*ds):
     for d in ds:
         if getattr(d, 'ctx', None): await d.ctx.close()
 
-TEILE = dict(neu=neu, doppelt=doppelt, dateien=dateien, fremd=fremd, alter_server=alter_server, weg=weg, sicherung=sicherung, verloren=verloren, voll=voll, gross=gross, drei=drei, abbruch=abbruch, zufall=zufall)
+TEILE = dict(neu=neu, doppelt=doppelt, dateien=dateien, dateien2=dateien2, fremd=fremd, alter_server=alter_server, weg=weg, sicherung=sicherung, verloren=verloren, voll=voll, gross=gross, drei=drei, abbruch=abbruch, allein=allein, zufall=zufall)
 async def main():
     wahl = [a for a in sys.argv[1:] if a in TEILE] or list(TEILE)
     async with async_playwright() as p:

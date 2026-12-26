@@ -25,7 +25,7 @@ function T(s, ...a) { const t = (LANG !== 'de' && L10N[s]) || s; return a.length
 document.documentElement.lang = LANG; if (LANG === 'ar' || LANG === 'fa') document.documentElement.dir = 'rtl';
 const $ = s => document.querySelector(s);
 const te = new TextEncoder(), td = new TextDecoder();
-const S = { me: null, contacts: new Map(), byHint: new Map(), chats: new Map(), cur: null, reply: null, urls: new Map(), dl: new Set(), acks: new Map(), reads: new Map(), net: true, uploading: new Set(), weg: new Set(), ruht: false, gezeichnet: 0, zeige: 500, paar: new Map(), nachher: [], vorab: new Set(), gelesen: [], holt: new Set(), gefragt: new Set(), gefragtAm: 0, fehltBei: new Map(), bedient: new Set(), andere: [], fraglich: null, ga: 0 };
+const S = { me: null, contacts: new Map(), byHint: new Map(), chats: new Map(), cur: null, reply: null, urls: new Map(), dl: new Set(), acks: new Map(), reads: new Map(), net: true, uploading: new Set(), weg: new Set(), ruht: false, gezeichnet: 0, zeige: 500, paar: new Map(), nachher: [], vorab: new Set(), gelesen: [], holt: new Set(), gefragt: new Set(), gefragtAm: 0, fehltBei: new Map(), versuche: new Map(), bedient: new Set(), andere: [], geschaut: false, fraglich: null, ga: 0 };
 
 /* ---------- Hilfen ---------- */
 const b64u = {
@@ -426,7 +426,7 @@ async function upload(blob, f, dl, onp, weg) {
     const pt = new Uint8Array(await blob.slice(i * CH, (i + 1) * CH).arrayBuffer()); const iv = rnd(12);
     const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: te.encode(f.b + ':' + i + ':' + n) }, k, pt));
     let j; try { j = await api('bput', { method: 'POST', q: `&id=${f.b}&i=${i}&n=${n}&dl=${Math.max(1, dl)}`, h: own(), body: cat(iv, ct), frist: 240000 }); }
-    catch (e) { if (e.status === 409) { teilStand.delete(f.b); return true; } throw e; }
+    catch (e) { if (e.status === 409) { teilStand.delete(f.b); return 'schon'; } throw e; }   /* liegt schon dort */
     if (i === n - 1 && !j.fertig) { teilStand.delete(f.b); throw new Error('unvollstaendig'); }
     teilStand.set(f.b, i + 1); if (onp) onp((i + 1) / n);
   }
@@ -447,8 +447,9 @@ function fetchFile(m, f) {   /* läuft der Download schon, warten alle auf dense
 /* Was von selber geladen wird: Bilder und Sprachnotizen bis 40 MB, Videos bis 25 MB */
 const autoLaden = (f, ton) => (f.s <= 40 * 1048576 && (/^(image|audio)\//.test(f.mt) || ton)) || (/^video\//.test(f.mt) && f.s <= 25 * 1048576);
 const selberLaden = m => { for (const f of (m.f || []).concat(m.v ? [m.v] : [])) if (autoLaden(f, !!m.v)) fetchFile(m, f); };
-/* «habe ich»: Mit mehreren eigenen Geräten bleibt die Datei auf dem Server, bis alle sie haben */
-const habeIch = async (m, f) => api('bdone', { method: 'POST', q: '&id=' + f.b + (mehrere() && m.from !== 'me' && andereZahl() > 0 ? `&p=${(await fpHex(S.me.box)).slice(0, 16)}&g=${S.me.dev}&n=${andereZahl() + 1}` : ''), server: f.sv }).catch(() => { });
+/* «habe ich»: Mit mehreren eigenen Geräten bleibt die Datei auf dem Server, bis alle sie haben. Eine eigene Datei zählt nur mit, wenn sie schon für dieses Gerät mitgezählt
+   wurde (kop); sonst wäre sie weg, bevor alle anderen sie geholt haben */
+const habeIch = async (m, f) => m.from === 'me' && !m.kop ? null : api('bdone', { method: 'POST', q: '&id=' + f.b + (mehrere() && m.from !== 'me' && andereZahl() > 0 ? `&p=${(await fpHex(S.me.box)).slice(0, 16)}&g=${S.me.dev}&n=${andereZahl() + 1}` : ''), server: f.sv }).catch(() => { });
 async function fetchFile2(m, f) {
   if (await DB.da('files', f.b)) return; S.dl.add(f.b); updMsg(m);
   try { const blob = await download(f), da = await DB.get('msgs', m.id); if (da && !da.del) await DB.put('files', blob, f.b); habeIch(m, f); }
@@ -596,7 +597,7 @@ async function handle(r) {
 async function onHello(o, b) {
   const card = o.c; if (!karteOk(card) || istIch(card.b)) return;
   const had = S.contacts.get(card.b);
-  if (had && had.p !== card.p) { if (Date.now() - (had.warn || 0) > 86400000) { had.warn = Date.now(); await DB.put('contacts', had); await sysMsg(await ensureChat('c:' + had.id), T('Achtung: Jemand hat versucht, sich als {0} auszugeben. Briefanger hat das abgewiesen, es wurde nichts geändert.', had.alias || had.name)); renderList(); } return; }
+  if (had && had.p !== card.p) { if (Date.now() - (had.warn || 0) > 86400000) { had.warn = Date.now(); await DB.put('contacts', had); await sysMsg(await ensureChat('c:' + haupt(had).id), T('Achtung: Jemand hat versucht, sich als {0} auszugeben. Briefanger hat das abgewiesen, es wurde nichts geändert.', had.alias || had.name)); renderList(); } return; }
   if (had && had.fuer) return;   /* früheres Postfach einer bekannten Person */
   if (had) { card.w = had.w; card.s = had.s; if (had.name) card.n = had.name; }   /* bekannt: Eine Begrüssung allein ändert nichts */
   const team = o.team && teamCard(card.b); const tv = team && team.p === card.p;   /* Teamkollege aus der App: Karte kommt verschlüsselt über den Abgleich */

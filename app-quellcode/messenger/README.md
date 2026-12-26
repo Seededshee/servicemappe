@@ -42,7 +42,7 @@ Bis 2.33 hiess er «Breo», davor «Funkbox». Eine eigene Fassung ohne David’
 - **Unterwegs:** ECDH P-256, HKDF-SHA-256, AES-GCM-256. Noch ohne «Forward Secrecy».
 - **In der App** liegt auf dem Gerät alles verschlüsselt. Der Schlüssel entsteht aus dem der App und ist nur nach dem Anmelden da.
 - **Im Browser** verschlüsselt das Passwort die Unterhaltungen (PBKDF2 mit 600 000 Runden, AES-GCM). Es ist freiwillig; ohne Passwort schützt nur die Bildschirmsperre des Geräts.
-- **Mehrere Geräte einer Person** teilen sich in der App Postfach und Schlüssel. Verbunden wird nur ein Gerät, das einen Nachweis aus dem Passwort der Person mitbringt (PBKDF2 mit 310 000 Runden, HMAC-SHA-256); das bisherige Gerät meldet es. Der Server löscht ein Paket, sobald alle angemeldeten Geräte es haben, und wartet höchstens 60 Tage auf eines.
+- **Mehrere Geräte einer Person** teilen sich in der App Postfach und Schlüssel. Verbunden wird nur ein Gerät, das einen Nachweis aus dem Passwort der Person mitbringt (PBKDF2 mit 310 000 Runden, HMAC-SHA-256); das bisherige Gerät meldet es. Der Server löscht ein Paket, sobald alle angemeldeten Geräte es haben, und wartet höchstens 30 Tage auf eines.
 - **Zwei Einträge derselben Person** legt Briefanger nur zusammen, wenn beide Schlüssel es bestätigen. Ist das alte Gerät verloren, steht im Chat, dass die Person einen neuen Schlüssel hat.
 - **Nur ein Fenster** ist aktiv. Ein zweites übernimmt, das erste ruht; so geht keine Nachricht verloren.
 - **Auf dem Webspace** liegt alles in den Ordnern `servicemappe-daten/` und `funkbox-daten/` (die Namen von früher bleiben, damit nichts verloren geht). Apache sperrt die Ordner von selbst. Bei Nginx bitte eintragen: `location ~ /(servicemappe|funkbox)-daten/ { deny all; }`

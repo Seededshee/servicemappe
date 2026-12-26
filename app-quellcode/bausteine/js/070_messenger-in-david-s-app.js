@@ -50,7 +50,7 @@ function fbxStart(){
     /* 2.35: mehrere Geräte einer Person */
     geraet:fbxGeraetName(),get geraete(){return fbxGeraete()},get meine(){var r=Store.cases.get('fbxk_'+meId());return r&&!r.deleted&&r.card||null},
     onGeraet:function(g){try{fbxGeraetSpeichern(g)}catch(e){console.warn('Briefanger',e)}},geraetWeg:function(d){try{fbxGeraetWeg(d)}catch(e){console.warn('Briefanger',e)}},
-    beweis:fbxBeweis,pruefen:fbxPruefen,passwort:fbxPasswort,abgleichen:function(){try{srvAbgleich(true)}catch(e){}},abgeglichen:fbxAbgeglichen,
+    beweis:fbxBeweis,pruefen:fbxPruefen,passwort:fbxPasswort,abgleichen:fbxAbgleich,abgeglichen:fbxAbgeglichen,
     onCard:function(c,alt){try{fbxSaveCard(c,alt)}catch(e){}},
     onJoin:function(j){if(!isAdmin())return;var st=settings();st.fbx=Object.assign({},st.fbx||{},{join:j,am:Date.now()});saveSettings(st)},
     onUnread:function(n){if(FBX.unread!==n){FBX.unread=n;try{fbxBadge()}catch(e){}}},
@@ -98,6 +98,8 @@ function fbxPasswort(){return new Promise(function(fertig){var zu=false,uhr=null
   var p=$('#bewPw'),f=$('#bewF');if(p)p.focus();$('#bewNein').addEventListener('click',function(){ende(false)});uhr=setInterval(function(){if(!document.body.contains(f))ende(false)},300);
   f.addEventListener('submit',async function(ev){ev.preventDefault();var b=$('#bewOk'),er=$('#bewErr');if(!p.value||b.disabled)return;var nm=Auth.user&&Auth.user.name;if(Throttle.wait(nm)){er.textContent='Passwort falsch.';return}
     b.disabled=true;er.textContent='Wird geprüft …';var gut=false;try{gut=await bewSetzen(p.value)}catch(e){console.warn(e)}if(gut){Throttle.ok(nm);ende(true)}else{Throttle.fail(nm);er.textContent='Passwort falsch.';b.disabled=false;p.select()}})})}
+/* Jetzt abgleichen, aber niemanden beim Schreiben stören */
+async function fbxAbgleich(){var t0=Date.now();while(Auth.unlocked&&Date.now()-t0<120000){if(!SRV.busy&&srvRuhig()){try{return await srvAbgleich(true)}catch(e){return null}}await new Promise(function(r){setTimeout(r,1000)})}return null}
 /* Neues Gerät: Zuerst einmal abgleichen, damit klar ist, ob es schon andere eigene Geräte gibt */
 async function fbxAbgeglichen(){if(!srvBereit()||!srvConf().auto)return;var t0=Date.now(),an=false;while(Date.now()-t0<25000&&Auth.unlocked){if(!SRV.busy){if(an||Date.now()-(SRV.letzt||0)<120000)break;an=true;try{await srvAbgleich(true)}catch(e){}}else await new Promise(function(r){setTimeout(r,300)})}}
 var openSessionV235=openSession;openSession=async function(raw,u,pw){var r=await openSessionV235.apply(this,arguments);

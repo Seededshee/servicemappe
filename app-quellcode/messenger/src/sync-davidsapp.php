@@ -40,7 +40,7 @@ $MAX_TEIL = 2 * 1048576;                  /* ein Teil einer Datei */
 $MAX_TEILE = 400;                         /* Teile pro Datei (also gut 400 MB) */
 $MAX_POSTFACH_MB = 300;                   /* höchstens so viel wartet in einem Postfach */
 $MAX_POSTFAECHER = 5000;
-$GERAET_TAGE = 60;                        /* ein eigenes Gerät, das so lange nicht mehr da war, hält keine Nachrichten mehr zurück */
+$GERAET_TAGE = 30;                        /* ein eigenes Gerät, das so lange nicht mehr da war, hält keine Nachrichten mehr zurück */
 $NEU_PRO_TAG_UND_IP = 10;                 /* so viele neue Postfächer pro Tag und Internet-Anschluss */
 
 /* Messenger: «?fb» oder im Browser ohne «?a=…»; alles andere ist der Abgleich der App */

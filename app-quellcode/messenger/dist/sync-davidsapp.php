@@ -40,7 +40,7 @@ $MAX_TEIL = 2 * 1048576;                  /* ein Teil einer Datei */
 $MAX_TEILE = 400;                         /* Teile pro Datei (also gut 400 MB) */
 $MAX_POSTFACH_MB = 300;                   /* höchstens so viel wartet in einem Postfach */
 $MAX_POSTFAECHER = 5000;
-$GERAET_TAGE = 60;                        /* ein eigenes Gerät, das so lange nicht mehr da war, hält keine Nachrichten mehr zurück */
+$GERAET_TAGE = 30;                        /* ein eigenes Gerät, das so lange nicht mehr da war, hält keine Nachrichten mehr zurück */
 $NEU_PRO_TAG_UND_IP = 10;                 /* so viele neue Postfächer pro Tag und Internet-Anschluss */
 
 /* Messenger: «?fb» oder im Browser ohne «?a=…»; alles andere ist der Abgleich der App */
@@ -2220,7 +2220,7 @@ function T(s, ...a) { const t = (LANG !== 'de' && L10N[s]) || s; return a.length
 document.documentElement.lang = LANG; if (LANG === 'ar' || LANG === 'fa') document.documentElement.dir = 'rtl';
 const $ = s => document.querySelector(s);
 const te = new TextEncoder(), td = new TextDecoder();
-const S = { me: null, contacts: new Map(), byHint: new Map(), chats: new Map(), cur: null, reply: null, urls: new Map(), dl: new Set(), acks: new Map(), reads: new Map(), net: true, uploading: new Set(), weg: new Set(), ruht: false, gezeichnet: 0, zeige: 500, paar: new Map(), nachher: [], vorab: new Set(), gelesen: [], holt: new Set(), gefragt: new Set(), gefragtAm: 0, fehltBei: new Map(), bedient: new Set(), andere: [], fraglich: null, ga: 0 };
+const S = { me: null, contacts: new Map(), byHint: new Map(), chats: new Map(), cur: null, reply: null, urls: new Map(), dl: new Set(), acks: new Map(), reads: new Map(), net: true, uploading: new Set(), weg: new Set(), ruht: false, gezeichnet: 0, zeige: 500, paar: new Map(), nachher: [], vorab: new Set(), gelesen: [], holt: new Set(), gefragt: new Set(), gefragtAm: 0, fehltBei: new Map(), versuche: new Map(), bedient: new Set(), andere: [], geschaut: false, fraglich: null, ga: 0 };
 
 /* ---------- Hilfen ---------- */
 const b64u = {
@@ -2526,7 +2526,7 @@ async function eigenerChat(id) { return S.chats.get(id) || (typeof id === 'strin
 async function eigenes(o) { if (!o || o.d === S.me.dev || !Object.prototype.hasOwnProperty.call(EIGEN, o.k)) return; return EIGEN[o.k](o); }
 const EIGEN = {
   async m(o) {   /* auf einem anderen eigenen Gerät gesendet */
-    const ch = await eigenerChat(o.c); if (!ch) return 'spaeter'; const m = reinEigen(o.m, ch.id); if (!m || await DB.da('msgs', m.id)) return; m.from = 'me'; m.seen = 1;
+    const ch = await eigenerChat(o.c); if (!ch) return 'spaeter'; const m = reinEigen(o.m, ch.id); if (!m || await DB.da('msgs', m.id)) return; m.from = 'me'; m.seen = 1; if (m.f || m.v) m.kop = 1;
     await DB.put('msgs', m); if (!ch.last || m.ts >= (ch.lastTs || 0)) await touchChat(ch, m); else if (S.cur === ch.id) renderMsgs(); selberLaden(m);   /* kommt sie verspätet, bleibt in der Liste die neuere stehen */
   },
   async gel(o) {   /* dort gelesen */
@@ -2576,7 +2576,7 @@ const EIGEN = {
   async hist(o) { if (o.f && istId(o.f.b) && istId(o.f.k) && istServer(o.f.sv)) await auftrag({ k: 'hist', f: { b: o.f.b, k: o.f.k, s: zahl(o.f.s), sv: o.f.sv, mt: 'application/json' } }); },
   async bitte(o) { await auftrag({ k: 'alles', seit: zahl(o.seit) }); },
   async will(o) { const l = paareRein(o.l); if (l.length) await auftrag({ k: 'gib', l }); },
-  async da(o) { if (istServer(o.sv)) for (const [m, b] of paareRein(o.l)) dateiAbholen(m, b, o.sv); },
+  async da(o) { if (istServer(o.sv)) for (const [m, b, z] of paareRein(o.l)) dateiAbholen(m, b, o.sv, z !== 0); },
   async fehlt(o) { for (const [m, b] of paareRein(o.l)) await dateiFehlt(m, b, o.d); }
 };
 const paareRein = l => (Array.isArray(l) ? l : []).filter(x => Array.isArray(x) && istId(x[0]) && istId(x[1])).slice(0, 20);
@@ -2604,7 +2604,7 @@ const andereZahl = () => Math.max(0, (S.ga || Object.keys(S.me.ger || {}).length
 const AUFGABE = {
   /* Kontakte, Gruppen und Nachrichten an die anderen eigenen Geräte. Doppeltes stört nicht: Jede Nachricht hat eine feste Nummer */
   async alles(a) {
-    const jetzt = Date.now(), ms = (await DB.all('msgs')).filter(m => !m.sys && !m.up && (m.rcv || m.ts) >= (a.seit || 0) && (!m.exp || m.exp > jetzt)).sort((x, y) => y.ts - x.ts), teile = []; let l = [], n = 0;
+    const jetzt = Date.now(), ms = (await DB.all('msgs')).filter(m => !m.sys && !m.up && !m.fail && (m.rcv || m.ts) >= (a.seit || 0) && (!m.exp || m.exp > jetzt)).sort((x, y) => y.ts - x.ts), teile = []; let l = [], n = 0;
     for (const m of ms) { const o = kopie(m), g = JSON.stringify(o).length; if (l.length && n + g > 1500000) { teile.push(l); l = []; n = 0; } l.push(o); n += g; } if (l.length) teile.push(l);
     a.f = a.f || [];
     for (let i = a.f.length; i < teile.length; i++) { const blob = new Blob([JSON.stringify({ v: 1, l: teile[i] })]), f = { b: rid(18), k: b64u.enc(rnd(32)), s: blob.size, sv: S.me.server }; await upload(blob, f, Math.max(1, andereZahl())); a.f.push(f); await saveMe(); }
@@ -2620,7 +2620,7 @@ const AUFGABE = {
   },
   async gib(a) {   /* ein anderes eigenes Gerät braucht Dateien, die nicht mehr auf dem Server liegen */
     const da = [], fehlt = [];
-    for (const [id, b] of a.l) { const m = await DB.get('msgs', id), f = m && !m.del && (m.f || []).concat(m.v ? [m.v] : []).find(x => x.b === b), blob = f && await DB.get('files', b); if (!blob) { fehlt.push([id, b]); continue; } await upload(blob, f, 1); da.push([id, b]); }
+    for (const [id, b] of a.l) { const m = await DB.get('msgs', id), f = m && !m.del && (m.f || []).concat(m.v ? [m.v] : []).find(x => x.b === b), blob = f && await DB.get('files', b); if (!blob) { fehlt.push([id, b]); continue; } da.push([id, b, await upload(blob, f, 1) === 'schon' ? 0 : 1]); }   /* liegt sie noch für andere dort, zählt dieses Abholen nicht */
     if (da.length) await anMich({ k: 'da', l: da, sv: S.me.server }); if (fehlt.length) await anMich({ k: 'fehlt', l: fehlt });
   }
 };
@@ -2653,13 +2653,17 @@ async function dateienHolen() {
 async function dateiBitten(m, f) {   /* angetippt, aber nicht mehr auf dem Server: das andere Gerät fragen */
   S.holt.add(f.b); updMsg(m); const l = await wuensche(); await DB.put('kv', { l: [[m.id, f.b], ...l.filter(x => x[1] !== f.b)] }, 'holen'); await anMich({ k: 'will', l: [[m.id, f.b]] });
 }
-async function dateiAbholen(id, b, sv) {
+async function dateiAbholen(id, b, sv, zaehlt) {
   const m = await DB.get('msgs', id), f = m && (m.f || []).concat(m.v ? [m.v] : []).find(x => x.b === b);
-  if (f && !await DB.da('files', b)) { try { const blob = await download(Object.assign({}, f, { sv })); await DB.put('files', blob, b); if (f.err) await aendern(id, x => { (x.f || []).concat(x.v ? [x.v] : []).forEach(y => { if (y.b === b) delete y.err; }); }); api('bdone', { method: 'POST', q: '&id=' + b, server: sv }).catch(() => { }); } catch (e) { console.warn('Datei vom anderen Gerät', e); } }
+  if (f && !await DB.da('files', b)) { try { const blob = await download(Object.assign({}, f, { sv })); await DB.put('files', blob, b); if (f.err) await aendern(id, x => { (x.f || []).concat(x.v ? [x.v] : []).forEach(y => { if (y.b === b) delete y.err; }); }); if (zaehlt) api('bdone', { method: 'POST', q: '&id=' + b, server: sv }).catch(() => { }); }
+    catch (e) { console.warn('Datei vom anderen Gerät', e); const n = (S.versuche.get(b) || 0) + 1; S.versuche.set(b, n); if (n >= 5) return dateiWeg(id, b); } }
   if (!m || await DB.da('files', b)) await wunschWeg(b); S.holt.delete(b); S.gefragt.delete(b); const n = await DB.get('msgs', id); if (n) updMsg(n); if (!S.gefragt.size) { S.gefragtAm = 0; arbeiten(); }
 }
 async function dateiFehlt(id, b, dev) {
   const w = S.fehltBei.get(b) || new Set(); w.add(dev); S.fehltBei.set(b, w); if (w.size < Math.max(1, andereZahl())) return;
+  await dateiWeg(id, b);
+}
+async function dateiWeg(id, b) {   /* nirgends mehr zu haben */
   await wunschWeg(b); S.gefragt.delete(b); S.holt.delete(b); const m = await aendern(id, x => { (x.f || []).concat(x.v ? [x.v] : []).forEach(y => { if (y.b === b) y.err = T('nicht mehr auf dem Server'); }); }); if (m) updMsg(m); if (!S.gefragt.size) { S.gefragtAm = 0; arbeiten(); }
 }
 
@@ -2698,7 +2702,7 @@ const geraetAnmelden = (k, bis, g) => api('geraet', { method: 'POST', server: k.
 /* Der Server kennt dieses Gerät nicht (neu aufgesetzt) oder es war lange weg: anmelden und Verpasstes beim anderen Gerät holen */
 async function geraetStand(k, j) {
   if (!S.me.ger || j.g === undefined) return; if (k === S.me) S.ga = zahl(j.ga, 12); if (j.g === 3) { S.nachher.push(geraetEntfernt); return; }
-  if (j.g === 0) { await geraetAnmelden(k, k.lastSeq); if (k === S.me) { gerDazu(); await saveMe(); await anMich({ k: 'ger', ger: { [S.me.dev]: S.me.ger[S.me.dev] } }); } } if ((j.g === 0 || j.g === 2) && k === S.me) if (mehrere()) { S.holtNach = Date.now(); await anMich({ k: 'bitte', seit: Math.max(0, (S.me.zuletzt || 0) - 86400000) }); }
+  if (j.g === 0) { await geraetAnmelden(k, k.lastSeq); if (k === S.me) { gerDazu(); await saveMe(); await anMich({ k: 'ger', ger: { [S.me.dev]: S.me.ger[S.me.dev] } }); } } if ((j.g === 0 || j.g === 2) && k === S.me) if (mehrere()) { S.holtNach = Date.now(); await anMich({ k: 'bitte', seit: 0 }); }
   if (k === S.me && Date.now() - (S.me.zuletzt || 0) > 3600000) { S.me.zuletzt = Date.now(); await saveMe(); }
 }
 
@@ -2711,16 +2715,18 @@ async function geraetEintrag() {
   const g = { dev: S.me.dev, n: dieserName(), card: karteVon(S.me), seit: S.me.created || 0, st: S.me.will ? 'will' : 'da', am: S.me.will || 0 }; if (S.me.will) g.mac = await EMB.beweis(geraetText(g)); return g;
 }
 /* Der Eintrag geht mit dem Abgleich der App zu den eigenen Geräten: So wissen sie voneinander */
-async function geraetMelden() { if (!verlinkbar() || !S.me || S.ruht) return; try { EMB.onGeraet(await geraetEintrag()); } catch (e) { console.warn('Briefanger', e); } }
+async function geraetMelden() { if (!verlinkbar() || !S.me || S.ruht) return; try { const g = await geraetEintrag(); if (g.st === 'da' || g.mac) EMB.onGeraet(g); } catch (e) { console.warn('Briefanger', e); } }   /* ein Wunsch ohne Nachweis ersetzt den früheren nicht */
+/* Wartet das Gerät noch, meldet es sich bei jedem Start neu, sobald das Passwort bekannt ist (die App rechnet einige Sekunden daran) */
+async function wunschErneuern() { if (!S.me || !S.me.will || S.erneuert || S.ruht || !await EMB.beweis('probe') || !S.me.will) return; S.erneuert = true; S.me.will = Date.now(); await saveMe(); await geraetMelden(); }
 /* Beim Start: Eine unterbrochene Verbindung wird zu Ende gebracht, ein offener Wunsch erneuert */
 async function geraeteStart() {
   const x = S.me.offen; if (x) { if (istIch(x.box)) await anMich({ k: 'ids', an: x.an, ids: x.ids, ger: S.me.ger, er: S.me.ersetzt || [] }, x.box); delete S.me.offen; await saveMe(); }
-  if (S.me.will) { S.me.will = Date.now(); await saveMe(); } await geraetMelden(); await geraeteSchauen(EMB.geraete || []); await sagFaellig();
+  if (S.me.will) await wunschErneuern(); else await geraetMelden(); await geraeteSchauen(EMB.geraete || []); await sagFaellig();
 }
 /* andere eigene Geräte, die noch ein eigenes Postfach haben */
 const andereGeraete = () => (S.andere || []).filter(g => geraetOk(g) && g.dev !== S.me.dev && !(S.me.ger || {})[g.dev] && !(S.me.fort || []).includes(g.dev) && (!istIch(g.card.b) || g.st === 'will' || S.me.will));
 async function geraeteSchauen(l) {
-  if (!verlinkbar() || !S.me || S.ruht) return; if (Array.isArray(l)) S.andere = l.concat((S.andere || []).filter(g => g.direkt && !l.some(x => x.dev === g.dev && x.st === 'will')));
+  if (!verlinkbar() || !S.me || S.ruht) return; if (Array.isArray(l)) { S.geschaut = true; S.andere = l.concat((S.andere || []).filter(g => g.direkt && !l.some(x => x.dev === g.dev && x.st === 'will'))); }
   for (const g of andereGeraete()) if (g.st === 'will') await wunschPruefen(g); geraetZeigen();
 }
 async function wunschPruefen(g) {
@@ -2748,12 +2754,18 @@ async function onBund(o) {
     publishCard(); await geraetMelden(); await importTeam(EMB.team || []); toast(T('Verbunden. Deine Nachrichten stehen jetzt auf beiden Geräten.'), 5000); geraetZeigen();
   });
 }
-async function onWunsch(o) { const g = o.g; if (!verlinkbar() || !geraetOk(g) || g.st !== 'will' || g.dev === S.me.dev || (S.me.ger || {})[g.dev] || (S.me.fort || []).includes(g.dev)) return; g.direkt = 1; S.andere = [g, ...(S.andere || []).filter(x => x.dev !== g.dev)]; await wunschPruefen(g); geraetZeigen(); }
+/* Der direkte Weg ist nur schneller als der Abgleich. Er kann von jedem kommen, der das Postfach kennt: Ohne gültigen Nachweis passiert nichts, auch keine Frage */
+async function onWunsch(o) {
+  const g = o.g; if (!verlinkbar() || !geraetOk(g) || g.st !== 'will' || g.dev === S.me.dev || (S.me.ger || {})[g.dev] || (S.me.fort || []).includes(g.dev)) return;
+  const ok = await EMB.pruefen(geraetText(g), String(g.mac || '')); if (ok === null && EMB.abgleichen && Date.now() - (S.abglAm || 0) > 120000) { S.abglAm = Date.now(); EMB.abgleichen(); }   /* hier ist das Passwort nicht bekannt: Gefragt wird erst, wenn der Eintrag über den Abgleich kommt */
+  if (ok !== true) return;
+  g.direkt = 1; S.andere = [g, ...(S.andere || []).filter(x => x.dev !== g.dev)]; await wunschPruefen(g); geraetZeigen();
+}
 /* «Ja»: Passwort bestätigen, falls die App es nicht mehr weiss, dann den Wunsch melden, über den Abgleich und direkt an die Postfächer der anderen Geräte */
 async function verbinden() {
   if (await serverKann() !== true) { toast(T('Keine Verbindung zum Server – Nachrichten warten und gehen raus, sobald es wieder klappt.')); return false; }
   if (!await EMB.beweis('probe') && !await EMB.passwort()) return false;
-  S.me.will = Date.now(); await saveMe(); await geraetMelden(); const g = await geraetEintrag(); if (EMB.abgleichen) try { EMB.abgleichen(); } catch (e) { }
+  S.erneuert = true; S.me.will = Date.now(); await saveMe(); geraetZeigen(); await geraetMelden(); const g = await geraetEintrag(); if (EMB.abgleichen) try { await Promise.race([EMB.abgleichen(), sleep(8000)]); } catch (e) { }
   for (const x of andereGeraete()) { if (x.st === 'will') await wunschPruefen(x); await DB.put('out', { id: rid(9), to: x.card.b, ziel: { id: x.card.b, w: x.card.w, s: x.card.s }, pkt: await sealHello(x.card, { t: 'wunsch', g }), msg: null, at: marke() }); }
   kickOut(); geraetZeigen(); return true;
 }
@@ -2761,9 +2773,10 @@ async function verbinden() {
 const ohneFrage = () => ask(T('Ohne die bisherigen Nachrichten beginnen?'), T('Sie bleiben auf dem anderen Gerät. Deine Kolleginnen und Kollegen sehen dich weiterhin nur einmal.'), T('Neu beginnen'), true);
 async function neuBeginnen() {
   const l = S.andere.length ? andereGeraete() : (EMB.geraete || []).filter(g => geraetOk(g) && g.dev !== S.me.dev), alt = l.map(g => ({ b: g.card.b, p: g.card.p })), m = EMB.meine; if (m && istId(m.b)) alt.push({ b: m.b, p: m.p });
-  S.me.ersetzt = [...(S.me.ersetzt || []), ...alt].filter((x, i, a) => !istIch(x.b) && a.findIndex(y => y.b === x.b) === i).slice(-12); delete S.me.neu; delete S.me.will; await saveMe();
-  for (const g of l) try { EMB.geraetWeg(g.dev); } catch (e) { } S.andere = []; publishCard(); await geraetMelden(); await importTeam(EMB.team || []); geraetZeigen(); renderList();
+  S.me.ersetzt = [...(S.me.ersetzt || []), ...alt].filter((x, i, a) => !istIch(x.b) && a.findIndex(y => y.b === x.b) === i).slice(-12);
+  for (const g of l) try { EMB.geraetWeg(g.dev); } catch (e) { } S.andere = []; await eigenBeginnen();
 }
+async function eigenBeginnen() { delete S.me.neu; delete S.me.will; await saveMe(); publishCard(); await geraetMelden(); await importTeam(EMB.team || []); geraetZeigen(); renderList(); }
 const AUS = 'briefanger-aus-' + DBNAME;
 const istAus = () => { try { return localStorage.getItem(AUS) === '1'; } catch (e) { return false; } };
 const setzAus = x => { try { x ? localStorage.setItem(AUS, '1') : localStorage.removeItem(AUS); } catch (e) { } };
@@ -2784,7 +2797,12 @@ async function geraetWeg(dev) { await abmelden(dev); fort(dev); await saveMe(); 
 const getrennte = () => andereGeraete().filter(g => !istIch(g.card.b));   /* haben noch ein eigenes Postfach */
 const geraetNamen = l => [...new Set(l.map(g => reinText(g.n, 60) || T('ein anderes Gerät')))].join(', ');
 function geraetZeigen() {
-  if (!verlinkbar() || !S.me) return; document.body.classList.toggle('wartet', !!S.me.neu); let el = $('#gerBox'); if (!el) { el = document.createElement('div'); el.id = 'gerBox'; $('#chatList').before(el); }
+  if (!verlinkbar() || !S.me) return; document.body.classList.toggle('wartet', !!S.me.neu);
+  /* Nicht ewig warten: Das andere Gerät hat sich abgemeldet, dann beginnt dieses neu. Kann es der Server noch nicht, haben beide wie früher ein eigenes Postfach */
+  if (S.me.neu && (S.kann === false || (S.geschaut && !getrennte().length))) { (S.kann === false ? eigenBeginnen() : neuBeginnen()).catch(e => console.warn('Briefanger', e)); return; }
+  if (S.fraglich && !andereGeraete().some(g => g.st === 'will' && g.dev === S.fraglich.dev && g.am === S.fraglich.am)) { S.fraglich = null; badge(); }   /* hat sich erledigt, zum Beispiel über ein drittes Gerät */
+  if (S.me.will && !S.erneuert) wunschErneuern().catch(e => console.warn('Briefanger', e));
+  let el = $('#gerBox'); if (!el) { el = document.createElement('div'); el.id = 'gerBox'; $('#chatList').before(el); }
   const a = getrennte().filter(g => !(S.me.nein || {})[g.dev]), g = a[0], q = S.fraglich, n = l => `<b>${esc(geraetNamen(l))}</b>`; let h = '';
   const kasten = (t, k) => `<div class="card gerk"><p>${t}</p><div class="gerb">${k.map(([x, y, z]) => `<button class="btn${z ? ' sec' : ''}" data-g="${x}">${y}</button>`).join('')}</div></div>`;
   if (q) h = kasten(T('Ein anderes Gerät möchte deine Nachrichten zeigen: {0}. Bist du das? Dann gib dein Passwort ein.', n([q])), [['pw', T('Passwort eingeben')], ['fremd', T('Das bin ich nicht'), 1]]);
@@ -2797,7 +2815,7 @@ function geraetZeigen() {
   if (!S.kann && g) { const v = S.kann; serverKann().then(x => { if (x !== null && x !== v) geraetZeigen(); }); }
   el.onclick = async e => {
     const b = e.target.closest('[data-g]'); if (!b) return; const k = b.dataset.g;
-    if (k === 'gut' || k === 'einst') { delete S.me.neuGer; await saveMe(); geraetZeigen(); if (k === 'einst') settings(); } if (k === 'ja') verbinden(); if (k === 'ohne' && await ohneFrage()) await neuBeginnen(); if (k === 'nein') { S.me.nein = Object.assign({}, S.me.nein, Object.fromEntries(a.map(x => [x.dev, 1]))); await saveMe(); geraetZeigen(); }
+    if (k === 'gut' || k === 'einst') { delete S.me.neuGer; await saveMe(); geraetZeigen(); if (k === 'einst') settings(); } if (k === 'ja') verbinden(); if (k === 'ohne' && await ohneFrage()) await neuBeginnen(); if (k === 'nein') { S.me.nein = a.reduce((o, x) => { o[x.dev] = 1; return o; }, Object.assign({}, S.me.nein)); await saveMe(); geraetZeigen(); }
     if (k === 'fremd') { S.me.nein = Object.assign({}, S.me.nein, { [q.dev + q.am]: 1, [q.dev]: 1 }); S.fraglich = null; badge(); await saveMe(); geraetZeigen(); }
     if (k === 'pw' && await EMB.passwort()) { const x = S.fraglich; S.fraglich = null; badge(); await wunschPruefen(x); if (S.fraglich) toast(T('Das passt nicht zum anderen Gerät. Melde dich dort nochmals an.'), 5000); geraetZeigen(); }
   };
@@ -3031,7 +3049,7 @@ async function upload(blob, f, dl, onp, weg) {
     const pt = new Uint8Array(await blob.slice(i * CH, (i + 1) * CH).arrayBuffer()); const iv = rnd(12);
     const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: te.encode(f.b + ':' + i + ':' + n) }, k, pt));
     let j; try { j = await api('bput', { method: 'POST', q: `&id=${f.b}&i=${i}&n=${n}&dl=${Math.max(1, dl)}`, h: own(), body: cat(iv, ct), frist: 240000 }); }
-    catch (e) { if (e.status === 409) { teilStand.delete(f.b); return true; } throw e; }
+    catch (e) { if (e.status === 409) { teilStand.delete(f.b); return 'schon'; } throw e; }   /* liegt schon dort */
     if (i === n - 1 && !j.fertig) { teilStand.delete(f.b); throw new Error('unvollstaendig'); }
     teilStand.set(f.b, i + 1); if (onp) onp((i + 1) / n);
   }
@@ -3052,8 +3070,9 @@ function fetchFile(m, f) {   /* läuft der Download schon, warten alle auf dense
 /* Was von selber geladen wird: Bilder und Sprachnotizen bis 40 MB, Videos bis 25 MB */
 const autoLaden = (f, ton) => (f.s <= 40 * 1048576 && (/^(image|audio)\//.test(f.mt) || ton)) || (/^video\//.test(f.mt) && f.s <= 25 * 1048576);
 const selberLaden = m => { for (const f of (m.f || []).concat(m.v ? [m.v] : [])) if (autoLaden(f, !!m.v)) fetchFile(m, f); };
-/* «habe ich»: Mit mehreren eigenen Geräten bleibt die Datei auf dem Server, bis alle sie haben */
-const habeIch = async (m, f) => api('bdone', { method: 'POST', q: '&id=' + f.b + (mehrere() && m.from !== 'me' && andereZahl() > 0 ? `&p=${(await fpHex(S.me.box)).slice(0, 16)}&g=${S.me.dev}&n=${andereZahl() + 1}` : ''), server: f.sv }).catch(() => { });
+/* «habe ich»: Mit mehreren eigenen Geräten bleibt die Datei auf dem Server, bis alle sie haben. Eine eigene Datei zählt nur mit, wenn sie schon für dieses Gerät mitgezählt
+   wurde (kop); sonst wäre sie weg, bevor alle anderen sie geholt haben */
+const habeIch = async (m, f) => m.from === 'me' && !m.kop ? null : api('bdone', { method: 'POST', q: '&id=' + f.b + (mehrere() && m.from !== 'me' && andereZahl() > 0 ? `&p=${(await fpHex(S.me.box)).slice(0, 16)}&g=${S.me.dev}&n=${andereZahl() + 1}` : ''), server: f.sv }).catch(() => { });
 async function fetchFile2(m, f) {
   if (await DB.da('files', f.b)) return; S.dl.add(f.b); updMsg(m);
   try { const blob = await download(f), da = await DB.get('msgs', m.id); if (da && !da.del) await DB.put('files', blob, f.b); habeIch(m, f); }
@@ -3201,7 +3220,7 @@ async function handle(r) {
 async function onHello(o, b) {
   const card = o.c; if (!karteOk(card) || istIch(card.b)) return;
   const had = S.contacts.get(card.b);
-  if (had && had.p !== card.p) { if (Date.now() - (had.warn || 0) > 86400000) { had.warn = Date.now(); await DB.put('contacts', had); await sysMsg(await ensureChat('c:' + had.id), T('Achtung: Jemand hat versucht, sich als {0} auszugeben. Briefanger hat das abgewiesen, es wurde nichts geändert.', had.alias || had.name)); renderList(); } return; }
+  if (had && had.p !== card.p) { if (Date.now() - (had.warn || 0) > 86400000) { had.warn = Date.now(); await DB.put('contacts', had); await sysMsg(await ensureChat('c:' + haupt(had).id), T('Achtung: Jemand hat versucht, sich als {0} auszugeben. Briefanger hat das abgewiesen, es wurde nichts geändert.', had.alias || had.name)); renderList(); } return; }
   if (had && had.fuer) return;   /* früheres Postfach einer bekannten Person */
   if (had) { card.w = had.w; card.s = had.s; if (had.name) card.n = had.name; }   /* bekannt: Eine Begrüssung allein ändert nichts */
   const team = o.team && teamCard(card.b); const tv = team && team.p === card.p;   /* Teamkollege aus der App: Karte kommt verschlüsselt über den Abgleich */

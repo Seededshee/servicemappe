@@ -20,7 +20,7 @@ const roh=crypto.subtle.importKey('raw',te.encode('geraeteschluessel-32-zeichen-
 window.FBX_EMBED={lang:P.get('lang')||'de',db:uid,key:roh,name:NAME,server:P.get('server'),join:P.get('join'),admin:'',team:team(),hidden:()=>false,theme:()=>'',guide:{text:'Anleitung',open(){}},
  onCard(c,alt){const r={k:'k',uid,name:NAME,card:c};if(alt&&alt.length)r.alt=alt;setz('k_'+uid,r)},onJoin(){},onUnread(n){UNGELESEN=n},onNotify(t,x){MELDUNG.push(t+': '+x)},saveFile(f){window.DATEI=f}};
 if(P.get('alt')!=='1')Object.assign(window.FBX_EMBED,{geraet:LABEL,geraete:geraete(),get meine(){return meine()},onGeraet(g){setz('g_'+uid+'_'+g.dev,{k:'g',uid,g,st:'da'})},geraetWeg(d){const r=REC['g_'+uid+'_'+d];if(r)setz('g_'+uid+'_'+d,Object.assign({},r,{st:'weg'}))},
- async beweis(t){return PW?hm(PW,t):''},async pruefen(t,m){return PW?(await hm(PW,t))===m:null},async passwort(){GEFRAGT++;if(TIPPT!==P.get('richtig'))return false;PW=TIPPT;halten();return true},abgleichen(){}});
+ async beweis(t){return PW&&!window.SPAET?hm(PW,t):''},async pruefen(t,m){return PW?(await hm(PW,t))===m:null},async passwort(){GEFRAGT++;if(TIPPT!==P.get('richtig'))return false;PW=TIPPT;halten();return true},abgleichen(){}});
 function uebernimm(r){REC=r;halten();const w=F.contentWindow;if(w.funkboxGeraete&&P.get('alt')!=='1')w.funkboxGeraete(geraete());w.funkboxTeam&&w.funkboxTeam(team());window.FBX_EMBED.team=team();if(P.get('alt')!=='1')window.FBX_EMBED.geraete=geraete()}
 const F=document.createElement('iframe');F.name='bf';F.setAttribute('allow','camera; microphone; clipboard-write');F.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0';
 fetch(P.get('html')).then(r=>r.text()).then(h=>{F.srcdoc=h;document.body.appendChild(F)});
