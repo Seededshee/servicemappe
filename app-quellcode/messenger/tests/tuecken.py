@@ -16,8 +16,8 @@ async def main():
     async with async_playwright() as p:
         br = None if SAFARI else await p.chromium.launch(executable_path=os.environ.get('CHROME') or None)
         async def dev(n):
-            if SAFARI: c = await p.webkit.launch_persistent_context(tempfile.mkdtemp(prefix='briefanger_'), locale='de-CH', viewport={'width': 390, 'height': 800}); q = c.pages[0]
-            else: c = await br.new_context(viewport={'width': 390, 'height': 800}, locale='de-CH', color_scheme='dark'); q = await c.new_page()
+            if SAFARI: c = await p.webkit.launch_persistent_context(tempfile.mkdtemp(prefix='briefanger_'), locale='de-CH', viewport={'width': 390, 'height': 800}, service_workers='block'); q = c.pages[0]
+            else: c = await br.new_context(viewport={'width': 390, 'height': 800}, locale='de-CH', color_scheme='dark', service_workers='block'); q = await c.new_page()
             q.on('pageerror', lambda e: fehler.append(n + ': ' + str(e))); return q
         async def bild(q, n):
             if SHOTS: await q.wait_for_timeout(500); await q.screenshot(path=os.path.join(SHOTS, n + '.png'))
