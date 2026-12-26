@@ -1,4 +1,4 @@
-DAVID’S APP 2.32.0 – LIES MICH ZUERST
+DAVID’S APP 2.33.0 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -24,6 +24,39 @@ Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.33.0: BACKUP VON SELBST, BREO, MWST-DATEI
+  Backup      Admin › Daten & Archiv › Automatisches Backup:
+              ankreuzen, wohin es soll. Auf das Gerät, per E-Mail an
+              dich selber (Fotos verkleinert) oder auf den eigenen
+              Webspace. Verschlüsselt; klappt etwas nicht, sagt es
+              die App.
+  Breo        So heisst jetzt der Messenger. Neues Aussehen, und
+              gegen Angriffe von aussen besser geschützt. Kontakte
+              und Chats bleiben. Bitte die neue sync.php hochladen:
+              Admin › Abgleich & Geräte.
+  MWST        Die Abrechnung als Datei für das Portal der Schweizer
+              Steuerverwaltung, vorausgefüllt. Prüfen, speichern,
+              im Portal einlesen, einreichen.
+  Kunden      Wartungsvertrag direkt beim Kunden: «Hat einen» öffnet
+              das ausgefüllte Formular, «Möchte einen» merkt ihn für
+              den Admin vor.
+  Ansicht     Kästchen mit Titel lassen sich auf- und zuklappen,
+              alles ist runder. Was sich seitlich schieben lässt,
+              bewegt sich kurz von selber.
+  Vorlagen    Für E-Mails: Knöpfe setzen Name, Datum und mehr ein,
+              darunter steht, wie die E-Mail aussieht.
+  Notfall     Auf dem Notfall-Blatt gibt es ein richtiges Feld: Wo
+              liegen Backup und Code?
+  Behoben     Buchstaben wie č, ş, ł oder griechische standen im PDF
+              als «?». Lange Adressen wurden abgeschnitten. Fotos
+              über 8 MB wurden abgewiesen. Auf englisch eingestellten
+              Geräten wurde aus 12,50 der Betrag 1250. Eingelesene
+              Listen hatten falsche Umlaute. Rechnungen über null
+              Franken trugen einen Einzahlungsschein. Stornierte
+              Rechnungen veränderten die MWST früherer Quartale.
+              In Breo blieben gelöschte Nachrichten in der Liste
+              lesbar.
 
 NEU IN 2.32.0: DATENSICHERHEIT
   Zu zweit    Ändern zwei Geräte gleichzeitig denselben Auftrag,

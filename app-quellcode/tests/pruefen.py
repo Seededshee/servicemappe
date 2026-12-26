@@ -78,11 +78,11 @@ class Geraet:
     ordnerApp = None     # Pfad: Die App hat einen geschützten Ordner wie unter Windows und Mac
     hinweis = False      # True: Das Fenster «App für andere Geräte» darf von selbst erscheinen
     alt = False          # True: ein älteres Safari nachstellen
-    englisch = False     # True: Gerät und Browser sind englisch eingestellt (Zahlenfelder nehmen dort kein Komma)
+    sprache = 'de-CH'    # Sprache von Gerät und Browser: Auf en-US nehmen Zahlenfelder kein Komma an, auf de-DE ist es das Dezimalzeichen
     def __init__(self, p, ordner): self.p, self.ordner, self.fehler, self.dateien = p, ordner, [], {}
     async def an(self, breite=412):
-        o = dict(args=['--no-sandbox', '--disable-features=PasswordLeakDetection'], viewport={'width': breite, 'height': 900}, locale='en-US' if self.englisch else 'de-CH', timezone_id='Europe/Zurich', accept_downloads=True)
-        if self.englisch: o['args'].append('--lang=en-US'); o['env'] = {**os.environ, 'LANGUAGE': 'en', 'LANG': 'en_US.UTF-8'}
+        o = dict(args=['--no-sandbox', '--disable-features=PasswordLeakDetection'], viewport={'width': breite, 'height': 900}, locale=self.sprache, timezone_id='Europe/Zurich', accept_downloads=True)
+        if self.sprache != 'de-CH': o['args'].append('--lang=' + self.sprache); o['env'] = {**os.environ, 'LANGUAGE': self.sprache[:2], 'LANG': self.sprache.replace('-', '_') + '.UTF-8'}
         if BROWSER in ('webkit', 'firefox'): o.pop('args'); self.ctx = await getattr(self.p, BROWSER).launch_persistent_context(self.ordner, **o)
         else:
             try: self.ctx = await self.p.chromium.launch_persistent_context(self.ordner, channel='chrome', **o)
@@ -195,6 +195,14 @@ async def einstellungen(neu):
     await g.tippe('[data-act="fd-ok"]'); await g.warte("!document.querySelector('#scrim')", 20); s = await g.js("settings()"); soll(s['firma'] == 'Zweiter Name GmbH' and s['kOrt'] == 'Linz', 'Fenster «Deine Firma»: Name und Adresse gespeichert')
     for k, v in extra.items(): soll(s.get(k) == v, '%s ist geblieben' % k)
 
+# Bewusst abgelöst: Der spätere Baustein ersetzt den früheren
+ABGELOEST = set('anfBestZeile anfHintHTML anfImport anfOrte anfOrteCardHTML anfPausch kvAnfPausch kvAnfPauschHTML anlB64 anlLaden anlLg anlMB anlMenuHTML anlName anlOpen anlText CRC_T'.split())
+async def namen(neu):
+    'Kein Name doppelt: Zwei Bausteine mit demselben Funktionsnamen würden sich gegenseitig überschreiben'
+    t = open(APP, encoding='utf-8').read(); teile = [t[m.end():t.find('</script>', m.end())] for m in re.finditer(r'<script\b[^>]*>', t)]; haupt = max(teile, key=len); n = {}
+    for m in re.finditer(r'(?m)^(?:(?:async )?function|var|let|const) (\w+)', haupt): n[m.group(1)] = n.get(m.group(1), 0) + 1
+    doppelt = sorted(k for k, v in n.items() if v > 1 and k not in ABGELOEST); soll(len(n) > 3000 and not doppelt, '%d Namen, keiner doppelt' % len(n) if not doppelt else 'Doppelt: ' + ', '.join(doppelt))
+
 async def buchhaltung(neu):
     'Buchhaltung: Vorschläge, QR-Rechnung vom Foto, E-Rechnung und Bankauszug; die Bilanz geht auf'
     h = datetime.date.today(); iso, wort = h.isoformat(), 'Pruefung Schluesselwort 2026'; g = await neu(); await g.firma_gruenden(); await g.js("w=>bilSetup(w,w,'')", wort)
@@ -221,7 +229,7 @@ async def buchhaltung(neu):
     await g.js("async t=>{await buDatei(new File([t],'camt053.xml'))}", camt); soll(await g.js("reBezahlt(rec(PA).rechnung)"), 'Bankauszug gelesen, die Kundenrechnung gilt als bezahlt')
     await g.js("()=>{closeDialog();BU.P=null;stay()}"); await g.tippe('[data-act="bu-buchen"]'); await g.warte("bilRecs('buchung').length===4")
     s = await g.js("()=>[bilModell(bilGjOf(todayISO())).diff,buOffeneLief().filter(x=>x.c>0).length,buSaldo('1020',todayISO())/100,buVorschlaege().length]"); soll(s[:2] == [0, 0] and abs(s[2] - total + 1351.25) < 0.006 and s[3] == 0, 'Beide Zahlungen gebucht, nichts mehr offen, Bank CHF %.2f' % s[2])
-    await g.js("bilFlush()"); await g.pg.wait_for_timeout(600); await g.pg.reload(); await g.anmelden(); await g.js("w=>bilUnlock(w)", wort); soll(await g.js("bilRecs('buchung').length") == 4 and await g.js("async()=>{var r=bilRecs('buchung').filter(r=>r.bb)[0],o=await buBelegHolen(r.bb);return !!o&&o.data.length>1000}"), 'Nach dem Neustart sind Buchungen und Beleg da')
+    await g.js("bilFlush()"); await g.pg.wait_for_timeout(600); await g.pg.reload(); await g.anmelden(); await g.js("w=>bilUnlock(w)", wort); soll(await g.js("bilRecs('buchung').length") == 4 and await g.js("async()=>{var r=bilRecs('buchung').filter(r=>r.bb)[0],o=await buBelegHolen(r.bb);return !!o&&o.data.length>1000}"), 'Nach dem Neustart sind Buchungen und Beleg da'); soll(await g.js("()=>[BILC.bad,bkZu()]") == [0, 0], 'Nichts bleibt verschlossen')
 
 async def andere_geraete(neu):
     'Fenster «App für andere Geräte»: erscheint von selbst, führt zu den Downloads und bleibt auf Wunsch weg'
@@ -406,15 +414,15 @@ async def boese_eingaben(neu):
     soll(await g.js("window.__xss") == 0, 'Die Sperre hält auch dann, wenn fremder Programmtext in der Seite steht'); await g.js("()=>document.querySelector('#fremd').remove()")
 
 async def betraege(neu):
-    'Beträge: Komma und Punkt gelten auf jedem Gerät gleich, auch auf englisch eingestellten'
-    for englisch in (False, True):
-        g = await neu(englisch=englisch); await g.firma_gruenden()
+    'Beträge: Komma und Punkt gelten auf jedem Gerät gleich, in welcher Sprache es auch eingestellt ist'
+    for sprache in ('de-CH', 'en-US', 'de-DE'):
+        g = await neu(sprache=sprache); await g.firma_gruenden()
         await g.js("()=>document.body.insertAdjacentHTML('beforeend','<div style=\"position:fixed;z-index:99999;top:0;left:0;background:#fff\"><input id=zz type=number step=0.05 inputmode=decimal><input id=yy></div>')")
         f = []
         for x, w in (('12,50', 12.5), ('12.50', 12.5), ("1'234.50", 1234.5), ('1.234,50', 1234.5), ('0,5', .5), ('45', 45), ('-3,2', -3.2)):
             await g.pg.fill('#zz', ''); await g.pg.click('#zz'); await g.pg.keyboard.type(x); await g.pg.click('#yy'); v = await g.pg.input_value('#zz')
             if not v or abs(float(v) - w) > 1e-9: f.append((x, v))
-        soll(not f, '%s: getippte Beträge stimmen %s' % ('Englisch' if englisch else 'Deutsch', f))
+        soll(not f, '%s: getippte Beträge stimmen %s' % (sprache, f))
 
 PDFTEXT = """window.pdfText=async function(b){var l=await PDFV.load(),d=await l.getDocument({data:b.slice()}).promise,T=[];for(var i=1;i<=d.numPages;i++)T.push((await (await d.getPage(i)).getTextContent()).items.map(x=>x.str).join(' '));return T}"""
 async def fremde_namen(neu):
@@ -649,7 +657,7 @@ async def eigene_codes(neu):
         await g.pg.wait_for_timeout(250)
     h = await neu(); await h.tippe('[data-act="add-used"]'); await h.pg.set_input_files('#updBk', d[-1]); await h.pg.wait_for_timeout(600); await h.pg.fill('#updRc', c['wk']); await h.tippe('[data-act="upd-go"]'); await h.warte("/Backup eingespielt/.test(document.body.innerText)", 120); await h.anmelden(); soll(await h.js(FOTOSUMME) == s, 'Alle Fotos zurück')
 
-PRUEFUNGEN = [rechnung, briefe, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, sicher_speichern, zweite_kopie, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, betraege, fremde_namen, mwst_datei, boese_eingaben]
+PRUEFUNGEN = [namen, rechnung, briefe, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, sicher_speichern, zweite_kopie, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, betraege, fremde_namen, mwst_datei, boese_eingaben]
 async def main():
     schlecht, t0 = [], time.time(); shutil.rmtree(BILDER, ignore_errors=True); print('Geprüft wird', APP, '\n')
     async with async_playwright() as p:
@@ -657,7 +665,7 @@ async def main():
             if NUR and f.__name__ != NUR: continue
             for versuch in (1, 2):                       # ein zweiter Versuch, falls der Rechner gerade langsam war
                 print('■ %s%s' % (f.__doc__, '' if versuch == 1 else ' (zweiter Versuch)'), flush=True); geraete, basis = [], tempfile.mkdtemp(prefix='pruefung_'); t = time.time()
-                async def neu(breite=412, hinweis=False, alt=False, ordner=False, englisch=False): g = Geraet(p, os.path.join(basis, 'g%d' % len(geraete))); g.hinweis, g.alt, g.englisch, g.ordnerApp = hinweis, alt, englisch, ordner and tempfile.mkdtemp(dir=basis); geraete.append(g); return await g.an(breite)
+                async def neu(breite=412, hinweis=False, alt=False, ordner=False, sprache='de-CH'): g = Geraet(p, os.path.join(basis, 'g%d' % len(geraete))); g.hinweis, g.alt, g.sprache, g.ordnerApp = hinweis, alt, sprache, ordner and tempfile.mkdtemp(dir=basis); geraete.append(g); return await g.an(breite)
                 try:
                     await f(neu); js = [x for g in geraete for x in g.fehler]; soll(not js, 'Keine Programmfehler' if not js else 'Programmfehler: ' + ' | '.join(js[:3])); gut = True
                 except Exception as e:

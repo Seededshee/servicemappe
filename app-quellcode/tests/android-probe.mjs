@@ -39,7 +39,9 @@ const js = async (f, a, sek) => {
   const r = await cdp('Runtime.evaluate', { expression: code, awaitPromise: true, returnByValue: true, userGesture: true }, sek); if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception || {}).description || r.exceptionDetails.text); return r.result.value;
 };
 const bis = async (f, sek = 60, was = '') => { for (let i = 0; i < sek * 2; i++) { try { const r = await js(f); if (r) return r; } catch (e) {} await warte(500); } throw new Error('Wartet vergeblich: ' + (was || f)); };
-const klick = async s => { await bis(`[...document.querySelectorAll(${JSON.stringify(s)})].some(x=>x.offsetParent)`, 60, s); await js(s => { const e = [...document.querySelectorAll(s)].filter(x => x.offsetParent)[0]; e.scrollIntoView({ block: 'center' }); e.click(); }, s); await warte(400); };
+// Steht das Gesuchte in einem zugeklappten Kästchen, zuerst dieses aufklappen
+const auf = s => js(s => { const L = [...document.querySelectorAll(s)]; if (L.length && !L.some(x => x.offsetParent) && typeof faltZeigen === 'function') faltZeigen(L[0]); }, s);
+const klick = async s => { await bis(`document.querySelector(${JSON.stringify(s)})`, 60, s); await auf(s); await bis(`[...document.querySelectorAll(${JSON.stringify(s)})].some(x=>x.offsetParent)`, 60, s); await js(s => { const e = [...document.querySelectorAll(s)].filter(x => x.offsetParent)[0]; e.scrollIntoView({ block: 'center' }); e.click(); }, s); await warte(400); };
 const setz = (s, w) => js(([s, w]) => { const e = document.querySelector(s); e.focus(); e.value = w; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, [s, w]);
 const text = () => js("(document.querySelector('#scrim')||document.body).innerText.replace(/\\s+/g,' ')");
 const zu = () => js("()=>{if(document.querySelector('#scrim'))closeDialog()}");
@@ -104,7 +106,7 @@ async function main() {
     }
     const hat = /"count":\s*[1-9]|enrolled|count=[1-9]/.test(sh('dumpsys fingerprint')); sag('  Eingerichtet: ' + fertig + ' · ' + hat); sh('input keyevent 3'); await warte(800); sh(`am start -n ${AKT}`); await warte(1500);
     if (!fertig && !hat) { sag('  (Der Emulator liess keinen Fingerabdruck einrichten, Schritt übersprungen)'); return; }
-    await js("async()=>{SCHN.stand=null;await schnStand();S.stack=[];navTo('einst')}"); await warte(500); soll(/Fingerabdruck/.test(await text()), 'Die Einstellungen nennen jetzt den Fingerabdruck'); bild('einstellungen_finger');
+    await js("async()=>{SCHN.stand=null;await schnStand();S.stack=[];navTo('einst')}"); await warte(500); await auf('[data-act="finger-schalter"]'); await warte(600); soll(/Fingerabdruck/.test(await text()), 'Die Einstellungen nennen jetzt den Fingerabdruck'); bild('einstellungen_finger');
     // Ein neuer Finger macht den Schlüssel ungültig: Die App muss einmal das Passwort verlangen
     await js("lockApp('Automatisch gesperrt')"); await warte(3000); const alt = await js("({knopf:!!document.querySelector('#fingerBtn'),offen:Auth.unlocked})"); sag('  Nach dem neuen Finger: ' + JSON.stringify(alt)); bild('nach_neuem_finger');
     if (alt.knopf) { try { adb('emu', 'finger', 'touch', '1'); await warte(300); adb('emu', 'finger', 'remove'); } catch (e) {} await warte(2500); }

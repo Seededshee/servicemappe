@@ -6,10 +6,14 @@
 function zfRein(s){s=String(s==null?'':s).replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-0x660}).replace(/[\u06F0-\u06F9]/g,function(c){return c.charCodeAt(0)-0x6F0}).replace(/\u066B/g,'.').replace(/\u066C/g,'');
   var m=/[-\u2212]?\s*\d[\d\s\u00a0\u2009\u202f'\u2019.,]*/.exec(s);if(!m)return null;var t=m[0].replace(/[.,\s]+$/,'');if(/^[1-9]\d{0,2}([.,]\d{3})+$/.test(t.replace(/^[-\u2212]\s*/,'')))t=t.replace(/[.,]/g,'');return num(t)}
 (function(){var EIN=false;function feld(t){return t&&t.tagName==='INPUT'&&t.type==='number'&&!t.disabled&&!t.readOnly}
-  document.addEventListener('beforeinput',function(ev){var t=ev.target,d=ev.data;if(EIN||!feld(t)||ev.inputType!=='insertText'||!d||!ev.cancelable||!/^[,.\u066B\u060C\u066C'\u2019\s]$/.test(d))return;
-    ev.preventDefault();if(/['\u2019\u066C\s]/.test(d))return;
+  var ZEI=/^[,.\u066B\u060C\u066C'\u2019\s]$/;
+  function trenn(ev,t,d){ev.preventDefault();if(/['\u2019\u066C\s]/.test(d))return;
     EIN=true;try{var v=String(t.value||'');if(v.indexOf('.')>=0){t.value=v.replace('.','')}   /* zweites Trennzeichen: Das erste war ein Tausenderzeichen */
-      document.execCommand('insertText',false,'.')}catch(e){}finally{EIN=false}},true);
+      document.execCommand('insertText',false,'.')}catch(e){}finally{EIN=false}}
+  /* Safari und die Mac-App verschlucken das Komma, bevor «beforeinput» kommt. Darum zuerst die Taste selbst; Bildschirmtastaturen von Android
+     nennen die Taste nicht, dort greift «beforeinput» */
+  document.addEventListener('keydown',function(ev){var t=ev.target,d=ev.key;if(EIN||!feld(t)||ev.ctrlKey||ev.metaKey||ev.altKey||ev.isComposing||!d||!ZEI.test(d))return;trenn(ev,t,d)},true);
+  document.addEventListener('beforeinput',function(ev){var t=ev.target,d=ev.data;if(EIN||!feld(t)||ev.inputType!=='insertText'||!d||!ev.cancelable||!ZEI.test(d))return;trenn(ev,t,d)},true);
   document.addEventListener('paste',function(ev){var t=ev.target;if(!feld(t))return;var s='';try{s=(ev.clipboardData||window.clipboardData).getData('text')}catch(e){}if(!/\d/.test(s))return;var n=zfRein(s);if(n==null)return;
     ev.preventDefault();t.value=String(n);t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}))},true);
   /* Geldfeld verlassen: «1.234» oder «1,234» ist 1234 */

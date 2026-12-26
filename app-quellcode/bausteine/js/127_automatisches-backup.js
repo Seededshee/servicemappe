@@ -18,15 +18,15 @@ function aubHat(){return recs('kunde').length+recs('auftrag').length+recs('einsa
 
 /* ---------- Gepackt verschlüsseln: gleicher Inhalt, etwa achtmal kleiner. Zum Lesen reicht Sec.dec wie bisher ---------- */
 async function bkStrom(u8,S){return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(S)).arrayBuffer())}
-async function bkZu(key,text){var u=TE.encode(text),p=null;try{if(typeof CompressionStream!=='undefined')p=await bkStrom(u,new CompressionStream('deflate-raw'))}catch(e){p=null}
+async function aubPack(key,text){var u=TE.encode(text),p=null;try{if(typeof CompressionStream!=='undefined')p=await bkStrom(u,new CompressionStream('deflate-raw'))}catch(e){p=null}
   var iv=rnd(12),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,p||u),o={iv:b64e(iv),ct:b64e(new Uint8Array(ct))};if(p)o.z=1;return o}
 var secDecV233=Sec.dec;
 Sec.dec=async function(key,o){if(!o||o.z!==1)return secDecV233.call(this,key,o);var u=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(o.iv)},key,b64d(o.ct)));
   if(typeof DecompressionStream==='undefined')throw new Error('alt');return TD.decode(await bkStrom(u,new DecompressionStream('deflate-raw')))};
 /* Alle Daten als Text wie in der Backup-Datei, die Fotos nur als Verweise. extern: so viele Fotos und Dateien gehören dazu */
 async function aubText(list,extern){var j=new Date().toISOString(),nf=null,nc=null,
-    bak=Object.assign({app:'servicemappe',enc:1,version:5,exportedAt:j,count:list.length},await bkZu(Sec.expKey,JSON.stringify({app:'servicemappe',version:5,exportedAt:j,device:{name:Dev.label()},cases:list})));
-  if(nfBereit())nf=await nfTeilFuer(inhKeyRec());else{nc=await nfcTeil(bak);if(nc)nc=Object.assign({v:1,k:nc.k},await bkZu(Sec.expKey,await Sec.dec(Sec.expKey,nc)))}
+    bak=Object.assign({app:'servicemappe',enc:1,version:5,exportedAt:j,count:list.length},await aubPack(Sec.expKey,JSON.stringify({app:'servicemappe',version:5,exportedAt:j,device:{name:Dev.label()},cases:list})));
+  if(nfBereit())nf=await nfTeilFuer(inhKeyRec());else{nc=await nfcTeil(bak);if(nc)nc=Object.assign({v:1,k:nc.k},await aubPack(Sec.expKey,await Sec.dec(Sec.expKey,nc)))}
   if(!nf&&!nc)throw aubFehler('code','Zuerst den Wiederherstellungscode einrichten.');
   var o={app:'servicemappe',backup:1,version:1,exportedAt:j,device:{name:Dev.label()},count:list.length,extern:extern||0,bak:bak};if(nf)o.notfall=nf;if(nc)o.nfcode=nc;return JSON.stringify(o)}
 

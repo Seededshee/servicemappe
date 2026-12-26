@@ -11,6 +11,9 @@ on:
       technik:
         description: 'leer für Chrome, sonst safari oder safari-mac'
         default: ''
+      nur:
+        description: 'leer für alles, sonst eine einzelne Prüfung, zum Beispiel betraege'
+        default: ''
   pull_request:
 
 permissions:
@@ -50,8 +53,10 @@ jobs:
           echo BROWSER=webkit >> "$GITHUB_ENV"
 
       - name: App prüfen
+        env:
+          EINE: ${{ inputs.nur }}
         run: |
-          "$RUNNER_TEMP/pruefung/bin/python" app-quellcode/tests/pruefen.py
+          "$RUNNER_TEMP/pruefung/bin/python" app-quellcode/tests/pruefen.py ${EINE:+--nur "$EINE"}
 
       - name: Bilder zu Fehlern ablegen
         if: failure()

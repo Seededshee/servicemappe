@@ -135,6 +135,6 @@ Alle Dateien in `js/` ergeben hintereinander das Programm. Die Reihenfolge zähl
 - **`131_riegel-gegen-eingeschleusten-code.js`** (1 KB): Riegel gegen eingeschleusten Code
 - **`132_dokumente-fuer-alle-namen.js`** (17 KB): Dokumente für alle Namen · Adressfeld: lange Namen brechen um, statt aus dem Blatt zu laufen (Fenster des Couverts: 8 Zeilen, 80 mm) · Zahlteil nach den Vorgaben von SIX (IG QR-Rechnung 2.3/2.4) · Nichts zu bezahlen: kein Einzahlungsschein und keine Zahlungsfrist
 - **`133_fotos-und-dateien-hinzufuegen.js`** (4 KB): Fotos und Dateien hinzufügen
-- **`134_betraege-eintippen.js`** (2 KB): Beträge eintippen
+- **`134_betraege-eintippen.js`** (3 KB): Beträge eintippen
 - **`135_zusammengesetzte-saetze-uebersetzen.js`** (9 KB): Zusammengesetzte Sätze übersetzen
 - **`136_uebersetzung-der-oberflaeche.js`** (38 KB): Übersetzung der Oberfläche
