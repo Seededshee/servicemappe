@@ -148,7 +148,7 @@ srvAbgleich=async function(){var r=await srvAbgleichV184.apply(this,arguments);
 /* ---------- Protokoll: Über Server: Wer hat was bekommen ---------- */
 function srvVor(sek){sek=Math.max(0,Math.round(+sek||0));if(sek<90)return 'gerade eben';var m=Math.round(sek/60);if(m<60)return 'vor '+m+' Min.';
   var h=Math.round(m/60);if(h<36)return 'vor '+h+' Std.';return 'vor '+Math.round(h/24)+' Tagen'}
-function srvGroesse(b){b=+b||0;return b>=1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' KB'}
+function srvGroesse(b){b=+b||0;return b>=1048576?(b/1048576).toFixed(1).replace('.',DZ())+' MB':Math.max(1,Math.round(b/1024))+' KB'}
 async function srvGeraeteNamen(G){var N={},L=SyncLog.get();
   Object.keys(L).forEach(function(k){if(L[k]&&L[k].name)N[k]={name:String(L[k].name)}});
   var ids=Object.keys(G||{});
@@ -299,7 +299,7 @@ var makeDocTXM=makeDoc;
 makeDoc=function(a,typ,e,opt){var d=makeDocTXM.apply(this,arguments);
   try{var k=a&&kundeOf(a),km=k&&k.docTexte||{},m=d&&a&&a.docTexte&&a.docTexte[docSlot(d)]||{},all=Object.assign({},km,m);if(d&&Object.keys(all).length)d.texte=all}catch(x){}return d};
 function txmWahl(s){s=String(s||'').trim();if(s.length<2||!/\p{L}{2}/u.test(s))return false;
-  if(/^(CHF|EUR)?\s*[-–+]?\s*[\d'’.,]+(\s*(CHF|%|h|min))?$/i.test(s))return false;
+  if(/^(CHF|EUR)?\s*[-–+]?\s*[\d'’.,\u00a0]+(\s*(CHF|%|h|min))?$/i.test(s))return false;
   if(/^[A-ZÄÖÜ]{1,4}-[A-Z0-9-]+$/.test(s))return false;
   if(/^[\w.+-]+@[\w-]+\.[\w.-]+$/.test(s)||/^(https?:|www\.)/i.test(s))return false;
   return true}

@@ -16,8 +16,7 @@ var telNatCH=telNat,telLiveCH=telLive,telCheckCH=telCheck;
 telNat=function(raw){var s=String(raw||'').trim(),d=s.replace(/\D/g,''),cc=TELCC();if(!d)return '';
   var intl=/^\+/.test(s)||/^00/.test(d);if(/^00/.test(d)&&!/^\+/.test(s))d=d.slice(2);
   if(cc==='41')return telNatCH(raw);
-  if(intl)return '+'+d;
-  if(d[0]==='0'&&!TEL_KEEP0[cc])d=d.slice(1);
+  if(intl)return '+'+d;   if(cc==='x')return d;   if(d[0]==='0'&&!TEL_KEEP0[cc])d=d.slice(1);
   return '+'+cc+d};
 telLive=function(raw){var s=String(raw||''),d=s.replace(/\D/g,'');
   if(TELCC()==='41'&&!/^\s*\+/.test(s)&&!/^00/.test(d))return telLiveCH(raw);
@@ -28,12 +27,12 @@ telCheck=function(raw){
   var cc=TELCC(),n=telNat(raw);
   if(cc==='41'&&n[0]!=='+')return telCheckCH(raw);
   var d=n.replace(/\D/g,'');
-  if(d.length<8)return {ok:false,kurz:true,fehlt:8-d.length,err:'Unvollständig, es '+(8-d.length===1?'fehlt 1 Ziffer':'fehlen '+(8-d.length)+' Ziffern')+'.'};
+  var _mn=(cc==='x'&&n[0]!=='+')?6:8;if(d.length<_mn)return {ok:false,kurz:true,fehlt:_mn-d.length,err:'Unvollständig, es '+(_mn-d.length===1?'fehlt 1 Ziffer':'fehlen '+(_mn-d.length)+' Ziffern')+'.'};
   if(d.length>15)return {ok:false,err:'Zu lang. Internationale Nummern haben höchstens 15 Ziffern.'};
-  var own=telCCOf(d)===cc,s=String(raw||'').trim(),fmt;
+  var own=cc==='x'?n[0]!=='+':telCCOf(d)===cc,s=String(raw||'').trim(),fmt;
   if(own&&!/^\+|^00/.test(s.replace(/\s/g,'')))fmt=s.replace(/[^\d ]/g,'').replace(/\s+/g,' ').trim();else fmt=/\s/.test(s)&&/^\+/.test(s)?s.replace(/[^\d+ ]/g,'').replace(/\s+/g,' ').trim():telIntFmt(d);
   return {ok:true,typ:'any',nat:n,fmt:fmt,info:own?'Telefonnummer':'Internationale Nummer'}};
-telHref=function(v){var n=telNat(v);if(n[0]==='0')n='+41'+n.slice(1);return 'tel:'+n};
+telHref=function(v){var n=telNat(v);if(n[0]==='0'&&TELCC()!=='x')n='+41'+n.slice(1);return 'tel:'+n};
 var telMsgV292=telMsg;
 telMsg=function(f,c,final,pfx){
   if(c.leer){if(TELCC()==='41')return f==='mobil'?'Schweizer Handynummer, z. B. 079 123 45 67, oder international mit +':'Schweizer Festnetznummer, z. B. 044 123 45 67, oder international mit +';
@@ -47,9 +46,9 @@ function telSpan(n){return n&&(typeof pPhone!=='function'||pPhone())?'<span clas
 function kTelLinks(k){if(!k)return '';var t=[k.mobil?'<span>Handy</span> '+telSpan(k.mobil):'',k.festnetz?'<span>Festnetz</span> '+telSpan(k.festnetz):''].filter(Boolean).join(', ');return t||esc(k.telAlt||'')}
 function telCCSelectHTML(){var cur=TELCC(),loc=uiLang()||'de',dn=null;try{dn=typeof dnRegionObj==='function'?dnRegionObj(loc):new Intl.DisplayNames([loc==='de'?'de-CH':loc],{type:'region'})}catch(e){}
   return '<label class="fld"><span class="lab">Ländervorwahl der Firma</span><select data-sprw="telcc" class="notr"'+(isAdmin()?'':' disabled')+'>'+
-    TEL_CC.map(function(x){var nm=x[0];try{if(dn)nm=dn.of(x[0])}catch(e){}return '<option value="'+x[1]+'"'+(cur===x[1]&&(x[1]!=='1'||x[0]==='US')?' selected':'')+'>+'+x[1]+' · '+esc(nm)+'</option>'}).join('')+'</select>'+
+    TEL_CC.map(function(x){var nm=x[0];try{if(dn)nm=dn.of(x[0])}catch(e){}return '<option value="'+x[1]+'"'+(cur===x[1]&&(x[1]!=='1'||x[0]==='US')?' selected':'')+'>+'+x[1]+' · '+esc(nm)+'</option>'}).join('')+'<option value="x"'+(cur==='x'?' selected':'')+'>'+esc(landXName(loc))+'</option></select>'+
     '<span class="fhint">Gilt für Telefonnummern ohne +. Nummern mit + und Ländervorwahl gehen immer.</span></label>'}
 var sprCardHTMLV292=sprCardHTML;
 sprCardHTML=function(){var h=sprCardHTMLV292.apply(this,arguments);var i=h.indexOf('</select></label></div>');if(i<0)return h;var j=i+'</select></label>'.length;return h.slice(0,j)+telCCSelectHTML()+h.slice(j)};
-document.addEventListener('change',function(ev){var t=ev.target;if(!t||!t.dataset||t.dataset.sprw!=='telcc'||!isAdmin())return;var s=settings();s.telcc=t.value;saveSettings(s);toast('Ländervorwahl: +'+t.value)});
+document.addEventListener('change',function(ev){var t=ev.target;if(!t||!t.dataset||t.dataset.sprw!=='telcc'||!isAdmin())return;var s=settings();s.telcc=t.value;saveSettings(s);toast(t.value==='x'?'Gespeichert':'Ländervorwahl: +'+t.value)});
 

@@ -268,3 +268,9 @@ L = {
 'p12_b2h': 'TWOJE DANE',
 'p12_b2': 'Dane zostają na twoich urządzeniach. Aplikacja nie wymaga konta u dostawcy. Własny serwer do synchronizacji jest możliwy, ale niekonieczny.',
 }
+# 2.37
+L['p5_li']=L['p5_li']+['**Bez IBAN** (za granicą): w tym samym polu wpisz bank i numer konta; tekst pojawi się tak na fakturze. Wiersz pod nazwą firmy też piszesz sam.']
+L['pl_l']=L['pl_l']+' Jeśli brakuje twojego kraju, wybierz «{{Anderes Land}}» i sam wpisz stawkę podatku i walutę. Aplikacja zapisuje kwoty tak, jak jest przyjęte w kraju (1,234.50 lub 1.234,50); do 5 rappenów zaokrągla tylko we frankach szwajcarskich.'
+L['p10_p4']=L['p10_p4']+' Jeśli klient po upomnieniu zapłaci też opłatę za upomnienie i odsetki za zwłokę, aplikacja i tak rozpozna płatność.'
+import re as _re
+L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)

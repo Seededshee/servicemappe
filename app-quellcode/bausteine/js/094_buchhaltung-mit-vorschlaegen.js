@@ -75,7 +75,7 @@ function buAuftrag(a,C,dazu){
   var nr=(re&&re.nr?reNrMitKennung(re):'')||a.nr||'',kd=buKunde(a),wer=kd?' · '+kd:'',letzte=Z.reduce(function(m,z){return z.d>m?z.d:m},'');
   var fertig=!!T&&T.T!==0&&(raus||bez||(!!v&&(summe()>=T.T||a.status==='abgeschlossen')));
   var kR='rg:'+a.id+':'+((re&&re.nr)||a.nr||''),bR=C.B[kR],dRe=fertig?((raus||bez)?reZaehlDatum(re,'vereinbart'):(letzte||reDatumISO(re)||isoOf(a.createdAt))):'';
-  function kZ(z){return 'za:'+a.id+':'+z.id}
+  if(re)(re.zahlungen||[]).forEach(function(z){var g=bc(z.mgeb),zi=bc(z.mzins);if(!(g+zi>0)||!/^\d{4}-\d\d-\d\d$/.test(z.dt||''))return;var L=[];buZ(L,C.k[buGeldKonto(z.quelle)],g+zi,'s');buZ(L,buMahnKonto(C,'3600'),g,'h');buZ(L,buMahnKonto(C,'6950'),zi,'h');dazu({k:'mg:'+a.id+':'+z.id,art:'zahl',d:z.dt,t:uiWort('Mahngebühr und Verzugszins')+' '+nr+wer,b:nr,z:L,s:(g+zi)+'||'+z.dt,aid:a.id})});   function kZ(z){return 'za:'+a.id+':'+z.id}
   function alsAnz(z){var b=C.B[kZ(z)];return b?(b.z||[]).some(function(l){return l.k===C.k.anz&&bc(l.h)>0}):null}   /* schon gebucht: als Anzahlung? */
   function zahl(z,gegen){var L=[];buZ(L,C.k[z.k],z.c,'s');buZ(L,C.k[gegen],z.c,'h');
     dazu({k:kZ(z),art:'zahl',d:z.d,t:uiWort(gegen==='anz'?'Anzahlung':'Zahlung')+' '+nr+wer,b:nr,z:L,s:z.c+'||'+z.d,aid:a.id})}

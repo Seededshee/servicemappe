@@ -52,7 +52,7 @@ def schriftname(b):
     except Exception: pass
 kopf = s.index('"use strict";\n/* ---------- Hilfen'); schluss = s.rfind('<script>/* @pdf-lib/fontkit'); zahl = {}
 for m in re.finditer(r'[A-Za-z0-9+/]{12000,}={0,2}', s):
-    a, b = m.span(); t = m.group(0); vor = s[max(0, a-90):a]; x = re.search(r'id="(\w+)">$', vor)
+    a, b = m.span(); t = m.group(0); vor = s[max(0, a-90):a]; x = re.search(r'id="(?:lg_)?(\w+)">$', vor)   # lg_…: grosse Daten, die vor dem Hauptskript liegen (ab 2.37, schnellerer Start)
     if not frei(a, b) or a > schluss > 0: continue        # schluss: ab hier fremde Bibliothek
     try: roh = base64.b64decode(t, validate=True)
     except Exception: continue

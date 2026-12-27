@@ -198,7 +198,7 @@ async function totalExportRun(sink){var __exp=1;
    Bilanz lesbar (wenn entsperrt), Prüfsummen und eine LIESMICH mit der Anleitung zur Wiederherstellung. */
 function ordFsa(){return typeof window.showDirectoryPicker==='function'}
 async function ordSha(u8){var h=new Uint8Array(await crypto.subtle.digest('SHA-256',u8)),o='';for(var i=0;i<h.length;i++)o+=('0'+h[i].toString(16)).slice(-2);return o}
-function ordGroesse(n){return n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB'}
+function ordGroesse(n){return n>=1048576?(n/1048576).toFixed(1).replace('.',DZ())+' MB':Math.max(1,Math.round(n/1024))+' KB'}
 function OrdSink(root,top,zip){this.root=root;this.top=top||'';this.zip=zip||null;this.names={};this.dirs={};this.files=[];this.bytes=0}
 OrdSink.prototype.dirOf=async function(parts){var d=this.root,k='';for(var i=0;i<parts.length;i++){k+='/'+parts[i].toLowerCase();d=this.dirs[k]||(this.dirs[k]=await d.getDirectoryHandle(parts[i],{create:true}))}return d};
 OrdSink.prototype.add=async function(path,data){
@@ -356,7 +356,7 @@ var ANL_STAND='2026-12-15',ANL_SEITEN=12;   /* freie Ausgabe */
 function anlName(){var _l=anlLg();return fnJoin(_l?'ANL_'+_l.toUpperCase():'ANL','App-'+APP_VERSION,ANL_STAND)+'.pdf'}
 function anlLg(){var l=uiLang();if(!l||l==='de')return '';return document.getElementById('anlPdf_'+l)?l:'en'}
 function anlB64(){var _l=anlLg(),el=document.getElementById(_l?'anlPdf_'+_l:'anlPdf');return el?String(el.textContent||'').replace(/\s+/g,''):''}
-function anlMB(){var n=anlB64().length;return n?(n*0.75/1048576).toFixed(1).replace('.',','):''}
+function anlMB(){var n=anlB64().length;return n?(n*0.75/1048576).toFixed(1).replace('.',DZ()):''}
 function anlOpen(){var b=anlB64();if(!b){toast('Die Anleitung ist in dieser Version nicht enthalten.');return}
   closeDialog();infoPdfView({name:'Anleitung zur App',data:b,search:true});PV_NAME=anlName()}
 async function anlLaden(){var b=anlB64();if(!b){toast('Die Anleitung ist in dieser Version nicht enthalten.');return}

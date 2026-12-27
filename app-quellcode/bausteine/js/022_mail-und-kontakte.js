@@ -359,7 +359,7 @@ function zahlCardHTML(){
   if(Z&&Z.fehler)return h+'<p class="hint" style="color:var(--warn);margin:10px 0 0">'+esc(Z.fehler)+'</p></div>';
   if(Z&&Z.res){var pass=Z.res.filter(function(r){return r.status==='passt'}),sum=0;pass.forEach(function(r){sum=r2(sum+r.e.betrag)});
     h+='<p class="sub" style="margin:12px 0 6px">'+esc(Z.typ)+' · '+Z.res.length+' Buchungen · '+(pass.length?pass.length+' passend, CHF '+chf(sum):'keine passende Zahlung')+'</p>';
-    h+='<div class="protlist">'+Z.res.map(function(r){return '<div><span style="display:block">'+esc(fmtDate(r.e.dt))+' · CHF '+chf(r.e.betrag)+(r.x?' · '+esc(r.x.nr):'')+'</span><b style="display:block;margin-top:3px">'+esc(ZAHL_STATUS[r.status]||r.status)+'</b></div>'}).join('')+'</div>';
+    h+='<div class="protlist">'+Z.res.map(function(r){return '<div><span style="display:block">'+esc(fmtDate(r.e.dt))+' · CHF '+chf(r.e.betrag)+(r.x?' · '+esc(r.x.nr):'')+'</span><b style="display:block;margin-top:3px">'+esc(ZAHL_STATUS[r.status]||r.status)+'</b>'+zahlMahnHinweis(r)+'</div>'}).join('')+'</div>';
     if(pass.length)h+='<div class="actions" style="margin-top:12px"><button class="btn primary" data-act="zahl-apply">'+I.check+'Übernehmen ('+pass.length+')</button></div>';
   }
   return h+'</div>';

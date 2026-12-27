@@ -20,7 +20,7 @@ function pkListHTML(ctx){
     if(s.kat==='alle'&&it.kat!==grp){grp=it.kat;h+='<div class="pkgrp">'+esc(grp)+'</div>'}
     var n=pkMenge(ctx,it.id);
     h+='<button type="button" class="pkrow'+(n?' has':'')+'" data-act="pk-add" data-ctx="'+ctx+'" data-id="'+it.id+'"><span class="t"><b>'+esc(it.name)+'</b><span>'+(it.preis!=null?'CHF '+chf(+it.preis)+proEinheit(it.einheit):'Preis offen')+(it.hinweis?' · '+esc(it.hinweis):'')+'</span></span>'+
-      (n?'<span class="pkn">'+String(n).replace('.',',')+' ×</span>':'')+'<span class="pkplus" aria-hidden="true">'+I.plus+'</span><span class="vh">hinzufügen</span></button>';
+      (n?'<span class="pkn">'+String(n).replace('.',DZ())+' ×</span>':'')+'<span class="pkplus" aria-hidden="true">'+I.plus+'</span><span class="vh">hinzufügen</span></button>';
   });
   return h;
 }
@@ -33,7 +33,7 @@ function nfCartHTML(){
   var tot=0,offen=0;
   var h=c.map(function(r,i){var m=num(r.menge)||1,lp=r.liste!=null&&r.liste!==''?+r.liste:null;if(lp!=null)tot+=m*lp;else offen++;
     return '<div class="crow"><span class="t"><b>'+esc(r.text)+'</b><span>'+(lp!=null?'CHF '+chf(lp)+' pro Stück':'Preis offen')+'</span></span>'+
-      '<span class="qty"><button type="button" class="iconbtn sm" data-act="cart-minus" data-i="'+i+'" aria-label="Eins weniger">'+I.minus+'</button><b>'+String(m).replace('.',',')+'</b><button type="button" class="iconbtn sm" data-act="cart-plus" data-i="'+i+'" aria-label="Eins mehr">'+I.plus+'</button></span></div>'}).join('');
+      '<span class="qty"><button type="button" class="iconbtn sm" data-act="cart-minus" data-i="'+i+'" aria-label="Eins weniger">'+I.minus+'</button><b>'+String(m).replace('.',DZ())+'</b><button type="button" class="iconbtn sm" data-act="cart-plus" data-i="'+i+'" aria-label="Eins mehr">'+I.plus+'</button></span></div>'}).join('');
   return h+'<div class="tot"><span>Total Listenpreise inkl. MWST</span><b class="big">CHF '+chf(tot)+'</b>'+(offen?'<span style="color:var(--warn)">Artikel mit offenem Preis</span><b style="color:var(--warn)">'+offen+'</b>':'')+'</div>';
 }
 function nfCartRefresh(){var el=$('#nfCart');if(el)el.innerHTML=nfCartHTML();var n=$('#nfCartN');if(n)n.textContent=(NF.cart||[]).length||'';pkRefresh('nf')}

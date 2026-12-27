@@ -269,3 +269,9 @@ L = {
 'p12_b2h': 'BAYANANKA',
 'p12_b2': 'Bayanai suna nan a na’urorinka. Manhajar ba ta buƙatar asusu a wurin kamfani. Sabar ka don daidaitawa tana yiwuwa, amma ba dole ba ce.',
 }
+# 2.37
+L['p5_li']=L['p5_li']+['**Ba tare da IBAN ba** (a ƙasashen waje): a wannan filin ka rubuta banki da lambar asusu; rubutun zai fito haka a takardar kuɗi. Layin da ke ƙarƙashin sunan kamfani ma kai ne kake rubutawa.']
+L['pl_l']=L['pl_l']+' Idan ƙasarka ba ta cikin jerin, zaɓi «{{Anderes Land}}» ka shigar da kashi na haraji da kuɗin ƙasa da kanka. Manhajar tana rubuta kuɗaɗe yadda aka saba a ƙasar (1,234.50 ko 1.234,50); zagaye zuwa rappen 5 a Swiss franc ne kawai.'
+L['p10_p4']=L['p10_p4']+' Idan abokin ciniki ya biya kuɗin tuni da ribar jinkiri bayan tuni, manhajar za ta gane biyan duk da haka.'
+import re as _re
+L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)

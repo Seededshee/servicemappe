@@ -271,3 +271,9 @@ L = {
 'p12_b2h': 'YOUR DATA',
 'p12_b2': 'The data stays on your devices. The app needs no account with a provider. Your own server for syncing is possible but not necessary.',
 }
+# 2.37
+L['p5_li']=L['p5_li']+['**No IBAN** (abroad): enter bank and account number in the same field; the text appears on the invoice as written. You also write the line below the company name yourself.']
+L['pl_l']=L['pl_l']+' If your country is missing, choose “{{Anderes Land}}” and enter tax rate and currency yourself. The app writes amounts the way your country does (1,234.50 or 1.234,50); it rounds to 5 centimes only in Swiss francs.'
+L['p10_p4']=L['p10_p4']+' If a customer also pays the reminder fee and default interest after a reminder, the app still recognises the payment.'
+import re as _re
+L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)

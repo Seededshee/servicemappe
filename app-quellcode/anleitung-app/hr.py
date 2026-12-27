@@ -269,3 +269,9 @@ L = {
 'p12_b2h': 'TVOJI PODACI',
 'p12_b2': 'Podaci ostaju na tvojim uređajima. Aplikaciji ne treba račun kod pružatelja. Vlastiti poslužitelj za sinkronizaciju moguć je, ali nije nužan.',
 }
+# 2.37
+L['p5_li']=L['p5_li']+['**Bez IBAN-a** (u inozemstvu): u isto polje upiši banku i broj računa; tekst tako stoji na računu. I redak ispod naziva tvrtke pišeš sam.']
+L['pl_l']=L['pl_l']+' Ako tvoje države nema, odaberi «{{Anderes Land}}» i sam upiši poreznu stopu i valutu. Aplikacija piše iznose kako je uobičajeno u državi (1,234.50 ili 1.234,50); na 5 rapena zaokružuje samo u švicarskim francima.'
+L['p10_p4']=L['p10_p4']+' Ako kupac nakon opomene plati i trošak opomene i zateznu kamatu, aplikacija svejedno prepozna uplatu.'
+import re as _re
+L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)

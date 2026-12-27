@@ -13,7 +13,7 @@ function anlBilder(){if(!ANL_B){try{ANL_B=JSON.parse(document.getElementById('an
 function anlLage(){if(!ANL_L){try{ANL_L=JSON.parse(document.getElementById('anlLage').textContent)}catch(e){ANL_L={}}}return ANL_L}
 function anlMB(){var l=anlLg(),n=anlB64().length;if(!n)return '';
   try{var B=anlBilder(),seen={};(anlLage()[l]||[]).forEach(function(x){if(!seen[x.n]&&B[x.n]){seen[x.n]=1;n+=B[x.n].length}})}catch(e){}
-  return (n*0.75/1048576).toFixed(1).replace('.',',')}
+  return (n*0.75/1048576).toFixed(1).replace('.',DZ())}
 /* Dateiname: auch Kyrillisch, Arabisch, Thai, Japanisch … bleiben lesbar */
 function anlSafe(s){s=String(s||'').trim();try{return s.replace(new RegExp('[^\\p{L}\\p{M}\\p{N}.-]+','gu'),'_').replace(/^_+|_+$/g,'').slice(0,40)}catch(e){return fileSafe(s)||'ANL'}}
 function anlName(){var l=anlLg();return anlSafe(ANL_WORT[l]||'Anleitung')+(l==='de'?'':'_'+l.toUpperCase())+'_'+fnJoin('App-'+APP_VERSION,ANL_STAND)+'.pdf'}

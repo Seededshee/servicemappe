@@ -269,3 +269,9 @@ L = {
 'p12_b2h': 'DATA RẸ',
 'p12_b2': 'Data wa lori awọn ẹrọ rẹ. Ohun elo naa ko nilo akọọlẹ lọdọ olupese. Olupin tirẹ fun imuṣiṣẹpọ ṣee ṣe, ṣugbọn ko pọn dandan.',
 }
+# 2.37
+L['p5_li']=L['p5_li']+['**Laisi IBAN** (ni okeere): ni aaye kan naa, kọ banki ati nọmba akanti; ọrọ naa yoo han bẹẹ lori iwe-owo. Ila ti o wa labẹ orukọ ile-iṣẹ naa, iwọ lo n kọ ọ.']
+L['pl_l']=L['pl_l']+' Ti orilẹ-ede rẹ ko ba si ninu atokọ, yan «{{Anderes Land}}» ki o si tẹ oṣuwọn owo-ori ati owo sii funra rẹ. App n kọ iye owo bi a ṣe n kọ ọ ni orilẹ-ede naa (1,234.50 tabi 1.234,50); ni Swiss franc nikan ni o n yi si rappen 5.'
+L['p10_p4']=L['p10_p4']+' Ti onibara ba san owo iranti ati ele idaduro pẹlu lẹhin iranti, app yoo tun da isanwo naa mọ.'
+import re as _re
+L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)

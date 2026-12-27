@@ -61,12 +61,12 @@ var LAND_SATZ={CH:8.1,LI:8.1,DE:19,AT:20,FR:20,IT:22,ES:21,PT:23,NL:21,BE:21,LU:
 var FD=null;
 function fdNeu(){var s=settings(),leer=firmaFehlt()==='firma',ad=leer||firmaFehlt()==='adresse',l=landOf(s),r=/-([A-Za-z]{2})(?:-|$)/.exec(navigator.language||''),std;
   /* neue Firma: Land nach dem Gerät vorschlagen */
-  r=r?r[1].toUpperCase():'';if(leer&&!s.land&&(!s.telcc||String(s.telcc)==='41')&&LAND_SATZ[r]!=null&&TEL_CC.some(function(x){return x[0]===r}))l=r;std=LAND_SATZ[l];
+  r=r?r[1].toUpperCase():'';if(leer&&!s.land&&(!s.telcc||String(s.telcc)==='41')&&r)l=TEL_CC.some(function(x){return x[0]===r})?r:LAND_X;std=LAND_SATZ[l];
   return {land:l,firma:leer?'':s.firma||'',strasse:ad?'':s.kStrasse||'',nr:ad?'':s.kHausnr||'',plz:ad?'':s.kPlz||'',ort:ad?'':s.kOrt||'',telefon:/^\+41 44 000/.test(s.telefon||'')?'':s.telefon||'',mail:s.antwortMail||'',web:s.web||'',iban:s.iban||'',uid:s.uid||'',
-    mw:leer&&+s.mwst===8.1&&std!=null?std>0:+s.mwst>0,satz:leer&&+s.mwst===8.1&&std!=null?std:(+s.mwst||std||0),ohne:s.mwstHinweis!=null?String(s.mwstHinweis):mwSatzVorschlag(l),msg:'',err:''}}
+    mw:leer&&+s.mwst===8.1&&std!=null?std>0:+s.mwst>0,satz:leer&&+s.mwst===8.1?(std!=null?std:(l==='CH'||l==='LI'?8.1:'')):(+s.mwst||std||0),ohne:s.mwstHinweis!=null?String(s.mwstHinweis):mwSatzVorschlag(l),msg:'',err:''}}
 function fdFeld(k,l,cls,ph,extra){return '<label class="fld '+(cls||'')+'"><span class="lab">'+l+'</span><input data-fd="'+k+'" value="'+esc(FD[k]||'')+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+(extra||'')+' autocomplete="off"></label>'}
 function firmaDialog(){if(!isAdmin())return;if(!FD)FD=fdNeu();var loc=uiLang()||'de',dn=null;try{dn=typeof dnRegionObj==='function'?dnRegionObj(loc):new Intl.DisplayNames([loc==='de'?'de-CH':loc],{type:'region'})}catch(e){}
-  var L=TEL_CC.map(function(x){var n=x[0];try{if(dn)n=dn.of(x[0])}catch(e){}return [x[0],n]}).sort(function(a,b){return a[1].localeCompare(b[1],loc)});
+  var L=TEL_CC.map(function(x){var n=x[0];try{if(dn)n=dn.of(x[0])}catch(e){}return [x[0],n]}).sort(function(a,b){return a[1].localeCompare(b[1],loc)}).concat([[LAND_X,landXName(loc)]]);
   openDialog('<h2>Deine Firma</h2><p>So steht der Absender auf Rechnungen, Offerten und Rapporten.</p>'+
     '<div class="efbox" id="fdBox"><div class="actions"><button type="button" class="btn sm" data-act="fd-alt">'+I.upload+'Alte Rechnung einlesen</button>'+(isPC()||!buLesbar()?'':'<button type="button" class="btn sm" data-act="fd-foto">'+I.camera+'Foto machen</button>')+'</div><p class="hint" id="fdMsg">'+(FD.msg||'Eine eigene Rechnung als PDF oder Foto: Die App übernimmt Name, Adresse und IBAN.')+'</p></div>'+
     '<div class="fdg"><label class="fld"><span class="lab">Land</span><select data-fd="land" class="notr">'+L.map(function(x){return '<option value="'+x[0]+'"'+(FD.land===x[0]?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')+'</select></label>'+
@@ -84,8 +84,7 @@ function fdSpeichern(){fdStand();var ib=QRB.clean(FD.iban||''),sa=FD.mw?num(FD.s
   if(FD.mail&&!validEmail(FD.mail))return nein('mail','Die E-Mail-Adresse ist ungültig.');
   if(FD.mw&&!(sa>0&&sa<50))return nein('satz','Bitte den MWST-Satz eintragen.');
   var s=settings(),alt=landOf(s);
-  if(FD.land!==alt){s.land=FD.land;var cc=null,acc=null;TEL_CC.forEach(function(x){if(!cc&&x[0]===FD.land)cc=x[1];if(!acc&&x[0]===alt)acc=x[1]});if(cc&&(!s.telcc||s.telcc===acc))s.telcc=cc}
-  if(firmaFehlt()==='firma'&&s.firmaZeile===DEFAULT_SETTINGS.firmaZeile)s.firmaZeile='';s.firma=FD.firma;s.kStrasse=FD.strasse;s.kHausnr=FD.nr;s.kPlz=FD.plz;s.kOrt=FD.ort;s.adresse=[[FD.strasse,FD.nr].filter(Boolean).join(' '),[FD.plz,FD.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ');s.telefon=FD.telefon;s.antwortMail=FD.mail;if(FD.web)s.web=FD.web;s.iban=ib;s.mwst=sa;s.uid=FD.uid||'';if(!FD.mw)s.mwstHinweis=FD.ohne||'';
+  if(FD.land!==alt){s.land=FD.land;var cc=null,acc=null;TEL_CC.forEach(function(x){if(!cc&&x[0]===FD.land)cc=x[1];if(!acc&&x[0]===alt)acc=x[1]});if(FD.land===LAND_X){if(!s.telcc||s.telcc===acc||String(s.telcc)==='41')s.telcc='x'}else if(cc&&(!s.telcc||s.telcc===acc||s.telcc==='x'))s.telcc=cc}   if(firmaFehlt()==='firma'&&s.firmaZeile===DEFAULT_SETTINGS.firmaZeile)s.firmaZeile='';s.firma=FD.firma;s.kStrasse=FD.strasse;s.kHausnr=FD.nr;s.kPlz=FD.plz;s.kOrt=FD.ort;s.adresse=[[FD.strasse,FD.nr].filter(Boolean).join(' '),[FD.plz,FD.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ');s.telefon=FD.telefon;s.antwortMail=FD.mail;if(FD.web)s.web=FD.web;s.iban=ib;s.mwst=sa;s.uid=FD.uid||'';if(!FD.mw)s.mwstHinweis=FD.ohne||'';
   if(s.unterzeichner==='Max Muster'){try{s.unterzeichner=anzeigeName(Auth.user.id,Auth.user.name)||''}catch(e){s.unterzeichner=''}}
   saveSettings(s);settings();try{if(FD.land!==alt)landFolgt(alt,FD.land)}catch(e){}audit('Firmenangaben geändert');FD=null;closeDialog();stay();toast('Gespeichert')}
 

@@ -42,7 +42,7 @@ ZAHL_STATUS.storniert='Zahlung auf eine stornierte Rechnung, bitte prüfen';
 function zahlAbgleich(eintraege,R){var used={};
   function wem(x){return x.altop||x.a.id}
   function auftraege(L){var s={};L.forEach(function(x){s[wem(x)]=1});return Object.keys(s).length}
-  return (eintraege||[]).map(function(e){var r={e:e,status:'',x:null},c=[];function frei(x){return !x.storno&&!x.bezahlt&&!used[x.id]&&Math.abs(e.betrag-x.offen)<0.005}
+  return (eintraege||[]).map(function(e){var r={e:e,status:'',x:null},c=[];function frei(x){return !x.storno&&!x.bezahlt&&!used[x.id]&&(Math.abs(e.betrag-x.offen)<0.005||!!zrMahnPasst(x,e.betrag))}
     if(e.cd!=='CRDT'){r.status='ausgang';return r}
     if(e.ccy&&e.ccy!==CUR()){r.status='waehrung';return r}
     if(e.ref){c=R.filter(function(x){return (x.refs||[x.ref]).indexOf(e.ref)>=0});if(!c.length)c=R.filter(function(x){return (x.alt||[]).indexOf(e.ref)>=0})}
@@ -61,13 +61,13 @@ function zahlAnwenden(res){var n=0,summe=0,U=[];if(!isAdmin())return {n:0,summe:
     var u={aid:a.id,zid:e.id},ref=e.ref?' (Referenz '+e.ref+')':'';
     if(x.vz){if(vzV(a).zahlungen.some(function(z){return z.bank===e.id}))return;
       u.vz=1;vzV(a).zahlungen.push({id:'vz'+folgeKenn('z',a.id+'|'+e.id).slice(2),chf:e.betrag,datum:e.dt,at:Date.now(),von:userName(),bank:e.id});vzSyncRe(a);logEvent(a,'Vorauszahlung eingegangen: CHF '+chf(e.betrag)+ref)}
-    else{if(!re||(re.zahlungen||[]).some(function(z){return z.id===e.id}))return;
+    else{if(!re||(re.zahlungen||[]).some(function(z){return z.id===e.id}))return;       var mz=Math.abs(e.betrag-x.offen)<0.005?null:zrMahnPasst(x,e.betrag);   /* vor dem Markieren: Ein bezahlter Teil hat keine Mahnung mehr */
       var tr=x.tr?teilrechnungen(a).filter(function(t){return t.id===x.tr})[0]:null;if(x.tr?!tr||tr.bezahltAm:reBezahlt(re)||(x.teil&&(re.teilBezahlt||{})[x.teil]))return;
       u.at=re.bezahltAt||null;u.am=re.bezahltAm||null;u.tb=re.teilBezahlt?clone(re.teilBezahlt):null;u.tr=x.tr||'';
       if(tr)tr.bezahltAm=e.dt;else if(x.teil){re.teilBezahlt=re.teilBezahlt||{};re.teilBezahlt[x.teil]=e.dt}
       if(!tr&&(!x.teil||(re.teilBezahlt.d&&re.teilBezahlt.p))){re.bezahltAt=new Date(e.dt+'T12:00:00').getTime();re.bezahltAm=e.dt}
-      var z={id:e.id,dt:e.dt,betrag:e.betrag,ref:e.ref||'',quelle:e.typ,at:Date.now()};if(x.tr)z.tr=x.tr;if(x.teil)z.teil=x.teil;
-      re.zahlungen=(re.zahlungen||[]).concat([z]);logEvent(a,'Zahlung eingegangen per Bankdatei: CHF '+chf(e.betrag)+' am '+fmtDate(e.dt)+' · '+x.nr+ref)}
+      var z={id:e.id,dt:e.dt,betrag:mz?r2(e.betrag-mz.mehr):e.betrag,ref:e.ref||'',quelle:e.typ,at:Date.now()};if(mz){z.mahn=mz.mehr;z.mgeb=mz.geb;z.mzins=mz.zins;z.stufe=mz.stf}if(x.tr)z.tr=x.tr;if(x.teil)z.teil=x.teil;
+      re.zahlungen=(re.zahlungen||[]).concat([z]);logEvent(a,'Zahlung eingegangen per Bankdatei: CHF '+chf(e.betrag)+' am '+fmtDate(e.dt)+' · '+x.nr+ref);if(mz)logEvent(a,'Mahngebühr und Verzugszins erhalten: CHF '+chf(mz.mehr))}
     touch(a,{now:true,meta:true});n++;summe=r2(summe+e.betrag);U.push(u)});
   if(n){audit('Zahlungsabgleich: '+n+' Rechnung(en) als bezahlt markiert, CHF '+chf(summe));
     try{var L=sbUndoList();L.push({id:newId(),at:Date.now(),datei:(ZAHL&&ZAHL.datei)||'',items:U});lsSet(SB_UNDO_K,JSON.stringify(L.slice(-10)))}catch(e){}}

@@ -24,7 +24,7 @@ zeDayKind=function(iso,day,uid){var k=zeDayKindV2280.apply(this,arguments);if(k!
   var s=zeStart(uid);if(s&&s<ZE_NEU_AB)return k;return iso<(s||todayISO())?'frei':k};
 
 /* Karte auf «Heute»: Wochenstunden der Person statt fest 42 */
-function zeKontoH(uid){return String(Math.round(zeWocheEffU(uid)/6)/10).replace('.',',')}
+function zeKontoH(uid){return String(Math.round(zeWocheEffU(uid)/6)/10).replace('.',DZ())}
 
 /* Feiertage: Zürcher Liste nur für Firmen in der Schweiz und in Liechtenstein */
 function ftVonApp(it){return !!it&&zhFeiertage(+String(it.date).slice(0,4))[it.date]===it.name}

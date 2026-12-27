@@ -442,7 +442,7 @@ function umZahlBoxHTML(){var Z=typeof ZAHL!=='undefined'?ZAHL:null;if(!Z||!Z.res
   var pass=Z.res.filter(function(r){return r.status==='passt'}),sum=0;pass.forEach(function(r){sum=r2(sum+r.e.betrag)});
   return '<div class="card" id="umZahl"><h2>Zahlungen aus der Datei</h2><p class="hint" style="margin:0 0 8px">'+esc(Z.typ||'')+'</p>'+
     '<div class="umsum"><span class="ok">'+pass.length+' passend, '+sbCur()+' '+chf(sum)+'</span><span>'+(Z.res.length-pass.length)+' zur Prüfung oder ohne Bezug</span></div>'+
-    '<div class="protlist">'+Z.res.slice(0,60).map(function(r){return '<div><span style="display:block">'+esc(fmtDate(r.e.dt))+' · '+esc(sbCur())+' '+chf(r.e.betrag)+(r.x?' · <span class="notr">'+esc(r.x.nr)+'</span>':'')+'</span><b style="display:block;margin-top:3px">'+esc((typeof ZAHL_STATUS!=='undefined'&&ZAHL_STATUS[r.status])||r.status)+'</b></div>'}).join('')+'</div>'+
+    '<div class="protlist">'+Z.res.slice(0,60).map(function(r){return '<div><span style="display:block">'+esc(fmtDate(r.e.dt))+' · '+esc(sbCur())+' '+chf(r.e.betrag)+(r.x?' · <span class="notr">'+esc(r.x.nr)+'</span>':'')+'</span><b style="display:block;margin-top:3px">'+esc((typeof ZAHL_STATUS!=='undefined'&&ZAHL_STATUS[r.status])||r.status)+'</b>'+zahlMahnHinweis(r)+'</div>'}).join('')+'</div>'+
     '<div class="actions">'+(pass.length?'<button class="btn primary" data-act="zahl-apply">'+I.check+'Übernehmen ('+pass.length+')</button>':'')+'<button class="btn ghost" data-act="zahl-clear">Verwerfen</button></div></div>'}
 
 /* ---------- Hinausgeben (Exporte) ---------- */

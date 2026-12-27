@@ -269,3 +269,9 @@ L = {
 'p12_b2h': 'DATA GỊ',
 'p12_b2': 'Data na-anọ na ngwaọrụ gị. Ngwa ahụ achọghị akaụntụ n’ụlọ ọrụ ọzọ. Sava nke gị maka nhazi ọnụ ga-ekwe omume, mana ọ dịghị mkpa.',
 }
+# 2.37
+L['p5_li']=L['p5_li']+["**Enweghị IBAN** (ná mba ọzọ): n'otu oghere ahụ, dee ụlọ akụ na nọmba akaụntụ; ederede ahụ ga-apụta otú ahụ n'akwụkwọ ụgwọ. Ọ bụkwa gị na-ede ahịrị dị n'okpuru aha ụlọ ọrụ."]
+L['pl_l']=L['pl_l']+" Ọ bụrụ na mba gị adịghị na ndepụta, họrọ «{{Anderes Land}}» ma tinye ọnụego ụtụ na ego n'onwe gị. Ngwa na-ede ego otú e si ede ya ná mba ahụ (1,234.50 ma ọ bụ 1.234,50); ọ na-agbakọta gaa na rappen 5 naanị na Swiss franc."
+L['p10_p4']=L['p10_p4']+' Ọ bụrụ na onye ahịa kwụkwara ụgwọ ncheta na ọmụrụ nwa igbu oge mgbe e chetara ya, ngwa ka ga-amata ịkwụ ụgwọ ahụ.'
+import re as _re
+L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)

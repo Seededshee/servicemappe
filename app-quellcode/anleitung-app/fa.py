@@ -271,3 +271,8 @@ L = {
 'arrow': '‹',
 'css': "\nbody{font-family:I,'DejaVu Sans',sans-serif}\n.hd,.ft,h1,.lead,.abs,.box,table.t,.toc,.flow,.cover .lab,.cover h1,.cover .sub,.cover .in,.cover .bt{direction:rtl;text-align:right}\n.cap{text-align:center}\n.hd b:before{margin-right:0;margin-left:4pt}\nul{padding-left:0;padding-right:12pt}\nol.st li{padding-left:0;padding-right:20pt}\nol.st li:before{left:auto;right:0}\n.box{border-left:0;border-right:2pt solid #0e5f69;border-radius:4pt 0 0 4pt}\n.box.warn{border-color:#d9962b}.box.tip{border-color:#25684a}\ntable.t th{text-align:right}\n.ck,.cx{text-align:center}\n.toc .r b{width:20pt}\n.cover .bt span:last-child{text-align:left}\n\n.lead{margin-left:auto;margin-right:0}\nh1,.box .k,table.t th,.toc h4,.hd,.cover .lab{letter-spacing:0}\n",
 }
+# 2.37
+L['p5_li']=L['p5_li']+['**بدون IBAN** (خارج از سوئیس): در همان فیلد نام بانک و شمارهٔ حساب را بنویس؛ متن همان\u200cطور روی فاکتور می\u200cآید. سطر زیر نام شرکت را هم خودت می\u200cنویسی.']
+L['pl_l']=L['pl_l']+' اگر کشورت در فهرست نیست، «{{Anderes Land}}» را انتخاب کن و نرخ مالیات و واحد پول را خودت وارد کن. برنامه مبلغ\u200cها را به شیوهٔ رایج در کشور می\u200cنویسد (1,234.50 یا 1.234,50)؛ گرد کردن به ۵ سانتیم فقط برای فرانک سوئیس است.'
+L['p10_p4']=L['p10_p4']+' اگر مشتری پس از یادآوری، هزینهٔ یادآوری و بهرهٔ تأخیر را هم بپردازد، برنامه باز هم پرداخت را می\u200cشناسد.'
+L['date']=L['date'].replace('5 ','7 ',1)

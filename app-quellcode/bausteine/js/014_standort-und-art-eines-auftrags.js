@@ -41,9 +41,9 @@ function awBuild(items,aw,y){y=y==null?aw.y:y;var monat=aw.mode==='monat',n=mona
   var tot=[],cats=[];for(var i=0;i<n;i++){tot.push(0);cats.push(monat?String(i+1):AW_MON[i])}
   ser.forEach(function(s){s.vals.forEach(function(v,i){tot[i]+=v})});
   return {cats:cats,ser:ser,tot:tot,cnt:cnt,monat:monat}}
-function awFmt(v,kz){return kz==='umsatz'?'CHF '+chf(v):(kz==='std'?(Math.round(v*10)/10).toLocaleString('de-CH')+' h':String(Math.round(v)))}
+function awFmt(v,kz){return kz==='umsatz'?'CHF '+chf(v):(kz==='std'?zsMap((Math.round(v*10)/10).toLocaleString('de-CH'))+' h':String(Math.round(v)))}
 function awNice(v){if(!(v>0))return 1;var p=Math.pow(10,Math.floor(Math.log10(v))),f=v/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
-function awTick(v,kz){if(kz==='umsatz'&&v>=1000)return (Math.round(v/10)/100).toLocaleString('de-CH')+'k';return (Math.round(v*10)/10).toLocaleString('de-CH')}
+function awTick(v,kz){if(kz==='umsatz'&&v>=1000)return zsMap((Math.round(v/10)/100).toLocaleString('de-CH'))+'k';return zsMap((Math.round(v*10)/10).toLocaleString('de-CH'))}
 function awTop(x,y,w,h,r){r=Math.min(r,h,w/2);return 'M'+x+','+(y+h)+'V'+(y+r)+'Q'+x+','+y+' '+(x+r)+','+y+'H'+(x+w-r)+'Q'+(x+w)+','+y+' '+(x+w)+','+(y+r)+'V'+(y+h)+'Z'}
 function awChartHTML(D,aw){
   var eng=Math.min(innerWidth,screen.width||9999)<620,W=eng?380:640,H=eng?230:250,L=eng?40:48,R=eng?4:8,T=20,B=26,pw=W-L-R,ph=H-T-B,n=D.cats.length,band=pw/n,bw=Math.min(24,band*0.62),kz=aw.kz;
@@ -123,8 +123,8 @@ function personenHTML(){var P=persState(),rows=personenDaten(),list=Object.keys(
     '<div class="awbar"><div class="awnav"><button type="button" class="btn sm" data-act="pers-nav" data-d="-1" aria-label="Voriger Monat">‹</button><b>'+AW_MONL[P.m]+' '+P.y+'</b><button type="button" class="btn sm" data-act="pers-nav" data-d="1" aria-label="Nächster Monat">›</button></div></div>'+
     '<div style="overflow-x:auto"><table class="mini"><thead><tr><th>Person</th><th>Standort</th><th style="text-align:right">Offen</th><th style="text-align:right">Erfasst</th><th style="text-align:right">Abgeschl.</th><th style="text-align:right">Servicegänge</th><th style="text-align:right">Stunden</th><th style="text-align:right">Umsatz netto</th></tr></thead><tbody>';
   list.forEach(function(r){var sg=Object.keys(r.sg).length;T.offen+=r.offen.length;T.erf+=r.erf;T.abg+=r.abg;T.sg+=sg;T.min+=r.min;T.um+=r.um;
-    h+='<tr><td data-l="Person"><b>'+esc(nm(r))+'</b></td><td data-l="Standort">'+esc(standortOf(r.uid)||'–')+'</td><td class="num" data-l="Offen">'+r.offen.length+'</td><td class="num" data-l="Erfasst">'+r.erf+'</td><td class="num" data-l="Abgeschlossen">'+r.abg+'</td><td class="num" data-l="Servicegänge">'+sg+'</td><td class="num" data-l="Stunden">'+esc((Math.round(r.min/6)/10).toLocaleString('de-CH'))+'</td><td class="num" data-l="Umsatz netto">'+chf(r.um)+'</td></tr>'});
-  h+='<tr><td data-l="Person"><b>Total</b></td><td></td><td class="num" data-l="Offen"><b>'+T.offen+'</b></td><td class="num" data-l="Erfasst"><b>'+T.erf+'</b></td><td class="num" data-l="Abgeschlossen"><b>'+T.abg+'</b></td><td class="num" data-l="Servicegänge"><b>'+T.sg+'</b></td><td class="num" data-l="Stunden"><b>'+esc((Math.round(T.min/6)/10).toLocaleString('de-CH'))+'</b></td><td class="num" data-l="Umsatz netto"><b>'+chf(T.um)+'</b></td></tr></tbody></table></div></div>';
+    h+='<tr><td data-l="Person"><b>'+esc(nm(r))+'</b></td><td data-l="Standort">'+esc(standortOf(r.uid)||'–')+'</td><td class="num" data-l="Offen">'+r.offen.length+'</td><td class="num" data-l="Erfasst">'+r.erf+'</td><td class="num" data-l="Abgeschlossen">'+r.abg+'</td><td class="num" data-l="Servicegänge">'+sg+'</td><td class="num" data-l="Stunden">'+esc(zsMap((Math.round(r.min/6)/10).toLocaleString('de-CH')))+'</td><td class="num" data-l="Umsatz netto">'+chf(r.um)+'</td></tr>'});
+  h+='<tr><td data-l="Person"><b>Total</b></td><td></td><td class="num" data-l="Offen"><b>'+T.offen+'</b></td><td class="num" data-l="Erfasst"><b>'+T.erf+'</b></td><td class="num" data-l="Abgeschlossen"><b>'+T.abg+'</b></td><td class="num" data-l="Servicegänge"><b>'+T.sg+'</b></td><td class="num" data-l="Stunden"><b>'+esc(zsMap((Math.round(T.min/6)/10).toLocaleString('de-CH')))+'</b></td><td class="num" data-l="Umsatz netto"><b>'+chf(T.um)+'</b></td></tr></tbody></table></div></div>';
   list.filter(function(r){return r.offen.length}).forEach(function(r){
     h+='<details class="nl-det card"><summary>Offene Aufträge: '+esc(nm(r))+' <span class="cnt">'+r.offen.length+'</span></summary>'+
       r.offen.slice().sort(function(x,y){return (y.updatedAt||0)-(x.updatedAt||0)}).slice(0,40).map(function(a){return orderRow(a,{})}).join('')+(r.offen.length>40?'<p class="hint">Es werden die ersten 40 angezeigt.</p>':'')+'</details>'});
@@ -360,7 +360,7 @@ function bestellungHTML(a){
 function bestAdd(a,it){
   a.bestellung=a.bestellung||{rows:[],status:'ausstehend'};var br=a.bestellung.rows,p=katPreis(it),ex=br.filter(function(r){return r.katId===it.id})[0];
   if(!br.length)logEvent(a,'Bestellung erfasst');
-  if(ex)ex.menge=String((num(ex.menge)||1)+1).replace('.',',');
+  if(ex)ex.menge=String((num(ex.menge)||1)+1).replace('.',DZ());
   else{var nb={text:it.name,menge:'1',artnr:it.artnr||'',preis:p==null?'':String(p),unbekannt:false,katId:it.id,mw:'inkl'};
     if(br.length&&!String(br[br.length-1].text||'').trim())br[br.length-1]=nb;else br.push(nb)}
   touch(a);

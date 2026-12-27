@@ -68,7 +68,7 @@ function pdfCalc(w,pos,t,o){
     w.page.drawLine({start:{x:L,y:w.y},end:{x:R,y:w.y},thickness:EL?0.3:0.4,color:w.rule});w.y-=11;if(lang&&TAIL.get(p))w.need(Math.min(TAIL.get(p),300))}
   function tot(l,v,b,it){w.need(18);var f=b?F.b:(it?F.i:F.r),vv=w.clean(v),ts=EL?RS:9.5;if(l)w.page.drawText(w.clean(l),{x:R-260,y:w.y,size:ts,font:f,color:w.ink});w.page.drawText(vv,{x:R-3-f.widthOfTextAtSize(vv,ts),y:w.y,size:ts,font:f,color:PC});w.y-=EL?15.5:15}
   function gapIf(need){if(w.y-12-need>=w.bottom)w.y-=12}
-  function labourRabatt(){if(t.rabArb>0.004)tot((EN?'Discount on labour ':t_('Rabatt auf Arbeit '))+String(t.rabPct).replace('.',',')+' %','– '+chf(t.rabArb))}
+  function labourRabatt(){if(t.rabArb>0.004)tot((EN?'Discount on labour ':t_('Rabatt auf Arbeit '))+String(t.rabPct).replace('.',DZ())+' %','– '+chf(t.rabArb))}
   var note=mwOhneDoc(t)?mwSatzDoc():EN?'The total includes VAT of '+mwNoteTail(t,true)+(t.hasL&&t.hasP?' (devices and material CHF '+chf(t.mwst)+', services CHF '+chf(t.mwstLeist)+')':'')+'. '+(t.hasL?LEIST_NOTE_EN:''):
     t_('Im Total enthaltene MWST ')+mwNoteTail(t)+(t.hasL&&t.hasP?t_(' (Geräte und Material CHF ')+chf(t.mwst)+t_(', Leistungen CHF ')+chf(t.mwstLeist)+')':'')+'. '+(t.hasL?LEIST_NOTE:'');
   /* 1.71: Summenblock bleibt mit der letzten Zeile zusammen – nie eine Total-Zeile allein oben auf einer Seite, nie ein Tabellenkopf ohne Zeilen */
@@ -96,7 +96,7 @@ function pdfCalc(w,pos,t,o){
   if(kvz)kvr.forEach(row);
   prod.forEach(row);
   if(rab){labourBlock();w.y-=2;tot(EN?'Subtotal':t_('Zwischensumme'),chf(t.netto));tot((EN?'Discount ':t_('Rabatt '))+rateTxt(o.rabatt||0,EN)+' %','– '+chf(t.rabatt))}
-  if((prod.length||!leis.length)&&!(mwOhneDoc(t)&&!(t.aufschlag>0.004))){w.y-=2;tot(EN?'Net price devices and material':t_('Nettopreis Geräte und Material'),chf(t.exkl));if(t.aufschlag>0.004){tot((EN?'Material surcharge ':t_('Materialaufschlag '))+String(t.aufschlagPct).replace('.',',')+' %',chf(t.aufschlag));tot(EN?'Devices and material incl. surcharge':t_('Geräte und Material inkl. Aufschlag'),chf(t.matTot))}mwTotP(t,EN,tot)}
+  if((prod.length||!leis.length)&&!(mwOhneDoc(t)&&!(t.aufschlag>0.004))){w.y-=2;tot(EN?'Net price devices and material':t_('Nettopreis Geräte und Material'),chf(t.exkl));if(t.aufschlag>0.004){tot((EN?'Material surcharge ':t_('Materialaufschlag '))+String(t.aufschlagPct).replace('.',DZ())+' %',chf(t.aufschlag));tot(EN?'Devices and material incl. surcharge':t_('Geräte und Material inkl. Aufschlag'),chf(t.matTot))}mwTotP(t,EN,tot)}
   if(leis.length){if(rab)tot(EN?'Services (incl. VAT)':t_('Leistungen (inkl. MWST)'),chf(t.leist),false,true);else{w.y-=4;w.need(Math.min(leis.length*28,180)+60);labourBlock()}}
   w.onNewPage=prev;
   var _rd=Math.abs(t.rundung||0)>0.001;if(!(_rd&&(!leis.length||t.rabatt>0.004)))gapIf(120);if(_rd){w.need(18);tot('',(t.rundung<0?'– ':'')+chf(Math.abs(t.rundung)))   /* 1.72: Abzug ohne Bezeichnung */}w.need(58);w.page.drawLine({start:{x:R-260,y:w.y+11},end:{x:R,y:w.y+11},thickness:EL?0.6:0.8,color:EL?w.steD:w.ink});

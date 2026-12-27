@@ -181,8 +181,8 @@ function kalkHTMLBasis(h){if(kvEntfaellt(h))return kvFallHTML(h);
     '<div class="tablewrap"><table class="mini pos p7"><thead><tr><th>Beschreibung</th><th>MWST</th><th>Menge</th><th>Einheit</th><th>Preis CHF</th><th style="text-align:right">Betrag</th><th></th></tr></thead><tbody>'+
     (pos.length?pos.map(function(p,i){return '<tr><td data-l="Position '+(i+1)+'"><input data-kvp="'+i+'" data-kvf="text" value="'+esc(posZeig(p))+'" placeholder="z. B. Netzteil, Ersatzteil"></td>'+
       '<td data-l="MWST" style="width:150px">'+mwSelHTML('data-kvp="'+i+'" data-kvf="mw"',p)+'</td>'+
-      '<td class="num" data-l="Menge" style="width:68px"><input data-kvp="'+i+'" data-kvf="menge" inputmode="decimal" value="'+esc(String(p.menge==null?1:p.menge).replace('.',','))+'"></td>'+
-      '<td data-l="Einheit" style="width:78px"><input data-kvp="'+i+'" data-kvf="einheit" value="'+esc(uiWort(p.einheit||''))+'"></td><td class="num" data-l="Preis CHF" style="width:96px"><input data-kvp="'+i+'" data-kvf="preis" inputmode="decimal" value="'+(p.unbekannt?'':esc(String(p.preis==null?'':p.preis).replace('.',',')))+'" placeholder="'+(p.unbekannt?'offen':'')+'"'+(p.unbekannt?' disabled':'')+'></td>'+
+      '<td class="num" data-l="Menge" style="width:68px"><input data-kvp="'+i+'" data-kvf="menge" inputmode="decimal" value="'+esc(String(p.menge==null?1:p.menge).replace('.',DZ()))+'"></td>'+
+      '<td data-l="Einheit" style="width:78px"><input data-kvp="'+i+'" data-kvf="einheit" value="'+esc(uiWort(p.einheit||''))+'"></td><td class="num" data-l="Preis CHF" style="width:96px"><input data-kvp="'+i+'" data-kvf="preis" inputmode="decimal" value="'+(p.unbekannt?'':esc(String(p.preis==null?'':p.preis).replace('.',DZ())))+'" placeholder="'+(p.unbekannt?'offen':'')+'"'+(p.unbekannt?' disabled':'')+'></td>'+
       '<td class="amt" id="kvb-'+i+'" data-l="Betrag" style="width:92px">'+rowAmtHTML(p)+'</td>'+
       '<td class="unk"><button class="chip pchip" data-act="kvp-unk" data-i="'+i+'" aria-pressed="'+!!p.unbekannt+'">Preis offen</button> <button class="chip" data-act="kvp-del" data-i="'+i+'" aria-label="Position entfernen">×</button></td></tr>'}).join(''):
       '<tr><td colspan="7" class="hint empty1" style="padding:10px 0">Noch keine Positionen.</td></tr>')+pauschaleKvRow(h)+'</tbody></table></div>'+
@@ -217,7 +217,7 @@ function kvAnfahrtDialog(){var h=kvHost(),ex=kvAnfahrtPos(h),cur=ex&&ex.anfahrtM
     '<div class="tot" id="afRes"></div>'+kvAnfPauschHTML(h)+'<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button>'+(ex?'<button class="btn danger" data-act="kv-anfahrt-del">Entfernen</button>':'')+'<button class="btn primary" data-act="kv-anfahrt-ok">Übernehmen</button></div>',{center:true});
   afCalc()}
 function afMin(){return (+($('#afH')||{}).value||0)*60+(+($('#afM')||{}).value||0)}
-function afCalc(){var el=$('#afRes');if(!el)return;var st=settings(),min=afMin(),h=rundeH(min,st.rundungAnfahrt);el.innerHTML='<span>Fahrzeit</span><b>'+fmtHM(min)+' h</b><span>Verrechnet</span><b>'+String(h).replace('.',',')+' h × CHF '+chf(st.anfahrtProH)+'</b><span class="big">Anfahrt</span><b class="big">CHF '+chf(h*st.anfahrtProH)+'</b>'}
+function afCalc(){var el=$('#afRes');if(!el)return;var st=settings(),min=afMin(),h=rundeH(min,st.rundungAnfahrt);el.innerHTML='<span>Fahrzeit</span><b>'+fmtHM(min)+' h</b><span>Verrechnet</span><b>'+String(h).replace('.',DZ())+' h × CHF '+chf(st.anfahrtProH)+'</b><span class="big">Anfahrt</span><b class="big">CHF '+chf(h*st.anfahrtProH)+'</b>'}
 function kvAnfahrtOk(){var h=kvHost();if(!h)return;h.kv=h.kv||{};var st=settings(),min=afMin(),hh=rundeH(min,st.rundungAnfahrt),ex=kvAnfahrtPos(h);
   if(!min){toast('Bitte eine Fahrzeit wählen.');return}
   var p=ex||{kind:'anfahrt',edited:true};p.text='Anfahrt (Fahrzeit '+fmtHM(min)+' h)';p.menge=hh;p.einheit='h';p.preis=st.anfahrtProH;p.mw='leist';p.anfahrtMin=min;p.unbekannt=false;

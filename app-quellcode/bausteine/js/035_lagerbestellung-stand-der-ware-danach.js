@@ -14,7 +14,7 @@ function liefStandText(a){var bs=bestellStatus(a.bestellung),l=liefOf(a);
   return l.art==='versand'?'Bereit zum Versand':(l.art==='abholen'?'Bereit zur Abholung':'Im Lager, Lieferung offen')}
 function liefCls(a){var l=liefOf(a),bs=bestellStatus(a.bestellung);return (l.art&&l.erledigtAt)?'ok':(bs==='geliefert'?'gold':(bs==='bestellt'?'':'red'))}
 function liefZeile(a){var l=liefOf(a);if(l.art!=='versand'||abrOf(a).art!=='rechnung')return null;var p=liefPreis(a),kg=liefKg(l);
-  return {key:'b:versand',grp:'',text:'Versand mit der Post'+(kg?' ('+String(kg).replace('.',',')+' kg)':''),det:'',menge:1,einheit:'Pauschal',preis:p==null?0:p,unbekannt:p==null,mw:'leist'}}
+  return {key:'b:versand',grp:'',text:'Versand mit der Post'+(kg?' ('+String(kg).replace('.',DZ())+' kg)':''),det:'',menge:1,einheit:'Pauschal',preis:p==null?0:p,unbekannt:p==null,mw:'leist'}}
 var quellZeilenBasisV135=quellZeilenBasis;
 quellZeilenBasis=function(a){var z=quellZeilenBasisV135.apply(this,arguments);try{var lz=liefZeile(a);if(lz)z=z.concat([lz])}catch(err){console.warn(err)}return z};
 var syncPositionenV135=syncPositionen;
@@ -133,7 +133,7 @@ function kundeKarteHTML(a,g,i){var f=(a.anlagen||[]).filter(function(u){return u
 function neuGKarteHTML(a,g,i,r,j){var art=vgArt(g),lz=lagerZahl(art),st=g.st||'offen';
   return '<div class="card gcard neu st-'+st+'" id="g-'+esc(g.id||i)+'"><div class="vghd"><b>'+esc(g.name||'Gerät')+'</b><span class="gtag">Neu</span><button type="button" class="chip" data-act="g-del" data-i="'+i+'" aria-label="Entfernen">×</button></div>'+
     gSegHTML(VG_ST,st,'vg-st','data-i="'+i+'"')+
-    (r?'<p class="hint glink">Aus der Bestellung: '+esc(String(r.menge||'1').replace('.',','))+' × '+(r.unbekannt||!String(r.preis||'').trim()?'Preis offen':'CHF '+chf(num(r.preis)))+' <button type="button" class="linkbtn inline" data-act="g-trennen" data-i="'+j+'">trennen</button></p>':'')+
+    (r?'<p class="hint glink">Aus der Bestellung: '+esc(String(r.menge||'1').replace('.',DZ()))+' × '+(r.unbekannt||!String(r.preis||'').trim()?'Preis offen':'CHF '+chf(num(r.preis)))+' <button type="button" class="linkbtn inline" data-act="g-trennen" data-i="'+j+'">trennen</button></p>':'')+
     '<div class="grid vggrid">'+(g.frei||!g.name?'<label class="fld"><span class="lab">Gerät / Modell</span><input data-vg="'+i+'" data-f="name" value="'+esc(g.name||'')+'"></label>':'')+
       '<label class="fld"><span class="lab">Artikel-Nr.</span><input data-vg="'+i+'" data-f="artnr" value="'+esc(art)+'" autocomplete="off"></label>'+
       '<label class="fld"><span class="lab">Seriennummer</span><input data-vg="'+i+'" data-f="sn" value="'+esc(g.sn||'')+'" autocomplete="off"></label>'+
@@ -183,7 +183,7 @@ vorbHTML=function(a){var G=vgList(a),rows=gbRows(a),mat=gMaterial(a),pr=gPruef(a
   if(rows.some(rowVoll))h+='<div class="card"><h2>Bestellung</h2>'+(a.status!=='abgeschlossen'?'<div class="grp" style="margin:0 0 12px"><span class="lab">Alle Artikel auf einmal</span><div class="seg">'+['ausstehend','bestellt','geliefert'].map(function(v){return '<button type="button" data-act="b-status" data-v="'+v+'" aria-pressed="'+(bestellStatus(a.bestellung)===v)+'">'+BESTELL_LABEL[v]+'</button>'}).join('')+'</div></div>':'')+
     '<div class="tot" id="bestTot">'+bestTotHTML(a)+'</div>'+pauschaleHTML(a)+'</div>'+liefCardHTML(a,false);
   if(mat.length)h+='<h3 class="gsec">Material aus Servicegängen <span class="cnt">'+mat.length+'</span></h3><div class="card gmat"><p class="hint" style="margin:0 0 6px">Erfasst im Servicegang. Den Preis setzt das Büro im Aufwand.</p>'+mat.map(function(m){
-    return '<button type="button" class="erow" data-act="open-e" data-id="'+m.e.id+'"><span class="n">'+String(m.menge).replace('.',',')+'</span><span class="t"><b>'+esc(m.text)+'</b><span>'+esc(egBez(m.e))+(m.inst?' · installiert':' · verbaut')+(m.artnr?' · Art.-Nr. '+esc(m.artnr):'')+(m.sn?' · SN '+esc(m.sn):'')+'</span></span></button>'}).join('')+'</div>';
+    return '<button type="button" class="erow" data-act="open-e" data-id="'+m.e.id+'"><span class="n">'+String(m.menge).replace('.',DZ())+'</span><span class="t"><b>'+esc(m.text)+'</b><span>'+esc(egBez(m.e))+(m.inst?' · installiert':' · verbaut')+(m.artnr?' · Art.-Nr. '+esc(m.artnr):'')+(m.sn?' · SN '+esc(m.sn):'')+'</span></span></button>'}).join('')+'</div>';
   return h};
 /* Produkte für den Kunden: Auswahl aus dem Katalog im Fenster */
 function gNeuDialog(){var a=A();if(!a)return;
@@ -221,7 +221,7 @@ syncGeraete=function(a){if(!a)return;var g=a.geraete||[],k=g.filter(function(x){
 var geraeteCardHTMLV136=geraeteCardHTML;
 geraeteCardHTML=function(a){if(S.view==='einsatz'||!a)return geraeteCardHTMLV136.apply(this,arguments);
   var G=vgList(a),rows=gbRows(a),L=[];G.forEach(function(g){L.push({t:g.name||'Gerät',h:gHerk(g),s:gHerk(g)==='kunde'?(KS_LAB[g.ks]||''):VG_LAB[g.st||'offen'],sn:g.sn})});
-  rows.forEach(function(r){if(rowVoll(r)&&!rowLinked(a,r))L.push({t:(num(r.menge||'1')>1?String(r.menge).replace('.',',')+' × ':'')+r.text,h:'neu',s:VG_LAB[rowSt(a,r)],sn:r.sn})});
+  rows.forEach(function(r){if(rowVoll(r)&&!rowLinked(a,r))L.push({t:(num(r.menge||'1')>1?String(r.menge).replace('.',DZ())+' × ':'')+r.text,h:'neu',s:VG_LAB[rowSt(a,r)],sn:r.sn})});
   var mat=gMaterial(a).length,pr=gPruef(a).length;
   return '<div class="card gueb"><h2><span>Geräte <span class="cnt">'+L.length+'</span></span></h2>'+
     (L.length?'<div class="gulist">'+L.slice(0,6).map(function(x){return '<div class="gurow"><span class="t"><b>'+esc(x.t)+'</b><span>'+esc(HERK[x.h]+(x.sn?' · SN '+x.sn:''))+'</span></span>'+(x.s?'<span class="pill'+(x.s==='Übergeben'||x.s==='Zurückgegeben'?' ok':'')+'">'+esc(x.s)+'</span>':'')+'</div>'}).join('')+(L.length>6?'<p class="hint">… und '+(L.length-6)+' weitere</p>':'')+'</div>':'<p class="hint" style="margin:0 0 8px">Noch keine Geräte.</p>')+
@@ -261,7 +261,7 @@ function pakNeu(d,fid){var now=Date.now(),r={id:fid||newId(),kind:'paket',create
   var a=r.auftragId&&!d.still?rec(r.auftragId):null;delete r.still;if(a){logEvent(a,'Paket erfasst: '+PAK_ALAB[r.art]);touch(a)}return r}
 /* Rechnung: Versandkosten der Pakete, nur bei Rechnung und wenn dem Kunden verrechnet */
 function pakZeilen(a){if(!a||abrOf(a).art!=='rechnung')return [];var out=[];paketeOf(a).forEach(function(p){if(!pakVerr(p))return;var pr=pakPreis(p),kg=pakKg(p);
-  out.push({key:'p:'+p.id,grp:'',text:'Versand: '+PAK_ALAB[p.art]+(kg?' ('+String(kg).replace('.',',')+' kg)':''),det:'',menge:1,einheit:'Pauschal',preis:pr==null?0:pr,unbekannt:pr==null,mw:'leist'})});return out}
+  out.push({key:'p:'+p.id,grp:'',text:'Versand: '+PAK_ALAB[p.art]+(kg?' ('+String(kg).replace('.',DZ())+' kg)':''),det:'',menge:1,einheit:'Pauschal',preis:pr==null?0:pr,unbekannt:pr==null,mw:'leist'})});return out}
 var quellZeilenBasisV137=quellZeilenBasis;
 quellZeilenBasis=function(a){var z=quellZeilenBasisV137.apply(this,arguments);try{z=z.concat(pakZeilen(a))}catch(err){console.warn(err)}return z};
 var syncPositionenV137=syncPositionen;
@@ -286,7 +286,7 @@ liefCardHTML=function(a,kurz){var l=liefOf(a);if(l.art!=='versand'||kurz)return 
   /* Gewicht, Kosten und Sendungsnummer stehen im Paket: hier nur Stand und Link */
   h=h.replace(/<div class="grid lfgrid">[\s\S]*?<\/div><p class="hint" id="lfInfo"[^>]*>[\s\S]*?<\/p>/,'');
   var pr=pakPreis(p),abr=abrOf(a).art;
-  var s='<div class="pakzeile"><span><b>Paket: '+esc(PAK_SLAB[p.stand]||'')+'</b> · '+(pakKg(p)?esc(String(pakKg(p)).replace('.',','))+' kg · ':'Gewicht fehlt · ')+(abr!=='rechnung'?'keine Versandkosten ('+esc(ABR_ART[abr])+')':(pr==null?'Kosten offen':'CHF '+chf(pr)))+(p.sendung?' · Sendung '+esc(p.sendung):'')+'</span><button type="button" class="btn sm" data-act="pak-open" data-id="'+esc(p.id)+'">'+I.box+'Paket öffnen</button></div>';
+  var s='<div class="pakzeile"><span><b>Paket: '+esc(PAK_SLAB[p.stand]||'')+'</b> · '+(pakKg(p)?esc(String(pakKg(p)).replace('.',DZ()))+' kg · ':'Gewicht fehlt · ')+(abr!=='rechnung'?'keine Versandkosten ('+esc(ABR_ART[abr])+')':(pr==null?'Kosten offen':'CHF '+chf(pr)))+(p.sendung?' · Sendung '+esc(p.sendung):'')+'</span><button type="button" class="btn sm" data-act="pak-open" data-id="'+esc(p.id)+'">'+I.box+'Paket öffnen</button></div>';
   var si=h.indexOf('aria-label="Lieferung">'),se=si>=0?h.indexOf('</div>',si):-1;
   if(se>=0){se+=6;return h.slice(0,se)+s+h.slice(se)}return h.replace(/<\/div>$/,s+'</div>')};
 /* Versendet / Rückgängig / Abholen: Paket mitführen */

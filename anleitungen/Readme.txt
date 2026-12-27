@@ -1,4 +1,4 @@
-DAVID’S APP 2.36.0 – LIES MICH ZUERST
+DAVID’S APP 2.37.0 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -24,6 +24,34 @@ Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.37.0: ANDERE LÄNDER, SCHNELLERER START
+  Worum es    Die App passt für noch mehr Länder, startet auf
+  geht        älteren Handys schneller und verliert nichts, wenn
+              zwei Geräte denselben Eintrag ändern.
+  Anderes     Fehlt das eigene Land in der Liste, gibt es am Ende
+  Land        «Anderes Land»: ohne Schweizer Vorgaben. Steuersatz
+              und Währung trägt die Firma selber ein.
+  Zahlen      Beträge schreibt die App, wie es im Land der Firma
+              üblich ist: 60,375.53 oder 60.375,53 statt
+              60'375.53. Umstellen: Admin › Sprache & Währung ›
+              «Zahlen schreiben». In der Schweiz ändert sich
+              nichts; alte Dokumente bleiben, wie sie waren.
+  Zwei        War ein Fenster mit «Speichern» offen und änderte
+  Geräte      ein anderes Gerät denselben Eintrag, ging dessen
+              Änderung verloren. Jetzt bleibt beides.
+  Mahnung     Zahlt ein Kunde nach der Mahnung Rechnung, Gebühr
+  bezahlt     und Verzugszins zusammen, erkennt die Bankdatei
+              das und schlägt die Buchung vor.
+  Schneller   Beim Start steht sofort der Name der App da statt
+  Start       eines leeren Bildschirms. Die Anmeldung erscheint
+              auf langsamen Handys etwa ein Drittel früher.
+  Schmale     Geprüft bei 320 Punkten Breite. Im Kalender hat
+  Bild-       der Monat neben «Heute» wieder Platz.
+  schirme
+  Update      Darüber installieren, die Daten bleiben. Die sync.php
+              von 2.35.0 passt weiterhin. Bitte alle Geräte
+              aktualisieren.
 
 NEU IN 2.36.0: FÜR FIRMEN IM AUSLAND
   Worum es    Die App passt jetzt auch für Firmen ausserhalb der

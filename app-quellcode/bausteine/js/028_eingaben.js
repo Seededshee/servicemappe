@@ -18,7 +18,7 @@ document.addEventListener('input',function(ev){
   if(d.vgk){var vgx=curVg();if(vgx){if(d.vgk==='zugewiesen'){vgZuweisen(vgx,t.value);stay()}else{vgx[d.vgk]=t.value;touch(vgx)}}return}
   if(d.vgd){var vgy=curVg();if(vgy){vgy.faellig=vgy.faellig||{};vgy.faellig[d.vgd]=t.value;if(!vgy.faellig.datum&&!vgy.faellig.zeit)vgy.faellig=null;touch(vgy)}return}
   if(d.euk){var eh=A();if(eh&&eh.kind==='uebersicht'){eh[d.euk]=t.value;touch(eh);if(d.euk==='art')stay()}return}
-  if(t.id==='q'){S.q=t.value;renderHomeBody();return}
+  if(t.id==='q'){S.q=t.value;suchZeichnen();return}
   if(d.gi!=null){var gA=S.view==='einsatz'?auftragOf(E()):A(),gx=gA&&(gA.geraete||[])[+d.gi];if(gx){gx[d.gf]=t.value;touch(gA);syncGeraete(gA)}return}
   if(t.id==='kq'){renderKres(t.value);return}
   if(t.id==='docLogoFile'){var _lf=t.files&&t.files[0];if(_lf)docLogoPicked(_lf);t.value='';return}

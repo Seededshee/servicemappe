@@ -148,7 +148,7 @@ function fbxDocLg(){var l=(typeof uiLang==='function'&&uiLang())||'de';return do
 function fbxDocB64(){var el=document.getElementById('fbxPdf_'+fbxDocLg());return el?String(el.textContent||'').replace(/\s+/g,''):''}
 function fbxDocName(){return 'Briefanger-Anleitung_'+FBXDOC_NAMES[fbxDocLg()]+'.pdf'}
 function fbxDocDialog(){var b=fbxDocB64();if(!b){toast('Die Anleitung ist in dieser Version nicht enthalten.');return}
-  openDialog('<h2>Anleitung Messenger</h2><p class="hint">Einrichten, einladen, Fotos, Sprachnotizen und Sicherheit, mit Bildern. A4, 8 Seiten, '+(b.length*0.75/1048576).toFixed(1).replace('.',',')+' MB.</p>'+
+  openDialog('<h2>Anleitung Messenger</h2><p class="hint">Einrichten, einladen, Fotos, Sprachnotizen und Sicherheit, mit Bildern. A4, 8 Seiten, '+(b.length*0.75/1048576).toFixed(1).replace('.',DZ())+' MB.</p>'+
     '<div class="menu"><button data-act="fbxdoc-open">'+I.eye+'<div>Anzeigen<span>Direkt in der App lesen, mit Suche</span></div></button><button data-act="fbxdoc-dl">'+I.pdf+'<div>Herunterladen (PDF)<span class="notr">'+esc(fbxDocName())+'</span></div></button></div>'+
     '<div class="foot"><button class="btn" data-act="dlg-close">Schliessen</button></div>',{center:true})}
 document.addEventListener('click',async function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act^="fbxdoc-"]');if(!b||!Auth.unlocked)return;var a=b.dataset.act,d=fbxDocB64();

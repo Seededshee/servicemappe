@@ -271,3 +271,9 @@ L = {
 'p12_b2h': 'TES DONNÉES',
 'p12_b2': 'Les données restent sur tes appareils. L’app n’a besoin d’aucun compte chez un fournisseur. Un serveur à toi pour la synchronisation est possible, mais pas nécessaire.',
 }
+# 2.37
+L['p5_li']=L['p5_li']+['**Sans IBAN** (à l’étranger) : dans le même champ, inscris la banque et le numéro de compte ; le texte figure tel quel sur la facture. La ligne sous le nom de l’entreprise, tu l’écris aussi toi-même.']
+L['pl_l']=L['pl_l']+' Si ton pays manque, choisis « {{Anderes Land}} » et saisis toi-même le taux et la monnaie. L’app écrit les montants selon l’usage du pays (1,234.50 ou 1.234,50) ; elle n’arrondit à 5 centimes qu’en francs suisses.'
+L['p10_p4']=L['p10_p4']+' Si un client paie aussi les frais de rappel et l’intérêt moratoire après un rappel, l’app reconnaît quand même le paiement.'
+import re as _re
+L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)

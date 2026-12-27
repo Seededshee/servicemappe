@@ -270,3 +270,9 @@ L = {
 'p12_b2h': 'JOUW GEGEVENS',
 'p12_b2': 'De gegevens blijven op je apparaten. De app heeft geen account bij een aanbieder nodig. Een eigen server voor de synchronisatie kan, maar hoeft niet.',
 }
+# 2.37
+L['p5_li']=L['p5_li']+['**Zonder IBAN** (in het buitenland): vul in hetzelfde veld bank en rekeningnummer in; de tekst staat zo op de factuur. Ook de regel onder de bedrijfsnaam schrijf je zelf.']
+L['pl_l']=L['pl_l']+' Ontbreekt je land, kies dan «{{Anderes Land}}» en vul belastingtarief en valuta zelf in. De app schrijft bedragen zoals in het land gebruikelijk is (1,234.50 of 1.234,50); op 5 rappen rondt ze alleen in Zwitserse frank af.'
+L['p10_p4']=L['p10_p4']+' Betaalt een klant na een aanmaning ook aanmaningskosten en vertragingsrente, dan herkent de app de betaling toch.'
+import re as _re
+L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)

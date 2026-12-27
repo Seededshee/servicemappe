@@ -805,7 +805,7 @@ function arVisual(s){/* eine Zeile in Anzeige-Reihenfolge (links nach rechts zu 
   function typ(c){var k=c.codePointAt(0);if(arIsAr(k))return 'R';if(/[0-9]/.test(c))return 'N';if(/[A-Za-z\u00C0-\u024F\u0370-\u052F]/.test(c))return 'L';return 'O'}
   var t=ch.map(typ);
   /* Zahlen mit Trennzeichen dazwischen (1'234.50, 16.12.2026, 12:30, 8,1) als ein Stück */
-  for(var i=1;i<ch.length-1;i++)if(t[i]==='O'&&t[i-1]==='N'&&t[i+1]==='N'&&/[.,:'’\/\-]/.test(ch[i]))t[i]='N';
+  for(var i=1;i<ch.length-1;i++)if(t[i]==='O'&&t[i-1]==='N'&&t[i+1]==='N'&&/[.,:'’\/\-\u00a0]/.test(ch[i]))t[i]='N';
   /* lateinische Wörter mit Zahlen dazwischen (R-00001-I, CHE-123) zusammenhalten */
   for(i=1;i<ch.length-1;i++)if(t[i]==='O'&&/[\-_.\/@]/.test(ch[i])&&(t[i-1]==='L'||t[i-1]==='N')&&(t[i+1]==='L'||t[i+1]==='N')&&(t[i-1]==='L'||t[i+1]==='L'))t[i]='L';
   for(i=0;i<ch.length;i++)if(t[i]==='N'){var j=i;while(j>0&&t[j-1]!=='R'&&t[j-1]!=='O')j--;var k=i;while(k<ch.length-1&&t[k+1]!=='R'&&t[k+1]!=='O')k++;var hasL=false;for(var q=j;q<=k;q++)if(t[q]==='L')hasL=true;if(hasL)for(q=j;q<=k;q++)if(t[q]==='N')t[q]='L'}
@@ -829,18 +829,18 @@ async function pvDownload(){if(!PV_BYTES){toast('Kein Dokument zum Herunterladen
   try{if(await saveFile(name,PV_BYTES,'application/pdf'))toast('PDF gespeichert: '+name)}catch(e){console.error(e);toast('Die Datei liess sich nicht speichern.')}}
 /* 2.9: Schrift für Kundendokumente in Sprachen ausserhalb von Westeuropa (Kyrillisch usw.).
    Helvetica (WinAnsi) kennt diese Zeichen nicht: Statt Helvetica wird dann Liberation Sans eingebettet (gleiche Laufweite). */
-var DOC_TTF={r:'Z1:⟦z64 schriften/Liberation-Sans.ttf⟧',b:'Z1:⟦z64 schriften/Liberation-Sans-Bold.ttf⟧',i:'Z1:⟦z64 schriften/Liberation-Sans-Italic.ttf⟧',sr:'Z1:⟦z64 schriften/Liberation-Serif.ttf⟧',sb:'Z1:⟦z64 schriften/Liberation-Serif-Bold.ttf⟧',si:'Z1:⟦z64 schriften/Liberation-Serif-Italic.ttf⟧'};
+var DOC_TTF={r:'Z1:⟦z64 schriften/Liberation-Sans.ttf⟧',b:'Z1:⟦z64 schriften/Liberation-Sans-Bold.ttf⟧',i:'Z1:⟦z64 schriften/Liberation-Sans-Italic.ttf⟧',sr: ('Z1:'+LG('sr')),sb:'Z1:⟦z64 schriften/Liberation-Serif-Bold.ttf⟧',si:'Z1:⟦z64 schriften/Liberation-Serif-Italic.ttf⟧'};
 /* 2.11: Sprachen mit Sonderzeichen (Hausa ɓ ɗ ƙ ƴ, Yoruba ẹ ọ ṣ, Igbo ị ọ ụ ṅ): DejaVu Condensed */
-var DOC_TTF_AF={r:'Z1:⟦z64 schriften/DejaVu-Sans-Condensed.ttf⟧',b:'Z1:⟦z64 schriften/DejaVu-Sans-Condensed-Bold.ttf⟧',i:'Z1:⟦z64 schriften/DejaVu-Sans-Condensed-Oblique.ttf⟧',sr:'Z1:⟦z64 schriften/DejaVu-Serif-Condensed.ttf⟧',sb:'Z1:⟦z64 schriften/DejaVu-Serif-Condensed-Bold.ttf⟧',si:'Z1:⟦z64 schriften/DejaVu-Serif-Condensed-Italic.ttf⟧'};
+var DOC_TTF_AF={r: ('Z1:'+LG('r')),b: ('Z1:'+LG('b')),i: ('Z1:'+LG('i')),sr: ('Z1:'+LG('sr_2')),sb: ('Z1:'+LG('sb')),si: ('Z1:'+LG('si'))};
 /* 2.14: Arabisch: DejaVu Sans Condensed mit arabischen Präsentationsformen (auch für die Serifenschrift) */
-var AR_TTF_R='Z1:⟦z64 schriften/DejaVu-Sans-Condensed_2.ttf⟧',AR_TTF_B='Z1:⟦z64 schriften/DejaVu-Sans-Condensed-Bold_2.ttf⟧',DOC_TTF_AR={r:AR_TTF_R,b:AR_TTF_B,i:AR_TTF_R,sr:AR_TTF_R,sb:AR_TTF_B,si:AR_TTF_R};
+var AR_TTF_R= ('Z1:'+LG('AR_TTF_R')),AR_TTF_B= ('Z1:'+LG('AR_TTF_B')),DOC_TTF_AR={r:AR_TTF_R,b:AR_TTF_B,i:AR_TTF_R,sr:AR_TTF_R,sb:AR_TTF_B,si:AR_TTF_R};
 /* 2.14: Hindi (Devanagari), seit 2.33 Noto Sans Devanagari statt FreeSans (freie Lizenz OFL): Formen über fontkit (Indic-Shaper, braucht regeneratorRuntime) */
-var HI_TTF_R='Z1:⟦z64 schriften/DavidsDevanagari-Regular.ttf⟧',HI_TTF_B='Z1:⟦z64 schriften/DavidsDevanagari-Bold.ttf⟧',DOC_TTF_HI={r:HI_TTF_R,b:HI_TTF_B,i:HI_TTF_R,sr:HI_TTF_R,sb:HI_TTF_B,si:HI_TTF_R};
+var HI_TTF_R= ('Z1:'+LG('HI_TTF_R')),HI_TTF_B= ('Z1:'+LG('HI_TTF_B')),DOC_TTF_HI={r:HI_TTF_R,b:HI_TTF_B,i:HI_TTF_R,sr:HI_TTF_R,sb:HI_TTF_B,si:HI_TTF_R};
 /* 2.16: Chinesisch (traditionell): Noto Sans CJK TC, Teilmenge Big5 Stufe 1, immer als Teilmenge eingebettet */
-var ZH_TTF_R='Z1:⟦z64 schriften/Noto-Sans-CJK-TC.ttf⟧',ZH_TTF_B='Z1:⟦z64 schriften/Noto-Sans-CJK-TC-Bold.ttf⟧',DOC_TTF_ZH={r:ZH_TTF_R,b:ZH_TTF_B,i:ZH_TTF_R,sr:ZH_TTF_R,sb:ZH_TTF_B,si:ZH_TTF_R};
+var ZH_TTF_R= ('Z1:'+LG('ZH_TTF_R')),ZH_TTF_B= ('Z1:'+LG('ZH_TTF_B')),DOC_TTF_ZH={r:ZH_TTF_R,b:ZH_TTF_B,i:ZH_TTF_R,sr:ZH_TTF_R,sb:ZH_TTF_B,si:ZH_TTF_R};
 /* 2.24: Japanisch: Noto Sans JP (Teilmenge JIS X 0208 Stufe 1, Kana, Zeichen); Thai: Sarabun (Thai und Latein), beide als Teilmenge eingebettet.
    Schriften liegen gepackt (deflate, Vorsilbe «Z1:») in der App und werden beim ersten Gebrauch einmal entpackt. */
-var JA_TTF_R='Z1:⟦z64 schriften/Noto-Sans-JP-Thin.ttf⟧',JA_TTF_B='Z1:⟦z64 schriften/Noto-Sans-JP-Thin_2.ttf⟧',DOC_TTF_JA={r:JA_TTF_R,b:JA_TTF_B,i:JA_TTF_R,sr:JA_TTF_R,sb:JA_TTF_B,si:JA_TTF_R};
+var JA_TTF_R= ('Z1:'+LG('JA_TTF_R')),JA_TTF_B= ('Z1:'+LG('JA_TTF_B')),DOC_TTF_JA={r:JA_TTF_R,b:JA_TTF_B,i:JA_TTF_R,sr:JA_TTF_R,sb:JA_TTF_B,si:JA_TTF_R};
 var TH_TTF_R='Z1:⟦z64 schriften/Sarabun-Regular.ttf⟧',TH_TTF_B='Z1:⟦z64 schriften/Sarabun-Bold.ttf⟧',DOC_TTF_TH={r:TH_TTF_R,b:TH_TTF_B,i:TH_TTF_R,sr:TH_TTF_R,sb:TH_TTF_B,si:TH_TTF_R};
 var TTF_BYTES=new Map();
 function ttfBytes(s){var b=TTF_BYTES.get(s);if(b)return b;b=/^Z1:/.test(s)?uiInflate(b64ToBytes(s.slice(3))).slice():b64ToBytes(s);TTF_BYTES.set(s,b);return b}

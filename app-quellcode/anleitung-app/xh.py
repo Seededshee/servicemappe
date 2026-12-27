@@ -268,3 +268,9 @@ L = {
 'p12_b2h': 'IDATHA YAKHO',
 'p12_b2': 'Idatha ihlala kwiidivayisi zakho. I-app ayifuni akhawunti kumboneleli. Iseva yakho yokuvumelanisa iyenzeka, kodwa ayifuneki.',
 }
+# 2.37
+L['p5_li']=L['p5_li']+['**Ngaphandle kwe-IBAN** (kwamanye amazwe): bhala ibhanki nenombolo ye-akhawunti kwindawo enye; umbhalo uvela njalo kwi-invoyisi. Nomgca ongaphantsi kwegama lenkampani uwubhala ngokwakho.']
+L['pl_l']=L['pl_l']+' Ukuba ilizwe lakho alikho, khetha «{{Anderes Land}}» uze ufake izinga lerhafu nemali ngokwakho. I-app ibhala iimali ngendlela eqhelekileyo elizweni (1,234.50 okanye 1.234,50); isondeza kwi-5 rappen kuphela kwii-Swiss franc.'
+L['p10_p4']=L['p10_p4']+' Ukuba umthengi uhlawula nomrhumo wesikhumbuzo nenzala yokulibazisa emva kwesikhumbuzo, i-app isayibona intlawulo.'
+import re as _re
+L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)

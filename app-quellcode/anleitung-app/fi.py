@@ -269,3 +269,9 @@ L = {
 'p12_b2h': 'TIETOSI',
 'p12_b2': 'Tiedot pysyvät laitteillasi. Sovellus ei tarvitse tiliä palveluntarjoajalla. Oma palvelin synkronointiin on mahdollinen mutta ei välttämätön.',
 }
+# 2.37
+L['p5_li']=L['p5_li']+['**Ilman IBANia** (ulkomailla): kirjoita samaan kenttään pankki ja tilinumero; teksti näkyy laskulla sellaisenaan. Myös yrityksen nimen alla olevan rivin kirjoitat itse.']
+L['pl_l']=L['pl_l']+' Jos maasi puuttuu, valitse «{{Anderes Land}}» ja anna verokanta ja valuutta itse. Sovellus kirjoittaa summat maan tavan mukaan (1,234.50 tai 1.234,50); 5 rappenin tarkkuuteen se pyöristää vain Sveitsin frangeissa.'
+L['p10_p4']=L['p10_p4']+' Jos asiakas maksaa muistutuksen jälkeen myös muistutusmaksun ja viivästyskoron, sovellus tunnistaa maksun silti.'
+import re as _re
+L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)

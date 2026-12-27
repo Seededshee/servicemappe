@@ -18,7 +18,7 @@ var POS_RX=[
   [/Garantie\/Kulanz: keine Kosten$/,function(m){return pdW(m)}],
   [/ – Garantie\/Kulanz$/,function(){return ' – '+pdGK()}],
   [/(^| · )Stundenansatz fehlt$/,function(m,a){return a+pdW('Stundenansatz fehlt')}],
-  [/^Versand mit der Post(?= \(\d+(?:,\d+)? kg\)$)/,function(m){return pdW(m)}],
+  [/^Versand mit der Post(?= \(\d+(?:[.,]\d+)? kg\)$)/,function(m){return pdW(m)}],
   [/^Testgerät behalten: /,function(){return pdW('Testgerät')+': '}]];
 Object.keys(DOC_I18N).forEach(function(l){DOC_RX[l]=POS_RX.concat(DOC_RX[l]||[])});
 /* Englisch: Wörter, die als eigene Zeile vorkommen */

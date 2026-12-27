@@ -262,3 +262,9 @@ L = {
 'p12_b2': '資料留在你的裝置上。App 不需要供應商帳號。可以用自己的伺服器同步，但不是必要的。',
 'css': "\nbody{font-family:I,'Noto Sans CJK TC',sans-serif}\nh1,.box .k,table.t th,.toc h4,.hd,.cover .lab{letter-spacing:0}\n",
 }
+# 2.37
+L['p5_li']=L['p5_li']+['**沒有 IBAN**（國外）：在同一欄填寫銀行和帳號；這段文字會原樣印在發票上。公司名稱下方的那一行也由你自己填寫。']
+L['pl_l']=L['pl_l']+' 如果清單裡沒有你的國家，請選「{{Anderes Land}}」，並自行填寫稅率和貨幣。App 會按照該國的習慣寫金額（1,234.50 或 1.234,50）；只有瑞士法郎才會進位到 5 分。'
+L['p10_p4']=L['p10_p4']+' 客戶在催款後連同催款手續費和遲延利息一起付款時，App 仍然認得這筆款項。'
+import re as _re
+L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)

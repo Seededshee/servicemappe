@@ -268,3 +268,9 @@ L = {
 'p12_b2h': 'IYONG DATOS',
 'p12_b2': 'Nananatili ang datos sa iyong mga device. Hindi kailangan ng app ng account sa provider. Posible ang sariling server para sa sync pero hindi kailangan.',
 }
+# 2.37
+L['p5_li']=L['p5_li']+['**Walang IBAN** (sa ibang bansa): sa parehong field, ilagay ang bangko at account number; ganoon mismo lalabas ang teksto sa invoice. Ikaw rin ang sumusulat ng linya sa ilalim ng pangalan ng kumpanya.']
+L['pl_l']=L['pl_l']+' Kung wala ang bansa mo, piliin ang «{{Anderes Land}}» at ikaw ang maglagay ng tax rate at currency. Isinusulat ng app ang mga halaga ayon sa nakasanayan sa bansa (1,234.50 o 1.234,50); sa Swiss franc lang ito nagra-round sa 5 sentimo.'
+L['p10_p4']=L['p10_p4']+' Kung binayaran din ng customer ang bayad sa paalala at default interest pagkatapos ng paalala, makikilala pa rin ng app ang bayad.'
+import re as _re
+L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)

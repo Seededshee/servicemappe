@@ -269,3 +269,9 @@ L = {
 'p12_b2h': 'GÖGNIN ÞÍN',
 'p12_b2': 'Gögnin eru áfram í tækjunum þínum. Appið þarf engan reikning hjá þjónustuaðila. Eigin netþjónn fyrir samstillingu er mögulegur en ekki nauðsynlegur.',
 }
+# 2.37
+L['p5_li']=L['p5_li']+['**Án IBAN** (erlendis): skrifaðu banka og reikningsnúmer í sama reit; textinn stendur þannig á reikningnum. Línuna undir nafni fyrirtækisins skrifar þú líka sjálfur.']
+L['pl_l']=L['pl_l']+' Ef landið þitt vantar velur þú «{{Anderes Land}}» og slærð sjálfur inn skatthlutfall og gjaldmiðil. Appið skrifar upphæðir eins og tíðkast í landinu (1,234.50 eða 1.234,50); það námundar að 5 rappen aðeins í svissneskum frönkum.'
+L['p10_p4']=L['p10_p4']+' Greiði viðskiptavinur eftir áminningu einnig innheimtugjald og dráttarvexti þekkir appið greiðsluna samt.'
+import re as _re
+L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)

@@ -269,3 +269,9 @@ L = {
 'p12_b2h': 'TVOJI PODATKI',
 'p12_b2': 'Podatki ostanejo na tvojih napravah. Aplikacija ne potrebuje računa pri ponudniku. Lasten strežnik za sinhronizacijo je mogoč, ni pa nujen.',
 }
+# 2.37
+L['p5_li']=L['p5_li']+['**Brez IBAN** (v tujini): v isto polje vpiši banko in številko računa; besedilo bo tako stalo na računu. Tudi vrstico pod imenom podjetja napišeš sam.']
+L['pl_l']=L['pl_l']+' Če tvoje države ni, izberi «{{Anderes Land}}» ter sam vnesi davčno stopnjo in valuto. Aplikacija piše zneske tako, kot je v državi običajno (1,234.50 ali 1.234,50); na 5 rapnov zaokroža samo v švicarskih frankih.'
+L['p10_p4']=L['p10_p4']+' Če stranka po opominu plača tudi stroške opomina in zamudne obresti, aplikacija plačilo vseeno prepozna.'
+import re as _re
+L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)

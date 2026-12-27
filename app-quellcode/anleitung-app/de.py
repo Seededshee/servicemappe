@@ -271,3 +271,9 @@ L = {
 'p12_b2h': 'DEINE DATEN',
 'p12_b2': 'Die Daten bleiben auf deinen Geräten. Die App braucht kein Konto bei einem Anbieter. Ein eigener Server für den Abgleich ist möglich, aber nicht nötig.',
 }
+# 2.37
+L['p5_li']=L['p5_li']+['**Ohne IBAN** (im Ausland): im selben Feld Bank und Kontonummer eintragen; der Text steht so auf der Rechnung. Auch die Zeile unter dem Firmennamen schreibst du selbst.']
+L['pl_l']=L['pl_l']+' Fehlt dein Land, wähle «{{Anderes Land}}» und trage Steuersatz und Währung selbst ein. Beträge schreibt die App, wie es im Land üblich ist (1,234.50 oder 1.234,50); auf 5 Rappen rundet sie nur in Schweizer Franken.'
+L['p10_p4']=L['p10_p4']+' Bezahlt ein Kunde nach einer Mahnung auch Mahngebühr und Verzugszins, erkennt die App die Zahlung trotzdem.'
+import re as _re
+L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)

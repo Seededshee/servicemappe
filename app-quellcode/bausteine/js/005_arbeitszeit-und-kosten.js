@@ -41,7 +41,7 @@ function arbAnsM(x,a){var st=settings(),eR=x.eg?rec(x.eg):null,au=a||(eR?auftrag
   if(au)einsaetzeOf(au).forEach(function(e){if(e.zeit&&e.zeit.ansatz)sg=+e.zeit.ansatz});
   return +x.ansatz||(eR&&eR.zeit&&eR.zeit.ansatz)||sg||((st.ansaetze||[])[0])||0}
 /* Detailzeile: Art, Datum, Zeitraum, eigene Zeit (verrechnet, wenn gerundet), Ansatz oder Garantie */
-function arbDetTxt(pre,dt,zeit,min,gratis,ans){var st=settings(),r=rundeH(min,st.rundungArbeit),p=(pre||[]).slice();p.push(dtDe(dt));if(zeit)p.push(zeit);var verr=(r*60!==min)?'verrechnet '+String(r).replace('.',',')+' h':'';p.push(fmtHM(min)+' h'+(verr?', '+verr:''));p.push(gratis?'Garantie/Kulanz: keine Kosten':(ans?'Ansatz CHF '+ans+'/h':'Stundenansatz fehlt'));return p.filter(Boolean).join(' · ')}
+function arbDetTxt(pre,dt,zeit,min,gratis,ans){var st=settings(),r=rundeH(min,st.rundungArbeit),p=(pre||[]).slice();p.push(dtDe(dt));if(zeit)p.push(zeit);var verr=(r*60!==min)?'verrechnet '+String(r).replace('.',DZ())+' h':'';p.push(fmtHM(min)+' h'+(verr?', '+verr:''));p.push(gratis?'Garantie/Kulanz: keine Kosten':(ans?'Ansatz CHF '+ans+'/h':'Stundenansatz fehlt'));return p.filter(Boolean).join(' · ')}
 /* Leistungen in fester Reihenfolge: vorgängig, nachträglich, übrige (KV-Zeilen und Produkte bleiben, wo sie sind) */
 function leistRank(p){return p&&p.grp==='vorgaengig'?0:(p&&p.grp==='nachtraeglich'?1:2)}
 function leistSortArr(arr){var idx=[],labs=[];arr.forEach(function(p,i){if(!isKvRow(p)&&p.mw==='leist'){idx.push(i);labs.push(p)}});var s=labs.map(function(p,i){return {p:p,i:i}}).sort(function(x,y){return (leistRank(x.p)-leistRank(y.p))||(x.i-y.i)}).map(function(o){return o.p});var out=arr.slice();idx.forEach(function(k,j){out[k]=s[j]});return out}
@@ -83,7 +83,7 @@ function arbCardHTML(a){
     '<div class="actions" style="margin-top:8px"><button class="btn" data-act="asec" data-v="arbeit">Zum Aufwand</button></div></div>';
 }
 /* Anzeige im Reiter: kein Ansatz, keine Art (der Block sagt es schon); nur Rundung, wenn sie die Stunden verändert */
-function arbVerr(min){var r=rundeH(min,settings().rundungArbeit);return (r*60!==min)?'verrechnet '+String(r).replace('.',',')+' h':''}
+function arbVerr(min){var r=rundeH(min,settings().rundungArbeit);return (r*60!==min)?'verrechnet '+String(r).replace('.',DZ())+' h':''}
 function arbRowM(a,x){
   var min=+x.min||0,dt=x.datum||todayISO(),zr=x.von?(x.von+(x.bis?'–'+x.bis:'')):'',bet=arbBetrag(a,'arb:'+x.id),eR=x.eg?rec(x.eg):null,vor=(x.art||'nachtraeglich')==='vorgaengig';
   var det=[eR?egBez(eR):'',dtDe(dt),zr,arbVerr(min)].filter(Boolean).join(' · ');
@@ -97,7 +97,7 @@ function arbSummeChf(a){var v=0,n=0,ohne=0;arbeitZeilen(a).forEach(function(x){v
 /* Vorschau der Positionen vor der Rechnung: vorgängige Arbeit gelb zuerst, dann die übrigen Positionen */
 function rechVorschauHTML(a){
   var z=quellZeilen(a);if(!z.length)return '';
-  var row=function(p){return '<tr><td>'+esc(posZeig(p))+(p.det?'<small class="pdet">'+esc(p.det)+'</small>':'')+'</td><td class="num">'+esc(String(r2(+p.menge||0)).replace('.',','))+' '+esc(uiWort(p.einheit||''))+'</td><td class="num">'+(p.unbekannt?'<span style="color:var(--warn)">Preis folgt</span>':chf(+p.preis||0))+'</td><td class="amt">'+rowAmtHTML(p)+'</td></tr>'};
+  var row=function(p){return '<tr><td>'+esc(posZeig(p))+(p.det?'<small class="pdet">'+esc(p.det)+'</small>':'')+'</td><td class="num">'+esc(String(r2(+p.menge||0)).replace('.',DZ()))+' '+esc(uiWort(p.einheit||''))+'</td><td class="num">'+(p.unbekannt?'<span style="color:var(--warn)">Preis folgt</span>':chf(+p.preis||0))+'</td><td class="amt">'+rowAmtHTML(p)+'</td></tr>'};
   var body='';posDisp(z).forEach(function(d){body+=posHeadHTML(d.arr,d.k,4)+row(d.p)+posSubHTML(d.arr,d.k,4)});
   return '<div class="card"><h2>Positionen der Rechnung</h2><p class="hint" style="margin:0 0 8px">So erscheinen die Positionen in der Schlussrechnung. Angelegt wird die Rechnung unten.</p><div class="tablewrap"><table class="mini pos p4"><thead><tr><th>Beschreibung</th><th>Menge</th><th>Preis CHF</th><th style="text-align:right">Betrag</th></tr></thead><tbody>'+body+'</tbody></table></div></div>';
 }

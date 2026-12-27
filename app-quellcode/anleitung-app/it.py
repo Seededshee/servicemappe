@@ -269,3 +269,9 @@ L = {
 'p12_b2h': 'I TUOI DATI',
 'p12_b2': 'I dati restano sui tuoi dispositivi. L’app non richiede un account presso un fornitore. Un proprio server per la sincronizzazione è possibile, ma non necessario.',
 }
+# 2.37
+L['p5_li']=L['p5_li']+['**Senza IBAN** (all’estero): nello stesso campo scrivi banca e numero di conto; il testo compare così sulla fattura. Anche la riga sotto il nome dell’azienda la scrivi tu.']
+L['pl_l']=L['pl_l']+' Se il tuo paese manca, scegli «{{Anderes Land}}» e inserisci tu aliquota e valuta. L’app scrive gli importi come si usa nel paese (1,234.50 oppure 1.234,50); arrotonda a 5 centesimi solo in franchi svizzeri.'
+L['p10_p4']=L['p10_p4']+' Se dopo un sollecito il cliente paga anche le spese di sollecito e l’interesse di mora, l’app riconosce comunque il pagamento.'
+import re as _re
+L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)

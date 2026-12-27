@@ -12,7 +12,7 @@ function roh(s){return s==null||s===''||!(PDF_UI||inLg())?s:ROH+String(s).replac
 var IN_GR={};
 function inGross(t,l){if(t.length<3||t!==t.toUpperCase()||!/[A-ZÄÖÜ]{3}/.test(t))return null;var M=IN_GR[l];
   if(!M){M=IN_GR[l]={};[UI_I18N[l],UI_I18N.en].forEach(function(D){if(D)Object.keys(D).forEach(function(k){if(k.length>90||k.indexOf('@')>=0)return;var u=k.toUpperCase(),a=M[u];if(!a||(/^[A-ZÄÖÜ]/.test(k)&&!/^[A-ZÄÖÜ]/.test(a)))M[u]=k})})}
-  var RZ=/\d+(?:[.,:'’]\d+)*/g,z=t.match(RZ)||[],q=M[t]||M[t.replace(RZ,'#')],r=null,i=0;
+  var RZ=/\d+(?:[.,:'’\u00a0]\d+)*/g,z=t.match(RZ)||[],q=M[t]||M[t.replace(RZ,'#')],r=null,i=0;
   if(q)r=uiText(q.replace(/#/g,function(){return z[i++]}),l);
   else if(t.indexOf(' · ')>0){var ch=false,ps=t.split(' · ').map(function(p){var x=inGross(p,l);if(x!=null){ch=true;return x}return p});return ch?ps.join(' · '):null}
   if(r==null)return null;try{return r.toLocaleUpperCase(l)}catch(e){return r.toUpperCase()}}

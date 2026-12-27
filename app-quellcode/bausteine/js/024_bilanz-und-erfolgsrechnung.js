@@ -418,7 +418,7 @@ function bilKOpts(sel,only){
   Object.keys(cl).sort().forEach(function(c){h+='<optgroup label="'+esc(c+' · '+(BIL_KL[c]||''))+'">'+cl[c].map(function(k){return '<option value="'+esc(k.nr)+'"'+(k.nr===sel?' selected':'')+'>'+esc(k.nr+'  '+k.name)+'</option>'}).join('')+'</optgroup>'});
   return h}
 function bilMwSaetze(){var s=[],a=[parseFloat(settings().mwst)||8.1,8.1,2.6,3.8];a.forEach(function(x){if(s.indexOf(x)<0)s.push(x)});return s}
-function bilMwOpts(sel){return '<option value="">keine</option>'+bilMwSaetze().map(function(r){return '<option value="'+r+'"'+(String(sel)===String(r)?' selected':'')+'>'+String(r).replace('.',',')+' %</option>'}).join('')}
+function bilMwOpts(sel){return '<option value="">keine</option>'+bilMwSaetze().map(function(r){return '<option value="'+r+'"'+(String(sel)===String(r)?' selected':'')+'>'+String(r).replace('.',DZ())+' %</option>'}).join('')}
 function bilBuchDialog(d){
   var gj=BIL.gj||bilGjOf(todayISO()),heute=todayISO();
   d=d||{};
@@ -498,7 +498,7 @@ function bilBuchDetail(id){
   var K=bilKMap(),sm=bilStornoMap(),st=sm[r.id]?bilRec(sm[r.id]):null,orig=r.storno?bilRec(r.storno.von):null,korr=r.korrektur?bilRec(r.korrektur.von):null,tot=0;
   var h='<h2>Buchung '+esc(r.nr)+'</h2><table class="mini"><tbody><tr><td>Datum</td><td>'+esc(fmtDate(r.datum))+' · Geschäftsjahr '+esc(bilGjLabel(r.gj))+'</td></tr><tr><td>Text</td><td>'+esc(r.text||'')+'</td></tr>'+
     (r.beleg?'<tr><td>Beleg / Referenz</td><td>'+esc(r.beleg)+'</td></tr>':'')+'<tr><td>Erfasst</td><td>'+esc(fmtStamp(r.createdAt))+(r.by?' · '+esc(r.by):'')+'</td></tr>'+
-    (r.mw?'<tr><td>MWST</td><td>'+String(r.mw.satz).replace('.',',')+' % = CHF '+chf(r.mw.betrag)+(r.mw.art==='vst'?' Vorsteuer':' Umsatzsteuer')+'</td></tr>':'')+
+    (r.mw?'<tr><td>MWST</td><td>'+String(r.mw.satz).replace('.',DZ())+' % = CHF '+chf(r.mw.betrag)+(r.mw.art==='vst'?' Vorsteuer':' Umsatzsteuer')+'</td></tr>':'')+
     (orig?'<tr><td>Storno zu</td><td>'+esc(orig.nr)+(r.storno.grund?' · '+esc(r.storno.grund):'')+'</td></tr>':'')+
     (korr?'<tr><td>Korrigiert aus</td><td>'+esc(korr.nr)+'</td></tr>':'')+
     (st?'<tr><td>Storniert</td><td><b>Ja</b>, durch '+esc(st.nr)+' am '+esc(fmtDate(st.datum))+'</td></tr>':'')+'</tbody></table>'+

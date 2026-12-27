@@ -1,6 +1,6 @@
-DAVID’S APP 2.36.0 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.37.0 – AUSFÜHRLICHE ANLEITUNG
 ========================================
-Stand: 27. Dezember 2026
+Stand: 28. Dezember 2026
 
 Inhalt
   1.  Was ist David’s APP? Für wen ist sie?
@@ -333,6 +333,15 @@ legen.
   • Zeile unter dem Firmennamen (ab 2.36): Admin › Bilanz & Firma ›
     Firma. Sie steht auf allen Dokumenten und in der
     E-Mail-Signatur. Leer lassen, wenn dort nichts stehen soll.
+  • Anderes Land (ab 2.37): Fehlt das eigene Land in der Liste, am
+    Ende «Anderes Land» wählen. Dann gelten keine Länderregeln;
+    Steuersatz und Währung trägt die Firma selber ein, und
+    Telefonnummern bleiben, wie sie getippt sind.
+  • Zahlen schreiben (ab 2.37): Admin › Sprache & Währung. Die App
+    schreibt Beträge, wie es im Land üblich ist (60,375.53 oder
+    60.375,53 oder 60 375,53; Schweiz 60'375.53), in der App und
+    auf neuen Dokumenten. Beim Tippen gilt das Tausenderzeichen des
+    Landes: «1,500» ist in Nigeria 1500.
   • Online bezahlen und Kryptowährung (ab 2.26, freiwillig): gleich
     unter der IBAN. Zahlungslink, z. B. von Stripe, PayPal, SumUp
     oder Payrexx; Platzhalter {betrag}, {waehrung}, {rechnung} und
@@ -829,7 +838,9 @@ Weitere Funktionen
     (camt.053 oder camt.054) einlesen. Zuordnung über die Referenz
     oder die Rechnungsnummer, auch bei Teilrechnungen, Vorauszahlung
     und geteilten Rechnungen. Jede Übernahme lässt sich rückgängig
-    machen.
+    machen. Zahlt ein Kunde nach der Mahnung auch Mahngebühr und
+    Verzugszins (ab 2.37), passt der Betrag ebenfalls; für Gebühr
+    und Zins schlägt die Buchhaltung eine eigene Buchung vor.
   • Umsatz und MWST: Admin › Bilanz & Firma.
   • MWST-Abrechnung als Datei (ab 2.33, Firmen in der Schweiz): auf
     derselben Seite. Quartal, Halbjahr oder Jahr wählen und

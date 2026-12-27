@@ -311,7 +311,7 @@ function mwLeg(){return settings().preiseInkl?'inkl':'exkl'}
 function mwOf(p){return p&&MW_SHORT[p.mw]?p.mw:mwLeg()}
 function mwRate(){var r=+settings().mwst;return isFinite(r)?r:0}
 function r2(n){n=+n||0;var r=Math.round(parseFloat((Math.abs(n)*100).toPrecision(12)))/100;return n<0&&r>0?-r:r}
-function rateTxt(r,en){return String(r).replace('.',en?'.':',')}
+function rateTxt(r,en){return String(r).replace('.',en?'.':DZ())}
 /* Beträge immer abgerundet: Stückpreis netto auf den Rappen, Betrag = Menge × Stückpreis, MWST = Rest bei Preisen inkl. MWST */
 function posCalc(p,rate){
   var r=(rate==null?mwRate():rate)/100,pr=r2(num(p.preis)),mg=num(p.menge),m=mwOf(p);
@@ -340,8 +340,8 @@ function totals(re,rateOv){
 /* Summenblock in der App (KV, Erste Übersicht, Rechnung, Bestellung) */
 function totHTML(t,o){o=o||{};var h=o.pre||'';
   if(t.rabatt>0.004)h+='<span>Zwischensumme</span><b>'+chf(t.netto)+'</b><span>Rabatt</span><b>– '+chf(t.rabatt)+'</b>';
-  if(t.hasP||!t.hasL){h+='<span>Nettopreis Geräte und Material</span><b>'+chf(t.exkl)+'</b>';if(t.aufschlag>0.004)h+='<span>Materialaufschlag '+String(t.aufschlagPct).replace('.',',')+' %</span><b>'+chf(t.aufschlag)+'</b><span>Geräte und Material inkl. Aufschlag</span><b>'+chf(t.matTot)+'</b>';h+='<span>MWST '+rateTxt(t.rate)+' % auf Geräte und Material</span><b>'+chf(t.mwst)+'</b>'}
-  if(t.rabArb>0.004)h+='<span>Rabatt auf Arbeit '+String(t.rabPct).replace('.',',')+' %</span><b>– '+chf(t.rabArb)+'</b>';
+  if(t.hasP||!t.hasL){h+='<span>Nettopreis Geräte und Material</span><b>'+chf(t.exkl)+'</b>';if(t.aufschlag>0.004)h+='<span>Materialaufschlag '+String(t.aufschlagPct).replace('.',DZ())+' %</span><b>'+chf(t.aufschlag)+'</b><span>Geräte und Material inkl. Aufschlag</span><b>'+chf(t.matTot)+'</b>';h+='<span>MWST '+rateTxt(t.rate)+' % auf Geräte und Material</span><b>'+chf(t.mwst)+'</b>'}
+  if(t.rabArb>0.004)h+='<span>Rabatt auf Arbeit '+String(t.rabPct).replace('.',DZ())+' %</span><b>– '+chf(t.rabArb)+'</b>';
   if(t.hasL)h+='<span>Leistungen <i>(inkl. MWST)</i></span><b>'+chf(t.leist)+'</b>';
   if(Math.abs(t.rundung||0)>0.001)h+='<span>Rundung</span><b>'+(t.rundung<0?'– ':'')+chf(Math.abs(t.rundung))+'</b>';
   h+='<span class="big">'+esc(o.label||'Total')+'</span><b class="big">CHF '+chf(t.total)+'</b>';

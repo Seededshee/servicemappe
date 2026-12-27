@@ -61,7 +61,7 @@ var LAND_SPR={TH:['th','en'],JP:['ja','en'],MK:['mk','en'],SI:['sl','en'],SK:['s
  SD:['ar','en'],MR:['ar','fr'],PS:['ar','en'],QA:['ar','en'],KW:['ar','en'],IQ:['ar','en'],SY:['ar','en'],YE:['ar','en']};
 function landSprHint(cur){var L=LAND_SPR[cur];if(!L)return '';var n=L.filter(function(c){return typeof LANGNAME!=='undefined'&&LANGNAME[c]}).map(function(c){return LANGNAME[c]});return n.length?'<span class="fhint" style="display:block;margin-top:4px">'+esc('Landessprachen für Dokumente: ')+'<span class="notr">'+esc(n.join(', '))+'</span></span>':''}
 function landSelectHTML(){var cur=LAND(),loc=uiLang()||'de',dn=null,ad=isAdmin();try{dn=typeof dnRegionObj==='function'?dnRegionObj(loc):new Intl.DisplayNames([loc==='de'?'de-CH':loc],{type:'region'})}catch(e){}
-  var L=TEL_CC.map(function(x){var nm=x[0];try{if(dn)nm=dn.of(x[0])}catch(e){}return [x[0],nm]}).sort(function(a,b){return a[0]==='CH'?-1:b[0]==='CH'?1:a[1].localeCompare(b[1],loc)});
+  var L=TEL_CC.map(function(x){var nm=x[0];try{if(dn)nm=dn.of(x[0])}catch(e){}return [x[0],nm]}).sort(function(a,b){return a[0]==='CH'?-1:b[0]==='CH'?1:a[1].localeCompare(b[1],loc)}).concat([[LAND_X,landXName(loc)]]);
   var pf=LAND_PFLICHT[cur],ch=cur==='CH'||cur==='LI';
   return '<label class="fld"><span class="lab">Land der Firma</span><select data-sprw="land" class="notr"'+(ad?'':' disabled')+'>'+L.map(function(x){return '<option value="'+x[0]+'"'+(cur===x[0]?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')+'</select>'+
     '<span class="fhint">'+(ch?'Mahnungen mit Schweizer Rechtshinweis (OR, SchKG, Verzugszins 5 %).':'Mahnungen mit neutralem Rechtshinweis, ohne Schweizer Gesetzesartikel.')+'</span>'+landSprHint(cur)+
@@ -72,7 +72,7 @@ sprCardHTML=function(){var h=sprCardHTMLV293.apply(this,arguments),k='<label cla
 document.addEventListener('change',function(ev){var t=ev.target;if(!t||!t.dataset||!isAdmin())return;var w=t.dataset.sprw;
   if(w==='land'){var s=settings(),alt=landOf(s);s.land=t.value;
     /* Ländervorwahl mitziehen, solange sie noch zum bisherigen Land passt */
-    try{var cc=null;TEL_CC.forEach(function(x){if(!cc&&x[0]===t.value)cc=x[1]});var acc=null;TEL_CC.forEach(function(x){if(!acc&&x[0]===alt)acc=x[1]});if(cc&&(!s.telcc||s.telcc===acc))s.telcc=cc}catch(e){}
+    try{var cc=null;TEL_CC.forEach(function(x){if(!cc&&x[0]===t.value)cc=x[1]});var acc=null;TEL_CC.forEach(function(x){if(!acc&&x[0]===alt)acc=x[1]});if(t.value===LAND_X){if(!s.telcc||s.telcc===acc)s.telcc='x'}else if(cc&&(!s.telcc||s.telcc===acc||s.telcc==='x'))s.telcc=cc}catch(e){}
     saveSettings(s);settings();audit('Land der Firma: '+alt+' → '+t.value);toast('Land der Firma gespeichert');stay();return}
   if(w==='verzug'){var v=num(t.value);if(!(isFinite(v)&&v>=0&&v<=30)){toast('Verzugszins: bitte einen Wert zwischen 0 und 30 eintragen');t.value=String(verzugPct());return}
     var s2=settings();s2.verzugPct=r2(v);saveSettings(s2);settings();toast('Verzugszins: '+r2(v)+' %')}});

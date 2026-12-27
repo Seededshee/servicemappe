@@ -64,8 +64,8 @@ document.addEventListener('change',function(ev){var t=ev.target;if(!t||!t.datase
 /* App-Zusammenfassung: Zeilen je Satz */
 var totHTMLV295=totHTML;
 totHTML=function(t,o){var h=totHTMLV295.apply(this,arguments);if(!t||!t.mix)return h;
-  h=h.replace(/<span>MWST [\d,]+ % auf Geräte und Material<\/span><b>[^<]*<\/b>/,function(){return mwHtmlP(t)});
-  h=h.replace(/<span class="tnote">Im Total enthaltene MWST [\d,]+ %<\/span><b class="tnote">[^<]*<\/b>/,function(){return mwHtmlT(t)});return h};
+  h=h.replace(/<span>MWST [\d.,]+ % auf Geräte und Material<\/span><b>[^<]*<\/b>/,function(){return mwHtmlP(t)});
+  h=h.replace(/<span class="tnote">Im Total enthaltene MWST [\d.,]+ %<\/span><b class="tnote">[^<]*<\/b>/,function(){return mwHtmlT(t)});return h};
 /* MWST-Abrechnung: Umsatz und Steuer je Satz */
 var steuerDatenV295=steuerDaten;
 steuerDaten=function(jahr,meth){var o=steuerDatenV295.apply(this,arguments);meth=o.meth;var S={},any=false;

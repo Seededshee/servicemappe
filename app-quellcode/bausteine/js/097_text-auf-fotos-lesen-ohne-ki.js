@@ -157,7 +157,7 @@ function ocrZahl(t){var u=t.replace(/[`´'’_~.,-]+$/,'').replace(/^[`´'’_~]
 async function spLesen(im){var sp=SPE,b=$('#spBetrag'),d=$('#spDatum'),t=$('#spText'),f=$('#spFotos');if(!sp||!b||!d||!t||!f||!buLesbar()||num(b.value)>0)return;
   var h=document.getElementById('spLese'),d0=d.value,da=false;if(h)h.remove();h=document.createElement('p');h.id='spLese';h.className='hint';h.style.margin='6px 0 0';h.innerHTML='<span>Beleg wird gelesen …</span>';f.parentNode.insertBefore(h,f.nextSibling);
   try{var o=await buFotoText(im);if(SPE!==sp||!b.isConnected||!o)return h.remove();
-    if(o.betrag>0&&!(num(b.value)>0)&&(!o.cur||o.cur===bbCur())){b.value=(o.betrag%1?o.betrag.toFixed(2):String(o.betrag)).replace('.',',');da=true}
+    if(o.betrag>0&&!(num(b.value)>0)&&(!o.cur||o.cur===bbCur())){b.value=(o.betrag%1?o.betrag.toFixed(2):String(o.betrag)).replace('.',DZ());da=true}
     if(o.datum&&d.value===d0&&o.datum<=todayISO()&&o.datum!==d0){d.value=o.datum;da=true}if(o.name&&!t.value.trim()){t.value=o.name;da=true}
     if(da)h.innerHTML='<span>Mit der Texterkennung gelesen. Bitte jede Angabe mit dem Beleg vergleichen.</span>';else h.remove()}
   catch(e){if(!e||e.message!=='ende')console.warn('Texterkennung',e);h.remove()}}

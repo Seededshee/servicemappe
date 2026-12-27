@@ -53,7 +53,7 @@ var UI_I18N={};
     function put(v){Object.defineProperty(UI_I18N,l,{value:v,writable:true,configurable:true,enumerable:true})}
     Object.defineProperty(UI_I18N,l,{configurable:true,enumerable:true,
       get:function(){var o={};try{var k=keys(),a=uiUnpack(Z.v[l]);for(var i=0;i<k.length;i++)if(a[i]!=null)o[k[i]]=a[i]}catch(e){try{console.error('UI_I18N '+l,e)}catch(x){}}put(o);return o},
-      set:function(v){put(v)}})})})(⟦gepackt texte/oberflaeche⟧);
+      set:function(v){put(v)}})})})( JSON.parse(LG('ui')));
 var UI_UNSICHER={"en": [], "it": ["erlauben wir uns, Ihnen CHF", "im Geschäft ab oder wir übergeben", "in Rechnung zu stellen. Die Einzelheiten finden Sie auf der folgenden Seite", "offen. Wir bitten Sie, den Betrag bis spätestens", "und ab Fälligkeit einen Verzugszins von 5 % pro Jahr (Art. 104 OR). Dauert der Verzug länger als ein Jahr, verrechnen wir ab dann zusätzlich eine auftragsberücksichtigte Zusatzgebühr für den entstehenden Aufwand. Geht die Zahlung nicht bis zum", "zu überweisen.", "zu überweisen. Die Rechnung mit allen Positionen", "zu überweisen. Ist das nicht möglich, melden Sie sich bitte bei uns, damit wir gemeinsam eine Lösung finden.", "zu überweisen. Ist das nicht möglich, rufen Sie uns bitte an – gemeinsam finden wir eine Lösung.", "zu überweisen. Sollte sich Ihre Zahlung mit dieser E-Mail gekreuzt haben, betrachten Sie sie bitte als gegenstandslos.", "zukommen lassen. Haben Sie dazu Fragen, oder möchten Sie den Auftrag erteilen? Gerne beraten wir Sie persönlich. Rufen Sie uns an unter"], "fr": ["erlauben wir uns, Ihnen CHF", "im Geschäft ab oder wir übergeben", "in Rechnung zu stellen. Die Einzelheiten finden Sie auf der folgenden Seite", "offen. Wir bitten Sie, den Betrag bis spätestens", "und ab Fälligkeit einen Verzugszins von 5 % pro Jahr (Art. 104 OR). Dauert der Verzug länger als ein Jahr, verrechnen wir ab dann zusätzlich eine auftragsberücksichtigte Zusatzgebühr für den entstehenden Aufwand. Geht die Zahlung nicht bis zum", "zu überweisen.", "zu überweisen. Die Rechnung mit allen Positionen", "zu überweisen. Ist das nicht möglich, melden Sie sich bitte bei uns, damit wir gemeinsam eine Lösung finden.", "zu überweisen. Ist das nicht möglich, rufen Sie uns bitte an – gemeinsam finden wir eine Lösung.", "zu überweisen. Sollte sich Ihre Zahlung mit dieser E-Mail gekreuzt haben, betrachten Sie sie bitte als gegenstandslos.", "zukommen lassen. Haben Sie dazu Fragen, oder möchten Sie den Auftrag erteilen? Gerne beraten wir Sie persönlich. Rufen Sie uns an unter"], "ru": [], "fi": [], "hr": [], "tr": [], "es": [], "nl": [], "ha": [], "yo": [], "ig": [], "ar": [], "hi": [], "pl": [], "tl": [], "zh": [], "fa": [], "sv": [], "nb": [], "is": [], "cs": [], "sk": [], "sl": [], "mk": [], "ja": [], "th": [], "af": [], "zu": [], "st": [], "xh": []};
 function uiL(){var l=uiLang();return l&&l!=='de'?l:null}
 function uiDict(l){return UI_I18N[l]||null}
@@ -102,7 +102,7 @@ function uiAnrede(t,l){if(!/^(Frau|Herr|Familie) /.test(t))return null;
 /* Satzzeichen, wie sie in der Sprache üblich sind */
 function uiZeichen(z,l){if(l==='ja'||l==='zh')return {'.':'。',':':'：','!':'！'}[z];if(l==='hi'&&z==='.')return '।';if(l==='th'&&z==='.')return '';return l==='fr'&&z!=='.'?' '+z:z}
 /* 2.33: Nachschlagen mit Zahlen («#» im Wörterbuch) und derselbe Text mit oder ohne Satzzeichen am Schluss */
-function uiLookN(t,l){var r=uiLook(t,l);if(r!=null||!/\d/.test(t))return r;var n=[],k=t.replace(/\d+(?:[.,:'’]\d+)*/g,function(z){n.push(z);return '#'});r=uiLook(k,l);
+function uiLookN(t,l){var r=uiLook(t,l);if(r!=null||!/\d/.test(t))return r;var n=[],k=t.replace(/\d+(?:[.,:'’\u00a0]\d+)*/g,function(z){n.push(z);return '#'});r=uiLook(k,l);
   if(r==null||(r.match(/#/g)||[]).length!==n.length)return null;var i=0;return uiPl(r.replace(/#/g,function(){return n[i++]}),l)}
 function uiZP(t,l){var r,m=/^([\s\S]{3,}[^\s.…:;,!?])([.:!])$/.exec(t);if(m){r=uiLookN(m[1],l);return r==null?null:/[.…:!?。！？।：]$/.test(r)?r:r+uiZeichen(m[2],l)}
   if(/[A-Za-zäöüß\d»“)]$/.test(t)&&/\s/.test(t)){r=uiLookN(t+'.',l);if(r!=null)return r.replace(/\s*[.。।]$/,'')}return null}
@@ -113,7 +113,7 @@ function uiText0(t,l){var r=uiLook(t,l);if(r!=null)return r;
   /* 2.27: «Servicegang 2: Zeiterfassung läuft noch.»: Ist der Teil nach dem Doppelpunkt als Ganzes bekannt, gilt er vor allen Teilersetzungen */
   var md=/^([^:]{2,40}): (.+)$/.exec(t);if(md){var db2=uiLook(md[2],l);if(db2!=null){var da2=uiLook(md[1]+':',l)||uiLook(md[1],l);if(da2==null&&/\d/.test(md[1]))da2=uiText0(md[1],l);
     if(da2!=null){var fd2=/\uff1a$/.test(da2);return da2.replace(/[:\uff1a]$/,'').replace(/\s+$/,'')+(fd2?'\uff1a':l==='fr'?' : ':': ')+db2}}}
-  if(/\d/.test(t)){var nums=t.match(/\d+(?:[.,:'’]\d+)*/g),k=t.replace(/\d+(?:[.,:'’]\d+)*/g,'#');r=uiLook(k,l);
+  if(/\d/.test(t)){var nums=t.match(/\d+(?:[.,:'’\u00a0]\d+)*/g),k=t.replace(/\d+(?:[.,:'’\u00a0]\d+)*/g,'#');r=uiLook(k,l);
     if(r!=null){var i=0;return uiPl(r.replace(/#/g,function(){return nums[i++]||''}),l)}
     var zn=uiZP(t,l);if(zn!=null)return zn;
     var ko=/^(\d{4}) (\D.{3,})$/.exec(t);if(ko){var kn=uiLook(ko[2],l);if(kn!=null)return ko[1]+' '+kn}   /* 2.28: Konto mit Nummer */
@@ -172,7 +172,7 @@ function uiSent(t,l,h,genau){if(t.length<20||!/[.!?]["»“”)]*$/.test(t))retu
     var ks2=uiSentSplit(k2),rs2=uiSentSplit(r2);if(ks2.length!==rs2.length){teil=teil||uiSentTeil(k2,r2,k2t.length-tt.length-1,false);ganz=ganz||r2;continue}return rs2.slice(rs2.length-n).join('').trim()}
   if(teil)return teil;if(ganz&&genau)return null;if(ganz||h)return ganz;
   /* 2.27: derselbe Versuch mit Texten, in denen eine Zahl steht («#» im Wörterbuch) */
-  var RZ=/\d+(?:[.,:'’]\d+)*/g,z=t.match(RZ)||[];if(z.length&&t.indexOf('#')>=0)return null;
+  var RZ=/\d+(?:[.,:'’\u00a0]\d+)*/g,z=t.match(RZ)||[];if(z.length&&t.indexOf('#')>=0)return null;
   var rh=uiSent(t.replace(RZ,'#'),l,1,genau);if(rh==null)return null;if((rh.match(/#/g)||[]).length!==z.length)return null;if(!z.length)return rh;
   var iz=0;return uiPl(rh.replace(/#/g,function(){return z[iz++]}),l)}
 /* Teilsätze: Texte, die aus mehreren Stücken mit Namen oder Zahlen zusammengesetzt sind */

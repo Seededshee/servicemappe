@@ -268,3 +268,9 @@ L = {
 'p12_b2h': 'VERİLERİNİZ',
 'p12_b2': 'Veriler cihazlarınızda kalır. Uygulama bir sağlayıcıda hesap gerektirmez. Senkronizasyon için kendi sunucunuz mümkündür ama gerekli değildir.',
 }
+# 2.37
+L['p5_li']=L['p5_li']+['**IBAN yoksa** (yurt dışında): aynı alana banka ve hesap numarasını yaz; metin faturada aynen görünür. Firma adının altındaki satırı da kendin yazarsın.']
+L['pl_l']=L['pl_l']+' Ülken listede yoksa «{{Anderes Land}}» seç, vergi oranını ve para birimini kendin gir. Uygulama tutarları ülkede alışıldığı gibi yazar (1,234.50 veya 1.234,50); 5 rappene yalnızca İsviçre frangında yuvarlar.'
+L['p10_p4']=L['p10_p4']+' Müşteri ihtardan sonra ihtar ücretini ve gecikme faizini de öderse, uygulama ödemeyi yine tanır.'
+import re as _re
+L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)

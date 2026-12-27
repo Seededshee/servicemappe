@@ -256,7 +256,7 @@ function speseDialog(s,monat){
   openDialog('<h2>'+(neu?'Spese erfassen':'Spese bearbeiten')+'</h2><div class="grid">'+
     '<label class="fld"><span class="lab">Datum</span><input id="spDatum" type="date" value="'+esc(s.datum||todayISO())+'"></label>'+
     '<label class="fld"><span class="lab">Kategorie</span><select id="spKat">'+SP_KAT.map(function(o){return '<option value="'+o[0]+'"'+(s.kategorie===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'+
-    '<label class="fld"><span class="lab">Betrag CHF</span><input id="spBetrag" inputmode="decimal" value="'+esc(s.betrag==null?'':String(s.betrag).replace('.',','))+'"></label>'+
+    '<label class="fld"><span class="lab">Betrag CHF</span><input id="spBetrag" inputmode="decimal" value="'+esc(s.betrag==null?'':String(s.betrag).replace('.',DZ()))+'"></label>'+
     '<label class="fld"><span class="lab">Auftrag (optional)</span><input id="spAuftrag" value="'+esc(s.auftragNr||'')+'" placeholder="z. B. 00012"></label>'+
     '<label class="fld wide"><span class="lab">Beschreibung</span><input id="spText" value="'+esc(s.text||'')+'" placeholder="Wofür? z. B. Ersatzteil, Parkgebühr, Mittagessen"></label></div>'+
     '<div class="fld" style="margin-top:10px"><span class="lab">Fotos der Quittung</span><div id="spFotos" class="spfotos">'+spFotosHTML()+'</div>'+
@@ -373,7 +373,7 @@ function zeDaysAgo(n){var d=new Date();d.setDate(d.getDate()-n);return d.getFull
 function zeEditable(iso){if(isAdmin())return true;if(!isLehrling())return true;return iso>=zeDaysAgo(14)}
 function zeWocheMin(){var v=num(settings().zeitWoche==null?42:settings().zeitWoche);return Math.round((isFinite(v)&&v>0?v:42)*60)}
 function zeSollMin(){var n=zeTage().length;return n?Math.round(zeWocheMin()/n):0}   /* 42 h / Arbeitstage */
-function hDec(min){return (Math.round(min/60*100)/100).toString().replace('.',',')}
+function hDec(min){return (Math.round(min/60*100)/100).toString().replace('.',DZ())}
 function zeTage(){var t=settings().zeitTage,base=(Array.isArray(t)&&t.length)?t:[2,3,4,5,6];var o=base.filter(function(d){return d>=2&&d<=6});return o.length?o:[2,3,4,5,6]}  /* feste Arbeitstage: nur Di–Sa */
 function zeHasEntry(day){return !!(day&&(day.beginn||day.code||day.ende||(day.pausen&&day.pausen.length)||day.bemerkung))}
 function zeFerienJahr(){var v=+settings().zeitFerien;return v>=0?v:25}

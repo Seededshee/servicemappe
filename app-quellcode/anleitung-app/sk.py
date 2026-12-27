@@ -269,3 +269,9 @@ L = {
 'p12_b2h': 'TVOJE ÚDAJE',
 'p12_b2': 'Údaje zostávajú na tvojich zariadeniach. Aplikácia nepotrebuje účet u poskytovateľa. Vlastný server na synchronizáciu je možný, ale nie nutný.',
 }
+# 2.37
+L['p5_li']=L['p5_li']+['**Bez IBAN** (v zahraničí): do toho istého poľa napíš banku a číslo účtu; text bude takto stáť na faktúre. Riadok pod názvom firmy si tiež píšeš sám.']
+L['pl_l']=L['pl_l']+' Ak tvoja krajina chýba, zvoľ «{{Anderes Land}}» a sadzbu dane aj menu zadaj sám. Aplikácia píše sumy tak, ako je v krajine zvykom (1,234.50 alebo 1.234,50); na 5 rappov zaokrúhľuje len vo švajčiarskych frankoch.'
+L['p10_p4']=L['p10_p4']+' Ak zákazník po upomienke zaplatí aj poplatok za upomienku a úrok z omeškania, aplikácia platbu aj tak rozpozná.'
+import re as _re
+L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)

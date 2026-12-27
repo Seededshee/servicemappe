@@ -350,7 +350,7 @@ function buBelegDialog(err){var D=BU.D,mehr=D.L.length>1,cur=bbCur(),dop=buSchon
   if(D.ohneMw)h+='<div class="note" style="margin:0 0 10px">Kein MWST-Satz gefunden. Bitte vom Beleg übernehmen.</div>';
   if(D.weitere&&D.weitere.length)h+='<div class="note" style="margin:0 0 10px">'+(D.weitere.length===1?'In dieser Datei ist noch eine weitere Rechnung oder Rate. Sie kommt nach dem Buchen.':'In dieser Datei sind noch '+D.weitere.length+' weitere Rechnungen oder Raten. Sie kommen nach dem Buchen.')+'</div>';
   if((BU.reihe||[]).length)h+='<p class="hint" style="margin:0 0 10px">'+(BU.reihe.length===1?'Danach kommt noch eine Datei.':'Danach kommen noch '+BU.reihe.length+' Dateien.')+'</p>';
-  if(D.skonto)h+='<div class="note" style="margin:0 0 10px">'+esc(String(D.skonto.p).replace('.',',')+' % Skonto bei Zahlung bis '+fmtDate(D.skonto.bis)+'.')+'</div>';
+  if(D.skonto)h+='<div class="note" style="margin:0 0 10px">'+esc(String(D.skonto.p).replace('.',DZ())+' % Skonto bei Zahlung bis '+fmtDate(D.skonto.bis)+'.')+'</div>';
   if(bild&&typeof kiAn==='function'&&kiAn()&&D.art!=='xml')h+='<div class="actions" style="margin:0 0 12px"><button type="button" class="btn" data-act="bb-ki">'+(D.art==='ki'?'Nochmals mit KI lesen':'Mit KI lesen')+'</button></div>';
   h+='<div class="grid bilg"><label class="fld wide"><span class="lab">Lieferant oder Geschäft</span><input id="bbName" maxlength="90" value="'+esc(D.name)+'" autocomplete="off"></label>'+
     '<label class="fld"><span class="lab">Datum</span><input type="date" id="bbDat" value="'+esc(D.datum)+'"></label><label class="fld"><span class="lab">Rechnungs-Nr. (optional)</span><input id="bbNr" maxlength="40" value="'+esc(D.nr)+'" autocomplete="off"></label></div>';
@@ -362,7 +362,7 @@ function buBelegDialog(err){var D=BU.D,mehr=D.L.length>1,cur=bbCur(),dop=buSchon
     (D.bez==='offen'?'<label class="fld"><span class="lab">Zahlbar bis</span><input type="date" id="bbFael" value="'+esc(D.fael)+'"></label>':'')+'</div>'+
     '<p class="err" id="bbErr" role="alert">'+esc(err||'')+'</p><div class="foot">'+((D.weitere&&D.weitere.length)||(BU.reihe||[]).length?'<button class="btn" data-act="bb-skip">Überspringen</button>':'<button class="btn" data-act="dlg-close">Abbrechen</button>')+'<button class="btn primary" data-act="bb-ok">Buchen</button></div>';
   openDialog(h,{wide:true})}
-function bbMwOpts(v){var S=bilMwSaetze().slice();v=+v||0;if(v&&S.indexOf(v)<0)S.push(v);return '<option value="0">keine</option>'+S.map(function(r){return '<option value="'+r+'"'+(r===v?' selected':'')+'>'+String(r).replace('.',',')+' %</option>'}).join('')}
+function bbMwOpts(v){var S=bilMwSaetze().slice();v=+v||0;if(v&&S.indexOf(v)<0)S.push(v);return '<option value="0">keine</option>'+S.map(function(r){return '<option value="'+r+'"'+(r===v?' selected':'')+'>'+String(r).replace('.',DZ())+' %</option>'}).join('')}
 function buBelegStand(){var D=BU.D,v=function(id){var e=$('#'+id);return e?e.value:null};if(!D||!$('#bbName'))return D;D.name=v('bbName').trim();D.nr=v('bbNr').trim();D.datum=v('bbDat');D.bez=v('bbBez');if(v('bbFael')!=null)D.fael=v('bbFael');
   $$('[data-bb]').forEach(function(x){var l=D.L[+x.dataset.i];if(!l)return;var f=x.dataset.bb;l[f]=f==='mw'?+x.value||0:x.value});return D}
 /* gleicher Lieferant mit gleicher Nummer oder Referenz schon gebucht? */

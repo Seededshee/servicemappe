@@ -144,7 +144,7 @@ buildServiceAuftragPdf=async function(inp){
     if(r.mat){var mt=clean(r.mat),ms=8.5,mwid=M2-M1-9;while(ms>7&&hv.widthOfTextAtSize(mt,ms)>mwid)ms=Math.round((ms-0.25)*100)/100;
       if(hv.widthOfTextAtSize(mt,ms)<=mwid)pg.drawText(mt,{x:M1+5,y:H-base,size:ms,font:hv,color:VAL});else TW(mt,M1+5,bt+8,mwid,2,{s:7.2,min:6,c:VAL,lh:7.8})}if(r.preis)T(r.preis,R-4,base,{s:8.5,c:VAL,right:1,fit:M2-M1})});
   if(beiblatt)T('Weitere '+(FR.length-15)+' Positionen: Beiblatt Seite 3',M1+5,RT+15*RH+RH-6,{s:8,c:GREY,fit:M2-M1-9});
-  SA_WS.forEach(function(w,i){var base=RT+(16+i)*RH+RH-6,mw2=(M.ws||[])[i]||{};T('m',M1-5,base,{s:8.5,c:GREY,right:1});if(mw2.anz)T(String(mw2.anz).replace('.',','),M1-14,base,{s:9,c:VAL,right:1,fit:28});T(w[1],M1+5,base,{s:9});if(mw2.preis)T(mw2.preis,R-4,base,{s:8.5,c:VAL,right:1})});
+  SA_WS.forEach(function(w,i){var base=RT+(16+i)*RH+RH-6,mw2=(M.ws||[])[i]||{};T('m',M1-5,base,{s:8.5,c:GREY,right:1});if(mw2.anz)T(String(mw2.anz).replace('.',DZ()),M1-14,base,{s:9,c:VAL,right:1,fit:28});T(w[1],M1+5,base,{s:9});if(mw2.preis)T(mw2.preis,R-4,base,{s:8.5,c:VAL,right:1})});
   (function(){var base=RT+19*RH+RH-6,kl=M.klein||{};box(M0+(M1-M0)/2-4.25,base,!!kl.x);T('Kleinmaterial',M1+5,base,{s:9});if(kl.preis)T(kl.preis,R-4,base,{s:8.5,c:VAL,right:1})})();
   /* Abschluss: Fertiggestellt, Folgetermin, Grund */
   y=RT+NR*RH+24;sect('Abschluss',L,R,y);y+=12;
@@ -387,7 +387,7 @@ var CW_ARTEN={
 function cwArt(inp){if(!inp||inp.tagName!=='INPUT'||inp.type!=='file')return '';if(inp.dataset.capArt)return inp.dataset.capArt;
   var id=inp.id;if(id==='updBk'||id==='rrFile')return 'rettung';if(id==='updEx'||id==='importFile')return 'sicherung';if(id==='qrsFileInput')return 'abgleich';return ''}
 function cwAktiv(){try{return capNativ()&&capHat('Filesystem')}catch(e){return false}}
-function cwGroesse(n){n=+n||0;return n<1024?n+' B':n<1048576?Math.round(n/1024)+' KB':(n/1048576).toFixed(1).replace('.',',')+' MB'}
+function cwGroesse(n){n=+n||0;return n<1024?n+' B':n<1048576?Math.round(n/1024)+' KB':(n/1048576).toFixed(1).replace('.',DZ())+' MB'}
 function cwZu(){var w=document.getElementById('capWahl');if(w)w.remove();CW.inp=null;CW.files=[];CW.sel={}}
 async function cwListe(re){var r=await capRufen('Filesystem','readdir',{path:CAP_ORDNER,directory:'DOCUMENTS'}),a=(r&&r.files)||[];
   return a.map(function(f){return typeof f==='string'?{name:f,mtime:0,size:0}:{name:String(f.name||''),mtime:+f.mtime||+f.ctime||0,size:+f.size||0,type:f.type}})

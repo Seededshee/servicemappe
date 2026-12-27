@@ -269,3 +269,9 @@ L = {
 'p12_b2h': 'TUS DATOS',
 'p12_b2': 'Los datos se quedan en tus dispositivos. La app no necesita cuenta en ningún proveedor. Un servidor propio para sincronizar es posible, pero no necesario.',
 }
+# 2.37
+L['p5_li']=L['p5_li']+['**Sin IBAN** (en el extranjero): en el mismo campo escribe el banco y el número de cuenta; el texto aparece tal cual en la factura. La línea bajo el nombre de la empresa también la escribes tú.']
+L['pl_l']=L['pl_l']+' Si falta tu país, elige «{{Anderes Land}}» e introduce tú el tipo de impuesto y la moneda. La app escribe los importes como se acostumbra en el país (1,234.50 o 1.234,50); solo redondea a 5 céntimos en francos suizos.'
+L['p10_p4']=L['p10_p4']+' Si tras un recordatorio el cliente paga también los gastos de reclamación y el interés de demora, la app reconoce el pago igualmente.'
+import re as _re
+L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)

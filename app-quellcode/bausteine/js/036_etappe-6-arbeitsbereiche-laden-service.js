@@ -216,7 +216,7 @@ document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closes
 
 /* ---------- Lagerliste und Etiketten: auch die Artikel aus der Bestellung ---------- */
 function gListeMitBestellung(a){var L=vgList(a).slice();gbRows(a).forEach(function(r,j){if(!rowVoll(r)||rowLinked(a,r))return;var m=num(r.menge||'1')||1;
-  L.push({id:'b'+j,name:(m>1?String(r.menge).replace('.',',')+' × ':'')+r.text,artnr:r.artnr||'',sn:r.sn||'',lagerplatz:r.lagerplatz||'',st:rowSt(a,r),bem:'Bestellung'})});return L}
+  L.push({id:'b'+j,name:(m>1?String(r.menge).replace('.',DZ())+' × ':'')+r.text,artnr:r.artnr||'',sn:r.sn||'',lagerplatz:r.lagerplatz||'',st:rowSt(a,r),bem:'Bestellung'})});return L}
 var vgListePdfV139=vgListePdf;
 vgListePdf=function(a){return vgListePdfV139.call(this,a?Object.assign({},a,{geraete:gListeMitBestellung(a)}):a)};
 var vgEtikPdfV139=vgEtikPdf;
@@ -230,7 +230,7 @@ pakInnerHTML=function(p){var h=pakInnerHTMLV139.apply(this,arguments);if(zeigtPr
   return h.replace(/<label class="fld"><span class="lab">Versandkosten CHF<\/span>[\s\S]*?<\/label>/,'').replace(/<label class="chkrow"><input type="checkbox" data-pakc="verrechnen"[\s\S]*?<\/label>/,'').replace(/<p class="hint" id="pakInfo"[\s\S]*?<\/p>/,'')};
 var liefCardHTMLV139=liefCardHTML;
 liefCardHTML=function(a,kurz){var h=liefCardHTMLV139.apply(this,arguments);if(zeigtPreise()||!h)return h;
-  return h.replace(/<span>Versandkosten<\/span><b>[\s\S]*?<\/b>/,'').replace(/ · (CHF [0-9'’.,]+|Kosten offen|keine Versandkosten \([^)]*\))/,'').replace(/<p class="hint" id="lfInfo"[\s\S]*?<\/p>/,'')};
+  return h.replace(/<span>Versandkosten<\/span><b>[\s\S]*?<\/b>/,'').replace(/ · (CHF [0-9'’.,\u00a0]+|Kosten offen|keine Versandkosten \([^)]*\))/,'').replace(/<p class="hint" id="lfInfo"[\s\S]*?<\/p>/,'')};
 
 /* ---------- «Anfrage» ist ein Status, keine Art mehr: Art heisst «noch offen» ---------- */
 ART.anfrage='Auftrag';ART_KURZ.anfrage='Auftrag';
@@ -298,7 +298,7 @@ katPick=function(id){if(KP&&KP.target&&KP.target.kind==='kgeraet'){var k=rec(KP.
 
 /* ---------- Kundenseite: Adressen, Geräte, Schemas ---------- */
 function kdDateien(k){return k?recs('kdatei').filter(function(f){return f.kundeId===k.id}).sort(function(x,y){return (y.at||0)-(x.at||0)}):[]}
-function kdGroesse(n){return n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round((n||0)/1024))+' KB'}
+function kdGroesse(n){return n>=1048576?(n/1048576).toFixed(1).replace('.',DZ())+' MB':Math.max(1,Math.round((n||0)/1024))+' KB'}
 function kAdrCardHTML(k){var L=Array.isArray(k.adressen)?k.adressen:[];
   return '<div class="card kadr" id="kAdrCard"><h2>Adressen <span class="cnt">'+(L.length+1)+'</span></h2><p class="hint" style="margin:0 0 8px">Weitere Adressen, z. B. ein Zweitwohnsitz.'+qh('Hauptadresse aus den Kundendaten. Weitere, zum Beispiel ein Zweitwohnsitz, für Aufträge, Geräte und Schemas.')+'</p>'+
     '<div class="kadrrow haupt"><b>Hauptadresse</b><span>'+esc(adrZeile(kAdrById(k,''))||'noch keine')+'</span></div>'+
@@ -350,8 +350,7 @@ document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closes
   if(act==='kd-up'){var fi=document.getElementById('kdFile')||document.getElementById('kdFileA');if(fi)fi.click();return}
   if(act==='kd-del'){var f2=rec(b.dataset.id);if(!f2||!pDelete())return;confirmDialog('Datei löschen?','«'+esc(f2.name||'Datei')+'» wird auf allen Geräten entfernt.','Löschen',function(){delRec(f2);if(S.view==='kunde')kRefresh();else stay()},true);return}
   if(act==='kadr-add'){k.adressen=(Array.isArray(k.adressen)?k.adressen:[]).concat([{id:newId(),bez:'Zweitwohnsitz',strasse:'',plz:'',ort:''}]);touch(k,{now:true});kRefresh();return}
-  if(act==='kadr-del'){var L=k.adressen||[],x=L[+b.dataset.i];if(!x)return;confirmDialog('Adresse entfernen?','«'+esc(x.bez||'Adresse')+'» wird entfernt. Geräte und Schemas dort zeigen danach auf die Hauptadresse.','Entfernen',function(){k.adressen=L.filter(function(y){return y!==x});kGeraete(k).forEach(function(d){if(d.adr===x.id)d.adr=''});
-      kdDateien(k).forEach(function(f){if(f.adr===x.id){f.adr='';touch(f)}});recs('auftrag').forEach(function(o){if(o.kundeId===k.id&&o.adr===x.id){o.adr='';touch(o)}});touch(k,{now:true});kRefresh()},true);return}
+  if(act==='kadr-del'){var L=k.adressen||[],x=L[+b.dataset.i];if(!x)return;confirmDialog('Adresse entfernen?','«'+esc(x.bez||'Adresse')+'» wird entfernt. Geräte und Schemas dort zeigen danach auf die Hauptadresse.','Entfernen',function(){var kk=rec(k.id)||k;kk.adressen=(kk.adressen||[]).filter(function(y){return x.id?y.id!==x.id:y!==x});kGeraete(kk).forEach(function(d){if(d.adr===x.id)d.adr=''}); kdDateien(kk).forEach(function(f){if(f.adr===x.id){f.adr='';touch(f)}});recs('auftrag').forEach(function(o){if(o.kundeId===kk.id&&o.adr===x.id){o.adr='';touch(o)}});touch(kk,{now:true});kRefresh()},true);return}
   if(act==='kg-kat'){katalogDialog({kind:'kgeraet',kid:k.id});return}
   if(act==='kg-frei'){k.geraete=kGeraete(k).concat([{id:newId(),name:'',frei:1,sn:'',adr:'',raum:'',bem:'',seit:'',at:Date.now(),by:userName()}]);touch(k,{now:true});kRefresh();return}
   if(act==='kg-del'){var d=kGeraete(k).filter(function(y){return y.id===b.dataset.id})[0];if(!d)return;confirmDialog('Gerät entfernen?','«'+esc(d.name||'Gerät')+'» verschwindet aus der Liste des Kunden. In den Aufträgen bleibt es.','Entfernen',function(){

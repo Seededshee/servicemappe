@@ -855,7 +855,7 @@ async def ausland(neu):
       document.querySelector('#scrim [data-act="fd-ok"]').click();await new Promise(r=>setTimeout(r,700));o.offen=!!document.querySelector('#scrim [data-fd="firma"]');var s=settings();s.waehrung='NGN';saveSettings(s);CURC.v=null;CURC.at=0;
       o.st=[s.iban,s.firmaZeile,LAND(),CUR()];
       var ku=newRec('kunde',{anrede:'Herr',vorname:'Chidi',nachname:'Okafor',strasse:'Allen Avenue 5',plz:'100271',ort:'Ikeja',sprache:'en'}),au=newRec('auftrag',{nr:'88201',kundeId:ku.id,art:'reparatur',status:'abgeschlossen',docs:[],rechnung:{nr:'R-88201',datum:todayISO(),status:'entwurf',positionen:[{text:'Power supply',menge:1,einheit:'Stk.',preis:1500.03,mw:'exkl'}],zahlungen:[]}});touch(au,{now:true});S.id=au.id;
-      var d=makeDoc(au,'rechnung',null,{stufe:0}),alt=JSON.parse(JSON.stringify(d));delete alt.snap.r5;o.pdf=await TXT(await docBytes(d));o.pdfAlt=await TXT(await docBytes(alt));o.r5=[d.snap.r5,R5ALT,totals(au.rechnung).total];
+      var d=makeDoc(au,'rechnung',null,{stufe:0}),alt=JSON.parse(JSON.stringify(d));delete alt.snap.r5;delete alt.snap.zs;o.pdf=await TXT(await docBytes(d));o.pdfAlt=await TXT(await docBytes(alt));o.r5=[d.snap.r5,R5ALT,totals(au.rechnung).total];
       var ubl='';try{sbParts(au).forEach(p=>{var u=sbUbl(au,p);ubl+=typeof u==='string'?u:(u.xml||JSON.stringify(u))})}catch(x){ubl='F '+x.message}o.ubl=/GTBANK/i.test(ubl)&&/PayeeFinancialAccount/.test(ubl);
       go('auftrag',{id:au.id,asec:'rech'});await new Promise(r=>setTimeout(r,800));var app=document.querySelector('#app');o.hin=[].slice.call(app.querySelectorAll('p.hint')).map(p=>p.textContent).filter(t=>/QR-Zahlteil/.test(t)).length;o.dl=[].slice.call(app.querySelectorAll('td[data-l]')).map(e=>e.getAttribute('data-l')).filter(t=>/CHF|NGN/.test(t));
       closeDialog();S.stack=[];S.view='home';S.tab='admin';S.admDir='fin';S.admSub='firma';render();await new Promise(r=>setTimeout(r,500));o.feld=!!document.querySelector('#app [data-set="firmaZeile"]');
@@ -863,8 +863,8 @@ async def ausland(neu):
       var s2=settings();s2.firmaZeile=DEFAULT_SETTINGS.firmaZeile;saveSettings(s2);o.heil=[zeileHeilen()];lsSet('davidsapp.uilang','en');uiRefresh();o.heil.push(zeileHeilen(),settings().firmaZeile);lsSet('davidsapp.uilang','de');uiRefresh();return o}""")
     soll(z['frei'] == [True, True, False, False, False, False], 'Freier Text gilt nur im Ausland und nie für eine (halb getippte) IBAN %s' % z['frei'])
     soll(z['lab'] == 'IBAN oder Bankverbindung (für Zahlungen)' and not z['offen'] and z['st'] == ['GTBank, Acct 0123456789', '', 'NG', 'NGN'], 'Firma in Nigeria: Bankverbindung als Text gespeichert, keine Vorgabe-Zeile unter dem Namen %s' % z['st'])
-    soll("Total NGN 1'612.53" in z['pdf'] and '– 0.03' not in z['pdf'] and 'GTBank, Acct 0123456789.' in z['pdf'] and 'IBAN' not in z['pdf'] and 'Verkauf' not in z['pdf'], 'Rechnung in Naira: genaues Total, Bankverbindung wie eingetragen %s' % z['pdf'][-200:])
-    soll("Total NGN 1'612.50" in z['pdfAlt'] and '– 0.03' in z['pdfAlt'] and z['r5'] == [0, 0, 1612.53], 'Ein Dokument von vor dem Update sieht aus wie damals (auf 0.05 gerundet) %s' % z['r5'])
+    soll("Total NGN 1,612.53" in z['pdf'] and '– 0.03' not in z['pdf'] and 'GTBank, Acct 0123456789.' in z['pdf'] and 'IBAN' not in z['pdf'] and 'Verkauf' not in z['pdf'], 'Rechnung in Naira: genaues Total, Bankverbindung wie eingetragen %s' % z['pdf'][-200:])
+    soll("Total NGN 1'612.50" in z['pdfAlt'] and '– 0.03' in z['pdfAlt'] and z['r5'] == [0, 0, 1612.53], 'Ein Dokument von vor dem Update sieht aus wie damals (auf 0.05 gerundet, Schweizer Schreibweise) %s' % z['r5'])
     soll(not z['ubl'] and z['hin'] == 0 and z['dl'] and all('NGN' in x for x in z['dl']), 'E-Rechnung ohne Text als Konto, kein Hinweis auf den QR-Zahlteil, «Preis NGN» am Handy %s' % z['dl'][:2])
     soll(z['feld'] and 'Phone & Laptop Repairs' in z['sig'] and 'Phone & Laptop Repairs' in z['pdf2'], 'Zeile unter dem Firmennamen: Feld unter Admin › Firma, steht auf Rechnung und in der E-Mail-Signatur')
     soll(z['heil'] == [0, 1, ''], 'Die deutsche Vorgabe-Zeile verschwindet im Ausland von selbst, sobald die App nicht deutsch eingestellt ist %s' % z['heil'])
@@ -895,7 +895,90 @@ async def ausland(neu):
     soll(not g.fehler, 'keine Programmfehler %s' % g.fehler[:2])
 
 
-PRUEFUNGEN = [namen, rechnung, briefe, mahnungen, doppelt, allein, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, viel_auf_einmal, zusammenfuehren, kunde_loeschen, geld_abschluss, ausland, sicher_speichern, zweite_kopie, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, betraege, fremde_namen, mwst_datei, boese_eingaben]
+async def landesart(neu):
+    'Anderes Land, Zahlen nach Landesart, Fenster mit «Speichern» bei zwei Geräten, gemahnte Zahlung aus der Bankdatei, schmale Bildschirme, schneller Start'
+    g = await neu(); await g.firma_gruenden()
+    TXT = "const TXT=async b=>{let x='';const lib=await PDFV.load();const doc=await lib.getDocument({data:b.slice()}).promise;for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p),tc=await pg.getTextContent();x+=tc.items.map(q=>q.str).join(' ')+' ¶ '}return x.replace(/\\s+/g,' ')};"
+    # 1. Zahlen nach Landesart und getippte Zahlen
+    z = await g.js("""()=>{var o={},setz=function(l,c,st){var s=settings();s.land=l;s.waehrung=c;if(st)s.zahlStil=st;else delete s.zahlStil;saveSettings(s);CURC.v=null;CURC.at=0},zeig=function(){return [zahlStilFirma(),chf(60375.53),rateTxt(7.5),String(1.5).replace('.',DZ())]};
+      setz('CH','CHF');o.ch=zeig();setz('NG','NGN');o.ng=zeig();setz('DE','EUR');o.de=zeig();setz('FR','EUR');o.fr=zeig();setz('JP','JPY');o.jp=chf(1234567);setz('CH','CHF','a');o.hand=zeig();setz('CH','CHF');
+      o.tipp=[zahlTipp('1,500','a'),zahlTipp('12,500.75','a'),zahlTipp('1,5','a'),zahlTipp('0,125','a'),zahlTipp('1.500','b'),zahlTipp('1.500,5','b'),zahlTipp('12.50','b'),zahlTipp('1.500','d'),zahlTipp('1,500','c')];
+      o.lesen=[num("1'234.50"),num('1,234.50'),num('1.234,50'),num('1\\u00a0234,50'),num('7,5'),num('7.5')];return o}""")
+    soll(z['ch'] in (['d', "60'375.53", '7,5', '1,5'], ['d', '60’375.53', '7,5', '1,5']), 'Schweiz: Zahlen wie bisher %s' % z['ch'])
+    soll(z['ng'] == ['a', '60,375.53', '7.5', '1.5'] and z['de'] == ['b', '60.375,53', '7,5', '1,5'] and z['fr'] == ['c', '60\u00a0375,53', '7,5', '1,5'] and z['jp'] == '1,234,567', 'Nigeria 60,375.53 · Deutschland 60.375,53 · Frankreich 60 375,53 · Japan 1,234,567')
+    soll(z['hand'][:2] == ['a', '60,375.53'], 'Die Schreibweise lässt sich unter «Sprache und Währung» von Hand umstellen')
+    soll(z['tipp'] == ['1500', '12500.75', '1,5', '0,125', '1500', '1500,5', '12.50', '1.500', '1,500'], 'Getippt: Das Tausenderzeichen des Landes wird erkannt, alles andere bleibt %s' % z['tipp'])
+    soll(z['lesen'] == [1234.5, 1234.5, 1234.5, 1234.5, 7.5, 7.5], 'Jede Schreibweise wird richtig gelesen %s' % z['lesen'])
+    # 2. Anderes Land: Vorschlag beim ersten Start, Firma, Telefon, Rechnung
+    z = await g.js("async()=>{" + TXT + """var o={},als=function(l){Object.defineProperty(navigator,'language',{get:function(){return l},configurable:true});var f=fdNeu();return [f.land,f.satz]};
+      var s9=settings();delete s9.land;delete s9.zahlStil;saveSettings(s9);
+      o.vor=[als('en-UG'),als('fr-SN'),als('en-KE'),als('en-NG'),als('de-CH')];als('en-UG');FD=fdNeu();firmaDialog();await new Promise(r=>setTimeout(r,300));
+      var O=[].slice.call(document.querySelectorAll('#scrim [data-fd="land"] option'));o.liste=[O.length,O[O.length-1].value,O[O.length-1].textContent,document.querySelector('#scrim [data-fd="land"]').value];
+      var F={firma:'Kato Electrics',strasse:'Kampala Road',nr:'14',plz:'',ort:'Kampala',telefon:'0772 123456',iban:'Stanbic Bank, A/C 9030012345678',satz:'18'};for(var k in F){var e=document.querySelector('#scrim [data-fd="'+k+'"]');if(e){e.value=F[k];e.dispatchEvent(new Event('input',{bubbles:true}))}}
+      document.querySelector('#scrim [data-act="fd-ok"]').click();await new Promise(r=>setTimeout(r,700));o.offen=!!document.querySelector('#scrim [data-fd="firma"]');if(o.offen){FD=null;closeDialog()}als('de-CH');
+      var s=settings();o.st=[s.land,s.telcc,s.mwst,s.iban,landCH(),zahlStilFirma()];o.tel=[telNat('0772 123456'),telHref('0772 123456'),telCheck('0772 123456').ok,telCheck('12345').ok,telNat('+256 772 123456')];
+      s.waehrung='UGX';saveSettings(s);CURC.v=null;CURC.at=0;var k=newRec('kunde',{anrede:'Herr',vorname:'Moses',nachname:'Okello',strasse:'Jinja Road 3',plz:'',ort:'Kampala',sprache:'en'});touch(k,{now:true});
+      var au=newRec('auftrag',{nr:'31001',kundeId:k.id,art:'reparatur',status:'abgeschlossen',docs:[],rechnung:{nr:'R-31001',datum:todayISO(),status:'entwurf',positionen:[{text:'Inverter repair',menge:1.5,einheit:'h',preis:80000,mw:'exkl'}],zahlungen:[]}});touch(au,{now:true});S.id=au.id;
+      var d=makeDoc(au,'rechnung',null,{stufe:0});o.pdf=await TXT(await docBytes(d));o.snap=[d.snap.cur,d.snap.zs];var alt=JSON.parse(JSON.stringify(d));delete alt.snap.zs;o.alt=await TXT(await docBytes(alt));o.danach=chf(1234.5);
+      o.en=[uiText('Anderes Land','en'),uiText('Zahlen schreiben','fr'),uiText('Mit Mahngebühr und Verzugszins: CHF '+chf(23.85),'en')];
+      var s2=settings();s2.land='CH';s2.telcc='41';s2.waehrung='CHF';s2.mwst=8.1;s2.iban='CH9300762011623852957';s2.mahnGebuehr=20;saveSettings(s2);CURC.v=null;CURC.at=0;return o}""")
+    soll(z['vor'] == [['XX', ''], ['XX', ''], ['KE', ''], ['NG', 7.5], ['CH', 8.1]], 'Erster Start: Fehlt das Land des Geräts in der Liste (Uganda, Senegal), schlägt die App «Anderes Land» vor, ohne Schweizer Steuersatz %s' % z['vor'])
+    soll(z['liste'][1:] == ['XX', 'Anderes Land', 'XX'] and not z['offen'] and z['st'] == ['XX', 'x', 18, 'Stanbic Bank, A/C 9030012345678', False, 'a'], '«Anderes Land» steht am Ende der Liste; Firma gespeichert mit eigenem Steuersatz und Bankverbindung %s' % z['st'])
+    soll(z['tel'] == ['0772123456', 'tel:0772123456', True, False, '+256772123456'], 'Telefonnummern bleiben, wie sie getippt sind %s' % z['tel'])
+    soll('Total UGX 141,600' in z['pdf'] and 'Stanbic Bank, A/C 9030012345678' in z['pdf'] and 'XX' not in z['pdf'] and z['snap'] == ['UGX', 'a'], 'Rechnung in Uganda-Schilling: 141,600, Bankverbindung, kein Kürzel «XX» %s' % z['pdf'][-160:])
+    soll(("141'600" in z['alt'] or '141’600' in z['alt']) and z['danach'] == '1,235', 'Ein Dokument von vor dem Update bleibt in der alten Schreibweise; danach gilt wieder die Landesart %s' % z['danach'])
+    soll(z['en'][0] == 'Other country' and z['en'][1] and 'Zahlen' not in z['en'][1] and z['en'][2] and 'Mahngebühr' not in z['en'][2], 'Die neuen Texte sind übersetzt %s' % z['en'])
+    # 3. Gemahnte Rechnung: Zahlung mit Gebühr und Zins aus der Bankdatei
+    z = await g.js("""async()=>{var o={},T=86400000,now=Date.now(),k=newRec('kunde',{anrede:'Herr',vorname:'Urs',nachname:'Meier',strasse:'Weg 1',plz:'3000',ort:'Bern'});touch(k,{now:true});
+      var mk=function(nr){var re={nr:'R-'+nr,datum:isoOf(now-70*T),status:'verrechnet',positionen:[{text:'Reparatur',menge:4,einheit:'h',preis:250,mw:'leist'}],zahlungen:[],versandt:3,versandAt:now-70*T,verrechnetAt:now-70*T,mahnstufe:2,mahnAt:{1:now-30*T,2:now-12*T},versandLog:[{at:now-70*T,stufe:0,via:'Post',to:''},{at:now-30*T,stufe:1,via:'Post',to:''},{at:now-12*T,stufe:2,via:'Post',to:''}]};
+        var au=newRec('auftrag',{nr:String(nr),kundeId:k.id,art:'reparatur',status:'abgeschlossen',docs:[],rechnung:re});touch(au,{now:true});return au};
+      var A=mk(51001),B=mk(51002),C=mk(51003),re=rec(A.id).rechnung,g=mahnGesamt(rec(A.id),re,totals(re),settings(),2,mahnDatum(re,2));o.g=[g.P,g.gebuehr,g.zins,g.total];
+      var R=zahlRechnungen(),x=function(au){return R.filter(function(q){return q.a.id===au.id&&!q.teil})[0]},e=function(id,xx,b){return {id:id,dt:todayISO(),betrag:b,cd:'CRDT',ccy:'',ref:xx.ref,text:xx.ref?'':'Zahlung '+xx.nr,typ:'camt.054'}};
+      var E=[e('B1',x(A),g.total),e('B2',x(B),x(B).offen),e('B3',x(C),r2(x(C).offen+5))],res=zahlAbgleich(E,R);o.status=res.map(function(q){return q.status});o.hin=res.map(function(q){return zahlMahnHinweis(q).replace(/<[^>]+>/g,'')});
+      ZAHL={typ:'camt.054',datei:'test.xml',eintraege:E,res:res};zahlAnwenden(res);var za=rec(A.id).rechnung;o.A=[za.bezahltAm||'',za.zahlungen.map(function(q){return [q.betrag,q.mahn,q.mgeb,q.mzins]})];o.C=rec(C.id).rechnung.bezahltAm||'';
+      o.log=(rec(A.id).log||[]).slice(-2).map(function(q){return q.t});o.bu=buVorschlaege().filter(function(q){return q.aid===A.id&&/^mg:/.test(q.k)}).map(function(q){return q.z.map(function(l){return [l.k,l.s,l.h]})});
+      o.zwei=zahlAnwenden(zahlAbgleich(E,zahlRechnungen())).n;return o}""")
+    gb = z['g']; mehr = round(gb[3] - gb[0], 2)
+    soll(z['status'] == ['passt', 'passt', 'abweichend'] and 'Mit Mahngebühr und Verzugszins: CHF' in z['hin'][0] and not z['hin'][1], 'Bankdatei: Rechnung plus Mahngebühr und Zins passt; ein anderer Betrag bleibt «abweichend» %s' % z['status'])
+    soll(z['A'][0] and z['A'][1] == [[gb[0], mehr, gb[1], round(mehr - gb[1], 2)]] and not z['C'] and any('Mahngebühr und Verzugszins erhalten' in t for t in z['log']), 'Die Rechnung ist bezahlt; als Zahlung zählt der Rechnungsbetrag, Gebühr und Zins stehen daneben %s' % z['A'][1])
+    soll(len(z['bu']) == 1 and sorted(z['bu'][0]) == sorted([['1020', mehr, 0], ['3600', 0, gb[1]], ['6950', 0, round(mehr - gb[1], 2)]]) and z['zwei'] == 0, 'Buchungsvorschlag für Gebühr und Zins; dieselbe Datei ein zweites Mal bucht nichts doppelt %s' % z['bu'])
+    # 4. Wartung: Ist schon etwas geplant, fragt die App nach
+    z = await g.js("""async()=>{var k=recs('kunde')[0],v=newRec('vertrag',{kundeId:k.id,bezeichnung:'Heizung',intervall:12,naechste:'2027-02-01',aktiv:true,erinnern:30,verlauf:[]});touch(v,{now:true});var u=recs('benutzer')[0].id,o=[];
+      var form=function(d){var x=document.querySelector('#vtTest');if(x)x.remove();x=document.createElement('div');x.id='vtTest';x.innerHTML=vertraegeHTML();document.querySelector('#app').appendChild(x);document.querySelector('#vtVertrag').value=v.id;document.querySelector('#vtMitarbeiter').value=u;document.querySelector('#vtDatum').value=d},
+          n=function(){return recs('auftrag').filter(function(q){return q.vertragId===v.id&&!q.deleted}).length},w=function(){return new Promise(function(r){setTimeout(r,400)})};
+      form('2027-02-01');document.querySelector('[data-act="vertrag-termin"]').click();await w();o.push(n(),!!document.querySelector('#dlgOk'));
+      form('2027-02-03');document.querySelector('[data-act="vertrag-termin"]').click();await w();o.push(n(),!!document.querySelector('#dlgOk'));document.querySelector('#dlgOk').click();await w();o.push(n());return o}""")
+    soll(z == [1, False, 1, True, 2], 'Wartung: Beim zweiten «Termin vergeben» für denselben Vertrag fragt die App nach %s' % z)
+    soll(not g.fehler, 'keine Programmfehler %s' % g.fehler[:2])
+    # 5. Zwei Geräte: Das Fenster ist offen, das andere Gerät ändert denselben Eintrag
+    a = await neu(); await a.firma_gruenden(); weg = '/sync237.php'; SYNC.pop(weg, None)
+    await a.js("u=>{var s=settings();s.srvUrl=u;s.srvToken='T'.repeat(30);s.srvAuto=false;saveSettings(s)}", URL.replace('/app.html', weg)); d = await sichern(a); b = await aus_backup(neu, d, a.code); ab = lambda x: x.js("srvAbgleich(false)")
+    I = await a.js("""()=>{var ke=newRec('kaleintrag',{datum:'2027-01-12',zeit:'09:00',ca:false,text:'Besuch',ort:anfBasen()[0]||'',fuer:'',erledigt:false});touch(ke,{now:true});var kt=newRec('kontakt',{firma:'Lieferant AG',name:'Frau Test',rolle:'',email:'',tel:'031 111 11 11',notiz:''});touch(kt,{now:true});return {ke:ke.id,kt:kt.id}}""")
+    await a.pg.wait_for_timeout(600); await ab(a); await ab(b); await a.pg.wait_for_timeout(300)
+    await a.js("I=>{keDialog(rec(I.ke))}", I); await a.pg.wait_for_timeout(300)
+    await b.js("I=>{var r=rec(I.ke);r.zeit='14:30';touch(r,{now:true});var c=rec(I.kt);c.tel='031 999 99 99';touch(c,{now:true})}", I); await b.pg.wait_for_timeout(600); await ab(b); await ab(a); await a.pg.wait_for_timeout(400)
+    offen = await a.js("()=>!!document.querySelector('#keText')")
+    await a.js("""I=>{if(!document.querySelector('#keText'))keDialog(rec(I.ke));var e=document.querySelector('#keText');e.value='Besuch mit Chef';var k=keSpeichern(I.ke);closeDialog()}""", I)
+    await a.pg.wait_for_timeout(600); await ab(a); await ab(b); await ab(a); await a.pg.wait_for_timeout(300)
+    z = [await x.js("I=>[rec(I.ke).text,rec(I.ke).zeit,rec(I.kt).tel]", I) for x in (a, b)]
+    soll(offen and z[0] == z[1] == ['Besuch mit Chef', '14:30', '031 999 99 99'], 'Kalendereintrag: Der Text vom einen und die Zeit vom anderen Gerät bleiben beide %s' % z)
+    soll(not a.fehler and not b.fehler, 'keine Programmfehler %s %s' % (a.fehler[:2], b.fehler[:2]))
+    # 6. Schmaler Bildschirm (320 Punkte): Monat im Kalender steht nicht unter «Heute»; Start: Name der App statt leerem Bildschirm
+    h = await neu(breite=320); await h.firma_gruenden(); bad = []
+    for l in ('de', 'fr', 'ru', 'zu', 'fi', 'ar'):
+        await h.js("l=>{lsSet('davidsapp.uilang',l);uiRefresh();navTo('kal')}", l); await h.pg.wait_for_timeout(450)
+        m = await h.js("""()=>{var t=document.querySelector('.calhead h2'),b=document.querySelector('.calhead .btn');if(!t||!b)return 'fehlt';var g=document.createRange();g.selectNodeContents(t);var q=g.getBoundingClientRect(),r=b.getBoundingClientRect();return (Math.min(q.right,r.right)-Math.max(q.left,r.left)>2&&Math.min(q.bottom,r.bottom)-Math.max(q.top,r.top)>2)?t.textContent:''}""")
+        if m: bad.append(l + ' ' + m)
+    await h.js("()=>{lsSet('davidsapp.uilang','de');uiRefresh()}")
+    soll(not bad, 'Kalender bei 320 Punkten Breite: Der Monat hat neben «Heute» Platz %s' % bad)
+    z = await h.js("""()=>({lg:document.querySelectorAll('script[type="text/plain"][id^="lg_"]').length,ui:!!document.getElementById('lg_ui'),fn:typeof LG==='function'})""")
+    roh = open(APP, encoding='utf-8').read(); i = roh.find('<div class="startbild"'); k = roh.find('"use strict";\n/* ---------- Hilfen')
+    soll(z['lg'] > 50 and z['ui'] and z['fn'] and 0 < roh.find('<script type="text/plain" id="lg_ui">') < k, 'Schneller Start: Schriften, Formulare und Wörterbuch liegen als stille Textblöcke vor dem Programm (%d Blöcke)' % z['lg'])
+    soll(0 < i < k and '.js .startbild{display:flex' in roh[:i], 'Beim Start steht sofort der Name der App mit einem laufenden Balken da (kein leerer Bildschirm)')
+    soll(not h.fehler, 'keine Programmfehler %s' % h.fehler[:2])
+
+
+PRUEFUNGEN = [namen, rechnung, briefe, mahnungen, doppelt, allein, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, viel_auf_einmal, zusammenfuehren, kunde_loeschen, geld_abschluss, ausland, landesart, sicher_speichern, zweite_kopie, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, betraege, fremde_namen, mwst_datei, boese_eingaben]
 async def main():
     schlecht, t0 = [], time.time(); shutil.rmtree(BILDER, ignore_errors=True); print('Geprüft wird', APP, '\n')
     async with async_playwright() as p:

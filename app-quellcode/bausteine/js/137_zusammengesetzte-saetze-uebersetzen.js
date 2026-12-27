@@ -19,13 +19,13 @@ function uiSzPass(t,T){var a=T[0],v=[],i=a.length;if(t.slice(0,i)!==a)return nul
 /* Ein Wert: Zahl, Datum, Betrag, Name bleiben; ein bekannter Text wird übersetzt; ein unbekannter deutscher Text ist kein Wert.
    Bei ganz kurzen Sätzen («an @», «von @») zählt ein Name nicht: «von Allmen» ist ein Familienname */
 function uiSzWert(v,l,stark){var k=v.trim();if(!k||!/[^\s\d.,:;'’–\-\/%+×()#€$£…]/.test(k))return v;
-  var r=uiText(k,l);if(r!=null)return v.replace(k,function(){return r});if(!stark)return /^[^\s]*[\d@._\/][^\s]*$/.test(k)||/^[A-Z]{2,4} [\d.,'’-]+$/.test(k)?v:null;
+  var r=uiText(k,l);if(r!=null)return v.replace(k,function(){return r});if(!stark)return /^[^\s]*[\d@._\/][^\s]*$/.test(k)||/^[A-Z]{2,4} [\d.,'’\u00a0-]+$/.test(k)?v:null;
   return k.split(/\s+/).every(function(w){return !/^[a-zäöüß]{2,}/.test(w)||/^(von|van|der|den|de|di|da|du|del|la|le|zu|ten|ter|h)$/.test(w)||/[\d@._\/:]/.test(w)})?v:null}
 function uiSzLook(t,l){var D=UI_I18N[l],E=UI_I18N.en,h=Object.prototype.hasOwnProperty;if(D&&h.call(D,t))return D[t];if(E&&h.call(E,t))return E[t];return uiLook(t,l)}
 /* Ein ganzer Satz mit Werten: zuerst mit @, dann mit # für die Zahlen */
 function uiSzGanz(g,v,l){var k=g.replace(/¦/g,''),n=v.length,r=uiSzLook(k,l),i=0;
   if(r!=null&&n===(r.match(/@\d?/g)||[]).length)return uiPl(r.replace(/@(\d?)/g,function(m,d){return d?v[d-1]:v[i++]}),l);
-  if(!n)return r;var z=[],ok=true;i=0;k=k.replace(/@/g,function(){var w=v[i++].replace(/\d+(?:[.,:'’]\d+)*/g,function(y){z.push(y);return '#'});if(/[^\s#.,:%–\-\/]/.test(w))ok=false;return w});
+  if(!n)return r;var z=[],ok=true;i=0;k=k.replace(/@/g,function(){var w=v[i++].replace(/\d+(?:[.,:'’\u00a0]\d+)*/g,function(y){z.push(y);return '#'});if(/[^\s#.,:%–\-\/]/.test(w))ok=false;return w});
   if(ok&&z.length){r=uiSzLook(k,l);if(r!=null&&(r.match(/#/g)||[]).length===z.length){i=0;return uiPl(r.replace(/#/g,function(){return z[i++]}),l)}}
   return null}
 /* Ein Textstück, wie es im Programm steht: mit oder ohne Satzzeichen, gross oder klein am Anfang */

@@ -288,7 +288,7 @@ function grSeiteHTML(){var E=GR.edit;
 function grNum(k,lab,v,min,max,step){var u=/\(mm\)/.test(lab)?' mm':'';
   return '<label class="fld"><span class="lab">'+lab+'</span><input type="number" inputmode="decimal" min="'+min+'" max="'+max+'" step="'+step+'" data-gr="'+k+'" value="'+v+'"><span class="fhint grrng" data-min="'+min+'" data-max="'+max+'" data-u="'+u+'">'+grRngHTML(min,max,u)+'</span></label>'}
 /* 2.21.2: erlaubter Bereich sichtbar, Warnung schon beim Tippen */
-function grZ(v){return String(v).replace('.',',')}
+function grZ(v){return String(v).replace('.',DZ())}
 function grRngHTML(min,max,u){return '<span>Erlaubt</span> <span class="notr">'+grZ(min)+'–'+grZ(max)+u+'</span>'}
 function grRngSetzen(t,v){var h=t&&t.parentNode&&t.parentNode.querySelector('.grrng');if(!h)return;var mi=+h.dataset.min,ma=+h.dataset.max,u=h.dataset.u||'';
   if(v!=null&&isFinite(v)&&v>ma){h.innerHTML='<span>Höchstens</span> <span class="notr">'+grZ(ma)+u+'</span>';h.classList.add('bad')}

@@ -268,3 +268,9 @@ L = {
 'p12_b2h': 'DATA YA HAO',
 'p12_b2': 'Data e dula disebedisweng tsa hao. App ha e hloke akhaonto ho mofani. Seva ya hao bakeng sa ho lumellanya e a kgoneha, empa ha e hlokahale.',
 }
+# 2.37
+L['p5_li']=L['p5_li']+['**Ntle le IBAN** (dinaheng tse ding): ngola banka le nomoro ya akhaonto sebakeng se le seng; mongolo o hlaha jwalo invoising. Mola o ka tlasa lebitso la khamphani le wona o o ngola ka bowena.']
+L['pl_l']=L['pl_l']+' Haeba naha ya hao e le siyo, kgetha «{{Anderes Land}}» mme o kenye sekgahla sa lekgetho le tjhelete ka bowena. App e ngola ditjhelete kamoo ho tlwaelehileng nahang (1,234.50 kapa 1.234,50); e atametsa ho rappen tse 5 feela ka Swiss franc.'
+L['p10_p4']=L['p10_p4']+' Haeba moreki a lefa le tefiso ya kgopotso le tswala ya tiehiso kamora kgopotso, app e ntse e lemoha tefo.'
+import re as _re
+L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)

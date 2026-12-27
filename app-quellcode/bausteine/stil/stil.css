@@ -483,7 +483,7 @@ a.btn.primary{color:var(--btn-ink)}
 .nojs b{display:block;font-weight:600;letter-spacing:.14em;font-size:19px;margin-bottom:28px}
 .nojs h1{font-weight:300;font-size:32px;line-height:1.15;margin:0 0 16px}
 .nojs p{font-size:17px;line-height:1.5;color:#3A3A36;margin:0 0 14px}
-.js .nojs{display:none}
+.js .nojs{display:none} .startbild{display:none} .js .startbild{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:18px;font:600 22px/1.2 "Hanken Grotesk",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.02em} .startbild b{font-weight:600} .startbild i{display:block;position:relative;width:120px;height:4px;border-radius:4px;overflow:hidden;background:rgba(120,140,160,.28)} .startbild i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:40%;border-radius:4px;background:currentColor;opacity:.75;will-change:transform;animation:startlauf 1.1s ease-in-out infinite alternate} @keyframes startlauf{from{transform:translateX(-10%)}to{transform:translateX(160%)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* ---------- v5: Auftragsverwaltung ---------- */
@@ -2261,7 +2261,7 @@ input:placeholder-shown{text-overflow:ellipsis}
 /* Handy: Monat im Kalender auf einer Zeile; Spesen: Betrag und Knopf in der zweiten Zeile */
 @media (max-width:560px){
   .calhead{gap:8px}
-  .calhead h2{font-size:21px;font-weight:400;white-space:nowrap}
+  .calhead h2{font-size:21px;font-weight:400;white-space:nowrap;min-width:0}
   .erow.sprow{flex-wrap:wrap}
   .erow.sprow .t{flex:1 1 calc(100% - 50px)}
   .erow.sprow .amt{margin-inline-start:46px;margin-inline-end:auto;font-weight:600}

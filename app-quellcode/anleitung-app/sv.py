@@ -270,3 +270,9 @@ L = {
 'p12_b2h': 'DINA DATA',
 'p12_b2': 'Uppgifterna stannar på dina enheter. Appen behöver inget konto hos en leverantör. En egen server för synkronisering är möjlig men inte nödvändig.',
 }
+# 2.37
+L['p5_li']=L['p5_li']+['**Utan IBAN** (utomlands): skriv bank och kontonummer i samma fält; texten står så på fakturan. Raden under företagsnamnet skriver du också själv.']
+L['pl_l']=L['pl_l']+' Saknas ditt land väljer du «{{Anderes Land}}» och anger skattesats och valuta själv. Appen skriver belopp som man gör i landet (1,234.50 eller 1.234,50); den avrundar till 5 rappen bara i schweiziska franc.'
+L['p10_p4']=L['p10_p4']+' Betalar en kund efter en påminnelse även påminnelseavgift och dröjsmålsränta känner appen ändå igen betalningen.'
+import re as _re
+L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)

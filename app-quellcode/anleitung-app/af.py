@@ -268,3 +268,9 @@ L = {
 'p12_b2h': 'JOU DATA',
 'p12_b2': 'Die data bly op jou toestelle. Die app het geen rekening by ’n verskaffer nodig nie. ’n Eie bediener vir sinkronisering is moontlik, maar nie nodig nie.',
 }
+# 2.37
+L['p5_li']=L['p5_li']+['**Sonder IBAN** (in die buiteland): skryf bank en rekeningnommer in dieselfde veld; die teks staan so op die faktuur. Die reël onder die firmanaam skryf jy ook self.']
+L['pl_l']=L['pl_l']+' As jou land ontbreek, kies «{{Anderes Land}}» en vul belastingkoers en geldeenheid self in. Die app skryf bedrae soos in die land gebruiklik is (1,234.50 of 1.234,50); dit rond net in Switserse frank tot 5 rappen af.'
+L['p10_p4']=L['p10_p4']+' As ’n kliënt ná ’n aanmaning ook die aanmaningsfooi en rente op agterstallige bedrae betaal, herken die app die betaling steeds.'
+import re as _re
+L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)

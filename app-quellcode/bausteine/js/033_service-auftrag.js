@@ -428,7 +428,7 @@ async function buildServiceAuftragPdf(inp){if(inp.lang&&inp.lang!=='de')setDocLg
     if(pr)T(pr,M3-4,base,{s:8.5,c:BLUE,right:1,fit:M3-M2-8})}
   FZ.forEach(function(r,i){mzeile(i,r.anz,r.mat,r.preis)});
   if(beiblatt)T('Weitere '+(FR.length-15)+' Positionen: Beiblatt Seite 3',M1+5,RT+15*RH+RH-7,{s:8,c:GREY,fit:M2-M1-9});
-  SA_WS.forEach(function(w,i){var row=16+i,bt=RT+row*RH,base=bt+RH-7,mw=(M.ws||[])[i]||{};T('m',M1-5,base,{s:9,right:1});if(mw.anz)T(String(mw.anz).replace('.',','),M1-14,base,{s:9,c:BLUE,right:1,fit:28});T(w[1],M1+5,base,{s:9});if(mw.preis)T(mw.preis,M3-4,base,{s:8.5,c:BLUE,right:1})});
+  SA_WS.forEach(function(w,i){var row=16+i,bt=RT+row*RH,base=bt+RH-7,mw=(M.ws||[])[i]||{};T('m',M1-5,base,{s:9,right:1});if(mw.anz)T(String(mw.anz).replace('.',DZ()),M1-14,base,{s:9,c:BLUE,right:1,fit:28});T(w[1],M1+5,base,{s:9});if(mw.preis)T(mw.preis,M3-4,base,{s:8.5,c:BLUE,right:1})});
   (function(){var bt=RT+19*RH,base=bt+RH-7,kl=M.klein||{};kast(M0+(M1-M0)/2-4.5,base,!!kl.x);T('Kleinmaterial',M1+5,base,{s:9});if(kl.preis)T(kl.preis,M3-4,base,{s:8.5,c:BLUE,right:1})})();
   /* Fertiggestellt */
   var ft=RT+NR*RH+16,fh=50,FX=L+8,DX=L+196;

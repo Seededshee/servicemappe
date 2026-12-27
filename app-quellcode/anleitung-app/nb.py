@@ -269,3 +269,9 @@ L = {
 'p12_b2h': 'DINE DATA',
 'p12_b2': 'Dataene blir på enhetene dine. Appen trenger ingen konto hos en leverandør. En egen server til synkronisering er mulig, men ikke nødvendig.',
 }
+# 2.37
+L['p5_li']=L['p5_li']+['**Uten IBAN** (i utlandet): skriv bank og kontonummer i samme felt; teksten står slik på fakturaen. Linjen under firmanavnet skriver du også selv.']
+L['pl_l']=L['pl_l']+' Mangler landet ditt, velger du «{{Anderes Land}}» og legger inn avgiftssats og valuta selv. Appen skriver beløp slik det er vanlig i landet (1,234.50 eller 1.234,50); den runder av til 5 rappen bare i sveitsiske franc.'
+L['p10_p4']=L['p10_p4']+' Betaler en kunde etter en purring også purregebyr og forsinkelsesrente, kjenner appen likevel igjen betalingen.'
+import re as _re
+L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)

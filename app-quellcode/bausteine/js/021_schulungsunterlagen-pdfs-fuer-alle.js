@@ -1,6 +1,6 @@
 /* ---------- Schulungsunterlagen: PDFs für alle Mitarbeitenden zum Lesen; hochladen und löschen nur der Admin ---------- */
 function schulList(){return recs('schulung').slice().sort(function(x,y){return (y.at||0)-(x.at||0)})}
-function schulMB(r){return ((r.size||0)/1048576).toFixed(1).replace('.',',')}
+function schulMB(r){return ((r.size||0)/1048576).toFixed(1).replace('.',DZ())}
 function schulCard(){
   var l=schulList();
   var h='<div class="card schulcard"><h2>Schulungsunterlagen <span class="cnt">'+l.length+'</span></h2>'+

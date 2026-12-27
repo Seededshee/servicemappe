@@ -273,3 +273,9 @@ L = {
 'arrow': '‹',
 'css': "\nbody{font-family:I,'DejaVu Sans',sans-serif}\n.hd,.ft,h1,.lead,.abs,.box,table.t,.toc,.flow,.cover .lab,.cover h1,.cover .sub,.cover .in,.cover .bt{direction:rtl;text-align:right}\n.cap{text-align:center}\n.hd b:before{margin-right:0;margin-left:4pt}\nul{padding-left:0;padding-right:12pt}\nol.st li{padding-left:0;padding-right:20pt}\nol.st li:before{left:auto;right:0}\n.box{border-left:0;border-right:2pt solid #0e5f69;border-radius:4pt 0 0 4pt}\n.box.warn{border-color:#d9962b}.box.tip{border-color:#25684a}\ntable.t th{text-align:right}\n.ck,.cx{text-align:center}\n.toc .r b{width:20pt}\n.cover .bt span:last-child{text-align:left}\n\n.lead{margin-left:auto;margin-right:0}\nh1,.box .k,table.t th,.toc h4,.hd,.cover .lab{letter-spacing:0}\n",
 }
+# 2.37
+L['p5_li']=L['p5_li']+['**بدون IBAN** (خارج سويسرا): اكتب في الحقل نفسه اسم البنك ورقم الحساب؛ يظهر النص كما هو في الفاتورة. والسطر تحت اسم الشركة تكتبه أنت أيضًا.']
+L['pl_l']=L['pl_l']+' إذا لم يكن بلدك في القائمة فاختر «{{Anderes Land}}» وأدخل نسبة الضريبة والعملة بنفسك. يكتب التطبيق المبالغ كما هو معتاد في البلد (1,234.50 أو 1.234,50)، ولا يقرّب إلى 5 سنتيمات إلا بالفرنك السويسري.'
+L['p10_p4']=L['p10_p4']+' إذا دفع العميل بعد التذكير رسوم التذكير وفائدة التأخير أيضًا، يتعرّف التطبيق على الدفعة مع ذلك.'
+import re as _re
+L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)
