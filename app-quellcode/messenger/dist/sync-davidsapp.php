@@ -3344,6 +3344,11 @@ async function zaehleNach(l, alle) {
   let neu = false; for (const ch of l) { const vor = ch.unread || 0; if (!vor && !alle) continue; const n = (await DB.byChat(ch.id)).filter(m => m.from !== 'me' && !m.sys && !m.seen && !m.del).length; if ((alle ? n !== vor : n < vor) && (ch.unread || 0) === vor) { ch.unread = n; await saveChat(ch); neu = true; } }
   if (neu) { badge(); renderList(); }
 }
+/* Beim Start, vor dem ersten Abholen: Sonst drehen beide gleichzeitig an der Zahl */
+async function ersteZahl() {
+  polling = true;
+  try { const l = [...S.chats.values()], z = l.filter(c => c.zaehl); await zaehleNach(z, true); for (const c of z) { delete c.zaehl; await saveChat(c); } await zaehleNach(l); } catch (e) { console.warn('Briefanger', e); } finally { polling = false; }
+}
 /* Was im Chat verschwindet (gelöscht oder abgelaufen), verschwindet auch aus der Vorschau in der Liste */
 async function vorschauNeu(id) {
   const ch = S.chats.get(id); if (!ch || !ch.last) return;
@@ -4178,7 +4183,7 @@ async function boot() {
   S.pendingUp = new Set((await DB.roh('msgs')).filter(m => m.up).map(m => m.id));
   wireUi(); renderList(); updSendBtn(); badge(); if (S.me.dazu) { const l = S.me.dazu; delete S.me.dazu; await uebernehmen(l.ids, S.me.ger, [], l.an).catch(e => console.warn('Briefanger', e)); }
   if (EMB) { publishCard(); importTeam(EMB.team || []); window.funkboxServer(); geraeteStart().catch(e => console.warn('Briefanger', e)); }
-  setInterval(loop, 1000); setInterval(cleanup, 30000); poll(); cleanup(); (async () => { const l = [...S.chats.values()], z = l.filter(c => c.zaehl); await zaehleNach(z, true); for (const c of z) { delete c.zaehl; await saveChat(c); } await zaehleNach(l); })().catch(e => console.warn('Briefanger', e)); setTimeout(() => tresorUmzug().catch(e => console.warn('Briefanger', e)), 4000);
+  setInterval(loop, 1000); setInterval(cleanup, 30000); cleanup(); ersteZahl().then(poll); setTimeout(() => tresorUmzug().catch(e => console.warn('Briefanger', e)), 4000);
 }
 /* Feste Texte aus index.html übersetzen */
 function l10nStatic() {
