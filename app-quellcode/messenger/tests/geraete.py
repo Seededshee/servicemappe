@@ -195,6 +195,9 @@ async def fremd(br):
     for o in ({'k': 'm', 'c': ca, 'm': {'id': 'x' * 16, 'ts': 1, 'x': 'untergeschoben'}}, {'k': 'name', 'n': 'Böse'}, {'k': 'ids', 'ids': [], 'ger': {}}, {'k': 'kw', 'c': ca}, {'k': 'ger', 'weg': await pc.ev('()=>S.me.dev')}):
         await eve.ev("async([c,o])=>{await sendObj([S.contacts.get(c)],Object.assign({t:'ich',d:'gEVE'},o));await sendObj([Object.assign({},S.contacts.get(c),{known:false})],Object.assign({t:'ich',d:'gEVE'},o));await outLeeren()}", [d, o])
     await ruhe(eve, handy, pc); ok('fremde Geräte-Pakete bewirken nichts', await handy.texte(ca) == v == await pc.texte(ca) and await handy.ev('()=>S.me.name') == 'David Muster' and await ist(pc, "()=>!!S.me&&Object.keys(S.me.ger).length===2"))
+    # Eve schickt eine Nachricht mit derselben Nummer wie eine von Anna: In Eves Chat erscheint nichts davon, Annas Nachricht bleibt
+    i = await anna.senden(cd, 'geheim von Anna'); await ruhe(anna, handy, pc); await eve.ev("async([c,id])=>{await sendObj([S.contacts.get(c)],{t:'m',id,ts:Date.now()+50000,x:'von Eve'})}", [d, i]); await ruhe(eve, handy, pc)
+    x = [await g.ev("e=>JSON.stringify([...S.chats.values()].filter(c=>c.id==='c:'+e).map(c=>c.last))", e) for g in (handy, pc)]; ok('fremde Nachrichtennummer: nichts von Anna in Eves Chat', 'geheim' not in ''.join(x) and (await handy.texte(ca))[-1] == '<geheim von Anna' == (await pc.texte(ca))[-1], x); v = await handy.texte(ca)
     # Eve behauptet mit ihrem Schlüssel, sie sei jetzt Anna, und umgekehrt, Annas Postfach gehöre zu ihr: Es fehlt immer die andere Hälfte
     ab = await anna.box(); ap = await anna.ev('()=>S.me.pub')
     for o in ({'t': 'ist', 'b': ab, 'p': ap}, {'t': 'ist', 'alt': 1, 'b': ab, 'p': ap}): await eve.ev("async([c,o])=>{await sendObj([S.contacts.get(c)],o);await outLeeren()}", [d, o])

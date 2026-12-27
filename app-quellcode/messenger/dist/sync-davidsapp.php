@@ -3295,7 +3295,7 @@ async function onMsg(c, o, r) {
   addReceipt(S.acks, r.c.id, o.id, r.b);
   const war = await DB.get('msgs', o.id);
   if (war) {   /* kam schon an. Ging die App gleich danach zu, fehlen vielleicht noch der Eintrag in der Liste und die Fotos */
-    if (war.del || war.from === 'me') return; if ((ch.lastTs || 0) < war.ts && !war.seen) { await touchChat(ch, war); ch.unread = (ch.unread || 0) + 1; await saveChat(ch); badge(); } return selberLaden(war);
+    if (war.del || war.chat !== chatId || person(war.from) !== c.id) return; if ((ch.lastTs || 0) < war.ts && !war.seen) { await touchChat(ch, war); ch.unread = (ch.unread || 0) + 1; await saveChat(ch); badge(); } return selberLaden(war);
   }
   const m = { id: o.id, chat: chatId, ts: Math.min(zahl(o.ts) || Date.now(), Date.now() + 60000), rcv: Date.now(), from: c.id, x: reinText(o.x, 65000), r: null, f: null, v: null, re: {}, exp: 0 };
   if (o.r && typeof o.r === 'object') m.r = { id: istId(o.r.id) ? o.r.id : '', x: reinText(o.r.x, 200), a: istId(o.r.a) ? o.r.a : '' };
