@@ -145,7 +145,7 @@ function lagerBuchen(art,delta,grund){if(!art)return;var r=lagerRec();if(!r){r={
   var k='a:'+art,v=typeof r.items[k]==='number'?r.items[k]:0;r.items[k]=Math.max(0,v+delta);touch(r,{now:true});try{audit('Lager '+art+': '+(delta>0?'+':'')+delta+' → '+r.items[k]+(grund?' ('+grund+')':''))}catch(e){}return r.items[k]}
 /* Ersatzteile beim Abschluss des Servicegangs abbuchen (einmal je Zeile) */
 function lagerAbbuchen(e){if(!e||!Array.isArray(e.rows))return;var n=0;e.rows.forEach(function(r){var art=String(r.artnr||'').trim();if(!art||r.lagerAb||lagerZahl(art)==null)return;
-  var m=Math.max(1,Math.round(num(r.menge||'1')||1));lagerBuchen(art,-m,'verbaut in '+egBez(e));r.lagerAb=true;n++});if(n)touch(e)}
+  var m=Math.max(1,Math.round(num(r.menge||'1')||1)),vor=lagerZahl(art),nach=lagerBuchen(art,-m,'verbaut in '+egBez(e));r.lagerAb=Dev.id();if(r.zid&&vor!=null&&nach!=null&&vor>nach)lgMerk(e.id,r.zid,art,vor-nach);n++});if(n)touch(e)}
 function vorbHTML(a){var L=vgList(a),t=vgTermin(a),cnt={},admin=isAdmin();VG_ST.forEach(function(x){cnt[x[0]]=0});L.forEach(function(g){if(g.st)cnt[g.st]++});
   var h='<div class="card"><h2>Geräte <span class="cnt">'+L.length+'</span></h2>'+
     '<p style="margin:0 0 10px">'+(t?'Nächster Termin: <b>'+esc(t.lab)+'</b> · '+esc(t.art):'Kein offener Termin.')+'</p>'+

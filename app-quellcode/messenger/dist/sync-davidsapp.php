@@ -3054,7 +3054,8 @@ async function newMsg(ch, payload, local = {}) {
 function wire(m, ch) { const o = { t: 'm', id: m.id, ts: m.ts }; if (m.x) o.x = m.x; if (m.r) o.r = m.r; if (m.f) o.f = m.f.map((f, i) => ({ b: f.b, k: f.k, s: f.s, mt: f.mt, n: f.n, w: f.w, h: f.h, d: f.d, th: i < 4 ? f.th : undefined, sv: f.sv })); if (m.v) { const v = m.v; o.v = { b: v.b, k: v.k, s: v.s, mt: v.mt, d: v.d, w: v.w, sv: v.sv }; } if (ch.type === 'g') o.g = ch.id.slice(2); if (ch.exp) o.e = ch.exp; return o; }
 async function sendText(ch, x) {
   const r = S.reply ? { id: S.reply.id, x: S.reply.x, a: S.reply.from === 'me' ? S.me.box : S.reply.from } : null; setReply(null);
-  const m = await newMsg(ch, { x, r }, { up: true }); renderMsgs(true); renderList(); await doUpload(m.id);
+  const m = await newMsg(ch, { x, r }, { up: true }); if (S.cur === ch.id) entwurfMerken(); else if (ch.entwurf && ch.entwurf.trim() === x) { delete ch.entwurf; saveChat(ch).catch(e => console.warn('Briefanger', e)); }   /* erst jetzt: Die Nachricht ist gespeichert */
+  renderMsgs(true); renderList(); await doUpload(m.id);
 }
 async function touchChat(ch, m) { ch.last = { x: preview(m), ts: m.ts, from: m.from }; ch.lastTs = m.ts; if (ch.hidden) ch.hidden = false; await saveChat(ch); }
 function preview(m) {
@@ -4131,10 +4132,10 @@ function wireUi() {
   $('#photoPick').onchange = e => { previewSend([...e.target.files]); e.target.value = ''; };
   $('#filePick').onchange = e => { previewSend([...e.target.files]); e.target.value = ''; };
   const txt = $('#txt');
-  txt.oninput = () => { txt.style.height = 'auto'; txt.style.height = Math.min(150, txt.scrollHeight) + 'px'; updSendBtn(); clearTimeout(entwurfUhr); entwurfUhr = setTimeout(entwurfMerken, 900); };
+  txt.oninput = () => { txt.style.height = 'auto'; txt.style.height = Math.min(150, txt.scrollHeight) + 'px'; updSendBtn(); clearTimeout(entwurfUhr); entwurfUhr = setTimeout(entwurfMerken, 400); };
   window.addEventListener('pagehide', entwurfMerken);
   txt.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer:fine)').matches) { e.preventDefault(); doSend(); } };
-  function doSend() { const x = txt.value.trim(); if (!x || !S.cur) return; anhZu(); txt.value = ''; txt.oninput(); entwurfMerken(); sendText(S.chats.get(S.cur), x); if (matchMedia('(pointer:fine)').matches || document.activeElement === $('#btnSend')) txt.focus(); }
+  function doSend() { const x = txt.value.trim(); if (!x || !S.cur) return; anhZu(); txt.value = ''; txt.oninput(); clearTimeout(entwurfUhr); sendText(S.chats.get(S.cur), x); if (matchMedia('(pointer:fine)').matches || document.activeElement === $('#btnSend')) txt.focus(); }
   /* Senden, ohne dass die Handy-Tastatur zuklappt */
   $('#btnSend').addEventListener('pointerdown', e => e.preventDefault()); $('#btnSend').onclick = doSend;
   /* Sprachnotiz: antippen, sprechen, senden. Kein Halten, kein Wischen */

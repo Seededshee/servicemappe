@@ -601,6 +601,39 @@ async def mehrere_geraete(neu):
     soll(await a.js("i=>!!rec(i)", k) and await a.js(FOTOSUMME) == s and len(P()) >= 2, 'Server geleert: Die Geräte merken es und senden alles neu')
     st = [await g.js("()=>{var o={};Store.cases.forEach(c=>{if(/^(kunde|auftrag|einsatz|settings)$/.test(c.kind))o[c.id]=c.deleted?'weg':miText(miSicht(c))});return miText(o)}") for g in (a, b)]; soll(st[0] == st[1], 'Beide Geräte haben am Schluss denselben Stand')
 
+async def viel_auf_einmal(neu):
+    'Zwei Geräte, viel auf einmal: nichts geht verloren und nichts wird doppelt (grosser Auftrag, Lager, Anfrage von der Webseite)'
+    a = await neu(); await a.firma_gruenden(); weg = '/sync9.php'; SYNC.pop(weg, None)
+    await a.js("u=>{var s=settings();s.srvUrl=u;s.srvToken='T'.repeat(30);s.srvAuto=false;saveSettings(s)}", URL.replace('/app.html', weg)); d = await sichern(a); b = await aus_backup(neu, d, a.code); ab = lambda g: g.js("srvAbgleich(false)")
+    async def hin(n=2):
+        for _ in range(n): await ab(a); await ab(b)
+    await ab(a); await hin()
+    # 1) Grosser Auftrag: Der Monteur trägt an einem Tag 150 Fotos und Notizen ein, das Büro in der Zeit eine Notiz
+    i = await a.js("async()=>{var k=newRec('kunde',{anrede:'Frau',nachname:'Gross',ort:'Bern'}),x=newRec('auftrag',{nr:'G-1',kundeId:k.id,art:'installation',status:'offen',docs:[],notizen:[],anlagen:[]});await Local.flushAll();return x.id}"); await hin()
+    await b.js("""async i=>{var x=rec(i);for(var j=0;j<150;j++){if(j%3===2)x.notizen=(x.notizen||[]).concat([{id:newId(),at:Date.now(),by:'m',type:'notiz',text:'Monteur '+j}]);else x.anlagen=(x.anlagen||[]).concat([{id:newId(),name:'Foto '+j,type:'image/jpeg',at:Date.now(),data:'data:image/jpeg;base64,'+btoa('f'+j+'xxxxxxxxxxxxxxxxxxxx')}]);touch(x,{now:true});if(j%10===9)await Local.flushAll()}await Local.flushAll()}""", i)
+    await a.pg.wait_for_timeout(700); await a.js("async i=>{var x=rec(i);x.notizen=(x.notizen||[]).concat([{id:newId(),at:Date.now(),by:'b',type:'notiz',text:'Büro'}]);touch(x,{now:true});await Local.flushAll()}", i); await ab(b); await hin()
+    z = [await g.js("i=>{var x=rec(i);return [(x.anlagen||[]).length,(x.notizen||[]).length]}", i) for g in (a, b)]; soll(z == [[100, 51]] * 2, '150 Einträge unterwegs und eine Notiz im Büro: alles ist auf beiden Geräten %s' % z)
+    # 2) Lager mit 60 Artikeln: Der Laden verkauft von jedem eines, unterwegs wird Material gebraucht
+    await a.js("async()=>{for(var j=0;j<60;j++)lagerBuchen('T'+j,1000,'Start');await Local.flushAll()}"); await hin()
+    await a.js("async()=>{for(var j=0;j<60;j++){lagerBuchen('T'+j,-1,'Verkauf');if(j%10===9)await Local.flushAll()}await Local.flushAll()}"); await b.pg.wait_for_timeout(50); await b.js("async()=>{lagerBuchen('T0',-5,'Material');await Local.flushAll()}"); await hin(3)
+    z = [await g.js("()=>{var f=[];for(var j=0;j<60;j++)if(lagerZahl('T'+j)!==(j?999:994))f.push(j+':'+lagerZahl('T'+j));return f}") for g in (a, b)]; soll(z == [[], []], 'Lager: 61 Buchungen auf zwei Geräten, jeder Bestand stimmt %s' % [x[:4] for x in z])
+    # 3) Gleich nach dem Abgleich weitergearbeitet, während die App noch speichert: Was vom anderen Gerät kam, gilt nicht als eigene Änderung
+    m = await a.js("""async i=>{var l=rec(i),d=JSON.parse(JSON.stringify(l));d.notizen=d.notizen.concat([{id:'nFremd',at:Date.now(),by:'x',type:'notiz',text:'vom anderen Gerät'}]);d.updatedAt=l.updatedAt+5;d.dataChangedAt=d.updatedAt;d._v=miSpur(JSON.parse(JSON.stringify(l)),d,'dFremdesGeraet');
+      Local.q=Local.q.then(function(){return new Promise(function(r){setTimeout(r,400)})});await mergeIncoming(d);var x=rec(i);x.titel='gleich danach';touch(x,{now:true});await Local.flushAll();x=rec(i);return [x.titel,String(x._v.f['notizen#nFremd']||'').slice(8),String(x._v.f['titel']||'').slice(8)===Dev.id()]}""", i)
+    soll(m == ['gleich danach', 'dFremdesGeraet', True], 'Nach dem Zusammenführen sofort geändert: Die fremde Notiz behält ihre Marke %s' % m)
+    # 4) Beide übernehmen dieselbe Anfrage von der Webseite und bestätigen denselben Online-Termin
+    await a.js("""async()=>{[['web1','Vera Neu',''],['web2','Paul Termin','2027-01-12 09:00']].forEach(function(q,n){var d={art:'formular',seite:'kontakt',felder:{name:q[1],email:'x'+n+'@example.org',telefon:'079 555 11 2'+n,anliegen:'Bitte Rückruf'}};if(q[2]){d.felder.slot=q[2];d.felder.dauer=60}newRec('eingang',{id:'fe'+q[0],sid:q[0],art:'formular',am:Date.now(),d:d,status:'neu'})});await Local.flushAll()}"""); await hin()
+    for g in (a, b):
+        await g.js("async()=>{await egAlsAuftrag(rec('feweb1'));await Local.flushAll();try{closeDialog()}catch(e){}}"); await g.pg.wait_for_timeout(200); await g.js("async()=>{await tmBestaetigen(rec('feweb2'),true);await Local.flushAll()}"); await g.pg.wait_for_timeout(400); await g.js("()=>{try{closeDialog()}catch(e){}}")
+    await hin(3)
+    z = [await g.js("()=>['Neu','Termin'].map(function(n){var K=recs('kunde').filter(function(k){return k.nachname===n}),A=recs('auftrag').filter(function(x){return K.some(function(k){return k.id===x.kundeId})});return [K.length,A.length,recs('einsatz').filter(function(e){return A.some(function(x){return x.id===e.auftragId})}).length]})") for g in (a, b)]
+    soll(z == [[[1, 1, 0], [1, 1, 1]]] * 2, 'Dieselbe Anfrage auf zwei Geräten übernommen: ein Kunde, ein Auftrag, ein Servicegang %s' % z)
+    # 5) Beide schliessen denselben Servicegang ab: Das Material wird nur einmal abgebucht
+    e = await a.js("async()=>{lagerBuchen('P1',10,'Start');var x=recs('auftrag')[0],e=newRec('einsatz',{auftragId:x.id,type:'SA',lauf:1,status:'laufend',termin:{datum:todayISO(),zeit:'08:00'},f:{},rows:[{bezeichnung:'Netzteil',artnr:'P1',menge:'2'}],sig:{}});touch(e,{now:true,keepStatus:true});await Local.flushAll();return e.id}"); await hin()
+    for g in (a, b): await g.js("async i=>{var e=rec(i);e.status='erledigt';e.erledigtAt=Date.now();lagerAbbuchen(e);touch(e,{now:true,keepStatus:true,meta:true});await Local.flushAll()}", e); await g.pg.wait_for_timeout(30)
+    await hin(4); z = [await g.js("()=>[lagerZahl('P1'),Store.cases.get('protokoll').items.filter(function(x){return /Gleichzeitig/.test(x.t)&&/Servicegang/.test(x.t)}).length]") for g in (a, b)]; soll(z == [[8, 0]] * 2, 'Servicegang auf zwei Geräten abgeschlossen: 2 Netzteile abgebucht, nicht 4 %s' % z)
+    st = [await g.js("()=>{var o={};Store.cases.forEach(c=>{if(/^(kunde|auftrag|einsatz|lager|eingang)$/.test(c.kind))o[c.id]=c.deleted?'weg':miText(miSicht(c))});return miText(o)}") for g in (a, b)]; soll(st[0] == st[1], 'Beide Geräte haben am Schluss denselben Stand')
+
 async def sicher_speichern(neu):
     'Speichern und Backup: voller Speicher, Abbruch, viele Fotos, angefangener Text'
     g = await neu(); await g.firma_gruenden(); aid = await g.js("()=>{var k=newRec('kunde',{anrede:'Frau',nachname:'X'});return newRec('auftrag',{nr:'S-1',kundeId:k.id,art:'reparatur',status:'offen',docs:[],titel:'alt'}).id}"); await g.js("Local.q")
@@ -682,7 +715,7 @@ async def allein(neu):
     'Allein im Betrieb: eigene Zeiterfassung ohne Mitarbeitende'
     g = await neu(); await g.firma_gruenden(); await g.js("()=>{S.stack=[];navTo('zeit')}"); await g.pg.wait_for_timeout(500); t = await g.text(); soll('Keine Mitarbeiter' not in t and await g.js("!!document.querySelector('[data-act^=\"ze-\"],[data-act^=\"stempel\"],[data-act^=\"zs-\"]')"), 'Die eigene Karte ist da: ' + t[:120])
 
-PRUEFUNGEN = [namen, rechnung, briefe, mahnungen, doppelt, allein, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, sicher_speichern, zweite_kopie, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, betraege, fremde_namen, mwst_datei, boese_eingaben]
+PRUEFUNGEN = [namen, rechnung, briefe, mahnungen, doppelt, allein, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, viel_auf_einmal, sicher_speichern, zweite_kopie, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, betraege, fremde_namen, mwst_datei, boese_eingaben]
 async def main():
     schlecht, t0 = [], time.time(); shutil.rmtree(BILDER, ignore_errors=True); print('Geprüft wird', APP, '\n')
     async with async_playwright() as p:

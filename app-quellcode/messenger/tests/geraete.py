@@ -353,6 +353,19 @@ async def lesen(br):
     for d in (handy, pc): await d.ev(FRIER)
     await anna.senden(cd, 'danach'); await anna.holen(); await handy.ev("async c=>{await openChat(c);await sleep(300);closeChat();await kickOut()}", ca); await asyncio.sleep(.3); await hol(pc); await hol(handy); n = [await pc.ev(zahl, ca), await handy.ev(zahl, ca)]; ok('die nächste zählt auf beiden', n == [1, 1], n); await br_ende(handy, pc, anna); srv.zu()
 
+async def entwurf(br):
+    """Senden getippt und die App geht im selben Augenblick zu: Der Text steht beim nächsten Öffnen wieder im Feld"""
+    print('Entwurf'); srv = Server(); g = lambda *a, **k: Geraet(br, srv, *a, fehler=KONSOLE, **k); handy, anna = g('u1', 'David Muster', 'Handy', 'pw-david'), g('u2', 'Anna Beispiel', 'Annas Handy', 'pw-anna')
+    for d in (handy, anna): await (await d.auf()).bereit()
+    await abgleich(handy, anna); await ruhe(handy, anna); ca = 'c:' + await anna.box(); tippen = "t=>{const x=document.querySelector('#txt');x.value=t;x.oninput()}"; feld = "()=>document.querySelector('#txt').value"
+    await handy.ev('c=>openChat(c)', ca); await handy.ev(tippen, 'Bin um drei bei dir'); await asyncio.sleep(1.3)
+    await handy.ev("()=>{const p=DB.put;DB.put=function(s){return s==='msgs'?new Promise(()=>{}):p.apply(DB,arguments)}}")   # die Nachricht kommt nicht mehr bis in den Speicher
+    await handy.ev("()=>document.querySelector('#btnSend').click()"); await asyncio.sleep(.4); await handy.zu(); await handy.auf(); await handy.bereit(); await handy.ev('c=>openChat(c)', ca); await asyncio.sleep(.3)
+    ok('der Text ist wieder da', await handy.ev(feld) == 'Bin um drei bei dir' and not await handy.texte(ca), [await handy.ev(feld), await handy.texte(ca)])
+    await handy.ev("()=>document.querySelector('#btnSend').click()"); await asyncio.sleep(1.2); await ruhe(handy, anna); x = [await handy.ev(feld), await handy.texte(ca), await anna.texte('c:' + await handy.box()), await handy.ev("c=>S.chats.get(c).entwurf||''", ca)]
+    ok('normal gesendet: Feld leer, Entwurf weg, Nachricht bei Anna', x == ['', ['>Bin um drei bei dir'], ['<Bin um drei bei dir'], ''], x)
+    await handy.ev(tippen, 'noch etwas'); await asyncio.sleep(1.2); await handy.ev('()=>closeChat()'); await handy.zu(); await handy.auf(); await handy.bereit(); n = await handy.ev("c=>S.chats.get(c).entwurf||''", ca); ok('angefangener Text bleibt als Entwurf', n == 'noch etwas', n); await br_ende(handy, anna); srv.zu()
+
 def dateien_da(srv):
     import glob; return glob.glob(os.path.join(srv.ordner, '**', 'dateien', '*.bin'), recursive=True)
 async def zaehlen(br):
@@ -524,7 +537,7 @@ async def br_ende(*ds):
     for d in ds:
         if getattr(d, 'ctx', None): await d.ctx.close()
 
-TEILE = dict(neu=neu, doppelt=doppelt, dateien=dateien, dateien2=dateien2, fremd=fremd, alter_server=alter_server, weg=weg, sicherung=sicherung, verloren=verloren, voll=voll, gross=gross, drei=drei, reihe=reihe, luecke=luecke, zaehlen=zaehlen, firma=firma, lesen=lesen, abbruch=abbruch, allein=allein, zufall=zufall)
+TEILE = dict(neu=neu, doppelt=doppelt, dateien=dateien, dateien2=dateien2, fremd=fremd, alter_server=alter_server, weg=weg, sicherung=sicherung, verloren=verloren, voll=voll, gross=gross, drei=drei, reihe=reihe, luecke=luecke, zaehlen=zaehlen, firma=firma, lesen=lesen, entwurf=entwurf, abbruch=abbruch, allein=allein, zufall=zufall)
 async def main():
     wahl = [a for a in sys.argv[1:] if a in TEILE] or list(TEILE)
     async with async_playwright() as p:

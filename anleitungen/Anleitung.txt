@@ -1,6 +1,6 @@
-DAVID’S APP 2.35.0 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.35.1 – AUSFÜHRLICHE ANLEITUNG
 ========================================
-Stand: 26. Dezember 2026
+Stand: 27. Dezember 2026
 
 Inhalt
   1.  Was ist David’s APP? Für wen ist sie?

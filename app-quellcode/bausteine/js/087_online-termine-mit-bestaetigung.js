@@ -154,9 +154,9 @@ async function tmBestaetigen(r,trotz){var f=egF(r),iso=f.slot.slice(0,10),zeit=f
   if(!trotz&&ue.length>=Math.max(1,+c.parallel||1)){confirmDialog('Trotzdem bestätigen?','<span>Zu dieser Zeit ist schon etwas eingetragen:</span> <span class="notr">'+esc(ue.map(function(x){return x.zeit+' '+x.was}).join(' · '))+'</span>','Bestätigen',function(){tmBestaetigen(r,true)});return}
   var k=await egKunde(r);if(!k)return;var d=r.d||{},fl=String(d.sprache||'').slice(0,2);
   var txt=[f.anliegen,'Online-Termin: '+fmtDate(iso)+', '+zeit+' ('+du+' Min.)',f.firma&&!k.firma?'Firma: '+f.firma:'',egKontaktZeile(r,k)].filter(Boolean).join('\n');
-  var a=newRec('auftrag',{nr:'',kundeId:k.id,art:'reparatur',status:'offen',docs:[],anfrage:{text:txt,at:r.am||Date.now(),von:userName(),quelle:'Webseite'}});
+  var a=newRec('auftrag',{id:egFolgeId('a',r),nr:'',kundeId:k.id,art:'reparatur',status:'offen',docs:[],anfrage:{text:txt,at:r.am||Date.now(),von:userName(),quelle:'Webseite'}});
   if(fl&&fl!=='de'&&KM_WT[fl]&&!k.sprache)a.lang=fl;
-  var e=neuerEinsatz(a,sgFormPref(),{datum:iso,zeit:zeit},'geplant');
+  var e=mitKennung(egFolgeId('s',r),function(){return neuerEinsatz(a,sgFormPref(),{datum:iso,zeit:zeit},'geplant')});
   try{logEvent(a,'Online-Termin von der Webseite bestätigt: '+fmtDate(iso)+', '+zeit)}catch(x){}
   try{terminEreignis(e,'selbst festgelegt',iso,zeit,'')}catch(x){}
   touch(a,{meta:true});touch(e,{keepStatus:true});

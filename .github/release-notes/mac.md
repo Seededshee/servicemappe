@@ -1,3 +1,12 @@
+## Neu in 2.35.1: Nichts geht verloren, auch wenn viel auf einmal läuft
+Diese Version behebt Fehler, die wir mit harten Zufallstests gefunden haben (mehrere Geräte, schlechtes Netz, App geht mittendrin zu). Neue Funktionen gibt es keine.
+- **Grosser Auftrag, zwei Geräte:** Trug jemand an einem Tag sehr viel am selben Auftrag ein (über 120 Fotos, Notizen oder Zeilen) und änderte ein zweites Gerät in der Zeit auch etwas daran, konnten nach dem Abgleich ältere Einträge fehlen. Jetzt bleibt alles.
+- **Lager mit vielen Artikeln:** Buchten zwei Geräte am selben Tag, gingen ab etwa 40 Artikeln einzelne Buchungen verloren. Jetzt ist der Bestand immer die Summe aller Buchungen.
+- **Gleich nach dem Abgleich weitergearbeitet:** In seltenen Fällen überschrieb das eine frühere Änderung eines anderen Geräts. Behoben.
+- **Dasselbe auf zwei Geräten gemacht:** Übernehmen zwei Geräte dieselbe Anfrage von der Webseite oder bestätigen denselben Online-Termin, gibt es danach nur noch einen Kunden, einen Auftrag und einen Servicegang. Schliessen zwei denselben Servicegang ab oder buchen dieselbe Shop-Bestellung ab, wird das Material nur einmal vom Lager genommen.
+- **Briefanger:** Tippst du auf Senden und die App geht im selben Augenblick zu, steht dein Text beim nächsten Öffnen wieder im Feld.
+- Einfach darüber installieren, die Daten bleiben. Die sync.php von 2.35.0 passt weiterhin. Am besten alle Geräte bald aktualisieren: Die Korrekturen wirken erst ganz, wenn alle die neue Version haben.
+
 ## Neu in 2.35.0: Briefanger auf Handy und Computer
 - **Dieselben Nachrichten auf allen eigenen Geräten:** Wer die App auf Handy, Tablet und Computer nutzt, hat in Briefanger jetzt überall denselben Verlauf, dieselben Gruppen und Fotos. Was auf einem Gerät gesendet, gelesen oder gelöscht ist, ist es auf allen.
 - **Jede Person nur noch einmal:** Bisher hatte jedes Gerät ein eigenes Postfach. Die anderen sahen dieselbe Person doppelt, und eine Nachricht kam nur auf einem Gerät an. Aus zwei Einträgen wird jetzt einer, mit allen Nachrichten.

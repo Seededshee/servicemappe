@@ -123,7 +123,7 @@ function egKundeFinden(r){if(r.kundeId){var k0=rec(r.kundeId);if(k0)return {k:k0
   if(kd.email){var lc=kd.email.toLowerCase(),k1=recs('kunde').filter(function(k){return String(k.email||'').toLowerCase()===lc})[0];if(k1)return {k:k1,why:['E-Mail']}}
   return null}
 async function egKunde(r){var m=egKundeFinden(r);if(m)return m.k;var kd=egKundeDaten(r);if(!kd.nachname&&!kd.firma){toast('Für einen neuen Kunden fehlt der Name.');return null}
-  var k=newRec('kunde',kd);if(k.mobil||k.festnetz)kTelSync(k);try{await signKunde(k)}catch(e){}touch(k,{now:true});try{audit('Kunde aus dem Eingang angelegt: '+kShort(k))}catch(e){}return k}
+  kd.id=egFolgeId('k',r);var k=newRec('kunde',kd);if(k.mobil||k.festnetz)kTelSync(k);try{await signKunde(k)}catch(e){}touch(k,{now:true});try{audit('Kunde aus dem Eingang angelegt: '+kShort(k))}catch(e){}return k}
 function egDetailHTML(r){var d=r.d||{},m=egKundeFinden(r),h='';
   var kv=function(L){return '<dl class="egkv">'+L.filter(function(x){return x[1]}).map(function(x){return '<dt>'+esc(x[0])+'</dt><dd class="notr">'+esc(x[1])+'</dd>'}).join('')+'</dl>'};
   if(r.art==='formular'){var f=egF(r);
@@ -153,15 +153,15 @@ function egKontaktZeile(r,k){var kd=egKundeDaten(r),x=[];if(kd.email&&String(k.e
   return x.length?'Angaben im Formular: '+x.join(', '):''}
 async function egAlsAuftrag(r){var k=await egKunde(r);if(!k)return;var d=r.d||{},a;
   if(r.art==='formular'){var f=egF(r),txt=[f.anliegen,f.datum?'Wunschtermin: '+fmtDate(f.datum)+(f.zeit?', '+f.zeit:''):'',f.firma&&!k.firma?'Firma: '+f.firma:'',egKontaktZeile(r,k)].filter(Boolean).join('\n');
-    a=newRec('auftrag',{nr:'',kundeId:k.id,art:'anfrage',status:'offen',docs:[]});a.anfrage={text:txt,at:r.am||Date.now(),von:userName(),quelle:'Webseite'};logEvent(a,'Aus dem Kontaktformular der Webseite übernommen');touch(a)}
-  else{a=newRec('auftrag',{nr:'',kundeId:k.id,art:'bestellung',status:'offen',docs:[]});
+    a=newRec('auftrag',{id:egFolgeId('a',r),nr:'',kundeId:k.id,art:'anfrage',status:'offen',docs:[]});a.anfrage={text:txt,at:r.am||Date.now(),von:userName(),quelle:'Webseite'};logEvent(a,'Aus dem Kontaktformular der Webseite übernommen');touch(a)}
+  else{a=newRec('auftrag',{id:egFolgeId('a',r),nr:'',kundeId:k.id,art:'bestellung',status:'offen',docs:[]});
     a.bestellung={rows:(d.pos||[]).filter(function(p){return !p.versand}).map(function(p){var kat=null;try{kat=katalog().filter(function(x){return p.sku&&String(x.artnr||'')===String(p.sku)})[0]||null}catch(e){}
       return {text:p.name,menge:String(p.menge),artnr:p.sku||'',preis:String(p.preis),unbekannt:false,katId:kat?kat.id:null,mw:'inkl'}}),status:'ausstehend'};
     a.anfrage={text:['Bestellung '+(d.nr||'')+' aus dem Webshop ('+(d.shop==='shopify'?'Shopify':'WooCommerce')+')',d.notiz?'Notiz: '+d.notiz:'',egKontaktZeile(r,k),d.bezahlt?'Im Shop bezahlt'+(d.zahlart?' ('+d.zahlart+')':''):'Zahlung: '+(d.status||'offen')].filter(Boolean).join('\n'),at:r.am||Date.now(),von:userName(),quelle:'Webshop'};
     logEvent(a,'Bestellung '+(d.nr||'')+' aus dem Webshop übernommen: '+(d.pos||[]).filter(function(p){return !p.versand}).map(function(p){return p.menge+' × '+p.name}).join(', '));touch(a)}
   egErledigt(r,{kundeId:k.id,auftragId:a.id});closeDialog();go('auftrag',{id:a.id});toast(r.art==='formular'?'Anfrage als Auftrag übernommen':'Bestellung übernommen')}
 async function egAlsPendenz(r){var k=await egKunde(r);if(!k)return;var f=egF(r);
-  var v=newRec('vorgang',{kundeId:k.id,kanal:'web',typ:'rueckruf',text:[f.anliegen,f.datum?'Wunschtermin: '+fmtDate(f.datum)+(f.zeit?', '+f.zeit:''):'',egKontaktZeile(r,k)].filter(Boolean).join('\n'),status:'offen',von:userName(),at:Date.now(),
+  var v=newRec('vorgang',{id:egFolgeId('v',r),kundeId:k.id,kanal:'web',typ:'rueckruf',text:[f.anliegen,f.datum?'Wunschtermin: '+fmtDate(f.datum)+(f.zeit?', '+f.zeit:''):'',egKontaktZeile(r,k)].filter(Boolean).join('\n'),status:'offen',von:userName(),at:Date.now(),
     faellig:{datum:todayISO(),zeit:''},rufnr:f.telefon||'',rkat:'',bezugId:null,folgeIds:[]});
   try{vgLog(v,'Aus dem Kontaktformular der Webseite');vgIdxReset()}catch(e){}egErledigt(r,{kundeId:k.id,vorgangId:v.id});closeDialog();go('vorgang',{id:v.id});toast('Rückruf erfasst, steht in den Pendenzen')}
 function egAntworten(r){var d=r.d||{},m=egKundeFinden(r),k=m?m.k:null,f=egF(r),mail=r.art==='formular'?f.email:(d.kunde||{}).email,lg='de';
@@ -172,7 +172,7 @@ function egAntworten(r){var d=r.d||{},m=egKundeFinden(r),k=m?m.k:null,f=egF(r),m
   closeDialog();kmCompose({kundeId:k?k.id:null,auftragId:r.auftragId||null,to:mail||'',subject:fill(tt[0]),body:kmMitSig(fill(tt[1])),tpl:key})}
 function egLager(r){var d=r.d||{},L=(d.pos||[]).filter(function(p){return p.sku&&lagerZahl(p.sku)!=null});if(!L.length)return;
   confirmDialog('Vom Lager abbuchen?','<span class="notr">'+L.map(function(p){var z=lagerZahl(p.sku);return esc(p.menge+' × '+p.name+' ('+p.sku+'): '+z+' → '+Math.max(0,z-Math.round(p.menge)))}).join('<br>')+'</span>','Abbuchen',function(){
-    L.forEach(function(p){lagerBuchen(p.sku,-Math.round(p.menge),'Webshop '+(d.nr||''))});r.lagerGebucht=Date.now();touch(r,{now:true});toast('Vom Lager abgebucht');setTimeout(function(){egZeigen(r.id)},50)})}
+    L.forEach(function(p){var vor=lagerZahl(p.sku),nach=lagerBuchen(p.sku,-Math.round(p.menge),'Webshop '+(d.nr||''));if(vor!=null&&nach!=null&&vor>nach)lgMerk(r.id,'',p.sku,vor-nach)});r.lagerGebucht=Date.now();r.lagerGebuchtVon=Dev.id();touch(r,{now:true});toast('Vom Lager abgebucht');setTimeout(function(){egZeigen(r.id)},50)})}
 KM_TPL.eingang={n:'Antwort auf eine Anfrage (Webseite)',de:['Ihre Anfrage','{anrede},\n\nvielen Dank für Ihre Anfrage über unsere Webseite («{anfrage}»).\n\n\n\nFreundliche Grüsse'],en:['Your request','{anrede},\n\nthank you for your request via our website ("{anfrage}").\n\n\n\nKind regards']};
 KM_TPL.bestellung={n:'Bestellung bestätigen (Webshop)',de:['Ihre Bestellung {bestell_nr}','{anrede},\n\nvielen Dank für Ihre Bestellung {bestell_nr}. Wir haben sie erhalten und melden uns, sobald sie unterwegs ist.\n\nFreundliche Grüsse'],en:['Your order {bestell_nr}','{anrede},\n\nthank you for your order {bestell_nr}. We have received it and will let you know as soon as it is on its way.\n\nKind regards']};
 VG_KANAL.web='Webseite';VG_KANAL.shop='Webshop';ANF_QUELLE_WERT.web='Webseite';ANF_QUELLE_WERT.shop='Webshop';

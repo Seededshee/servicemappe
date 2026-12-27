@@ -75,6 +75,22 @@ function nrHash(s,seed){var h1=0xdeadbeef^seed,h2=0x41c6ce57^seed,i,c;for(i=0;i<
 /* Buchung aus einem Vorschlag: aus Schlüssel und Quelle gerechnet, von aussen nicht zu erraten. Gibt es sie schon (auch gelöscht), eine neue. */
 function buFesteId(d){var k=d&&d.quelle&&d.quelle.k,r=BILK.raw;if(!k||d.storno||d.korrektur||!r)return null;var id='fq'+nrHash(k,(r[0]<<16)|(r[1]<<8)|r[2])+nrHash(k,(r[3]<<16)|(r[4]<<8)|r[5]);return Store.cases.has(id)||BILC.map.has(id)?null:{id:id}}
 function vrFesteId(v,von){var id='fv'+String(v.id).replace(/^f/,'')+String(von).replace(/\D/g,'');return Store.cases.has(id)?newId():id}
+var LG_MEMO='servicemappe.lagerMemo';
+function lgMemo(){var L=abgJ(LG_MEMO);return Array.isArray(L)?L:[]}
+function lgMerk(id,z,art,m){try{var j=Date.now(),L=lgMemo().filter(function(x){return j-x.at<90*864e5}).slice(-400);L.push({id:id,z:z||'',art:String(art),m:m,at:j});lsSet(LG_MEMO,JSON.stringify(L))}catch(e){}}
+/* c: Servicegang oder Eintrag im Eingang nach dem Zusammenführen. Steht dort ein anderes Gerät als das, was abgebucht hat, bucht dieses seine Entnahme zurück */
+function lgDoppelt(c){var me=Dev.id(),rest=[],n=0;lgMemo().forEach(function(x){if(x.id!==c.id){rest.push(x);return}var von;
+    if(c.kind==='einsatz'){var z=(c.rows||[]).filter(function(q){return q&&q.zid===x.z})[0];von=z?z.lagerAb:null}else von=c.lagerGebuchtVon;
+    if(!von||von===me){rest.push(x);return}
+    lagerBuchen(x.art,x.m,'Zurück ins Lager gebucht.');n++});   /* kein neuer Text: steht so im Protokoll */
+  if(n)lsSet(LG_MEMO,JSON.stringify(rest));return n}
+var mergeIncomingV2351=mergeIncoming;
+mergeIncoming=async function(d){var r=await mergeIncomingV2351.apply(this,arguments);
+  try{if(r===true&&d&&(d.kind==='einsatz'||d.kind==='eingang')&&lgMemo().some(function(x){return x.id===d.id})){var c=Store.cases.get(d.id);if(c&&!c.deleted)lgDoppelt(c)}}catch(e){console.warn('Lager doppelt',e)}
+  return r};
+function egFolgeId(art,r){var id=('f'+art+'e'+String(r&&r.id||'').replace(/^fe?/,'')).replace(/[^\w-]/g,'').slice(0,60);return !r||!r.id||Store.cases.has(id)?newId():id}
+/* der nächste neue Datensatz bekommt diese Kennung (für Funktionen, die ihn selber anlegen) */
+function mitKennung(id,fn){var alt=newRec;newRec=function(kind,data){newRec=alt;return alt(kind,Object.assign({id:id},data))};try{return fn()}finally{newRec=alt}}
 function egFesteId(e,d){return ('fe'+(d.art==='bestellung'&&d.shop&&d.id?d.shop+'_'+d.id:e.id)).replace(/[^\w-]/g,'').slice(0,60)}
 /* Buchungsnummern: Die ältere Buchung behält ihre Nummer. Abgeschlossene Jahre bleiben, wie sie sind. */
 function bilNrOrdnen(){if(!BILK.k1)return 0;var n=0;

@@ -1,3 +1,89 @@
+/* ---------- Speicher (IndexedDB), nur verschlüsselte Datensätze ----------
+   Ab 2.32 gebaut, damit nichts verloren geht:
+   - Bricht die Verbindung zur Datenbank ab (kommt auf Handys vor), verbindet sich die App neu und wiederholt den Schritt.
+   - Lässt sich etwas nicht speichern (Speicher voll, Datenbank gestört), bleibt es vorgemerkt, die App versucht es weiter und sagt es
+     deutlich. Muss die App vorher schliessen, legt sie das Offene verschlüsselt in den Notspeicher und holt es beim nächsten Anmelden zurück.
+   - Kann die App ihre Daten beim Start nicht lesen, tut sie nicht so, als wäre das Gerät leer, sondern zeigt eine Seite mit dem Grund.
+   - Fotos und Dateien liegen einzeln und verschlüsselt in einer eigenen Datenbank. Im Datensatz steht nur ein Verweis. So bleibt die App
+     auch mit Tausenden Fotos schnell, und eine kleine Änderung schreibt nicht jedes Mal alle Fotos neu.
+   localStorage dient nur noch dort als Speicher, wo der Browser gar keine Datenbank anbietet. */
+function warteMs(n){return new Promise(function(r){setTimeout(r,n)})}
+function dbVerloren(e){var n=String(e&&e.name||''),m=String(e&&e.message||'');return /InvalidStateError|UnknownError|TransactionInactiveError|AbortError|NotFoundError/.test(n)&&!/quota/i.test(m)||/closing|connection|lost|internal error/i.test(m)}
+/* Datenbank mit eigener Wiederverbindung */
+function dbNeu(name,version,einrichten){return {idb:null,fehler:null,war:false,
+  einmal:function(){var self=this;return new Promise(function(res){var fertig=false,t,leer=false;function f(ok){if(!fertig){fertig=true;clearTimeout(t);res(ok)}}
+    try{var rq=indexedDB.open(name,version);rq.onupgradeneeded=function(){leer=!rq.result.objectStoreNames.length;einrichten(rq.result)};
+      rq.onsuccess=function(){var d=rq.result;if(self.idb&&self.idb!==d){d.close();f(true);return}self.idb=d;self.fehler=null;
+        /* in diesem Lauf schon offen gewesen und jetzt leer: Das System hat aufgeräumt (dbLeer, zweite Kopie) */
+        if(leer&&self.war)setTimeout(dbLeer,0);self.war=true;
+        d.onclose=function(){if(self.idb!==d)return;self.idb=null;setTimeout(function(){self.lauf(function(){}).catch(function(e){console.warn(e)})},300)};d.onversionchange=function(){try{d.close()}catch(e){}if(self.idb===d)self.idb=null};f(true)};
+      rq.onerror=function(ev){try{ev.preventDefault()}catch(e){}self.fehler=rq.error;f(false)};   /* onblocked: weiter warten */
+      t=setTimeout(function(){self.fehler=self.fehler||new Error('Datenbank antwortet nicht');f(false)},9000)
+    }catch(e){self.fehler=e;f(false)}})},
+  lauf:async function(fn){for(var i=0;;i++){if(!this.idb)await this.einmal();
+    if(!this.idb){if(i>=3)throw this.fehler||new Error('Datenbank nicht erreichbar');await warteMs(200*(i+1));continue}
+    try{return await fn(this.idb)}catch(e){if(i>=3||!dbVerloren(e))throw e;try{if(this.idb)this.idb.close()}catch(x){}this.idb=null;await warteMs(120*(i+1))}}}}}
+function dbAnfrage(rq){return new Promise(function(res,rej){rq.onsuccess=function(){res(rq.result)};rq.onerror=function(){rej(rq.error)}})}
+function dbSchreiben(idb,stores,fn,streng){return new Promise(function(res,rej){var tx;
+  try{tx=streng?idb.transaction(stores,'readwrite',{durability:'strict'}):idb.transaction(stores,'readwrite')}catch(e){if(e&&e.name==='TypeError')tx=idb.transaction(stores,'readwrite');else{rej(e);return}}
+  tx.oncomplete=function(){res()};tx.onerror=function(){rej(tx.error)};tx.onabort=function(){rej(tx.error||new Error('Abgebrochen'))};
+  try{fn(tx)}catch(e){try{tx.abort()}catch(x){}rej(e)}})}
+var DB=Object.assign(dbNeu('servicemappe-faelle',2,function(d){
+    if(!d.objectStoreNames.contains('cases'))d.createObjectStore('cases',{keyPath:'id'});
+    if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta',{keyPath:'k'})}),{ohne:false,ram:new Map(),   /* ram: Konten und Schlüssel, wie sie in der Datenbank stehen */
+  bereit:false,   /* erst nach dem Öffnen (und Zurückholen) zeigt die App die Anmeldung */
+  open:async function(){try{return await this.oeffnen()}finally{this.bereit=true}},
+  oeffnen:async function(){
+    if(typeof indexedDB==='undefined'||!indexedDB){this.ohne=true;return false}
+    for(var i=0;i<4;i++){if(await this.einmal()){await this.lsHolen();lsSet('servicemappe.idb','1');var self=this;(await this.alles('meta')).forEach(function(r){self.ram.set(r.k,r)});await KOP.start();return true}await warteMs(300*(i+1))}
+    /* noch nie eine Datenbank benutzt (z. B. privates Fenster): wie früher in localStorage */
+    if(lsGet('servicemappe.idb')!=='1'&&(lsGet('servicemappe.store')||!lsGet('servicemappe.hb'))){this.ohne=true;return false}
+    dbSeite('oeffnen',this.fehler);return false},
+  /* Daten aus der Zeit ohne Datenbank übernehmen */
+  lsHolen:async function(){try{var o=JSON.parse(lsGet('servicemappe.store')||'null');if(!o||!o.cases||!o.meta)return;
+      if(!Object.keys(o.meta).length&&!Object.keys(o.cases).length){localStorage.removeItem('servicemappe.store');return}
+      if(await this.get('meta','auth2'))return;
+      await this.write(Object.keys(o.cases).map(function(k){return {store:'cases',put:o.cases[k]}}).concat(Object.keys(o.meta).map(function(k){return {store:'meta',put:o.meta[k]}})));localStorage.removeItem('servicemappe.store')}catch(e){console.warn(e)}},
+  ls:function(){try{var o=JSON.parse(lsGet('servicemappe.store')||'null');return o&&o.cases&&o.meta?o:{meta:{},cases:{}}}catch(e){return {meta:{},cases:{}}}},
+  all:async function(store){var a=await this.alles(store);return store==='meta'?a.filter(function(r){return r.k!=='kop'}):a},   /* 'kop': Nummer der zweiten Kopie */
+  /* alles lesen: vollständig oder mit Fehler, nie nur ein Teil */
+  alles:async function(store){
+    if(this.ohne){var o=this.ls()[store];return Object.keys(o).map(function(k){return o[k]})}
+    try{return await this.lauf(async function(idb){var out=[],von=null;
+      for(;;){var st=idb.transaction(store,'readonly').objectStore(store),a=await dbAnfrage(st.getAll(von===null?null:IDBKeyRange.lowerBound(von,true),500));
+        for(var i=0;i<a.length;i++)out.push(a[i]);if(a.length<500)return out;von=a[a.length-1][st.keyPath]}})}
+    catch(e){dbSeite('lesen',e);throw e}},
+  /* stapelweise durchgehen (hält den Speicher klein, auch wenn einzelne Zeilen gross sind) */
+  jeder:async function(store,fn){if(this.ohne){await fn(await this.all(store));return}
+    var von=null,n=40,a;for(;;){try{a=await this.lauf(function(idb){return dbAnfrage(idb.transaction(store,'readonly').objectStore(store).getAll(von===null?null:IDBKeyRange.lowerBound(von,true),n))})}catch(e){dbSeite('lesen',e);throw e}
+      if(a.length)await fn(a);if(a.length<n)return;von=a[a.length-1][store==='meta'?'k':'id'];var g=0;a.forEach(function(r){g+=String(r.ct||'').length});n=g/a.length<30000?400:20}},
+  get:async function(store,key){
+    if(this.ohne)return this.ls()[store][key]||null;
+    try{return (await this.lauf(function(idb){return dbAnfrage(idb.transaction(store,'readonly').objectStore(store).get(key))}))||null}catch(e){if(store==='meta')dbSeite('lesen',e);throw e}},
+  /* ops: {store, put} | {store, del} | {store, clear}; alles in einer Transaktion: entweder ganz oder gar nicht */
+  write:async function(ops){
+    if(this.ohne){var o=this.ls();
+      ops.forEach(function(op){var k=op.store==='meta'?'k':'id';if(op.clear)o[op.store]={};else if(op.del!=null)delete o[op.store][op.del];else o[op.store][op.put[k]]=op.put});
+      localStorage.setItem('servicemappe.store',JSON.stringify(o));return}
+    /* Gerät geleert (Zurücksetzen, neues Team): auch die Fotos und Dateien. Beim Wiederherstellen kommt im selben Schritt Neues dazu, dann bleiben sie. */
+    var weg=ops.some(function(o){return o.clear&&o.store==='meta'})&&ops.every(function(o){return o.clear||(o.put&&o.put.k==='gen')}),n=0,A=ops;   /* 'gen': Vermerk, den die App nach jedem Leeren setzt */
+    if(weg)await KOP.wegwerfen();
+    if(KOP.stand!=='aus'){n=++KOP.n;A=ops.concat([{store:'meta',put:{k:'kop',n:n}}])}
+    var r=await this.roh(A);if(weg)await datLeeren();if(n)KOP.dazu(ops,n);
+    return r},
+  roh:async function(ops){var self=this,r=await this.lauf(function(idb){return dbSchreiben(idb,['cases','meta'],function(tx){
+      ops.forEach(function(op){var st=tx.objectStore(op.store);if(op.clear)st.clear();else if(op.del!=null)st.delete(op.del);else st.put(op.put)})},ops.length<200)});
+    ops.forEach(function(o){if(o.store!=='meta')return;if(o.clear)self.ram.clear();else if(o.del!=null)self.ram.delete(o.del);else self.ram.set(o.put.k,o.put)});return r}
+});
+/* Seite statt einer scheinbar leeren App */
+function dbSeite(was,e){console.error('Speicher',was,e);if(document.getElementById('dbSeite')||!document.body)return;
+  var d=document.createElement('div');d.id='dbSeite';d.setAttribute('role','alertdialog');
+  d.style.cssText='position:fixed;inset:0;z-index:2147483000;background:var(--bg,#fff);color:var(--ink,#111);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto';
+  d.innerHTML='<div style="max-width:520px"><h1 style="font-size:24px;margin:0 0 12px">Daten gerade nicht erreichbar</h1><p>Die App kann ihre Daten auf diesem Gerät im Moment nicht lesen. Sie sind nicht gelöscht.</p>'+
+    '<p>Bitte die App ganz schliessen, auch in anderen Fenstern, und neu öffnen. Hilft das nicht: Gerät neu starten und prüfen, ob genug Speicherplatz frei ist.</p><p><b>Nichts neu einrichten und die App nicht löschen.</b></p>'+
+    '<p class="notr" style="opacity:.7;font-size:13px">'+esc(String(e&&(e.name||e.message)||'')).slice(0,120)+'</p><button type="button" class="btn primary" id="dbNoch">Erneut versuchen</button></div>';
+  document.body.appendChild(d);var b=document.getElementById('dbNoch');if(b)b.onclick=function(){location.reload()}}
+
 /* ---------- Laufende Nummer: Was hat sich auf diesem Gerät seit dem letzten Abgleich geändert? ----------
    Bisher zählte die Uhrzeit der Änderung. Ging die Uhr eines anderen Geräts vor, galten eigene Änderungen als schon gesendet.
    Jetzt bekommt jede neue Fassung eine Nummer dieses Geräts (s), die immer steigt. q: woher sie kam ('' eigene, 'srv', Gerät). */

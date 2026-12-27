@@ -1,4 +1,4 @@
-DAVID’S APP 2.35.0 – LIES MICH ZUERST
+DAVID’S APP 2.35.1 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -24,6 +24,25 @@ Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.35.1: NICHTS GEHT VERLOREN, AUCH WENN VIEL AUF EINMAL LÄUFT
+  Worum es    Diese Version behebt Fehler aus harten Tests mit
+  geht        mehreren Geräten, schlechtem Netz und Abbrüchen.
+              Neue Funktionen gibt es keine.
+  Grosser     Sehr viele Fotos und Notizen an einem Tag am selben
+  Auftrag     Auftrag, und ein zweites Gerät ändert auch etwas:
+              Nach dem Abgleich fehlt jetzt nichts mehr.
+  Lager       Buchen zwei Geräte am selben Tag viele Artikel, ist
+              der Bestand jetzt immer die Summe aller Buchungen.
+  Zweimal     Dieselbe Anfrage von der Webseite auf zwei Geräten
+  dasselbe    übernommen: ein Kunde, ein Auftrag. Denselben
+              Servicegang auf zwei Geräten abgeschlossen: Das
+              Material wird nur einmal abgebucht.
+  Briefanger  Geht die App beim Senden zu, steht der Text beim
+              nächsten Öffnen wieder im Feld.
+  Update      Darüber installieren, die Daten bleiben. Die sync.php
+              von 2.35.0 passt weiterhin. Bitte alle Geräte bald
+              aktualisieren.
 
 NEU IN 2.35.0: BRIEFANGER AUF HANDY UND COMPUTER
   Dieselben   Wer die App auf mehreren Geräten nutzt, hat in

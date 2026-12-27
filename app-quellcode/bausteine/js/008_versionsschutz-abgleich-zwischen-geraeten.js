@@ -378,7 +378,7 @@ async function mergeIncoming(d){
   /* während der Prüfung hier weitergearbeitet? Dann mit dem neuen Stand nochmals */
   if(Store.cases.get(d.id)!==l||(l&&Local.timers[l.id]))return mergeIncoming(d);
   if(l&&!l.deleted&&miArt(l)){var bis=await SPUR.text(l.id);if(Store.cases.get(d.id)!==l||Local.timers[l.id]||Local.offen.has(l.id))return mergeIncoming(d);if(bis)ERSETZT.set(l,bis)}
-  Store.cases.set(c.id,c);SPUR.m.delete(c.id);LF.merke(c,q);Local.put(c);Hold.supersede(c);scheduleRefresh();if(BIL_KINDS[c.kind]&&BILK.k1)bilCacheSoon();
+  Store.cases.set(c.id,c);LF.merke(c,q);Local.put(c);SPUR.setze(c.id,JSON.stringify(c));Hold.supersede(c);scheduleRefresh();if(BIL_KINDS[c.kind]&&BILK.k1)bilCacheSoon();
   if(en.konflikte&&en.konflikte.length)miNotiz(c,en.konflikte);
   if(c.kind==='benutzer')usersToMetaSoon();
   return true;

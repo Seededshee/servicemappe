@@ -415,9 +415,10 @@ function miVekMax(a,b){var o=Object.assign({},a),k;for(k in b)if((+b[k]||0)>(+o[
 /* Stellen, die die andere Seite noch nicht kennt */
 function miNeu(f,v){var a=[],p;for(p in f||{}){var e=String(f[p]);if(!((+v[e.slice(8)]||0)>=parseInt(e.slice(0,8),36)))a.push([p,e])}return a}
 function miUeber(q,p){return q===p||(p.length>q.length&&p.slice(0,q.length)===q&&(p[q.length]==='.'||p[q.length]==='#'))}
-function miKnapp(f){var L=Object.keys(f);
+function miMitG(v,g){for(var k in g){v.g=g;break}return v}
+function miKnapp(f,g){var L=Object.keys(f);
   L.forEach(function(p){for(var i=0;i<p.length;i++)if((p[i]==='.'||p[i]==='#')&&i<p.length-1){var o=f[p.slice(0,i)];if(o&&o>=f[p]){delete f[p];return}}});
-  L=Object.keys(f);if(L.length>MI_MAX)L.sort(function(a,b){return f[a]<f[b]?-1:f[a]>f[b]?1:a<b?-1:1}).slice(0,L.length-MI_MAX).forEach(function(p){delete f[p]});return f}
+  L=Object.keys(f);if(L.length>MI_MAX)L.sort(function(a,b){return f[a]<f[b]?-1:f[a]>f[b]?1:a<b?-1:1}).slice(0,L.length-MI_MAX).forEach(function(p){var e=String(f[p]),gv=e.slice(8),gt=parseInt(e.slice(0,8),36);if(g&&gv&&gt>(+g[gv]||0))g[gv]=gt;delete f[p]});return f}
 /* Eigene Änderung festhalten: alt = zuletzt gespeicherte Fassung (oder null), c = neue Fassung */
 function miSpur(alt,c,dev){var u=c.updatedAt||0;
   if(!alt||alt.deleted&&!alt._v&&!c.deleted){var n={};n[dev]=u;return {u:u,d:n,f:{}}}
@@ -428,20 +429,26 @@ function miSpur(alt,c,dev){var u=c.updatedAt||0;
   if(alt.deleted)return {u:u,d:d,f:{}};
   miDiff(miSicht(alt),miSicht(c),'',L,0);var e=miZeit(u)+dev;
   L.forEach(function(p){for(var q in f)if(q!==p&&miUeber(p,q))delete f[q];f[p]=e});
-  return {u:u,d:d,f:miKnapp(f)}}
+  var g=miVekMax(alt._v&&alt._v.g||{},w&&w.g&&!c.deleted?w.g:{});f=miKnapp(f,g);return miMitG({u:u,d:d,f:f},g)}
 /* Zwei Fassungen zusammenführen, die beide etwas Neues haben. Ergebnis {c, konflikte} */
 function miMisch(l,d){
   var L=miSicht(l),D=miSicht(d),vl=miVek(l),vd=miVek(d),fl=l._v&&l._v.f||{},fd=d._v&&d._v.f||{},NL=miNeu(fl,vd),ND=miNeu(fd,vl),
     altL=(+vl['0']||0)>(+vd['0']||0),altD=(+vd['0']||0)>(+vl['0']||0),KF=[];
+  /* verL, verD: Diese Seite hat Änderungen, welche die andere nicht kennt und für die es keine Marke (mehr) gibt */
+  var gl=l._v&&l._v.g||{},gd=d._v&&d._v.g||{},verL=altL,verD=altD,gk,lager=(l.kind||d.kind)==='lager';
+  for(gk in gl)if((+gl[gk]||0)>(+vd[gk]||0))verL=true;for(gk in gd)if((+gd[gk]||0)>(+vl[gk]||0))verD=true;
   /* deterministisch, auch wenn beide dieselbe Zeit tragen */
   var dNeuer=(d.updatedAt||0)!==(l.updatedAt||0)?(d.updatedAt||0)>(l.updatedAt||0):miText(D)>miText(L);
   function teil(N,p){var an='',un='';N.forEach(function(x){if(miUeber(x[0],p)){if(x[1]>an)an=x[1]}else if(miUeber(p,x[0])){if(x[1]>un)un=x[1]}});return {an:an,n:an>un?an:un}}
   function node(a,b,p,t){
     if(miGleich(a,b))return a;
     var x=teil(NL,p),y=teil(ND,p),ta=miTyp(a,p),tb=miTyp(b,p),li=miListe(ta,tb),ob=ta==='o'&&tb==='o',tief=(li||ob)&&t<7;
-    if(!x.n&&!y.n)return altD!==altL?(altD?b:a):(dNeuer?b:a);
-    if(!y.n&&!(altD&&tief))return a;
-    if(!x.n&&!(altL&&tief))return b;
+    /* Lager: Was ein Gerät gebucht hat, ändert nur dieses Gerät. Es gilt die Fassung, die mehr von diesem Gerät kennt; dafür braucht es keine Marke */
+    if(lager&&t===1&&p.slice(0,2)==='d:'){var gv=p.slice(p.lastIndexOf('|')+1),kx=+vl[gv]||0,ky=+vd[gv]||0;if(kx!==ky)return ky>kx?b:a}
+    /* Keine Marke und beide Seiten könnten es gewesen sein: Einen Eintrag, den nur eine Seite hat, im Zweifel behalten (lieber einmal zu viel als verloren) */
+    if(!x.n&&!y.n)return verD!==verL?(verD?b:a):a===undefined?b:b===undefined?a:(dNeuer?b:a);
+    if(!y.n&&!(verD&&tief))return a;
+    if(!x.n&&!(verL&&tief))return b;
     if(li&&t<7)return listen(a,b,p,t);
     if(ob&&t<7&&!(x.an&&y.an))return objekt(a,b,p,t);
     if(ta==='g'&&tb==='g')return miVereint(a,b);
@@ -464,7 +471,15 @@ function miMisch(l,d){
   /* Teile von beiden: Dokumente und Unterschriften, die nur eine Seite kannten, gelten als veraltet (2 s über der Toleranz der Prüfung) */
   var wl=miGleich(r,L),wd=miGleich(r,D);c.dataChangedAt=(wl&&wd?Math.max(l.dataChangedAt||0,d.dataChangedAt||0):wl?l.dataChangedAt:wd?d.dataChangedAt:u+2000)||u;
   [fl,fd].forEach(function(q){for(var p in q)if(!f[p]||q[p]>f[p])f[p]=q[p]});
-  c._v={u:u,d:miVekMax(vl,vd),f:miKnapp(f)};return {c:c,konflikte:KF}}
+  if(lager)miLager(c,l,d);
+  var g=miVekMax(gl,gd);f=miKnapp(f,g);c._v=miMitG({u:u,d:miVekMax(vl,vd),f:f},g);return {c:c,konflikte:KF}}
+/* Lager nach dem Zusammenführen: Bestand = gezählter Stand + alles, was die Geräte seit dieser Zählung gebucht haben (wie lgSumme). Nur wo beide Seiten
+   mit einer Version ab 2.32 gebucht haben (w: gleich Bestand); sonst ist die Zahl einer älteren Version eine neue Zählung, das klärt lagerBuchen */
+function miLager(c,l,d){var it=c.items,k,f,e,p,s,q;if(!it||typeof it!=='object'||Array.isArray(it))return;c.items=it=Object.assign({},it);
+  for(k in it){e=c['e:'+k];if(typeof it[k]!=='number'||typeof e!=='string'||!e)continue;
+    if([l,d].some(function(x){return x.items&&typeof x.items[k]==='number'&&x['w:'+k]!==x.items[k]}))continue;
+    q=l['e:'+k]===e?(d['e:'+k]===e?null:l):d['e:'+k]===e?d:0;if(q===0)continue;if(q)c['b:'+k]=q['b:'+k];   /* neue Zählung nur auf einer Seite: ihr gezählter Stand */
+    p='d:'+k+'|'+e+'|';s=+c['b:'+k]||0;for(f in c)if(f.slice(0,p.length)===p)s+=+c[f]||0;it[k]=c['w:'+k]=Math.max(0,s)}}
 function miVereint(a,b){var s={},o=[];a.concat(b).forEach(function(x){var k=miText(x);if(!s[k]){s[k]=1;o.push(x)}});return o.sort(function(x,y){return (x.at||0)-(y.at||0)||(miText(x)<miText(y)?-1:1)})}
 /* Text mit sortierten Feldern: für gleiche Entscheide auf allen Geräten */
 function miText(x){if(x===null||typeof x!=='object')return JSON.stringify(x)||'';if(Array.isArray(x))return '['+x.map(miText).join(',')+']';
@@ -491,93 +506,7 @@ function miEntscheid(l,d){
   if(l.deleted&&d.deleted)return du>lu||(du===lu&&miText(d)>miText(l))?{art:'ja',c:Object.assign({},d,{_v:{u:du,d:miVekMax(vl,vd)}})}:{art:'nein'};
   if(l.deleted||d.deleted){var t=l.deleted?l:d,b=l.deleted?d:l,neu=kind!=='benutzer'&&(miNeu(b._v&&b._v.f,miVek(t)).length>0||(+miVek(b)['0']||0)>(+miVek(t)['0']||0));
     /* auf einem Gerät gelöscht, auf dem anderen wirklich bearbeitet: Die Arbeit bleibt */
-    if(neu){var c=Object.assign({},b,{updatedAt:Math.max(lu,du)+1});c._v={u:c.updatedAt,d:miVekMax(vl,vd),f:Object.assign({},b._v&&b._v.f||{})};return {art:'neu',c:c,konflikte:[],zurueck:true}}
+    if(neu){var c=Object.assign({},b,{updatedAt:Math.max(lu,du)+1});c._v=miMitG({u:c.updatedAt,d:miVekMax(vl,vd),f:Object.assign({},b._v&&b._v.f||{})},Object.assign({},b._v&&b._v.g||{}));return {art:'neu',c:c,konflikte:[],zurueck:true}}
     return t===d?{art:'ja',c:Object.assign({},d,{_v:{u:du,d:miVekMax(vl,vd)}})}:{art:'nein'}}
   var m=miMisch(l,d);return {art:'neu',c:m.c,konflikte:m.konflikte}}
-
-/* ---------- Speicher (IndexedDB), nur verschlüsselte Datensätze ----------
-   Ab 2.32 gebaut, damit nichts verloren geht:
-   - Bricht die Verbindung zur Datenbank ab (kommt auf Handys vor), verbindet sich die App neu und wiederholt den Schritt.
-   - Lässt sich etwas nicht speichern (Speicher voll, Datenbank gestört), bleibt es vorgemerkt, die App versucht es weiter und sagt es
-     deutlich. Muss die App vorher schliessen, legt sie das Offene verschlüsselt in den Notspeicher und holt es beim nächsten Anmelden zurück.
-   - Kann die App ihre Daten beim Start nicht lesen, tut sie nicht so, als wäre das Gerät leer, sondern zeigt eine Seite mit dem Grund.
-   - Fotos und Dateien liegen einzeln und verschlüsselt in einer eigenen Datenbank. Im Datensatz steht nur ein Verweis. So bleibt die App
-     auch mit Tausenden Fotos schnell, und eine kleine Änderung schreibt nicht jedes Mal alle Fotos neu.
-   localStorage dient nur noch dort als Speicher, wo der Browser gar keine Datenbank anbietet. */
-function warteMs(n){return new Promise(function(r){setTimeout(r,n)})}
-function dbVerloren(e){var n=String(e&&e.name||''),m=String(e&&e.message||'');return /InvalidStateError|UnknownError|TransactionInactiveError|AbortError|NotFoundError/.test(n)&&!/quota/i.test(m)||/closing|connection|lost|internal error/i.test(m)}
-/* Datenbank mit eigener Wiederverbindung */
-function dbNeu(name,version,einrichten){return {idb:null,fehler:null,war:false,
-  einmal:function(){var self=this;return new Promise(function(res){var fertig=false,t,leer=false;function f(ok){if(!fertig){fertig=true;clearTimeout(t);res(ok)}}
-    try{var rq=indexedDB.open(name,version);rq.onupgradeneeded=function(){leer=!rq.result.objectStoreNames.length;einrichten(rq.result)};
-      rq.onsuccess=function(){var d=rq.result;if(self.idb&&self.idb!==d){d.close();f(true);return}self.idb=d;self.fehler=null;
-        /* in diesem Lauf schon offen gewesen und jetzt leer: Das System hat aufgeräumt (dbLeer, zweite Kopie) */
-        if(leer&&self.war)setTimeout(dbLeer,0);self.war=true;
-        d.onclose=function(){if(self.idb!==d)return;self.idb=null;setTimeout(function(){self.lauf(function(){}).catch(function(e){console.warn(e)})},300)};d.onversionchange=function(){try{d.close()}catch(e){}if(self.idb===d)self.idb=null};f(true)};
-      rq.onerror=function(ev){try{ev.preventDefault()}catch(e){}self.fehler=rq.error;f(false)};   /* onblocked: weiter warten */
-      t=setTimeout(function(){self.fehler=self.fehler||new Error('Datenbank antwortet nicht');f(false)},9000)
-    }catch(e){self.fehler=e;f(false)}})},
-  lauf:async function(fn){for(var i=0;;i++){if(!this.idb)await this.einmal();
-    if(!this.idb){if(i>=3)throw this.fehler||new Error('Datenbank nicht erreichbar');await warteMs(200*(i+1));continue}
-    try{return await fn(this.idb)}catch(e){if(i>=3||!dbVerloren(e))throw e;try{if(this.idb)this.idb.close()}catch(x){}this.idb=null;await warteMs(120*(i+1))}}}}}
-function dbAnfrage(rq){return new Promise(function(res,rej){rq.onsuccess=function(){res(rq.result)};rq.onerror=function(){rej(rq.error)}})}
-function dbSchreiben(idb,stores,fn,streng){return new Promise(function(res,rej){var tx;
-  try{tx=streng?idb.transaction(stores,'readwrite',{durability:'strict'}):idb.transaction(stores,'readwrite')}catch(e){if(e&&e.name==='TypeError')tx=idb.transaction(stores,'readwrite');else{rej(e);return}}
-  tx.oncomplete=function(){res()};tx.onerror=function(){rej(tx.error)};tx.onabort=function(){rej(tx.error||new Error('Abgebrochen'))};
-  try{fn(tx)}catch(e){try{tx.abort()}catch(x){}rej(e)}})}
-var DB=Object.assign(dbNeu('servicemappe-faelle',2,function(d){
-    if(!d.objectStoreNames.contains('cases'))d.createObjectStore('cases',{keyPath:'id'});
-    if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta',{keyPath:'k'})}),{ohne:false,ram:new Map(),   /* ram: Konten und Schlüssel, wie sie in der Datenbank stehen */
-  bereit:false,   /* erst nach dem Öffnen (und Zurückholen) zeigt die App die Anmeldung */
-  open:async function(){try{return await this.oeffnen()}finally{this.bereit=true}},
-  oeffnen:async function(){
-    if(typeof indexedDB==='undefined'||!indexedDB){this.ohne=true;return false}
-    for(var i=0;i<4;i++){if(await this.einmal()){await this.lsHolen();lsSet('servicemappe.idb','1');var self=this;(await this.alles('meta')).forEach(function(r){self.ram.set(r.k,r)});await KOP.start();return true}await warteMs(300*(i+1))}
-    /* noch nie eine Datenbank benutzt (z. B. privates Fenster): wie früher in localStorage */
-    if(lsGet('servicemappe.idb')!=='1'&&(lsGet('servicemappe.store')||!lsGet('servicemappe.hb'))){this.ohne=true;return false}
-    dbSeite('oeffnen',this.fehler);return false},
-  /* Daten aus der Zeit ohne Datenbank übernehmen */
-  lsHolen:async function(){try{var o=JSON.parse(lsGet('servicemappe.store')||'null');if(!o||!o.cases||!o.meta)return;
-      if(!Object.keys(o.meta).length&&!Object.keys(o.cases).length){localStorage.removeItem('servicemappe.store');return}
-      if(await this.get('meta','auth2'))return;
-      await this.write(Object.keys(o.cases).map(function(k){return {store:'cases',put:o.cases[k]}}).concat(Object.keys(o.meta).map(function(k){return {store:'meta',put:o.meta[k]}})));localStorage.removeItem('servicemappe.store')}catch(e){console.warn(e)}},
-  ls:function(){try{var o=JSON.parse(lsGet('servicemappe.store')||'null');return o&&o.cases&&o.meta?o:{meta:{},cases:{}}}catch(e){return {meta:{},cases:{}}}},
-  all:async function(store){var a=await this.alles(store);return store==='meta'?a.filter(function(r){return r.k!=='kop'}):a},   /* 'kop': Nummer der zweiten Kopie */
-  /* alles lesen: vollständig oder mit Fehler, nie nur ein Teil */
-  alles:async function(store){
-    if(this.ohne){var o=this.ls()[store];return Object.keys(o).map(function(k){return o[k]})}
-    try{return await this.lauf(async function(idb){var out=[],von=null;
-      for(;;){var st=idb.transaction(store,'readonly').objectStore(store),a=await dbAnfrage(st.getAll(von===null?null:IDBKeyRange.lowerBound(von,true),500));
-        for(var i=0;i<a.length;i++)out.push(a[i]);if(a.length<500)return out;von=a[a.length-1][st.keyPath]}})}
-    catch(e){dbSeite('lesen',e);throw e}},
-  /* stapelweise durchgehen (hält den Speicher klein, auch wenn einzelne Zeilen gross sind) */
-  jeder:async function(store,fn){if(this.ohne){await fn(await this.all(store));return}
-    var von=null,n=40,a;for(;;){try{a=await this.lauf(function(idb){return dbAnfrage(idb.transaction(store,'readonly').objectStore(store).getAll(von===null?null:IDBKeyRange.lowerBound(von,true),n))})}catch(e){dbSeite('lesen',e);throw e}
-      if(a.length)await fn(a);if(a.length<n)return;von=a[a.length-1][store==='meta'?'k':'id'];var g=0;a.forEach(function(r){g+=String(r.ct||'').length});n=g/a.length<30000?400:20}},
-  get:async function(store,key){
-    if(this.ohne)return this.ls()[store][key]||null;
-    try{return (await this.lauf(function(idb){return dbAnfrage(idb.transaction(store,'readonly').objectStore(store).get(key))}))||null}catch(e){if(store==='meta')dbSeite('lesen',e);throw e}},
-  /* ops: {store, put} | {store, del} | {store, clear}; alles in einer Transaktion: entweder ganz oder gar nicht */
-  write:async function(ops){
-    if(this.ohne){var o=this.ls();
-      ops.forEach(function(op){var k=op.store==='meta'?'k':'id';if(op.clear)o[op.store]={};else if(op.del!=null)delete o[op.store][op.del];else o[op.store][op.put[k]]=op.put});
-      localStorage.setItem('servicemappe.store',JSON.stringify(o));return}
-    /* Gerät geleert (Zurücksetzen, neues Team): auch die Fotos und Dateien. Beim Wiederherstellen kommt im selben Schritt Neues dazu, dann bleiben sie. */
-    var weg=ops.some(function(o){return o.clear&&o.store==='meta'})&&ops.every(function(o){return o.clear||(o.put&&o.put.k==='gen')}),n=0,A=ops;   /* 'gen': Vermerk, den die App nach jedem Leeren setzt */
-    if(weg)await KOP.wegwerfen();
-    if(KOP.stand!=='aus'){n=++KOP.n;A=ops.concat([{store:'meta',put:{k:'kop',n:n}}])}
-    var r=await this.roh(A);if(weg)await datLeeren();if(n)KOP.dazu(ops,n);
-    return r},
-  roh:async function(ops){var self=this,r=await this.lauf(function(idb){return dbSchreiben(idb,['cases','meta'],function(tx){
-      ops.forEach(function(op){var st=tx.objectStore(op.store);if(op.clear)st.clear();else if(op.del!=null)st.delete(op.del);else st.put(op.put)})},ops.length<200)});
-    ops.forEach(function(o){if(o.store!=='meta')return;if(o.clear)self.ram.clear();else if(o.del!=null)self.ram.delete(o.del);else self.ram.set(o.put.k,o.put)});return r}
-});
-/* Seite statt einer scheinbar leeren App */
-function dbSeite(was,e){console.error('Speicher',was,e);if(document.getElementById('dbSeite')||!document.body)return;
-  var d=document.createElement('div');d.id='dbSeite';d.setAttribute('role','alertdialog');
-  d.style.cssText='position:fixed;inset:0;z-index:2147483000;background:var(--bg,#fff);color:var(--ink,#111);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto';
-  d.innerHTML='<div style="max-width:520px"><h1 style="font-size:24px;margin:0 0 12px">Daten gerade nicht erreichbar</h1><p>Die App kann ihre Daten auf diesem Gerät im Moment nicht lesen. Sie sind nicht gelöscht.</p>'+
-    '<p>Bitte die App ganz schliessen, auch in anderen Fenstern, und neu öffnen. Hilft das nicht: Gerät neu starten und prüfen, ob genug Speicherplatz frei ist.</p><p><b>Nichts neu einrichten und die App nicht löschen.</b></p>'+
-    '<p class="notr" style="opacity:.7;font-size:13px">'+esc(String(e&&(e.name||e.message)||'')).slice(0,120)+'</p><button type="button" class="btn primary" id="dbNoch">Erneut versuchen</button></div>';
-  document.body.appendChild(d);var b=document.getElementById('dbNoch');if(b)b.onclick=function(){location.reload()}}
 
