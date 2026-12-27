@@ -190,13 +190,23 @@ if ($a === 'bget') {
 }
 if ($a === 'bdone' && $post) {   /* «habe ich»: nach dem letzten Empfänger wird die Datei gelöscht */
   $id = isset($_GET['id']) ? (string)$_GET['id'] : ''; if (!istId($id) || strlen($id) < 24) fehler('anfrage', 400);
-  $s = sperren($ORDNER); $mf = $ORDNER . '/dateien/' . $id . '.json'; $m = jsonLesen($mf);
-  /* Hat die Person mehrere Geräte (p = Kennzeichen der Person, n = wie viele), zählt sie erst als bedient, wenn alle die Datei haben */
-  $p = isset($_GET['p']) ? (string)$_GET['p'] : ''; $anz = isset($_GET['n']) ? (int)$_GET['n'] : 1;
-  if ($m && $anz > 1 && $anz <= 12 && preg_match('/^[0-9a-f]{16}$/', $p) && isset($_GET['g']) && istGeraetId($_GET['g'])) {
-    $m['p'][$p][(string)$_GET['g']] = 1; if (count($m['p'][$p]) < $anz) { jsonSchreiben($mf, $m); entsperren($s); antwort(['ok' => true]); } unset($m['p'][$p]);
+  $s = sperren($ORDNER); $bf = $ORDNER . '/dateien/' . $id . '.bin'; $mf = $ORDNER . '/dateien/' . $id . '.json'; $m = jsonLesen($mf);
+  /* Hat die Person mehrere Geräte (p = Kennzeichen der Person, n = wie viele), zählt sie erst als bedient, wenn alle die Datei haben, und nur ein einziges Mal (f):
+     Sonst wäre die Datei weg, bevor alle anderen sie geholt haben */
+  $p = isset($_GET['p']) ? (string)$_GET['p'] : ''; $anz = isset($_GET['n']) ? (int)$_GET['n'] : 1; $wartet = false; $halb = isset($m['p']) && is_array($m['p']) ? $m['p'] : [];
+  if ($m && $anz >= 1 && $anz <= 12 && preg_match('/^[0-9a-f]{16}$/', $p) && isset($_GET['g']) && istGeraetId($_GET['g'])) {
+    if (isset($m['f'][$p]) || (!isset($halb[$p]) && count($halb) >= 500)) { entsperren($s); antwort(['ok' => true]); }
+    $halb[$p][(string)$_GET['g']] = 1; if (count($halb[$p]) < $anz) $wartet = true; else { unset($halb[$p]); $m['f'][$p] = 1; } $m['p'] = $halb;
   }
-  if ($m) { $m['dl'] = (int)$m['dl'] - 1; if ($m['dl'] <= 0) { @unlink($ORDNER . '/dateien/' . $id . '.bin'); @unlink($mf); } else jsonSchreiben($mf, $m); }
+  if ($m) {
+    if (!$wartet) $m['dl'] = (int)$m['dl'] - 1;
+    if ($m['dl'] <= 0) { @unlink($bf); @unlink($mf); }
+    else {
+      jsonSchreiben($mf, $m); $e = isset($m['e']) ? (string)$m['e'] : '';
+      /* Jede Person hat sie auf mindestens einem Gerät: Die übrigen Geräte haben noch zwei Wochen Zeit, danach fragen sie das andere eigene Gerät. So füllt sich der Webspace nicht */
+      if ((int)$m['dl'] - count($halb) - ($e !== '' && !isset($halb[$e]) && !isset($m['f'][$e]) ? 1 : 0) <= 0) { $z = time() - ($FRIST_TAGE - 14) * 86400; if ((int)@filemtime($bf) > $z) @touch($bf, $z); }
+    }
+  }
   entsperren($s); antwort(['ok' => true]);
 }
 
@@ -255,6 +265,10 @@ if ($a === 'put' && $post) {   /* Paket einwerfen: braucht den Einwurf-Schlüsse
     if (ordnerGroesse($bd) + strlen($daten) > $MAX_POSTFACH_MB * 1048576) fehler('voll', 507, 'Das Postfach ist voll.');
   }
   $s = sperren($ORDNER); $m2 = jsonLesen($bd . '/meta.json'); if ($m2) $meta = $m2;
+  /* Kam die Antwort beim Handy nicht an, schickt es dasselbe Paket nochmals. Dann liegt es schon hier */
+  $h = substr(hash('sha256', $daten), 0, 20); $letzte = isset($meta['h']) && is_array($meta['h']) ? $meta['h'] : [];
+  if (in_array($h, $letzte, true)) { entsperren($s); antwort(['ok' => true, 'seq' => isset($meta['n']) ? (int)$meta['n'] : 0]); }
+  $letzte[] = $h; $meta['h'] = array_slice($letzte, -40);
   $seq = isset($meta['n']) ? (int)$meta['n'] : 0; foreach (glob($bd . '/*.bin') ?: [] as $f) $seq = max($seq, (int)basename($f, '.bin'));   /* nie eine wartende Nachricht überschreiben */
   $meta['n'] = ++$seq; $f = $bd . '/' . sprintf('%010d', $seq) . '.bin';
   /* nur melden, was wirklich gespeichert ist: Ist der Webspace voll, versucht es das Handy später nochmals */
@@ -280,7 +294,7 @@ if ($a === 'poll') {   /* neue Pakete abholen (nur Besitzer) */
   $out = []; $summe = 0;
   if ($n > $nach || $nach === 0) {
     foreach (glob($bd . '/*.bin') ?: [] as $f) {
-      $seq = (int)basename($f, '.bin'); if ($seq <= $nach) continue;
+      $seq = (int)basename($f, '.bin'); if ($seq <= $nach) { if ($nach <= $n && !gAlle($meta)) @unlink($f); continue; }   /* hat das Handy schon; die Löschmeldung ging unterwegs verloren */
       $d = (string)@file_get_contents($f); $summe += strlen($d);
       $out[] = ['s' => $seq, 'a' => filemtime($f), 'd' => base64_encode($d)];
       if (count($out) >= 100 || $summe > 4 * 1048576) break;
@@ -318,7 +332,8 @@ if ($a === 'bput' && $post) {   /* hochladen in Teilen; nur wer ein Postfach bes
   $ziel = @fopen($zf, 'wb'); $gut = (bool)$ziel;
   for ($k = 0; $k < $n && $gut; $k++) { $teil = (string)file_get_contents($t . '/' . $k . '.part'); if (@fwrite($ziel, $teil) !== strlen($teil)) $gut = false; }
   if ($ziel && !fclose($ziel)) $gut = false;
-  if (!$gut || !jsonSchreiben($ORDNER . '/dateien/' . $id . '.json', ['dl' => $dl, 'am' => time()])) { @unlink($zf); entsperren($s); fehler('voll', 507, 'Der Server ist voll.'); }
+  $eintrag = ['dl' => $dl, 'am' => time()]; if (isset($_GET['e']) && preg_match('/^[0-9a-f]{16}$/', (string)$_GET['e'])) $eintrag['e'] = (string)$_GET['e'];   /* e: Die absendende Person hat weitere Geräte und ist in dl einmal mitgezählt */
+  if (!$gut || !jsonSchreiben($ORDNER . '/dateien/' . $id . '.json', $eintrag)) { @unlink($zf); entsperren($s); fehler('voll', 507, 'Der Server ist voll.'); }
   loeschen($t); entsperren($s);
   antwort(['ok' => true, 'fertig' => true]);
 }

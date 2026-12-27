@@ -5,6 +5,7 @@
 - **Geschützt:** Ein Gerät kommt nur mit deinem Passwort dazu. Das bisherige Gerät meldet jedes neue. Unter Einstellungen › Meine Geräte stehen alle, und dort entfernst du sie auch.
 - **Handy verloren?** Auf dem neuen Gerät «Das andere Gerät gibt es nicht mehr» wählen. Die anderen sehen dich weiterhin nur einmal, und in ihrem Chat steht, dass du einen neuen Schlüssel hast.
 - **Sicherung:** Eine Briefanger-Sicherung einspielen geht auch, wenn mehrere Geräte im Spiel sind. Was seither dazukam, holt sich das Gerät bei den anderen.
+- **Bei schlechtem Netz:** Bricht das Laden eines Fotos ab, holt Briefanger es später von selber. Geht die App mitten im Senden zu, geht die Nachricht beim nächsten Start hinaus.
 - **Anleitungen:** neuer Teil «Auf Handy und Computer» in der Anleitung zu Briefanger, in 32 Sprachen.
 - Die App in «Programme» ersetzen, die Daten bleiben. **Bitte einmal die neue sync.php hochladen** (Admin › Abgleich & Geräte): Ohne sie bleibt in Briefanger alles wie bisher. Der Abgleich läuft auch mit der alten und mit Geräten auf 2.26 bis 2.34.
 

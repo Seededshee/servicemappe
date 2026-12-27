@@ -48,10 +48,15 @@ class Geraet:
     async def zu(s):
         if s.pg: await s.pg.close(); s.pg = None
     def ev(s, js, arg=None): return s.fr.evaluate(js, arg)
-    async def bereit(s): await s.fr.wait_for_function("()=>S.me&&S.me.box&&S.byHint&&!document.querySelector('.onb')"); await s.pg.wait_for_function("()=>!!REC['k_'+uid]"); return s
+    stoer = 0
+    async def bereit(s): await s.fr.wait_for_function("()=>S.me&&S.me.box&&S.byHint&&!document.querySelector('.onb')"); await s.pg.wait_for_function("()=>!!REC['k_'+uid]"); await s.stoeren(s.stoer); return s
+    async def stoeren(s, anteil):
+        """Schlechtes Netz: So viele Anfragen gehen verloren, die Hälfte davon erst auf dem Rückweg, nachdem der Server sie ausgeführt hat"""
+        s.stoer = anteil
+        if anteil or getattr(s, 'gestoert', None) is s.fr: s.gestoert = s.fr; await s.ev("p=>{if(!window.__api)window.__api=api;const a0=window.__api,weg=()=>{throw new TypeError('Failed to fetch')};api=p?async(a,o)=>{const z=Math.random();if(z<p/2)weg();const r=await a0(a,o);if(z<p)weg();return r}:a0}", anteil)
     async def bereit2(s): await s.fr.wait_for_function("()=>S.me&&S.me.box&&S.byHint&&!document.querySelector('.onb')"); return s   # wartet noch auf das andere Gerät, hat also keine Karte
     async def holen(s, n=1):
-        for i in range(n): await s.ev("async()=>{while(polling)await sleep(20);await poll();if(typeof arbeiten==='function')await arbeiten();await outLeeren();}")
+        for i in range(n): await s.ev("async()=>{while(polling)await sleep(20);await poll();if(typeof arbeiten==='function')await arbeiten();await kickOut();while(outBusy)await sleep(20);}")
     async def box(s): return await s.ev('()=>S.me.box')
     async def senden(s, chat, text): return await s.ev("async([c,t])=>{const ch=S.chats.get(c);await sendText(ch,t);const l=(await DB.byChat(c)).filter(m=>m.x===t);return l[l.length-1].id}", [chat, text])
     async def lesen(s, chat): await s.ev("async c=>{await openChat(c);await sleep(150);await flushReceipts();closeChat()}", chat)

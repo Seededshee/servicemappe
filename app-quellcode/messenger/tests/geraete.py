@@ -76,6 +76,8 @@ async def post_da(srv):
     """Wie viele Pakete liegen noch in den Postfächern?"""
     import glob; return len(glob.glob(os.path.join(srv.ordner, '**', 'boxen', '*', '*.bin'), recursive=True))
 
+STOERUNG = float(os.environ.get('NETZ') or 0)   # Anteil der Anfragen, die unterwegs verloren gehen: vor dem Server oder erst die Antwort
+ALTPHP = os.environ.get('ALTPHP') or ''   # sync.php einer älteren Version
 ALT = os.environ.get('ALT') or ''   # Messenger-Seite einer älteren Version (dist/briefanger-embed.html von damals), zum Mischen
 def alt_bereit(srv):
     if ALT: shutil.copy(ALT, os.path.join(srv.ordner, 'embed_alt.html'))
@@ -208,7 +210,7 @@ async def fremd(br):
 
 async def alter_server(br):
     """Auf dem Webspace liegt noch die sync.php von 2.34"""
-    php = os.environ.get('ALTPHP') or ''
+    php = ALTPHP
     if not php: return print('alter Server: übersprungen (ALTPHP=… angeben)')
     print('alter Server'); srv = Server(php); g = lambda *a, **k: Geraet(br, srv, *a, fehler=KONSOLE, **k); handy, anna, pc = g('u1', 'David Muster', 'Handy', 'pw-david'), g('u2', 'Anna Beispiel', 'Annas Handy', 'pw-anna'), g('u1', 'David Muster', 'Computer', 'pw-david', breite=1100)
     await (await handy.auf()).bereit(); await (await anna.auf()).bereit(); await abgleich(handy, anna); await ruhe(handy, anna); ca, cd = 'c:' + await anna.box(), 'c:' + await handy.box()
@@ -256,11 +258,15 @@ async def drei(br):
     D = [g('u1', 'David Muster', n, 'pw-david', html='embed_alt.html') for n in ('Handy', 'Computer', 'Tablet')]; anna = g('u2', 'Anna Beispiel', 'Annas Handy', 'pw-anna'); await (await anna.auf()).bereit(); boxen = []
     for d in D: await (await d.auf()).bereit(); await abgleich(d, anna); await ruhe(d, anna); boxen.append(await d.box()); await d.senden('c:' + await anna.box(), 'von ' + d.label); await anna.senden('c:' + boxen[-1], 'an ' + d.label); await ruhe(d, anna)
     alle = D + [anna]; ca = 'c:' + await anna.box(); ok('vorher drei Einträge', [c['t'] for c in await anna.chats()].count('David Muster') == 3)
-    for d in D: await d.auf('embed.html'); await d.bereit()
+    for d in D: await d.auf('embed.html'); await d.bereit(); await gemeldet(d)
     await abgleich(*alle); await ruhe(*alle); k = [await d.kasten() for d in D]; ok('jedes nennt die beiden anderen', 'Computer, Tablet' in k[0] or 'Tablet, Computer' in k[0], k)
     await D[2].fr.click('#gerBox [data-g=nein]'); await asyncio.sleep(.3); ok('«Nein»: Ruhe', await D[2].kasten() == '', await D[2].kasten()); await D[2].ev('()=>settings()'); await D[2].fr.wait_for_selector('[data-gja]'); s = await D[2].ev("()=>document.querySelector('#gerListe').innerText"); ok('in den Einstellungen geht es später doch noch', 'Handy' in s and 'Computer' in s and 'Ja, verbinden' in s, s)
     await D[2].fr.click('[data-gja]'); await bis(lambda: ist(D[2], "()=>!!S.me.will"))
+    for d in alle: await d.stoeren(STOERUNG)   # auch mitten im Verbinden darf das Netz schlecht sein
     for i in range(4): await abgleich(*alle); await ruhe(*alle, n=3)
+    if STOERUNG:
+        for d in alle: await d.stoeren(0)
+        for i in range(8): await asyncio.sleep(.5); [await d.ev("async()=>{S.arbeitAb=0;for(const x of Object.values(S.me.luecke||{}))x.am=0;await saveMe()}") for d in D]; await abgleich(*alle); await alias_holen(*alle); await ruhe(*alle, n=2)
     b = [await d.ev("()=>[S.me.box,...S.me.alias.map(k=>k.box)]") for d in D]; ok('alle drei haben dieselben drei Kennungen in derselben Reihenfolge', b[0] == b[1] == b[2] and sorted(b[0]) == sorted(boxen) and b[0][0] == boxen[0], b)
     ok('jedes kennt drei Geräte', all([await ist(d, '()=>Object.keys(S.me.ger).length===3') for d in D]), [await d.ev('()=>S.me.ger') for d in D]); x = [sorted(await d.texte(ca)) for d in D]; ok('überall der ganze Verlauf', x[0] == x[1] == x[2] and len(x[0]) == 6, x); ok('Anna sieht David einmal', [c['t'] for c in await anna.chats()] == ['David Muster'], await anna.chats())
     await anna.senden((await anna.chats())[0]['id'], 'an alle'); await D[1].senden(ca, 'vom Computer'); await ruhe(*alle, n=4); x = [(await d.texte(ca))[-2:] for d in D]; ok('Neues überall', all(sorted(y) == ['<an alle', '>vom Computer'] for y in x), x); ok('kein Kasten mehr offen ausser «Neu verbunden»', all(['Ja, verbinden' not in await d.kasten() for d in D]), [await d.kasten() for d in D]); await br_ende(*alle); srv.zu()
@@ -274,36 +280,129 @@ async def drei(br):
     for i in range(4): await abgleich(a, b, anna); await ruhe(a, b, anna, n=3)
     x = [await d.ev("()=>[S.me.box,...S.me.alias.map(k=>k.box)]") for d in (a, b)]; ok('gleichzeitig «Ja»: verbunden', x[0] == x[1] and len(x[0]) == 2, x); x = [sorted(await d.texte(ca)) for d in (a, b)]; ok('Verlauf auf beiden', x[0] == x[1] == ['>von Computer', '>von Handy'], x); ok('Anna sieht David einmal', [c['t'] for c in await anna.chats()] == ['David Muster'], await anna.chats()); await br_ende(a, b, anna); srv.zu()
 
-STAND = """async()=>{const o={};for(const ch of S.chats.values()){const ms=(await DB.byChat(ch.id)).filter(m=>!m.sys).map(m=>[m.id,m.del?'gelöscht':m.x,m.from,m.from==='me'?m.st:m.seen?1:0,JSON.stringify(Object.entries(m.re||{}).sort())].join('~')).sort();o[ch.id]={t:chatTitle(ch),u:ch.unread||0,p:!!ch.pinned,m:ms,w:ch.type==='g'?mitglieder(ch).sort().join():'',l:!!ch.left}}return o}"""
+FRIER = "()=>{if(!window.__poll){window.__poll=poll;poll=async()=>{}}}"   # nichts mehr von selber abholen: Der Test bestimmt die Reihenfolge
+TAUEN = "()=>{if(window.__poll){poll=window.__poll;delete window.__poll}}"
+async def hol(d, *boxen):
+    """Genau diese Postfächer abholen, ohne Aufgaben im Hintergrund"""
+    for b in boxen or [None]: await d.ev("async b=>{while(polling)await sleep(20);const k=b?kennungen().find(x=>x.box===b):S.me;if(k){await holen(k);if(S.nachher.length)await danach()}await kickOut();while(outBusy)await sleep(20)}", b)
+async def arb(d): await d.ev("async()=>{while(arbeitet)await sleep(20);await arbeiten();await kickOut();while(outBusy)await sleep(20)}")
+async def getrennt(br, srv, *namen):
+    """Geräte von David, die noch nichts voneinander wissen, dazu Anna. Jedes hat schon eine Nachricht geschickt und eine bekommen"""
+    g = lambda *a, **k: Geraet(br, srv, *a, fehler=KONSOLE, **k); D = [g('u1', 'David Muster', n, 'pw-david') for n in namen]; anna = g('u2', 'Anna Beispiel', 'Annas Handy', 'pw-anna'); await (await anna.auf()).bereit(); boxen = []
+    for d in D: await (await d.auf()).bereit(); await abgleich(d, anna); await ruhe(d, anna); boxen.append(await d.box()); await d.senden('c:' + await anna.box(), 'von ' + d.label); await anna.senden('c:' + boxen[-1], 'an ' + d.label); await ruhe(d, anna)
+    return D, anna, boxen, 'c:' + await anna.box()
+
+async def reihe(br):
+    """Drei Geräte verbinden sich, und jedes holt im ungünstigsten Moment ab: Trotzdem hat am Schluss jedes den ganzen Verlauf"""
+    print('ungünstige Reihenfolge'); srv = Server(); (handy, pc, tab), anna, (b0, b1, b2), ca = await getrennt(br, srv, 'Handy', 'Computer', 'Tablet'); alle = (handy, pc, tab, anna)
+    for d in (handy, pc, tab): await gemeldet(d)
+    await abgleich(*alle); await ruhe(*alle)
+    for d in (handy, pc, tab): await d.ev(FRIER)
+    await tab.fr.click('#gerBox [data-g=ja]'); await bis(lambda: ist(tab, '()=>!!S.me.will')); await asyncio.sleep(.3); wunsch = {k: v for k, v in (await tab.pg.evaluate('()=>REC')).items()}
+    for d in (pc, handy): await d.pg.evaluate('r=>uebernimm(r)', wunsch); await bis(lambda: ist(d, '()=>S.bedient.size>0')); await asyncio.sleep(.4); await hol(d, 'keines')   # zuerst antwortet der Computer, dann das Handy
+    await hol(tab, b2); ok('Tablet und Computer sind verbunden', await tab.box() == b1, [await tab.box(), b1]); await hol(pc, b1); await arb(pc); await hol(pc, b1)
+    await hol(tab, b2); await arb(tab); ok('das Handy kommt dazu', await tab.box() == b0, [await tab.box(), b0]); await hol(pc, b1); await arb(pc)
+    for i in range(2): await hol(tab, b0, b1); await arb(tab)
+    await asyncio.sleep(.5)
+    for i in range(3): await hol(handy, b0, b1); await arb(handy)
+    n = [len(await d.texte(ca)) for d in (handy, pc, tab)]; ok('das Handy hat alles, obwohl das Tablet schneller war', n[0] == 6, n)
+    for d in (handy, pc, tab): await d.ev(TAUEN)
+    for i in range(4): await abgleich(*alle); await ruhe(*alle, n=3)
+    x = [sorted(await d.texte(ca)) for d in (handy, pc, tab)]; ok('überall der ganze Verlauf', x[0] == x[1] == x[2] and len(x[0]) == 6, x); ok('Anna sieht David einmal', [c['t'] for c in await anna.chats()] == ['David Muster'], await anna.chats())
+    for i in range(4): await alias_holen(*alle)
+    ok('Server leer', await post_da(srv) == 0 and not dateien_da(srv), [{k: v for k, v in postfaecher(srv).items() if v[0]}, dateien_da(srv)]); await br_ende(*alle); srv.zu()
+
+async def luecke(br):
+    """Ein Teil des Verlaufs ist auf dem Server schon weg: Das Gerät bittet nochmals darum, aber nicht endlos"""
+    print('Verlauf auf dem Server schon weg'); srv = Server()
+    async def vorher(handy, anna, ca, cd):
+        for i in range(3): await handy.senden(ca, f'hin {i}'); await anna.senden(cd, f'her {i}'); await ruhe(handy, anna)
+    handy, pc, anna, ca, cd = await paar(br, srv, vorher=vorher, nur=True); await pc.ev(FRIER); await abgleich(handy, pc, anna); await ruhe(handy); await hol(pc); await ruhe(handy); await asyncio.sleep(.4)
+    def weg():
+        for f in dateien_da(srv): os.remove(f)
+    n = len(dateien_da(srv)); weg(); await hol(pc); await arb(pc); ok('Verlauf fehlt, das Gerät merkt es sich', n > 0 and len(await pc.texte(ca)) == 0 and await ist(pc, '()=>Object.keys(S.me.luecke||{}).length===1'), [n, await pc.texte(ca), await pc.ev('()=>S.me.luecke')])
+    gleich = "async()=>{for(const x of Object.values(S.me.luecke||{}))x.am=0;await saveMe()}"; await pc.ev(gleich); await arb(pc); await ruhe(handy); await hol(pc); await arb(pc); x, y = await handy.texte(ca), await pc.texte(ca); ok('nochmals gebeten: jetzt ist alles da', x == y and len(y) == 6 and await ist(pc, '()=>!S.me.luecke'), [x, y])
+    for i in range(6): await handy.ev("async()=>{await auftrag({k:'alles',seit:0})}"); await handy.holen(); await asyncio.sleep(.2); weg(); await hol(pc); await arb(pc); await pc.ev(gleich); await arb(pc); await ruhe(handy, n=1); weg()
+    ok('höchstens dreimal im Tag', await ist(pc, '()=>S.me.gebeten.n===3'), await pc.ev('()=>S.me.gebeten')); await br_ende(handy, pc, anna); srv.zu()
+
+def dateien_da(srv):
+    import glob; return glob.glob(os.path.join(srv.ordner, '**', 'dateien', '*.bin'), recursive=True)
+async def zaehlen(br):
+    """Der Server zählt Personen, nicht Geräte: Eine Datei bleibt, bis jede Person sie hat"""
+    print('Dateien zählen'); srv = Server(); g = Geraet(br, srv, 'u1', 'David Muster', 'Handy', 'pw-david', fehler=KONSOLE); await (await g.auf()).bereit(); P, Q = '0123456789abcdef', '1111111111111111'
+    lege = "async([dl,e])=>{const f={b:rid(18),k:b64u.enc(rnd(32)),s:5000,sv:S.me.server};await upload(new Blob([new Uint8Array(5000)]),f,dl,null,null,e);return f.b}"
+    async def habe(b, q=''): await g.ev("async([b,q])=>api('bdone',{method:'POST',q:'&id='+b+q})", [b, q])
+    alter = lambda b: next((round((time.time() - os.path.getmtime(f)) / 86400) for f in dateien_da(srv) if b in f), None)
+    b = await g.ev(lege, [2, '']); await habe(b, f'&p={P}&g=gAAAAAAAAAA&n=1'); await habe(b, f'&p={P}&g=gBBBBBBBBBB&n=1'); await habe(b, f'&p={P}&g=gCCCCCCCCCC&n=2'); ok('dieselbe Person zählt nur einmal', await blob_da(srv, b)); await habe(b, f'&p={Q}&g=gDDDDDDDDDD&n=1'); ok('nach der zweiten Person ist sie weg', not await blob_da(srv, b))
+    b = await g.ev(lege, [1, '']); await habe(b, f'&p={P}&g=gAAAAAAAAAA&n=2'); await habe(b, f'&p={P}&g=gAAAAAAAAAA&n=2'); ok('wartet auf das zweite Gerät, aber nur noch zwei Wochen', await blob_da(srv, b) and alter(b) == 126, alter(b)); await habe(b, f'&p={P}&g=gBBBBBBBBBB&n=2'); ok('beide Geräte haben sie', not await blob_da(srv, b))
+    b = await g.ev(lege, [3, Q]); await habe(b); ok('eine Person fehlt noch: volle Frist', alter(b) == 0, alter(b)); await habe(b, f'&p={P}&g=gAAAAAAAAAA&n=2'); ok('nur noch weitere Geräte fehlen: kurze Frist', alter(b) == 126, alter(b)); await habe(b, f'&p={P}&g=gBBBBBBBBBB&n=2'); ok('das eigene Gerät fehlt noch', await blob_da(srv, b)); await habe(b, f'&p={Q}&g=gEEEEEEEEEE&n=1'); ok('alle haben sie', not await blob_da(srv, b))
+    b = await g.ev(lege, [2, '']); await habe(b); ok('ältere App: ein Gerät, eine Person', await blob_da(srv, b) and alter(b) == 0); await habe(b); ok('und danach weg', not await blob_da(srv, b))
+    legen = "async t=>{const p=te.encode(t.padEnd(40,'.'));for(let i=0;i<2;i++)await api('put',{method:'POST',h:{'X-Box':S.me.box,'X-Write':S.me.wk},body:p})}"   # dasselbe Paket zweimal: Die erste Antwort kam nicht an
+    await g.ev(FRIER); await g.ev(legen, 'eins'); await g.ev(legen, 'zwei'); n = await post_da(srv); ok('zweimal dasselbe Paket liegt nur einmal da', n == 2, n)
+    j = "async n=>{const j=await api('poll',{q:'&nach='+n,h:own()});return j.m.map(x=>x.s)}"; s = await g.ev(j, 0); await g.ev(legen, 'drei'); x = await g.ev(j, s[-1]); ok('was schon geholt ist, räumt der Server auch ohne Löschmeldung auf', len(x) == 1 and await post_da(srv) == 1, [s, x, await post_da(srv)])
+    await g.ev(j, 9999); ok('eine zu hohe Zahl löscht nichts', await post_da(srv) == 1); await br_ende(g); srv.zu()
+
+async def firma(br):
+    """Eine andere Firma hat noch die ältere sync.php. Dort zählt jedes Gerät einzeln: David holt das Foto auf zwei Geräten, Ben bekommt es trotzdem"""
+    if not ALTPHP: return print('(ohne ältere sync.php ausgelassen)')
+    print('andere Firma mit älterer sync.php'); srv, dort = Server(), Server(ALTPHP); handy, pc, anna, ca, cd = await paar(br, srv); vera, ben = Geraet(br, dort, 'v1', 'Vera Fremd', 'Veras Handy', 'pw-vera', team='t2', fehler=KONSOLE), Geraet(br, dort, 'v2', 'Ben Fremd', 'Bens Handy', 'pw-ben', team='t2', fehler=KONSOLE)
+    for d in (vera, ben): await (await d.auf()).bereit()
+    await abgleich(vera, ben); await ruhe(vera, ben); d = await handy.box(); link = await handy.ev('()=>inviteUrl()'); await vera.ev("async u=>{await acceptInvite(parseInvite(u),false);closeChat()}", link); await ruhe(vera, handy, pc, n=4)
+    ok('Vera und David kennen sich, auf beiden Geräten', all(['Vera Fremd' in [c['t'] for c in await x.chats()] for x in (handy, pc)]), [await handy.chats(), await pc.chats()])
+    gid = await vera.ev("async l=>{await createGroup('Zwei Firmen',l);const i=S.cur;closeChat();return i}", [d, await ben.box()]); await ruhe(vera, handy, pc, ben, n=4); await ben.zu()
+    await vera.ev("async c=>{await sendFiles(S.chats.get(c),[new File([new Uint8Array(40000).fill(5)],'plan.bin',{type:'application/octet-stream'})])}", gid); await ruhe(vera, handy, pc, n=4)
+    lade = "async c=>{for(const m of await DB.byChat(c))for(const f of m.f||[])await fetchFile(m,f);let n=0;for(const m of await DB.byChat(c))for(const f of m.f||[])if(await DB.da('files',f.b))n++;return n}"; x = [await handy.ev(lade, gid), await pc.ev(lade, gid)]; await asyncio.sleep(.8); ok('beide Geräte von David haben den Plan', x == [1, 1], x)
+    await ben.auf(); await ben.bereit(); await ruhe(ben, vera, n=3); n = await ben.ev(lade, gid); await asyncio.sleep(.5); ok('Ben kommt später und bekommt ihn auch', n == 1, n); ok('danach löscht ihn der Server', not dateien_da(dort), dateien_da(dort)); await br_ende(handy, pc, anna, vera, ben); srv.zu(); dort.zu()
+
+STAND = """async()=>{const o={};for(const ch of S.chats.values()){const ms=(await DB.byChat(ch.id)).filter(m=>!m.sys&&!(m.del&&m.from==='me'&&!m.st)).map(m=>[m.id,m.del?'gelöscht':m.x,m.from,m.from==='me'?m.st:m.seen?1:0,JSON.stringify(Object.entries(m.re||{}).sort())].join('~')).sort();o[ch.id]={t:chatTitle(ch),u:ch.unread||0,p:!!ch.pinned,m:ms,w:ch.type==='g'?mitglieder(ch).sort().join():'',l:!!ch.left}}return o}"""
+FOTO = "async([z,n])=>{const l=[...S.chats.values()].filter(c=>!c.left);if(!l.length)return;const k=document.createElement('canvas');k.width=k.height=60;const x=k.getContext('2d');x.fillStyle='hsl('+Math.floor(z*360)+',80%,50%)';x.fillRect(0,0,60,60);const b=await new Promise(r=>k.toBlob(r,'image/jpeg'));await sendFiles(l[Math.floor(z*l.length)],[new File([b],n+'.jpg',{type:'image/jpeg'})])}"
+FEHLT = "async()=>{const r=[];for(const m of await DB.all('msgs'))if(!m.del&&!m.sys)for(const f of m.f||[])if(!await DB.da('files',f.b))r.push([m.from==='me'?'eigenes':'fremdes',f.n,f.b.slice(0,6),f.err||'']);return r}"
+FOTOS = "async()=>(await DB.all('msgs')).filter(m=>!m.del&&!m.sys).flatMap(m=>(m.f||[]).map(f=>f.b))"
+async def alles_geladen(leute):
+    """Unterbrochene Fotos laden von selber weiter. Der Test wartet nicht bis zum nächsten Versuch"""
+    for g in leute: await g.ev("async()=>{await ladeListe(l=>l.map(x=>[x[0],x[1],x[2],0]))}")
+    for g in leute: await g.ev('()=>{ladeAb=0}')
+    await ruhe(*leute, n=1); return not any([await g.ev(FEHLT) for g in leute])
 async def zufall(br):
     """Zwei Geräte von David, Anna und Ben: zufällige Handlungen, Geräte gehen zufällig aus und an. Am Schluss haben beide Geräte genau denselben Stand"""
     import random
     for saat in [int(x) for x in (os.environ.get('SAAT') or '1,2,3').split(',')]:
         r = random.Random(saat); print('Zufall, Saat', saat); srv = Server(); handy, pc, anna, ca, cd = await paar(br, srv); ben = Geraet(br, srv, 'u3', 'Ben Muster', 'Bens Handy', 'pw-ben', fehler=KONSOLE); await (await ben.auf()).bereit(); await abgleich(handy, pc, anna, ben); await ruhe(handy, pc, anna, ben); leute = [handy, pc, anna, ben]; an = set(leute); n = 0
         a, b, d = await anna.box(), await ben.box(), await handy.box()
+        for g in leute: await g.stoeren(STOERUNG)
         for schritt in range(int(os.environ.get('SCHRITTE') or 90)):
             g = r.choice(leute); w = r.random()
             if g not in an:
                 if w < .5: await g.auf(); await g.bereit(); an.add(g)
                 continue
-            if w < .06 and len(an) > 2: await g.zu(); an.discard(g); continue
+            if w < .06 and len(an) > 2:
+                if w < .04: n += 1; await g.ev("([z,t,i])=>{setTimeout(()=>{const l=[...S.chats.values()].filter(c=>!c.left);if(l.length)sendText(l[Math.floor(z*l.length)],t)},i)}", [r.random(), f'{g.label} {n} im Zugehen', r.randrange(30)]); await asyncio.sleep(r.random() * .06)   # die App geht zu, während sie sendet
+                await g.zu(); an.discard(g); continue
             if w < .45: n += 1; await g.ev("async([z,t])=>{const l=[...S.chats.values()].filter(c=>!c.left);if(l.length)await sendText(l[Math.floor(z*l.length)],t)}", [r.random(), f'{g.label} {n}'])
             elif w < .60: await g.ev("async z=>{const l=[...S.chats.values()].filter(c=>c.unread);if(l.length){await openChat(l[Math.floor(z*l.length)].id);await sleep(40);await flushReceipts();closeChat()}}", r.random())
-            elif w < .66: await g.ev("async z=>{const l=(await DB.all('msgs')).filter(m=>m.from==='me'&&!m.sys&&!m.del);if(!l.length)return;const m=l[Math.floor(z*l.length)],ch=S.chats.get(m.chat),o={t:'del',id:m.id};if(ch.type==='g')o.g=ch.id.slice(2);await wipeMsg(m,true);await vorschauNeu(m.chat);await anMich({k:'del',id:m.id});await anAlle(ch,o,null,m)}", r.random())
+            elif w < .66: await g.ev("async z=>{const l=(await DB.all('msgs')).filter(m=>m.from==='me'&&!m.sys&&!m.del);if(!l.length)return;const m=l[Math.floor(z*l.length)],ch=S.chats.get(m.chat),o={t:'del',id:m.id};if(ch.type==='g')o.g=ch.id.slice(2);if(await niemandHat(m.id))return;await anMich({k:'del',id:m.id});await anAlle(ch,o,null,m);await wipeMsg(m,true);await vorschauNeu(m.chat)}", r.random())
             elif w < .74: await g.ev("async([z,e])=>{const l=(await DB.all('msgs')).filter(m=>!m.sys&&!m.del);if(!l.length)return;const m=l[Math.floor(z*l.length)],ch=S.chats.get(m.chat);if(ch.left)return;const n=await aendern(m.id,x=>{if(e)x.re.me=e;else delete x.re.me;stempel(x,'reAm')});const o={t:'re',id:m.id,e};if(ch.type==='g')o.g=ch.id.slice(2);await anMich({k:'re',id:m.id,e,am:n.reAm});await anAlle(ch,o,null,m)}", [r.random(), r.choice(['👍', '✅', '👀', ''])])
             elif w < .78: n += 1; k = {handy: [a, b], pc: [a, b], anna: [d, b], ben: [d, a]}[g]; await g.ev("async([l,n])=>{await createGroup(n,l);closeChat()}", [r.sample(k, r.choice([1, 2])), f'Gruppe {n}'])
             elif w < .81: n += 1; await g.ev("async([z,n])=>{const l=[...S.chats.values()].filter(c=>c.type==='g'&&istIch(c.admin)&&!c.left);if(!l.length)return;const ch=l[Math.floor(z*l.length)];ch.name=n;await saveChat(ch);await meldeGruppe(ch);await anAlle(ch,groupWire(ch))}", [r.random(), f'Umbenannt {n}'])
             elif w < .84: await g.ev("async z=>{const l=[...S.chats.values()];const ch=l[Math.floor(z*l.length)];ch.pinned=!ch.pinned;const am=stempel(ch,'pinAm');await saveChat(ch);await anMich({k:'cm',c:ch.id,p:ch.pinned?1:0,am})}", r.random())
+            elif w < .90: n += 1; await g.ev(FOTO, [r.random(), f'{g.label}-{n}'])
             else: await g.holen()
         for g in leute:
             if g not in an: await g.auf(); await g.bereit()
-        await ruhe(*leute, n=6); x, y = await handy.ev(STAND), await pc.ev(STAND); u = [(k, x.get(k), y.get(k)) for k in sorted(set(x) | set(y)) if x.get(k) != y.get(k)]
+        for g in leute: await g.stoeren(0)
+        await ruhe(*leute, n=4)
+        for g in (handy, pc): await g.auf(); await g.bereit()   # neu gestartet: Was gilt, steht im Speicher
+        await ruhe(*leute, n=3); await asyncio.sleep(.3); x, y = await handy.ev(STAND), await pc.ev(STAND); u = [(k, x.get(k), y.get(k)) for k in sorted(set(x) | set(y)) if x.get(k) != y.get(k)]
         def zeig(u):
             k, p, q = u[0]
             if not p or not q: return [k, bool(p), bool(q)]
             return {f: ([z for z in p[f] if z not in q[f]][:4], [z for z in q[f] if z not in p[f]][:4]) if f == 'm' else (p[f], q[f]) for f in p if p[f] != q[f]}
-        ok(f'gleicher Stand auf beiden Geräten ({sum(len(c["m"]) for c in x.values())} Nachrichten, {len(x)} Chats)', not u, [len(u), zeig(u)] if u else ''); ok('Server leer', await post_da(srv) == 0, [await post_da(srv), postfaecher(srv), [(g.label, await g.ev('()=>[S.me.box,S.me.lastSeq,S.voll,S.ruht,polling]'), g.log[-6:]) for g in leute]])
+        ok(f'gleicher Stand auf beiden Geräten ({sum(len(c["m"]) for c in x.values())} Nachrichten, {len(x)} Chats)', not u, [len(u), zeig(u)] if u else ''); STOERUNG or ok('Server leer', await post_da(srv) == 0, [await post_da(srv), postfaecher(srv), [(g.label, await g.ev('()=>[S.me.box,S.me.lastSeq,S.voll,S.ruht,polling]'), g.log[-6:]) for g in leute]])
+        haengt = {g.label: await g.ev("async()=>(await DB.all('msgs')).filter(m=>m.from==='me'&&!m.sys&&!m.del&&(m.up||(m.n&&m.st===0))).map(m=>[m.x,m.st,m.pend,!!m.up,(m.f||[]).length])") for g in leute}; ok('keine Nachricht bleibt auf «wartet» stehen', not any(haengt.values()), haengt)
         # Anna und Ben haben, was David gesendet hat
+        await bis(lambda: alles_geladen(leute), 20); f = {g.label: await g.ev(FEHLT) for g in leute}; ok('jedes Foto ist auf jedem Gerät', not any(f.values()), f); da = {b for g in leute for b in await g.ev(FOTOS)}
+        for i in range(3): await asyncio.sleep(.4); await alles_geladen(leute)
+        if not STOERUNG: rest = [os.path.basename(x)[:-4] for x in dateien_da(srv)]; ok(f'{len(da)} Fotos, keines mehr auf dem Server', not [b for b in rest if b in da], [b for b in rest if b in da])
         z = await anna.ev(STAND); f = [m for m in z.get('c:' + d, {}).get('m', [])]; h = x.get('c:' + a, {}).get('m', []); ok('Anna hat denselben Chat wie David', sorted(m.split('~')[0] for m in f) == sorted(m.split('~')[0] for m in h), [len(f), len(h)]); await br_ende(*leute); srv.zu()
 
 async def abbruch(br):
@@ -386,6 +485,9 @@ async def alias_holen(*ds):
     for d in ds: await d.ev("()=>{S.aliasAm=0}"); await d.holen()
 
 async def ist(d, js): return bool(await d.ev(js))
+async def gemeldet(d):
+    """Das Gerät hat sich für den Abgleich der App eingetragen"""
+    await d.pg.wait_for_function("d=>!!REC['g_'+uid+'_'+d]", arg=await d.ev('()=>S.me.dev'))
 async def vorladen(d, recs):
     """Datensätze, die der Abgleich der App schon gebracht hat"""
     import json
@@ -394,7 +496,7 @@ async def br_ende(*ds):
     for d in ds:
         if getattr(d, 'ctx', None): await d.ctx.close()
 
-TEILE = dict(neu=neu, doppelt=doppelt, dateien=dateien, dateien2=dateien2, fremd=fremd, alter_server=alter_server, weg=weg, sicherung=sicherung, verloren=verloren, voll=voll, gross=gross, drei=drei, abbruch=abbruch, allein=allein, zufall=zufall)
+TEILE = dict(neu=neu, doppelt=doppelt, dateien=dateien, dateien2=dateien2, fremd=fremd, alter_server=alter_server, weg=weg, sicherung=sicherung, verloren=verloren, voll=voll, gross=gross, drei=drei, reihe=reihe, luecke=luecke, zaehlen=zaehlen, firma=firma, abbruch=abbruch, allein=allein, zufall=zufall)
 async def main():
     wahl = [a for a in sys.argv[1:] if a in TEILE] or list(TEILE)
     async with async_playwright() as p:

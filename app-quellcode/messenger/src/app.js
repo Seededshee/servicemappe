@@ -401,8 +401,7 @@ async function newMsg(ch, payload, local = {}) {
 function wire(m, ch) { const o = { t: 'm', id: m.id, ts: m.ts }; if (m.x) o.x = m.x; if (m.r) o.r = m.r; if (m.f) o.f = m.f.map((f, i) => ({ b: f.b, k: f.k, s: f.s, mt: f.mt, n: f.n, w: f.w, h: f.h, d: f.d, th: i < 4 ? f.th : undefined, sv: f.sv })); if (m.v) { const v = m.v; o.v = { b: v.b, k: v.k, s: v.s, mt: v.mt, d: v.d, w: v.w, sv: v.sv }; } if (ch.type === 'g') o.g = ch.id.slice(2); if (ch.exp) o.e = ch.exp; return o; }
 async function sendText(ch, x) {
   const r = S.reply ? { id: S.reply.id, x: S.reply.x, a: S.reply.from === 'me' ? S.me.box : S.reply.from } : null; setReply(null);
-  const m = await newMsg(ch, { x, r }); renderMsgs(true); renderList();
-  await meldeGesendet(m); await anAlle(ch, wire(m, ch), m.id, m);
+  const m = await newMsg(ch, { x, r }, { up: true }); renderMsgs(true); renderList(); await doUpload(m.id);
 }
 async function touchChat(ch, m) { ch.last = { x: preview(m), ts: m.ts, from: m.from }; ch.lastTs = m.ts; if (ch.hidden) ch.hidden = false; await saveChat(ch); }
 function preview(m) {
@@ -419,13 +418,13 @@ function preview(m) {
 /* ---------- Dateien: verschlüsselt hoch- und herunterladen ---------- */
 const CH = 1 << 20;
 const teilStand = new Map();   /* Datei → so viele Stücke liegen schon auf dem Server */
-async function upload(blob, f, dl, onp, weg) {
+async function upload(blob, f, dl, onp, weg, e) {
   const k = await crypto.subtle.importKey('raw', b64u.dec(f.k), 'AES-GCM', false, ['encrypt']); const n = Math.max(1, Math.ceil(blob.size / CH));
   for (let i = teilStand.get(f.b) || 0; i < n; i++) {
     if (weg && weg()) return false;
     const pt = new Uint8Array(await blob.slice(i * CH, (i + 1) * CH).arrayBuffer()); const iv = rnd(12);
     const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: te.encode(f.b + ':' + i + ':' + n) }, k, pt));
-    let j; try { j = await api('bput', { method: 'POST', q: `&id=${f.b}&i=${i}&n=${n}&dl=${Math.max(1, dl)}`, h: own(), body: cat(iv, ct), frist: 240000 }); }
+    let j; try { j = await api('bput', { method: 'POST', q: `&id=${f.b}&i=${i}&n=${n}&dl=${Math.max(1, dl)}${e ? '&e=' + e : ''}`, h: own(), body: cat(iv, ct), frist: 240000 }); }
     catch (e) { if (e.status === 409) { teilStand.delete(f.b); return 'schon'; } throw e; }   /* liegt schon dort */
     if (i === n - 1 && !j.fertig) { teilStand.delete(f.b); throw new Error('unvollstaendig'); }
     teilStand.set(f.b, i + 1); if (onp) onp((i + 1) / n);
@@ -446,14 +445,36 @@ function fetchFile(m, f) {   /* läuft der Download schon, warten alle auf dense
 }
 /* Was von selber geladen wird: Bilder und Sprachnotizen bis 40 MB, Videos bis 25 MB */
 const autoLaden = (f, ton) => (f.s <= 40 * 1048576 && (/^(image|audio)\//.test(f.mt) || ton)) || (/^video\//.test(f.mt) && f.s <= 25 * 1048576);
-const selberLaden = m => { for (const f of (m.f || []).concat(m.v ? [m.v] : [])) if (autoLaden(f, !!m.v)) fetchFile(m, f); };
-/* «habe ich»: Mit mehreren eigenen Geräten bleibt die Datei auf dem Server, bis alle sie haben. Eine eigene Datei zählt nur mit, wenn sie schon für dieses Gerät mitgezählt
-   wurde (kop); sonst wäre sie weg, bevor alle anderen sie geholt haben */
-const habeIch = async (m, f) => m.from === 'me' && !m.kop ? null : api('bdone', { method: 'POST', q: '&id=' + f.b + (mehrere() && m.from !== 'me' && andereZahl() > 0 ? `&p=${(await fpHex(S.me.box)).slice(0, 16)}&g=${S.me.dev}&n=${andereZahl() + 1}` : ''), server: f.sv }).catch(() => { });
+const dateienVon = m => (m.f || []).concat(m.v ? [m.v] : []);
+/* Sie stehen auf einer Liste, bis sie da sind: Bricht die Verbindung ab oder geht die App zu, lädt es später von selber weiter. Eintrag: [Nachricht, Datei, Versuche, zuletzt] */
+let ladeKette = Promise.resolve(), ladeAb = 0, ladend = false;
+const ladeListe = fn => ladeKette = ladeKette.then(async () => { const l = (await DB.get('kv', 'laden') || {}).l || [], n = fn(l); if (n !== l) await DB.put('kv', { l: n.slice(-3000) }, 'laden'); }).catch(e => console.warn('Briefanger', e));
+const ladeFertig = b => ladeListe(l => l.some(x => x[1] === b) ? l.filter(x => x[1] !== b) : l);
+async function selberLaden(m) { const l = dateienVon(m).filter(f => autoLaden(f, !!m.v)); if (!l.length) return; await ladeListe(x => x.concat(l.map(f => [m.id, f.b, 0, 0]))); for (const f of l) fetchFile(m, f); }
+const LADE_PAUSE = [0, 10, 30, 120, 600, 1800, 7200, 21600, 86400];   /* Sekunden bis zum nächsten Versuch; danach nur noch beim Antippen */
+async function nachladen() {
+  if (ladend || S.ruht || Date.now() < ladeAb) return; ladend = true;
+  try {
+    for (const [id, b, n, am] of (await DB.get('kv', 'laden') || {}).l || []) {
+      if (S.ruht) return; if (dlRunning[b] || Date.now() - am < LADE_PAUSE[n] * 1000) continue;
+      const m = await DB.get('msgs', id), f = m && !m.del && dateienVon(m).find(x => x.b === b); if (!f || n >= LADE_PAUSE.length) { await ladeFertig(b); continue; }
+      if (!await DB.da('files', b)) await fetchFile(m, f); else if (await habeIch(m, f)) await ladeFertig(b); else await ladeListe(l => l.map(x => x[1] === b ? [x[0], b, n + 1, Date.now()] : x));   /* geladen, aber der Server weiss es noch nicht */
+    }
+  } finally { ladend = false; ladeAb = Date.now() + 10000; }
+}
+/* «habe ich»: Mit mehreren eigenen Geräten zählt die Person einmal, sobald alle ihre Geräte die Datei haben. Eine eigene Datei zählt nur, wenn die eigenen Geräte beim Hochladen
+   mitgezählt wurden (z). Ein älterer Server, etwa bei einer anderen Firma, zählt jedes Gerät einzeln: Dort meldet sich nur eines, sonst wäre die Datei weg, bevor alle anderen sie haben.
+   Ergebnis: true, wenn nichts mehr zu tun ist. Der neue Server zählt jede Person nur einmal, darum darf die Meldung nach einem Unterbruch nochmals hin */
+async function habeIch(m, f) {
+  const ich = m.from === 'me'; if (ich && !f.z) return true; const kann = await zaehltPersonen(f.sv); if (kann === null) return false; let q = '&id=' + f.b;
+  if (kann) q += `&p=${await zeichen(S.me.box, f.b)}&g=g${await zeichen(S.me.dev, f.b)}&n=${mehrere() ? Math.max(1, andereZahl() + (ich ? 0 : 1)) : 1}`; else if (mehrere() && Object.keys(S.me.ger).sort()[0] !== S.me.dev) return true;
+  try { await api('bdone', { method: 'POST', q, server: f.sv }); return true; } catch (e) { return !kann || (!!e.status && e.status < 500); }
+}
+async function bestaetigen(m, f) { if (await habeIch(m, f)) return ladeFertig(f.b); await ladeListe(l => l.some(x => x[1] === f.b) ? l : l.concat([[m.id, f.b, 1, Date.now()]])); }
 async function fetchFile2(m, f) {
   if (await DB.da('files', f.b)) return; S.dl.add(f.b); updMsg(m);
-  try { const blob = await download(f), da = await DB.get('msgs', m.id); if (da && !da.del) await DB.put('files', blob, f.b); habeIch(m, f); }
-  catch (e) { if (e.status === 404 && mehrere()) { S.dl.delete(f.b); return dateiBitten(m, f); } f.err = e.status === 404 ? T('nicht mehr auf dem Server') : T('Laden fehlgeschlagen'); await aendern(m.id, mm => { (mm.f || []).concat(mm.v ? [mm.v] : []).forEach(x => { if (x.b === f.b) x.err = f.err; }); }); }
+  try { const blob = await download(f), da = await DB.get('msgs', m.id); if (da && !da.del) { await DB.put('files', blob, f.b); if (dateienVon(da).some(x => x.b === f.b && x.err)) await aendern(m.id, mm => { dateienVon(mm).forEach(x => { if (x.b === f.b) delete x.err; }); }); } bestaetigen(m, f).catch(e => console.warn('Briefanger', e)); }
+  catch (e) { if (e.status === 404 || e instanceof DOMException) await ladeFertig(f.b); else await ladeListe(l => l.map(x => x[1] === f.b ? [x[0], x[1], (x[2] || 0) + 1, Date.now()] : x)); if (e.status === 404 && mehrere()) { S.dl.delete(f.b); return dateiBitten(m, f); } f.err = e.status === 404 ? T('nicht mehr auf dem Server') : T('Laden fehlgeschlagen'); await aendern(m.id, mm => { (mm.f || []).concat(mm.v ? [mm.v] : []).forEach(x => { if (x.b === f.b) x.err = f.err; }); }); }
   finally { S.dl.delete(f.b); const mm = await DB.get('msgs', m.id); if (mm) updMsg(mm); }
 }
 async function thumb(blob) {
@@ -522,13 +543,16 @@ async function sendVoice(ch, blob, d, w) {
 async function doUpload(id) {
   if (S.uploading.has(id)) return; S.uploading.add(id);
   try {
-    let m = await DB.get('msgs', id); if (!m || !m.up || m.del) { S.pendingUp.delete(id); return; } const ch = S.chats.get(m.chat); const dl = recipients(ch).length + (mehrere() ? andereZahl() : 0);
+    let m = await DB.get('msgs', id); if (!m || !m.up || m.del) { S.pendingUp.delete(id); return; } const ch = S.chats.get(m.chat); const eig = mehrere() && andereZahl() > 0, dl = recipients(ch).length + (eig ? 1 : 0);   /* die eigenen anderen Geräte zählen zusammen als eine Person */
     for (const f of (m.f || []).concat(m.v ? [m.v] : [])) {
       if (f.ok) continue; const blob = await DB.get('files', f.b); if (!blob) continue; const weg = () => S.weg.has(id) || S.ruht;
-      if (!await upload(blob, f, dl, p => { S.prog = S.prog || {}; S.prog[f.b] = p; if (!weg()) updMsg(m); }, weg)) { S.pendingUp.delete(id); return; }
-      f.ok = 1; const neu = await aendern(id, x => { if (x.del) return false; (x.f || []).concat(x.v ? [x.v] : []).forEach(y => { if (y.b === f.b) y.ok = 1; }); }); if (!neu) { S.pendingUp.delete(id); return; }   /* unterwegs gelöscht: nichts mehr schicken */
+      const r = await upload(blob, f, dl, p => { S.prog = S.prog || {}; S.prog[f.b] = p; if (!weg()) updMsg(m); }, weg, eig ? await zeichen(S.me.box, f.b) : ''); if (!r) { S.pendingUp.delete(id); return; }
+      f.ok = 1; const neu = await aendern(id, x => { if (x.del) return false; (x.f || []).concat(x.v ? [x.v] : []).forEach(y => { if (y.b === f.b) { y.ok = 1; if (eig && r !== 'schon') y.z = 1; } }); }); if (!neu) { S.pendingUp.delete(id); return; }   /* unterwegs gelöscht: nichts mehr schicken */
     }
-    m = await aendern(id, x => { if (x.del) return false; x.up = false; }); S.pendingUp.delete(id); if (m) { updMsg(m); await meldeGesendet(m); await anAlle(ch, wire(m, ch), m.id, m); }
+    /* Zuerst einreihen, dann abhaken: Geht die App dazwischen zu, reiht sie beim nächsten Start nochmals ein. Doppelt stört nicht, jede Nachricht hat eine feste Nummer */
+    m = await DB.get('msgs', id); if (!m || m.del || S.weg.has(id)) { S.pendingUp.delete(id); return; } await meldeGesendet(m); await anAlle(ch, wire(m, ch), id, m);
+    if (m.re && m.re.me) await anAlle(ch, { t: 're', id, e: m.re.me }, null, m);   /* reagiert, während sie noch hochlud */
+    m = await aendern(id, x => { x.up = false; }); S.pendingUp.delete(id); if (m && dateienVon(m).length) updMsg(m);
   } catch (e) { S.pendingUp.add(id); setNet(false, e); } finally { S.uploading.delete(id); }
 }
 
@@ -541,7 +565,7 @@ async function poll() {
     if ((S.me.alias || []).length && Date.now() - (S.aliasAm || 0) > 15000) { S.aliasAm = Date.now(); for (const k of [...S.me.alias]) { try { await holen(k); } catch (e) { if (e.status === 403) reRegister(k); else console.warn('Briefanger', e); } if (S.nachher.length) { await danach(); break; } } }
     await flushReceipts();
   } catch (e) { setNet(false, e); } finally { polling = false; }
-  kickOut(); for (const id of [...(S.pendingUp || [])]) doUpload(id); arbeiten().catch(e => console.warn('Briefanger', e));
+  kickOut(); for (const id of [...(S.pendingUp || [])]) doUpload(id); arbeiten().catch(e => console.warn('Briefanger', e)); if (S.net) nachladen().catch(e => console.warn('Briefanger', e));
 }
 /* Eine eigene Kennung dazubekommen oder gewechselt: erst wenn gerade nichts abgeholt wird */
 async function danach() { while (S.nachher.length) { try { await S.nachher.shift()(); } catch (e) { console.warn('Briefanger', e); } } setTimeout(poll, 50); }
@@ -558,7 +582,7 @@ async function holen(k) {   /* ein Postfach leeren */
     }
     if (S.voll && !voll) { S.voll = false; setNet(true); } if (voll) { S.voll = true; speicherVoll(); }
     if (fremd.length) await aufheben(fremd); if (S.neuDa) await nachholen();
-    if (done.length) { await saveMe(); await api('del', { method: 'POST', q: g, server: k.server, h: Object.assign(own(k), { 'Content-Type': 'application/json' }), body: JSON.stringify(done) }); renderList(); if (S.cur) renderMsgs(); }
+    if (done.length) { await flushReceipts().catch(e => console.warn('Briefanger', e)); await saveMe(); await api('del', { method: 'POST', q: g, server: k.server, h: Object.assign(own(k), { 'Content-Type': 'application/json' }), body: JSON.stringify(done) }); renderList(); if (S.cur) renderMsgs(); }
     if (j.m.length >= 100) setTimeout(poll, 50); if (g && !S.nachher.length) await geraetStand(k, j);
 }
 /* Eine Nachricht von jemandem, den dieses Gerät noch nicht kennt (z. B. ein neues Mitglied einer Gruppe, dessen Vorstellung noch unterwegs ist),
@@ -616,24 +640,27 @@ async function onMsg(c, o, r) {
   if (o.g && (!ch || !dabei(ch, c))) return ch && (ch.left || istIch(ch.admin)) ? undefined : 'spaeter';   /* Gruppe oder Mitglied noch nicht bekannt */
   if (!ch) ch = await ensureChat(chatId);
   addReceipt(S.acks, r.c.id, o.id, r.b);
-  if (await DB.get('msgs', o.id)) return;
+  const war = await DB.get('msgs', o.id);
+  if (war) {   /* kam schon an. Ging die App gleich danach zu, fehlen vielleicht noch der Eintrag in der Liste und die Fotos */
+    if (war.del || war.from === 'me') return; if ((ch.lastTs || 0) < war.ts && !war.seen) { await touchChat(ch, war); ch.unread = (ch.unread || 0) + 1; await saveChat(ch); badge(); } return selberLaden(war);
+  }
   const m = { id: o.id, chat: chatId, ts: Math.min(zahl(o.ts) || Date.now(), Date.now() + 60000), rcv: Date.now(), from: c.id, x: reinText(o.x, 65000), r: null, f: null, v: null, re: {}, exp: 0 };
   if (o.r && typeof o.r === 'object') m.r = { id: istId(o.r.id) ? o.r.id : '', x: reinText(o.r.x, 200), a: istId(o.r.a) ? o.r.a : '' };
   if (Array.isArray(o.f)) { m.f = o.f.slice(0, 30).map(f => reinDatei(f, c)).filter(Boolean).map(f => Object.assign(f, { n: f.n || T('Datei') })); if (!m.f.length) m.f = null; }
   if (o.v && typeof o.v === 'object') { m.v = reinDatei(o.v, c); if (m.v) m.v.w = (Array.isArray(o.v.w) ? o.v.w : []).slice(0, 40).map(x => zahl(x, 31)); }
   if (!m.x && !m.f && !m.v) return; if (!o.g) m.an = r.b;
   const frist = reinFrist(o.e); if (frist) { m.exp = Date.now() + frist * 1000; ch.exp = frist; }
-  await DB.put('msgs', m); await touchChat(ch, m);
-  const vis = S.cur === chatId && !document.hidden && !(EMB && EMB.hidden && EMB.hidden()), dort = S.vorab.delete(m.id);   /* dort: auf einem anderen eigenen Gerät schon gelesen */
+  await DB.put('msgs', m); const vis = S.cur === chatId && !document.hidden && !(EMB && EMB.hidden && EMB.hidden()), dort = S.vorab.delete(m.id);   /* dort: auf einem anderen eigenen Gerät schon gelesen */
+  if (!dort && !vis) ch.unread = (ch.unread || 0) + 1; await touchChat(ch, m);   /* in einem Zug: Geht die App dazwischen zu, stimmt beides trotzdem */
   if (dort) await aendern(m.id, x => { x.seen = 1; });
-  else if (vis) { if (S.me.receipts !== false) addReceipt(S.reads, r.c.id, m.id, r.b); await aendern(m.id, x => { x.seen = 1; }); S.gelesen.push(m.id); } else { ch.unread = (ch.unread || 0) + 1; await saveChat(ch); notify(ch, c, m); }
-  selberLaden(m);
+  else if (vis) { if (S.me.receipts !== false) addReceipt(S.reads, r.c.id, m.id, r.b); await aendern(m.id, x => { x.seen = 1; }); S.gelesen.push(m.id); } else notify(ch, c, m);
+  await selberLaden(m);
   badge();
 }
 function addReceipt(map, to, id, b) { const k = to + '|' + (b || ''); if (!map.has(k)) map.set(k, []); map.get(k).push(id); }
 async function flushReceipts() {
   for (const [map, t] of [[S.acks, 'ack'], [S.reads, 'rd']]) {
-    for (const [k, ids] of map) { const [to, b] = k.split('|'), c = S.contacts.get(to); map.delete(k); if (c && ids.length) await sendObj([c], { t, ids: ids.slice(0, 500) }, null, b || undefined); }
+    for (const [k, ids] of map) { const [to, b] = k.split('|'), c = S.contacts.get(to); map.delete(k); if (c) for (let i = 0; i < ids.length; i += 500) await sendObj([c], { t, ids: ids.slice(i, i + 500) }, null, b || undefined); }
   }
   while (S.gelesen.length) await anMich({ k: 'gel', ids: S.gelesen.splice(0, 500) });
 }
@@ -653,6 +680,16 @@ async function wipeMsg(m, forAll, still) {
   if (forAll) { const n = await aendern(m.id, x => { Object.assign(x, { del: true, x: '', f: null, v: null, r: null, re: {}, up: false, fail: null }); }); if (n) updMsg(n); }
   else { await (aendernKette = aendernKette.then(() => DB.del('msgs', m.id)).catch(e => console.warn('Briefanger', e))); if (!still && S.cur === m.chat) renderMsgs(); }
 }
+/* Noch nicht fertig hochgeladen: Niemand hat die Nachricht, also bleibt auch kein «gelöscht» stehen */
+async function niemandHat(id) {
+  if (S.uploading.has(id)) { S.weg.add(id); for (let i = 0; i < 250 && S.uploading.has(id); i++) await sleep(20); }   /* hört gleich auf, oder die Nachricht ist gleich draussen */
+  const m = await DB.get('msgs', id); if (!m || !m.up || !dateienVon(m).some(f => !f.ok)) return false; await wipeMsg(m, false); S.pendingUp.delete(id); await vorschauNeu(m.chat); return true;
+}
+/* Ging die App mitten im Abholen zu, kann die Zahl der ungelesenen danebenliegen. Sie wird bei den Chats nachgezählt, die eine zeigen */
+async function zaehleNach(l) {
+  let neu = false; for (const ch of l) { const vor = ch.unread; if (!vor) continue; const n = (await DB.byChat(ch.id)).filter(m => m.from !== 'me' && !m.sys && !m.seen && !m.del).length; if (n < vor && ch.unread === vor) { ch.unread = n; await saveChat(ch); neu = true; } }
+  if (neu) { badge(); renderList(); }
+}
 /* Was im Chat verschwindet (gelöscht oder abgelaufen), verschwindet auch aus der Vorschau in der Liste */
 async function vorschauNeu(id) {
   const ch = S.chats.get(id); if (!ch || !ch.last) return;
@@ -661,7 +698,7 @@ async function vorschauNeu(id) {
   await saveChat(ch); renderList();
 }
 async function onSetExp(c, o) {
-  const ch = S.chats.get(o.g ? 'g:' + o.g : 'c:' + c.id); if (!ch || !imChat(c, ch.id)) return; ch.exp = reinFrist(o.e); await saveChat(ch);
+  const ch = S.chats.get(o.g ? 'g:' + o.g : 'c:' + c.id); if (!ch || !imChat(c, ch.id) || (ch.exp || 0) === reinFrist(o.e)) return; ch.exp = reinFrist(o.e); await saveChat(ch);
   await sysMsg(ch, ch.exp ? T('{0} hat selbstlöschende Nachrichten eingeschaltet ({1}).', c.alias || c.name, expName(ch.exp)) : T('{0} hat selbstlöschende Nachrichten ausgeschaltet.', c.alias || c.name)); renderList();
 }
 const EXP = [[0, 'Aus'], [3600, '1 Stunde'], [86400, '24 Stunden'], [604800, '7 Tage'], [7776000, '90 Tage']];
@@ -1027,7 +1064,7 @@ function msgMenu(el, x, y) {
       if (k === 'save') saveFiles(m);
       if (k === 'info') { const n = m.n || 1; sheet(`<h2>${T('Nachricht')}</h2><p>${T('Gesendet: {0}', new Date(m.ts).toLocaleString(LOC))}</p><p>${T('Zugestellt: {0} von {1}', m.dl.length, n)}${m.dl.length ? ' (' + m.dl.map(cName).map(esc).join(', ') + ')' : ''}</p><p>${T('Gelesen: {0} von {1}', m.rd.length, n)}${m.rd.length ? ' (' + m.rd.map(cName).map(esc).join(', ') + ')' : ''}</p><p class="small">${T('«Gelesen» erscheint nur, wenn die andere Seite Lesebestätigungen eingeschaltet hat.')}</p>`); }
       if (k === 'delme') { await anMich({ k: 'weg', ids: [m.id] }); await wipeMsg(m, false); await vorschauNeu(m.chat); }
-      if (k === 'delall') { if (!await ask(T('Für alle löschen?'), T('Die Nachricht wird bei allen ersetzt durch «gelöscht». Wer sie schon gesehen hat, hat sie gesehen.'), T('Löschen'), true)) return; const o = { t: 'del', id: m.id }; await wipeMsg(m, true); await vorschauNeu(m.chat); await anMich({ k: 'del', id: m.id }); anAlle(ch, o, null, m); }
+      if (k === 'delall') { if (!await ask(T('Für alle löschen?'), T('Die Nachricht wird bei allen ersetzt durch «gelöscht». Wer sie schon gesehen hat, hat sie gesehen.'), T('Löschen'), true)) return; if (await niemandHat(m.id)) return; const o = { t: 'del', id: m.id }; await anMich({ k: 'del', id: m.id }); await anAlle(ch, o, null, m); await wipeMsg(m, true); await vorschauNeu(m.chat); }
     };
   });
 }
@@ -1485,7 +1522,7 @@ async function boot() {
   S.pendingUp = new Set((await DB.roh('msgs')).filter(m => m.up).map(m => m.id));
   wireUi(); renderList(); updSendBtn(); badge(); if (S.me.dazu) { const l = S.me.dazu; delete S.me.dazu; await uebernehmen(l.ids, S.me.ger, [], l.an).catch(e => console.warn('Briefanger', e)); }
   if (EMB) { publishCard(); importTeam(EMB.team || []); window.funkboxServer(); geraeteStart().catch(e => console.warn('Briefanger', e)); }
-  setInterval(loop, 1000); setInterval(cleanup, 30000); poll(); cleanup(); setTimeout(() => tresorUmzug().catch(e => console.warn('Briefanger', e)), 4000);
+  setInterval(loop, 1000); setInterval(cleanup, 30000); poll(); cleanup(); zaehleNach([...S.chats.values()]).catch(e => console.warn('Briefanger', e)); setTimeout(() => tresorUmzug().catch(e => console.warn('Briefanger', e)), 4000);
 }
 /* Feste Texte aus index.html übersetzen */
 function l10nStatic() {

@@ -37,6 +37,10 @@ NEU IN 2.35.0: BRIEFANGER AUF HANDY UND COMPUTER
                  «Ja, auch hier» tippen. Gab es auf beiden schon
                  eigene Chats: «Ja, verbinden».
               3. Die App auch auf dem anderen Gerät kurz öffnen.
+  Schlechtes  Bricht das Laden eines Fotos ab, holt Briefanger
+  Netz        es später von selber. Geht die App mitten im
+              Senden zu, geht die Nachricht beim nächsten Start
+              hinaus.
   Geschützt   Ein Gerät kommt nur mit deinem Passwort dazu. In
               Briefanger unter Einstellungen › Meine Geräte stehen
               alle, und dort entfernst du sie auch.
