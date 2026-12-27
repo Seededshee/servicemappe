@@ -323,7 +323,7 @@ function wideRender(e,secs,keep,top){
 function scrollToSec(id){var t=document.getElementById('sec-'+id),el=$('#content');if(!t||!el)return;var y=t.getBoundingClientRect().top-el.getBoundingClientRect().top+el.scrollTop-12;if(el.scrollTo)el.scrollTo({top:y,behavior:'smooth'});else el.scrollTop=y}
 window.addEventListener('resize',function(){if(S.view!=='einsatz'||!$('#content'))return;if(wideSE()!==WIDE_LAST)renderSection(true)});
 function renderSection(keep){
-  var e=E(),secs=visibleSections(e),i=secIndex(),sec=secs[i],el=$('#content');if(!el)return;
+  var e=E();if(!e)return;var secs=visibleSections(e),i=secIndex(),sec=secs[i],el=$('#content');if(!el)return;
   var top=el.scrollTop,body;WIDE_LAST=false;
   if(wideSE()){wideRender(e,secs,keep,top);return}
   if(sec.special==='prep')body=prepHTML(e,sec);

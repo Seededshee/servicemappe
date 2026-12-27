@@ -1,3 +1,13 @@
+## Neu in 2.35.2: Zusammenführen nimmt alles mit
+Auch diese Version behebt nur Fehler. Gefunden haben wir sie mit weiteren Tests und mit Zufallsbedienung in vielen Sprachen.
+- **Aufträge zusammenführen:** Bisher blieben beim alten Auftrag liegen: Vorauszahlungen und Anzahlungen, Teilrechnungen, von Hand erfasste Arbeit, Testgeräte, die Notiz sowie zugeordnete E-Mails und Dateien. Auf der Rechnung des neuen Auftrags fehlten sie. Jetzt zieht alles mit.
+- **Kunden zusammenführen:** Wartungsverträge, Kalendereinträge und E-Mails des doppelten Kunden hängen jetzt am behaltenen Kunden. Was diesem fehlt (Sprache, Newsletter, Steuernummer), wird ergänzt. Die ältere Kunden-Nr. bleibt, weil sie auf den bisherigen Rechnungen steht.
+- **Zusammenführen und ein zweites Gerät:** Arbeitet jemand noch am alten Kunden oder am alten Auftrag, während das Büro zusammenführt, zieht seine Arbeit nach dem Abgleich von selber nach.
+- **Netzwerke im Servicegang:** Ergänzen zwei Geräte gleichzeitig die Netzwerk-Liste, bleiben beide Einträge.
+- **Kleinigkeiten:** drei seltene Programmfehler behoben («Vorlagen verwalten» nach einer offenen Auswahlliste, Rechnungszeile, Adressen kopieren).
+- Einfach darüber installieren, die Daten bleiben. Die sync.php von 2.35.0 passt weiterhin. Bitte wieder alle Geräte aktualisieren.
+- Hinweis: Aufträge, die du früher zusammengeführt hast, ändert die App nicht nachträglich. Hatte der alte Auftrag damals eine Vorauszahlung oder erfasste Arbeit, steht sie noch dort (im Archiv). Bitte in solchen Fällen die Rechnung prüfen.
+
 ## Neu in 2.35.1: Nichts geht verloren, auch wenn viel auf einmal läuft
 Diese Version behebt Fehler, die wir mit harten Zufallstests gefunden haben (mehrere Geräte, schlechtes Netz, App geht mittendrin zu). Neue Funktionen gibt es keine.
 - **Grosser Auftrag, zwei Geräte:** Trug jemand an einem Tag sehr viel am selben Auftrag ein (über 120 Fotos, Notizen oder Zeilen) und änderte ein zweites Gerät in der Zeit auch etwas daran, konnten nach dem Abgleich ältere Einträge fehlen. Jetzt bleibt alles.

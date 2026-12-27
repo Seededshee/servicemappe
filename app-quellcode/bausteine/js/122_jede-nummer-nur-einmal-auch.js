@@ -88,6 +88,74 @@ var mergeIncomingV2351=mergeIncoming;
 mergeIncoming=async function(d){var r=await mergeIncomingV2351.apply(this,arguments);
   try{if(r===true&&d&&(d.kind==='einsatz'||d.kind==='eingang')&&lgMemo().some(function(x){return x.id===d.id})){var c=Store.cases.get(d.id);if(c&&!c.deleted)lgDoppelt(c)}}catch(e){console.warn('Lager doppelt',e)}
   return r};
+/* ===== 2.35.2: Zusammenführen nimmt alles mit =====
+   Kunden: Auch Wartungsverträge, Kalendereinträge und E-Mails ziehen zum behaltenen Kunden. Was ihm fehlt (Sprache, Newsletter, Steuernummern), wird ergänzt;
+   die ältere Kunden-Nr. bleibt, sie steht auf den bisherigen Rechnungen. Der behaltene Kunde merkt sich, wen er aufgenommen hat: Legt ein anderes Gerät noch
+   etwas beim alten Kunden an, zieht es nach dem Abgleich nach.
+   Aufträge: Auch erfasste Arbeiten, Testgeräte, Vorauszahlungen, Teilrechnungen, Zahlungen, die Notiz, zugeordnete E-Mails und Dateien ziehen mit. */
+var KZ_NICHT=/^(id|kind|_v|asig|createdAt|updatedAt|dataChangedAt|createdBy|createdByName|createdByKz|rxAt|rxUpd|rxFrom|deleted|geraete|geraeteWeg|adressen|mergedIds|tel|telAlt|anon|inaktiv|knrAuto|probe|newsletter|newsletterAt|newsletterVon)$/,KZ_T=null;
+function kzLeer(v){return v==null||v===''||(Array.isArray(v)&&!v.length)}
+var mergeKundeV2352=mergeKunde;
+mergeKunde=function(target,src){var echt=false,tn='',sn='';
+  try{var alt=src&&src.id&&Store.cases.get(src.id);echt=!!(alt&&alt===src&&alt.kind==='kunde'&&!alt.deleted&&target&&target.id&&target.id!==src.id&&isAdmin());tn=String((target&&target.kundenNr)||'').trim();sn=String((src&&src.kundenNr)||'').trim()}catch(e){}
+  var r=mergeKundeV2352.apply(this,arguments);if(!echt)return r;
+  try{if(tn&&sn&&(target.createdAt||0)<=(src.createdAt||0))target.kundenNr=tn;
+    Store.cases.forEach(function(x){if(!x.deleted&&x.id!==src.id&&x.kundeId===src.id){x.kundeId=target.id;touch(x,x.kind==='einsatz'?{keepStatus:true,meta:true}:{meta:true})}});
+    Object.keys(src).forEach(function(f){if(KZ_NICHT.test(f)||kzLeer(src[f])||!kzLeer(target[f]))return;target[f]=typeof src[f]==='object'?clone(src[f]):src[f]});
+    if(target.newsletter==null&&src.newsletter!=null)['newsletter','newsletterAt','newsletterVon'].forEach(function(f){if(src[f]!=null)target[f]=src[f]});
+    target.mergedIds=(Array.isArray(target.mergedIds)?target.mergedIds:[]).concat(Array.isArray(src.mergedIds)?src.mergedIds:[],[src.id]).filter(function(x,i,L){return x&&x!==target.id&&L.indexOf(x)===i}).slice(-80);
+    touch(target);kSignSoon(target)}catch(err){console.warn('Kunden zusammenführen',err)}
+  return r};
+/* Hängt noch etwas an einem Kunden, der in einen anderen aufgenommen wurde (ein anderes Gerät hat es angelegt, bevor es davon wusste)? Dann zieht es nach. */
+function kzHeilen(){var ziel={},n=0,hat=false;recs('kunde').forEach(function(k){(Array.isArray(k.mergedIds)?k.mergedIds:[]).forEach(function(id){if(id&&id!==k.id){ziel[id]=k.id;hat=true}})});if(!hat)return 0;
+  Store.cases.forEach(function(x){if(x.deleted||x.kind==='kunde'||!x.kundeId||!ziel[x.kundeId])return;var alt=Store.cases.get(x.kundeId);if(alt&&!alt.deleted)return;
+    var z=ziel[x.kundeId],s=0;while(!rec(z)&&ziel[z]&&s++<6)z=ziel[z];if(!rec(z))return;x.kundeId=z;touch(x,x.kind==='einsatz'?{keepStatus:true,meta:true}:{meta:true});n++});return n}
+function kzBald(){clearTimeout(KZ_T);KZ_T=setTimeout(function(){if(!Auth.unlocked)return;if(typeof SRV!=='undefined'&&SRV.busy)return kzBald();
+  try{var ae=document.activeElement,n=kzHeilen()+azHeilen();if(n&&!document.getElementById('scrim')&&!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))refreshView()}catch(e){console.warn('Nachziehen',e)}},1100)}
+/* Dasselbe für Aufträge: Hat ein anderes Gerät an einem Auftrag weitergearbeitet (Foto, Notiz, Arbeit, Servicegang), der inzwischen in einen anderen aufgenommen wurde, zieht das nach.
+   Nur für Aufträge, die diese Fassung zusammengeführt hat (mergedV): Was bei früher zusammengeführten liegen blieb, bleibt, wie es ist. */
+var AZ_LISTEN=['geraete','docs','anlagen','fotos','mails','notizen','arbeiten','testgeraete','teilrechnungen'];
+function azHeilen(){var Z={},hat=false,n=0,H={};recs('auftrag').forEach(function(s){if(!s.mergedInto||!(s.mergedV>=2))return;var t=rec(s.mergedInto),k=0;while(t&&t.mergedInto&&k++<6)t=rec(t.mergedInto);if(t&&t.id!==s.id&&t.kind==='auftrag'){Z[s.id]=t;hat=true}});if(!hat)return 0;
+  Store.cases.forEach(function(x){if(x.deleted||x.kind==='auftrag'&&Z[x.id])return;var c=false,t;
+    if(x.auftragId&&(t=Z[x.auftragId])&&x.id!==t.id){x.auftragId=t.id;if(x.kind==='einsatz'){if(x.type==='IA'||x.type==='WR')x.lauf=nextLauf(t);H[t.id]=t}c=true}
+    if(x.vonTestgeraet&&(t=Z[x.vonTestgeraet])&&x.id!==t.id){x.vonTestgeraet=t.id;c=true}
+    if(c){touch(x,x.kind==='einsatz'?{keepStatus:true}:{meta:true});n++}});
+  Object.keys(Z).forEach(function(sid){var s=rec(sid),t=Z[sid],ch=false;if(!s)return;
+    AZ_LISTEN.forEach(function(f){var L=s[f];if(!Array.isArray(L)||!L.length)return;var T=Array.isArray(t[f])?t[f]:[],da={};T.forEach(function(x){if(x&&x.id)da[x.id]=1});t[f]=T.concat(L.filter(function(x){return !(x&&x.id&&da[x.id])}));s[f]=[];ch=true});
+    var sv=s.vz&&Array.isArray(s.vz.zahlungen)?s.vz.zahlungen:[];if(sv.length){var tv=vzV(t),vd={};tv.zahlungen.forEach(function(z){vd[z.id]=1});tv.zahlungen=tv.zahlungen.concat(sv.filter(function(z){return !vd[z.id]}));s.vz.zahlungen=[];ch=true}
+    var sr=[];try{sr=gbRows(s).filter(rowVoll)}catch(e){}
+    if(sr.length){t.bestellung=t.bestellung||{rows:[],status:'ausstehend'};t.bestellung.rows=t.bestellung.rows||[];var zd={};t.bestellung.rows.forEach(function(r){if(r&&r.zid)zd[r.zid]=1});
+      sr.forEach(function(r){if(r.zid&&zd[r.zid])return;var c=clone(r);try{c.st=rowSt(s,r)}catch(e){}t.bestellung.rows.push(c)});s.bestellung=null;try{bestStatusSync(t)}catch(e){}ch=true}
+    if(String(s.notiz||'').trim()){t.notiz=[String(t.notiz||'').trim(),String(s.notiz).trim()].filter(Boolean).join('\n');s.notiz='';ch=true}
+    if(ch){H[t.id]=t;touch(s,{now:true,meta:true});n++}});
+  Object.keys(H).forEach(function(id){var t=H[id];try{vzSyncRe(t)}catch(e){}try{if(t.status==='abgeschlossen'&&einsaetzeOf(t).some(function(e){return e.status!=='erledigt'}))reopenAuftrag(t)}catch(e){}
+    try{if(t.rechnung&&!reVersandt(t.rechnung))syncPositionen(t,false)}catch(e){}touch(t,{now:true,meta:true})});
+  return n}
+var mergeIncomingV2352=mergeIncoming;
+mergeIncoming=async function(d){var r=await mergeIncomingV2352.apply(this,arguments);try{if(r===true&&d&&(d.kind==='kunde'||d.kind==='auftrag'||d.kundeId||d.auftragId))kzBald()}catch(e){}return r};
+var auftraegeZusammenV2352=auftraegeZusammen;
+auftraegeZusammen=function(src,tgt){var alt=null,tRe=false;try{alt=clone(src);tRe=!!(tgt&&tgt.rechnung)}catch(e){}
+  var was=auftraegeZusammenV2352.apply(this,arguments);
+  try{if(!alt||!src||!tgt||src.mergedInto!==tgt.id)return was;var ch=false;
+    var dazu=function(feld){var L=alt[feld];if(!Array.isArray(L)||!L.length)return;var T=Array.isArray(tgt[feld])?tgt[feld]:[],da={};T.forEach(function(x){if(x&&x.id)da[x.id]=1});
+      tgt[feld]=T.concat(L.filter(function(x){return !(x&&x.id&&da[x.id])}));src[feld]=[];ch=true};
+    dazu('arbeiten');dazu('testgeraete');dazu('teilrechnungen');
+    var av=alt.vz;if(av&&((Array.isArray(av.zahlungen)&&av.zahlungen.length)||+av.pct>0)){var tv=vzV(tgt),vd={};tv.zahlungen.forEach(function(z){vd[z.id]=1});
+      Object.keys(av).forEach(function(f){if(f!=='zahlungen'&&f!=='pct'&&tv[f]==null&&av[f]!=null)tv[f]=typeof av[f]==='object'?clone(av[f]):av[f]});
+      if(!(+tv.pct>0)&&+av.pct>0)tv.pct=av.pct;tv.zahlungen=tv.zahlungen.concat((av.zahlungen||[]).filter(function(z){return !vd[z.id]}));src.vz=null;ch=true}
+    var ar=alt.rechnung,tr=tgt.rechnung;
+    if(ar&&tr&&tRe){var zd={};(tr.zahlungen||[]).forEach(function(z){zd[z.id]=1});var zn=(ar.zahlungen||[]).filter(function(z){return !zd[z.id]});if(zn.length){tr.zahlungen=(tr.zahlungen||[]).concat(zn);ch=true}}
+    /* Anzahlung von Hand: Sie fiel weg, wenn das Ziel schon eine eigene Rechnung hatte. Gibt es Vorauszahlungen, gelten diese als Liste; dann kommt die Anzahlung als Eintrag dazu. */
+    var manS=(ar&&tRe&&!ar.anzVz&&+ar.anzahlung>0)?{chf:+ar.anzahlung,am:ar.anzahlungAm,k:'m'}:null,manT=(tr&&!tr.anzVz&&+tr.anzahlung>0)?{chf:+tr.anzahlung,am:tr.anzahlungAm,k:'n'}:null;
+    if(vzOf(tgt)&&vzV(tgt).zahlungen.length){[manT,manS].forEach(function(m){if(!m)return;var id='vz'+folgeKenn(m.k,src.id+'|'+tgt.id).slice(2);if(vzV(tgt).zahlungen.some(function(z){return z.id===id}))return;
+        vzV(tgt).zahlungen.push({id:id,chf:m.chf,datum:m.am||todayISO(),at:Date.now(),von:userName()});ch=true})}
+    else if(manS&&tr){tr.anzahlung=r2((+tr.anzahlung||0)+manS.chf);if(!tr.anzahlungAm)tr.anzahlungAm=manS.am||null;ch=true}
+    if(String(alt.notiz||'').trim()){tgt.notiz=[String(tgt.notiz||'').trim(),String(alt.notiz).trim()].filter(Boolean).join('\n');src.notiz='';ch=true}
+    Store.cases.forEach(function(x){if(x.deleted||x.id===src.id||x.id===tgt.id)return;var c=false;if(x.auftragId===src.id){x.auftragId=tgt.id;c=true}if(x.vonTestgeraet===src.id){x.vonTestgeraet=tgt.id;c=true}
+      if(c)touch(x,x.kind==='einsatz'?{keepStatus:true}:{meta:true})});
+    src.mergedV=2;if(ch){try{vzSyncRe(tgt)}catch(e){}try{if(tgt.rechnung&&!reVersandt(tgt.rechnung))syncPositionen(tgt,false)}catch(e){}touch(tgt,{now:true,meta:true})}touch(src,{now:true,meta:true});
+  }catch(err){console.warn('Aufträge zusammenführen',err)}
+  return was};
 function folgeKenn(art,quelle){var q=art+'|'+quelle;return 'fx'+art+nrHash(q,7)+nrHash(q,11)}
 function folgeFest(art,quelle){var id=folgeKenn(art,quelle);return !quelle||Store.cases.has(id)?newId():id}
 function egFolgeId(art,r){var id=('f'+art+'e'+String(r&&r.id||'').replace(/^fe?/,'')).replace(/[^\w-]/g,'').slice(0,60);return !r||!r.id||Store.cases.has(id)?newId():id}

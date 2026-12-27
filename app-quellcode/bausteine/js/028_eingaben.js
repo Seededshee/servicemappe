@@ -36,7 +36,7 @@ document.addEventListener('input',function(ev){
     if(d.rk==='bezahltAm'){if(t.value)re.bezahltAt=new Date(t.value+'T12:00:00').getTime();touch(a,{now:true,meta:true});return}
     if(d.rk!=='offenNotiz'&&d.rk!=='brief'&&!/^mahnBrief/.test(d.rk))rechnungChanged(a);else touch(a);updRechnungTotals();return}
   if(d.kvp!=null&&a){var kp=kvPos(a)[+d.kvp];if(!kp)return;kp[d.kvf]=(d.kvf==='menge'||d.kvf==='preis')?num(t.value):t.value;kp.edited=true;touch(a);updKvTotals();return}
-  if(d.rp!=null&&a){var p=a.rechnung.positionen[+d.rp];p[d.rf]=(d.rf==='menge'||d.rf==='preis')?num(t.value):t.value;p.edited=true;rechnungChanged(a);updRechnungTotals();return}
+  if(d.rp!=null&&a){var p=a.rechnung&&a.rechnung.positionen&&a.rechnung.positionen[+d.rp];if(!p){try{stay()}catch(e){}return}p[d.rf]=(d.rf==='menge'||d.rf==='preis')?num(t.value):t.value;p.edited=true;rechnungChanged(a);updRechnungTotals();return}
   if(!e)return;
   if(d.k){e.f[d.k]=t.value;if(d.k==='led')e.f.led_andere=true;touch(e);
     var db=t.parentNode&&t.parentNode.querySelector('.dashbtn');if(db)db.setAttribute('aria-pressed',String(t.value==='–'));

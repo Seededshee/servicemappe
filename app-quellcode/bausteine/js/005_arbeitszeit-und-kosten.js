@@ -366,7 +366,7 @@ function miGleich(a,b){
 /* Woran erkennt man einen Eintrag wieder? id · zid (Material, Kosten, Bestellung: vergibt miZeilen) · key (Rechnungszeile aus dem Auftrag) ·
    Beginn und Person einer Zeitmessung. So bleiben beide Einträge, wenn zwei Leute am selben Servicegang arbeiten. */
 function miId(e){return typeof e.id==='string'&&e.id?e.id:typeof e.zid==='string'&&e.zid?e.zid:typeof e.key==='string'&&e.key?'k'+e.key:typeof e.start==='number'?'s'+e.start+(e.uid||''):''}
-var MI_ZEILEN={einsatz:['rows','zusatz'],auftrag:['bestellung.rows','rechnung.positionen','kv.positionen'],uebersicht:['kv.positionen']};
+var MI_ZEILEN={einsatz:['rows','zusatz','f.netze'],auftrag:['bestellung.rows','rechnung.positionen','kv.positionen'],uebersicht:['kv.positionen']};
 /* Zeilen ohne Kennung bekommen eine. neu: Funktion für Zeilen, die gerade auf diesem Gerät dazukamen. Ohne neu (Laden, Abgleich) auf allen Geräten
    dieselbe: Hat keine Zeile der Liste eine, zählt die Stelle (so heissen auch die bisherigen Rechnungszeilen), sonst wird sie aus dem Inhalt gerechnet. */
 function miZeilen(c,neu){var P=c&&!c.deleted&&MI_ZEILEN[c.kind],n=0;if(!P)return 0;

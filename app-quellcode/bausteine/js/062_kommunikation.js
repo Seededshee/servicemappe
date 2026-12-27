@@ -374,7 +374,7 @@ document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closes
   else if(act==='km-rs')kmRsDialog();
   else if(act==='km-rs-ziel'){KM_RS.ziel=d.v;[].forEach.call(document.querySelectorAll('[data-act="km-rs-ziel"]'),function(x){x.setAttribute('aria-pressed',String(x===b))});kmRsNeu()}
   else if(act==='km-rs-go')kmRsGo(+d.i);
-  else if(act==='km-rs-copy'){var t2=kmRsListe().map(function(k){return String(k.email).trim()}).join(', ');try{navigator.clipboard.writeText(t2).then(function(){toast('Adressen kopiert')})}catch(x){toast('Kopieren ging nicht')}}
+  else if(act==='km-rs-copy'){var t2=kmRsListe().map(function(k){return String(k.email).trim()}).join(', ');try{navigator.clipboard.writeText(t2).then(function(){toast('Adressen kopiert')},function(){toast('Kopieren ging nicht')})}catch(x){toast('Kopieren ging nicht')}}
   else if(act==='km-rs-csv'){var rows=[['E-Mail','Name','Firma','PLZ','Ort'].map(function(x){return inS(x)})].concat(kmRsListe().map(function(k){return [k.email,[k.vorname,k.nachname].filter(Boolean).join(' '),k.firma||'',k.plz||'',k.ort||'']}));
     saveFile('Rundschreiben_Adressen_'+todayISO()+'.csv',new TextEncoder().encode(umCsv(rows,';',true)),'text/csv')}
   else if(act==='km-admin'){umAdminSeite('mailcfg','kun')}

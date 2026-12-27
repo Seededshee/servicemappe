@@ -1,4 +1,4 @@
-DAVID’S APP 2.35.1 – LIES MICH ZUERST
+DAVID’S APP 2.35.2 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -24,6 +24,29 @@ Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.35.2: ZUSAMMENFÜHREN NIMMT ALLES MIT
+  Worum es    Auch diese Version behebt nur Fehler. Neue
+  geht        Funktionen gibt es keine.
+  Aufträge    Beim Zusammenführen ziehen jetzt auch mit:
+  zusammen-   Vorauszahlungen, Anzahlungen, Teilrechnungen,
+  führen      erfasste Arbeit, Testgeräte, die Notiz, E-Mails
+              und Dateien. Bisher blieben sie beim alten Auftrag
+              und fehlten auf der Rechnung.
+  Kunden      Wartungsverträge, Kalender und E-Mails hängen am
+  zusammen-   behaltenen Kunden. Fehlendes wird ergänzt, die
+  führen      ältere Kunden-Nr. bleibt.
+  Zweites     Arbeitet jemand noch am alten Kunden oder Auftrag,
+  Gerät       zieht das nach dem Abgleich von selber nach.
+  Netzwerke   Zwei Geräte ergänzen die Liste im Servicegang:
+              Beide Einträge bleiben.
+  Früher      Was du früher zusammengeführt hast, ändert die App
+  zusammen-   nicht nachträglich. Hatte der alte Auftrag eine
+  geführt     Vorauszahlung oder erfasste Arbeit, steht sie noch
+              dort (im Archiv). Bitte die Rechnung prüfen.
+  Update      Darüber installieren, die Daten bleiben. Die sync.php
+              von 2.35.0 passt weiterhin. Bitte alle Geräte
+              aktualisieren.
 
 NEU IN 2.35.1: NICHTS GEHT VERLOREN, AUCH WENN VIEL AUF EINMAL LÄUFT
   Worum es    Diese Version behebt Fehler aus harten Tests mit
