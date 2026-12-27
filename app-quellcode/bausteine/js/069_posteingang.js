@@ -243,10 +243,10 @@ function peSetzen(m,kid,aid){var altA=m.auftragId;m.kundeId=kid||null;m.auftragI
 async function peKundeNeu(id){var m=rec(id);if(!m)return;var n=String((m.von&&m.von.n)||'').trim(),a=String((m.von&&m.von.a)||''),vn='',nn='';
   if(/,/.test(n)){var p=n.split(',');nn=p[0].trim();vn=p.slice(1).join(' ').trim()}else{var w=n.split(/\s+/).filter(Boolean);nn=w.length>1?w.pop():(w[0]||'');vn=w.join(' ')}
   if(!nn){nn=a.split('@')[0].replace(/[._-]+/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase()})}
-  var k=newRec('kunde',{vorname:vn,nachname:nn,email:validEmail(a)?a:''});try{await signKunde(k)}catch(e){}touch(k,{now:true});try{audit('Kunde aus einer E-Mail angelegt: '+kShort(k))}catch(e){}
+  var k=newRec('kunde',{id:folgeFest('k',validEmail(a)?'@'+String(a).toLowerCase():m.id),vorname:vn,nachname:nn,email:validEmail(a)?a:''});try{await signKunde(k)}catch(e){}touch(k,{now:true});try{audit('Kunde aus einer E-Mail angelegt: '+kShort(k))}catch(e){}
   peSetzen(m,k.id,null);toast('Kunde erfasst')}
 async function peAlsAuftrag(id){var m=rec(id);if(!m)return;if(!m.kundeId){await peKundeNeu(id);m=rec(id);if(!m||!m.kundeId)return}
-  var a=newRec('auftrag',{nr:'',kundeId:m.kundeId,art:'anfrage',status:'offen',docs:[]});
+  var a=newRec('auftrag',{id:folgeFest('m',m.id),nr:'',kundeId:m.kundeId,art:'anfrage',status:'offen',docs:[]});
   a.anfrage={text:[(m.betreff||''),String(m.text||'').slice(0,4000),(m.anh||[]).length?'Anhänge in der E-Mail: '+m.anh.map(function(x){return x.name}).join(', '):''].filter(Boolean).join('\n\n'),at:m.datum||Date.now(),von:userName(),quelle:'E-Mail'};
   logEvent(a,'Aus einer E-Mail übernommen');touch(a);peSetzen(m,m.kundeId,a.id);closeDialog();go('auftrag',{id:a.id});toast('Auftrag erfasst')}
 

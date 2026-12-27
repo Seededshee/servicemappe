@@ -38,6 +38,9 @@ NEU IN 2.35.1: NICHTS GEHT VERLOREN, AUCH WENN VIEL AUF EINMAL LÄUFT
   dasselbe    übernommen: ein Kunde, ein Auftrag. Denselben
               Servicegang auf zwei Geräten abgeschlossen: Das
               Material wird nur einmal abgebucht.
+              Auch aus derselben Pendenz, Ersten Übersicht oder
+              E-Mail entsteht nur ein Auftrag, und eine
+              Vorauszahlung aus der Bankdatei zählt nur einmal.
   Briefanger  Geht die App beim Senden zu, steht der Text beim
               nächsten Öffnen wieder im Feld.
   Update      Darüber installieren, die Daten bleiben. Die sync.php

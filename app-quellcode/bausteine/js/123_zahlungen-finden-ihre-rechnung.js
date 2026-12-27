@@ -60,7 +60,7 @@ function zahlAnwenden(res){var n=0,summe=0,U=[];if(!isAdmin())return {n:0,summe:
   (res||[]).forEach(function(r){var x=r.x;if(r.status!=='passt'||!x||!x.a)return;var a=rec(x.a.id),re=a&&a.rechnung,e=r.e;if(!a)return;
     var u={aid:a.id,zid:e.id},ref=e.ref?' (Referenz '+e.ref+')':'';
     if(x.vz){if(vzV(a).zahlungen.some(function(z){return z.bank===e.id}))return;
-      u.vz=1;vzV(a).zahlungen.push({id:'vz'+newId().slice(1),chf:e.betrag,datum:e.dt,at:Date.now(),von:userName(),bank:e.id});vzSyncRe(a);logEvent(a,'Vorauszahlung eingegangen: CHF '+chf(e.betrag)+ref)}
+      u.vz=1;vzV(a).zahlungen.push({id:'vz'+folgeKenn('z',a.id+'|'+e.id).slice(2),chf:e.betrag,datum:e.dt,at:Date.now(),von:userName(),bank:e.id});vzSyncRe(a);logEvent(a,'Vorauszahlung eingegangen: CHF '+chf(e.betrag)+ref)}
     else{if(!re||(re.zahlungen||[]).some(function(z){return z.id===e.id}))return;
       var tr=x.tr?teilrechnungen(a).filter(function(t){return t.id===x.tr})[0]:null;if(x.tr?!tr||tr.bezahltAm:reBezahlt(re)||(x.teil&&(re.teilBezahlt||{})[x.teil]))return;
       u.at=re.bezahltAt||null;u.am=re.bezahltAm||null;u.tb=re.teilBezahlt?clone(re.teilBezahlt):null;u.tr=x.tr||'';

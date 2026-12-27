@@ -261,7 +261,7 @@ function vkLinkable(a){var k=kundeOf(a);if(!k||k.anon)return [];return auftraege
 function vkLink(aid,bid,on){var a=rec(aid),b=rec(bid);if(!a||!b)return;var v=vkV(a);if(on){if(v.links.indexOf(bid)<0)v.links.push(bid);b.inGesamt=aid}else{v.links=v.links.filter(function(x){return x!==bid});delete b.inGesamt}
   touch(b,{now:true});vkSyncRe(a);touch(a,{now:true});render()}
 function vkLieferung(a){var k=kundeOf(a);if(!k||k.anon){toast('Für eine Lieferung zuerst einen Kunden mit Adresse zuordnen (Reiter Übersicht).');return}
-  var b=newRec('auftrag',{kundeId:a.kundeId,art:'installation',status:'offen',nr:(a.nr||'V')+'-L',docs:[],inGesamt:a.id,vonVerkauf:a.id});
+  var b=newRec('auftrag',{id:folgeFest('l',a.id),kundeId:a.kundeId,art:'installation',status:'offen',nr:(a.nr||'V')+'-L',docs:[],inGesamt:a.id,vonVerkauf:a.id});
   vkV(a).links.push(b.id);touch(a,{now:true});try{audit('Lieferauftrag '+b.nr+' zu Verkauf '+a.nr)}catch(e){}toast('Lieferauftrag '+b.nr+' angelegt und eingebunden');render()}
 /* Quittung: Foto oder Datei; Bilder werden verkleinert */
 function vkDatei(file,cb){if(!file)return;if(file.size>8*1024*1024){toast('Datei zu gross (max. 8 MB).');return}

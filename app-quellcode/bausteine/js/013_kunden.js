@@ -240,7 +240,7 @@ function vgAuftragDialog(v){
 }
 function vgAuftragErstellen(v,art){
   var k=kundeOf(v);if(!k){toast('Bitte zuerst einen Kunden zuordnen.');return}
-  var a=newRec('auftrag',{nr:'',kundeId:k.id,art:art,status:'offen',docs:[],quelleVg:v.id});
+  var a=newRec('auftrag',{id:folgeFest('a',v.id+'|'+art),nr:'',kundeId:k.id,art:art,status:'offen',docs:[],quelleVg:v.id});
   a.anfrage={text:v.text||'',at:Date.now(),von:userName(),quelle:ANF_QUELLE_WERT[v.kanal]||'Telefon'};
   logEvent(a,'Aus '+vgTypLabel(v.typ,v.kanal)+' erstellt ('+(VG_KANAL[v.kanal]||'Telefon')+')');
   var bz=v.bezugId?rec(v.bezugId):null;if(bz)logEvent(a,'Betrifft früheren Auftrag '+(bz.nr||'ohne Nr.'));

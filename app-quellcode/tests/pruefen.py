@@ -632,6 +632,20 @@ async def viel_auf_einmal(neu):
     e = await a.js("async()=>{lagerBuchen('P1',10,'Start');var x=recs('auftrag')[0],e=newRec('einsatz',{auftragId:x.id,type:'SA',lauf:1,status:'laufend',termin:{datum:todayISO(),zeit:'08:00'},f:{},rows:[{bezeichnung:'Netzteil',artnr:'P1',menge:'2'}],sig:{}});touch(e,{now:true,keepStatus:true});await Local.flushAll();return e.id}"); await hin()
     for g in (a, b): await g.js("async i=>{var e=rec(i);e.status='erledigt';e.erledigtAt=Date.now();lagerAbbuchen(e);touch(e,{now:true,keepStatus:true,meta:true});await Local.flushAll()}", e); await g.pg.wait_for_timeout(30)
     await hin(4); z = [await g.js("()=>[lagerZahl('P1'),Store.cases.get('protokoll').items.filter(function(x){return /Gleichzeitig/.test(x.t)&&/Servicegang/.test(x.t)}).length]") for g in (a, b)]; soll(z == [[8, 0]] * 2, 'Servicegang auf zwei Geräten abgeschlossen: 2 Netzteile abgebucht, nicht 4 %s' % z)
+    # 6) Beide tun dasselbe, bevor sie sich abgeglichen haben: Pendenz → Auftrag, Erste Übersicht → Auftrag, E-Mail → Kunde und Auftrag, Lieferauftrag, Testgerät behalten, Vorauszahlung aus der Bankdatei
+    I = await a.js("""async()=>{var k=newRec('kunde',{anrede:'Herr',vorname:'Karl',nachname:'Zwei',strasse:'Weg 3',plz:'8000',ort:'Zürich'}),v=newRec('vorgang',{kundeId:k.id,kanal:'telefon',typ:'rueckruf',text:'Bitte anrufen',status:'offen'}),h=euNew(k.id,'reparatur');
+      newRec('mailin',{id:'mtest1',konto:'k1',inh:'team',von:{n:'Max Mailer',a:'max.mailer@example.org'},an:[],betreff:'Anfrage',text:'Bitte um eine Offerte.',datum:Date.now(),anh:[]});
+      var s=newRec('auftrag',{nr:'V-1',kundeId:k.id,art:'verkauf',status:'offen',docs:[],bestellung:{rows:[]},verkauf:{zahlArt:[],heim:false,teil:false,rabatt:0,zahlungen:[],links:[],notiz:''}}),
+       t=newRec('auftrag',{nr:'A-1',kundeId:k.id,art:'installation',status:'offen',docs:[],testgeraete:[{id:'tg1',name:'Lautsprecher',preis:500,status:'test'}]}),
+       p=newRec('auftrag',{nr:'A-2',kundeId:k.id,art:'installation',status:'offen',docs:[],vz:{pct:50,zahlungen:[]},kv:{befund:'',positionen:[{text:'Anlage',menge:1,preis:1000,mw:'inkl'}]}});
+      [k,v,h,s,t,p].forEach(function(x){touch(x,{now:true})});await Local.flushAll();return {v:v.id,h:h.id,s:s.id,t:t.id,p:p.id}}"""); await hin()
+    for g in (a, b):
+        await g.js("""async I=>{vgAuftragErstellen(rec(I.v),'reparatur');euConvert(rec(I.h),false);await peAlsAuftrag('mtest1');vkLieferung(rec(I.s));S.id=I.t;tgAct('tg-keep',{dataset:{id:'tg1',m:'separat'}});
+          zahlAnwenden([{status:'passt',x:{a:{id:I.p},vz:true,nr:'A-2'},e:{id:'CAMT|REF123',betrag:500,dt:todayISO(),ref:'',typ:'camt.054'}}]);try{closeDialog()}catch(e){}await Local.flushAll()}""", I); await g.pg.wait_for_timeout(300)
+    await hin(3)
+    z = [await g.js("""I=>{var A=recs('auftrag'),tg=A.filter(function(x){return x.vonTestgeraet===I.t});return [A.filter(function(x){return x.quelleVg===I.v}).length,A.filter(function(x){return x.quelleEu===I.h}).length,A.filter(function(x){return (x.anfrage||{}).quelle==='E-Mail'}).length,
+      recs('kunde').filter(function(k){return k.email==='max.mailer@example.org'}).length,A.filter(function(x){return x.vonVerkauf===I.s}).length,tg.length,tg.map(function(x){return x.bestellung.rows.length}).join(),vzBezahlt(rec(I.p))]}""", I) for g in (a, b)]
+    soll(z == [[1, 1, 1, 1, 1, 1, '1', 500]] * 2, 'Dasselbe auf zwei Geräten getan (Pendenz, Erste Übersicht, E-Mail, Lieferauftrag, Testgerät, Vorauszahlung): alles nur einmal %s' % z)
     st = [await g.js("()=>{var o={};Store.cases.forEach(c=>{if(/^(kunde|auftrag|einsatz|lager|eingang)$/.test(c.kind))o[c.id]=c.deleted?'weg':miText(miSicht(c))});return miText(o)}") for g in (a, b)]; soll(st[0] == st[1], 'Beide Geräte haben am Schluss denselben Stand')
 
 async def sicher_speichern(neu):

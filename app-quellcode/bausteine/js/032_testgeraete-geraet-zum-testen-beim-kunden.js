@@ -38,7 +38,7 @@ function tgAct(act,b){var a=act==='tg-open'?null:A();
   var g=a.testgeraete.filter(function(x){return x.id===b.dataset.id})[0];if(!g)return;
   if(act==='tg-keep'){var m=b.dataset.m;if(!(+g.preis>0)){toast('Bitte zuerst einen Preis erfassen.');return}
     if(m==='gesamt'){if(!tgGesamtMoeglich(a)){toast('Die Rechnung dieses Auftrags ist schon erstellt. Bitte eigene Rechnung wählen.');return}g.status='behalten';g.modus='gesamt'}
-    else{var s2=newRec('auftrag',{kundeId:a.kundeId,art:'verkauf',status:'offen',nr:(a.nr||'T')+'-T'+(a.testgeraete.indexOf(g)+1),docs:[],bestellung:{rows:[]},verkauf:{zahlArt:[],heim:false,teil:false,rabatt:0,zahlungen:[],links:[],notiz:'Testgerät aus Auftrag '+(a.nr||'')},vonTestgeraet:a.id});
+    else{var s2=newRec('auftrag',{id:folgeFest('t',a.id+'|'+g.id),kundeId:a.kundeId,art:'verkauf',status:'offen',nr:(a.nr||'T')+'-T'+(a.testgeraete.indexOf(g)+1),docs:[],bestellung:{rows:[]},verkauf:{zahlArt:[],heim:false,teil:false,rabatt:0,zahlungen:[],links:[],notiz:'Testgerät aus Auftrag '+(a.nr||'')},vonTestgeraet:a.id});
       var r={vkName:'Testgerät behalten: '+g.name+(g.sn?' (SN '+g.sn+')':''),menge:'1',liste:+g.preis||0,rab:0,aus:false,mw:'inkl'};vkRowCalc(r);s2.bestellung.rows.push(r);touch(s2,{now:true});
       g.status='behalten';g.modus='separat';g.sepId=s2.id}
     g.am=todayISO();g.von=(Auth.user&&Auth.user.name)||'';touch(a,{now:true});try{audit('Testgerät behalten ('+(g.modus==='gesamt'?'auf Rechnung des Auftrags':'eigene Rechnung')+'): '+g.name)}catch(e){}

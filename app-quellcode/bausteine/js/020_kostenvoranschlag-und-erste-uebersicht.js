@@ -251,7 +251,7 @@ function renderEU(){
   $('#app').innerHTML=shellHTML({bar:subBar('Erste Übersicht · '+esc(kShort(k)),esc(fmtStamp(h.createdAt).split(',')[0]),right),body:'<div class="page wide">'+body+'</div>'});
 }
 function euConvert(h,withKv){var k=kundeOf(h);if(!k){toast('Bitte zuerst einen Kunden zuordnen.');return}
-  var a=newRec('auftrag',{nr:'',kundeId:k.id,art:h.art||'reparatur',status:'offen',docs:[],quelleEu:h.id,lang:h.lang||null});
+  var a=newRec('auftrag',{id:folgeFest('u',h.id),nr:'',kundeId:k.id,art:h.art||'reparatur',status:'offen',docs:[],quelleEu:h.id,lang:h.lang||null});
   var bef=String((h.kv&&h.kv.befund)||'').trim();
   if(withKv){a.kv={befund:bef,positionen:clone(kvPos(h)).map(function(p){p.edited=true;return p}),versand:(h.kv||{}).versand||null,versandPreis:(h.kv||{}).versandPreis}}
   else{a.anfrage={text:'Aus Erster Übersicht vom '+fmtDate(isoOf(h.createdAt))+(bef?': '+bef:''),at:Date.now(),von:userName(),quelle:'Erste Übersicht'};

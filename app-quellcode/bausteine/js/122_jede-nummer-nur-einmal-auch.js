@@ -88,6 +88,8 @@ var mergeIncomingV2351=mergeIncoming;
 mergeIncoming=async function(d){var r=await mergeIncomingV2351.apply(this,arguments);
   try{if(r===true&&d&&(d.kind==='einsatz'||d.kind==='eingang')&&lgMemo().some(function(x){return x.id===d.id})){var c=Store.cases.get(d.id);if(c&&!c.deleted)lgDoppelt(c)}}catch(e){console.warn('Lager doppelt',e)}
   return r};
+function folgeKenn(art,quelle){var q=art+'|'+quelle;return 'fx'+art+nrHash(q,7)+nrHash(q,11)}
+function folgeFest(art,quelle){var id=folgeKenn(art,quelle);return !quelle||Store.cases.has(id)?newId():id}
 function egFolgeId(art,r){var id=('f'+art+'e'+String(r&&r.id||'').replace(/^fe?/,'')).replace(/[^\w-]/g,'').slice(0,60);return !r||!r.id||Store.cases.has(id)?newId():id}
 /* der nächste neue Datensatz bekommt diese Kennung (für Funktionen, die ihn selber anlegen) */
 function mitKennung(id,fn){var alt=newRec;newRec=function(kind,data){newRec=alt;return alt(kind,Object.assign({id:id},data))};try{return fn()}finally{newRec=alt}}
