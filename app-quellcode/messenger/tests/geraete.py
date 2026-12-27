@@ -328,6 +328,19 @@ async def luecke(br):
     for i in range(6): await handy.ev("async()=>{await auftrag({k:'alles',seit:0})}"); await handy.holen(); await asyncio.sleep(.2); weg(); await hol(pc); await arb(pc); await pc.ev(gleich); await arb(pc); await ruhe(handy, n=1); weg()
     ok('höchstens dreimal im Tag', await ist(pc, '()=>S.me.gebeten.n===3'), await pc.ev('()=>S.me.gebeten')); await br_ende(handy, pc, anna); srv.zu()
 
+async def lesen(br):
+    """Die App geht zu, während «gelesen» vermerkt wird, oder eine Nachricht kommt an, während sie verdeckt ist: Die Zahl stimmt, und Anna sieht «gelesen»"""
+    print('gelesen und ungelesen'); srv = Server(); g = lambda *a, **k: Geraet(br, srv, *a, fehler=KONSOLE, **k); handy, anna = g('u1', 'David Muster', 'Handy', 'pw-david'), g('u2', 'Anna Beispiel', 'Annas Handy', 'pw-anna')
+    for d in (handy, anna): await (await d.auf()).bereit()
+    await abgleich(handy, anna); await ruhe(handy, anna); ca, cd = 'c:' + await anna.box(), 'c:' + await handy.box()
+    for i in range(60): await anna.senden(cd, f'n{i}')
+    await ruhe(anna, handy); zahl = "c=>S.chats.get(c).unread||0"; offen = "async c=>(await DB.byChat(c)).filter(m=>m.from!=='me'&&!m.sys&&!m.seen).length"; n = await handy.ev(zahl, ca); ok('60 ungelesen', n == 60, n)
+    await handy.ev('c=>{openChat(c)}', ca); await asyncio.sleep(.05); await handy.zu(); await handy.auf(); await handy.bereit(); await asyncio.sleep(1); n = [await handy.ev(zahl, ca), await handy.ev(offen, ca)]; ok('nach dem Abbruch passt die Zahl zu den ungelesenen', n[0] == n[1], n)
+    await handy.lesen(ca); await asyncio.sleep(1); n = [await handy.ev(zahl, ca), await handy.ev(offen, ca)]; ok('gelesen: beides null', n == [0, 0], n); await handy.zu(); await handy.auf(); await handy.bereit(); await asyncio.sleep(.5); ok('auch nach dem Neustart', await handy.ev(zahl, ca) == 0)
+    await handy.ev('c=>{openChat(c)}', ca); await asyncio.sleep(.5); await handy.ev("()=>{window.__verdeckt=true;Object.defineProperty(document,'hidden',{configurable:true,get:()=>window.__verdeckt})}"); await anna.senden(cd, 'verdeckt'); await ruhe(anna, handy); n = [await handy.ev(zahl, ca)]
+    await handy.ev("()=>{window.__verdeckt=false;document.dispatchEvent(new Event('visibilitychange'))}"); await asyncio.sleep(1); n.append(await handy.ev(zahl, ca)); ok('kam verdeckt an, danach sichtbar: Die Zahl verschwindet', n == [1, 0], n)
+    await ruhe(handy, anna); x = await anna.ev("async c=>(await DB.byChat(c)).filter(m=>m.from==='me').map(m=>m.st)", cd); ok('Anna sieht alle 61 als gelesen', x == [3] * 61, x); await br_ende(handy, anna); srv.zu()
+
 def dateien_da(srv):
     import glob; return glob.glob(os.path.join(srv.ordner, '**', 'dateien', '*.bin'), recursive=True)
 async def zaehlen(br):
@@ -418,7 +431,7 @@ async def abbruch(br):
     # Bündel verloren: Das Gerät wartet, der nächste Start fragt nochmals
     srv = Server(); handy, pc, anna, ca, cd = await paar(br, srv, vorher=vorher, nur=True); await pc.ev("()=>{onBund=async()=>{}}"); await abgleich(handy, pc, anna); await ruhe(handy, pc, n=3); ok('Bündel verloren: wartet weiter', await pc.box() != await handy.box() and 'Öffne die App' in await pc.kasten(), await pc.kasten())
     # Beim Start kennt die App das Passwort erst nach einigen Sekunden: Der Wunsch mit gültigem Nachweis darf dabei nicht verloren gehen
-    vor = await pc.pg.evaluate("()=>Object.values(REC).find(r=>r.k==='g'&&r.g.st==='will').g"); await pc.ctx.add_init_script("window.SPAET=true"); await pc.auf(); await pc.bereit2(); await asyncio.sleep(1); n = await pc.pg.evaluate("()=>Object.values(REC).find(r=>r.k==='g'&&r.g.st==='will').g"); ok('ohne Passwort bleibt der alte Wunsch stehen', n == vor and n['mac'], [vor, n]); await pc.pg.evaluate("()=>{window.SPAET=false}"); await pc.ev('()=>geraetZeigen()'); await asyncio.sleep(.6); n = await pc.pg.evaluate("()=>Object.values(REC).find(r=>r.k==='g'&&r.g.st==='will').g"); ok('sobald es da ist, meldet er sich neu', n['am'] > vor['am'] and n['mac'] != vor['mac'], [vor, n]); await abgleich(handy, pc, anna); await ruhe(handy, pc, anna, n=5); ok('nächster Start: verbunden', await pc.box() == await handy.box() and await pc.texte(ca) == ['>eins', '<zwei'], [await pc.kasten(), await pc.texte(ca)]); await br_ende(handy, pc, anna); srv.zu()
+    await pc.pg.wait_for_function("()=>Object.values(REC).some(r=>r.k==='g'&&r.g.st==='will')"); vor = await pc.pg.evaluate("()=>Object.values(REC).find(r=>r.k==='g'&&r.g.st==='will').g"); await pc.ctx.add_init_script("window.SPAET=true"); await pc.auf(); await pc.bereit2(); await asyncio.sleep(1); n = await pc.pg.evaluate("()=>Object.values(REC).find(r=>r.k==='g'&&r.g.st==='will').g"); ok('ohne Passwort bleibt der alte Wunsch stehen', n == vor and n['mac'], [vor, n]); await pc.pg.evaluate("()=>{window.SPAET=false}"); await pc.ev('()=>geraetZeigen()'); await asyncio.sleep(.6); n = await pc.pg.evaluate("()=>Object.values(REC).find(r=>r.k==='g'&&r.g.st==='will').g"); ok('sobald es da ist, meldet er sich neu', n['am'] > vor['am'] and n['mac'] != vor['mac'], [vor, n]); await abgleich(handy, pc, anna); await ruhe(handy, pc, anna, n=5); ok('nächster Start: verbunden', await pc.box() == await handy.box() and await pc.texte(ca) == ['>eins', '<zwei'], [await pc.kasten(), await pc.texte(ca)]); await br_ende(handy, pc, anna); srv.zu()
 
 async def voll(br):
     """Der Computer ist lange aus, das Postfach wird voll: Es wartet nicht länger auf ihn. Er holt sich danach alles beim Handy"""
@@ -499,7 +512,7 @@ async def br_ende(*ds):
     for d in ds:
         if getattr(d, 'ctx', None): await d.ctx.close()
 
-TEILE = dict(neu=neu, doppelt=doppelt, dateien=dateien, dateien2=dateien2, fremd=fremd, alter_server=alter_server, weg=weg, sicherung=sicherung, verloren=verloren, voll=voll, gross=gross, drei=drei, reihe=reihe, luecke=luecke, zaehlen=zaehlen, firma=firma, abbruch=abbruch, allein=allein, zufall=zufall)
+TEILE = dict(neu=neu, doppelt=doppelt, dateien=dateien, dateien2=dateien2, fremd=fremd, alter_server=alter_server, weg=weg, sicherung=sicherung, verloren=verloren, voll=voll, gross=gross, drei=drei, reihe=reihe, luecke=luecke, zaehlen=zaehlen, firma=firma, lesen=lesen, abbruch=abbruch, allein=allein, zufall=zufall)
 async def main():
     wahl = [a for a in sys.argv[1:] if a in TEILE] or list(TEILE)
     async with async_playwright() as p:

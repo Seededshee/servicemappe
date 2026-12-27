@@ -642,7 +642,8 @@ async function onMsg(c, o, r) {
   addReceipt(S.acks, r.c.id, o.id, r.b);
   const war = await DB.get('msgs', o.id);
   if (war) {   /* kam schon an. Ging die App gleich danach zu, fehlen vielleicht noch der Eintrag in der Liste und die Fotos */
-    if (war.del || war.chat !== chatId || person(war.from) !== c.id) return; if ((ch.lastTs || 0) < war.ts && !war.seen) { await touchChat(ch, war); ch.unread = (ch.unread || 0) + 1; await saveChat(ch); badge(); } return selberLaden(war);
+    if (war.del || war.chat !== chatId || person(war.from) !== c.id) return; if (war.seen) { if (S.me.receipts !== false) addReceipt(S.reads, r.c.id, war.id, r.b); if (mehrere()) S.gelesen.push(war.id); }
+    if ((ch.lastTs || 0) < war.ts) await touchChat(ch, war); await zaehleNach([ch], true); return selberLaden(war);
   }
   const m = { id: o.id, chat: chatId, ts: Math.min(zahl(o.ts) || Date.now(), Date.now() + 60000), rcv: Date.now(), from: c.id, x: reinText(o.x, 65000), r: null, f: null, v: null, re: {}, exp: 0 };
   if (o.r && typeof o.r === 'object') m.r = { id: istId(o.r.id) ? o.r.id : '', x: reinText(o.r.x, 200), a: istId(o.r.a) ? o.r.a : '' };
@@ -686,8 +687,8 @@ async function niemandHat(id) {
   const m = await DB.get('msgs', id); if (!m || !m.up || !dateienVon(m).some(f => !f.ok)) return false; await wipeMsg(m, false); S.pendingUp.delete(id); await vorschauNeu(m.chat); return true;
 }
 /* Ging die App mitten im Abholen zu, kann die Zahl der ungelesenen danebenliegen. Sie wird bei den Chats nachgezählt, die eine zeigen */
-async function zaehleNach(l) {
-  let neu = false; for (const ch of l) { const vor = ch.unread; if (!vor) continue; const n = (await DB.byChat(ch.id)).filter(m => m.from !== 'me' && !m.sys && !m.seen && !m.del).length; if (n < vor && ch.unread === vor) { ch.unread = n; await saveChat(ch); neu = true; } }
+async function zaehleNach(l, alle) {
+  let neu = false; for (const ch of l) { const vor = ch.unread || 0; if (!vor && !alle) continue; const n = (await DB.byChat(ch.id)).filter(m => m.from !== 'me' && !m.sys && !m.seen && !m.del).length; if ((alle ? n !== vor : n < vor) && (ch.unread || 0) === vor) { ch.unread = n; await saveChat(ch); neu = true; } }
   if (neu) { badge(); renderList(); }
 }
 /* Was im Chat verschwindet (gelöscht oder abgelaufen), verschwindet auch aus der Vorschau in der Liste */
@@ -773,7 +774,7 @@ async function openChat(id) {
   $('#chatSub').textContent = (ch.exp ? expName(ch.exp) + ' · ' : '') + sub;
   $('#inputBar').classList.toggle('hide', !!ch.left);
   setReply(null); anhZu();
-  if (ch.unread) { ch.unread = 0; await saveChat(ch); badge(); }
+  if (ch.unread) { ch.unread = 0; ch.zaehl = 1; await saveChat(ch); badge(); }   /* zaehl: noch nicht bei jeder Nachricht vermerkt. Geht die App vorher zu, zählt sie beim nächsten Start genau nach */
   await renderMsgs(true); markRead(ch); renderList(); updSendBtn();
   if (matchMedia('(pointer:fine)').matches) $('#txt').focus();
 }
@@ -786,9 +787,11 @@ function entwurfMerken() {
 function entwurfZeigen(ch) { const t = $('#txt'); t.value = ch.entwurf || ''; t.oninput && t.oninput(); }
 function closeChat() { entwurfMerken(); $('#txt').value = ''; $('#txt').style.height = ''; if (rec.on) { rec.cancel = true; recStop(false); toast(T('Aufnahme verworfen')); } anhZu(); S.cur = null; document.body.classList.remove('inchat'); renderList(); }
 async function markRead(ch) {
-  if (document.hidden || (EMB && EMB.hidden && EMB.hidden())) return; const ms = await DB.byChat(ch.id); let any = false;
-  for (const m of ms) if (m.from !== 'me' && m.from !== 'sys' && !m.seen) { await aendern(m.id, x => { x.seen = 1; }); any = true; if (mehrere()) S.gelesen.push(m.id); if (S.me.receipts !== false) addReceipt(S.reads, m.from, m.id, anBox(m, ch)); }
-  if (any) flushReceipts().then(kickOut);
+  if (document.hidden || (EMB && EMB.hidden && EMB.hidden())) return; const neu = (await DB.byChat(ch.id)).filter(m => m.from !== 'me' && m.from !== 'sys' && !m.seen);
+  /* Zuerst die Bestätigung einreihen, dann bei sich vermerken: Geht die App dazwischen zu, kommt sie beim nächsten Öffnen nochmals, statt nie */
+  for (const m of neu) { if (mehrere()) S.gelesen.push(m.id); if (S.me.receipts !== false) addReceipt(S.reads, m.from, m.id, anBox(m, ch)); }
+  if (neu.length) { await flushReceipts(); kickOut(); } for (const m of neu) await aendern(m.id, x => { x.seen = 1; });
+  if (ch.zaehl) { delete ch.zaehl; await saveChat(ch); } await zaehleNach([ch]);   /* kam etwas an, während die App verdeckt war, verschwindet auch diese Zahl */
 }
 /* Stand einer Nachricht in Worten, mit einem Punkt, der sich füllt: wartet · gesendet · angekommen · gelesen */
 function tick(m) {
@@ -1522,7 +1525,7 @@ async function boot() {
   S.pendingUp = new Set((await DB.roh('msgs')).filter(m => m.up).map(m => m.id));
   wireUi(); renderList(); updSendBtn(); badge(); if (S.me.dazu) { const l = S.me.dazu; delete S.me.dazu; await uebernehmen(l.ids, S.me.ger, [], l.an).catch(e => console.warn('Briefanger', e)); }
   if (EMB) { publishCard(); importTeam(EMB.team || []); window.funkboxServer(); geraeteStart().catch(e => console.warn('Briefanger', e)); }
-  setInterval(loop, 1000); setInterval(cleanup, 30000); poll(); cleanup(); zaehleNach([...S.chats.values()]).catch(e => console.warn('Briefanger', e)); setTimeout(() => tresorUmzug().catch(e => console.warn('Briefanger', e)), 4000);
+  setInterval(loop, 1000); setInterval(cleanup, 30000); poll(); cleanup(); (async () => { const l = [...S.chats.values()], z = l.filter(c => c.zaehl); await zaehleNach(z, true); for (const c of z) { delete c.zaehl; await saveChat(c); } await zaehleNach(l); })().catch(e => console.warn('Briefanger', e)); setTimeout(() => tresorUmzug().catch(e => console.warn('Briefanger', e)), 4000);
 }
 /* Feste Texte aus index.html übersetzen */
 function l10nStatic() {
