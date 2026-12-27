@@ -38,6 +38,7 @@ class Geraet:
             s.ctx = await kontext(s.br, s.breite)
         if getattr(s, 'pg', None): await s.pg.close()
         s.pg = await s.ctx.new_page(); s.pg.set_default_timeout(20000)
+        if os.environ.get('LANGSAM') and not SAFARI: await (await s.ctx.new_cdp_session(s.pg)).send('Emulation.setCPUThrottlingRate', {'rate': float(os.environ['LANGSAM'])})   # wie auf einem langsamen Gerät
         s.pg.on('pageerror', lambda e: s.fehler.append(f'{s.label} PAGEERROR: {e} {(e.stack or "")[:500]}'))
         s.pg.on('console', lambda m: (s.log.append(m.text), m.type == 'error' and 'Failed to load resource' not in m.text and s.fehler.append(f'{s.label}: {m.text[:300]}')))
         q = dict(uid=s.uid, name=s.name, label=s.label, pw=s.pw if kennt else '', richtig=s.pw, server=s.srv.url + '?fb', join=s.srv.join, html=s.html, team=s.team, **s.kw)

@@ -4,7 +4,7 @@
    Dieser Riegel ist die zweite Tür dahinter: Sobald die App gestartet ist, führt der Browser nur noch aus, was die App selber mitgebracht hat (und die
    Programmteile von Briefanger, an ihren Prüfsummen erkannt). Fremder Code in Attributen oder Skripten bliebe wirkungslos.
    «unsafe-eval» brauchen Texterkennung und Codeleser (WebAssembly in älteren Browsern); «blob:» braucht der PDF-Betrachter. */
-var SCHUTZ_BREO="'sha256-tAtkWw/Y223RbdXLX+goomjj+2k3vkp9xFMc9P/32+c=' 'sha256-HgNe78QuXfBgQEX2kNdXiUv4reU3odq/Yo7nPOFw7zs=' 'sha256-Wsya+3tgKYamL3nkaVbN5xcW0BmBb0S3s/kwOci2s0U=' 'sha256-Ycw03gsjgxHBf7DgIPIyTVCXddaf+VC162abF6xVKbs=' 'sha256-9ellfVNllhbdF+fc3gX0bOFhOS68um3SohV4PDRvlCA='";
+var SCHUTZ_BREO="'sha256-tAtkWw/Y223RbdXLX+goomjj+2k3vkp9xFMc9P/32+c=' 'sha256-HgNe78QuXfBgQEX2kNdXiUv4reU3odq/Yo7nPOFw7zs=' 'sha256-Wsya+3tgKYamL3nkaVbN5xcW0BmBb0S3s/kwOci2s0U=' 'sha256-Ycw03gsjgxHBf7DgIPIyTVCXddaf+VC162abF6xVKbs=' 'sha256-n9dQdK+9TO8Y/SmkaTqNKTqQoSXeALr9xwIvItTdv5g='";
 (function(){
   function zu(){try{if(document.getElementById('smRiegel')||!document.head)return;var m=document.createElement('meta');m.id='smRiegel';m.httpEquiv='Content-Security-Policy';
     m.content="script-src blob: 'unsafe-eval' 'wasm-unsafe-eval' "+SCHUTZ_BREO+"; object-src 'none'; base-uri 'none'";document.head.appendChild(m)}catch(e){console.warn('Riegel',e)}}

@@ -69,12 +69,12 @@ const EIGEN = {
     await DB.put('msgs', m); if (!ch.last || m.ts >= (ch.lastTs || 0)) await touchChat(ch, m); else if (S.cur === ch.id) renderMsgs(); await selberLaden(m);   /* kommt sie verspätet, bleibt in der Liste die neuere stehen */
   },
   async gel(o) {   /* dort gelesen */
-    const weg = new Map(), schon = new Set();
+    const dort = new Set();
     for (const id of (o.ids || []).filter(istId).slice(0, 500)) {
       const m = await aendern(id, x => { if (x.seen || x.from === 'me') return false; x.seen = 1; });
-      if (m) { weg.set(m.chat, (weg.get(m.chat) || 0) + 1); continue; } const da = await DB.get('msgs', id); if (da) schon.add(da.chat); else { S.vorab.add(id); if (S.vorab.size > 2000) S.vorab.delete(S.vorab.values().next().value); }
+      const da = m || await DB.get('msgs', id); if (da) dort.add(da.chat); else { S.vorab.add(id); if (S.vorab.size > 2000) S.vorab.delete(S.vorab.values().next().value); }
     }
-    for (const [c, n] of weg) { const ch = S.chats.get(c); if (ch && ch.unread) { ch.unread = Math.max(0, ch.unread - n); await saveChat(ch); } } badge(); await zaehleNach([...schon].map(c => S.chats.get(c)).filter(Boolean));
+    await zaehleNach([...dort].map(c => S.chats.get(c)).filter(Boolean), true);   /* zählen statt abziehen: Vielleicht las man hier gerade denselben Chat, oder etwas davon ist gelöscht */
   },
   async del(o) { const m = istId(o.id) && await DB.get('msgs', o.id); if (m && m.from === 'me') { await wipeMsg(m, true); await vorschauNeu(m.chat); } },
   async weg(o) { const id = (o.ids || [])[0], m = istId(id) && await DB.get('msgs', id); if (m) { await wipeMsg(m, false); await vorschauNeu(m.chat); } },
@@ -190,7 +190,7 @@ async function verlaufEinlesen(l) {
     else { await DB.put('msgs', m); if (m.from !== 'me' && !m.seen && !m.del) chats.set(ch.id, chats.get(ch.id) + 1); for (const f of (m.f || []).concat(m.v ? [m.v] : [])) if (autoLaden(f, !!m.v)) wunsch.push([m.id, f.b]); }
     if (++i % 40 === 0) await sleep(10);
   }
-  for (const [id, n] of chats) { const ch = S.chats.get(id); if (!ch) continue; ch.unread = Math.max(0, (ch.unread || 0) + n); const L = (await DB.byChat(id)).filter(m => !m.exp || m.exp > Date.now()), z = L[L.length - 1]; if (z) { ch.last = { x: preview(z), ts: z.ts, from: z.from }; ch.lastTs = z.ts; ch.hidden = false; } await saveChat(ch); }
+  for (const [id, n] of chats) { const ch = S.chats.get(id); if (!ch) continue; const L = (await DB.byChat(id)).filter(m => !m.exp || m.exp > Date.now()), z = L[L.length - 1]; if (n) ch.unread = L.filter(m => m.from !== 'me' && !m.sys && !m.seen && !m.del).length; if (z) { ch.last = { x: preview(z), ts: z.ts, from: z.from }; ch.lastTs = z.ts; ch.hidden = false; } await saveChat(ch); }
   if (wunsch.length) { const w = await wuensche(); const da = new Set(w.map(x => x[1])); await DB.put('kv', { l: w.concat(wunsch.filter(x => !da.has(x[1]))).slice(0, 20000) }, 'holen'); }
   badge(); renderList(); if (S.cur && chats.has(S.cur)) renderMsgs();
 }

@@ -674,7 +674,7 @@ async function onAck(c, ids, lvl) {
   }
 }
 async function onReact(c, o) { const m = istId(o.id) && await aendern(o.id, m => { if (m.del || !imChat(c, m.chat)) return false; if (o.e) m.re[c.id] = reinText(o.e, 8); else delete m.re[c.id]; }); if (m) updMsg(m); }
-async function onDelete(c, o) { const m = istId(o.id) && await DB.get('msgs', o.id); if (!m || person(m.from) !== c.id) return; await wipeMsg(m, true); await vorschauNeu(m.chat); }
+async function onDelete(c, o) { const m = istId(o.id) && await DB.get('msgs', o.id); if (!m || person(m.from) !== c.id) return; await wipeMsg(m, true); await vorschauNeu(m.chat); const ch = S.chats.get(m.chat); if (ch && !m.seen) await zaehleNach([ch]); }
 async function wipeMsg(m, forAll, still) {
   if (S.uploading.has(m.id)) S.weg.add(m.id);
   for (const f of (m.f || []).concat(m.v ? [m.v] : [])) { await DB.del('files', f.b); const u = S.urls.get(f.b); if (u) { URL.revokeObjectURL(u); S.urls.delete(f.b); } }
