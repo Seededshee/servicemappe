@@ -311,7 +311,7 @@ async function spesenPdf(uid,monat){
     desc.forEach(function(l,k){o.page.drawText(l,{x:cx[2],y:o.y-k*12,size:9,font:o.helv,color:o.ink})});
     o.page.drawText(o.clean(roh(s.auftragNr||'–')),{x:cx[3],y:o.y,size:9,font:o.helv,color:o.ink});
     var bt=o.clean('CHF '+chf(s.betrag)+((s.fotos||[]).length?' *':''));o.page.drawText(bt,{x:o.R-o.helv.widthOfTextAtSize(bt,9),y:o.y,size:9,font:o.helv,color:o.ink});
-    o.y-=(rows-1)*12+6;o.rule();o.y-=14;s._nr=idx+1;
+    o.y-=(rows-1)*12+6;o.rule();o.y-=14;try{Object.defineProperty(s,'_nr',{value:idx+1,enumerable:false,configurable:true,writable:true})}catch(e){s._nr=idx+1}
   });
   if(list.some(function(s){return (s.fotos||[]).length})){o.y-=2;o.para('* Zu diesem Posten sind Fotos der Quittung angehängt.',8,{color:o.grey})}
   /* Fotos der Quittungen, beschriftet */

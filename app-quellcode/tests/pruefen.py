@@ -708,6 +708,49 @@ async def kunde_loeschen(neu):
     await g.js("async()=>{await loeschAusfuehren();await Local.flushAll()}"); await g.pg.wait_for_timeout(800); r = await g.js("I=>I.alt.filter(function(id){return !!rec(id)})", I)
     soll(I['kand'] == ['kalt1'] and not r and await g.js("I=>!!rec(I.m1)&&!!rec(I.sp)", I), 'Löschung nach Ablauf der Frist: Kunde, Auftrag, E-Mails, Kalender, Datei und Terminereignis sind weg, Fremdes bleibt (übrig: %s)' % r)
 
+async def geld_abschluss(neu):
+    'Rechnungen kommen zum Abschluss: ein Teil gratis oder Gutschrift → eine Rechnung; alles vorausbezahlt → bezahlt; «Offene Forderungen» zeigt, was wirklich offen ist'
+    g = await neu(); await g.firma_gruenden()
+    z = await g.js("""async()=>{var s=settings();s.iban='CH9300762011623852957';s.firma='Test AG';s.kStrasse='Weg';s.kHausnr='1';s.kPlz='8000';s.kOrt='Zürich';s.mwst=8.1;saveSettings(s);
+      var k=newRec('kunde',{anrede:'Herr',vorname:'Hans',nachname:'Geld',strasse:'Hauptweg 1',plz:'9490',ort:'Vaduz'}),out={},n=0,alt=Date.now()-60*864e5,altISO=isoOf(alt);
+      var mk=function(pos,extra,auf){n++;var re=Object.assign({nr:'R-'+(50000+n),datum:todayISO(),positionen:pos,zahlungen:[]},extra||{});var au=newRec('auftrag',Object.assign({nr:String(50000+n),kundeId:k.id,art:'reparatur',status:'abgeschlossen',docs:[],rechnung:re},auf||{}));touch(au,{now:true});S.id=au.id;return au};
+      var raus=function(o){return Object.assign({versandt:1,versandAt:alt,verrechnetAt:alt,status:'verrechnet',versandLog:[{at:alt,stufe:0,via:'Post',to:''}],datum:altISO},o||{})};
+      var zahle=function(au){var st=[];zrEintraege(rec(au.id)).filter(function(x){return !x.bezahlt&&x.offen>0&&!x.teil}).slice(0,1).forEach(function(x){var r=zahlAbgleich([{id:'B'+au.nr,dt:todayISO(),betrag:x.offen,cd:'CRDT',ccy:'',ref:x.ref,text:'',typ:'camt.054'}],zahlRechnungen());st.push(r[0].status);zahlAnwenden(r)});return st};
+      /* 1. ein Teil ohne Betrag oder negativ */
+      var F={gratis:[{text:'Anfahrt (Kulanz)',menge:1,preis:0,mw:'leist'},{text:'Kabel',menge:1,preis:50,mw:'inkl'}],gutschrift:[{text:'Montage',menge:1,preis:100,mw:'leist'},{text:'Gutschrift Altgerät',menge:1,preis:-20,mw:'inkl'}],
+        kv:[{key:'kv:fee',text:'Gebühr Kostenvoranschlag',menge:1,preis:50,mw:'leist'},{key:'kv:anrech',text:'Anrechnung',menge:1,preis:-50,mw:'leist'},{text:'Netzteil',menge:1,preis:80,mw:'inkl'}],
+        offen:[{text:'Montage',menge:1,preis:100,mw:'leist'},{text:'Ersatzteil',menge:1,preis:0,mw:'inkl',unbekannt:true}],beide:[{text:'Montage',menge:1,preis:100,mw:'leist'},{text:'Gerät',menge:1,preis:60,mw:'inkl'}]};
+      out.teile={};for(var name in F){var au=mk(F[name],raus({datum:todayISO()})),re=au.rechnung,d=makeDoc(au,'rechnung',null,{stufe:0}),b=await docBytes(d);
+        out.teile[name]={total:totals(re).total,nrs:reNrListe(au,re).length,split:mahnSplit(au,re),pdf:reSplitNoetig(d.snap),qr:d.snap.qr?d.snap.qr.amount:null,land:d.snap.qr&&d.snap.qr.db?d.snap.qr.db.land:'',seiten:(await PDFLib.PDFDocument.load(b)).getPageCount(),zahlbar:zrEintraege(au).filter(function(x){return x.offen>0}).length,st:name==='beide'?[]:zahle(au),bez:!!reBezahlt(rec(au.id).rechnung)}}
+      /* 2. schon ganz bezahlt: gilt beim Verschicken als bezahlt */
+      var P=function(){return [{text:'Kabel',menge:3,preis:50,mw:'inkl'}]},send=function(au){S.id=au.id;reMarkSent(au,{via:'Post'});var r=rec(au.id).rechnung;return [!!reBezahlt(r),r.bezahltAm||'']};out.voll={};
+      var a1=mk(P(),{status:'entwurf',anzahlung:150,anzahlungAm:'2026-12-20'});out.voll.anzahlung=send(a1);
+      var a2=mk(P(),{status:'entwurf',anzahlung:50,anzahlungAm:'2026-12-20'});out.voll.teilweise=send(a2);
+      var a3=mk(P(),{status:'entwurf'},{art:'bestellung'});vzV(a3).pct=100;vzV(a3).zahlungen.push({id:'vzT1',chf:150,datum:'2026-12-18',at:Date.now(),von:'Test'});vzSyncRe(a3);touch(a3,{now:true});out.voll.voraus=send(a3);
+      var a4=mk([{text:'Garantiearbeit',menge:1,preis:0,mw:'leist'}],{status:'entwurf'});out.voll.null_=send(a4)[0];
+      var a5=mk(P(),{status:'entwurf'},{teilrechnungen:[{id:'tA',betrag:100,datum:'2026-12-10',bezahltAm:'2026-12-15'},{id:'tB',betrag:50,datum:'2026-12-12'}]});out.voll.teilOffen=send(a5);
+      var x=zrEintraege(rec(a5.id)).filter(function(q){return q.tr&&!q.bezahlt})[0];zahlAnwenden(zahlAbgleich([{id:'BTR',dt:'2026-12-27',betrag:x.offen,cd:'CRDT',ccy:'',ref:x.ref,text:'',typ:'camt.054'}],zahlRechnungen()));out.voll.teilBank=[!!reBezahlt(rec(a5.id).rechnung),rec(a5.id).rechnung.bezahltAm||''];
+      var a6=mk([{text:'Gerät',menge:1,preis:400,mw:'inkl'}],{status:'entwurf',anzahlung:500,anzahlungAm:'2026-12-20'}),t6=totals(a6.rechnung),g6=reGuthaben(a6,a6.rechnung,t6),s6=reGuthabenSatz('de',g6),d6=makeDoc(a6,'rechnung',null,{stufe:0});
+      out.gut=[g6,briefVorschlag(a6,a6.rechnung,t6,settings()).indexOf(s6)>=0,d6.snap.guthaben||0,s6,(await PDFLib.PDFDocument.load(await docBytes(d6))).getPageCount()];
+      /* 3. offene Forderungen */
+      var vor=kennzahlen();mk(P(),raus({anzahlung:50,anzahlungAm:altISO}));mk(F.beide,raus({teilBezahlt:{d:altISO}}));mk(P(),raus(),{teilrechnungen:[{id:'q1',betrag:100,datum:altISO,bezahltAm:altISO}]});mk(P(),raus());
+      var alt5=mk(P(),raus({anzahlung:150,anzahlungAm:'2026-10-20'})),nach=kennzahlen();out.offen=r2(nach.offen-vor.offen);out.geheilt=tbHeilen();out.alt=[!!reBezahlt(rec(alt5.id).rechnung),rec(alt5.id).rechnung.bezahltAm||''];
+      await Local.flushAll();return out}""")
+    T = z['teile']
+    for name in ('gratis', 'gutschrift', 'kv', 'offen'):
+        x = T[name]; soll(x['nrs'] == 1 and not x['split'] and not x['pdf'] and x['zahlbar'] == 1 and abs((x['qr'] or 0) - x['total']) < 0.005, 'Ein Teil ohne Betrag (%s): eine Rechnung, Zahlteil über das Total %.2f' % (name, x['total']))
+        soll(x['st'] == ['passt'] and x['bez'], 'Nach der Zahlung gilt sie als bezahlt (%s)' % name)
+    soll(abs(T['gutschrift']['total'] - 80) < 0.005 and T['gutschrift']['land'] == 'LI', 'Gutschrift wird abgezogen (80.00); Kunde in Vaduz trägt im Zahlteil das Land LI')
+    soll(T['beide']['nrs'] == 2 and T['beide']['split'] and T['beide']['pdf'] and T['beide']['zahlbar'] == 3, 'Haben beide Teile einen Betrag, bleibt es bei zwei Teilen')
+    V = z['voll']
+    soll(V['anzahlung'] == [True, '2026-12-20'] and V['voraus'] == [True, '2026-12-18'] and V['null_'], 'Anzahlung oder Vorauszahlung deckt alles, oder Rechnung über 0.–: gilt beim Verschicken als bezahlt %s %s' % (V['anzahlung'], V['voraus']))
+    soll(V['teilweise'] == [False, ''] and V['teilOffen'] == [False, ''], 'Bleibt etwas offen (Rest oder eine Teilrechnung), bleibt die Rechnung offen')
+    soll(V['teilBank'] == [True, '2026-12-27'], 'Letzte Teilrechnung über die Bankdatei bezahlt: Die gedeckte Schlussrechnung gilt als bezahlt')
+    soll(z['gut'][0] == 100 and z['gut'][1] and z['gut'][2] == 100 and z['gut'][4] >= 1, 'Anzahlung grösser als die Rechnung: Das Guthaben steht im Brief und auf der Rechnung («%s»)' % z['gut'][3])
+    soll(abs(z['offen'] - 360) < 0.005, '«Offene Forderungen» zählt, was wirklich offen ist: 100 + 60 + 50 + 150 + 0 = 360.00 (zeigt %.2f)' % z['offen'])
+    soll(z['geheilt'] == 1 and z['alt'] == [True, '2026-10-20'], 'Früher verschickte, ganz gedeckte Rechnung wird einmal nachgezogen %s %s' % (z['geheilt'], z['alt']))
+    soll(not g.fehler, 'keine Programmfehler %s' % g.fehler[:2])
+
 async def sicher_speichern(neu):
     'Speichern und Backup: voller Speicher, Abbruch, viele Fotos, angefangener Text'
     g = await neu(); await g.firma_gruenden(); aid = await g.js("()=>{var k=newRec('kunde',{anrede:'Frau',nachname:'X'});return newRec('auftrag',{nr:'S-1',kundeId:k.id,art:'reparatur',status:'offen',docs:[],titel:'alt'}).id}"); await g.js("Local.q")
@@ -789,7 +832,7 @@ async def allein(neu):
     'Allein im Betrieb: eigene Zeiterfassung ohne Mitarbeitende'
     g = await neu(); await g.firma_gruenden(); await g.js("()=>{S.stack=[];navTo('zeit')}"); await g.pg.wait_for_timeout(500); t = await g.text(); soll('Keine Mitarbeiter' not in t and await g.js("!!document.querySelector('[data-act^=\"ze-\"],[data-act^=\"stempel\"],[data-act^=\"zs-\"]')"), 'Die eigene Karte ist da: ' + t[:120])
 
-PRUEFUNGEN = [namen, rechnung, briefe, mahnungen, doppelt, allein, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, viel_auf_einmal, zusammenfuehren, kunde_loeschen, sicher_speichern, zweite_kopie, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, betraege, fremde_namen, mwst_datei, boese_eingaben]
+PRUEFUNGEN = [namen, rechnung, briefe, mahnungen, doppelt, allein, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, viel_auf_einmal, zusammenfuehren, kunde_loeschen, geld_abschluss, sicher_speichern, zweite_kopie, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, betraege, fremde_namen, mwst_datei, boese_eingaben]
 async def main():
     schlecht, t0 = [], time.time(); shutil.rmtree(BILDER, ignore_errors=True); print('Geprüft wird', APP, '\n')
     async with async_playwright() as p:

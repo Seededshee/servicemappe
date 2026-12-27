@@ -1,4 +1,4 @@
-DAVID’S APP 2.35.3 – LIES MICH ZUERST
+DAVID’S APP 2.35.4 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -24,6 +24,27 @@ Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.35.4: RECHNUNGEN KOMMEN ZUM ABSCHLUSS
+  Worum es    Auch diese Version behebt nur Fehler, diesmal rund
+  geht        ums Geld. Neue Funktionen gibt es keine.
+  Ein Teil    Rechnung mit Arbeit und Material, ein Teil gratis
+  gratis      oder nur eine Gutschrift: Bisher entstanden zwei
+              Rechnungen, eine über 0.–, und die Rechnung blieb
+              nach der Zahlung «offen». Jetzt gibt es eine einzige
+              Rechnung über das richtige Total.
+  Alles       Deckt die Anzahlung oder Vorauszahlung die ganze
+  voraus-     Rechnung, gilt sie beim Verschicken als bezahlt.
+  bezahlt     Bisher blieb sie offen und wurde später rot.
+  Zu viel     Ist die Vorauszahlung grösser als die Rechnung,
+  voraus-     steht im Brief und auf der Rechnung, wie viel zu
+  bezahlt     Gunsten des Kunden bleibt.
+  Offene      Die Übersicht und die Excel-Liste «Offene Posten»
+  Forde-      zeigen, was wirklich noch offen ist (ohne Anzahlung
+  rungen      und ohne schon bezahlte Teile).
+  Update      Darüber installieren, die Daten bleiben. Die sync.php
+              von 2.35.0 passt weiterhin. Bitte alle Geräte
+              aktualisieren.
 
 NEU IN 2.35.3: TIPPEN TRIFFT IMMER DIE RICHTIGE ZEILE
   Worum es    Auch diese Version behebt nur Fehler. Neue

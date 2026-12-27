@@ -194,6 +194,70 @@ loeschAusfuehren=async function(){var ks=[];try{ks=loeschKandidaten().map(functi
       Store.cases.forEach(function(x){if(x.deleted||!LOESCH_MIT[x.kind])return;if(x.kundeId===q.k||(x.auftragId&&q.auf.indexOf(x.auftragId)>=0))L.push(x)});
       for(var j=0;j<L.length;j++)await adminDelV2353(L[j])}}catch(e){console.warn('Löschung nach Frist',e)}
   return r};
+/* ===== 2.35.4: Zwei Teile nur, wenn beide Teile einen Betrag haben =====
+   Eine Rechnung mit Dienstleistungen UND Produkten geht in zwei Teilen hinaus, je mit eigenem Zahlteil.
+   Hatte ein Teil keinen Betrag (Gratis-Zeile, 100 % Kulanz), entstand eine zweite Rechnung über 0.00, die niemand bezahlen kann:
+   Nach der Zahlung des anderen Teils blieb die Rechnung für immer «offen» und wäre gemahnt worden.
+   War ein Teil negativ (Gutschrift als eigene Zeile), verlangte der Zahlteil des anderen Teils den vollen Betrag statt Total minus Gutschrift.
+   Dasselbe, wenn ein Teil nur aus Zeilen mit «Preis offen» bestand. Neu gilt in allen drei Fällen: EINE Rechnung über das Total. */
+function qrLand(plz){return /^94(8[5-9]|9[0-8])$/.test(String(plz||'').trim())?'LI':'CH'}
+function teileMitBetrag(re,st){try{var ok=true;['d','p'].forEach(function(k){var pos=((re&&re.positionen)||[]).filter(function(x){return posKat(x)===k});if(!pos.length)return;
+  var t=st?snapTotals(pos,re.rabatt,st,{an:re.aufschlagAn,pct:re.aufschlagPct}).t:totals({positionen:pos,rabatt:re.rabatt,aufschlagAn:re.aufschlagAn,aufschlagPct:re.aufschlagPct});
+  if(!(t.total>0.004))ok=false});return ok}catch(e){return true}}
+/* Referenzen der beiden Teile: Eine früher in zwei Teilen verschickte Rechnung wird auch mit der alten Teil-Referenz gefunden */
+function zrTeilRefs(a,re,kn,suf){try{var d=false,p=false;(re.positionen||[]).forEach(function(x){if(posKat(x)==='d')d=true;else p=true});
+  return d&&p?[zrRef(kn,suf.d,'d'),zrRef(kn,suf.p,'p')]:[]}catch(e){return []}}
+/* Altfall: Der Teil mit Betrag wurde schon bezahlt (Bankdatei oder von Hand), der andere hatte keinen Betrag: Die Rechnung gilt als bezahlt. Nur Admin. */
+function tbHeilen(){if(typeof isAdmin!=='function'||!isAdmin())return 0;var n=0;
+  recs('auftrag').forEach(function(a){try{var re=a.rechnung,tb=re&&re.teilBezahlt;if(!tb||(!tb.d&&!tb.p)||a.probe||reBezahlt(re))return;
+    if(!Array.isArray(re.positionen)||!re.positionen.length||(+re.anzahlung||0)>0||teilrechnungen(a).length||mahnSplit(a,re))return;
+    var alle=true,einer=false,tag='';['d','p'].forEach(function(k){if(!(zrTotal(re,k)>0.004))return;if(!tb[k]){alle=false;return}einer=true;var d=String(tb[k]).slice(0,10);if(d>tag)tag=d});
+    if(!alle||!einer||!/^\d{4}-\d\d-\d\d$/.test(tag))return;
+    re.bezahltAm=tag;re.bezahltAt=new Date(tag+'T12:00:00').getTime();logEvent(a,'Rechnung als bezahlt markiert (beide Teile)');touch(a,{now:true,meta:true});n++}catch(e){console.warn('Teile',e)}});
+  recs('auftrag').forEach(function(a){try{var re=a.rechnung;if(!re||a.probe||a.art==='verkauf'||re.anzBez||reBezahlt(re)||!(reVersandt(re)>0)||reStufe(re)||!(+re.anzahlung>0))return;
+    var t=totals(re);if(!(t.total>0.004)||reVoll(a,re,t)!==2)return;if(reGedecktSetzen(a)){touch(a,{now:true,meta:true});n++}}catch(e){console.warn('gedeckt',e)}});
+  return n}
+var TB_T=0;
+function tbBald(ms){clearTimeout(TB_T);TB_T=setTimeout(function(){try{if(typeof Auth==='undefined'||!Auth.unlocked)return;if(typeof SRV!=='undefined'&&SRV.busy)return tbBald(1500);
+  var ae=document.activeElement,n=tbHeilen();if(n&&!document.getElementById('scrim')&&!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))refreshView()}catch(e){console.warn('Teile',e)}},ms||1500)}
+var mergeIncomingV2354=mergeIncoming;
+mergeIncoming=async function(d){var r=await mergeIncomingV2354.apply(this,arguments);try{if(r===true&&d&&d.kind==='auftrag'&&d.rechnung&&d.rechnung.teilBezahlt)tbBald()}catch(e){}return r};
+/* ===== 2.35.4: Schon ganz bezahlte Rechnung gilt nach dem Verschicken als bezahlt =====
+   Deckt die Anzahlung oder Vorauszahlung die ganze Rechnung, steht auf dem PDF «Vollständig bezahlt, vielen Dank» und es gibt keinen Zahlteil.
+   In der App blieb die Rechnung trotzdem «verschickt, Zahlung offen» und wurde nach der Zahlungsfrist rot als überfällig gezeigt.
+   Neu: Beim Verschicken gilt sie als bezahlt (Datum der Anzahlung). Dasselbe für eine Rechnung über 0.00 und wenn Teilrechnungen alles decken und alle bezahlt sind.
+   Offene Teilrechnungen, «Preis offen» in einer 0.00-Rechnung, Gutschriften (Total negativ), Mahnungen und Verkäufe (eigene Regel) bleiben unberührt.
+   Die Marke anzBez sagt: von der App gesetzt oder von Hand zurückgesetzt; solche Rechnungen zieht tbHeilen nicht (nochmals) nach. */
+function reGedeckt(a){try{var re=a&&a.rechnung;if(!re||!Array.isArray(re.positionen)||!re.positionen.length)return false;var t=totals(re);
+  if(t.total<-0.004)return false;if(!(t.total>0.004))return !t.offen;if(!reVoll(a,re,t))return false;
+  return !teilrechnungen(a).some(function(x){return !x.bezahltAm})}catch(e){return false}}
+function reGedecktSetzen(a){try{var re=a&&a.rechnung;if(!re||a.art==='verkauf'||a.probe||reBezahlt(re)||!(reVersandt(re)>0)||reStufe(re)||!reGedeckt(a))return false;
+  var d=String(re.anzahlungAm||'').slice(0,10);teilrechnungen(a).forEach(function(x){var q=String(x.bezahltAm||'').slice(0,10);if(q>d)d=q});
+  if(!/^\d{4}-\d\d-\d\d$/.test(d))d=isoOf(re.versandAt||Date.now());
+  re.bezahltAm=d;re.bezahltAt=new Date(d+'T12:00:00').getTime();re.anzBez=true;logEvent(a,'Rechnung als bezahlt markiert');return true}catch(e){console.warn('gedeckt',e);return false}}
+var reMarkSentV2354=reMarkSent;
+reMarkSent=function(a,o){var r=reMarkSentV2354.apply(this,arguments);try{if(reGedecktSetzen(a)){touch(a,{now:true,meta:true});toast('Als bezahlt markiert')}}catch(e){console.warn(e)}return r};
+/* Kommt die letzte offene Teilrechnung über die Bankdatei herein, ist damit auch die schon gedeckte Schlussrechnung erledigt */
+var zahlAnwendenV2354=zahlAnwenden;
+zahlAnwenden=function(res){var out=zahlAnwendenV2354.apply(this,arguments);try{(res||[]).forEach(function(r){if(!r||r.status!=='passt'||!r.x||!r.x.tr||!r.x.a)return;var a=rec(r.x.a.id);if(a&&reGedecktSetzen(a))touch(a,{now:true,meta:true})})}catch(e){console.warn(e)}return out};
+/* ===== 2.35.4: Anzahlung oder Vorauszahlung grösser als die Rechnung: Das Guthaben steht im Brief und auf der Rechnung =====
+   Vorauszahlung nach der Schätzung, die Schlussrechnung fällt tiefer aus: Auf der Rechnung stand «Vollständig bezahlt, vielen Dank. Offen CHF 0.00»,
+   vom zu viel bezahlten Betrag stand nirgends etwas. Neu steht dort der Satz, den es für Rechnungen mit Guthaben schon in allen Sprachen gibt. */
+function reGuthaben(a,re,t){try{if(!a||!re||a.art==='verkauf')return 0;var T=(t&&+t.total)||0,anz=+re.anzahlung||0;if(!(anz>0)||T<-0.004||+re._mahnZuschlag>0||teilSumme(a)>0)return 0;
+  return Math.max(0,r2(anz-T))}catch(e){return 0}}
+function reGuthabenSatz(lg,g){try{var Z=ZS_NULL[lg]||ZS_NULL.de,x=Z[0],y=Z[1],n=0;while(n<x.length&&n<y.length&&x[x.length-1-n]===y[y.length-1-n])n++;
+  var S=y.slice(y.length-n),m=/[.。।!؟]/.exec(S),s1=m?y.slice(0,y.length-n)+S.slice(0,m.index+1):y.slice(0,y.length-n);if(s1.indexOf('{0}')<0)s1=y;
+  return s1.replace('{0}','CHF '+chf(g)).trim()}catch(e){return ''}}
+var makeDocV2354=makeDoc;
+makeDoc=function(a,typ){var d=makeDocV2354.apply(this,arguments);try{var s=d&&d.snap;if(typ==='rechnung'&&s&&!d.stufe&&a){var g=reGuthaben(a,s.rechnung||{},s.totals);if(g>0.004)s.guthaben=g}}catch(e){console.warn(e)}return d};
+var briefVorschlagV2354=briefVorschlag;
+briefVorschlag=function(a,re,t,st){var txt=briefVorschlagV2354.apply(this,arguments);try{var g=reGuthaben(a,re||{},t);if(g>0.004){var L=String(txt).split('\n\n'),sz=reGuthabenSatz(aLang(a),g);if(sz&&L.length>2&&String(txt).indexOf(sz)<0){L[2]+=' '+sz;txt=L.join('\n\n')}}}catch(e){console.warn(e)}return txt};
+/* Was von einer verschickten Rechnung wirklich noch offen ist: ohne Anzahlung, ohne über die Bank bezahlte Teilrechnungen, ohne bezahlten Teil */
+function reOffenBetrag(a){try{var re=a&&a.rechnung;if(!re||reBezahlt(re))return 0;
+  if(mahnSplit(a,re)){var tb=re.teilBezahlt||{},o=0;['d','p'].forEach(function(k){if(!tb[k])o=r2(o+zrTotal(re,k))});return Math.max(0,o)}
+  var weg=(+re.anzahlung||0)+teilrechnungen(a).reduce(function(s,x){return s+(x.bezahltAm?(+x.betrag||0):0)},0);
+  return Math.max(0,r2((totals(re).total||0)-weg))}catch(e){return 0}}
+if(typeof afterUnlock==='function'){var afterUnlockV2354=afterUnlock;afterUnlock=async function(){var r=await afterUnlockV2354.apply(this,arguments);try{tbBald(5000)}catch(e){}return r}}
 function folgeKenn(art,quelle){var q=art+'|'+quelle;return 'fx'+art+nrHash(q,7)+nrHash(q,11)}
 function folgeFest(art,quelle){var id=folgeKenn(art,quelle);return !quelle||Store.cases.has(id)?newId():id}
 function egFolgeId(art,r){var id=('f'+art+'e'+String(r&&r.id||'').replace(/^fe?/,'')).replace(/[^\w-]/g,'').slice(0,60);return !r||!r.id||Store.cases.has(id)?newId():id}

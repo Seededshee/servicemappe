@@ -441,7 +441,7 @@ async function steuerJahrExport(){
 async function steuerOffenePosten(){
   if(!isAdmin())return;var list=[],M=exMoney;
   recs('auftrag').forEach(function(a){var re=a.rechnung,st=reSteuer(re);if(!st||!reVersandt(re)||reBezahlt(re))return;var k=kundeOf(a);
-    list.push([re.nr||'',kName(k),(k&&k.kundenNr)||'',exDate(reDatumISO(re)),exDate(reFaelligISO(re)),reUeberfaelligTage(re),r2(st.total)])});
+    list.push([re.nr||'',kName(k),(k&&k.kundenNr)||'',exDate(reDatumISO(re)),exDate(reFaelligISO(re)),reUeberfaelligTage(re),r2(reOffenBetrag(a))])});list=list.filter(function(r){return r[6]>0.004});
   if(!list.length){toast('Keine offenen Rechnungen.');return}
   list.sort(function(x,y){return (y[5]||0)-(x[5]||0)});
   var sum=r2(list.reduce(function(s2,r){return s2+r[6]},0));

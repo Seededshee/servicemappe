@@ -219,8 +219,8 @@ function briefDaten(a,re,t,st){
 }
 function qrDaten(a,re,t,st,k,lg){lg=lg||kLang(k);
   if(!st.iban||!QRB.ibanValid(st.iban))return null;
-  var cr={name:st.firma,strasse:st.kStrasse,nr:st.kHausnr,plz:st.kPlz,ort:st.kOrt,land:'CH'},db=null;
-  if(k&&(k.nachname||k.firma)&&k.plz&&k.ort){var sp=QRB.splitStreet(k.strasse);db={name:(k.anrede==='Firma'||!k.nachname)?(k.firma||k.nachname):[k.vorname,k.nachname].filter(Boolean).join(' '),strasse:sp.strasse,nr:sp.nr,plz:k.plz,ort:k.ort,land:'CH'}}
+  var cr={name:st.firma,strasse:st.kStrasse,nr:st.kHausnr,plz:st.kPlz,ort:st.kOrt,land:qrLand(st.kPlz)},db=null;
+  if(k&&(k.nachname||k.firma)&&k.plz&&k.ort){var sp=QRB.splitStreet(k.strasse);db={name:(k.anrede==='Firma'||!k.nachname)?(k.firma||k.nachname):[k.vorname,k.nachname].filter(Boolean).join(' '),strasse:sp.strasse,nr:sp.nr,plz:k.plz,ort:k.ort,land:qrLand(k.plz)}}
   var qr=QRB.isQrIban(st.iban),base=String(re.nr||'');
   var _dedu=re._abzugTotal!=null?re._abzugTotal:(+re.anzahlung||0),_rest=r2((t.total||0)-_dedu+(+re._mahnZuschlag||0));
   return {lang:lg,iban:QRB.clean(st.iban),cr:cr,db:db,amount:_rest>0?_rest:null,ccy:(CURX||CUR()),refType:qr?'QRR':'SCOR',ref:qr?qrrFuer(base):QRB.scor(base),

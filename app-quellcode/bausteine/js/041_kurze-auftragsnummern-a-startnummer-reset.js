@@ -286,7 +286,7 @@ function rechTail(re,snap){re=re||{};var a=+re.anzahlung||0,tl=((snap&&snap.teil
    und Geräte geteilt, stehen beide Nummern da (gleiche Regel wie reSplitNoetig). Mahnungen bleiben eine einzige Rechnung. */
 function reNrListe(a,re){re=re||{};var nr=reNrMitKennung(re),d=false,p=false;
   (re.positionen||[]).forEach(function(x){if(posKat(x)==='d')d=true;else p=true});
-  if(!(d&&p)||(+re.anzahlung||0)>0||teilrechnungen(a).length)return [nr];
+  if(!(d&&p)||(+re.anzahlung||0)>0||teilrechnungen(a).length||!teileMitBetrag(re))return [nr];
   var suf=reSuffixNeu(re),base=String(re.nr||'');return [base+suf.d,base+suf.p]}
 function reNrWort(a,re,en){var l=reNrListe(a,re);return en?(l.length>1?'invoices '+l.join(' and '):'invoice '+l[0]):(l.length>1?t_('Rechnungen ','k')+l.join(t_(' und ')):t_('Rechnung ','k')+l[0])}
 

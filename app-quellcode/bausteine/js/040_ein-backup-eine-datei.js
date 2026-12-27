@@ -531,7 +531,7 @@ function isLaborPos(p){if(!p)return false;if(p.mw==='leist')return true;var k=St
 function posKat(p){return (p&&(p.kat==='d'||p.kat==='p'))?p.kat:(isLaborPos(p)?'d':'p')}
 function reSplitNoetig(snap){try{var re=snap&&snap.rechnung;if(!re||!re.positionen||!re.positionen.length||((snap.stufe||0)&&!snap.mahnSplit))return false;   /* 1.74: Mahnung zu geteilter Rechnung */
   if((+re.anzahlung||0)>0||(snap.teilrechnungen&&snap.teilrechnungen.length))return false;
-  var d=false,p=false;re.positionen.forEach(function(x){if(posKat(x)==='d')d=true;else p=true});return d&&p}catch(e){return false}}
+  var d=false,p=false;re.positionen.forEach(function(x){if(posKat(x)==='d')d=true;else p=true});return d&&p&&teileMitBetrag(re,snap.settings)}catch(e){return false}}
 var buildRechnungPdfV164=buildRechnungPdf;
 buildRechnungPdf=async function(snap){
   if(!reSplitNoetig(snap))return buildRechnungPdfV164.apply(this,arguments);

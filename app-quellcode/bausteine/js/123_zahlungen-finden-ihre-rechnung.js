@@ -30,8 +30,8 @@ function zrEintraege(a){var o=[],re=a.rechnung,Z=((re&&re.zahlungen)||[]).map(fu
   if(re&&re.nr&&Array.isArray(re.positionen)&&re.positionen.length){
     var kn=reNrMitKennung(re),bez=reBezahlt(re),tb=re.teilBezahlt||{},suf=reSuffixNeu(re),ganz=r2(zrTotal(re)-(+re.anzahlung||0)-teilSumme(a)),T=[];
     if(mahnSplit(a,re)){var su=0,off=0;['d','p'].forEach(function(k){var t=zrTotal(re,k);su=r2(su+t);if(!tb[k])off=r2(off+t);
-        T.push({id:a.id+':'+k,teil:k,nr:kn+suf[k],refs:[zrRef(kn,suf[k],k)],alt:[zrAlt(re.nr,k)],rx:zahlNrRegex(re.nr+suf[k]),offen:t,bezahlt:bez||!!tb[k]})});ganz=bez||!off?su:off}
-    dazu({id:a.id,nr:kn,refs:[zrRef(kn),zrRef(re.nr)].concat(D.filter(function(d){return !weg[d.nr]}).map(function(d){return d.ref})),alt:[zrAlt(re.nr)],rx:zahlNrRegex(re.nr),offen:ganz,bezahlt:bez});T.forEach(dazu)}
+        T.push({id:a.id+':'+k,teil:k,nr:kn+suf[k],refs:[zrRef(kn,suf[k],k)],alt:[zrAlt(re.nr,k)],rx:zahlNrRegex(re.nr+suf[k]),offen:t,bezahlt:bez||!!tb[k]})});ganz=bez?su:off}
+    dazu({id:a.id,nr:kn,refs:[zrRef(kn),zrRef(re.nr)].concat(T.length?[]:zrTeilRefs(a,re,kn,suf)).concat(D.filter(function(d){return !weg[d.nr]}).map(function(d){return d.ref})),alt:[zrAlt(re.nr)],rx:zahlNrRegex(re.nr),offen:ganz,bezahlt:bez});T.forEach(dazu)}
   if(re&&re.nr)teilrechnungen(a).forEach(function(x,i){var nr=String(re.nr).replace(/-K\d+$/,'')+'-T'+trNum(a,i);dazu({id:a.id+':'+x.id,tr:x.id,nr:nr,refs:[zrRef(nr)],alt:[zrAlt(nr)],rx:zahlNrRegex(nr),offen:r2(+x.betrag||0),bezahlt:!!x.bezahltAm})});
   St.forEach(function(s,i){var q=s.snap||{},kn2=q.nr?reNrMitKennung(q):s.nr,su2=reSuffixNeu(q);dazu({id:a.id+':s'+i,storno:1,nr:s.nr,refs:[zrRef(kn2),zrRef(s.nr),zrRef(kn2,su2.d,'d'),zrRef(kn2,su2.p,'p')].concat(D.filter(function(d){return d.nr===zrOhne(s.nr)}).map(function(d){return d.ref})),rx:zahlNrRegex(s.nr),offen:r2(+s.total||0),bezahlt:false})});
   if(a.nr&&vzAktiv(a)){var v=vzOf(a),soll=vzSoll(a),vo=vzOffen(a),vn=vzNr(a,'vz');dazu({id:a.id+':vz',vz:1,nr:vn,refs:[zrRef('9'+String(a.nr).replace(/\D/g,''))].concat(zrDocs(a,'vz').map(function(d){return d.ref})),rx:zahlNrRegex(vn),offen:vo>0.004?vo:soll,bezahlt:!(vo>0.004),zahlIds:(v.zahlungen||[]).map(function(z){return z.bank||z.id})})}
@@ -78,7 +78,7 @@ function sbUndo(){var L=sbUndoList(),b=L[L.length-1];if(!b||!isAdmin())return;
       if(it.vz){z=vzV(a).zahlungen.filter(function(x){return x.bank===it.zid})[0];if(!z)return;a.vz.zahlungen=a.vz.zahlungen.filter(function(x){return x!==z});vzSyncRe(a);logEvent(a,'Vorauszahlung entfernt');touch(a,{now:true,meta:true});n++;return}
       z=re&&(re.zahlungen||[]).filter(function(x){return x.id===it.zid})[0];if(!z)return;
       re.zahlungen=re.zahlungen.filter(function(x){return x!==z});
-      if(it.tr)teilrechnungen(a).forEach(function(t){if(t.id===it.tr)delete t.bezahltAm});
+      if(it.tr){teilrechnungen(a).forEach(function(t){if(t.id===it.tr)delete t.bezahltAm});if(re.anzBez&&reBezahlt(re)&&!reGedeckt(a)){delete re.bezahltAt;delete re.bezahltAm;delete re.anzBez}}
       else{if(it.at){re.bezahltAt=it.at;re.bezahltAm=it.am}else{delete re.bezahltAt;delete re.bezahltAm}if(z.teil&&re.teilBezahlt&&!(it.tb||{})[z.teil])delete re.teilBezahlt[z.teil]}
       logEvent(a,'Zahlung zurückgenommen (Übernahme rückgängig): '+sbCur()+' '+chf(z.betrag)+' vom '+fmtDate(z.dt));touch(a,{now:true,meta:true});n++});
     lsSet(SB_UNDO_K,JSON.stringify(L.slice(0,-1)));audit('Zahlungsübernahme rückgängig gemacht: '+n);

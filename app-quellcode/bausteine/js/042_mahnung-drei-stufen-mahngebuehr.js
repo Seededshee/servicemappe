@@ -14,7 +14,7 @@ function mahnCalc(P,stf,tage,st,mitGeb){var j=VERZUG_PCT/100,g=(stf>=2&&mitGeb!=
   return {P:r2(P),gebuehr:g,zins:z,zinsTage:zt,zus:zus,tage:tage,total:r2(P+g+z+zus)}}
 /* Wurde die Rechnung geteilt verschickt? (gleiche Regel wie reSplitNoetig) */
 function mahnSplit(a,re){if(!re||!Array.isArray(re.positionen)||!re.positionen.length||(+re.anzahlung||0)>0||teilrechnungen(a).length)return false;
-  var d=false,p=false;re.positionen.forEach(function(x){if(posKat(x)==='d')d=true;else p=true});return d&&p}
+  var d=false,p=false;re.positionen.forEach(function(x){if(posKat(x)==='d')d=true;else p=true});return d&&p&&teileMitBetrag(re)}
 function mahnTeile(a,re,st,stf,datum){var suf=reSuffixNeu(re),base=String(reNrMitKennung(re)),tb=re.teilBezahlt||{},out={},first=true,tage=verzugTage(re,datum,st),alle=!!(tb.d&&tb.p);
   ['d','p'].forEach(function(kat){if(tb[kat]&&!alle)return;var pos=re.positionen.filter(function(x){return posKat(x)===kat});
     var t=totals({positionen:pos,rabatt:re.rabatt,aufschlagAn:re.aufschlagAn,aufschlagPct:re.aufschlagPct});
