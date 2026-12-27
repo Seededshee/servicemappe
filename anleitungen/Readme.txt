@@ -1,4 +1,4 @@
-DAVID’S APP 2.35.2 – LIES MICH ZUERST
+DAVID’S APP 2.35.3 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -24,6 +24,22 @@ Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.35.3: TIPPEN TRIFFT IMMER DIE RICHTIGE ZEILE
+  Worum es    Auch diese Version behebt nur Fehler. Neue
+  geht        Funktionen gibt es keine.
+  Listen und  Du tippst in einer Materialzeile, und vom anderen
+  zwei        Gerät kommt gerade eine Zeile dazu: Bisher landete
+  Geräte      das nächste Zeichen in einer anderen Zeile. Jetzt
+              findet jedes Feld seine Zeile wieder. Das gilt auch
+              für Bestellung, Kostenvoranschlag, Rechnung,
+              Geräteliste, Netzwerke und Adressen.
+  Kunde       Seine Dateien gehen jetzt mit. Nach Ablauf der
+  löschen     Aufbewahrungsfrist gehen auch seine E-Mails und
+              Kalendereinträge mit.
+  Update      Darüber installieren, die Daten bleiben. Die sync.php
+              von 2.35.0 passt weiterhin. Bitte alle Geräte
+              aktualisieren.
 
 NEU IN 2.35.2: ZUSAMMENFÜHREN NIMMT ALLES MIT
   Worum es    Auch diese Version behebt nur Fehler. Neue

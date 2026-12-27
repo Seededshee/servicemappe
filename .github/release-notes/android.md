@@ -1,3 +1,11 @@
+## Neu in 2.35.3: Tippen trifft immer die richtige Zeile
+Auch diese Version behebt nur Fehler. Der erste ist wichtig für alle, die mit mehreren Geräten arbeiten.
+- **Tippen in Listen, während ein anderes Gerät dieselbe Liste ändert:** Stand der Cursor in einer Materialzeile und kam vom anderen Gerät gerade eine Zeile dazu (oder fiel eine weg), landete das nächste Zeichen in einer anderen Zeile, ohne Meldung. Dasselbe galt für Bestellzeilen, Zusätze, Positionen im Kostenvoranschlag und auf der Rechnung, die Geräteliste, Netzwerke und die Adressen beim Kunden, und für die Knöpfe «Entfernen» in diesen Listen. Jetzt findet jedes Feld seine Zeile wieder.
+- **Kunde löschen räumt auf:** Seine Dateien blieben bisher unsichtbar gespeichert. Jetzt gehen sie mit. Bei der Löschung nach Ablauf der Aufbewahrungsfrist gehen neu auch seine E-Mails und Kalendereinträge mit.
+- **Kleinigkeit:** Wurde die PDF-Ansicht geschlossen, während sie noch lud, gab es im Hintergrund einen Fehler.
+- Geprüft haben wir zusätzlich mit Zufallsbedienung als Mitarbeiter und Lehrling, im Modus für Einzelfirmen und mit Firmen in Deutschland, Italien, Spanien, Japan und Südafrika: keine weiteren Fehler.
+- Einfach darüber installieren, die Daten bleiben. Die sync.php von 2.35.0 passt weiterhin. Bitte wieder alle Geräte aktualisieren.
+
 ## Neu in 2.35.2: Zusammenführen nimmt alles mit
 Auch diese Version behebt nur Fehler. Gefunden haben wir sie mit weiteren Tests und mit Zufallsbedienung in vielen Sprachen.
 - **Aufträge zusammenführen:** Bisher blieben beim alten Auftrag liegen: Vorauszahlungen und Anzahlungen, Teilrechnungen, von Hand erfasste Arbeit, Testgeräte, die Notiz sowie zugeordnete E-Mails und Dateien. Auf der Rechnung des neuen Auftrags fehlten sie. Jetzt zieht alles mit.

@@ -156,6 +156,44 @@ auftraegeZusammen=function(src,tgt){var alt=null,tRe=false;try{alt=clone(src);tR
     src.mergedV=2;if(ch){try{vzSyncRe(tgt)}catch(e){}try{if(tgt.rechnung&&!reVersandt(tgt.rechnung))syncPositionen(tgt,false)}catch(e){}touch(tgt,{now:true,meta:true})}touch(src,{now:true,meta:true});
   }catch(err){console.warn('Aufträge zusammenführen',err)}
   return was};
+/* ===== 2.35.3: Wird ein Kunde gelöscht, bleibt nichts Unsichtbares zurück =====
+   Von Hand gelöscht: Seine Dateien (Kundendoku) gehen mit, sie wären sonst für immer unsichtbar gespeichert.
+   Löschung nach Ablauf der Frist: Zusätzlich gehen seine E-Mails, Kalendereinträge und Dateien mit (bisher blieben sie lesbar zurück). */
+/* ===== 2.35.3: Tippen und Knöpfe treffen immer die richtige Zeile =====
+   Felder und Knöpfe in Listen (Material, Zusätze, Bestellung, Kostenvoranschlag, Rechnungszeilen, Geräte, Netzwerke) sprechen ihre Zeile über die Stelle an.
+   Steht der Cursor in einem Feld, zeichnet die App nach einem Abgleich nicht neu (sonst wäre die Eingabe weg). Kam in der Zeit vom anderen Gerät eine Zeile
+   dazu oder fiel eine weg, landete das nächste Zeichen in einer anderen Zeile. Jetzt merkt sich jedes Feld beim Zeichnen die Kennung seiner Zeile und
+   findet sie daran wieder; gibt es die Zeile nicht mehr, wird neu gezeichnet. */
+var ZK_EIN={row:function(){var e=E();return e&&e.rows},zus:function(){var e=E();return e&&e.zusatz},ni:function(){var e=E();return e&&e.f&&e.f.netze},
+  bk:function(){var a=zkA();return a&&a.bestellung&&a.bestellung.rows},kvp:function(){var a=zkA();return a?kvPos(a):null},rp:function(){var a=zkA();return a&&a.rechnung&&a.rechnung.positionen},gi:function(){var a=zkA();return a&&a.geraete},
+  anl:function(){var a=zkA();return a&&a.anlagen},fot:function(){var a=zkA();return a&&a.fotos},kadr:function(){var k=curKunde();return k&&k.adressen}},
+  ZK_ACT={delrow:'row','row-unk':'row','zus-del':'zus','zus-unk':'zus','b-del':'bk','b-unk':'bk','br-st':'bk','vk-rowdel':'bk','rp-del':'rp','rp-unk':'rp','kvp-del':'kvp','kvp-unk':'kvp','g-del':'gi','vg-st':'gi','g-ks':'gi','g-herk':'gi',
+    'net-del':'ni','netfix-add':'ni','netfix-del':'ni','anlage-open':'anl','anlage-del':'anl','foto-del':'fot','kadr-del':'kadr'},
+  ZK_SEL=['row','zus','ni','bk','vkr','kvp','rp','gi','vg','kadr'].map(function(k){return '[data-'+k+']:not([data-zk])'}).join(',')+',[data-act][data-i]:not([data-zk])';
+ZK_EIN.vkr=ZK_EIN.bk;ZK_EIN.vg=ZK_EIN.gi;
+function zkA(){try{return S.view==='einsatz'?auftragOf(E()):A()}catch(e){return null}}
+function zkArt(el){var d=el&&el.dataset;if(!d)return null;if(d.act)return ZK_ACT[d.act]&&d.i!=null?{l:ZK_ACT[d.act],a:'i'}:null;for(var k in ZK_EIN)if(k!=='anl'&&k!=='fot'&&d[k]!=null)return {l:k,a:k};return null}
+function zkListe(k){try{var L=ZK_EIN[k.l]();return Array.isArray(L)?L:null}catch(e){return null}}
+function zkKenn(x){try{return x&&typeof x==='object'?miId(x):''}catch(e){return ''}}
+function zkStempeln(){try{if(typeof Auth==='undefined'||!Auth.unlocked)return;var N=document.querySelectorAll(ZK_SEL);
+  for(var n=0;n<N.length;n++){var el=N[n],k=zkArt(el),L=k&&zkListe(k);el.dataset.zk=(L&&zkKenn(L[+el.dataset[k.a]]))||'-'}}catch(e){}}
+function zkRichten(el,ev){var k=zkArt(el),d=el.dataset;if(!k)return;if(d.zk==null){zkStempeln();return}if(d.zk==='-')return;var L=zkListe(k);if(!L)return;
+  if(zkKenn(L[+d[k.a]])===d.zk)return;for(var j=0;j<L.length;j++)if(zkKenn(L[j])===d.zk){d[k.a]=String(j);return}
+  ev.stopImmediatePropagation();ev.preventDefault();try{var ae=document.activeElement;if(ae&&ae.blur)ae.blur()}catch(e){}try{stay()}catch(e){}}
+try{new MutationObserver(zkStempeln).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+['input','change'].forEach(function(t){window.addEventListener(t,function(ev){try{if(ev.target&&ev.target.dataset)zkRichten(ev.target,ev)}catch(e){}},true)});
+window.addEventListener('click',function(ev){try{var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act]');if(b)zkRichten(b,ev)}catch(e){}},true);
+var adminDelV2353=adminDel;
+adminDel=async function(r){var res=await adminDelV2353.apply(this,arguments);
+  try{if(r&&r.kind==='kunde'&&r.id){var L=recs('kdatei').filter(function(f){return f.kundeId===r.id});for(var i=0;i<L.length;i++)await adminDelV2353(L[i])}}catch(e){console.warn('Kundendateien',e)}
+  return res};
+var LOESCH_MIT={mailin:1,mailout:1,kaleintrag:1,kdatei:1,terminereignis:1},loeschAusfuehrenV2353=loeschAusfuehren;
+loeschAusfuehren=async function(){var ks=[];try{ks=loeschKandidaten().map(function(x){return {k:x.k.id,auf:x.auf.map(function(a){return a.id})}})}catch(e){}
+  var r=await loeschAusfuehrenV2353.apply(this,arguments);
+  try{for(var i=0;i<ks.length;i++){var q=ks[i],L=[];if(rec(q.k))continue;
+      Store.cases.forEach(function(x){if(x.deleted||!LOESCH_MIT[x.kind])return;if(x.kundeId===q.k||(x.auftragId&&q.auf.indexOf(x.auftragId)>=0))L.push(x)});
+      for(var j=0;j<L.length;j++)await adminDelV2353(L[j])}}catch(e){console.warn('Löschung nach Frist',e)}
+  return r};
 function folgeKenn(art,quelle){var q=art+'|'+quelle;return 'fx'+art+nrHash(q,7)+nrHash(q,11)}
 function folgeFest(art,quelle){var id=folgeKenn(art,quelle);return !quelle||Store.cases.has(id)?newId():id}
 function egFolgeId(art,r){var id=('f'+art+'e'+String(r&&r.id||'').replace(/^fe?/,'')).replace(/[^\w-]/g,'').slice(0,60);return !r||!r.id||Store.cases.has(id)?newId():id}

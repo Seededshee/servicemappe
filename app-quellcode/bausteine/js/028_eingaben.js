@@ -379,7 +379,7 @@ function infoPdfClose(){pvResetSearch();var ov=document.getElementById('pdfViewe
 async function renderInfoPdf(){
   var box=document.getElementById('pvPages'),scr=document.getElementById('pvScroll');if(!box||!scr||!PV_BYTES)return;
   box.innerHTML='<div class="pv-load">Lädt…</div>';
-  try{var lib=await PDFV.load(),doc=await lib.getDocument({data:PV_BYTES.slice()}).promise;box.innerHTML='';
+  try{var lib=await PDFV.load();if(!PV_BYTES)return;var doc=await lib.getDocument({data:PV_BYTES.slice()}).promise;box.innerHTML='';
     INFO_N=doc.numPages;
     var availW=Math.max(260,scr.clientWidth-12),availH=Math.max(260,scr.clientHeight-12),dpr=Math.min(2.5,window.devicePixelRatio||1);
     for(var i=1;i<=doc.numPages;i++){var pg=await doc.getPage(i),v0=pg.getViewport({scale:1,rotation:INFO_ROT});

@@ -657,6 +657,17 @@ async def viel_auf_einmal(neu):
     await hin(2); await a.pg.wait_for_timeout(2600); await b.pg.wait_for_timeout(600); await hin(2); await a.pg.wait_for_timeout(2600); await hin(3)
     z = [await g.js("""([I,o])=>{var T=rec(I.T),S0=rec(I.S);return [(rec(o)||{}).kundeId===I.t,!rec(I.s),(T.arbeiten||[]).map(function(x){return x.id}).join(),vzBezahlt(T),(S0.arbeiten||[]).length+'/'+vzBezahlt(S0),(rec(I.e).f.netze||[]).map(function(n){return (n.ssid||'')+':'+(n.pw||'')}).sort().join(' ')]}""", [M, N]) for g in (a, b)]
     soll(z == [[True, True, 'arb_B1', 150, '0/0', 'Gast: Haus:geheim1']] * 2, 'Zusammengeführt, während ein anderes Gerät weiterarbeitet: Auftrag, Arbeit und Vorauszahlung ziehen nach; beide Netzwerk-Einträge bleiben %s' % z)
+    # 8) Schritt 8: Tippen in einer Liste, während vom anderen Gerät eine Zeile dazukommt: Der Text landet in der richtigen Zeile (Material im Servicegang, Geräteliste im Auftrag)
+    Z = await a.js("""async()=>{var k=newRec('kunde',{anrede:'Herr',nachname:'Zeile',ort:'Bern'}),x=newRec('auftrag',{nr:'Z-7',kundeId:k.id,art:'installation',status:'offen',docs:[],geraete:[{id:'g1',name:'Fernseher',sn:'',bem:''},{id:'g2',name:'Soundbar',sn:'',bem:''}]}),
+      e=neuerEinsatz(x,'SR',{datum:'2027-01-12',zeit:'09:00'},'geplant');e.rows=[{bezeichnung:'Netzteil',menge:'1'},{bezeichnung:'Kabel',menge:'1'},{bezeichnung:'Stecker',menge:'1'}];[k,x].forEach(function(r){touch(r,{now:true})});touch(e,{now:true,keepStatus:true});await Local.flushAll();return {a:x.id,e:e.id}}"""); await hin()
+    await a.js("I=>{S.stack=[];go('einsatz',{eid:I.e,section:'material'})}", Z); await a.pg.wait_for_timeout(700); await a.pg.click('[data-row="1"][data-col="menge"]'); await a.pg.keyboard.press('Control+a'); await a.pg.keyboard.type('5'); await a.pg.wait_for_timeout(300)
+    await b.js("async i=>{var e=rec(i);e.rows.unshift({bezeichnung:'Schraube',menge:'9'});touch(e,{now:true,keepStatus:true});await Local.flushAll()}", Z['e']); await ab(b); await ab(a); await a.pg.wait_for_timeout(600); await a.pg.keyboard.type('7'); await a.pg.wait_for_timeout(400)
+    await a.js("async()=>{try{document.activeElement.blur()}catch(e){}await Local.flushAll()}")
+    await a.js("I=>{S.stack=[];go('auftrag',{id:I.a,asec:'vorb'})}", Z); await a.pg.wait_for_timeout(700); f = a.pg.locator('[data-vg="1"][data-f="sn"],[data-gi="1"][data-gf="sn"]').first; await f.click(); await a.pg.keyboard.type('SN1'); await a.pg.wait_for_timeout(300)
+    await b.js("async i=>{var x=rec(i);x.geraete.unshift({id:'g0',name:'Receiver',sn:'',bem:''});touch(x,{now:true});await Local.flushAll()}", Z['a']); await ab(b); await ab(a); await a.pg.wait_for_timeout(600); await a.pg.keyboard.type('23'); await a.pg.wait_for_timeout(400)
+    await a.js("async()=>{try{document.activeElement.blur()}catch(e){}await Local.flushAll()}"); await hin(2)
+    z = [await g.js("I=>[rec(I.e).rows.map(function(r){return r.bezeichnung+'='+r.menge}).join(' '),rec(I.a).geraete.map(function(g){return g.name+'='+(g.sn||'')}).join(' ')]", Z) for g in (a, b)]
+    soll(z == [['Schraube=9 Netzteil=1 Kabel=57 Stecker=1', 'Receiver= Fernseher= Soundbar=SN123']] * 2, 'Getippt, während vom anderen Gerät eine Zeile dazukam: Menge steht beim Kabel, Seriennummer bei der Soundbar %s' % z)
     st = [await g.js("()=>{var o={};Store.cases.forEach(c=>{if(/^(kunde|auftrag|einsatz|lager|eingang)$/.test(c.kind))o[c.id]=c.deleted?'weg':miText(miSicht(c))});return miText(o)}") for g in (a, b)]; soll(st[0] == st[1], 'Beide Geräte haben am Schluss denselben Stand')
 
 async def zusammenfuehren(neu):
@@ -680,6 +691,22 @@ async def zusammenfuehren(neu):
     z = await g.js(PAAR, [{'rechnung': re_({'zahlungen': [{'id': 'z1', 'dt': '2026-12-20', 'betrag': 80, 'ref': ''}]}), 'arbeiten': [{'id': 'arb_1', 't': 'Montage', 'art': 'nachtraeglich', 'min': 90, 'datum': '2026-12-20'}], 'teilrechnungen': [{'id': 'tr1', 'betrag': 200, 'nr': 'R-1-T1', 'datum': '2026-12-15'}],
         'testgeraete': [{'id': 'tg1', 'name': 'Lautsprecher', 'preis': 500, 'status': 'test'}], 'notiz': 'Schlüssel beim Nachbarn'}, {'rechnung': re_({})}])
     soll(z[0] == '' and z[3:] == [200, 'z1', 'arb_1', 1, 'Schlüssel beim Nachbarn', True, '0/0/0'], 'Erfasste Arbeit, Teilrechnung, Zahlung, Testgerät, Notiz und zugeordnete E-Mail ziehen mit %s' % z)
+
+async def kunde_loeschen(neu):
+    'Kunde löschen: Es bleibt nichts Unsichtbares zurück (von Hand: seine Dateien; nach Ablauf der Frist: auch E-Mails und Kalender)'
+    g = await neu(); await g.firma_gruenden()
+    I = await g.js("""async()=>{var alt=Date.now()-21*365.25*864e5,roh=function(o){o.createdAt=alt;o.updatedAt=alt;o.dataChangedAt=alt;Store.cases.set(o.id,o);Local.put(o);return o};
+      var k1=newRec('kunde',{anrede:'Herr',nachname:'Hand',ort:'Bern'}),f1=newRec('kdatei',{kundeId:k1.id,name:'Plan.pdf',typ:'application/pdf'}),m1=newRec('mailin',{id:'ml1',konto:'k1',inh:'team',kundeId:k1.id,von:{n:'x',a:'x@example.org'},an:[],betreff:'bleibt',text:'x',datum:Date.now(),anh:[]});
+      roh({id:'kalt1',kind:'kunde',anrede:'Frau',nachname:'Frist',ort:'Chur'});roh({id:'aalt1',kind:'auftrag',nr:'A-0001',kundeId:'kalt1',art:'reparatur',status:'abgeschlossen',closedAt:alt,docs:[]});
+      var L=[roh({id:'malt1',kind:'mailin',konto:'k1',inh:'team',kundeId:'kalt1',von:{n:'y',a:'y@example.org'},an:[],betreff:'alt',text:'y',datum:alt,anh:[]}),roh({id:'kealt1',kind:'kaleintrag',kundeId:'kalt1',text:'Besuch',datum:'2005-01-10'}),
+        roh({id:'kdalt1',kind:'kdatei',kundeId:'kalt1',name:'Alt.pdf'}),roh({id:'moalt1',kind:'mailout',kundeId:'kalt1',auftragId:'aalt1',an:'y@example.org',betreff:'alt',at:alt}),roh({id:'tealt1',kind:'terminereignis',auftragId:'aalt1',typ:'verschoben',at:alt})];
+      var sp=newRec('spese',{datum:todayISO(),betrag:10,text:'bleibt',fotos:[]});[k1,f1,m1,sp].forEach(function(x){touch(x,{now:true})});await Local.flushAll();
+      return {k1:k1.id,f1:f1.id,m1:m1.id,sp:sp.id,alt:['kalt1','aalt1'].concat(L.map(function(x){return x.id})),kand:loeschKandidaten().map(function(x){return x.k.id})}}""")
+    await g.js("""I=>{S.stack=[];S.view='kunde';S.id=I.k1;render();var b=document.createElement('button');b.dataset.act='k-del';b.dataset.id=I.k1;b.style.cssText='position:fixed;left:0;top:0;z-index:99999';document.body.appendChild(b);b.click();b.remove()}""", I); await g.pg.wait_for_timeout(400)
+    await g.js("()=>{var b=[].slice.call(document.querySelectorAll('#scrim button')).filter(function(x){return /^Entfernen$/.test(x.textContent.trim())})[0];if(b)b.click()}"); await g.pg.wait_for_timeout(800)
+    z = await g.js("I=>[!rec(I.k1),!rec(I.f1),!!rec(I.m1),!!rec(I.sp)]", I); soll(z == [True, True, True, True], 'Von Hand gelöscht: Der Kunde und seine Datei sind weg, die E-Mail und Fremdes bleiben %s' % z)
+    await g.js("async()=>{await loeschAusfuehren();await Local.flushAll()}"); await g.pg.wait_for_timeout(800); r = await g.js("I=>I.alt.filter(function(id){return !!rec(id)})", I)
+    soll(I['kand'] == ['kalt1'] and not r and await g.js("I=>!!rec(I.m1)&&!!rec(I.sp)", I), 'Löschung nach Ablauf der Frist: Kunde, Auftrag, E-Mails, Kalender, Datei und Terminereignis sind weg, Fremdes bleibt (übrig: %s)' % r)
 
 async def sicher_speichern(neu):
     'Speichern und Backup: voller Speicher, Abbruch, viele Fotos, angefangener Text'
@@ -762,7 +789,7 @@ async def allein(neu):
     'Allein im Betrieb: eigene Zeiterfassung ohne Mitarbeitende'
     g = await neu(); await g.firma_gruenden(); await g.js("()=>{S.stack=[];navTo('zeit')}"); await g.pg.wait_for_timeout(500); t = await g.text(); soll('Keine Mitarbeiter' not in t and await g.js("!!document.querySelector('[data-act^=\"ze-\"],[data-act^=\"stempel\"],[data-act^=\"zs-\"]')"), 'Die eigene Karte ist da: ' + t[:120])
 
-PRUEFUNGEN = [namen, rechnung, briefe, mahnungen, doppelt, allein, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, viel_auf_einmal, zusammenfuehren, sicher_speichern, zweite_kopie, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, betraege, fremde_namen, mwst_datei, boese_eingaben]
+PRUEFUNGEN = [namen, rechnung, briefe, mahnungen, doppelt, allein, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, viel_auf_einmal, zusammenfuehren, kunde_loeschen, sicher_speichern, zweite_kopie, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, betraege, fremde_namen, mwst_datei, boese_eingaben]
 async def main():
     schlecht, t0 = [], time.time(); shutil.rmtree(BILDER, ignore_errors=True); print('Geprüft wird', APP, '\n')
     async with async_playwright() as p:
