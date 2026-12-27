@@ -36,7 +36,7 @@ QRB.ibanAny=function(iban){iban=this.clean(iban);if(!/^[A-Z]{2}\d{2}[0-9A-Z]{10,
 QRB.ibanQr=QRB.ibanValid;
 QRB.ibanValid=function(iban){var c=CURX||CUR();return QRB.ibanQr.call(QRB,iban)&&(c==='CHF'||c==='EUR')};
 ibanHint=function(v){v=String(v||'').trim();if(!v)return 'Noch keine IBAN: Rechnungen entstehen ohne Zahlteil.';
-  if(!QRB.ibanAny(v))return '<span style="color:var(--warn)">Diese IBAN ist ungültig (Prüfziffer oder Länge).</span>';
+  if(!QRB.ibanAny(v))return bankFrei(v)?'<span style="color:var(--ok)">Keine IBAN: Dieser Text steht so auf der Rechnung, zum Beispiel Bank und Kontonummer.</span>':'<span style="color:var(--warn)">Diese IBAN ist ungültig (Prüfziffer oder Länge).</span>';
   var c=CUR();if(!QRB.ibanQr.call(QRB,v))return '<span class="nocur" style="color:var(--ok)">Gültig. Ausländisches Konto: Rechnungen zeigen die IBAN, ohne Schweizer QR-Zahlteil.</span>';
   if(c!=='CHF'&&c!=='EUR')return '<span class="nocur" style="color:var(--ok)">Gültig. Die Firmenwährung ist '+esc(c)+': der Schweizer QR-Zahlteil geht nur mit CHF oder EUR, Rechnungen zeigen darum die IBAN.</span>';
   return '<span style="color:var(--ok)">Gültig. '+(QRB.isQrIban(v)?'QR-IBAN: Rechnungen erhalten eine QR-Referenz (27 Ziffern).':'Normale IBAN: Rechnungen erhalten eine RF-Referenz aus der Rechnungsnummer.')+'</span>'};
@@ -44,7 +44,7 @@ ibanHint=function(v){v=String(v||'').trim();if(!v)return 'Noch keine IBAN: Rechn
 var UIX={busy:false};
 function uiTextFix(root){var c=CUR();if(c==='CHF'||!root)return;
   try{var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n;while((n=w.nextNode())){var t=n.nodeValue;if(t&&t.indexOf('CHF')>=0&&!/QR/.test(t)&&!(n.parentNode&&n.parentNode.closest&&n.parentNode.closest('.nocur,.qhtip.nocur'))){var r=t.replace(/\bCHF\b/g,c);if(r!==t)n.nodeValue=r}}
-    if(root.querySelectorAll)root.querySelectorAll('[placeholder*="CHF"],[title*="CHF"],[aria-label*="CHF"]').forEach(function(e){['placeholder','title','aria-label'].forEach(function(a){var v=e.getAttribute(a);if(v&&v.indexOf('CHF')>=0)e.setAttribute(a,v.replace(/\bCHF\b/g,c))})})}catch(e){}}
+    if(root.querySelectorAll)root.querySelectorAll('[placeholder*="CHF"],[title*="CHF"],[aria-label*="CHF"],[data-l*="CHF"]').forEach(function(e){['placeholder','title','aria-label','data-l'].forEach(function(a){var v=e.getAttribute(a);if(v&&v.indexOf('CHF')>=0)e.setAttribute(a,v.replace(/\bCHF\b/g,c))})})}catch(e){}}
 try{new MutationObserver(function(ms){if(UIX.busy)return;UIX.busy=true;try{ms.forEach(function(m){if(m.type==='characterData'){uiTextFix(m.target.parentNode)}else m.addedNodes.forEach(function(x){if(x.nodeType===3)uiTextFix(x.parentNode);else if(x.nodeType===1)uiTextFix(x)})})}finally{UIX.busy=false}})
   .observe(document.documentElement,{childList:true,subtree:true,characterData:true})}catch(e){}
 /* Firmenwährung beim ersten Start übernehmen (nur solange es noch keine Rechnungen gibt) */

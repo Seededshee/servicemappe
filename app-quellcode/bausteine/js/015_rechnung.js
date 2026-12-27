@@ -124,7 +124,7 @@ function rechnungHTML(a){
       '<div class="fld"><span class="lab">Betreff</span><input data-rk="betreff" value="'+esc(re.betreff||'')+'" placeholder="'+esc(bd.betreff)+'"'+dis+'><span class="fhint">Leer lassen für den Vorschlag „'+esc(bd.betreff)+'“.</span></div>'+
       '<div class="fld" style="margin-top:10px"><span class="lab">Brieftext</span><textarea data-rk="brief" rows="12"'+dis+'>'+esc(bd.text)+'</textarea></div>'+'</div>';
   }
-  if(!qok)h+='<p class="hint" style="color:var(--warn);margin:-4px 0 16px">Noch ohne QR-Zahlteil: IBAN unter Einstellungen eintragen. <button class="linkbtn inline" data-act="settings">Jetzt eintragen</button></p>';
+  if(!qok){if(landCH())h+='<p class="hint" style="color:var(--warn);margin:-4px 0 16px">Noch ohne QR-Zahlteil: IBAN unter Einstellungen eintragen. <button class="linkbtn inline" data-act="settings">Jetzt eintragen</button></p>';else if(!String(st.iban||'').trim())h+='<p class="hint" style="color:var(--warn);margin:-4px 0 16px">Damit der Kunde weiss, wohin er zahlen soll. <button class="linkbtn inline" data-act="settings">Jetzt eintragen</button></p>'}
   else h+='<p class="hint" style="color:var(--ok);margin:-4px 0 16px">QR-Zahlteil aktiv: '+(QRB.isQrIban(st.iban)?'QR-Referenz':'RF-Referenz')+' aus der Rechnungsnummer, Konto '+esc(QRB.fmtIban(st.iban))+'.</p>';
   h+='<div class="actions" style="margin-bottom:12px"><button class="btn primary" data-act="doc-make" data-typ="rechnung">'+I.pdf+(stf?STUFE_LABEL[stf]:'Rechnung')+' als PDF erstellen</button>'+
     (!done?'<button class="btn" data-act="r-mail">'+I.mail+'Per E-Mail mit PDF senden</button>':'')+'</div>';

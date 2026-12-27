@@ -250,14 +250,14 @@ function adminHTML(){
 }
 function adminSettingsHTML(){var s=settings();
   function inp(k,l,type,step,hint){return '<label class="fld"><span class="lab">'+l+'</span><input data-set="'+k+'" type="'+(type||'text')+'" value="'+esc(s[k])+'"'+(step?' step="'+step+'" inputmode="decimal"':'')+(type==='email'?' inputmode="email" autocapitalize="off" spellcheck="false"':'')+'>'+(hint?'<span class="fhint">'+hint+'</span>':'')+'</label>'}
-  var ib=String(s.iban||'').replace(/\s/g,''),ibOk=ib.length>=15,adr=[((s.kStrasse||'')+' '+(s.kHausnr||'')).trim(),((s.kPlz||'')+' '+(s.kOrt||'')).trim()].filter(Boolean).join(', ');
+  var ib=String(s.iban||'').replace(/\s/g,''),ibOk=ib.length>=15||!!bankText(s),adr=[((s.kStrasse||'')+' '+(s.kHausnr||'')).trim(),((s.kPlz||'')+' '+(s.kOrt||'')).trim()].filter(Boolean).join(', ');
   var sum='<span class="fsum-t"><span class="fsum-h">'+esc(s.firma||'Firma')+'</span>'+(adr?'<span class="fsum-l">'+esc(adr)+(s.telefon?' · '+esc(s.telefon):'')+'</span>':'')+'<span class="fsum-l">MWST '+esc(String(s.mwst))+' %'+(s.uid?' · UID '+esc(s.uid):'')+' · '+(ibOk?'IBAN …'+esc(ib.slice(-4)):'<b style="color:var(--warn)">IBAN fehlt</b>')+'</span></span>';
   return '<details class="card fset"><summary><span>'+sum+'</span><span class="fbtn">Bearbeiten</span></summary><div class="fedit">'+
     '<h3 class="sub3">MWST, Absender und QR-Zahlteil</h3><p class="hint" style="margin:0 0 6px">Nur der Admin ändert diese Angaben.'+qh('Nur der Admin ändert das; es gilt nach dem Abgleich überall. Adresse getrennt erfassen (Strasse, Nummer, PLZ, Ort). Ohne gültige IBAN fehlt der QR-Zahlteil.')+'</p><div class="grid">'+
     inp('mwst','MWST-Satz (%)','number','0.1','Gilt für alle neuen Berechnungen. Bereits erstellte PDFs behalten ihren Satz.')+inp('uid',+s.mwst>0?'MWST-Nr. (UID)':'Steuernummer oder UID')+(+s.mwst>0?'':inp('mwstHinweis','Satz auf Rechnungen ohne MWST','','','Je nach Land Pflicht, zum Beispiel für Kleinunternehmer.'))+
-    inp('firma','Firma')+inp('kStrasse','Strasse')+inp('kHausnr','Nummer')+inp('kPlz','PLZ')+inp('kOrt','Ort')+inp('telefon','Telefon')+
+    inp('firma','Firma')+inp('firmaZeile','Zeile unter dem Firmennamen (optional)')+inp('kStrasse','Strasse')+inp('kHausnr','Nummer')+inp('kPlz','PLZ')+inp('kOrt','Ort')+inp('telefon','Telefon')+
     inp('antwortMail','Geschäfts-E-Mail (wenn im Profil keine steht)','email','','Wird nur gespeichert, wenn die Adresse gültig ist.')+inp('web','Webseite (optional)')+inp('adresse2','Zweite Adresse (Fusszeile, optional)')+'</div>'+
-    '<label class="fld wide" style="margin-top:12px"><span class="lab">IBAN oder QR-IBAN der Firma</span><input data-set="iban" id="setIban" value="'+esc(s.iban)+'" autocapitalize="characters" spellcheck="false"></label><p class="hint" id="ibanHint">'+ibanHint(s.iban)+'</p>'+
+    '<label class="fld wide" style="margin-top:12px"><span class="lab">'+ibanLab()+'</span><input data-set="iban" id="setIban" value="'+esc(s.iban)+'"'+(landCH()?' autocapitalize="characters"':'')+' spellcheck="false"></label><p class="hint" id="ibanHint">'+ibanHint(s.iban)+'</p>'+
     nrStartSettingHTML()+
     '</div></details>'}
 

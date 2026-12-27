@@ -183,7 +183,7 @@ function settingsDialog(){
     '<div class="grid">'+inp('firma','Firma')+inp('kStrasse','Strasse')+inp('kHausnr','Nummer')+inp('kPlz','PLZ')+inp('kOrt','Ort')+inp('telefon','Telefon')+inp('antwortMail','Antwort-E-Mail (Formulare, Rechnungen)')+inp('web','Webseite (optional)')+inp('adresse2','Zweite Adresse (Fusszeile, optional)')+'</div>'+
     inp('partnerZeile','Zusatzzeile (Akzentfarbe, im Kopf aller Dokumente, optional)')+
     '<div class="fld wide"><span class="lab">Logo für Dokumente (optional)</span><div class="logo-row">'+(settings().docLogo?'<img id="docLogoPrev" src="'+settings().docLogo+'" alt="Logo" class="logo-prev">':'<img id="docLogoPrev" alt="" class="logo-prev" style="display:none">')+'<input type="file" id="docLogoFile" accept="image/*" hidden><button type="button" class="btn" data-act="logo-pick">'+I.upload+'Logo wählen</button>'+(settings().docLogo?'<button type="button" class="btn ghost danger" data-act="logo-del">Entfernen</button>':'')+'</div><span class="fhint">Grösse, Position und weitere Elemente: Admin › Grafische Elemente.'+qh('Euer eigenes Logo als PNG oder JPG. Unter Admin › Grafische Elemente bestimmt ihr Grösse und Position und auf welchen Dokumenten es erscheint.')+'</span></div>'+
-    '<label class="fld wide"><span class="lab">IBAN oder QR-IBAN der Firma</span><input data-set="iban" id="setIban" value="'+esc(s.iban)+'" autocapitalize="characters" spellcheck="false"></label><p class="hint" id="ibanHint">'+ibanHint(s.iban)+'</p>'+
+    '<label class="fld wide"><span class="lab">'+ibanLab()+'</span><input data-set="iban" id="setIban" value="'+esc(s.iban)+'"'+(landCH()?' autocapitalize="characters"':'')+' spellcheck="false"></label><p class="hint" id="ibanHint">'+ibanHint(s.iban)+'</p>'+
     '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="set-save">Speichern</button></div>');
   $('#scrim').dataset.tmp=JSON.stringify({rundungArbeit:s.rundungArbeit,rundungAnfahrt:s.rundungAnfahrt,preiseInkl:s.preiseInkl});
 }
@@ -208,7 +208,7 @@ function settingsSave(){
     if(i.type==='number')v=num(v)||0;s[k]=v});
   for(var k in tmp)s[k]=tmp[k];
   var vtEl=$('#setVersandTiers');if(vtEl){var vtp=versandTiersParse(vtEl.value);s.versandTiers=vtp.length?vtp:VERSAND_DEF.slice()}
-  s.iban=QRB.clean(s.iban);if(s.iban&&!QRB.ibanValid(s.iban)){toast('Die IBAN ist ungültig und wurde nicht gespeichert.');s.iban=settings().iban}
+  var _ir=String(s.iban||'').trim(),_ic=QRB.clean(_ir);if(!_ir||QRB.ibanAny(_ic))s.iban=_ic;else if(bankFrei(_ir,landOf(s)))s.iban=_ir;else{toast('Die IBAN ist ungültig und wurde nicht gespeichert.');s.iban=settings().iban}
   saveSettings(s);closeDialog();toast('Einstellungen gespeichert');refreshView();
 }
 

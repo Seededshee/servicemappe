@@ -391,7 +391,7 @@ document.addEventListener('click',function(ev){
       if(tb<=0){toast('Bitte einen Betrag grösser 0 eingeben.');return}if(!tg){toast('Bitte die Teilrechnung begründen (Pflicht).');return}
       tsa.teilrechnungen=teilrechnungen(tsa).slice();tsa.teilrechnungen.push({id:newId(),n:trNeu(tsa),betrag:r2(tb),grund:tg,datum:td,at:Date.now(),by:userName()});
       logEvent(tsa,'Teilrechnung '+trNum(tsa,tsa.teilrechnungen.length-1)+' erstellt: CHF '+chf(r2(tb))+' — '+tg);touch(tsa,{now:true,meta:true});closeDialog();stay();toast('Teilrechnung hinzugefügt');break}
-    case 'teil-del':{var tda=rec(b.dataset.id)||a,tdi=+b.dataset.i;confirmDialog('Teilrechnung löschen?','Teilrechnung '+trNum(tda,tdi)+' wird entfernt.','Löschen',function(){tda.teilrechnungen=teilrechnungen(tda).filter(function(_x,i){return i!==tdi});touch(tda,{now:true,meta:true});stay();toast('Gelöscht')},true);break}
+    case 'teil-del':{var tda=rec(b.dataset.id)||a,tdi=+b.dataset.i,tdk=(teilrechnungen(tda)[tdi]||{}).id;confirmDialog('Teilrechnung löschen?','Teilrechnung '+trNum(tda,tdi)+' wird entfernt.','Löschen',function(){tda=rec(tda.id)||tda;tda.teilrechnungen=teilrechnungen(tda).filter(function(_x,i){return tdk?_x.id!==tdk:i!==tdi});touch(tda,{now:true,meta:true});stay();toast('Gelöscht')},true);break}
     case 'teil-pdf':{var tpa=rec(b.dataset.id)||a;docCreate(tpa,'teilrechnung',null,true,{teilIndex:+b.dataset.i});break}
     case 'r-storno':{if(!pFinanzen()){lehrlingStop('Rechnung stornieren');break}var as0=rec(b.dataset.id)||a;if(as0&&as0.rechnung)reStornoDialog(as0);break}
     case 'r-storno-ok':{var as1=rec(b.dataset.id)||a,grs=($('#stTxt')&&$('#stTxt').value.trim())||'';reStorno(as1,grs);closeDialog();stay();toast('Rechnung storniert – du kannst jetzt eine korrigierte erstellen.');break}
@@ -647,7 +647,7 @@ document.addEventListener('click',function(ev){
     case 'anlage-open':{var x=(a.anlagen||[])[+b.dataset.i];if(!x)break;
       if(x.type==='application/pdf'){var xn=fnUn(a,+b.dataset.i,x.name)+'.pdf';datHolen(x.data).then(function(s){if(!s)throw 0;pdfPreview(dataUrlToBytes(s),x.name,xn)}).catch(function(){toast('Das PDF lässt sich hier nicht anzeigen.')});break}
       openDialog('<h2>'+esc(x.name)+'</h2><img '+datSrc(x.data)+' alt="" style="max-width:100%;border-radius:8px"><div class="foot"><button class="btn" data-act="dat-save" data-id="'+esc(a.id)+'" data-u="'+esc(x.id)+'">Speichern</button><button class="btn primary" data-act="dlg-close">Schliessen</button></div>');break}
-    case 'anlage-del':confirmDialog('Unterlage entfernen?','Das Foto bzw. Dokument wird aus dem Auftrag gelöscht.','Entfernen',function(){var ua=a.anlagen.splice(+b.dataset.i,1)[0];if(ua)logEvent(a,'Unterlage entfernt: '+ua.name);touch(a,{now:true});stay()},true);break;
+    case 'anlage-del':var _ak=((a.anlagen||[])[+b.dataset.i]||{}).id;confirmDialog('Unterlage entfernen?','Das Foto bzw. Dokument wird aus dem Auftrag gelöscht.','Entfernen',function(){var _al=a.anlagen||[],_ai=+b.dataset.i;if(_ak){_ai=-1;for(var _j=0;_j<_al.length;_j++)if(_al[_j]&&_al[_j].id===_ak){_ai=_j;break}}var ua=_ai>=0?_al.splice(_ai,1)[0]:null;if(ua)logEvent(a,'Unterlage entfernt: '+ua.name);touch(a,{now:true});stay()},true);break;
     case 'fotos':fotoPick(a);break;
     case 'foto-del':{var fa=a.fotos.splice(+b.dataset.i,1)[0];if(fa)logEvent(a,'Foto aus der Liste entfernt: '+fa.name);}touch(a,{meta:true});stay();break;
     case 'sync-disconnect':Peer.close(true);Sync.set('idle');toast('Verbindung getrennt');break;

@@ -42,8 +42,8 @@ function einstHTML(){
 function setField(t){
   if(isLehrling())return;
   var k=t.dataset.set,s=settings(),v=t.value;
-  if((ADMIN_SET.indexOf(k)>=0||k==='nrStart')&&!isAdmin())return;
-  if(k==='iban'){var ih=$('#ibanHint');if(ih)ih.innerHTML=ibanHint(v);var cl=QRB.clean(v);if(cl&&!QRB.ibanAny(cl))return;s.iban=cl}
+  if((ADMIN_SET.indexOf(k)>=0||k==='nrStart'||k==='firmaZeile')&&!isAdmin())return;
+  if(k==='iban'){var ih=$('#ibanHint');if(ih)ih.innerHTML=ibanHint(v);var cl=QRB.clean(v);if(cl&&!QRB.ibanAny(cl)){if(!bankFrei(v))return;cl=String(v).trim()}s.iban=cl}
   else if(k==='antwortMail'){v=v.trim();if(v&&!validEmail(v))return;s.antwortMail=v}
   else if(k==='ans0'||k==='ans1'){if(String(v).trim()==='')return;markAnsatzKeys();s.ansaetze=s.ansaetze.slice();s.ansaetze[k==='ans0'?0:1]=num(v)||0}
   else if(k==='eurKurs'){if(!isAdmin())return;var ek=num(v);if(!ek)ek=0;else if(!(ek>0.05&&ek<20)){toast('Umrechnungssatz: bitte einen Wert zwischen 0.05 und 20 eintragen, z. B. 1.20');return}s.eurKurs=Math.round(ek*10000)/10000}

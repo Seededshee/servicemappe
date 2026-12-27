@@ -10,7 +10,7 @@ I.paste='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width
 (function(){var st=document.createElement('style');st.textContent=
   '.efbox{border:1px dashed var(--line-strong);border-radius:12px;padding:12px 14px;margin:0 0 16px;background:var(--surface-2)}.efbox .actions{margin:0}.efbox .hint{margin:8px 0 0}.efbox textarea{width:100%;margin-top:10px}.efbox .bblauf{margin:12px 0 2px}'+
   '.efok{color:var(--ok);font-weight:500}.nkmehr{margin:0 0 6px;border-top:1px solid var(--line)}.nkmehr>summary{cursor:pointer;padding:14px 2px;font-weight:600;color:var(--accent)}.nkmehr>summary small{display:block;font-weight:400;color:var(--ink-2);margin:2px 0 0 18px}'+
-  '.fdg{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:0 12px!important}.fdg>.fld{margin:0 0 14px;grid-column:span 6}.fdg>.f4{grid-column:span 4}.fdg>.f3{grid-column:span 3}.fdg>.f2{grid-column:span 2}';
+  '.fdg{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:0 12px!important;align-items:end}.fdg>.fld{margin:0 0 14px;grid-column:span 6}.fdg>.f4{grid-column:span 4}.fdg>.f3{grid-column:span 3}.fdg>.f2{grid-column:span 2}';
   document.head.appendChild(st)})();
 var EF={rest:''};
 
@@ -71,7 +71,7 @@ function firmaDialog(){if(!isAdmin())return;if(!FD)FD=fdNeu();var loc=uiLang()||
     '<div class="efbox" id="fdBox"><div class="actions"><button type="button" class="btn sm" data-act="fd-alt">'+I.upload+'Alte Rechnung einlesen</button>'+(isPC()||!buLesbar()?'':'<button type="button" class="btn sm" data-act="fd-foto">'+I.camera+'Foto machen</button>')+'</div><p class="hint" id="fdMsg">'+(FD.msg||'Eine eigene Rechnung als PDF oder Foto: Die App übernimmt Name, Adresse und IBAN.')+'</p></div>'+
     '<div class="fdg"><label class="fld"><span class="lab">Land</span><select data-fd="land" class="notr">'+L.map(function(x){return '<option value="'+x[0]+'"'+(FD.land===x[0]?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')+'</select></label>'+
     fdFeld('firma','Firma oder dein Name')+fdFeld('strasse','Strasse','f4')+fdFeld('nr','Nr.','f2')+fdFeld('plz','PLZ','f2')+fdFeld('ort','Ort','f4')+fdFeld('telefon','Telefon','f3','',' type="tel" inputmode="tel"')+fdFeld('mail','E-Mail','f3','',' type="email" inputmode="email" autocapitalize="off" spellcheck="false"')+
-    fdFeld('iban','IBAN (für Zahlungen)','','',' autocapitalize="characters" spellcheck="false"')+'</div>'+
+    fdFeld('iban',(FD.land==='CH'||FD.land==='LI')?'IBAN (für Zahlungen)':'IBAN oder Bankverbindung (für Zahlungen)','','',((FD.land==='CH'||FD.land==='LI')?' autocapitalize="characters"':'')+' spellcheck="false"')+'</div>'+
     '<div class="grp"><span class="lab">Stellst du MWST in Rechnung?</span><div class="seg"><button type="button" data-act="fd-mw" data-v="1" aria-pressed="'+!!FD.mw+'">Ja</button><button type="button" data-act="fd-mw" data-v="0" aria-pressed="'+!FD.mw+'">Nein</button></div></div>'+
     (FD.mw?'<div class="fdg">'+fdFeld('satz','MWST-Satz (%)','f2','',' inputmode="decimal"')+fdFeld('uid','MWST-Nr. (UID)','f4')+'</div>':'<p class="hint" style="margin:-6px 0 12px">Dann steht auf den Rechnungen keine MWST. Das gilt meist für kleine Firmen; im Zweifel weiss es der Treuhänder.</p><div class="fdg">'+fdFeld('uid','Steuernummer oder UID','f4')+fdFeld('ohne','Satz auf Rechnungen ohne MWST')+'</div><p class="hint" style="margin:-6px 0 12px">Je nach Land Pflicht, zum Beispiel für Kleinunternehmer.</p>')+
     '<p class="err" id="fdErr" role="alert">'+(FD.err||'')+'</p><div class="foot"><button type="button" class="btn" data-act="fd-zu">Später</button><button type="button" class="btn primary" data-act="fd-ok">Speichern</button></div>',{modal:true});FD.err=''}
@@ -80,12 +80,12 @@ function fdSpeichern(){fdStand();var ib=QRB.clean(FD.iban||''),sa=FD.mw?num(FD.s
   function nein(f,t){FD.err=t;firmaDialog();var i=document.querySelector('#scrim [data-fd="'+f+'"]'),m=$('#fdErr');if(i){var l=i.closest('.fld');if(m)l.appendChild(m);l.scrollIntoView({block:'center'});i.focus({preventScroll:true})}}
   if(!FD.firma)return nein('firma','Bitte den Namen eintragen.');
   if(!FD.ort)return nein(FD.plz?'ort':'plz','Bitte Strasse, PLZ und Ort eintragen.');
-  if(ib&&!QRB.ibanAny(ib))return nein('iban','Die IBAN stimmt nicht. Bitte prüfen oder leer lassen.');
+  if(ib&&!QRB.ibanAny(ib)){if(bankFrei(FD.iban,FD.land))ib=String(FD.iban).trim();else return nein('iban','Die IBAN stimmt nicht. Bitte prüfen oder leer lassen.')}
   if(FD.mail&&!validEmail(FD.mail))return nein('mail','Die E-Mail-Adresse ist ungültig.');
   if(FD.mw&&!(sa>0&&sa<50))return nein('satz','Bitte den MWST-Satz eintragen.');
   var s=settings(),alt=landOf(s);
   if(FD.land!==alt){s.land=FD.land;var cc=null,acc=null;TEL_CC.forEach(function(x){if(!cc&&x[0]===FD.land)cc=x[1];if(!acc&&x[0]===alt)acc=x[1]});if(cc&&(!s.telcc||s.telcc===acc))s.telcc=cc}
-  s.firma=FD.firma;s.kStrasse=FD.strasse;s.kHausnr=FD.nr;s.kPlz=FD.plz;s.kOrt=FD.ort;s.adresse=[[FD.strasse,FD.nr].filter(Boolean).join(' '),[FD.plz,FD.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ');s.telefon=FD.telefon;s.antwortMail=FD.mail;if(FD.web)s.web=FD.web;s.iban=ib;s.mwst=sa;s.uid=FD.uid||'';if(!FD.mw)s.mwstHinweis=FD.ohne||'';
+  if(firmaFehlt()==='firma'&&s.firmaZeile===DEFAULT_SETTINGS.firmaZeile)s.firmaZeile='';s.firma=FD.firma;s.kStrasse=FD.strasse;s.kHausnr=FD.nr;s.kPlz=FD.plz;s.kOrt=FD.ort;s.adresse=[[FD.strasse,FD.nr].filter(Boolean).join(' '),[FD.plz,FD.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ');s.telefon=FD.telefon;s.antwortMail=FD.mail;if(FD.web)s.web=FD.web;s.iban=ib;s.mwst=sa;s.uid=FD.uid||'';if(!FD.mw)s.mwstHinweis=FD.ohne||'';
   if(s.unterzeichner==='Max Muster'){try{s.unterzeichner=anzeigeName(Auth.user.id,Auth.user.name)||''}catch(e){s.unterzeichner=''}}
   saveSettings(s);settings();try{if(FD.land!==alt)landFolgt(alt,FD.land)}catch(e){}audit('Firmenangaben geändert');FD=null;closeDialog();stay();toast('Gespeichert')}
 

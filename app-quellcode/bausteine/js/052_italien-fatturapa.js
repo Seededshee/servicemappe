@@ -61,7 +61,7 @@ function fpaXml(a,part,prog){var re=ensureRechnung(a),st=settings(),f=fpaSt(),cu
   var nomeK=k?(k.firma&&(kd.tipo==='az'||!k.nachname)?'<Denominazione>'+sbX(fpaLat(k.firma,80))+'</Denominazione>':(k.nachname?X('Nome',fpaLat(k.vorname||'-',60))+X('Cognome',fpaLat(k.nachname,60)):'<Denominazione>'+sbX(fpaLat(kShort(k),80))+'</Denominazione>')):'<Denominazione>-</Denominazione>';
   var idK='';if(itK){var kp=fpaUp(kd.piva).replace(/^IT/,'');if(kd.tipo==='az'&&fpaPivaOk(kp))idK+='<IdFiscaleIVA>'+X('IdPaese','IT')+X('IdCodice',kp)+'</IdFiscaleIVA>';if(fpaCfOk(kd.cf))idK+=X('CodiceFiscale',fpaUp(kd.cf))}
   else{var fv=fpaUp(kd.piva).replace(new RegExp('^'+paeseK),'');idK='<IdFiscaleIVA>'+X('IdPaese',paeseK)+X('IdCodice',fv||'99999999999')+'</IdFiscaleIVA>'}
-  var scad=faelligISO(re,st),iban=String(st.iban||'').replace(/\s/g,'').toUpperCase();
+  var scad=faelligISO(re,st),iban=ibanIst(st.iban)?String(st.iban||'').replace(/\s/g,'').toUpperCase():'';
   var nr=fpaLat(part.nr,20);
   var x='<?xml version="1.0" encoding="UTF-8"?>\n<p:FatturaElettronica versione="FPR12" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" xmlns:p="http://ivaservizi.agenziaentrate.gov.it/docs/xsd/fatture/v1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://ivaservizi.agenziaentrate.gov.it/docs/xsd/fatture/v1.2 http://www.fatturapa.gov.it/export/fatturazione/sdi/fatturapa/v1.2/Schema_del_file_xml_FatturaPA_versione_1.2.xsd">'+
    '<FatturaElettronicaHeader><DatiTrasmissione><IdTrasmittente>'+X('IdPaese','IT')+X('IdCodice',piva)+'</IdTrasmittente>'+X('ProgressivoInvio',prog)+X('FormatoTrasmissione','FPR12')+X('CodiceDestinatario',cod)+

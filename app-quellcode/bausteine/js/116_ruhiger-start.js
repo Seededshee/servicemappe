@@ -98,7 +98,7 @@ function preiseOffen(s){return !s.preiseOk&&+(s.ansaetze||[])[0]===120&&+(s.ansa
 function einrListe(){if(!Auth.user||!Auth.unlocked)return [];var L=[],w=einrStand().weg||{},s=settings(),f='',a=isAdmin()&&!isLehrling();
   if(a){try{f=firmaFehlt()}catch(e){}
     if(f)L.push({k:'firma',ic:'home',t:'Firma eintragen',s:'Name, Adresse und IBAN stehen auf deinen Rechnungen.',fest:1});
-    else if(!s.iban&&/^(CHF|EUR)$/.test(CUR())&&!w.iban)L.push({k:'iban',ic:'invoice',t:'IBAN eintragen',s:'Damit der Kunde weiss, wohin er zahlen soll.'});
+    else if(!s.iban&&!w.iban)L.push({k:'iban',ic:'invoice',t:/^(CHF|EUR)$/.test(CUR())?'IBAN eintragen':'IBAN oder Bankverbindung (für Zahlungen)',s:'Damit der Kunde weiss, wohin er zahlen soll.'});
     if(preiseOffen(s)&&!w.preise)L.push({k:'preise',ic:'sliders',t:'Preise festlegen',s:'Stundenansatz und Anfahrt. Damit rechnet die App.'})}
   try{if(!SCHN.hat.pin&&!SCHN.hat.finger&&!w.schnell)L.push({k:'schnell',ic:'lock',t:SCHN.stand&&SCHN.stand.geht?fingerWort():'PIN festlegen',s:'Nach einer Pause brauchst du dann kein Passwort.'})}catch(e){}
   if(a&&!lastExportAt()&&(isPrimary()||pseudoP1())&&!w.backup)L.push({k:'backup',ic:'download',t:'Backup erstellen',s:'Eine Kopie deiner Daten, falls das Gerät kaputt oder verloren geht.'});

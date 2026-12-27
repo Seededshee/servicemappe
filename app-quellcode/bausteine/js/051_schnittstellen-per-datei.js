@@ -33,7 +33,7 @@ function sbUbl(a,part){var re=ensureRechnung(a),st=settings(),cur=sbCur(),k=kund
   var grp=gm.map(function(rr){var g=t.mix?t.mix.filter(function(x){return x.rate===rr})[0]:null,ex=r2(g?g.netto:t.nettoTotal),va=r2(g?g.mwstTotal:t.mwstTotal),sl=r2(lines.filter(function(l){return l.rate===rr}).reduce(function(s2,l){return s2+l.net},0));return {rate:rr,excl:ex,vat:va,sumL:sl,diff:r2(sl-ex)}});
   if(!mixed&&grp.length){grp[0].sumL=sumL;grp[0].diff=diff}
   var rabTxt=(+re.rabatt>0||part.pos.some(function(p){return +p.rab>0}))?'Rabatt':'Rundung';
-  var cc=sbCC(LAND()),adr=k?kAdrById(k,''):null,uid=String(st.uid||'').replace(/[\s.\-]/g,'').replace(/MWST$|TVA$|IVA$/i,''),iban=String(st.iban||'').replace(/\s/g,'').toUpperCase();
+  var cc=sbCC(LAND()),adr=k?kAdrById(k,''):null,uid=String(st.uid||'').replace(/[\s.\-]/g,'').replace(/MWST$|TVA$|IVA$/i,''),iban=ibanIst(st.iban)?String(st.iban||'').replace(/\s/g,'').toUpperCase():'';
   var party=function(o){return '<cac:Party>'+(o.mail?'<cbc:EndpointID schemeID="EM">'+sbX(o.mail)+'</cbc:EndpointID>':'')+'<cac:PartyName><cbc:Name>'+sbX(o.name)+'</cbc:Name></cac:PartyName>'+
     '<cac:PostalAddress>'+(o.str?'<cbc:StreetName>'+sbX(o.str)+'</cbc:StreetName>':'')+(o.ort?'<cbc:CityName>'+sbX(o.ort)+'</cbc:CityName>':'')+(o.plz?'<cbc:PostalZone>'+sbX(o.plz)+'</cbc:PostalZone>':'')+'<cac:Country><cbc:IdentificationCode>'+cc+'</cbc:IdentificationCode></cac:Country></cac:PostalAddress>'+
     (o.vat?'<cac:PartyTaxScheme><cbc:CompanyID>'+sbX(o.vat)+'</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>':'')+

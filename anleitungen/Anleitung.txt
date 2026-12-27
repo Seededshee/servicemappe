@@ -1,4 +1,4 @@
-DAVID’S APP 2.35.4 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.36.0 – AUSFÜHRLICHE ANLEITUNG
 ========================================
 Stand: 27. Dezember 2026
 
@@ -325,6 +325,14 @@ legen.
   • QR-Rechnung: IBAN oder QR-IBAN der Firma eintragen (Konten in
     der Schweiz und in Liechtenstein). Dann hat jede Rechnung einen
     Zahlteil mit QR-Code.
+  • Firmen im Ausland (ab 2.36): Im selben Feld darf statt einer
+    IBAN ein freier Text stehen, zum Beispiel «GTBank, Konto
+    0123456789» oder eine Mobile-Money-Nummer. Er steht so auf
+    Rechnung, Zahlungseinladung und Brief. Was wie eine IBAN
+    aussieht, wird weiterhin geprüft.
+  • Zeile unter dem Firmennamen (ab 2.36): Admin › Bilanz & Firma ›
+    Firma. Sie steht auf allen Dokumenten und in der
+    E-Mail-Signatur. Leer lassen, wenn dort nichts stehen soll.
   • Online bezahlen und Kryptowährung (ab 2.26, freiwillig): gleich
     unter der IBAN. Zahlungslink, z. B. von Stripe, PayPal, SumUp
     oder Payrexx; Platzhalter {betrag}, {waehrung}, {rechnung} und
@@ -552,6 +560,10 @@ Sprache des Geräts und Währung
   Sprache & Währung (eigene Kachel, ganz oben) ändern. Der Schweizer
   QR-Zahlteil geht nur mit CHF oder EUR; sonst steht die IBAN auf der
   Rechnung. Bestehende Dokumente behalten ihre Währung.
+  Auf 5 Rappen gerundet wird nur in Franken (ab 2.36). In allen
+  anderen Währungen stimmt das Total auf die kleinste Einheit;
+  Währungen ohne Kommastellen (Yen, CFA-Franc) rechnen in ganzen
+  Beträgen. Dokumente von früher bleiben, wie sie waren.
 
 Sprache der Kundendokumente
   Dokumente und E-Mails gibt es in allen 32 Sprachen der App.

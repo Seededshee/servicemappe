@@ -832,7 +832,70 @@ async def allein(neu):
     'Allein im Betrieb: eigene Zeiterfassung ohne Mitarbeitende'
     g = await neu(); await g.firma_gruenden(); await g.js("()=>{S.stack=[];navTo('zeit')}"); await g.pg.wait_for_timeout(500); t = await g.text(); soll('Keine Mitarbeiter' not in t and await g.js("!!document.querySelector('[data-act^=\"ze-\"],[data-act^=\"stempel\"],[data-act^=\"zs-\"]')"), 'Die eigene Karte ist da: ' + t[:120])
 
-PRUEFUNGEN = [namen, rechnung, briefe, mahnungen, doppelt, allein, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, viel_auf_einmal, zusammenfuehren, kunde_loeschen, geld_abschluss, sicher_speichern, zweite_kopie, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, betraege, fremde_namen, mwst_datei, boese_eingaben]
+async def ausland(neu):
+    'Firmen im Ausland: Rundung auf 5 Rappen nur in Franken, ganze Beträge ohne Kommastellen, Bankverbindung ohne IBAN, Zeile unter dem Firmennamen, lange Wörter, Brief zur Anzahlung in allen Sprachen'
+    g = await neu(); await g.firma_gruenden()
+    TXT = "const TXT=async b=>{let x='';const lib=await PDFV.load();const doc=await lib.getDocument({data:b.slice()}).promise;for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p),tc=await pg.getTextContent();x+=tc.items.map(q=>q.str).join(' ')+' ¶ '}return x.replace(/\\s+/g,' ')};"
+    # 1. Rundung und ganze Beträge
+    z = await g.js("""async()=>{var o={},W={CHF:['CH',8.1],NGN:['NG',7.5],ZAR:['ZA',15],EUR:['DE',19],JPY:['JP',10],XOF:['NE',19]};
+      for(var c in W){var s=settings();s.land=W[c][0];s.waehrung=c;s.mwst=W[c][1];saveSettings(s);CURC.v=null;CURC.at=0;var fd=curFD(c),e=Math.pow(10,fd),x=7+c.charCodeAt(0),r=function(m){x=(x*1103515245+12345)%2147483648;return Math.floor(x/2147483648*m)},bad=0,rund=0,n5=0;
+        for(var n=0;n<120;n++){var pos=[],np=1+r(4);for(var i=0;i<np;i++)pos.push({text:'P',menge:[1,2,0.5,1.25,7][r(5)],preis:fd?(1+r(999999))/100:1+r(99999),mw:['inkl','exkl','leist'][r(3)]});
+          var t=totals({positionen:pos,rabatt:[0,0,5,10][r(4)]});['total','totalRaw','mwstTotal','nettoTotal','exkl','leist'].forEach(function(k){if(Math.abs(t[k]*e-Math.round(t[k]*e))>1e-6)bad++});
+          if(Math.abs(r2(t.nettoTotal+t.mwstTotal)-t.totalRaw)>1e-6)bad++;if(Math.abs(t.rundung)>1e-9)rund++;if(Math.round(t.total*100)%5===0)n5++}
+        o[c]=[fd,bad,rund,n5,vzRund(61.725),vkR05(61.725)]}
+      var s0=settings();s0.land='CH';s0.waehrung='CHF';s0.mwst=8.1;saveSettings(s0);CURC.v=null;CURC.at=0;return o}""")
+    soll(z['CHF'][1] == 0 and z['CHF'][3] == 120 and z['CHF'][2] > 40 and z['CHF'][4:] == [61.75, 61.75], 'Franken wie bisher: jedes Total auf 5 Rappen %s' % z['CHF'])
+    soll(all(z[c][1] == 0 and z[c][2] == 0 and z[c][3] < 90 and z[c][4] == 61.73 for c in ('NGN', 'ZAR', 'EUR')), 'Naira, Rand, Euro: Total auf den Rappen genau, keine Rundungszeile %s' % [z[c] for c in ('NGN', 'ZAR', 'EUR')])
+    soll(all(z[c][0] == 0 and z[c][1] == 0 and z[c][2] == 0 and z[c][4:] == [62, 62] for c in ('JPY', 'XOF')), 'Yen und CFA-Franc: ganze Beträge %s' % [z[c] for c in ('JPY', 'XOF')])
+    # 2. Bankverbindung als Text, Zeile unter dem Firmennamen, Dokumente von früher
+    z = await g.js("async()=>{" + TXT + """var o={};o.frei=[bankFrei('GTBank 0123456789','NG'),bankFrei('0123456789','NG'),bankFrei('DE89 3704 0044 0532 0130 01','DE'),bankFrei('DE89 3','DE'),bankFrei('GTBank 0123456789','CH'),bankFrei('abc','NG')];
+      FD=fdNeu();firmaDialog();await new Promise(r=>setTimeout(r,300));var sel=document.querySelector('#scrim [data-fd="land"]');sel.value='NG';sel.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(r=>setTimeout(r,400));
+      o.lab=[].slice.call(document.querySelectorAll('#scrim .fld')).filter(l=>l.querySelector('[data-fd="iban"]')).map(l=>l.querySelector('.lab').textContent)[0];
+      var F={firma:'Adeyemi Repairs Ltd',strasse:'Market Road',nr:'12',plz:'100001',ort:'Lagos',iban:'GTBank, Acct 0123456789',satz:'7.5'};for(var k in F){var e=document.querySelector('#scrim [data-fd="'+k+'"]');e.value=F[k];e.dispatchEvent(new Event('input',{bubbles:true}))}
+      document.querySelector('#scrim [data-act="fd-ok"]').click();await new Promise(r=>setTimeout(r,700));o.offen=!!document.querySelector('#scrim [data-fd="firma"]');var s=settings();s.waehrung='NGN';saveSettings(s);CURC.v=null;CURC.at=0;
+      o.st=[s.iban,s.firmaZeile,LAND(),CUR()];
+      var ku=newRec('kunde',{anrede:'Herr',vorname:'Chidi',nachname:'Okafor',strasse:'Allen Avenue 5',plz:'100271',ort:'Ikeja',sprache:'en'}),au=newRec('auftrag',{nr:'88201',kundeId:ku.id,art:'reparatur',status:'abgeschlossen',docs:[],rechnung:{nr:'R-88201',datum:todayISO(),status:'entwurf',positionen:[{text:'Power supply',menge:1,einheit:'Stk.',preis:1500.03,mw:'exkl'}],zahlungen:[]}});touch(au,{now:true});S.id=au.id;
+      var d=makeDoc(au,'rechnung',null,{stufe:0}),alt=JSON.parse(JSON.stringify(d));delete alt.snap.r5;o.pdf=await TXT(await docBytes(d));o.pdfAlt=await TXT(await docBytes(alt));o.r5=[d.snap.r5,R5ALT,totals(au.rechnung).total];
+      var ubl='';try{sbParts(au).forEach(p=>{var u=sbUbl(au,p);ubl+=typeof u==='string'?u:(u.xml||JSON.stringify(u))})}catch(x){ubl='F '+x.message}o.ubl=/GTBANK/i.test(ubl)&&/PayeeFinancialAccount/.test(ubl);
+      go('auftrag',{id:au.id,asec:'rech'});await new Promise(r=>setTimeout(r,800));var app=document.querySelector('#app');o.hin=[].slice.call(app.querySelectorAll('p.hint')).map(p=>p.textContent).filter(t=>/QR-Zahlteil/.test(t)).length;o.dl=[].slice.call(app.querySelectorAll('td[data-l]')).map(e=>e.getAttribute('data-l')).filter(t=>/CHF|NGN/.test(t));
+      closeDialog();S.stack=[];S.view='home';S.tab='admin';S.admDir='fin';S.admSub='firma';render();await new Promise(r=>setTimeout(r,500));o.feld=!!document.querySelector('#app [data-set="firmaZeile"]');
+      var i=document.createElement('input');i.dataset.set='firmaZeile';i.value='Phone & Laptop Repairs';setField(i);o.sig=mailSignatur().join(' | ');o.pdf2=await TXT(await docBytes(makeDoc(au,'rechnung',null,{stufe:0})));
+      var s2=settings();s2.firmaZeile=DEFAULT_SETTINGS.firmaZeile;saveSettings(s2);o.heil=[zeileHeilen()];lsSet('davidsapp.uilang','en');uiRefresh();o.heil.push(zeileHeilen(),settings().firmaZeile);lsSet('davidsapp.uilang','de');uiRefresh();return o}""")
+    soll(z['frei'] == [True, True, False, False, False, False], 'Freier Text gilt nur im Ausland und nie für eine (halb getippte) IBAN %s' % z['frei'])
+    soll(z['lab'] == 'IBAN oder Bankverbindung (für Zahlungen)' and not z['offen'] and z['st'] == ['GTBank, Acct 0123456789', '', 'NG', 'NGN'], 'Firma in Nigeria: Bankverbindung als Text gespeichert, keine Vorgabe-Zeile unter dem Namen %s' % z['st'])
+    soll("Total NGN 1'612.53" in z['pdf'] and '– 0.03' not in z['pdf'] and 'GTBank, Acct 0123456789.' in z['pdf'] and 'IBAN' not in z['pdf'] and 'Verkauf' not in z['pdf'], 'Rechnung in Naira: genaues Total, Bankverbindung wie eingetragen %s' % z['pdf'][-200:])
+    soll("Total NGN 1'612.50" in z['pdfAlt'] and '– 0.03' in z['pdfAlt'] and z['r5'] == [0, 0, 1612.53], 'Ein Dokument von vor dem Update sieht aus wie damals (auf 0.05 gerundet) %s' % z['r5'])
+    soll(not z['ubl'] and z['hin'] == 0 and z['dl'] and all('NGN' in x for x in z['dl']), 'E-Rechnung ohne Text als Konto, kein Hinweis auf den QR-Zahlteil, «Preis NGN» am Handy %s' % z['dl'][:2])
+    soll(z['feld'] and 'Phone & Laptop Repairs' in z['sig'] and 'Phone & Laptop Repairs' in z['pdf2'], 'Zeile unter dem Firmennamen: Feld unter Admin › Firma, steht auf Rechnung und in der E-Mail-Signatur')
+    soll(z['heil'] == [0, 1, ''], 'Die deutsche Vorgabe-Zeile verschwindet im Ausland von selbst, sobald die App nicht deutsch eingestellt ist %s' % z['heil'])
+    # 3. Brief zur Anzahlung beim Verkauf in allen Sprachen
+    z = await g.js("async()=>{" + TXT + """var o={};for(const l of APP_LANGS.map(x=>x[0])){var k=newRec('kunde',{anrede:'Frau',vorname:'Ngozi',nachname:'Eze',strasse:'Allen Avenue 5',plz:'100271',ort:'Ikeja',sprache:l});touch(k,{now:true});
+      var a=newRec('auftrag',{kundeId:k.id,art:'verkauf',status:'offen',nr:'V-'+l,docs:[],bestellung:{rows:[{text:'Inverter',menge:'1',preis:180000.35,mw:'inkl'}],status:'ausstehend'},verkauf:{zahlArt:[],heim:true,teil:false,rabatt:0,zahlungen:[],links:[],notiz:''}});touch(a,{now:true});
+      try{o[l]=await TXT(await vkBriefPdf(a))}catch(e){o[l]='!! '+e.message}}return o}""")
+    de = re.compile(r'\b(und|ist|nicht|mit|für|oder|wird|bitte|Bitte|Ihre?[nrms]?|Ihnen|wir|Wir|uns|Anzahlung|Restbetrag|Kaufpreis|Vermerk|Lieferung|Zahlung|Grüsse|geehrte)\b')
+    rest = [(l, de.search(t).group(0)) for l, t in z.items() if l != 'de' and de.search(t)] + [(l, 'Bank fehlt') for l, t in z.items() if 'GTBank, Acct 0123456789' not in t or t.startswith('!!')]
+    soll(len(z) == 32 and not rest and 'Zahlung an: Adeyemi Repairs Ltd, GTBank, Acct 0123456789, Vermerk V-de.' in z['de'] and 'also NGN 90' in z['de'], 'Brief zur Anzahlung in 32 Sprachen, ohne deutschen Rest, mit Bankverbindung %s' % rest[:3])
+    # 4. Lange Wörter: untere Leiste und Reiter
+    for br in (360, 412):
+        h = await neu(breite=br); await h.firma_gruenden(); await h.beispiele()
+        z = await h.js("""async()=>{var o={},L=APP_LANGS.map(x=>x[0]);for(const l of L){lsSet('davidsapp.uilang',l);uiRefresh();await new Promise(r=>setTimeout(r,150));navFit();
+          var R=[].slice.call(document.querySelectorAll('.bnav button')).filter(e=>e.offsetParent).map(e=>e.querySelector('span')).filter(Boolean).map(sp=>({t:sp.textContent,r:sp.getBoundingClientRect(),b:sp.parentNode.getBoundingClientRect(),k:sp.scrollWidth>sp.clientWidth+1,f:parseFloat(getComputedStyle(sp).fontSize)})),bad=[];
+          R.forEach((x,i)=>{var st=false;R.forEach((y,j)=>{if(i!==j&&x.r.left<y.r.right-0.5&&y.r.left<x.r.right-0.5)st=true});if(st||x.k||x.r.width-x.b.width>0.5||x.f<9)bad.push(x.t+' '+x.f)});if(bad.length)o[l]=bad}
+          lsSet('davidsapp.uilang','de');uiRefresh();await new Promise(r=>setTimeout(r,150));navFit();o._de=[].slice.call(document.querySelectorAll('.bnav button span')).filter(e=>e.offsetParent).map(e=>parseFloat(getComputedStyle(e).fontSize));return o}""")
+        de_fs = z.pop('_de'); soll(not z and de_fs and min(de_fs) == 12.5, 'Untere Leiste bei %d Punkten Breite: in allen Sprachen hat jede Beschriftung Platz (%s), Deutsch unverändert' % (br, json.dumps(z, ensure_ascii=False)[:200]))
+        aid = await h.js("()=>recs('auftrag').filter(x=>x.rechnung)[0].id"); bad = []
+        for l in ('zu', 'fi', 'xh'):
+            await h.js("l=>{lsSet('davidsapp.uilang',l);uiRefresh()}", l); await h.pg.wait_for_timeout(200)
+            for sec in ('rech', 'verlauf'):
+                await h.js("([i,s])=>{closeDialog();go('auftrag',{id:i,asec:s})}", [aid, sec]); await h.pg.wait_for_timeout(1500)
+                m = await h.js("""()=>{var st=document.querySelector('.subtabs'),c=st&&st.querySelector('[aria-current="page"]');if(!c)return null;var a=st.getBoundingClientRect(),b=c.getBoundingClientRect();return b.left>=a.left-1&&b.right<=a.right+1}""")
+                if not m: bad.append(l + '/' + sec)
+        await h.js("()=>{lsSet('davidsapp.uilang','de');uiRefresh()}")
+        soll(not bad, 'Breite %d: der gewählte Reiter des Auftrags ist ganz sichtbar (isiZulu, Finnisch, isiXhosa) %s' % (br, bad)); soll(not h.fehler, 'keine Programmfehler %s' % h.fehler[:2])
+    soll(not g.fehler, 'keine Programmfehler %s' % g.fehler[:2])
+
+
+PRUEFUNGEN = [namen, rechnung, briefe, mahnungen, doppelt, allein, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, viel_auf_einmal, zusammenfuehren, kunde_loeschen, geld_abschluss, ausland, sicher_speichern, zweite_kopie, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, betraege, fremde_namen, mwst_datei, boese_eingaben]
 async def main():
     schlecht, t0 = [], time.time(); shutil.rmtree(BILDER, ignore_errors=True); print('Geprüft wird', APP, '\n')
     async with async_playwright() as p:

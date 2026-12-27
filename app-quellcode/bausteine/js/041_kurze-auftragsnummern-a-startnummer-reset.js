@@ -312,7 +312,7 @@ function vzBasis(a){if(vzKvBasis(a))return {t:kvTotals(a),kv:true};
   var re=a&&a.rechnung,pos=(re&&Array.isArray(re.positionen)&&re.positionen.length)?re.positionen:quellZeilen(a);
   return {t:totals({positionen:pos,rabatt:(re&&+re.rabatt)||0}),kv:false}}
 function vzBasisTotal(a){return vzBasis(a).t.total||0}
-function vzSoll(a){var p=vzPct(a),b=vzBasisTotal(a);if(!(p>0)||!(b>0))return 0;return p>=100?r2(b):Math.ceil(r2(b*p/100)*20-1e-6)/20}
+function vzSoll(a){var p=vzPct(a),b=vzBasisTotal(a);if(!(p>0)||!(b>0))return 0;return p>=100?r2(b):vzRund(b*p/100)}
 function vzBezahlt(a){var v=vzOf(a);return v?r2((v.zahlungen||[]).reduce(function(s,z){return s+(+z.chf||0)},0)):0}
 function vzOffen(a){return Math.max(0,r2(vzSoll(a)-vzBezahlt(a)))}
 function vzKennung(a){return vzKvBasis(a)?kvKennung(a):auftragKennung(a)}
@@ -366,7 +366,7 @@ async function buildVzPdf(s){var st=settings(),EN=s.lang==='en',w=await letterDo
   else{w.para(s.basis.label+': CHF '+chf(s.basis.total)+' · '+(EN?'Prepayment':t_('Vorauszahlung'))+': CHF '+chf(s.offen),10,{font:'b',lh:14});w.gap(6)}
   w.para(ganz?(EN?'Any additional expenses will be invoiced separately.':t_('Allfällige weitere Aufwände stellen wir Ihnen separat in Rechnung.')):(EN?'We will invoice the remaining amount and any additional expenses with the final invoice.':t_('Den Restbetrag und allfällige weitere Aufwände stellen wir Ihnen mit der Schlussrechnung in Rechnung.')),10,{lh:14});w.gap(6);
   if(typeof zlPdfBlock==='function')await zlPdfBlock(w,{betrag:+s.offen||0,nr:s.nr||'',ref:(s.qr&&s.qr.ref)||s.nr||'',titel:EN?'Payment request ':t_('Zahlungseinladung ')});var qrUnten=!!s.qr&&w.y-150>=120*mm;
-  w.para((EN?'Please transfer the amount by '+fmtDate(s.faellig)+'.':t_('Bitte überweisen Sie den Betrag bis zum ')+fmtDate(s.faellig)+'.')+(s.qr?(EN?(qrUnten?' Please use the QR payment part below.':' Please use the QR payment part on the next page.'):(qrUnten?t_(' Bequem zahlen Sie mit dem QR-Zahlteil unten.'):t_(' Bequem zahlen Sie mit dem QR-Zahlteil auf der nächsten Seite.'))):(st.iban?(EN?' IBAN ':t_(' IBAN '))+QRB.fmtIban(st.iban)+(EN?', reference ':t_(', Vermerk '))+s.nr+'.':''))+(EN?' After receipt of payment you will receive our confirmation «Paid».':t_(' Nach dem Zahlungseingang erhalten Sie von uns die Bestätigung «Gezahlt».')),10,{lh:14,keepNext:smSchlussH(w)});
+  w.para((EN?'Please transfer the amount by '+fmtDate(s.faellig)+'.':t_('Bitte überweisen Sie den Betrag bis zum ')+fmtDate(s.faellig)+'.')+(s.qr?(EN?(qrUnten?' Please use the QR payment part below.':' Please use the QR payment part on the next page.'):(qrUnten?t_(' Bequem zahlen Sie mit dem QR-Zahlteil unten.'):t_(' Bequem zahlen Sie mit dem QR-Zahlteil auf der nächsten Seite.'))):(ibanIst(st.iban)?(EN?' IBAN ':t_(' IBAN '))+QRB.fmtIban(st.iban)+(EN?', reference ':t_(', Vermerk '))+s.nr+'.':(bankText(st)?' '+bankText(st)+(EN?', reference ':t_(', Vermerk '))+s.nr+'.':'')))+(EN?' After receipt of payment you will receive our confirmation «Paid».':t_(' Nach dem Zahlungseingang erhalten Sie von uns die Bestätigung «Gezahlt».')),10,{lh:14,keepNext:smSchlussH(w)});
   w.gap(14);w.text(EN?'Kind regards':t_('Freundliche Grüsse'),L,10);w.gap(w.sign?26:34);if(w.sign)w.sign();else w.text(st.firma,L,10,'b');
   var qrSeite=false;
   if(s.qr){if(!qrUnten||w.y<120*mm){w.addPage(true);qrSeite=true;w.para((EN?'Payment part for payment request ':t_('Zahlteil zur Zahlungseinladung '))+s.nr+' · CHF '+chf(s.offen),9.5,{color:w.grey})}

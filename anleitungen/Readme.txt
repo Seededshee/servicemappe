@@ -1,4 +1,4 @@
-DAVID’S APP 2.35.4 – LIES MICH ZUERST
+DAVID’S APP 2.36.0 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -24,6 +24,31 @@ Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.36.0: FÜR FIRMEN IM AUSLAND
+  Worum es    Die App passt jetzt auch für Firmen ausserhalb der
+  geht        Schweiz. Dazu sind weitere Fehler behoben.
+  Rundung     Das Rechnungstotal wird nur noch in Franken auf
+              5 Rappen gerundet. In Naira, Rand, Euro und allen
+              anderen Währungen stimmt es auf die kleinste
+              Einheit. Yen und CFA-Franc rechnen in ganzen
+              Beträgen. Alte Dokumente bleiben, wie sie waren.
+  Bank ohne   Ausserhalb der Schweiz und Liechtensteins darf im
+  IBAN        Feld für die IBAN ein freier Text stehen, zum
+              Beispiel «GTBank, Konto 0123456789». Er steht so
+              auf der Rechnung. Eine falsch getippte IBAN wird
+              weiterhin gemeldet.
+  Zeile       Die Zeile unter dem Firmennamen («Service ·
+  unter dem   Installation · Verkauf») lässt sich ändern oder
+  Namen       leeren: Admin › Bilanz & Firma › Firma. Neue Firmen
+              beginnen ohne diese Zeile.
+  Lange       Untere Leiste und Reiter passen sich an Sprachen
+  Wörter      mit langen Wörtern an (isiZulu, Finnisch, Hausa).
+  Brief zur   Der Brief zur Anzahlung beim Verkauf kommt jetzt
+  Anzahlung   in der Sprache des Kunden statt immer auf Deutsch.
+  Update      Darüber installieren, die Daten bleiben. Die sync.php
+              von 2.35.0 passt weiterhin. Bitte alle Geräte
+              aktualisieren.
 
 NEU IN 2.35.4: RECHNUNGEN KOMMEN ZUM ABSCHLUSS
   Worum es    Auch diese Version behebt nur Fehler, diesmal rund
