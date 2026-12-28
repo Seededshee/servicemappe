@@ -89,6 +89,7 @@ class Geraet:
             except Exception: self.ctx = await self.p.chromium.launch_persistent_context(self.ordner, **o)
         await self.ctx.route(re.compile(r'^https?://(?!127\.0\.0\.1)'), lambda r: r.abort())      # nichts geht ins Internet
         if not self.hinweis: await self.ctx.add_init_script("try{localStorage.setItem('servicemappe.geraete','{\"nie\":1}')}catch(e){}")
+        await self.ctx.add_init_script("window.__loeschSek=0")  # 2.38: Lösch-Rad in den Tests ohne Wartezeit
         if self.alt: await self.ctx.add_init_script(ALTES_SAFARI)
         if self.ordnerApp: await self.ctx.expose_function('__ordner', lambda n, a: ordner_befehl(self.ordnerApp, n, a)); await self.ctx.add_init_script(ORDNER_JS)
         self.pg = self.ctx.pages[0]
@@ -309,7 +310,7 @@ TEXTE = """()=>{var o=[],W=document.createTreeWalker(document.body,NodeFilter.SH
     var t=z(n.nodeValue),q=n.nextSibling;if(t.length>1)o.push([t,q&&q.dataset&&q.dataset.qh?t+' '+z(q.dataset.qh):''])}
   document.querySelectorAll('[placeholder],td[data-l],[data-qh]').forEach(e=>['placeholder','data-l','data-qh'].forEach(a=>{var v=e.getAttribute(a),v0=e.previousSibling;if(v)o.push([z(v),a==='data-qh'&&v0&&v0.nodeType===3?z(v0.nodeValue)+' '+z(v):''])}));return o}"""
 AUFTRAG = """([i,s])=>{closeDialog();S.stack=[];S.view='auftrag';S.id=i;S.asec=s;render()}"""
-ADMIN = ['ablage', 'auswertung', 'benutzer', 'bestellliste', 'codes', 'daten', 'finanzen', 'firma', 'geraete', 'grafik', 'kundeninfo', 'loeschen', 'mailcfg', 'mitarbeiter', 'newsletter', 'offene', 'personen', 'preise', 'produkte', 'protokoll', 'rechnungswesen', 'schulung', 'sprache', 'teamanlegen', 'umstieg']
+ADMIN = ['ablage', 'auswertung', 'benutzer', 'bestellliste', 'codes', 'daten', 'finanzen', 'firma', 'geraete', 'grafik', 'kundeninfo', 'loeschen', 'mailcfg', 'mitarbeiter', 'newsletter', 'offene', 'personen', 'preise', 'produkte', 'protokoll', 'rechnungswesen', 'schulung', 'sprache', 'teamanlegen', 'umstieg', 'umzug']
 # Wörter, die auf Englisch gleich heissen wie auf Deutsch. Steht dort sonst noch etwas auf Deutsch, fehlt die Übersetzung in allen Sprachen
 GLEICH = set('Messenger|Admin|Service|Installation|Digital|Smart|Name|Sand|Aluminium|Rosé|Apricot|App|Code|Codes|Total|Status|Start|Newsletter|Post|Logo|Link|Person|Text|Goodwill|Reminder|Backup|Bank 2|https://…/{betrag}|April|August|September|November|Nov|sync.php|WooCommerce|Shopify|David’s APP'.split('|'))
 MARKEN = {'sync.php', 'WooCommerce', 'Shopify', 'David’s APP', 'https://…/{betrag}'}

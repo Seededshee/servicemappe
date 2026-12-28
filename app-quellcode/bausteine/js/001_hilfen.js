@@ -5,7 +5,7 @@ function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAl
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function pad2(n){return (n<10?'0':'')+n}
 function todayISO(){var d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
-function fmtDate(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?m[3]+'.'+m[2]+'.'+m[1]:(v||'')}
+function fmtDate(v){return fmtDateStil(v)}
 function fmtStamp(t){if(!t)return '';var d=new Date(t);return pad2(d.getDate())+'.'+pad2(d.getMonth()+1)+'.'+d.getFullYear()+', '+pad2(d.getHours())+':'+pad2(d.getMinutes())}
 function newId(){return 'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}

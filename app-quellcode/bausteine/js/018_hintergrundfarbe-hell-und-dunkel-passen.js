@@ -115,8 +115,8 @@ function importFile(file){
     var list=null;
     var pl0=null;
     if(data.enc){try{pl0=JSON.parse(await Sec.dec(Sec.expKey,data));list=pl0.cases}catch(e){
-      var pw=await askPassword('Anderes Passwort','Diese Datei wurde mit einem anderen Passwort verschlüsselt. Passwort der Datei eingeben.');if(!pw)return;
-      try{var sh=await Sec.shared(pw);pl0=JSON.parse(await Sec.dec(sh.expKey,data));list=pl0.cases}catch(e2){toast('Passwort falsch, nichts importiert');return}}}
+      var pw=await askPassword('Anderes Passwort','Diese Datei lässt sich mit dem Passwort dieses Geräts nicht öffnen: Sie wurde mit einem anderen Passwort verschlüsselt, oder sie ist beschädigt. Passwort der Datei eingeben.');if(!pw)return;
+      try{var sh=await Sec.shared(pw);pl0=JSON.parse(await Sec.dec(sh.expKey,data));list=pl0.cases}catch(e2){toast('Passwort falsch oder Datei beschädigt, nichts importiert');return}}}
     else{pl0=data;list=data.cases}
     if(!Array.isArray(list)){toast('Die Datei enthält keine Daten');return}
     var srcI=String((pl0&&pl0.device&&pl0.device.name)||'').slice(0,40);

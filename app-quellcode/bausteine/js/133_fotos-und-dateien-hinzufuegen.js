@@ -14,7 +14,7 @@ async function daLesen(f,max,q){var pdf=/pdf/i.test(f.type||'')||(!/^image\//.te
   if(pdf){if(f.size>DA_PDF){toast('PDF zu gross (max. 25 MB)');return null}
     var nm=f.name||'PDF';if(f.size>DA_WARN&&!window.confirm(nm+' ist '+kdGroesse(f.size)+' gross. Der Abgleich dauert damit länger. Trotzdem hochladen?'))return null;
     try{return {d:'data:application/pdf;base64,'+b64e(new Uint8Array(await f.arrayBuffer())),t:'application/pdf'}}catch(e){toast('Datei konnte nicht gelesen werden');return null}}
-  try{return {d:await daBild(f,max,q),t:'image/jpeg'}}catch(e){toast(await daHeic(f)?'Dieses Foto ist im Format HEIC, das kann die App nicht lesen. Bitte als JPG speichern oder schicken lassen.':'Datei konnte nicht gelesen werden');return null}}
+  try{return {d:await daBild(f,max,q),t:'image/jpeg'}}catch(e){{if(await daHeic(f)){heicHinweis()}else{toast('Datei konnte nicht gelesen werden')}};return null}}
 vkDatei=function(f,cb){if(!f)return;daLesen(f,1600,.82).then(function(r){if(r)cb({n:f.name||(r.t==='image/jpeg'?'Quittung.jpg':'Quittung'),t:r.t,d:r.d})})};
 /* Textdateien (CSV, Listen, Kontoauszüge): Zeichensatz erkennen. Bisher blieben bei wenigen Umlauten «M?ller» und «Z?rich» stehen,
    und «Unicode-Text» aus Excel war gar nicht lesbar. Ist es kein gültiges UTF-8, gilt der Windows-Zeichensatz der gewählten Sprache. */

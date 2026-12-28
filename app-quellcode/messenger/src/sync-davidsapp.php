@@ -27,8 +27,17 @@
    Den Messenger schaltet der Admin in der App ein (mit dem Zugangscode); wer mitmacht, braucht eine Einladung. */
 
 $ZUGANG = '__ZUGANG__';                   /* Fingerabdruck des Zugangscodes; leer = Einrichtung durch das Admin-Gerät */
-$ORDNER_APP = __DIR__ . '/servicemappe-daten';   /* Abgleich der App */
-$ORDNER_FB = __DIR__ . '/funkbox-daten';         /* Messenger */
+/* Datenordner nach dem Namen dieser Datei. So laufen mehrere Teams auf einem Webhost getrennt:
+   team1.php legt die Daten in team1-daten / team1-funkbox, team2.php in team2-daten / team2-funkbox.
+   Die gewohnte sync.php bleibt bei servicemappe-daten / funkbox-daten, damit alte Installationen weiterlaufen. */
+$BASIS = preg_replace('/[^A-Za-z0-9_-]/', '', preg_replace('/\\.php$/i', '', basename(__FILE__)));
+if ($BASIS === 'sync' || $BASIS === 'sync-davidsapp' || $BASIS === '') {
+  $ORDNER_APP = __DIR__ . '/servicemappe-daten';   /* Abgleich der App (gewohnt) */
+  $ORDNER_FB  = __DIR__ . '/funkbox-daten';        /* Messenger (gewohnt) */
+} else {
+  $ORDNER_APP = __DIR__ . '/' . $BASIS . '-daten';    /* eigener Ordner je Datei */
+  $ORDNER_FB  = __DIR__ . '/' . $BASIS . '-funkbox';
+}
 /* Abgleich */
 $MAX_TAGE = 400;                          /* ältere Pakete werden gelöscht */
 $MAX_TEIL_APP = 8 * 1048576;              /* höchstens 8 MB pro Teil */

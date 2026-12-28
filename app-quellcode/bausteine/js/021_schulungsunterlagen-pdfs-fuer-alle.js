@@ -239,7 +239,7 @@ function adminHTML(){
     {id:'preise',dir:'rw',t:'Preise',ic:'sliders',html:kvGebCardHTML()+anfOrteCardHTML()+vkSetCardHTML()+e2EuroCardHTML(),s:'Ansätze, KV-Gebühr, Anfahrt, Rabatt'},
     {id:'bilanz',dir:'fin',t:'Bilanz',ic:'grid',html:'',s:'Kontenplan, Buchungen, Jahresabschluss'},
     {id:'finanzen',dir:'fin',t:'Umsatz & Steuern',ic:'table',html:cUms+cSteuer,s:'Kennzahlen, MWST'},
-    {id:'firma',dir:'fin',t:'Firma',ic:'home',html:cSet,s:'Absender, MWST, IBAN'},{id:'sprache',t:'Sprache & Währung',ic:'sliders',html:sprCardHTML(),s:'Sprache des Geräts, Währung der Firma'},
+    {id:'firma',dir:'fin',t:'Firma',ic:'home',html:cSet,s:'Absender, MWST, IBAN'},{id:'sprache',t:'Sprache & Währung',ic:'sliders',html:sprCardHTML(),s:'Sprache des Geräts, Währung der Firma'},{id:'umzug',dir:'fin',t:'Umzug',ic:'map',html:umzugCardHTML(),s:umzugUntertitel()},
     {id:'daten',dir:'dat',t:'Backup, Export & Archiv',ic:'db',html:cDaten+cArch+cAusk+fnLegendHTML(),s:'Backup, Export, Archiv, Dateinamen'},
     {id:'loeschen',dir:'dat',t:'Aufbewahrung',ic:'trash',html:cLoesch,s:'Löschung nach 20 Jahren'},
     {id:'protokoll',dir:'dat',t:'Protokoll',ic:'doc',s:pr.length+' Einträge'},

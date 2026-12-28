@@ -407,7 +407,7 @@ document.addEventListener('input',function(ev){var t=ev.target;if(!t)return;
   if(t.getAttribute&&t.getAttribute('data-kmprof')){var r=meRec();if(!r)return;var f=t.getAttribute('data-kmprof');r[f]=String(t.value||'');clearTimeout(KM._pt);KM._pt=setTimeout(function(){touch(r,{now:true})},400)}});
 /* E-Mail-Links beim Kunden und am Auftrag öffnen das Schreibfenster (mit Vorlage, Signatur und Vermerk) */
 document.addEventListener('click',function(ev){var l=ev.target&&ev.target.closest&&ev.target.closest('a.tlink[href^="mailto:"]');if(!l||!Auth.unlocked||!pMail())return;
-  ev.preventDefault();ev.stopPropagation();var ad=decodeURIComponent(String(l.getAttribute('href')).slice(7)).split('?')[0].trim(),k=null,aid=null;
+  ev.preventDefault();ev.stopPropagation();var ad=String(l.getAttribute('href')).slice(7).split('?')[0],k=null,aid=null;try{ad=decodeURIComponent(ad)}catch(e){}ad=ad.trim();
   if(S.view==='auftrag'&&S.id){var a=rec(S.id);if(a){aid=a.id;k=kundeOf(a)}}if(!k||String(k.email||'').toLowerCase()!==ad.toLowerCase())k=recs('kunde').filter(function(x){return String(x.email||'').toLowerCase()===ad.toLowerCase()})[0]||null;
   kmCompose({to:ad,kundeId:k?k.id:null,auftragId:aid})},true);
 document.addEventListener('click',function(ev){var h=ev.target&&ev.target.closest&&ev.target.closest('[data-km-hit]');if(!h)return;ev.preventDefault();var box=document.getElementById('kmHits'),x=box&&box._hits&&box._hits[+h.getAttribute('data-km-hit')];if(!x)return;

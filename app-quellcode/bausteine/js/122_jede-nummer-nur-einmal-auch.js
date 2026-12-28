@@ -365,9 +365,9 @@ chf=function(n){return zsMap(chfV237.apply(this,arguments))};
 var saveSettingsV237=saveSettings;
 saveSettings=function(){ZSC.v=null;return saveSettingsV237.apply(this,arguments)};
 var makeDocV237=makeDoc;
-makeDoc=function(){var d=makeDocV237.apply(this,arguments);try{if(d&&d.snap)d.snap.zs=zahlStilFirma()}catch(e){}return d};
+makeDoc=function(){var d=makeDocV237.apply(this,arguments);try{if(d&&d.snap)d.snap.zs=zahlStilDokFirma();d.snap.ds=datStilDokFirma()}catch(e){}return d};
 var docBytesV237=docBytes;
-docBytes=async function(d){var p=ZSX;ZSX=(d&&d.snap&&d.snap.zs)||'d';try{return await docBytesV237.apply(this,arguments)}finally{ZSX=p}};
+docBytes=async function(d){var p=ZSX,pd=DSX;ZSX=(d&&d.snap&&d.snap.zs)||'d';DSX=(d&&d.snap&&d.snap.ds)||'de';try{return await docBytesV237.apply(this,arguments)}finally{ZSX=p;DSX=pd}};
 function zahlTipp(v,st){var t=String(v==null?'':v),x=t.trim();
   if(st==='a'){if(/^-?[1-9]\d*(,\d{2,3})*,\d{3}(\.\d*)?$/.test(x))return x.replace(/,/g,'')}
   else if(st==='b'){if(/^-?[1-9]\d*(\.\d{3})+(,\d*)?$/.test(x))return x.replace(/\./g,'')}
@@ -456,6 +456,365 @@ var fbxPlaceV2371=fbxPlace;
 fbxPlace=function(){var r=fbxPlaceV2371.apply(this,arguments);try{if(FBX.host)fbxRuhe(FBX.host.style.visibility!=='visible')}catch(e){}return r};
 var tabsRichtenV2371=tabsRichten;
 tabsRichten=function(){tabsRichtenV2371.apply(this,arguments);posFit()};
+/* ===== 2.37.2: Der Vermerk «Daten der neuen Art» fehlt oder ist unlesbar =====
+   Fehlt in der Datenbank der Vermerk (gen), hielt die App alle Daten für die einer uralten Version und bot als einzigen Knopf
+   «Alte Daten löschen und neu beginnen» an. Lief dieses Gerät aber schon mit einer heutigen Version (Build ab 250, nach jeder Anmeldung
+   notiert) und gibt es Konten, dann sind es die echten Daten: Vermerk neu setzen und normal weiterfahren. */
+var genAltDatenV2372=genAltDaten;
+genAltDaten=async function(){var alt=await genAltDatenV2372.apply(this,arguments);if(!alt)return false;
+  try{if((+lsGet('servicemappe.lastBuild')||0)>=250&&await DB.get('meta','auth2')){await genMark();return false}}catch(e){}
+  return true};
+/* ===== 2.37.2: Kontakte vom Handy und aus Outlook (vCard) =====
+   Android schreibt Umlaute in vCards oft als «M=C3=BCller» (quoted-printable), Apple setzt «item1.» vor E-Mail und Adresse, lange Zeilen
+   sind umgebrochen. Das alles wird vor dem Lesen in gewöhnlichen Text verwandelt. */
+function vcardVor(txt){txt=String(txt||'').replace(/\r\n?/g,'\n');var L=txt.split('\n'),Z=[],i;
+  for(i=0;i<L.length;i++){var z=L[i];if(/^[ \t]/.test(z)&&Z.length&&!/QUOTED-PRINTABLE/i.test(Z[Z.length-1].split(':')[0])){Z[Z.length-1]+=z.slice(1);continue}Z.push(z)}
+  var out=[];
+  for(i=0;i<Z.length;i++){var z2=Z[i],m=/^([^:]*):(.*)$/.exec(z2);if(!m){out.push(z2);continue}
+    var kopf=m[1].replace(/^[A-Za-z0-9_-]+\./,''),val=m[2];
+    if(/QUOTED-PRINTABLE/i.test(kopf)){
+      while(/=$/.test(val)&&i+1<Z.length)val=val.slice(0,-1)+Z[++i].replace(/^[ \t]/,'');
+      var cs=((/CHARSET=([^;:]+)/i.exec(kopf)||[])[1]||'utf-8').toLowerCase(),B=[];
+      for(var p=0;p<val.length;p++){var c=val[p];if(c==='='&&/^[0-9A-Fa-f]{2}$/.test(val.substr(p+1,2))){B.push(parseInt(val.substr(p+1,2),16));p+=2}else{var u=TE.encode(c);for(var q=0;q<u.length;q++)B.push(u[q])}}
+      var u8=new Uint8Array(B);try{val=new TextDecoder(cs,{fatal:true}).decode(u8)}catch(e){try{val=new TextDecoder('utf-8',{fatal:true}).decode(u8)}catch(e2){try{val=new TextDecoder('windows-1252').decode(u8)}catch(e3){}}}
+      val=val.replace(/\s*\r?\n\s*/g,', ');kopf=kopf.replace(/;(ENCODING=)?QUOTED-PRINTABLE/i,'')}
+    if(!/^(PHOTO|LOGO|SOUND|KEY)/i.test(kopf))val=val.replace(/\\n/gi,', ').replace(/\\;/g,'\uE000').replace(/\\([,:\\])/g,'$1');
+    out.push(kopf+':'+val)}
+  return out.join('\n')}
+var vcardParseV2372=vcardParse;
+vcardParse=function(txt){var L=vcardParseV2372.call(this,vcardVor(txt));
+  L.forEach(function(o){Object.keys(o).forEach(function(k){if(typeof o[k]==='string')o[k]=o[k].replace(/\uE000/g,';').trim()})});return L};
+/* ===== 2.37.2: Bank-Auszüge als CSV =====
+   Bisher musste der Betrag in EINER Spalte stehen. Banken liefern meist zwei (Gutschrift und Belastung, Credit und Debit, Soll und Haben),
+   oft mit ein paar Zeilen Vorspann und mit dem Datum als «27-Dec-2026». Eine Spalte «Valuta» (Tag der Wertstellung) galt als Währung. */
+var SB_BK={cr:/(gutschrift|credit|haben|eingang|einzahlung|deposit|money ?in|paid ?in|crédit|accredit|avere|abono|haber|ingreso|alacak)/i,
+  db:/(belastung|lastschrift|debit|soll|ausgang|auszahlung|withdrawal|money ?out|paid ?out|débit|addebit|\bdare\b|cargo|\bdebe\b|borç)/i,
+  sal:/(saldo|balance|solde|kontostand|bakiye)/i,
+  dt:/(datum|date|buchungstag|^tag$|tarih|fecha|^data\b|\bdata$|päivä|дата)/i,
+  wert:/(valuta|value|wertstellung|valeur)/i,
+  txt:/(text|narration|remark|detail|particular|beschreibung|description|verwendungszweck|mitteilung|zahlungsgrund|referen|auftraggeber|empfänger|payee|payer|name|libell|motif|causale|descrizione|concepto|açıklama|opis|kuvaus|описание|memo|notiz|note)/i};
+var SB_MON={jan:1,feb:2,mar:3,'mär':3,mrz:3,apr:4,may:5,mai:5,jun:6,jul:7,aug:8,sep:9,oct:10,okt:10,nov:11,dec:12,dez:12,'fév':2,fev:2,avr:4,juin:6,juil:7,'aoû':8,aou:8,'déc':12};
+function sbBankDatum(v){var d=sbIso(v);if(d)return d;v=String(v||'').trim().toLowerCase();
+  var m=/^(\d{1,2})[.\s\/-]+([a-zäéûôç]{3,})\.?[\s\/-]+(\d{2,4})/.exec(v),t,mo,y;
+  if(m){t=+m[1];mo=SB_MON[m[2].slice(0,4)]||SB_MON[m[2].slice(0,3)];y=+m[3]}
+  else{m=/^([a-zäéûôç]{3,})\.?\s+(\d{1,2}),?\s+(\d{4})/.exec(v);if(m){mo=SB_MON[m[1].slice(0,4)]||SB_MON[m[1].slice(0,3)];t=+m[2];y=+m[3]}}
+  if(!m||!mo||!(t>=1&&t<=31))return '';if(y<100)y+=2000;return y+'-'+pad2(mo)+'-'+pad2(t)}
+function sbBankZahl(v){v=String(v==null?'':v).trim();if(!v)return 0;var neg=/^\(.*\)$/.test(v)||/^[-\u2212]/.test(v)||/[-\u2212]$/.test(v)||/\bDR\.?$/i.test(v);
+  var n=num(v.replace(/[()\u2212+-]/g,'').replace(/[^\d.,'\u2019\s\u00a0\u202f]/g,''));return isFinite(n)?(neg?-Math.abs(n):n):0}
+function sbBankCsv(text,quelle){var c=sbCsv(text),R=c.rows,hi=-1,i;
+  for(i=0;i<Math.min(R.length,25)&&hi<0;i++){var dd=false,bb=false;R[i].forEach(function(h){h=String(h).trim();if(!h||h.length>40)return;
+      if(SB_BK.dt.test(h))dd=true;if((SB_COL.amt.test(h)&&!SB_COL.noamt.test(h))||SB_BK.cr.test(h)||SB_BK.db.test(h))bb=true});if(dd&&bb)hi=i}
+  if(hi<0)return null;
+  var H=R[hi].map(function(h){return String(h).trim()}),col={dt:-1,amt:-1,cr:-1,db:-1,ccy:-1,id:-1,txt:[]};
+  var buch=H.some(function(x){return SB_BK.dt.test(x)&&!SB_BK.wert.test(x)});
+  H.forEach(function(h,k){if(!h||SB_BK.sal.test(h))return;
+    if(SB_BK.wert.test(h)&&!SB_COL.amt.test(h)){if(!buch&&col.dt<0&&SB_BK.dt.test(h))col.dt=k;else if(!buch&&col.dt<0&&/^valuta$/i.test(h))col.dt=k;return}
+    if(SB_BK.dt.test(h)){if(col.dt<0)col.dt=k;return}
+    if(/^(währung|waehrung|whg\.?|currency|ccy|devise|moneda)$/i.test(h)){if(col.ccy<0)col.ccy=k;return}
+    var cr=SB_BK.cr.test(h),db=SB_BK.db.test(h);
+    if(cr&&db){if(col.amt<0)col.amt=k;return}
+    if(cr){if(col.cr<0)col.cr=k;return}
+    if(db){if(col.db<0)col.db=k;return}
+    if(SB_COL.amt.test(h)&&!SB_COL.noamt.test(h)){if(col.amt<0)col.amt=k;return}
+    if(col.id<0&&SB_COL.id.test(h)){col.id=k;return}
+    if(SB_BK.txt.test(h)||SB_COL.txt.test(h))col.txt.push(k)});
+  if(col.dt<0||(col.amt<0&&col.cr<0&&col.db<0))return null;
+  return sbBankZeilen(R,hi,col,H,quelle)}
+function sbBankZeilen(R,hi,col,H,quelle){var out=[],seen={},skip=0,cur=sbCur();
+  R.slice(hi+1).forEach(function(r){var dt=sbBankDatum(r[col.dt]),b=0;
+    if(col.cr>=0||col.db>=0){var g=col.cr>=0?Math.abs(sbBankZahl(r[col.cr])):0,l=col.db>=0?Math.abs(sbBankZahl(r[col.db])):0;b=g-l;if(!g&&!l&&col.amt>=0)b=sbBankZahl(r[col.amt])}
+    else b=sbBankZahl(r[col.amt]);
+    if(!dt||!isFinite(b)||b===0){skip++;return}
+    var txt=col.txt.map(function(q){return r[q]}).concat(col.id>=0?[r[col.id]]:[]).filter(function(x){return String(x||'').trim()}).join(' ').replace(/\s+/g,' ').trim();
+    var ccy=col.ccy>=0?String(r[col.ccy]||'').trim().toUpperCase():'';if(ccy===cur||!/^[A-Z]{3}$/.test(ccy))ccy='';
+    var base=col.id>=0&&String(r[col.id]||'').trim()?quelle+'|'+String(r[col.id]).trim():quelle+'|'+dt+'|'+r2(b)+'|'+txt;seen[base]=(seen[base]||0)+1;
+    out.push({id:base+(seen[base]>1?'#'+seen[base]:''),dt:dt,betrag:r2(Math.abs(b)),cd:b<0?'DBIT':'CRDT',ccy:ccy,ref:'',text:txt,typ:quelle})});
+  var sp=[H[col.dt]];if(col.cr>=0)sp.push(H[col.cr]);if(col.db>=0)sp.push(H[col.db]);if(col.amt>=0&&col.cr<0&&col.db<0)sp.push(H[col.amt]);if(col.ccy>=0)sp.push(H[col.ccy]);col.txt.forEach(function(q){sp.push(H[q])});
+  return {eintraege:out,skip:skip,geteilt:col.cr>=0&&col.db>=0,spalten:'Spalten: '+sp.filter(Boolean).join(', ')}}
+var sbCsvZahlungenV2372=sbCsvZahlungen;
+sbCsvZahlungen=function(text,quelle){var b=null;try{b=sbBankCsv(text,quelle)}catch(e){b=null}
+  if(b&&b.geteilt&&b.eintraege.length)return b;                       /* Gutschrift und Belastung in zwei Spalten: Bank-Auszug */
+  var r=sbCsvZahlungenV2372.apply(this,arguments);
+  if(r&&r.eintraege&&r.eintraege.length){r.eintraege.forEach(function(e){if(e.ccy&&!/^[A-Z]{3}$/.test(e.ccy))e.ccy=''});return r}
+  if(b&&b.eintraege.length)return b;                                  /* Vorspann-Zeilen, Datum mit Monatsnamen */
+  return r};
+/* ===== 2.38: Die Startseite erneuert sich nach Mitternacht von selbst =====
+   Blieb die App über Nacht offen (Tablet in der Werkstatt), stand am Morgen noch das Datum von gestern unter «Heute», bis man etwas antippte. */
+var TAG_GEZ='';
+setInterval(function(){try{var h=todayISO();if(!TAG_GEZ){TAG_GEZ=h;return}if(h===TAG_GEZ)return;
+  if(typeof Auth==='undefined'||!Auth.unlocked){TAG_GEZ=h;return}
+  if(document.querySelector('#scrim')||document.getElementById('loeschRad'))return;            /* offenes Fenster nicht stören: später nochmals */
+  var ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;
+  TAG_GEZ=h;stay()}catch(e){}},20000);
+/* ===== 2.38: Bank-Datei am richtigen Ort =====
+   Unter «Zahlungseingänge abgleichen» liess sich nur die Bank-Datei im XML-Format wählen. Ein Auszug als CSV wurde dort abgelehnt,
+   obwohl die App ihn unter «Schnittstellen» lesen kann. Jetzt geht jede andere Datei von selbst dorthin; Fehler stehen bei der Karte. */
+document.addEventListener('change',function(ev){var t=ev.target;if(!t||t.id!=='zahlFile')return;var f=t.files&&t.files[0];if(!f||/\.xml$/i.test(f.name||''))return;
+  ev.stopImmediatePropagation();t.value='';
+  (async function(){try{ZAHL=null;SB.msg=null;SB.ubl=null}catch(e){}
+    try{await sbDatei(f)}catch(e){ZAHL={fehler:'Die Datei liess sich nicht lesen.'}}
+    try{if(!ZAHL&&SB.msg&&SB.msg.err){ZAHL={fehler:SB.msg.err};SB.msg=null}}catch(e){}try{stay()}catch(e){}})()},true);
+/* ===== 2.38: Beschädigte Einträge im Gerätespeicher: bleibender Hinweis statt kurzer Einblendung ===== */
+function kaputtHinweis(n){toast(n+' Einträge konnten nicht entschlüsselt werden.');
+  setTimeout(function(){try{if(!Auth.unlocked||document.querySelector('#scrim'))return;
+    openDialog('<h2>Beschädigte Einträge</h2><p><b class="notr">'+n+'</b> Einträge auf diesem Gerät sind beschädigt und liessen sich nicht lesen. Alle anderen Daten sind da.</p><p>Fehlt dir etwas, hilft das letzte Backup (Admin › Daten &amp; Archiv › «Backup einpflegen»).</p><div class="foot"><button class="btn primary" data-act="dlg-close">Verstanden</button></div>',{center:true})}catch(e){}},4500)}
+/* ===== 2.38: Bank-Auszug von Hand zuordnen =====
+   Erkennt die App die Spalten eines Auszugs nicht, zeigt sie sie an: Man wählt, wo das Datum und wo der Betrag steht.
+   Die Zuordnung merkt sich das Gerät je Kopfzeile; der nächste Auszug derselben Bank geht dann von selbst. */
+var BKZ=null;
+function bankZuKopf(R){for(var i=0;i<Math.min(R.length-1,25);i++){var Z=R[i].map(function(x){return String(x||'').trim()}),n=Z.filter(Boolean).length,n2=R[i+1].filter(function(x){return String(x||'').trim()}).length;
+    if(n>=3&&n2>=2&&Z.every(function(x){return !x||!/^[-+]?[\d.,'\u2019\s]+$/.test(x)}))return i}return 0}
+function bankZuSig(H){return H.map(function(h){return String(h||'').trim().toLowerCase()}).join('|').slice(0,400)}
+function bankZuGemerkt(H){try{var o=JSON.parse(lsGet('davidsapp.bankcsv')||'{}'),m=o[bankZuSig(H)];return Array.isArray(m)&&m.length===H.length?m:null}catch(e){return null}}
+function bankZuMerken(H,M){try{var o=JSON.parse(lsGet('davidsapp.bankcsv')||'{}'),k=Object.keys(o);while(k.length>=20)delete o[k.shift()];o[bankZuSig(H)]=M;lsSet('davidsapp.bankcsv',JSON.stringify(o))}catch(e){}}
+function bankZuLesen(R,hi,M,quelle){var col={dt:M.indexOf('dt'),amt:M.indexOf('amt'),cr:M.indexOf('cr'),db:M.indexOf('db'),ccy:M.indexOf('ccy'),id:-1,txt:[]};M.forEach(function(v,i){if(v==='txt')col.txt.push(i)});
+  if(col.dt<0||(col.amt<0&&col.cr<0&&col.db<0))return null;return sbBankZeilen(R,hi,col,R[hi].map(function(h){return String(h||'').trim()}),quelle)}
+function bankZuDialog(text,name){var R=sbCsv(text).rows;if(!R||R.length<2)return false;var hi=bankZuKopf(R),H=R[hi].map(function(h){return String(h||'').trim()});if(H.length<2||R.length-hi<2)return false;
+  var ex=R.slice(hi+1,hi+4),dt=false,M=bankZuGemerkt(H)||H.map(function(h){var v=!h||SB_BK.sal.test(h)?'':(SB_BK.wert.test(h)&&!SB_COL.amt.test(h))?'':SB_BK.dt.test(h)?'dt':(SB_BK.cr.test(h)&&SB_BK.db.test(h))?'amt':SB_BK.cr.test(h)?'cr':SB_BK.db.test(h)?'db':(SB_COL.amt.test(h)&&!SB_COL.noamt.test(h))?'amt':(SB_BK.txt.test(h)||SB_COL.txt.test(h))?'txt':'';if(v==='dt'){if(dt)v='';dt=true}return v});
+  BKZ={R:R,hi:hi,H:H,name:name};
+  var F=[['','– überspringen –'],['dt','Datum'],['amt','Betrag (Minus = Belastung)'],['cr','Gutschrift (Eingang)'],['db','Belastung (Ausgang)'],['txt','Text'],['ccy','Währung']];
+  var h='<h2>Bank-Auszug: Spalten zuordnen</h2><p>Die App hat die Spalten dieser Datei nicht von selbst erkannt. Bitte bei jeder Spalte wählen, was darin steht. Nötig sind das Datum und der Betrag.</p><p class="hint notr" style="margin:-6px 0 10px">'+esc(name)+'</p><div class="tablewrap"><table class="mini"><thead><tr><th>Spalte</th><th>Beispiel</th><th>Feld</th></tr></thead><tbody>';
+  H.forEach(function(col,i){h+='<tr><td data-l="Spalte"><b class="notr">'+esc(col||('#'+(i+1)))+'</b></td><td data-l="Beispiel" class="hint notr">'+esc(ex.map(function(r){return r[i]}).filter(function(x){return String(x||'').trim()}).slice(0,2).join(' · ')||'–')+'</td><td data-l="Feld"><select data-bkz="'+i+'" aria-label="Feld">'+F.map(function(f){return '<option value="'+f[0]+'"'+(M[i]===f[0]?' selected':'')+'>'+f[1]+'</option>'}).join('')+'</select></td></tr>'});
+  h+='</tbody></table></div><p class="err" id="bkzErr" role="alert"></p><div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" id="bkzGo">Einlesen</button></div>';
+  openDialog(h,{wide:true});var b=document.getElementById('bkzGo');if(b)b.addEventListener('click',bankZuGo);return true}
+function bankZuGo(){if(!BKZ)return;var M=BKZ.H.map(function(x,i){var s=document.querySelector('[data-bkz="'+i+'"]');return s?s.value:''}),err=document.getElementById('bkzErr'),n=function(v){return M.filter(function(x){return x===v}).length};
+  if(n('dt')!==1||(n('amt')+n('cr')+n('db'))<1||n('amt')>1||n('cr')>1||n('db')>1||n('ccy')>1){if(err)err.textContent='Bitte genau eine Spalte für das Datum wählen und eine für den Betrag (oder je eine für Gutschrift und Belastung).';return}
+  var r=bankZuLesen(BKZ.R,BKZ.hi,M,'Liste '+BKZ.name);
+  if(!r||!r.eintraege.length){if(err)err.textContent='Mit dieser Zuordnung wurden keine Zahlungen gefunden. Stimmen die Spalten für Datum und Betrag?';return}
+  bankZuMerken(BKZ.H,M);var nm=BKZ.name;BKZ=null;closeDialog();sbZahlVorschau(r,nm,'Zahlungsliste (CSV)')}
+var sbTextV238=sbText;
+sbText=function(text,name){try{var s=String(text||'').replace(/^\s+/,'');if(s&&s[0]!=='<'){var R=sbCsv(text).rows;
+    if(R&&R.length>1){var hi=bankZuKopf(R),H=R[hi].map(function(h){return String(h||'').trim()}),gm=bankZuGemerkt(H);
+      if(gm){var g=bankZuLesen(R,hi,gm,'Liste '+name);if(g&&g.eintraege.length)return sbZahlVorschau(g,name,'Zahlungsliste (CSV)')}
+      var r=sbCsvZahlungen(text,'Liste '+name);if(r&&r.fehler&&/^Spalten/.test(r.fehler)&&bankZuDialog(text,name)){try{SB.msg=null;stay()}catch(e){}return}}}}catch(e){console.warn(e)}
+  return sbTextV238.apply(this,arguments)};
+/* ===== 2.38: Die Uhr des Geräts geht falsch =====
+   Das Datum auf Rechnungen kommt von der Uhr des Geräts. Beim Abgleich fragt die App den Server alle paar Stunden nach seiner Zeit
+   (die Antwort gibt es schon lange, sync.php bleibt gleich) und warnt, wenn die Uhren mehr als 15 Minuten auseinanderliegen.
+   Ohne Server: Liegt die Uhr vor dem Tag, an dem diese Version gebaut wurde, geht sie sicher falsch. */
+var UHRF={am:0,gezeigt:0,d:0};
+function uhrHinweis(srvMs){try{if(Date.now()-UHRF.gezeigt<12*3600000)return;UHRF.gezeigt=Date.now();
+    var z='<p>Die Uhr dieses Geräts geht falsch. Bitte Datum und Uhrzeit in den Einstellungen des Geräts prüfen. Sonst stimmt das Datum auf Rechnungen und Terminen nicht.</p><p class="hint"><span>Dieses Gerät</span>: <b class="notr">'+esc(fmtStamp(Date.now()))+'</b>'+(srvMs?'<br><span>Server</span>: <b class="notr">'+esc(fmtStamp(srvMs))+'</b>':'')+'</p>';
+    if(Auth.unlocked&&!document.querySelector('#scrim')&&!document.getElementById('loeschRad'))openDialog('<h2>Uhr prüfen</h2>'+z+'<div class="foot"><button class="btn primary" data-act="dlg-close">Verstanden</button></div>',{center:true});
+    else toast('Die Uhr dieses Geräts geht falsch. Bitte Datum und Uhrzeit prüfen.')}catch(e){}}
+function uhrBauTag(){try{var t=Date.parse(appMeta('servicemappe-stand')+'T00:00:00Z');if(t&&Date.now()<t-2*86400000){uhrHinweis(0);return true}}catch(e){}return false}
+async function uhrPruefen(){try{if(Date.now()-UHRF.am<6*3600000)return;UHRF.am=Date.now();if(uhrBauTag())return;if(!srvBereit())return;
+    var t0=Date.now(),j=await (await srvFetch('a=ping',{timeout:15000})).json(),t1=Date.now();if(!j||!(j.zeit>1e9)||t1-t0>20000)return;
+    UHRF.d=(t0+t1)/2-j.zeit*1000;if(Math.abs(UHRF.d)>15*60000)uhrHinweis(j.zeit*1000+(t1-t0)/2)}catch(e){}}
+var srvAbgleichV238=srvAbgleich;
+srvAbgleich=async function(){var r=await srvAbgleichV238.apply(this,arguments);try{if(r)uhrPruefen()}catch(e){}return r};
+setTimeout(function(){try{if(typeof Auth!=='undefined'&&Auth.unlocked)uhrBauTag()}catch(e){}},20000);
+/* ===== 2.38: «Rückgängig» nach dem Löschen =====
+   Nach dem Bestätigen läuft 12 Sekunden ein Rad. So lange ist die App gesperrt, und «Rückgängig» bricht ab. Erst danach wird gelöscht.
+   Wird die App in dieser Zeit gesperrt oder geschlossen, wird nichts gelöscht. */
+function loeschSek(){var v=window.__loeschSek;return typeof v==='number'&&v>=0?v:12}
+var LRAD=null;
+function loeschRad(fn){var sek=loeschSek();if(!sek){fn();return}if(LRAD){try{LRAD.zurueck(true)}catch(e){}}
+  var d=document.createElement('div'),U=326.7;d.id='loeschRad';d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','lradT');
+  d.innerHTML='<div class="lrad-k"><div class="lrad-r"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="lrad-b"/><circle cx="60" cy="60" r="52" class="lrad-f" style="stroke-dasharray:'+U+';animation-duration:'+sek+'s"/></svg><b id="lradN" class="notr" aria-live="off">'+sek+'</b></div><h2 id="lradT">Wird gleich gelöscht</h2><p>Solange das Rad läuft, lässt sich das Löschen rückgängig machen.</p><button type="button" class="btn primary wide" id="lradU">Rückgängig</button></div>';
+  document.body.appendChild(d);
+  var ende=Date.now()+sek*1000,fertig=false,alt=document.activeElement,tm=0;
+  function zu(){if(fertig)return false;fertig=true;clearInterval(tm);document.removeEventListener('keydown',taste,true);try{d.remove()}catch(e){}LRAD=null;return true}
+  function zurueck(still){if(zu()&&still!==true){toast('Nicht gelöscht.');try{if(alt&&alt.focus&&document.contains(alt))alt.focus()}catch(e){}}}
+  function weiter(){if(!zu())return;try{if(typeof Auth!=='undefined'&&Auth&&!Auth.unlocked)return}catch(e){}try{fn()}catch(e){console.error(e)}}
+  function taste(ev){if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();zurueck()}else{var b=document.getElementById('lradU');if(ev.key==='Tab'){ev.preventDefault();if(b)b.focus()}else if(ev.target!==b){ev.preventDefault();ev.stopPropagation()}}}
+  tm=setInterval(function(){var r=Math.ceil((ende-Date.now())/1000),n=document.getElementById('lradN');if(n)n.textContent=String(Math.max(0,r));if(Date.now()>=ende)weiter()},200);
+  document.addEventListener('keydown',taste,true);
+  var b=document.getElementById('lradU');b.addEventListener('click',function(){zurueck()});setTimeout(function(){try{b.focus()}catch(e){}},30);
+  LRAD={zurueck:zurueck,weiter:weiter}}
+var confirmDialogV238=confirmDialog;
+confirmDialog=function(title,text,okLabel,fn,danger){var f=fn;
+  if(typeof fn==='function'&&/(löschen|entfernen|leeren)\?\s*$/i.test(String(title||'')))f=function(){var t=this,a=arguments;loeschRad(function(){fn.apply(t,a)})};
+  return confirmDialogV238.call(this,title,text,okLabel,f,danger)};
+var zrSchrittV238=zrSchritt;
+zrSchritt=function(){if(LRAD){LRAD.zurueck();return true}return zrSchrittV238.apply(this,arguments)};
+/* ===== 2.38: Standardgrössen für Knöpfe und Querformat am Handy =====
+   Knöpfe: kleine Knöpfe 40 Punkte hoch (bisher 36), runde Knöpfe 40 (bisher 34), winzige Zeichen («?», Verweis) mit grösserer Tippfläche.
+   Querformat am Handy: Der orange Balken, die Kopfzeile und die Leiste unten nahmen zusammen 213 von 360 Punkten; jetzt rund 130. */
+(function(){try{var st=document.createElement('style');st.id='st238';st.textContent=
+  'body .btn.sm{min-height:40px}body .faltp{width:40px;height:40px}body .falt>h2{min-height:40px}body .perschips .chip{min-height:40px}body td.unk .chip{min-width:40px}body .kmtpl .btn{min-height:40px}body .sbar{min-height:40px}body .awnav .btn.sm{min-width:40px}body .back{min-width:40px}body .linkbtn.vwbtn{min-height:40px}'+
+  'body .pgo{min-width:40px;min-height:40px}'+
+  '#loeschRad{position:fixed;left:0;right:0;top:0;bottom:0;z-index:2147483000;background:rgba(8,28,32,.74);display:flex;align-items:center;justify-content:center;padding:20px}'+
+  '#loeschRad .lrad-k{background:var(--surface,#fff);color:var(--ink,#111);border-radius:22px;padding:24px 22px 20px;max-width:340px;width:100%;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.4)}'+
+  '#loeschRad .lrad-r{position:relative;width:132px;height:132px;margin:0 auto 12px}#loeschRad svg{width:132px;height:132px;transform:rotate(-90deg);display:block}'+
+  '#loeschRad .lrad-b{fill:none;stroke:var(--line-strong,#ccc);stroke-width:10;opacity:.5}#loeschRad .lrad-f{fill:none;stroke:var(--warn,#c0392b);stroke-width:10;stroke-linecap:round;animation-name:lradlauf;animation-timing-function:linear;animation-fill-mode:forwards}'+
+  '#loeschRad .lrad-r b{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:600;font-variant-numeric:tabular-nums}'+
+  '#loeschRad h2{margin:0 0 6px;font-size:21px}#loeschRad p{margin:0 0 16px;color:var(--ink-2,#555)}@keyframes lradlauf{from{stroke-dashoffset:0}to{stroke-dashoffset:326.7}}'+
+  '@media (orientation:landscape) and (max-height:480px){body .lzbar{padding-top:calc(4px + var(--sat));padding-bottom:4px;gap:10px}body .lzbar .lz-t span{display:none}body .lzbar .lz-ic{width:24px;height:24px}body .lzbar .lz-ic svg{width:24px;height:24px}body .lzbar .btn{min-height:36px;padding:0 14px;font-size:14px}'+
+  'body .bar{min-height:46px;padding-top:3px;padding-bottom:3px}body .bar .btn,body .bar .iconbtn{min-height:40px;height:40px}body .bar .iconbtn{width:40px}'+
+  'body .bnav{padding-top:2px;padding-bottom:2px}body .bnav button{min-height:40px;padding:2px;flex-direction:row;justify-content:center;gap:7px}body .bnav button svg{width:22px;height:22px}body .bnav button .nb{position:static;flex:none;margin:0}'+
+  'body .dialog{max-height:calc(100% - 12px);padding-top:14px;padding-bottom:0}body .dialog h2{font-size:22px}body .dialog>*:last-child:not(.foot){margin-bottom:14px}body .dialog .foot{position:sticky;bottom:0;z-index:3;background:var(--surface);margin-top:10px;padding:8px 0 10px}'+
+  '#loeschRad .lrad-k{display:grid;grid-template-columns:auto 1fr;column-gap:18px;align-items:center;max-width:520px;text-align:start}#loeschRad .lrad-r{grid-row:1 / span 3;margin:0;width:104px;height:104px}#loeschRad svg{width:104px;height:104px}#loeschRad p{margin-bottom:10px}}';
+  document.head.appendChild(st)}catch(e){}})();
+/* ===== 2.38: Datum nach Landesart =====
+   Bisher stand das Datum überall als TT.MM.JJJJ. Jetzt kann der Inhaber wählen, wie das Datum geschrieben wird –
+   in der App (gewohnt) und auf den Dokumenten (für das Land). Bei einem Umzug ins Ausland bleibt die App gewohnt,
+   die Dokumente passen sich dem neuen Land an. Alte Rechnungen bleiben unverändert (TT.MM.JJJJ), damit ein
+   Nachdruck Zeichen für Zeichen gleich bleibt. */
+var DS_LAND={US:'us',PH:'us',SE:'iso',JP:'iso',CN:'iso',TW:'iso',HK:'iso',KR:'iso'};
+function datStilLand(l){return (l==='CH'||l==='LI'||l==='DE'||l==='AT')?'de':(DS_LAND[l]||'sl')}
+function datStilGut(w){return w==='de'||w==='sl'||w==='us'||w==='iso'?w:''}
+function datStilFirma(){try{var s=settings();return datStilGut(s.datStil)||datStilLand(landOf(s))}catch(e){return 'de'}}
+function datStilDokFirma(){try{var s=settings();return datStilGut(s.datStilDok)||datStilFirma()}catch(e){return 'de'}}
+function zahlStilDokFirma(){try{var s=settings(),w=s.zahlStilDok;return (w==='a'||w==='b'||w==='c'||w==='d')?w:zahlStilFirma()}catch(e){return zahlStilFirma()}}
+var DSX=null;
+function datStilAktiv(){return DSX||datStilFirma()}
+function fmtDateStil(v,st){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');if(!m)return (v||'');st=st||datStilAktiv();var y=m[1],mo=m[2],d=m[3];
+  return st==='iso'?y+'-'+mo+'-'+d:st==='us'?mo+'/'+d+'/'+y:st==='sl'?d+'/'+mo+'/'+y:d+'.'+mo+'.'+y}
+function datBsp(st){return fmtDateStil('2026-12-28',st)}
+function datSelectHTML(){var ad=isAdmin(),O=[['de','28.12.2026'],['sl','28/12/2026'],['us','12/28/2026'],['iso','2026-12-28']];
+  function sel(feld,cur,lab,hint){return '<label class="fld"><span class="lab">'+lab+'</span><select data-sprw="'+feld+'" class="notr"'+(ad?'':' disabled')+'>'+O.map(function(x){return '<option value="'+x[0]+'"'+(cur===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select><span class="fhint">'+hint+'</span></label>'}
+  return sel('datum',datStilFirma(),'Datum in der App','So steht das Datum auf dem Bildschirm.')+
+         sel('datumdok',datStilDokFirma(),'Datum auf Dokumenten','Auf Rechnungen usw. Nach einem Umzug ins Ausland das Format des neuen Landes.')}
+/* Die bestehende Zahlen-Auswahl um «auf Dokumenten» und um die Datums-Auswahl ergänzen */
+var zahlSelectHTML_v238=zahlSelectHTML;
+zahlSelectHTML=function(){var ad=isAdmin(),O=[['d',"1'234.50"],['a','1,234.50'],['b','1.234,50'],['c','1\u00a0234,50']];
+  function sel(feld,cur,lab,hint){return '<label class="fld"><span class="lab">'+lab+'</span><select data-sprw="'+feld+'" class="notr"'+(ad?'':' disabled')+'>'+O.map(function(x){return '<option value="'+x[0]+'"'+(cur===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select><span class="fhint">'+hint+'</span></label>'}
+  return sel('zahl',zahlStilFirma(),'Zahlen in der App','So stehen Beträge auf dem Bildschirm.')+
+         sel('zahldok',zahlStilDokFirma(),'Zahlen auf Dokumenten','Auf Rechnungen usw. Nach einem Umzug ins Ausland das Format des neuen Landes.')+
+         datSelectHTML()}
+document.addEventListener('change',function(ev){var t=ev.target;if(!t||!t.dataset||!isAdmin())return;var w=t.dataset.sprw;
+  if(w==='datum'){var s=settings();s.datStil=datStilGut(t.value);saveSettings(s);toast('Gespeichert');stay()}
+  else if(w==='datumdok'){var s=settings();s.datStilDok=datStilGut(t.value);saveSettings(s);toast('Gespeichert');stay()}
+  else if(w==='zahldok'){var s=settings();s.zahlStilDok=(t.value==='a'||t.value==='b'||t.value==='c'||t.value==='d')?t.value:'';saveSettings(s);toast('Gespeichert');stay()}});
+/* Daten-, Buchhaltungs-, Steuer- und Bankdateien behalten ein festes Datumsformat (TT.MM.JJJJ wie bisher):
+   Sie gehen an die Treuhand oder in andere Programme und dürfen sich nicht ändern, wenn der Inhaber die Anzeige
+   umstellt. Nur die Dokumente für Kunden (Rechnungen usw.) richten sich nach dem Land. */
+function mitFestdatum(fn){return function(){var q=DSX;DSX='de';try{var r=fn.apply(this,arguments);if(r&&typeof r.then==='function')return r.finally(function(){DSX=q});DSX=q;return r}catch(e){DSX=q;throw e}}}
+try{exportCsv=mitFestdatum(exportCsv)}catch(e){}
+try{exportJson=mitFestdatum(exportJson)}catch(e){}
+try{exportBackup=mitFestdatum(exportBackup)}catch(e){}
+try{steuerExport=mitFestdatum(steuerExport)}catch(e){}
+try{steuerJahrExport=mitFestdatum(steuerJahrExport)}catch(e){}
+try{steuerOffenePosten=mitFestdatum(steuerOffenePosten)}catch(e){}
+try{bilExport=mitFestdatum(bilExport)}catch(e){}
+try{thExport=mitFestdatum(thExport)}catch(e){}
+try{etExport=mitFestdatum(etExport)}catch(e){}
+try{lstExport=mitFestdatum(lstExport)}catch(e){}
+try{umExport=mitFestdatum(umExport)}catch(e){}
+try{umExportHTML=mitFestdatum(umExportHTML)}catch(e){}
+try{umIcsExport=mitFestdatum(umIcsExport)}catch(e){}
+try{sbUblSpeichern=mitFestdatum(sbUblSpeichern)}catch(e){}
+try{mwdDatei=mitFestdatum(mwdDatei)}catch(e){}
+try{markExport=mitFestdatum(markExport)}catch(e){}
+function heicDekodierbar(file){return new Promise(function(res){try{if(window.createImageBitmap){createImageBitmap(file).then(function(b){try{if(b&&b.close)b.close()}catch(e){}res(true)},function(){res(false)});return}}catch(e){}
+  var im=new Image(),u=URL.createObjectURL(file);im.onload=function(){URL.revokeObjectURL(u);res(true)};im.onerror=function(){URL.revokeObjectURL(u);res(false)};im.src=u})}
+var heicZuletzt=0;
+function heicHinweis(){if(Date.now()-heicZuletzt<1800)return;heicZuletzt=Date.now();
+  openDialog('<h2>iPhone-Foto (HEIC)</h2><p>Dieses Foto ist im iPhone-Format HEIC gespeichert. Dieses Gerät kann es nicht öffnen. Auf einem iPhone, iPad, Mac oder Android-Gerät öffnet die App solche Fotos von selbst.</p>'+
+    '<p><b>So bekommst du ein JPG:</b></p>'+
+    '<ol class="hilf"><li>Am einfachsten am iPhone umstellen: Einstellungen, Kamera, Formate, «Maximale Kompatibilität». Neue Fotos sind dann JPG.</li>'+
+    '<li>Oder das Foto per E-Mail oder Nachricht an dich selbst schicken; dabei wird es meist in JPG umgewandelt.</li>'+
+    '<li>Am Windows-PC: das Foto in «Fotos» öffnen und über «Speichern unter» als JPG sichern.</li></ol>'+
+    '<div class="foot"><button class="btn primary" data-act="dlg-close">Verstanden</button></div>',{center:true,wide:true})}
+/* Sicherheitsnetz für alle Foto-Felder (auch die, die nicht über daLesen gehen): nicht lesbares HEIC -> Anleitung */
+document.addEventListener('change',function(ev){var inp=ev.target;if(!inp||inp.tagName!=='INPUT'||inp.type!=='file'||!inp.files||!inp.files.length)return;
+  var fs=Array.prototype.slice.call(inp.files);
+  (async function(){for(var i=0;i<fs.length;i++){var f=fs[i];
+    if(f&&!/^image\/(jpeg|png|gif|webp)$/.test(f.type||'')&&await daHeic(f)&&!(await heicDekodierbar(f))){heicHinweis();return}}})()},true);
+function srvDateiDialog(){
+  openDialog('<h2>Server-Datei erzeugen</h2>'+
+    '<p>Die App erzeugt die Datei für deinen Webspace. Lade sie dort hoch und trage oben die Adresse ein.</p>'+
+    '<label class="fld wide"><span class="lab">Dateiname</span><input id="srvPhpName" value="sync.php" autocapitalize="off" autocomplete="off" spellcheck="false" class="notr"></label>'+
+    '<p class="fhint">Für ein zweites Team auf demselben Webspace einen anderen Namen wählen, zum Beispiel team2.php. Jede Datei hat dann ihre eigenen Daten und ihren eigenen Briefanger, und die Teams stören sich nicht.</p>'+
+    '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" id="srvPhpGo">Herunterladen</button></div>',{center:true});
+  var b=document.getElementById('srvPhpGo');if(b)b.addEventListener('click',srvDateiGo)}
+async function srvDateiGo(){var el=document.getElementById('srvPhpName');
+  var name=String(el&&el.value||'sync.php').trim().replace(/[^A-Za-z0-9_.-]/g,'');
+  if(!/\.php$/i.test(name))name=(name.replace(/\.+$/,'')||'sync')+'.php';
+  if(name.length<5)name='sync.php';
+  var f=srvFelder();if(!f.token||f.token.length<20){f.token=srvNeuerCode();var t2=$('#srvToken');if(t2)t2.value=f.token;srvSpeichern(f)}
+  closeDialog();
+  if(await saveFile(name,SRV_PHP.replace("'__ZUGANG__'","'"+(await srvHash(f.token))+"'"),'text/plain'))
+    toast(uiSatzText('@ gespeichert. Auf den Webspace laden, dann oben die Adresse (\u2026/@) eintragen und «Verbindung testen».',name,name))}
+/* ===== 2.38: Umzug der Firma =====
+   Ein «Muster» ist ein gespeicherter Satz Firmenangaben (Adresse, Land, Währung, Steuer, Bank, Datum/Zahlen).
+   Zieht die Firma um, wird das bisherige Muster gesichert; Aufträge von vor dem Stichtag rechnen und drucken
+   weiter nach dem alten Muster, neue nach dem neuen. Dokumente merken sich ihr Muster beim Erstellen (snap),
+   darum bleiben Nachdrucke gleich. */
+try{if(typeof KINDS==='object'&&KINDS&&!KINDS.muster)KINDS.muster=1}catch(e){}
+function auftragDatum238(a){try{return (a&&a.rechnung&&a.rechnung.datum)||(a&&a.datum)||(a&&a.createdAt?isoOf(a.createdAt):todayISO())}catch(e){return todayISO()}}
+function musterListe(){try{return recs('muster').filter(function(m){return m&&!m.deleted&&m.s}).sort(function(a,b){return String(a.stichtag||'').localeCompare(String(b.stichtag||''))})}catch(e){return []}}
+function musterSettings(id){var m=rec(id);return (m&&m.kind==='muster'&&!m.deleted&&m.s)||null}
+function musterOf(a){if(!a)return null;
+  if(a.muster){if(a.muster==='jetzt')return null;var m=rec(a.muster);if(m&&m.kind==='muster'&&!m.deleted&&m.s)return m}
+  var L=musterListe();if(!L.length)return null;var d=auftragDatum238(a);
+  for(var i=0;i<L.length;i++){if(d < L[i].stichtag)return L[i]}return null}
+var MUSX=null;
+var settingsVorMus=settings;
+settings=function(){if(MUSX){var ms=musterSettings(MUSX);if(ms){var o={},k;for(k in DEFAULT_SETTINGS)o[k]=DEFAULT_SETTINGS[k];for(k in ms)o[k]=ms[k];return o}}return settingsVorMus.apply(this,arguments)};
+var einstWertVorMus=einstWert;
+einstWert=function(k){if(MUSX){var ms=musterSettings(MUSX);if(ms&&(k in ms))return ms[k]}return einstWertVorMus.apply(this,arguments)};
+var CURvorMus=CUR;
+CUR=function(){if(MUSX){var ms=musterSettings(MUSX);if(ms&&ms.waehrung)return ms.waehrung}return CURvorMus.apply(this,arguments)};
+var makeDocVorMus=makeDoc;
+makeDoc=function(a,typ,e,opt){var p=MUSX;try{var m=musterOf(a);MUSX=m?m.id:null;return makeDocVorMus.apply(this,arguments)}finally{MUSX=p}};
+/* Einen Umzug durchführen: aktuelle Angaben als Muster sichern, neue Angaben übernehmen */
+function umzugDurchfuehren(opt){
+  var alt=clone(settingsVorMus());
+  var mu=newRec('muster',{stichtag:opt.stichtag,mode:opt.mode||'auslaufen',auslaufBis:opt.auslaufBis||'',dokAbsender:opt.dokAbsender||'alt',label:opt.label||'',s:alt,erstelltAm:todayISO()});
+  touch(mu,{now:true,meta:true});
+  var s=settingsVorMus();if(opt.neu)for(var k in opt.neu)s[k]=opt.neu[k];s.musterStichtag=opt.stichtag;saveSettings(s);
+  try{CURC.v=null;ZSC.v=null;W_FD={}}catch(e){}
+  return mu}
+/* Für die Anzeige eines bestimmten Auftrags das richtige Muster einschalten (Wert von fn zurückgeben) */
+function mitMuster(a,fn){var p=MUSX;try{var m=musterOf(a);MUSX=m?m.id:null;return fn()}finally{MUSX=p}}
+function musterCur(a){try{var m=musterOf(a);return (m&&m.s&&m.s.waehrung)||CURvorMus()}catch(e){return CURvorMus()}}
+/* ===== 2.38: Umzug – Oberfläche (Admin › Umzug) ===== */
+function uzCountrySelect(id,val){var dn;try{dn=new Intl.DisplayNames([(typeof uiLang==='function'?uiLang():'de')],{type:'region'})}catch(e){}
+  var L=TEL_CC.map(function(x){var nm=x[0];try{if(dn)nm=dn.of(x[0])}catch(e){}return [x[0],nm||x[0]]}).sort(function(a,b){return a[0]==='CH'?-1:b[0]==='CH'?1:a[1].localeCompare(b[1])});
+  try{L.push([LAND_X,landXName((typeof uiLang==='function'?uiLang():'de'))])}catch(e){}
+  return '<select id="'+id+'" class="notr">'+L.map(function(x){return '<option value="'+esc(x[0])+'"'+(x[0]===val?' selected':'')+'>'+esc(x[1])+' ('+esc(x[0])+')</option>'}).join('')+'</select>'}
+function uzCurSelect(id,val){return '<select id="'+id+'" class="notr">'+APP_CURS.map(function(c){return '<option value="'+c[0]+'"'+(c[0]===val?' selected':'')+'>'+esc(c[0]+' \u2013 '+c[1])+'</option>'}).join('')+'</select>'}
+function offeneImMuster(m){try{return recs('auftrag').filter(function(a){if(!a||a.deleted||!a.rechnung)return false;var mm=musterOf(a);return mm&&mm.id===m.id&&!reBezahlt(a.rechnung)}).length}catch(e){return 0}}
+function umzugUntertitel(){var L=musterListe();return L.length?(L.length===1?'1 früheres Muster':L.length+' frühere Muster'):'Adresse, Land, Währung wechseln'}
+function umzugCardHTML(){var L=musterListe(),s=settingsVorMus();
+  var h='<div class="card"><h2>Umzug der Firma</h2>'+
+    '<p class="hint">Zieht die Firma um oder wechselt Land und Währung, bleiben alte Aufträge nach dem bisherigen Muster abrechenbar \u2013 auch steuerlich. Neue Aufträge laufen nach dem neuen Muster. Dokumente behalten ihre Angaben, Nachdrucke bleiben gleich.</p>'+
+    '<div class="falt"><h2>Jetziges Muster</h2><div class="fcont"><div class="mini notr"><b>'+esc(s.firma||'')+'</b><br>'+esc(s.adresse||'')+'<br>'+esc(s.land||'CH')+' \u00b7 '+esc(s.waehrung||'CHF')+' \u00b7 '+esc(String(s.mwst))+'% MWST</div></div></div>';
+  if(L.length){h+='<h3 style="margin:14px 0 6px">Frühere Muster</h3>';
+    L.slice().reverse().forEach(function(m){var o=offeneImMuster(m);
+      h+='<div class="falt"><h2 class="notr">'+esc(m.label||('bis '+fmtDate(m.stichtag)))+'</h2><div class="fcont"><div class="mini"><span class="notr"><b>'+esc(m.s.firma||'')+'</b> \u00b7 '+esc(m.s.waehrung||'')+' \u00b7 bis '+esc(fmtDate(m.stichtag))+(m.mode==='behalten'?'':(m.auslaufBis?' \u00b7 ':''))+'</span>'+(m.mode==='behalten'?' \u2013 wird behalten':(m.auslaufBis?'auslaufen bis <span class="notr">'+esc(fmtDate(m.auslaufBis))+'</span>':''))+
+        '<br><span class="notr">'+o+'</span> offene Aufträge in diesem Muster</div></div></div>'});}
+  if(L.length)h+='<p class="hint" style="margin-top:10px">Auf dem Bildschirm kann bei alten Aufträgen die neue Währung erscheinen. Auf den Rechnungen, Mahnungen und Gutschriften steht immer die richtige (alte) Währung.</p>';
+  h+='<div class="actions" style="margin-top:14px"><button type="button" class="btn primary" data-act="umzug-start">'+(L.length?'Weiterer Umzug':'Umzug starten')+'</button></div></div>';
+  return h}
+function umzugAssistent(){var s=settingsVorMus();
+  var h='<h2>Umzug der Firma</h2><p>Fülle nur aus, was sich ändert \u2013 der Rest bleibt wie bisher. Aufträge von vor dem Stichtag rechnen und drucken weiter nach dem bisherigen Muster.</p>'+
+    '<label class="fld"><span class="lab">Ab wann gilt das Neue? (Stichtag)</span><input type="date" id="uzStich" value="'+esc(todayISO())+'"></label>'+
+    '<h3 style="margin:14px 0 4px">Neue Angaben</h3>'+
+    '<label class="fld"><span class="lab">Land</span>'+uzCountrySelect('uzLand',s.land||'CH')+'</label>'+
+    '<label class="fld"><span class="lab">Währung</span>'+uzCurSelect('uzCur',s.waehrung||'CHF')+'</label>'+
+    '<label class="fld"><span class="lab">Firma</span><input id="uzFirma" class="notr" value="'+esc(s.firma||'')+'"></label>'+
+    '<label class="fld"><span class="lab">Adresse</span><input id="uzAdr" class="notr" value="'+esc(s.adresse||'')+'"></label>'+
+    '<label class="fld"><span class="lab">MWST / Steuersatz (%)</span><input id="uzMwst" inputmode="decimal" class="notr" value="'+esc(String(s.mwst))+'"></label>'+
+    '<label class="fld"><span class="lab">IBAN / Konto</span><input id="uzIban" class="notr" value="'+esc(s.iban||'')+'"></label>'+
+    '<label class="fld"><span class="lab">UID / Steuernummer</span><input id="uzUid" class="notr" value="'+esc(s.uid||'')+'"></label>'+
+    '<h3 style="margin:14px 0 4px">Bisheriges Muster</h3>'+
+    '<label class="kechk"><input type="radio" name="uzMode" value="auslaufen" checked> <span>Auslaufen lassen \u2013 nur noch für die alten Aufträge</span></label>'+
+    '<label class="fld" id="uzBisWrap" style="margin:4px 0 10px"><span class="lab">bis (leer = ohne Frist)</span><input type="date" id="uzBis"></label>'+
+    '<label class="kechk"><input type="radio" name="uzMode" value="behalten"> <span>Behalten \u2013 auch für neue Aufträge im alten Land</span></label>'+
+    '<div id="uzBeh" style="display:none;margin:4px 0 0"><label class="fld"><span class="lab">Absender auf Dokumenten des alten Musters</span><select id="uzAbs"><option value="alt">Alte Adresse (z. B. Zweigstelle)</option><option value="neu">Neue Adresse</option></select></label></div>'+
+    '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button type="button" class="btn primary" id="uzGo">Umzug speichern</button></div>';
+  openDialog(h,{wide:true});
+  function sync(){var mode=(document.querySelector('input[name=uzMode]:checked')||{}).value,bw=document.getElementById('uzBisWrap'),be=document.getElementById('uzBeh');
+    if(bw)bw.style.display=(mode==='auslaufen')?'':'none';if(be)be.style.display=(mode==='behalten')?'':'none'}
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=uzMode]'),function(r){r.addEventListener('change',sync)});sync();
+  var g=document.getElementById('uzGo');if(g)g.addEventListener('click',umzugSpeichern)}
+function umzugSpeichern(){function v(id){var e=document.getElementById(id);return e?String(e.value||'').trim():''}
+  var stich=v('uzStich');if(!stich){toast('Bitte einen Stichtag wählen.');return}
+  var s0=settingsVorMus();
+  if(stich<=(s0.musterStichtag||'')){toast('Der Stichtag muss nach dem letzten Umzug liegen.');return}
+  var mode=(document.querySelector('input[name=uzMode]:checked')||{}).value||'auslaufen';
+  var neu={land:v('uzLand')||s0.land,waehrung:v('uzCur')||s0.waehrung,firma:v('uzFirma'),adresse:v('uzAdr'),iban:v('uzIban'),uid:v('uzUid')};
+  var mw=num(v('uzMwst'));if(isFinite(mw)&&mw>=0)neu.mwst=mw;
+  var label=(s0.firma||'')+' \u00b7 '+(s0.waehrung||'CHF')+' (bis '+fmtDate(stich)+')';
+  var opt={stichtag:stich,mode:mode,auslaufBis:(mode==='auslaufen'?v('uzBis'):''),dokAbsender:(mode==='behalten'?(v('uzAbs')||'alt'):'alt'),label:label,neu:neu};
+  confirmDialog('Umzug speichern?',uiSatz('Ab @ gelten die neuen Angaben (@, @). Alte Aufträge bleiben beim bisherigen Muster (@).',fmtDate(stich),esc(neu.firma||''),esc(neu.waehrung),esc(s0.waehrung||'CHF')),'Umzug speichern',function(){
+    try{umzugDurchfuehren(opt)}catch(e){toast('Umzug nicht möglich.');return}
+    toast('Umzug gespeichert.');closeDialog();try{admNav('fin','umzug',false)}catch(e){}stay()})}
+document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="umzug-start"]');if(!b)return;if(!isAdmin()){toast('Nur das Admin-Gerät kann einen Umzug eintragen.');return}umzugAssistent()},false);
+
 function folgeKenn(art,quelle){var q=art+'|'+quelle;return 'fx'+art+nrHash(q,7)+nrHash(q,11)}
 function folgeFest(art,quelle){var id=folgeKenn(art,quelle);return !quelle||Store.cases.has(id)?newId():id}
 function egFolgeId(art,r){var id=('f'+art+'e'+String(r&&r.id||'').replace(/^fe?/,'')).replace(/[^\w-]/g,'').slice(0,60);return !r||!r.id||Store.cases.has(id)?newId():id}

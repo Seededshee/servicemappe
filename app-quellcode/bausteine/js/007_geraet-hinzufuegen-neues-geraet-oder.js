@@ -353,7 +353,7 @@ async function afterUnlock(){
   try{if(await WD.check(false)){await lockApp('Dieses Gerät wurde wegen fehlendem Abgleich zurückgesetzt.');return}}catch(e){}
   S.view='home';S.tab=startReiter();S.stack=[];histInit();render();try{WD.renderWarn()}catch(e){}
   if(mig)toast(mig+(mig===1?' bisheriger Fall wurde':' bisherige Fälle wurden')+' in Kunden, Aufträge und Servicegänge übernommen.');
-  if(bad.length)toast(bad.length+' Einträge konnten nicht entschlüsselt werden.');
+  if(bad.length)kaputtHinweis(bad.length);
   try{backupReminder()}catch(e){}
   try{Compat.boot()}catch(e){}
   setTimeout(function(){exbCheck(true)},3500);

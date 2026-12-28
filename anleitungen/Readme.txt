@@ -1,4 +1,4 @@
-DAVID’S APP 2.37.1 – LIES MICH ZUERST
+DAVID’S APP 2.38.0 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -24,6 +24,26 @@ Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.38.0: UMZUG DER FIRMA, ZWEITES TEAM
+- Umzug der Firma: Zieht die Firma um oder wechselt Land
+  und Waehrung, bleiben alte Auftraege nach dem bisherigen
+  Muster abrechenbar - auch steuerlich. Admin > Umzug:
+  Stichtag setzen, Neues eintragen. Alte Auftraege rechnen
+  und drucken weiter wie vorher, neue nach dem neuen Muster.
+- Server-Datei mit eigenem Namen: Unter Server erzeugt die
+  App die Datei fuer den Webspace, Name waehlbar. So laufen
+  zwei Teams auf einem Webhost getrennt (team1.php,
+  team2.php), jedes mit eigenen Daten.
+- Datum und Zahlen getrennt: wie in der App (gewohnt) und
+  wie auf Dokumenten (fuer das Land).
+- iPhone-Fotos (HEIC): Mac und Android oeffnen sie selbst;
+  sonst sagt die App, wie man ein JPG bekommt.
+- Rueckgaengig nach dem Loeschen: 12 Sekunden Zeit.
+- Bank-Auszug von Hand zuordnen; auch CSV wird gelesen.
+- Hinweis, wenn die Uhr des Geraets falsch geht.
+- Querformat am Handy und groessere Knoepfe. Neues Logo.
+- Einfach darueber installieren, die Daten bleiben.
 
 NEU IN 2.37.1: GROSSE BETRÄGE AM HANDY, WENIGER AKKU
   Worum es    Keine neuen Funktionen. Behoben sind Fehler aus

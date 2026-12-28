@@ -17,9 +17,9 @@ async function kImportRead(file){
   KIMP={rows:null,headers:null,map:null,file:file.name};
   var nm=file.name.toLowerCase();
   try{
-    if(/\.vcf$/.test(nm)){var rows=vcardParse(await file.text());if(!rows.length)throw 0;KIMP.rows=rows;KIMP.headers=null;kImportVcardConfirm(rows);return}
+    if(/\.vcf$/.test(nm)){var rows=vcardParse(sbDecode(new Uint8Array(await file.arrayBuffer())));if(!rows.length)throw 0;KIMP.rows=rows;KIMP.headers=null;kImportVcardConfirm(rows);return}
     if(/\.xlsx?$/.test(nm)){var aoa=await xlsxReadFirstSheet(await file.arrayBuffer());if(aoa&&aoa.length){kImportTable(aoa);return}toast('Diese Excel-Datei liess sich nicht lesen. Bitte in Excel über „Speichern unter“ als CSV speichern und die CSV-Datei wählen.');return}
-    var txt=await file.text();kImportTable(csvParse(txt));
+    var txt=sbDecode(new Uint8Array(await file.arrayBuffer()));kImportTable(csvParse(txt));
   }catch(e){toast('Die Datei liess sich nicht lesen.')}
 }
 /* Minimaler Excel-Leser: erste Tabelle aus einer .xlsx (ZIP mit XML). Nur zum Import von Kundenlisten. */

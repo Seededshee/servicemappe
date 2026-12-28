@@ -354,7 +354,7 @@ function zahlParse(xml){
 function zahlCardHTML(){
   var Z=ZAHL,h='<div class="card"><h2>Zahlungseingänge abgleichen</h2>'+
     '<p class="hint" style="margin:0 0 10px">Bankdatei hochladen, die Zahlungen werden zugeordnet.'+qh('Bankdatei hochladen (camt.053 oder camt.054). Zuordnung über QR- oder RF-Referenz, sonst über die Rechnungsnummer. Nur genau Passendes gilt als bezahlt, der Rest bleibt zur Prüfung.')+'</p>'+
-    '<input type="file" id="zahlFile" accept=".xml,text/xml,application/xml" hidden>'+
+    '<input type="file" id="zahlFile" accept=".xml,.csv,.txt,.zip,text/xml,application/xml,text/csv,text/plain,application/zip" hidden>'+
     '<div class="actions"><button class="btn" data-act="zahl-file">'+I.sync+'Bankdatei wählen</button>'+(Z?'<button class="btn ghost" data-act="zahl-clear">Verwerfen</button>':'')+'</div>';
   if(Z&&Z.fehler)return h+'<p class="hint" style="color:var(--warn);margin:10px 0 0">'+esc(Z.fehler)+'</p></div>';
   if(Z&&Z.res){var pass=Z.res.filter(function(r){return r.status==='passt'}),sum=0;pass.forEach(function(r){sum=r2(sum+r.e.betrag)});

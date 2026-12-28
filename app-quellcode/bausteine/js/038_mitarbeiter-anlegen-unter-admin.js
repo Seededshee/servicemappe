@@ -130,8 +130,7 @@ document.addEventListener('click',async function(ev){var b=ev.target&&ev.target.
   if(act==='srv-jetzt'){b.disabled=true;await srvAbgleich(false);return}
   if(!isAdmin())return;var f=srvFelder();
   if(act==='srv-code'){var t=$('#srvToken');if(t){if(t.value&&!window.confirm('Neuen Zugangscode erzeugen? Danach muss auch sync.php auf dem Server neu hochgeladen werden.'))return;t.value=srvNeuerCode()}return}
-  if(act==='srv-php'){if(!f.token||f.token.length<20){f.token=srvNeuerCode();var t2=$('#srvToken');if(t2)t2.value=f.token}if(!srvSpeichern(f))return;
-    if(await saveFile('sync.php',SRV_PHP.replace("'__ZUGANG__'","'"+(await srvHash(f.token))+"'"),'text/plain'))toast('sync.php gespeichert. Auf den Webspace laden (die alte ersetzen), dann «Verbindung testen».');return}
+  if(act==='srv-php'){if(!srvSpeichern(f))return;srvDateiDialog();return}
   if(act==='srv-save'){if(srvSpeichern(f)){toast('Gespeichert');var k=$('#srvCard');if(k){var d=document.createElement('div');d.innerHTML=srvKarteHTML();k.replaceWith(d.firstChild)}}return}
   if(act==='srv-test'){if(!f.url||!f.token){toast('Bitte Adresse und Zugangscode eintragen.');return}if(!srvUrlOk(f.url)){toast('Die Adresse muss mit https:// beginnen.');return}
     b.disabled=true;try{var j=await (await srvFetch('a=ping',{timeout:20000},f)).json();toast(j&&j.ok?'Verbindung in Ordnung.':'Unerwartete Antwort vom Server.')}catch(e){toast(srvFehlerText(String(e&&e.message||e)))}b.disabled=false}});

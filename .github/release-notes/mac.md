@@ -1,3 +1,17 @@
+## Neu in 2.38.0: Umzug der Firma, zweites Team, Datum und Zahlen nach Wunsch
+Diese Version bringt den Umzug der Firma, eine Server-Datei mit eigenem Namen und mehrere Verbesserungen aus neuen Arten von Tests.
+- **Umzug der Firma:** Zieht die Firma um oder wechselt Land und Währung, bleiben alte Aufträge nach dem bisherigen Muster abrechenbar – auch steuerlich. Unter Admin › Umzug setzt der Inhaber einen Stichtag und trägt ein, was neu ist (Adresse, Land, Währung, Steuer, Bank). Aufträge von vor dem Stichtag rechnen und drucken weiter wie vorher (Rechnungen, Nachdrucke, Mahnungen), neue laufen nach dem neuen Muster. Das bisherige Muster lässt sich auslaufen lassen oder behalten (für Aufträge im alten Land). Kunden, Aufträge und Nummern laufen ohne Bruch weiter.
+- **Server-Datei mit eigenem Namen:** Unter «Server» erzeugt die App die Datei für den Webspace, mit wählbarem Namen. So laufen zwei Teams auf einem Webhost getrennt: `team1.php` und `team2.php` haben jedes eigene Daten und einen eigenen Briefanger.
+- **Datum und Zahlen getrennt:** Datum und Zahlen lassen sich getrennt wählen – wie sie in der App stehen (gewohnt) und wie sie auf Dokumenten stehen (für das Land). Nach einem Umzug ins Ausland bleibt die App gewohnt, die Rechnungen passen sich dem neuen Land an. Dateien für Buchhaltung und Steuer bleiben unverändert.
+- **iPhone-Fotos (HEIC):** Mac und Android öffnen iPhone-Fotos von selbst. Kann ein Gerät (oft der Windows-PC) ein HEIC-Foto nicht öffnen, steht jetzt eine klare Anleitung, wie man ein JPG bekommt, statt nur «Bild nicht lesbar».
+- **Rückgängig nach dem Löschen:** Nach dem Bestätigen läuft 12 Sekunden ein Rad. So lange lässt sich das Löschen rückgängig machen; erst danach wird wirklich gelöscht.
+- **Bank-Auszug von Hand zuordnen:** Erkennt die App die Spalten eines Bank-Auszugs nicht, zeigt sie sie an, und man wählt, wo Datum und Betrag stehen. Die Zuordnung merkt sich das Gerät. «Zahlungseingänge abgleichen» nimmt jetzt auch CSV-Dateien.
+- **Uhr prüfen:** Geht die Uhr des Geräts falsch, warnt die App, damit das Datum auf Rechnungen und Terminen stimmt.
+- **Querformat und Knöpfe:** Am Handy im Querformat bleibt mehr Platz für den Inhalt. Kleine Knöpfe sind leichter zu treffen.
+- **Klarere Meldungen:** Beschädigte Einträge im Gerätespeicher und ein beschädigtes Backup werden jetzt klar erklärt.
+- **Neues Logo:** David’s APP hat ein neues Zeichen – die Mappe mit Herz, dazu der Stern mit Schweif.
+- Einfach darüber installieren, die Daten bleiben. Die sync.php von 2.35.0 passt weiterhin. Bitte wieder alle Geräte aktualisieren.
+
 ## Neu in 2.37.1: Grosse Beträge am Handy, weniger Akku
 Diese Version bringt keine neuen Funktionen. Sie behebt Fehler aus einer weiteren Runde mit neuen Arten von Tests: Millionen-Beträge, doppeltes Antippen, Eintrag inzwischen gelöscht, alte und neue Version gemischt, halb angekommene Dateien, lange Sitzungen.
 - **Grosse Beträge am Handy:** In der Rechnung hatte der Betrag einer Zeile am Handy nur wenig Platz. Ab etwa 10'000.00 (auf kleinen Handys schon ab 1'000.00) und erst recht in Naira oder Uganda-Schilling (2,220,006.00) war er abgeschnitten, und die Zeile liess sich seitlich schieben. Jetzt bekommt ein Betrag, der keinen Platz hat, eine eigene Zeile.
