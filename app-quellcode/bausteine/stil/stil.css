@@ -2218,7 +2218,7 @@ input:placeholder-shown{text-overflow:ellipsis}
   .mini.pos.p4 td.amt{align-self:auto;padding:0;text-align:end}
   .mini.pos tr.pos-sub{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
   .mini.pos tr.pos-sub td:first-child{text-align:start!important}
-  .mini.pos tr.pos-sub td.amt{align-self:auto;padding:0;text-align:end}
+  .mini.pos tr.pos-sub td.amt{align-self:auto;padding:0;text-align:end} @media (max-width:700px){.mini.pos tr.btlang td.amt{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:4px;text-align:end}.mini.pos tr.btlang td.amt[data-l]::before{margin-bottom:0;font-weight:400}} @container (max-width:860px){.mini.pos.p7 :where(tr.btlang:not(.pos-sub):not(.pos-grp)) td.amt{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 0 4px}.mini.pos.p7 :where(tr.btlang:not(.pos-sub):not(.pos-grp)) td:nth-child(2){grid-column:1/-1}}
   .mini.pos tr.pos-grp{display:block}
 }
 /* Verwaltung: eine einzelne Karte nutzt die ganze Breite */

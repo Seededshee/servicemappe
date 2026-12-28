@@ -118,13 +118,13 @@ lockUpdateHTML=function(hasAcc){
 updPick=async function(kind,inp){
   var f=inp.files&&inp.files[0],info=$('#updBkInfo'),err=$('#updErr');
   if(err)err.textContent='';UPD.rc=null;UPD.ex=null;if(info)info.innerHTML='';if(!f){updFeld();return}
-  var d=null;try{d=JSON.parse(await bkText(f))}catch(e){d=null}
+  var d=null,kap=0;try{d=JSON.parse(await bkText(f))}catch(e){d=null;try{kap=/^\s*\{"app":"servicemappe"/.test(await f.slice(0,80).text())?1:0}catch(e2){}}
   BK.datei=d&&BK.ab.has(f)?{f:f,soll:d.dateien}:null;
   var nein=function(t){if(err)err.textContent=t;inp.value='';updFeld()};
   if(kombiLesen(d)&&(d.notfall||(d.nfcode&&d.bak))){UPD.rc={data:d.notfall||null,nc:d.notfall?null:d,name:f.name,kombi:true};
     if(info)info.innerHTML='<span class="updok">✓ Gewählt: '+esc(f.name)+' (enthält alles)</span>';updFeld();return}
   if(kombiLesen(d)){nein('Dieses Backup hat keinen Notfall-Teil. Es lässt sich nur auf einem Gerät des Teams einlesen (Admin › Daten & Archiv › «Backup einpflegen»).');return}
-  nein(altSicherung(d)?ALT_NEIN:'Diese Datei ist kein Backup dieser App.')};
+  nein(kap?'Die Datei ist beschädigt. Bitte ein anderes Backup nehmen.':altSicherung(d)?ALT_NEIN:'Diese Datei ist kein Backup dieser App.')};
 var updGoV226=updGo;
 updGo=async function(){if(!(UPD.rc&&UPD.rc.nc))return updGoV226.apply(this,arguments);
   var err=$('#updErr'),btn=$('#lockBtn'),v=String(($('#updRc')||{}).value||'').toUpperCase().replace(/[^A-Z0-9]/g,''),anderes=!(($('#updSelf')||{}).checked),payload=null;

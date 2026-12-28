@@ -154,7 +154,10 @@ async def backup(neu):
         await g.pg.wait_for_timeout(500)
     datei = [z for n, z in g.dateien.items() if n.startswith('Backup_')]; soll(bool(datei), 'Die Backup-Datei ist da'); roh = open(datei[0], encoding='utf-8').read()
     soll(g.code not in roh and 'Muster Service' not in roh, 'Weder Code noch Daten stehen lesbar in der Datei'); code = g.code; await g.aus()
-    h = await neu(); await h.tippe('[data-act="add-used"]'); await h.pg.set_input_files('#updBk', datei[0]); await h.pg.wait_for_timeout(600)
+    h = await neu(); await h.tippe('[data-act="add-used"]')
+    halb = datei[0] + '.halb.json'; open(halb, 'wb').write(open(datei[0], 'rb').read()[:os.path.getsize(datei[0]) // 2]); await h.pg.set_input_files('#updBk', halb); await h.pg.wait_for_timeout(900)
+    soll('beschädigt' in await h.js("(document.querySelector('#updErr')||{}).innerText||''"), 'Ein nur halb angekommenes Backup wird als beschädigt gemeldet (nicht als fremde Datei)')
+    await h.pg.set_input_files('#updBk', datei[0]); await h.pg.wait_for_timeout(600)
     await h.pg.fill('#updRc', 'ABCD-EFGH-JKLM-NPQR-STUV'); await h.tippe('[data-act="upd-go"]'); await h.warte("/passt nicht/.test((document.querySelector('#updErr')||{}).innerText||'')"); soll(True, 'Ein falscher Code öffnet nichts')
     await h.pg.fill('#updRc', code); await h.tippe('[data-act="upd-go"]'); await h.warte("/Backup eingespielt/.test(document.body.innerText)"); await h.anmelden(); soll(await h.js(STAND) == ist, 'Auf dem neuen Gerät ist alles da: %d Kunden, %d Aufträge, %d Rechnungen' % (ist['kunden'], ist['auftraege'], len(ist['rechnungen'])))
 
@@ -978,7 +981,51 @@ async def landesart(neu):
     soll(not h.fehler, 'keine Programmfehler %s' % h.fehler[:2])
 
 
-PRUEFUNGEN = [namen, rechnung, briefe, mahnungen, doppelt, allein, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, viel_auf_einmal, zusammenfuehren, kunde_loeschen, geld_abschluss, ausland, landesart, sicher_speichern, zweite_kopie, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, betraege, fremde_namen, mwst_datei, boese_eingaben]
+async def haerte(neu):
+    'Grosse Beträge am Handy, Ruhe im Hintergrund (Akku), Eintrag inzwischen gelöscht, Datei nur halb angekommen, Felder mit Namen'
+    # 1. Der Betrag einer Zeile hat am Handy immer Platz (auch Millionen in Naira), nichts muss seitlich geschoben werden
+    for br in (360, 320):
+        h = await neu(breite=br); await h.firma_gruenden()
+        ids = await h.js("""()=>{var k=newRec('kunde',{anrede:'Herr',vorname:'O',nachname:'Adebayo',ort:'Ikeja'});touch(k,{now:true});var mk=function(nr,P,M){var au=newRec('auftrag',{nr:nr,kundeId:k.id,art:'installation',status:'abgeschlossen',docs:[],rechnung:{nr:'R-'+nr,datum:todayISO(),status:'entwurf',positionen:[{text:'Gerät',menge:M,einheit:'Stk.',preis:P,mw:'exkl'},{text:'Arbeit',menge:2.5,einheit:'h',preis:120,mw:'leist'}],zahlungen:[]}});touch(au,{now:true});return au.id};
+          return [mk('7001',48,1),mk('7002',12500,1),mk('7003',185000.5,12),mk('7004',12500000.75,12)]}""")
+        bad = []; lang = []
+        for i in ids:
+            await h.js("i=>{closeDialog();go('auftrag',{id:i,asec:'rech'})}", i); await h.pg.wait_for_timeout(900)
+            z = await h.js("""()=>{var w=document.querySelector('#app .tablewrap .mini.pos.p7').closest('.tablewrap'),A=[].slice.call(w.querySelectorAll('td.amt'));return {ueber:w.scrollWidth>w.clientWidth+1,eng:A.filter(function(x){return x.scrollWidth>x.clientWidth+1}).map(function(x){return x.textContent}),lang:A.filter(function(x){return x.parentNode.classList.contains('btlang')}).length}}""")
+            if z['ueber'] or z['eng']: bad.append(z)
+            lang.append(z['lang'])
+        soll(not bad and lang[0] == 0 and lang[3] >= 1, 'Breite %d: Der Betrag jeder Zeile ist ganz sichtbar; kleine Beträge bleiben in der Zeile, grosse bekommen eine eigene %s %s' % (br, lang, bad[:1]))
+        soll(not h.fehler, 'keine Programmfehler %s' % h.fehler[:2])
+    # 2. Ruhe: Solange Briefanger nicht zu sehen ist, läuft darin nichts, das den Rechner beschäftigt
+    g = await neu(); await g.firma_gruenden()
+    for _ in range(30):
+        if await g.js("()=>!!(typeof FBX!=='undefined'&&FBX.frame&&FBX.frame.contentDocument&&FBX.frame.contentDocument.body&&FBX.frame.contentDocument.body.children.length)"): break
+        await g.pg.wait_for_timeout(500)
+    await g.pg.wait_for_timeout(5500)
+    L = "()=>{try{var d=FBX.frame.contentDocument;return d.getAnimations().filter(function(a){return a.playState==='running'}).length}catch(e){return -1}}"
+    r0 = await g.js(L); await g.js("()=>navTo('msg')"); await g.pg.wait_for_timeout(1200); r1 = await g.js(L); await g.js("()=>navTo('dash')"); await g.pg.wait_for_timeout(5000); r2 = await g.js(L)
+    soll(r0 == 0 and r2 == 0 and r1 >= 0, 'Briefanger im Hintergrund ruht (laufende Bewegungen: unsichtbar %s, sichtbar %s, wieder unsichtbar %s)' % (r0, r1, r2))
+    # 3. Kontakt und Spese werden gelöscht, während ihr Fenster offen ist: «Speichern» geht trotzdem
+    z = await g.js("""async()=>{var o={},w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};var kt=newRec('kontakt',{firma:'Lieferant AG',name:'Frau Test',rolle:'',email:'',tel:'031 111 11 11',notiz:''});touch(kt,{now:true});
+      var sp=newRec('spese',{userId:'u-fremd',userName:'Petra',datum:todayISO(),monat:todayISO().slice(0,7),kategorie:'material',betrag:12.5,auftragNr:'',text:'Kabel',fotos:[]});touch(sp,{now:true});
+      navTo('kontakte');await w(400);document.querySelector('[data-act="kt-edit"][data-id="'+kt.id+'"]').click();await w(400);delRec(kt);document.querySelector('#ktNotiz').value='geändert';document.querySelector('#scrim .btn.primary').click();await w(500);
+      o.kt=[recs('kontakt').length,recs('kontakt').map(function(x){return x.notiz}).join(),!!document.querySelector('#scrim')];
+      navTo('spesen');await w(400);speseDialog(sp);await w(400);delRec(sp);document.querySelector('#spText').value='Kabel 5 m';document.querySelector('#scrim .btn.primary').click();await w(500);
+      o.sp=recs('spese').map(function(x){return [x.text,x.userName,x.betrag]});o.dlg=!!document.querySelector('#scrim');return o}""")
+    soll(z['kt'] == [1, 'geändert', False] and z['sp'] == [['Kabel 5 m', 'Petra', 12.5]] and not z['dlg'], 'Kontakt und Spese inzwischen gelöscht: «Speichern» behält, was im Fenster steht (ohne Programmfehler) %s %s' % (z['kt'], z['sp']))
+    # 4. Datei nur halb angekommen: klare Meldung statt «Browser zu alt»
+    roh = open(APP, encoding='utf-8').read()
+    z = await g.js("""async()=>{var o={da:!!window.__smEnde,vor:!!document.querySelector('#startHinweis')};window.__smEnde=0;window.dispatchEvent(new Event('load'));await new Promise(function(r){setTimeout(r,200)});var u=document.querySelector('#startHinweis');o.txt=u?u.textContent:'';if(u)u.remove();window.__smEnde=1;return o}""")
+    soll(roh.rstrip().endswith('<script>window.__smEnde=1</script>\n</body>\n</html>') and z['da'] and not z['vor'] and 'Datei unvollständig' in z['txt'] and 'did not arrive completely' in z['txt'], 'Vollständige Datei: keine Meldung. Fehlt das Ende der Datei, steht «Datei unvollständig» da')
+    # 5. Felder haben einen Namen (Vorleseprogramme)
+    await g.beispiele(); aid = await g.js("()=>recs('auftrag').filter(function(x){return x.rechnung})[0].id")
+    await g.js("i=>{closeDialog();go('auftrag',{id:i,asec:'rech'})}", aid); await g.pg.wait_for_timeout(900)
+    z = await g.js("""()=>[].slice.call(document.querySelectorAll('#app input:not([type=hidden]),#app select,#app textarea')).filter(function(e){var l=e.closest('label');return !((l&&l.textContent.trim())||e.getAttribute('aria-label')||e.getAttribute('title')||e.getAttribute('placeholder')||(e.closest('td[data-l]')&&e.closest('td[data-l]').getAttribute('data-l')))}).map(function(e){return e.id||JSON.stringify(e.dataset)})""")
+    soll(not z, 'Rechnung: jedes Feld hat einen Namen %s' % z[:4])
+    soll(not g.fehler, 'keine Programmfehler %s' % g.fehler[:2])
+
+
+PRUEFUNGEN = [namen, rechnung, briefe, mahnungen, doppelt, allein, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, viel_auf_einmal, zusammenfuehren, kunde_loeschen, geld_abschluss, ausland, landesart, haerte, sicher_speichern, zweite_kopie, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, betraege, fremde_namen, mwst_datei, boese_eingaben]
 async def main():
     schlecht, t0 = [], time.time(); shutil.rmtree(BILDER, ignore_errors=True); print('Geprüft wird', APP, '\n')
     async with async_playwright() as p:

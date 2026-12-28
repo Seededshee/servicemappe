@@ -1,4 +1,4 @@
-DAVID’S APP 2.37.0 – LIES MICH ZUERST
+DAVID’S APP 2.37.1 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -24,6 +24,26 @@ Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.37.1: GROSSE BETRÄGE AM HANDY, WENIGER AKKU
+  Worum es    Keine neuen Funktionen. Behoben sind Fehler aus
+  geht        einer Runde mit neuen Arten von Tests.
+  Grosse      In der Rechnung war der Betrag einer Zeile am
+  Beträge     Handy ab etwa 10'000.00 abgeschnitten, in Naira
+              oder Schilling fast immer. Jetzt bekommt er eine
+              eigene Zeile, wenn der Platz nicht reicht.
+  Akku        Eine Zier-Bewegung von Briefanger lief im
+              Hintergrund immer weiter. Jetzt ruht sie, solange
+              Briefanger nicht offen ist.
+  Gelöschter  War das Fenster eines Kontakts oder einer Spese
+  Eintrag     offen und löschte ein anderes Gerät den Eintrag,
+              ging «Speichern» nicht. Jetzt bleibt gespeichert,
+              was im Fenster steht.
+  Halbe       Kam die App-Datei oder ein Backup nur halb an,
+  Datei       war die Meldung irreführend. Jetzt steht klar da:
+              «Datei unvollständig» oder «beschädigt».
+  Update      Darüber installieren, die Daten bleiben. Die
+              sync.php von 2.35.0 passt weiterhin.
 
 NEU IN 2.37.0: ANDERE LÄNDER, SCHNELLERER START
   Worum es    Die App passt für noch mehr Länder, startet auf

@@ -47,7 +47,7 @@ function kontaktDialog(c){var neu=!c;c=c||{};
 function kontaktSave(id){var f=$('#ktFirma').value.trim(),n=$('#ktName').value.trim(),m=$('#ktMail').value.trim();
   if(!f&&!n){$('#ktErr').textContent='Bitte Firma oder Name eintragen.';return}if(m&&!validEmail(m)){$('#ktErr').textContent='Die E-Mail-Adresse ist ungültig.';return}
   var d={firma:f,name:n,rolle:$('#ktRolle').value,email:m,tel:$('#ktTel').value.trim(),notiz:$('#ktNotiz').value.trim()};
-  if(id){var c=rec(id);for(var x in d)c[x]=d[x];touch(c)}else newRec('kontakt',d);closeDialog();stay();toast('Kontakt gespeichert')}
+  var c=id?rec(id):null;if(c){for(var x in d)c[x]=d[x];touch(c)}else newRec('kontakt',d);closeDialog();stay();toast('Kontakt gespeichert')}
 /* E-Mail schreiben (an Kontakt, Kunde oder frei) */
 var MC=null;
 function mailCompose(o){o=o||{};var k=o.kundeId?rec(o.kundeId):null,pf=postfaecher(),from=o.from||(pf[0]&&pf[0].a)||'';

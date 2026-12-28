@@ -214,7 +214,7 @@ document.addEventListener('click',function(ev){
     case 'profil':closeDialog();navTo('einst');break;
     case 'aview':S.aview=b.dataset.v;S.delMode=false;renderHomeBody();break;
     case 'open-eu':closeDialog();go('eu',{id:b.dataset.id});break;
-    case 'eu-new-from':{var ef=rec(b.dataset.id),eh=euNew(ef.kundeId,auftragArt(ef),ef);S.stack=[];S.view='home';S.tab='alle';S.aview='eu';go('eu',{id:eh.id});toast('Erste Übersicht erstellt, Befund und Positionen übernommen');break}
+    case 'eu-new-from':{var ef=rec(b.dataset.id);if(!ef){toast('Eintrag gelöscht');stay();break}var eh=euNew(ef.kundeId,auftragArt(ef),ef);S.stack=[];S.view='home';S.tab='alle';S.aview='eu';go('eu',{id:eh.id});toast('Erste Übersicht erstellt, Befund und Positionen übernommen');break}
     case 'eu-new-k':{var ek=euNew(b.dataset.id,'reparatur');go('eu',{id:ek.id});break}
     case 'eu-convert':euConvert(A(),b.dataset.kv==='1');break;
     case 'eu-menu':openDialog('<h2>Erste Übersicht</h2><div class="menu"><button class="danger" data-act="eu-del">'+I.trash+'<div>Erste Übersicht löschen<span>Auf allen Geräten</span></div></button></div><div class="foot"><button class="btn" data-act="dlg-close">Schliessen</button></div>');break;
@@ -369,7 +369,7 @@ document.addEventListener('click',function(ev){
     case 'nf-kind':NF.kind=b.dataset.k;nfKunde();break;
     case 'nf-pick':NF.kundeId=b.dataset.id;nfAfterPick();break;
     case 'k-use':NF.kundeId=b.dataset.id;nfAfterPick();break;
-    case 'k-use-upd':{var tk=rec(b.dataset.id);mergeKunde(tk,NF.nk||{});NF.kundeId=tk.id;toast('Kundendaten aktualisiert');nfAfterPick();break}
+    case 'k-use-upd':{var tk=rec(b.dataset.id);if(!tk){toast('Eintrag gelöscht');break}mergeKunde(tk,NF.nk||{});NF.kundeId=tk.id;toast('Kundendaten aktualisiert');nfAfterPick();break}
     case 'nk-save':{if(!telPruefen('nk'))return;var nk=NF.nk||{};if(!kAdrPruefen(nk))return;kTelSync(nk);if(!String(nk.nachname||nk.vorname||nk.firma||nk.mobil||nk.festnetz||'').trim()){toast('Bitte Name, Firma oder Telefonnummer eintragen.');return}
       if(!String(nk.kundenNr||'').trim())nk.kundenNr=nk.knrAuto=naechsteKundenNr();
       var nkr=newRec('kunde',nk);NF.kundeId=nkr.id;toast('Neuer Kunde in der Kundendatenbank gespeichert, Kunden-Nr. '+nk.kundenNr);nfAfterPick();break}

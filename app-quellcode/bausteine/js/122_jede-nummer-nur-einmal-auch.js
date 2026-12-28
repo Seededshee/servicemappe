@@ -433,6 +433,29 @@ function suchZeichnen(){clearTimeout(SUCHZ.t);var los=function(){if(S.view!=='ho
   if(SUCHZ.dauer<70){los();return}SUCHZ.t=setTimeout(los,150)}
 function zahlMahnHinweis(r){try{if(!r||r.status!=='passt'||!r.x||!r.e||Math.abs(r.e.betrag-r.x.offen)<0.005)return '';var m=zrMahnPasst(r.x,r.e.betrag);return m?'<span style="display:block;margin-top:2px">'+esc('Mit Mahngebühr und Verzugszins: CHF '+chf(m.mehr))+'</span>':''}catch(e){return ''}}
 function buMahnKonto(C,nr){return C.K[nr]&&!C.K[nr].inaktiv?nr:C.k.dl}
+/* ===== 2.37.1: grosse Beträge in der Rechnung am Handy =====
+   Am Handy hat der Betrag einer Zeile nur einen Viertel der Breite. Ab etwa 10'000.00 (bei 320 Punkten schon ab 1'000.00) und erst recht
+   bei Beträgen in Naira oder Uganda-Schilling (2,220,006.00) passte er nicht mehr: Die Zeile liess sich seitlich schieben, der Betrag
+   war abgeschnitten. Jetzt bekommt ein Betrag, der keinen Platz hat, eine eigene Zeile («Betrag» links, Zahl rechts). */
+function posFit(){try{var L=document.querySelectorAll('.mini.pos td.amt');if(!L.length)return;
+  [].forEach.call(L,function(td){var tr=td.parentNode;if(!tr||!td.offsetParent)return;var tw=tr.clientWidth;
+    if(tr.classList.contains('btlang')){if(tr._tw===tw){var g=document.createRange();g.selectNodeContents(td);if(g.getBoundingClientRect().width>tr._have-2)return}tr.classList.remove('btlang')}
+    if(getComputedStyle(tr).display!=='grid')return;
+    if(td.scrollWidth>td.clientWidth+1){tr._have=td.clientWidth;tr._tw=tw;tr.classList.add('btlang')}})}catch(e){}}
+/* ===== 2.37.1: Der Eintrag wird auf einem anderen Gerät gelöscht, während hier sein Fenster offen ist =====
+   Kontakt: «Speichern» gab einen Programmfehler, das Fenster blieb stehen. Spese: «Speichern» tat nichts. Jetzt wird gespeichert, was im
+   Fenster steht (als neuer Eintrag, wie beim Kalendereintrag); die Spese behält die Person, der sie gehörte. */
+var SPE_ALT=null,speseDialogV2371=speseDialog;
+speseDialog=function(s){SPE_ALT=s&&s.id?{id:s.id,userId:s.userId,userName:s.userName}:null;return speseDialogV2371.apply(this,arguments)};
+/* ===== 2.37.1: Ruheverbrauch (Akku) =====
+   Briefanger läuft unsichtbar mit, auch wenn man ihn nie braucht. Auf seiner Begrüssungsseite läuft eine Zierlinie ohne Ende. Sie liess den
+   Rechner in jedem Bild neu rechnen (60-mal pro Sekunde), auf jeder Seite der App, solange sie offen war. Jetzt ruhen die Bewegungen im
+   Messenger, solange er nicht zu sehen ist, und laufen weiter, sobald man ihn öffnet. */
+function fbxRuhe(an){try{var d=FBX.frame&&FBX.frame.contentDocument;if(!d||!d.getAnimations)return;d.getAnimations().forEach(function(a){try{if(an){if(a.playState==='running'){a.pause();a._fbxR=1}}else if(a._fbxR){a._fbxR=0;a.play()}}catch(e){}})}catch(e){}}
+var fbxPlaceV2371=fbxPlace;
+fbxPlace=function(){var r=fbxPlaceV2371.apply(this,arguments);try{if(FBX.host)fbxRuhe(FBX.host.style.visibility!=='visible')}catch(e){}return r};
+var tabsRichtenV2371=tabsRichten;
+tabsRichten=function(){tabsRichtenV2371.apply(this,arguments);posFit()};
 function folgeKenn(art,quelle){var q=art+'|'+quelle;return 'fx'+art+nrHash(q,7)+nrHash(q,11)}
 function folgeFest(art,quelle){var id=folgeKenn(art,quelle);return !quelle||Store.cases.has(id)?newId():id}
 function egFolgeId(art,r){var id=('f'+art+'e'+String(r&&r.id||'').replace(/^fe?/,'')).replace(/[^\w-]/g,'').slice(0,60);return !r||!r.id||Store.cases.has(id)?newId():id}

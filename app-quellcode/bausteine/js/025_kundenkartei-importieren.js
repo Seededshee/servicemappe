@@ -281,8 +281,7 @@ function speseSave(){
   if(!SPE)return;var err=$('#spErr'),betrag=num($('#spBetrag').value),datum=$('#spDatum').value||todayISO();
   if(!(betrag>0)){err.textContent='Bitte einen Betrag grösser als 0 eintragen.';return}
   var monat=datum.slice(0,7),r;
-  if(SPE.id){r=rec(SPE.id);if(!r)return}
-  else{r=newRec('spese',{userId:Auth.user.id,userName:userName()});}
+  r=SPE.id?rec(SPE.id):null;if(!r){var sa=SPE.id&&SPE_ALT&&SPE_ALT.id===SPE.id?SPE_ALT:null;r=newRec('spese',{userId:sa&&sa.userId?sa.userId:Auth.user.id,userName:sa&&sa.userName?sa.userName:userName()});}
   r.datum=datum;r.monat=monat;r.kategorie=$('#spKat').value;r.betrag=betrag;r.auftragNr=$('#spAuftrag').value.trim();r.text=$('#spText').value.trim();r.fotos=SPE.fotos;
   touch(r,{now:true});SPE=null;SP_VIEW.monat=monat;closeDialog();if(S.tab==='spesen'||S.view==='home')render();toast('Spese gespeichert');
 }
