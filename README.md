@@ -2,7 +2,7 @@
 
 <p align="center"><img src="infos/bilder/von-einem-schweizer.svg" alt="Von einem Schweizer für Schweizer – und alle anderen. Gratis." width="560"></p>
 
-<p align="center"><b>Firmensoftware für kleine und neue Firmen</b><br>Kunden · Aufträge · Termine · Rechnungen · Buchhaltung · E-Mail · Team – in einer App, gratis, ohne Abo, ohne Cloud<br>▶ <a href="#was-sie-kann">Video: Was die App kann (24 Sekunden)</a><br><i>Business software for small and new companies – <a href="#english">English below</a></i></p>
+<p align="center"><b>Firmensoftware für kleine und neue Firmen</b><br>Kunden · Aufträge · Termine · Rechnungen · Buchhaltung · E-Mail · Team – in einer App, gratis, ohne Abo, ohne Cloud<br>▶ <a href="#was-sie-kann">Video: Was die App kann (24 Sekunden)</a><br>🌐 <a href="https://seededshee.github.io/servicemappe/">seededshee.github.io/servicemappe</a><br><i>Business software for small and new companies – <a href="#english">English below</a></i></p>
 
 ## 📘 Anleitungen · Guides
 
