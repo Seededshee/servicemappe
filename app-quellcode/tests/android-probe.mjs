@@ -165,7 +165,9 @@ async function main() {
     await zu(); if (!(await js('Auth.unlocked'))) await entsperren(); await js("()=>{S.stack=[];navTo('dash');openDialog('<h2>Probe</h2><textarea id=\"prTxt\"></textarea><div class=\"foot\"><button class=\"btn\" data-act=\"dlg-close\">Zu</button></div>')}"); await setz('#prTxt', 'halb getippt');
     sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 1'); await warte(2500); await bis('innerWidth>innerHeight', 20).catch(() => 0); soll(await js("innerWidth>innerHeight&&!!document.querySelector('#prTxt')&&document.querySelector('#prTxt').value==='halb getippt'"), 'Quer gedreht: Fenster und Text sind noch da'); bild('quer');
     sh('settings put system user_rotation 0'); await warte(2000); soll(await js("innerWidth<innerHeight&&(document.querySelector('#prTxt')||{}).value==='halb getippt'"), 'Zurück gedreht: Text ist noch da');
-    sh('input keyevent 4'); await warte(1200); if (await js("!!document.querySelector('#prTxt')")) { sh('input keyevent 4'); await warte(1200); } soll(await js("!document.querySelector('#prTxt')&&Auth.unlocked"), 'Zurück-Taste schliesst das Fenster, die App bleibt offen'); await zu();
+    // Die erste «Zurück»-Taste schliesst je nach Gerät nur die Tastatur, und auf einem langsamen Emulator kommt eine Taste auch einmal zu spät an (Lauf 52197997310).
+    // Solange das Fenster offen ist, schliesst «Zurück» nie die App: darum bis zu viermal, aber nur solange das Fenster noch da ist.
+    for (let i = 0; i < 4 && await js("!!document.querySelector('#prTxt')"); i++) { sh('input keyevent 4'); await warte(1200); } soll(await js("!document.querySelector('#prTxt')&&Auth.unlocked"), 'Zurück-Taste schliesst das Fenster, die App bleibt offen'); await zu();
   });
   await abschnitt('Backup mit vielen Fotos', async () => {
     if (API < 30) for (const r of ['READ', 'WRITE']) try { sh(`pm grant ${PKG} android.permission.${r}_EXTERNAL_STORAGE`); } catch (e) {}   // sonst wartet Android auf eine Antwort im Fenster
