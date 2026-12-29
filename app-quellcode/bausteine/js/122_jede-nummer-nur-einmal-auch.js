@@ -733,7 +733,7 @@ async function srvDateiGo(){var el=document.getElementById('srvPhpName');
    weiter nach dem alten Muster, neue nach dem neuen. Dokumente merken sich ihr Muster beim Erstellen (snap),
    darum bleiben Nachdrucke gleich. */
 try{if(typeof KINDS==='object'&&KINDS&&!KINDS.muster)KINDS.muster=1}catch(e){}
-function auftragDatum238(a){try{return (a&&a.rechnung&&a.rechnung.datum)||(a&&a.datum)||(a&&a.createdAt?isoOf(a.createdAt):todayISO())}catch(e){return todayISO()}}
+function auftragDatum238(a){try{if(a&&a.rechnung&&a.rechnung.direkt&&a.rechnung.datum)return a.rechnung.datum;return (a&&a.datum)||(a&&a.createdAt?isoOf(a.createdAt):'')||(a&&a.rechnung&&a.rechnung.datum)||todayISO()}catch(e){return todayISO()}}
 function musterListe(){try{return recs('muster').filter(function(m){return m&&!m.deleted&&m.s}).sort(function(a,b){return String(a.stichtag||'').localeCompare(String(b.stichtag||''))})}catch(e){return []}}
 function musterSettings(id){var m=rec(id);return (m&&m.kind==='muster'&&!m.deleted&&m.s)||null}
 function musterOf(a){if(!a)return null;
@@ -774,9 +774,10 @@ function umzugCardHTML(){var L=musterListe(),s=settingsVorMus();
     '<div class="falt"><h2>Jetziges Muster</h2><div class="fcont"><div class="mini notr"><b>'+esc(s.firma||'')+'</b><br>'+esc(s.adresse||'')+'<br>'+esc(s.land||'CH')+' \u00b7 '+esc(s.waehrung||'CHF')+' \u00b7 '+esc(String(s.mwst))+'% MWST</div></div></div>';
   if(L.length){h+='<h3 style="margin:14px 0 6px">Frühere Muster</h3>';
     L.slice().reverse().forEach(function(m){var o=offeneImMuster(m);
-      h+='<div class="falt"><h2 class="notr">'+esc(m.label||('bis '+fmtDate(m.stichtag)))+'</h2><div class="fcont"><div class="mini"><span class="notr"><b>'+esc(m.s.firma||'')+'</b> \u00b7 '+esc(m.s.waehrung||'')+' \u00b7 bis '+esc(fmtDate(m.stichtag))+(m.mode==='behalten'?'':(m.auslaufBis?' \u00b7 ':''))+'</span>'+(m.mode==='behalten'?' \u2013 wird behalten':(m.auslaufBis?'auslaufen bis <span class="notr">'+esc(fmtDate(m.auslaufBis))+'</span>':''))+
-        '<br><span class="notr">'+o+'</span> offene Aufträge in diesem Muster</div></div></div>'});}
-  if(L.length)h+='<p class="hint" style="margin-top:10px">Auf dem Bildschirm kann bei alten Aufträgen die neue Währung erscheinen. Auf den Rechnungen, Mahnungen und Gutschriften steht immer die richtige (alte) Währung.</p>';
+      h+='<div class="falt nocur"><h2 class="notr nocur">'+esc(m.label||('bis '+fmtDate(m.stichtag)))+'</h2><div class="fcont nocur"><div class="mini nocur"><span class="notr"><b>'+esc(m.s.firma||'')+'</b> \u00b7 '+esc(m.s.waehrung||'')+' \u00b7 bis '+esc(fmtDate(m.stichtag))+(m.mode==='behalten'?'':(m.auslaufBis?' \u00b7 ':''))+'</span>'+(m.mode==='behalten'?' \u2013 wird behalten':(m.auslaufBis?'auslaufen bis <span class="notr">'+esc(fmtDate(m.auslaufBis))+'</span>':''))+
+        '<br>'+(o===1?'<span>1 offener Auftrag in diesem Muster</span>':'<span class="notr">'+o+'</span> offene Aufträge in diesem Muster')+'</div></div></div>'});}
+  try{var _ug=s.umzugGeplant;if(_ug&&_ug.stichtag)h+='<div class="note" style="margin:12px 0 0">'+uiSatz('Vorgemerkt: Ab @ gelten die neuen Angaben (@, @). Bis dahin bleibt alles wie bisher.',fmtDate(_ug.stichtag),esc((_ug.neu||{}).firma||''),esc((_ug.neu||{}).waehrung||''))+' <button type="button" class="linkbtn" data-act="umzug-absagen">Vormerkung löschen</button></div>'}catch(e){}
+  if(L.length)h+='<p class="hint" style="margin-top:10px">In Listen kann bei alten Aufträgen die neue Währung stehen. Im geöffneten Auftrag und auf Rechnungen, Mahnungen und Gutschriften steht immer die richtige (alte) Währung.</p>';
   h+='<div class="actions" style="margin-top:14px"><button type="button" class="btn primary" data-act="umzug-start">'+(L.length?'Weiterer Umzug':'Umzug starten')+'</button></div></div>';
   return h}
 function umzugAssistent(){var s=settingsVorMus();
@@ -786,7 +787,9 @@ function umzugAssistent(){var s=settingsVorMus();
     '<label class="fld"><span class="lab">Land</span>'+uzCountrySelect('uzLand',s.land||'CH')+'</label>'+
     '<label class="fld"><span class="lab">Währung</span>'+uzCurSelect('uzCur',s.waehrung||'CHF')+'</label>'+
     '<label class="fld"><span class="lab">Firma</span><input id="uzFirma" class="notr" value="'+esc(s.firma||'')+'"></label>'+
-    '<label class="fld"><span class="lab">Adresse</span><input id="uzAdr" class="notr" value="'+esc(s.adresse||'')+'"></label>'+
+    '<div class="grid"><label class="fld"><span class="lab">Strasse</span><input id="uzStr" class="notr" value="'+esc(s.kStrasse||'')+'" autocomplete="off"></label><label class="fld"><span class="lab">Nr.</span><input id="uzNr" class="notr" value="'+esc(s.kHausnr||'')+'" autocomplete="off"></label>'+
+    '<label class="fld"><span class="lab">PLZ</span><input id="uzPlz" class="notr" value="'+esc(s.kPlz||'')+'" autocomplete="off"></label><label class="fld"><span class="lab">Ort</span><input id="uzOrt" class="notr" value="'+esc(s.kOrt||'')+'" autocomplete="off"></label>'+
+    '<label class="fld"><span class="lab">Telefon</span><input id="uzTel" type="tel" class="notr" value="'+esc(s.telefon||'')+'" autocomplete="off"></label><label class="fld"><span class="lab">E-Mail</span><input id="uzMail" type="email" class="notr" value="'+esc(s.antwortMail||'')+'" autocomplete="off"></label></div>'+
     '<label class="fld"><span class="lab">MWST / Steuersatz (%)</span><input id="uzMwst" inputmode="decimal" class="notr" value="'+esc(String(s.mwst))+'"></label>'+
     '<label class="fld"><span class="lab">IBAN / Konto</span><input id="uzIban" class="notr" value="'+esc(s.iban||'')+'"></label>'+
     '<label class="fld"><span class="lab">UID / Steuernummer</span><input id="uzUid" class="notr" value="'+esc(s.uid||'')+'"></label>'+
@@ -806,15 +809,132 @@ function umzugSpeichern(){function v(id){var e=document.getElementById(id);retur
   var s0=settingsVorMus();
   if(stich<=(s0.musterStichtag||'')){toast('Der Stichtag muss nach dem letzten Umzug liegen.');return}
   var mode=(document.querySelector('input[name=uzMode]:checked')||{}).value||'auslaufen';
-  var neu={land:v('uzLand')||s0.land,waehrung:v('uzCur')||s0.waehrung,firma:v('uzFirma'),adresse:v('uzAdr'),iban:v('uzIban'),uid:v('uzUid')};
+  var neu={land:v('uzLand')||s0.land,waehrung:v('uzCur')||s0.waehrung,firma:v('uzFirma'),kStrasse:v('uzStr'),kHausnr:v('uzNr'),kPlz:v('uzPlz'),kOrt:v('uzOrt'),iban:v('uzIban'),uid:v('uzUid')};neu.adresse=[[neu.kStrasse,neu.kHausnr].filter(Boolean).join(' '),[neu.kPlz,neu.kOrt].filter(Boolean).join(' ')].filter(Boolean).join(', ');if(v('uzTel'))neu.telefon=v('uzTel');if(v('uzMail'))neu.antwortMail=v('uzMail');try{if(neu.land!==(s0.land||'CH')){var _tc=TEL_CC.filter(function(x){return x[0]===neu.land})[0];if(_tc)neu.telcc=_tc[1]}}catch(e){}
   var mw=num(v('uzMwst'));if(isFinite(mw)&&mw>=0)neu.mwst=mw;
   var label=(s0.firma||'')+' \u00b7 '+(s0.waehrung||'CHF')+' (bis '+fmtDate(stich)+')';
   var opt={stichtag:stich,mode:mode,auslaufBis:(mode==='auslaufen'?v('uzBis'):''),dokAbsender:(mode==='behalten'?(v('uzAbs')||'alt'):'alt'),label:label,neu:neu};
   confirmDialog('Umzug speichern?',uiSatz('Ab @ gelten die neuen Angaben (@, @). Alte Aufträge bleiben beim bisherigen Muster (@).',fmtDate(stich),esc(neu.firma||''),esc(neu.waehrung),esc(s0.waehrung||'CHF')),'Umzug speichern',function(){
-    try{umzugDurchfuehren(opt)}catch(e){toast('Umzug nicht möglich.');return}
+    if(opt.stichtag>todayISO()){try{var _sg=settingsVorMus();_sg.umzugGeplant=opt;saveSettings(_sg)}catch(e){toast('Umzug nicht möglich.');return}toast('Umzug vorgemerkt.');closeDialog();try{admNav('fin','umzug',false)}catch(e){}stay();return}try{umzugDurchfuehren(opt);MUS_C.L=null}catch(e){toast('Umzug nicht möglich.');return}
     toast('Umzug gespeichert.');closeDialog();try{admNav('fin','umzug',false)}catch(e){}stay()})}
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="umzug-start"]');if(!b)return;if(!isAdmin()){toast('Nur das Admin-Gerät kann einen Umzug eintragen.');return}umzugAssistent()},false);
 
+/* ===== 2.39: Funde aus dem Alltagstest ===== */
+/* Firmenweite Werte, die nur der Admin ändert (Oberfläche; die Unterschrift der Einstellungen bleibt, wie sie ist) */
+var BUERO_SET=['anfahrtProH','rundungArbeit','rundungAnfahrt','zahlungsfrist','mahnFrist','mahnGebuehr','tageBisRechnung','versandKosten','rechnungPrefix'];
+/* Direkt-Rechnung ist nie geteilt: auch beim Mahnen keine «bezahlten Teile» */
+var mahnSplitV239=mahnSplit;
+mahnSplit=function(a,re){return re&&re.direkt?false:mahnSplitV239.apply(this,arguments)};
+/* Pfeil an einer Rechnungsposition: Der Admin landet dort, wo er Ansatz, Anfahrt und Materialpreise setzt */
+var rpGotoV239=rpGoto;
+rpGoto=function(i){try{var a=A(),p=a&&a.rechnung&&a.rechnung.positionen[i],k=p&&p.key?String(p.key):'';
+    if(isAdmin()&&k.indexOf('e:')===0){var t=k.split(':'),e=rec(t[1]);if(e&&e.kind==='einsatz'){go('einsatz',{id:a.id,eid:e.id,section:String(t[2]||'').charAt(0)==='m'?'materialpreise':'vorbereitung',sgAbr:true});return}}}catch(x){}
+  return rpGotoV239.apply(this,arguments)};
+
+/* ----- Umzug: Der Bildschirm zeigt dasselbe Muster wie das Dokument -----
+   Bisher galt das alte Muster nur, während ein Dokument entstand. Ein alter Auftrag zeigte am Bildschirm die neue Währung,
+   den neuen Steuersatz und Zahlen nach neuer Landesart. Jetzt gilt: Ist ein Auftrag (oder sein Servicegang) offen, liest die App
+   seine Firmenangaben. Gespeichert wird immer in die heutigen Angaben (nie das alte Muster zurück). */
+var MUS_C={t:0,L:null},MUS_V={k:'',id:null,t:0},MUS_LAST=null,MUS_BUSY=false;
+var musterListeV239=musterListe;
+musterListe=function(){var n=Date.now();if(MUS_C.L&&n-MUS_C.t<1500)return MUS_C.L;var seen={},L=musterListeV239.apply(this,arguments).filter(function(m){if(seen[m.stichtag])return false;seen[m.stichtag]=1;return true});MUS_C={t:n,L:L};return L};
+function musSicht(){if(MUS_BUSY)return MUS_V.id||null;MUS_BUSY=true;
+  try{var v=typeof S==='object'&&S?S.view:'',k=v==='auftrag'?'a:'+S.id:(v==='einsatz'?'e:'+(S.eid||S.id):'');if(!k)return null;
+    var n=Date.now();if(MUS_V.k===k&&n-MUS_V.t<1500)return MUS_V.id;
+    var id=null;if(musterListe().length){var a=null;if(v==='auftrag')a=rec(S.id);else{var e=S.eid?rec(S.eid):null;a=e&&e.auftragId?rec(e.auftragId):rec(S.id)}
+      var m=a&&a.kind==='auftrag'?musterOf(a):null;id=m?m.id:null}
+    MUS_V={k:k,id:id,t:n};return id}catch(x){return null}finally{MUS_BUSY=false}}
+function musAkt(){var id=MUSX||musSicht()||null;if(id!==MUS_LAST){MUS_LAST=id;try{CURC.v=null;ZSC.v=null;W_FD={}}catch(e){}}return id}
+function musObj(id){var ms=musterSettings(id);if(!ms)return null;var o={},k;for(k in DEFAULT_SETTINGS)o[k]=DEFAULT_SETTINGS[k];for(k in ms)o[k]=ms[k];o.__mus=id;return o}
+settings=function(){var id=musAkt();if(id){var o=musObj(id);if(o)return o}return settingsVorMus.apply(this,arguments)};
+einstWert=function(k){var id=musAkt();if(id){var ms=musterSettings(id);if(ms&&(k in ms))return ms[k]}return einstWertVorMus.apply(this,arguments)};
+CUR=function(){var id=musAkt();if(id){var ms=musterSettings(id);if(ms&&ms.waehrung)return ms.waehrung}return CURvorMus.apply(this,arguments)};
+/* Wer bei offenem altem Auftrag etwas einstellt, ändert die heutigen Angaben: nur das Geänderte wird übernommen */
+var saveSettingsV239=saveSettings;
+saveSettings=function(o){if(o&&o.__mus){var ms=musterSettings(o.__mus)||{},b=settingsVorMus(),k,ch=0;
+    for(k in o){if(k==='__mus')continue;var alt=(k in ms)?ms[k]:DEFAULT_SETTINGS[k];if(JSON.stringify(o[k])!==JSON.stringify(alt)){b[k]=o[k];ch++}}
+    if(!ch)return;return saveSettingsV239.call(this,b)}
+  return saveSettingsV239.apply(this,arguments)};
+/* Vorgemerkter Umzug: am Stichtag (oder beim ersten Öffnen danach) führt ihn das Admin-Gerät aus */
+function umzugFaellig(){try{if(typeof Auth!=='object'||!Auth.unlocked||!isAdmin())return;var s=settingsVorMus(),g=s.umzugGeplant;if(!g||!g.stichtag||g.stichtag>todayISO())return;
+    s.umzugGeplant=null;saveSettings(s);umzugDurchfuehren(g);MUS_C.L=null;MUS_V={k:'',id:null,t:0};
+    toast(uiSatzText('Umzug ausgeführt: Ab heute gelten die neuen Angaben (@).',(g.neu&&g.neu.waehrung)||''))}catch(e){console.warn(e)}}
+var renderV239=render;
+render=function(){try{umzugFaellig()}catch(e){}return renderV239.apply(this,arguments)};
+document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="umzug-absagen"]');if(!b||!isAdmin())return;ev.preventDefault();
+  var s=settingsVorMus();s.umzugGeplant=null;saveSettings(s);toast('Vormerkung gelöscht.');try{admNav('fin','umzug',false)}catch(e){}stay()},false);
+/* Umzug-Fenster: Das neue Land schlägt seine Währung vor */
+document.addEventListener('change',function(ev){var t=ev.target;if(!t||t.id!=='uzLand')return;try{var c=LAND_CUR[t.value],el=document.getElementById('uzCur');if(c&&el&&APP_CURS.some(function(y){return y[0]===c}))el.value=c}catch(e){}},false);
+/* ===== 2.39: Entscheide aus dem Alltagstest ===== */
+/* ----- Eine Rechnung -----
+   Bisher wurden Arbeit und Material immer in zwei Rechnungen mit zwei Zahlteilen geteilt (…-I und …-S), und jede Nummer bekam
+   einen Buchstaben nach Inhalt (I, S, V). Neu: eine Rechnung, eine Nummer. Getrennt wird nur, wenn die Firma es einstellt
+   (Einstellungen › Rechnung und Mahnung). Rechnungen, die schon mit Teil-Nummern entstanden sind, bleiben, wie sie sind. */
+function reTeilenEin(){try{return settingsVorMus().reTeilen===true}catch(e){return false}}
+function reAltGeteilt(re){return !!(re&&!re.ungeteilt&&re.teilSuffix&&re.teilSuffix.d)}
+function reGeteilt(re){return !!(re&&!re.direkt&&!re.ungeteilt&&((re.teilSuffix&&re.teilSuffix.d)||reTeilenEin()))}
+var KENN_ALT=false;
+var inhaltKennungV239=inhaltKennung;
+inhaltKennung=function(){return KENN_ALT?inhaltKennungV239.apply(this,arguments):''};
+var reKennungV239=reKennung;
+reKennung=function(re){if(re&&re.kennung!=null)return re.kennung;if(!reAltGeteilt(re)||re.teilSuffix.d==='-D')return '';var p=KENN_ALT;KENN_ALT=true;try{return reKennungV239.apply(this,arguments)}finally{KENN_ALT=p}};
+var reSplitNoetigV239=reSplitNoetig;
+reSplitNoetig=function(snap){return reGeteilt(snap&&snap.rechnung)?reSplitNoetigV239.apply(this,arguments):false};
+var reNrListeV239=reNrListe;
+reNrListe=function(a,re){return reGeteilt(re)?reNrListeV239.apply(this,arguments):[reNrMitKennung(re||{})]};
+var mahnSplitV239b=mahnSplit;
+mahnSplit=function(a,re){return reGeteilt(re)?mahnSplitV239b.apply(this,arguments):false};
+BUERO_SET.push('reTeilen');
+
+/* ----- Start-Fenster «Preise»: Runden und Anfahrt pauschal gleich mitfragen ----- */
+function anfRestPreis(){try{var b0=anfFirmBasis(),r=anfOrte().filter(function(x){return x.rest&&anfBas(x)===b0})[0];return r?(+r.chf||0):0}catch(e){return 0}}
+function anfRestSetzen(s,p){var b0=anfFirmBasis(),L=anfOrte().map(function(x){return Object.assign({},x)}),i=-1;L.forEach(function(x,ix){if(x.rest&&anfBas(x)===b0)i=ix});
+  if(i>=0)L[i].chf=p;else L.push({rest:true,ort:'Übrige Orte',chf:p,basis:b0});s.anfahrtOrte=L}
+preiseDialog=function(){var s=settings(),A=s.ansaetze||[],ru=+s.rundungArbeit||15;
+  function f(id,l,v,h){return '<label class="fld"><span class="lab">'+l+'</span><input id="'+id+'" type="text" inputmode="decimal" autocomplete="off" value="'+esc(v===''||v==null?'':String(v))+'">'+(h?'<span class="fhint">'+h+'</span>':'')+'</label>'}
+  openDialog('<h2>Preise</h2><p class="hint">'+(+s.mwst>0?'Endpreise inkl. MWST. ':'')+'Später ändern: Admin › Rechnungswesen › Preise.</p>'+
+    f('pdA','Stundenansatz A (CHF pro Stunde)',A[0])+f('pdB','Stundenansatz B (CHF pro Stunde)',+A[1]===+A[0]?'':A[1],'Freiwillig, zum Beispiel für Abend, Wochenende oder Notfall.')+
+    '<div class="grp"><span class="lab">Arbeitszeit verrechnen je angebrochene</span><div class="seg">'+[[15,'15 Min.'],[30,'30 Min.'],[60,'Stunde']].map(function(o){return '<button type="button" data-act="pd-rund" data-v="'+o[0]+'" aria-pressed="'+(ru===o[0])+'">'+o[1]+'</button>'}).join('')+'</div></div>'+
+    f('pdP','Anfahrt pauschal (CHF pro Einsatz)',anfRestPreis(),'0 = keine Anfahrt verrechnen.')+f('pdF','Anfahrt pro Stunde (CHF)',s.anfahrtProH,'Gilt, wenn die Fahrzeit erfasst wird.')+
+    '<p class="err" id="pdErr" role="alert"></p><div class="foot"><button type="button" class="btn" data-act="dlg-close">Abbrechen</button><button type="button" class="btn primary" data-act="er-preise">Speichern</button></div>',{center:true})};
+preiseSpeichern=function(){var a=num($('#pdA').value),b=num($('#pdB').value),f=num($('#pdF').value),p=num(($('#pdP')||{}).value),rb=document.querySelector('#scrim [data-act="pd-rund"][aria-pressed="true"]');
+  if(!(a>0)){$('#pdErr').textContent='Bitte einen Betrag eintragen.';return}
+  var s=settings();s.ansaetze=[a,b>0?b:a];s.anfahrtProH=f>0?f:0;if(rb)s.rundungArbeit=+rb.dataset.v||s.rundungArbeit;anfRestSetzen(s,p>0?Math.round(p*100)/100:0);s.preiseOk=Date.now();saveSettings(s);audit('Preise geändert');closeDialog();stay();toast('Gespeichert')};
+document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="pd-rund"]');if(!b)return;ev.preventDefault();
+  Array.prototype.forEach.call(document.querySelectorAll('#scrim [data-act="pd-rund"]'),function(y){y.setAttribute('aria-pressed',String(y===b))})},false);
+/* Neue Firma: keine versteckte Anfahrt-Pauschale. Bestehende Firmen behalten ihre Liste (ohne eigene Liste weiter 80). */
+var teamNeuStartV239=teamNeuStart;
+teamNeuStart=async function(){var r=await teamNeuStartV239.apply(this,arguments);try{var s=settingsVorMus();if(!Array.isArray(s.anfahrtOrte)){s.anfahrtOrte=[{rest:true,ort:'Übrige Orte',chf:0,basis:'Hauptsitz'}];saveSettings(s)}}catch(e){console.warn(e)}return r};
+
+/* ----- Kostenvoranschlag und Rechnung -----
+   Steht im bestätigten Kostenvoranschlag eine Anfahrt, gilt sie für den ersten Servicegang (solange dort nichts von Hand gesetzt ist).
+   Liegt die Rechnung über dem bestätigten Kostenvoranschlag, steht es unter «Noch offen». */
+var kostenZeilenV239=kostenZeilen;
+kostenZeilen=function(e){var out=kostenZeilenV239.apply(this,arguments);
+  try{var a=auftragOf(e),z=e.zeit||{};if(a&&a.kv&&a.kv.antwort==='ausfuehrung'&&e.type!=='WR'&&!(z.anf&&(z.anf.keine||z.anf.manuell))&&!(e.f&&e.f.ort_werkstatt===true)){
+      var af=kvAnfahrtPos(a),erst=einsaetzeOf(a).filter(function(x){return x.type!=='WR'}).sort(function(x,y){return (x.lauf||0)-(y.lauf||0)||(x.createdAt||0)-(y.createdAt||0)})[0];
+      if(af&&erst&&erst.id===e.id&&!(e.f&&e.f.sa_fahrt===false)){var key='e:'+e.id+':anfahrt',neu={key:key,text:af.anfahrtMin>0?'Anfahrt '+egBez(e)+' ('+fmtHM(af.anfahrtMin)+' h)':'Anfahrt '+egBez(e)+' · Pauschale',menge:+af.menge||1,einheit:af.einheit||'Pauschal',preis:+af.preis||0,unbekannt:false,mw:'leist'},i=-1;
+        out.forEach(function(x,ix){if(x.key===key)i=ix});if(i>=0)out[i]=neu;else out.unshift(neu)}}}catch(x){console.warn(x)}
+  return out};
+var offenePunkteV239=offenePunkte;
+offenePunkte=function(a){var L=offenePunkteV239.apply(this,arguments);
+  try{if(a&&a.kv&&a.kv.antwort==='ausfuehrung'&&a.rechnung&&(a.rechnung.positionen||[]).length&&!reBezahlt(a.rechnung)){var k=kvTotals(a).total,r=totals(a.rechnung).total;
+      if(k>0&&r>k+0.05)L.push(uiSatzText('Die Rechnung liegt CHF @ über dem Kostenvoranschlag (CHF @).',chf(r-k),chf(k)))}}catch(e){}
+  return L};
+/* Satz «Vorauszahlung üblich» im Kostenvoranschlag nur noch bei Bestellungen (über 500), nicht bei Reparatur und Service */
+var kvVorausHinweisV239=kvVorausHinweis;
+kvVorausHinweis=function(snap,art,EN){return art==='bestellung'?kvVorausHinweisV239.apply(this,arguments):''};
+/* Warnung «Gerätebezeichnung fehlt» nur bei der Werkstattreparatur (dort geht es um ein Gerät) */
+var geraetCheckV239=geraetCheck;
+geraetCheck=function(a,fn){try{if(auftragArt(a)!=='werkstatt'){fn();return}}catch(e){}return geraetCheckV239.apply(this,arguments)};
+/* Unterschrift im Kurz-Rapport: derselbe Satz wie danach im PDF */
+var sigSatzV239=sigSatz;
+sigSatz=function(e,sc){try{if(e&&e.type==='SF'&&krAn(e)&&!sigKv(e))return 'Der Kunde bestätigt die ausgeführten Arbeiten und die angegebene Zeit.'}catch(x){}return sigSatzV239.apply(this,arguments)};
+/* Rechnung schreiben: Die erste Zeile «Leistung / Std.» schlägt den eigenen Stundenansatz vor (wenn Preise festgelegt sind) */
+var dirZeileV239=dirZeile;
+dirZeile=function(vor){var z=dirZeileV239.apply(this,arguments);try{var s=settings(),an=+(s.ansaetze||[])[0];if(z.preis===''&&z.mw==='leist'&&/^(Std\.?|h)$/i.test(String(z.einheit||''))&&an>0&&s.preiseOk)z.preis=an}catch(e){}return z};
+var PREIS_GEFRAGT=false;
+var krFertigDialogV239=krFertigDialog;
+krFertigDialog=function(){try{if(isAdmin()&&!PREIS_GEFRAGT&&preiseOffen(settingsVorMus())){PREIS_GEFRAGT=true;preiseDialog();toast('Bitte zuerst die Preise festlegen.');return}}catch(e){}return krFertigDialogV239.apply(this,arguments)};
 function folgeKenn(art,quelle){var q=art+'|'+quelle;return 'fx'+art+nrHash(q,7)+nrHash(q,11)}
 function folgeFest(art,quelle){var id=folgeKenn(art,quelle);return !quelle||Store.cases.has(id)?newId():id}
 function egFolgeId(art,r){var id=('f'+art+'e'+String(r&&r.id||'').replace(/^fe?/,'')).replace(/[^\w-]/g,'').slice(0,60);return !r||!r.id||Store.cases.has(id)?newId():id}

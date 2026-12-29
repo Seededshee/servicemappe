@@ -1,4 +1,4 @@
-DAVID’S APP 2.38.0 – LIES MICH ZUERST
+DAVID’S APP 2.39.0 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -24,6 +24,27 @@ Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.39.0: IM ALLTAG DURCHGESPIELT
+- Eine Rechnung: Arbeit und Material stehen auf einer
+  Rechnung mit einem Zahlteil. Getrennt geht weiter: fuer
+  alle (Einstellungen) oder je Rechnung (Weitere Angaben).
+- Bezahlt ist bezahlt: Eine bezahlte Rechnung aendert sich
+  nicht mehr. Was danach dazukommt (Ware zuerst bezahlt,
+  Installation spaeter), steht als "Noch nicht verrechnet"
+  da. Ein Tippen macht daraus eine zweite Rechnung mit
+  eigener Nummer (R-00012-2).
+- Zwei Auftraege, eine Rechnung: "Auftrag hierher
+  zusammenfuehren" steht bei "Weitere Auftraege dieses
+  Kunden". Die uebernommenen Servicegaenge sind sofort da.
+- Auf der Rechnung steht, was gemacht wurde. Arbeitszeit
+  je 15 Minuten, Anfahrt-Pauschale im Fenster Preise.
+- Heute zeigt verschickte, noch nicht bezahlte Rechnungen.
+- Umzug mit Datum in der Zukunft wird vorgemerkt.
+- Behoben: Mitarbeiter aendern Kundendaten; firmenweite
+  Werte nur der Admin; Datum der Unterschrift; Geraet auf
+  dem Werkstattrapport; MWST-Nummer auf jeder Seite.
+- Einfach darueber installieren, die Daten bleiben.
 
 NEU IN 2.38.0: UMZUG DER FIRMA, ZWEITES TEAM
 - Umzug der Firma: Zieht die Firma um oder wechselt Land

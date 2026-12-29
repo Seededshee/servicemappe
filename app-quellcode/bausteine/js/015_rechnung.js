@@ -54,7 +54,7 @@ function syncPositionen(a,report){
   if(report)toast(added||upd?added+' neu, '+upd+' aktualisiert':'Alles schon übernommen');
   return added+upd;
 }
-function rechnungChanged(a){var re=a.rechnung;if(re.firstExportAt&&!re.changedAfterExport){re.changedAfterExport=true;re.showChangeNote=true;logEvent(a,'Rechnung nach dem ersten PDF geändert')}touch(a)}
+function rechnungChanged(a){var re=a.rechnung,vs=+re.versandt>0||!!re.versandAt;if(re.firstExportAt&&!re.changedAfterExport){re.changedAfterExport=true;logEvent(a,'Rechnung nach dem ersten PDF geändert')}if(re.firstExportAt&&vs&&!re.noteNachVersand){re.noteNachVersand=1;re.showChangeNote=true}touch(a)}
 function teilAddDialog(a){
   openDialog('<h2>Teilrechnung hinzufügen</h2><p>Fester Teilbetrag mit Begründung. Ergibt ein eigenes PDF mit QR-Zahlteil; die Summe wird von der Schlussrechnung abgezogen.</p>'+
     '<div class="grid"><label class="fld"><span class="lab">Betrag (CHF)</span><input id="tlBetrag" type="number" step="0.05" inputmode="decimal" autocomplete="off" placeholder="z. B. 500.00"></label>'+
@@ -151,7 +151,7 @@ function reStorno(a,grund){
   var n=a.rechnungStorniert.length,base=(re.nr||'').replace(/-K\d+$/,'');
   delete re.versandLog;delete re.mahnAt;re.mahnstufe=0;delete re.bezahltAt;delete re.bezahltAm;
   re.versandt=0;re.status='entwurf';delete re.versandAt;delete re.verrechnetAt;delete re.teilBezahlt;
-  delete re.firstExportAt;delete re.lastExportAt;re.changedAfterExport=false;re.showChangeNote=false;re.datum=re.dAuto=todayISO();re.nr=base+'-K'+n;
+  delete re.firstExportAt;delete re.lastExportAt;delete re.noteNachVersand;re.changedAfterExport=false;re.showChangeNote=false;re.datum=re.dAuto=todayISO();re.nr=base+'-K'+n;
   logEvent(a,'Rechnung '+(a.rechnungStorniert[n-1].nr||'')+' storniert'+(grund?': '+grund:'')+'. Korrigierte Nummer: '+re.nr);
   touch(a,{now:true,meta:true});
 }

@@ -342,7 +342,7 @@ var Sig={who:null,strokes:[],curStroke:null,pid:null,r:0,W:0,H:0,px:0,py:0,pw:0,
       if(Sig.strokes.length){Sig.strokes=[];Sig.update();toast('Ansicht gedreht. Bitte neu unterschreiben.')}Sig.layout()}
     else if(a==='ok'&&Sig.strokes.length){
       var c=cur(),png=Sig.exportPng(),now=Date.now();
-      c.sig=c.sig||{};c.sig.kunde={png:png,at:now};if(c.type==='SF')c.sig.kunde.satz=sigKv(c)?'kv':'arbeit';c.sig.changedAt=now;if(c.ohneSig)delete c.ohneSig;
+      c.sig=c.sig||{};c.sig.kunde={png:png,at:now};c.signer=c.signer||{};if(!c.signer.datumHand)c.signer.datum=todayISO();if(c.type==='SF')c.sig.kunde.satz=sigKv(c)?'kv':'arbeit';c.sig.changedAt=now;if(c.ohneSig)delete c.ohneSig;
       touch(c,{meta:true,now:true});Sig.close();renderRail();renderSection(true);renderCaseBar();
       toast('Unterschrift gespeichert');
     }

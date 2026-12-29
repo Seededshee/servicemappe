@@ -111,7 +111,7 @@ rechTail=function(re,snap){re=re||{};var a=+re.anzahlung||0,tl=((snap&&snap.teil
 /* Oberfläche: bezahlte Teile einer geteilten Rechnung, 3. Mahnung als Erinnerung */
 function teilPaidHTML(a,re){var suf=reSuffixNeu(re),base=reNrMitKennung(re),tb=re.teilBezahlt||{};
   return '<div class="grp" style="margin:16px 0 0"><span class="lab">Geteilte Rechnung: bezahlte Teile</span><span class="fhint">Die Mahnung enthält nur die offenen Teile, je mit eigenem Zahlteil.</span><div class="seg">'+
-    [['d','Installation '+base+suf.d],['p','Geräte '+base+suf.p]].map(function(o){return '<button type="button" data-act="r-teilpaid" data-k="'+o[0]+'" aria-pressed="'+(!!tb[o[0]])+'">'+esc(o[1])+(tb[o[0]]?' · bezahlt':'')+'</button>'}).join('')+'</div></div>'}
+    [['d','Dienstleistungen',base+suf.d],['p','Produkte',base+suf.p]].map(function(o){return '<button type="button" data-act="r-teilpaid" data-k="'+o[0]+'" aria-pressed="'+(!!tb[o[0]])+'"><span>'+o[1]+'</span> <span class="notr">'+esc(o[2])+'</span>'+(tb[o[0]]?' <span>· bezahlt</span>':'')+'</button>'}).join('')+'</div></div>'}
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="r-teilpaid"]');if(!b||b.disabled||typeof Auth==='undefined'||!Auth.unlocked)return;
   var a=A();if(!a||!a.rechnung)return;if(typeof pFinanzen==='function'&&!pFinanzen()){lehrlingStop('Zahlung vermerken');return}
   var re=a.rechnung,k=b.dataset.k,tb=re.teilBezahlt=re.teilBezahlt||{},suf=reSuffixNeu(re),nr=reNrMitKennung(re)+suf[k];

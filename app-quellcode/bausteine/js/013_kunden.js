@@ -19,16 +19,16 @@ function mehrHTML(){
 }
 function einstHTML(){
   var s=settings(),lm=Auth.lockMin();
-  function inp(k,l,type,step,hint){return '<label class="fld"><span class="lab">'+l+'</span><input data-set="'+k+'" type="'+(type||'text')+'" value="'+esc(s[k])+'"'+(step?' step="'+step+'" inputmode="decimal"':'')+(type==='email'?' inputmode="email" autocapitalize="off" spellcheck="false"':'')+'>'+(hint?'<span class="fhint">'+hint+'</span>':'')+'</label>'}
-  function seg(k,l,opts){return '<div class="grp"><span class="lab">'+l+'</span><div class="seg">'+opts.map(function(o){return '<button type="button" data-act="set-seg2" data-k="'+k+'" data-v="'+o[0]+'" aria-pressed="'+(String(s[k])===String(o[0]))+'">'+o[1]+'</button>'}).join('')+'</div></div>'}
+  function inp(k,l,type,step,hint){return '<label class="fld"><span class="lab">'+l+'</span><input data-set="'+k+'" type="'+(type||'text')+'" value="'+esc(s[k])+'"'+(typeof BUERO_SET!=='undefined'&&BUERO_SET.indexOf(k)>=0&&!isAdmin()?' disabled':'')+(step?' step="'+step+'" inputmode="decimal"':'')+(type==='email'?' inputmode="email" autocapitalize="off" spellcheck="false"':'')+'>'+(hint?'<span class="fhint">'+hint+'</span>':'')+'</label>'}
+  function seg(k,l,opts){return '<div class="grp"><span class="lab">'+l+'</span><div class="seg">'+opts.map(function(o){return '<button type="button" data-act="set-seg2" data-k="'+k+'" data-v="'+o[0]+'" aria-pressed="'+(String(s[k])===String(o[0]))+'"'+(BUERO_SET.indexOf(k)>=0&&!isAdmin()?' disabled':'')+'>'+o[1]+'</button>'}).join('')+'</div></div>'}
   var h='<p class="hint" style="margin:0 0 16px">Wird sofort gespeichert.'+qh('Änderungen werden sofort gespeichert und beim nächsten Abgleich auf die anderen Geräte übertragen.')+'</p><div class="setgrid">';
   h+='<div class="card"><h2>Mein Profil</h2>'+profilHTML(isAdmin())+'</div>';
-  if(!isLehrling()){h+='<div class="card"><h2>Preise</h2><div class="grid"><div class="fld" style="grid-column:1/-1"><span class="lab">Stundenansätze (CHF pro Stunde)</span><span class="fhint">A '+s.ansaetze[0]+' · B '+s.ansaetze[1]+'. Eingestellt werden sie im Admin unter Rechnungswesen → Preise.</span></div>'+
+  if(!isLehrling()){h+='<div class="card"><h2>Preise</h2>'+(isAdmin()?'':'<p class="hint" style="margin:0 0 10px">Vom Admin festgelegt.</p>')+'<div class="grid"><div class="fld" style="grid-column:1/-1"><span class="lab">Stundenansätze (CHF pro Stunde)</span><span class="fhint">A '+s.ansaetze[0]+' · B '+s.ansaetze[1]+'. Eingestellt werden sie im Admin unter Rechnungswesen → Preise.</span></div>'+
     inp('anfahrtProH','Anfahrt pro Stunde (CHF)','number','1')+'</div>'+
     seg('rundungArbeit','Arbeitszeit verrechnen je angebrochene',[[15,'15 Min.'],[30,'30 Min.'],[60,'Stunde']])+seg('rundungAnfahrt','Anfahrt verrechnen je angebrochene',[[5,'5 Min.'],[15,'15 Min.'],[30,'30 Min.'],[60,'Stunde']])+
     '<p class="hint" style="margin:10px 0 0">Stundenansätze und Anfahrt sind Endpreise inkl. MWST. '+esc(MWST_ERKL)+' MWST-Satz: '+rateTxt(s.mwst)+' % (legt der Admin fest).</p></div>';
   h+='<div class="card"><h2>Rechnung und Mahnung</h2><div class="grid">'+inp('zahlungsfrist','Zahlungsfrist Rechnung (Tage)','number','1')+inp('mahnFrist','Zahlungsfrist Mahnung (Tage)','number','1')+inp('mahnGebuehr','Mahngebühr ab 2. Mahnung (CHF)','number','1')+
-    inp('tageBisRechnung','Rechnung verschicken spätestens nach (Tagen)','number','1')+inp('versandKosten','Versandkosten pauschal (CHF, inkl. MWST)','number','0.05')+inp('rechnungPrefix','Präfix Rechnungs-Nr.')+'</div></div>';}
+    inp('tageBisRechnung','Rechnung verschicken spätestens nach (Tagen)','number','1')+inp('versandKosten','Versandkosten pauschal (CHF, inkl. MWST)','number','0.05')+inp('rechnungPrefix','Präfix Rechnungs-Nr.')+'</div>'+seg('reTeilen','Arbeit und Material getrennt verrechnen',[[false,'Nein, eine Rechnung'],[true,'Ja, zwei Rechnungen']])+'<p class="hint" style="margin:8px 0 0">Bei «Ja» gibt es je eine Rechnung mit eigenem Zahlteil für Arbeit und für Material.</p><p class="hint" style="margin:4px 0 0">Für eine einzelne Rechnung lässt sich das in der Rechnung unter «Weitere Angaben» umstellen.</p></div>';}
   h+=standortCardHTML();
   h+='<div class="card"><h2>Darstellung und Sperre</h2>'+bgBlockHTML()+'<div class="grp"><span class="lab">Farben</span><div class="seg">'+[['light','Hellblau'],['dark','Dunkelblau'],['auto','Wie Gerät']].map(function(t){return '<button type="button" data-act="theme" data-v="'+t[0]+'" aria-pressed="'+(themeNow()===t[0])+'">'+t[1]+'</button>'}).join('')+'</div>'+
     '<span class="fhint" style="margin-top:8px">„Wie Gerät“ wechselt nachts auf Dunkelblau, wenn das Handy im dunklen Modus ist.</span></div>'+
@@ -42,7 +42,7 @@ function einstHTML(){
 function setField(t){
   if(isLehrling())return;
   var k=t.dataset.set,s=settings(),v=t.value;
-  if((ADMIN_SET.indexOf(k)>=0||k==='nrStart'||k==='firmaZeile')&&!isAdmin())return;
+  if((ADMIN_SET.indexOf(k)>=0||k==='nrStart'||k==='firmaZeile')&&!isAdmin())return;if(BUERO_SET.indexOf(k)>=0&&!isAdmin()){toast('Nur der Admin ändert diese Angaben.');return}
   if(k==='iban'){var ih=$('#ibanHint');if(ih)ih.innerHTML=ibanHint(v);var cl=QRB.clean(v);if(cl&&!QRB.ibanAny(cl)){if(!bankFrei(v))return;cl=String(v).trim()}s.iban=cl}
   else if(k==='antwortMail'){v=v.trim();if(v&&!validEmail(v))return;s.antwortMail=v}
   else if(k==='ans0'||k==='ans1'){if(String(v).trim()==='')return;markAnsatzKeys();s.ansaetze=s.ansaetze.slice();s.ansaetze[k==='ans0'?0:1]=num(v)||0}

@@ -152,7 +152,7 @@ async function buildRechnungPdf(snap){
     w.para(small,7,{x:L+12,color:w.grey,lh:9})}
   if(typeof zlPdfBlock==='function')await zlPdfBlock(w,{betrag:(snap.qr&&snap.qr.amount!=null?snap.qr.amount:Math.max(0,r2((t.total||0)-(re._abzugTotal!=null?re._abzugTotal:(+re.anzahlung||0))+(+re._mahnZuschlag||0)))),nr:re.nr||'',ref:(snap.qr&&snap.qr.ref)||re.nr||'',qrBill:!!snap.qr});if(snap.qr){if(w.y<120*mm)w.addPage(true);await drawQrBill(w.page,(w.FS||F).r,(w.FS||F).b,w.clean,snap.qr)}   /* QR-Zahlteil nach Norm: Helvetica */
   var qrLast=!!snap.qr;
-  w.footer(function(i,n,p){if(qrLast&&i===n-1){var f=w.clean(st.firma+' · '+(stf?stufeLabel(stf,snap.lang)+' · ':'')+(EN?'Invoice ':t_('Rechnung '))+(re.nr||'')+(EN?' · Page '+(i+1)+' of '+n:t_(' · Seite ')+(i+1)+t_(' von ')+n));p.drawText(f,{x:L,y:112*mm,size:7,font:(w.FS||F).r,color:w.grey});return true}return false});
+  w.footer(function(i,n,p){if(qrLast&&i===n-1){var f=w.clean(st.firma+(st.uid&&typeof mwUidWort==='function'?mwUidWort(st,EN)+st.uid:'')+' · '+(stf?stufeLabel(stf,snap.lang)+' · ':'')+(EN?'Invoice ':t_('Rechnung '))+(re.nr||'')+(EN?' · Page '+(i+1)+' of '+n:t_(' · Seite ')+(i+1)+t_(' von ')+n));p.drawText(f,{x:L,y:112*mm,size:7,font:(w.FS||F).r,color:w.grey});return true}return false});
   w.doc.setTitle((stf?stufeLabel(stf,snap.lang)+' ':'')+(EN?'Invoice ':t_('Rechnung '))+(re.nr||''));w.doc.setAuthor(st.firma||firmaName());
   return await w.doc.save();
 }
@@ -240,7 +240,7 @@ async function buildWerkstattPdf(inp){if(inp.lang&&inp.lang!=='de')setDocLg(inp.
 function wrInput(e){
   var a=auftragOf(e),k=kundeOf(a)||{},sc=SCHEMA.WR,f=e.f||{},lg=aLang(a),EN=lg==='en';function L(s){return EN?trEn(s):t_(s)}
   var top=[[EN?'Customer':t_('Kunde'),kundeZeileEo(k,a,EN)||'–'],[EN?'Contact':t_('Kontakt'),[k.mobil,k.festnetz,k.email].filter(Boolean).join(' · ')||'–'],
-    [EN?'Order / visit':t_('Auftrag / Servicegang'),(a.nr||'–')+' · '+(e.lauf||1)],[EN?'Technician':t_('Techniker'),f.techniker||'–']];
+    [EN?'Order / visit':t_('Auftrag / Servicegang'),(a.nr||'–')+' · '+(e.lauf||1)],[EN?'Technician':t_('Techniker'),f.techniker||'–']];try{var _g239=geraetePaarText(a)||'';if(_g239)top.splice(2,0,[EN?'Device':t_('Gerät'),_g239])}catch(x){}
   var secs=[];
   sc.sections.forEach(function(sec){if(sec.special||sec.intern||(sec.when&&!sec.when(f)))return;var s={t:L(sec.t),pairs:[],texts:[],rows:null};
     walkItems(sec.items.filter(function(it){return itemOn(it,f)&&!it.intern}),function(t,it){

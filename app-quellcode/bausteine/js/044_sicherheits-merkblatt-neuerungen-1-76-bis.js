@@ -282,7 +282,7 @@ setInterval(oeffCodesHinweis,3000);
    solange der vorgeschlagene Text gleich bleibt. Ändert sich der Vorschlag (z. B. andere Beträge), erscheint wieder
    der neue Vorschlag. Die Maske lässt sich pro Gerät ausschalten (Einstellungen). */
 var TXM={rec:null,map:null};
-function txmAn(){return lsGet('servicemappe.textmaske')!=='0'}
+function txmAn(){return lsGet('servicemappe.textmaske')==='1'}
 (function(){var pc=pdfCleaner;pdfCleaner=function(font){var f=pc(font);return function(s){
   if(s!=null&&typeof s==='string'){if(!PDF_UI&&DOCLG!=='de'&&DOC_I18N[DOCLG])s=docTxtL(s);try{if(window.__allTxt)window.__allTxt[s]=1}catch(e){}var o=s,x=s;if(TXM.map&&Object.prototype.hasOwnProperty.call(TXM.map,o))x=String(TXM.map[o]).replace(/\s*\n\s*/g,' ');if(TXM.rec)TXM.rec.push([o,x]);s=x}
   return f(s)}}})();

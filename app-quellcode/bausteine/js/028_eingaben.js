@@ -36,7 +36,7 @@ document.addEventListener('input',function(ev){
     if(d.rk==='bezahltAm'){if(t.value)re.bezahltAt=new Date(t.value+'T12:00:00').getTime();touch(a,{now:true,meta:true});return}
     if(d.rk!=='offenNotiz'&&d.rk!=='brief'&&!/^mahnBrief/.test(d.rk))rechnungChanged(a);else touch(a);updRechnungTotals();return}
   if(d.kvp!=null&&a){var kp=kvPos(a)[+d.kvp];if(!kp)return;kp[d.kvf]=(d.kvf==='menge'||d.kvf==='preis')?num(t.value):t.value;kp.edited=true;touch(a);updKvTotals();return}
-  if(d.rp!=null&&a){var p=a.rechnung&&a.rechnung.positionen&&a.rechnung.positionen[+d.rp];if(!p){try{stay()}catch(e){}return}p[d.rf]=(d.rf==='menge'||d.rf==='preis')?num(t.value):t.value;p.edited=true;rechnungChanged(a);updRechnungTotals();return}
+  if(d.rp!=null&&a){var p=a.rechnung&&a.rechnung.positionen&&a.rechnung.positionen[+d.rp];if(!p){try{stay()}catch(e){}return}p[d.rf]=(d.rf==='menge'||d.rf==='preis')?num(t.value):t.value;if(d.rf==='mw'&&t.value!=='leist'&&/^(Std\.?|h)$/i.test(String(p.einheit||''))){p.einheit='Stk.';var _eh=document.querySelector('[data-rp="'+d.rp+'"][data-rf="einheit"]');if(_eh)_eh.value='Stk.'}p.edited=true;rechnungChanged(a);updRechnungTotals();return}
   if(!e)return;
   if(d.k){e.f[d.k]=t.value;if(d.k==='led')e.f.led_andere=true;touch(e);
     var db=t.parentNode&&t.parentNode.querySelector('.dashbtn');if(db)db.setAttribute('aria-pressed',String(t.value==='–'));
@@ -48,7 +48,7 @@ document.addEventListener('input',function(ev){
   if(d.row!=null){e.rows[+d.row][d.col]=t.value;touch(e);renderRail();return}
   if(d.zus!=null){e.zusatz[+d.zus][d.zf]=t.value;touch(e);return}
   if(d.kosten){e.kosten=e.kosten||{};e.kosten[d.kosten]=t.value;touch(e);return}
-  if(d.sg){e.signer=e.signer||{};e.signer[d.sg]=t.value;touch(e,{meta:true});return}
+  if(d.sg){e.signer=e.signer||{};e.signer[d.sg]=t.value;if(d.sg==='datum')e.signer.datumHand=1;touch(e,{meta:true});return}
   if(d.term){e.termin=e.termin||{};e.termin[d.term]=t.value;if((e.type==='SR'||e.type==='SF')&&(d.term==='datum'||d.term==='zeit')){e.f=e.f||{};e.f[d.term]=t.value}touch(e,{keepStatus:true});return}
 });
 document.addEventListener('change',function(ev){

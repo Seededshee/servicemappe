@@ -249,7 +249,7 @@ function adminHTML(){
     {id:'codes',t:'Codes',ic:'key',html:S.admSub==='codes'?codesHTML():'',s:'Generalschlüssel, Wiederherstellungsschlüssel'}]);
 }
 function adminSettingsHTML(){var s=settings();
-  function inp(k,l,type,step,hint){return '<label class="fld"><span class="lab">'+l+'</span><input data-set="'+k+'" type="'+(type||'text')+'" value="'+esc(s[k])+'"'+(step?' step="'+step+'" inputmode="decimal"':'')+(type==='email'?' inputmode="email" autocapitalize="off" spellcheck="false"':'')+'>'+(hint?'<span class="fhint">'+hint+'</span>':'')+'</label>'}
+  function inp(k,l,type,step,hint){return '<label class="fld"><span class="lab">'+l+'</span><input data-set="'+k+'" type="'+(type||'text')+'" value="'+esc(s[k])+'"'+(typeof BUERO_SET!=='undefined'&&BUERO_SET.indexOf(k)>=0&&!isAdmin()?' disabled':'')+(step?' step="'+step+'" inputmode="decimal"':'')+(type==='email'?' inputmode="email" autocapitalize="off" spellcheck="false"':'')+'>'+(hint?'<span class="fhint">'+hint+'</span>':'')+'</label>'}
   var ib=String(s.iban||'').replace(/\s/g,''),ibOk=ib.length>=15||!!bankText(s),adr=[((s.kStrasse||'')+' '+(s.kHausnr||'')).trim(),((s.kPlz||'')+' '+(s.kOrt||'')).trim()].filter(Boolean).join(', ');
   var sum='<span class="fsum-t"><span class="fsum-h">'+esc(s.firma||'Firma')+'</span>'+(adr?'<span class="fsum-l">'+esc(adr)+(s.telefon?' · '+esc(s.telefon):'')+'</span>':'')+'<span class="fsum-l">MWST '+esc(String(s.mwst))+' %'+(s.uid?' · UID '+esc(s.uid):'')+' · '+(ibOk?'IBAN …'+esc(ib.slice(-4)):'<b style="color:var(--warn)">IBAN fehlt</b>')+'</span></span>';
   return '<details class="card fset"><summary><span>'+sum+'</span><span class="fbtn">Bearbeiten</span></summary><div class="fedit">'+

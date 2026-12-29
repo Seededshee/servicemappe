@@ -98,7 +98,7 @@ function sfAuto(e){
     set('sa_garantie',garantieBis(abrOf(a)));
     set('sa_notizen',a.anfrage?String(a.anfrage.text||'').trim():'')}
   set('sa_marke',saMarkeAuto(f.geraet_modell));
-  if(f.sa_fahrt===undefined){f.sa_fahrt=true;ch=true}
+  if(f.sa_fahrt===undefined){f.sa_fahrt=!(e.zeit&&e.zeit.anf&&!(+e.zeit.anf.chf>0)&&!(e.zeit.anfahrtMin>0));ch=true}
   if(ch)touch(e,{keepStatus:true,meta:true});
   return ch;
 }

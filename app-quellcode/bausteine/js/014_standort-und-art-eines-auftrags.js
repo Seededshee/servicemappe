@@ -295,7 +295,7 @@ function uebersichtHTML(a){
   if(a.anfrage)h+=anfrageCardHTML(a);
   h+=(istService(a)?arbCardHTML(a):sgPlanCardHTML(a))+notizenCardHTML(a)+vgAuftragCard(a);   /* ab 1.30: Aufwand erst mit einem Servicegang */
   var k2=k?auftraegeOf(k).filter(function(x){return x.id!==a.id}):[];
-  if(k2.length)h+='<div class="card"><h2>Weitere Aufträge dieses Kunden <span class="cnt">'+k2.length+'</span></h2>'+k2.slice(0,4).map(function(x){return orderRow(x,{extra:lastWork(x)})}).join('')+'</div>';
+  if(k2.length)h+='<div class="card"><h2>Weitere Aufträge dieses Kunden <span class="cnt">'+k2.length+'</span></h2>'+k2.slice(0,4).map(function(x){return orderRow(x,{extra:lastWork(x)})}).join('')+rzZusammenHTML(a,k2)+'</div>';
   return h+'</div></div>';
 }
 /* Was ist als Nächstes zu tun? Höchstens vier Hinweise mit passender Schaltfläche */

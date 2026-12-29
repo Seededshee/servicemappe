@@ -195,7 +195,7 @@ function reSuffixNeu(re){re=re||{};if(re.teilSuffix&&re.teilSuffix.d)return re.t
   return {d:'-I',p:reVideo(re.positionen)?'-V':'-S'}}
 var makeDocV168=makeDoc;
 makeDoc=function(a,typ,e,opt){
-  if(typ==='rechnung'&&a){try{var re=ensureRechnung(a);if(re&&!(re.teilSuffix&&re.teilSuffix.d)){re.teilSuffix=reSuffixNeu(re);touch(a)}}catch(x){}}
+  if(typ==='rechnung'&&a){try{var re=ensureRechnung(a);if(re&&!(re.teilSuffix&&re.teilSuffix.d)){if(reTeilenEin()&&!re.ungeteilt){re.teilSuffix=reSuffixNeu(re);touch(a)}else if(!re.ungeteilt){re.ungeteilt=1;touch(a)}}}catch(x){}}
   return makeDocV168.apply(this,arguments)};
 /* Teil-Überschrift ohne Wiederholung: «Installation · Soundbar XY» statt «Installation · Installation Soundbar Xe» */
 function teilBetreff(label,b){b=String(b||'').trim();

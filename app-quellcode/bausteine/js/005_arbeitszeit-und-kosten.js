@@ -60,9 +60,11 @@ function arbeitZeilen(a){
     var z=e.zeit||{},am=arbeitMin(e);
     if(!(am>0))return;
     var art=egArt(e),dt=egDatum(e),hasN=(z.notizen||[]).some(function(n){return String(n.t||'').trim()!==''});
-    var pre=(hasN?[egBez(e)]:[]).concat([artLabel(art)]);
-    out.push({_s:[art==='nachtraeglich'?1:0,dt,egZeitraum(e)],grp:art==='vorgaengig'?'vorgaengig':'nachtraeglich',key:'e:'+e.id+':arbeit',
-      text:egTitelTxt(e),det:arbDetTxt(pre,dt,egZeitraum(e),am,gratis,z.ansatz),
+    var frei=!z.art,zr=z.korr?'':egZeitraum(e),tit=egTitelTxt(e);
+    if(frei&&!hasN){var _ar=String((e.f||{}).arbeiten||'').split('\n').map(function(x){return x.trim()}).filter(Boolean).join(', ');if(_ar)tit=_ar.length>140?_ar.slice(0,137)+'\u2026':_ar}
+    var pre=(hasN?[egBez(e)]:[]).concat(frei?[]:[artLabel(art)]);
+    out.push({_s:[art==='nachtraeglich'?1:0,dt,zr],grp:frei?'':(art==='vorgaengig'?'vorgaengig':'nachtraeglich'),key:'e:'+e.id+':arbeit',
+      text:tit,det:arbDetTxt(pre,dt,zr,am,gratis,z.ansatz),
       menge:rundeH(am,st.rundungArbeit),einheit:'h',preis:gratis?0:(z.ansatz||0),unbekannt:!gratis&&!z.ansatz,mw:'leist',rab:rabA});
   });
   arbEintraege(a).forEach(function(x){
@@ -93,7 +95,7 @@ function arbRowM(a,x){
 }
 function arbBetrag(a,key){var z=arbeitZeilen(a).filter(function(x){return x.key===key})[0];return z?rowAmt(z):null}
 /* Franken-Summen der Arbeitszeit: gleiche Zeilen wie in der Rechnung */
-function arbSummeChf(a){var v=0,n=0,ohne=0;arbeitZeilen(a).forEach(function(x){var r=rowAmt(x);if(r==null){ohne++;return}if(x.grp==='vorgaengig')v+=r;else n+=r});return {v:v,n:n,t:v+n,ohne:ohne}}
+function arbSummeChf(a){var v=0,n=0,ohne=0;arbeitZeilen(a).forEach(function(x){var r=rowAmt(x);if(r==null){ohne++;return}if(x.grp!=='nachtraeglich')v+=r;else n+=r});return {v:v,n:n,t:v+n,ohne:ohne}}
 /* Vorschau der Positionen vor der Rechnung: vorgängige Arbeit gelb zuerst, dann die übrigen Positionen */
 function rechVorschauHTML(a){
   var z=quellZeilen(a);if(!z.length)return '';
@@ -179,7 +181,7 @@ function zeIstMin(){} /* (entfernt, nur Platzhalter für alte Aufrufe) */
 function chf(n){n=+n||0;var r=Math.round(parseFloat((Math.abs(n)*100).toPrecision(12)))/100;return (n<0&&r>0?-r:r).toLocaleString('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function kostenZeilen(e){
   var st=settings(),z=e.zeit||{},out=[],lab=egBez(e);
-  if(e.type!=='WR'&&!(e.f&&e.f.ort_werkstatt===true)&&(z.anf?!z.anf.keine:(z.anfahrtMin!=null&&z.anfahrtMin>0))){var h=rundeH(z.anfahrtMin||0,st.rundungAnfahrt);var _pa=z.anf?{ort:z.anf.ort,chf:+z.anf.chf||0,_t:anfText(z.anf)}:anfPauschAlt(kundeOf(auftragOf(e)));out.push(_pa?{key:'e:'+e.id+':anfahrt',text:'Anfahrt '+lab+' · '+(_pa._t||'Pauschale '+_pa.ort),menge:1,einheit:'Pauschal',preis:_pa.chf,unbekannt:false,mw:'leist'}:{key:'e:'+e.id+':anfahrt',text:'Anfahrt '+lab+' ('+fmtHM(z.anfahrtMin)+' h)',menge:h,einheit:'h',preis:st.anfahrtProH,unbekannt:false,mw:'leist'})}
+  if(e.type!=='WR'&&!(e.f&&e.f.ort_werkstatt===true)&&(z.anf?(!z.anf.keine&&(+z.anf.chf>0||z.anfahrtMin>0)):(z.anfahrtMin!=null&&z.anfahrtMin>0))){var h=rundeH(z.anfahrtMin||0,st.rundungAnfahrt);var _pa=z.anf?((+z.anf.chf>0||!(z.anfahrtMin>0))?{ort:z.anf.ort,chf:+z.anf.chf||0,_t:anfText(z.anf)}:null):anfPauschAlt(kundeOf(auftragOf(e)));out.push(_pa?{key:'e:'+e.id+':anfahrt',text:'Anfahrt '+lab+' · '+(_pa._t||'Pauschale '+_pa.ort),menge:1,einheit:'Pauschal',preis:_pa.chf,unbekannt:false,mw:'leist'}:{key:'e:'+e.id+':anfahrt',text:'Anfahrt '+lab+' ('+fmtHM(z.anfahrtMin)+' h)',menge:h,einheit:'h',preis:st.anfahrtProH,unbekannt:false,mw:'leist'})}
   var am=arbeitMin(e);
   if(am>0){var hh=rundeH(am,st.rundungArbeit);
     out.push({key:'e:'+e.id+':arbeit',text:'Arbeitszeit / Reparaturaufwand '+lab+' ('+fmtHM(am)+' h)'+(z.ansatz?'':' – Ansatz fehlt'),menge:hh,einheit:'h',preis:z.ansatz||0,unbekannt:!z.ansatz,mw:'leist'})}

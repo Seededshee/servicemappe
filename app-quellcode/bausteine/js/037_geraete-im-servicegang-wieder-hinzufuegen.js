@@ -33,7 +33,7 @@ document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closes
   confirmDialog('Mit dem Formular weiterfahren?','Der Servicegang wird zum «Service-Auftrag», wie auf Papier. Was schon erfasst ist, bleibt gespeichert.','Zum Formular',function(){sfWechseln(rec(e.id))})});
 /* Hilfetexte: eine kurze Zeile, mehr hinter dem «?» */
 function satzTeilen(t){t=String(t||'');var re=/([.!?])\s+(?=[A-ZÄÖÜ«„(])/g,m;
-  while((m=re.exec(t))){var w=(t.slice(0,m.index).match(/(\S+)$/)||['',''])[1].replace(/^[(«„"'\[]+/,'');if(w.length<=1||/[.]/.test(w)||/^(z|inkl|exkl|bzw|ca|nr|max|min|evtl|usw|etc|vgl|kap|std|resp|fr|st|tel)$/i.test(w))continue;return [t.slice(0,m.index+1),t.slice(m.index+1).trim()]}
+  while((m=re.exec(t))){var w=(t.slice(0,m.index).match(/(\S+)$/)||['',''])[1].replace(/^[(«„"'\[]+/,'').replace(/^.*[-\u2013\/]/,'');if(w.length<=1||/[.]/.test(w)||/^(z|inkl|exkl|bzw|ca|nr|max|min|evtl|usw|etc|vgl|kap|std|resp|fr|st|tel|art|abs|ggf|zzgl|str|bsp|pos|stk)$/i.test(w))continue;return [t.slice(0,m.index+1),t.slice(m.index+1).trim()]}
   return [t,'']}
 Object.keys(SCHEMA).forEach(function(k){var sc=SCHEMA[k];((sc&&sc.sections)||[]).forEach(function(s){if(!s||typeof s.d!=='string'||s.d.length<=90)return;var p=satzTeilen(s.d);if(!p[1]||p[0].length<15)return;s.d0=s.d;s.tip0=s.tip;s.t1x=p[1];s.d=p[0];s.tip=s.tip?p[1]+' '+s.tip:p[1];s.d1=s.d;s.tip1=s.tip})});
 function hinweiseKuerzen(root){var L=(root||document).querySelectorAll('p.hint,span.fhint,p.lead');for(var i=0;i<L.length;i++){var el=L[i];if(el.dataset.kurz||el.children.length)continue;var t=el.textContent;if(t.length<130)continue;
@@ -55,7 +55,7 @@ var calMapV143=calMap;
 calMap=function(){var m=calMapV143.apply(this,arguments);recs('kaleintrag').forEach(function(k){if(!k.datum)return;(m[k.datum]=m[k.datum]||[]).push({cls:'kn'+(kalZiel(k)?' umg':(k.erledigt?' erl':'')),k:k})});
   var o=kalOrt();Object.keys(m).forEach(function(d){if(o)m[d]=m[d].filter(function(x){var w=xOrt(x);return !w||w===o});if(!m[d].length){delete m[d];return}m[d].sort(function(x,y){return kalTs(x)-kalTs(y)})});return m};
 /* Wer hat den Eintrag gemacht und wann: «(EP 26.11.)» wie bisher im Outlook-Kalender */
-function erfasstKurz(r){if(!r||!r.createdAt)return '';var kz=userIstAdmin(r.createdBy,r.createdByName)?'Admin':(((r.createdBy&&rec(r.createdBy))?userKz(rec(r.createdBy)):'')||kzRein(r.createdByKz)||kzAusName(r.createdByName||'')||'');
+function erfasstKurz(r){if(!r||!r.createdAt)return '';var kz=userIstAdmin(r.createdBy,r.createdByName)?(function(){try{var n=anzeigeName(r.createdBy,r.createdByName);return n&&n!=='Admin'?(kzAusName(n)||'Admin'):'Admin'}catch(e){return 'Admin'}})():(((r.createdBy&&rec(r.createdBy))?userKz(rec(r.createdBy)):'')||kzRein(r.createdByKz)||kzAusName(r.createdByName||'')||'');
   var d=new Date(r.createdAt);return '('+(kz?kz+' ':'')+('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.)'}
 function keZeit(k){return k&&k.zeit?(k.ca?'~':'')+k.zeit:''}
 function keRowHTML(k){var z=kalZiel(k),fu=k.fuer?rec(k.fuer):null,pill=z?'<span class="pill ok">'+(z.art==='auftrag'?'Auftrag '+esc(z.r.nr||''):'Pendenz')+'</span>':(k.erledigt?'<span class="pill">Erledigt</span>':'<span class="pill gold">Offen</span>');
@@ -147,7 +147,7 @@ aSchemaCardHTML=function(a){var k=kundeOf(a);if(!k||k.anon)return '';var L=kdDat
     (L2.length?L2.map(function(f){return '<div class="kdzeile"><span>'+esc(f.name||'Datei')+'<small class="hint"> · '+esc(adrKurz(k,f.adr)+' · '+kdGroesse(f.size))+'</small></span><button type="button" class="btn sm" data-act="kd-save" data-id="'+esc(f.id)+'">'+I.download+'Herunterladen</button></div>'}).join(''):'<p class="hint" style="margin:0 0 8px">Noch keine Schemas.'+(adm?'':' Der Admin lädt sie beim Kunden hoch.')+'</p>')+
     (adm?'<div class="actions"><button type="button" class="btn" data-act="kd-up">'+I.upload+'Schema hochladen</button><button type="button" class="btn ghost" data-act="open-k" data-id="'+esc(k.id)+'">Beim Kunden</button></div>':'')+'</div>'};
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="kd-up"],[data-act="kd-del"]');if(!b||isAdmin())return;ev.stopImmediatePropagation();ev.preventDefault();toast('Schemas lädt nur der Admin hoch.')},true);
-document.addEventListener('input',function(ev){var t=ev.target;if(t&&t.dataset&&t.dataset.kd!=null&&!isAdmin()){ev.stopImmediatePropagation();toast('Nur der Admin ändert Schemas.')}},true);
+document.addEventListener('input',function(ev){var t=ev.target;if(t&&t.dataset&&t.dataset.kd!=null&&t.dataset.f!=null&&!isAdmin()){ev.stopImmediatePropagation();toast('Nur der Admin ändert Schemas.')}},true);
 /* ---------- Mehrere Techniker: e.zugewiesen bleibt die erste Person, e.mit die weiteren (höchstens zwei) ---------- */
 var SG_MAX=3;
 function sgHat(e,uid){return !!(e&&uid)&&(e.zugewiesen===uid||(Array.isArray(e.mit)&&e.mit.indexOf(uid)>=0))}
