@@ -2,6 +2,7 @@
 # Prüft die fertige App in einem unsichtbaren Chrome, so wie ein Mensch sie bedient:
 #   python3 app-quellcode/tests/pruefen.py [App-Datei]        alles prüfen
 #   python3 app-quellcode/tests/pruefen.py --nur backup       nur eine Prüfung
+#   PRUEF_TAG=2027-01-02 python3 app-quellcode/tests/pruefen.py   alles so prüfen, als wäre es ein anderer Tag (Jahreswechsel, Quartalsende, Schalttag)
 # Braucht: pip install playwright und Google Chrome (oder «playwright install chromium»).
 # GitHub führt das vor jeder neuen Version aus (.github/workflows/pruefen.yml). Schlägt etwas fehl, entsteht keine Version.
 import asyncio, base64, datetime, functools, http.server, json, os, re, shutil, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse, zipfile
@@ -27,17 +28,17 @@ class Ablage(http.server.SimpleHTTPRequestHandler):
     def sync(self, b=b''):
         u = urllib.parse.urlparse(self.path); q = dict(urllib.parse.parse_qsl(u.query)); a = q.get('a'); dev = self.headers.get('X-Dev', '')
         with SCHLOSS:
-            r = SYNC.setdefault(u.path, {'P': [], 'T': {}, 'G': {}, 'stoer': 0, 'n': 0}); r['n'] += 1; g = r['G'].setdefault(dev, {}); g['zuletzt'] = int(time.time())
+            r = SYNC.setdefault(u.path, {'P': [], 'T': {}, 'G': {}, 'stoer': 0, 'n': 0}); r['n'] += 1; g = r['G'].setdefault(dev, {}); g['zuletzt'] = jetzt_s()
             if r['stoer'] > 0 and a == 'get': r['stoer'] -= 1; self.close_connection = True; self.connection.close(); return
             if a == 'list': j = [p[0] for p in r['P'] if p[0]['seq'] > int(q.get('nach', 0))][:200]
             elif a == 'get': b = r['P'][int(q['seq']) - 1][1]; self.aus(200, 'application/octet-stream', b); return
             elif a == 'put':
                 t = r['T'].setdefault(q['id'], {}); t[int(q['i'])] = b; j = {'ok': True, 'teil': int(q['i'])}
                 if len(t) == int(q['n']):
-                    d = b''.join(t[i] for i in range(len(t))); n = len(r['P']) + 1; r['P'].append(({'seq': n, 'dev': dev, 'size': len(d), 'at': int(time.time())}, d)); j = {'ok': True, 'seq': n, 'size': len(d)}
+                    d = b''.join(t[i] for i in range(len(t))); n = len(r['P']) + 1; r['P'].append(({'seq': n, 'dev': dev, 'size': len(d), 'at': jetzt_s()}, d)); j = {'ok': True, 'seq': n, 'size': len(d)}
             elif a == 'hallo': g['info'] = base64.b64encode(b).decode(); j = {'ok': True}
-            elif a == 'status': j = {'ok': True, 'version': 2, 'seq': len(r['P']), 'zeit': int(time.time()), 'geraete': r['G'], 'pakete': [p[0] for p in r['P']]}
-            else: j = {'ok': True, 'version': 2, 'sync': 7, 'seq': len(r['P']), 'zeit': int(time.time())}
+            elif a == 'status': j = {'ok': True, 'version': 2, 'seq': len(r['P']), 'zeit': jetzt_s(), 'geraete': r['G'], 'pakete': [p[0] for p in r['P']]}
+            else: j = {'ok': True, 'version': 2, 'sync': 7, 'seq': len(r['P']), 'zeit': jetzt_s()}
         self.aus(200, 'application/json', json.dumps(j).encode())
     def aus(self, st, typ, b): self.send_response(st); self.send_header('Content-Type', typ); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
     def do_POST(self): self.sync(self.rfile.read(int(self.headers.get('Content-Length', 0))))
@@ -90,6 +91,7 @@ class Geraet:
         await self.ctx.route(re.compile(r'^https?://(?!127\.0\.0\.1)'), lambda r: r.abort())      # nichts geht ins Internet
         if not self.hinweis: await self.ctx.add_init_script("try{localStorage.setItem('servicemappe.geraete','{\"nie\":1}')}catch(e){}")
         await self.ctx.add_init_script("window.__loeschSek=0")  # 2.38: Lösch-Rad in den Tests ohne Wartezeit
+        if PRUEF_TAG: await self.ctx.add_init_script(UHR % (pruef_versatz(), pruef_versatz()))   # zum Ausprobieren an einem anderen Tag, siehe PRUEF_TAG
         if self.alt: await self.ctx.add_init_script(ALTES_SAFARI)
         if self.ordnerApp: await self.ctx.expose_function('__ordner', lambda n, a: ordner_befehl(self.ordnerApp, n, a)); await self.ctx.add_init_script(ORDNER_JS)
         self.pg = self.ctx.pages[0]
@@ -209,7 +211,7 @@ async def namen(neu):
 
 async def buchhaltung(neu):
     'Buchhaltung: Vorschläge, QR-Rechnung vom Foto, E-Rechnung und Bankauszug; die Bilanz geht auf'
-    h = datetime.date.today(); iso, wort = h.isoformat(), 'Pruefung Schluesselwort 2026'; g = await neu(); await g.firma_gruenden(); await g.js("w=>bilSetup(w,w,'')", wort)
+    h = heute_tag(); iso, wort = h.isoformat(), 'Pruefung Schluesselwort 2026'; g = await neu(); await g.firma_gruenden(); await g.js("w=>bilSetup(w,w,'')", wort)
     total = await g.js("""iso=>{var s=settings();Object.assign(s,{firma:'Muster AG',mwst:8.1,steuerMethode:'vereinbart',iban:'CH9300762011623852957',kStrasse:'Hauptstrasse 1',kPlz:'8000',kOrt:'Zürich',uid:'CHE-106.017.086 MWST'});saveSettings(s);
       var k=newRec('kunde',{vorname:'Eva',nachname:'Beispiel',strasse:'Weg 1',plz:'8000',ort:'Zürich'}),a=newRec('auftrag',{kundeId:k.id,art:'service',status:'offen',nr:'A-1',docs:[]});window.PA=a.id;
       a.rechnung={status:'verrechnet',versandt:1,versandAt:Date.now(),verrechnetAt:Date.now(),positionen:[{text:'Beratung',menge:2,einheit:'Std.',preis:140,mw:'leist',kat:'d'}],rabatt:0,datum:iso,nr:'2026-0001'};touch(a,{now:true});
@@ -310,7 +312,7 @@ TEXTE = """()=>{var o=[],W=document.createTreeWalker(document.body,NodeFilter.SH
     var t=z(n.nodeValue),q=n.nextSibling;if(t.length>1)o.push([t,q&&q.dataset&&q.dataset.qh?t+' '+z(q.dataset.qh):''])}
   document.querySelectorAll('[placeholder],td[data-l],[data-qh]').forEach(e=>['placeholder','data-l','data-qh'].forEach(a=>{var v=e.getAttribute(a),v0=e.previousSibling;if(v)o.push([z(v),a==='data-qh'&&v0&&v0.nodeType===3?z(v0.nodeValue)+' '+z(v):''])}));return o}"""
 AUFTRAG = """([i,s])=>{closeDialog();S.stack=[];S.view='auftrag';S.id=i;S.asec=s;render()}"""
-ADMIN = ['ablage', 'auswertung', 'benutzer', 'bestellliste', 'codes', 'daten', 'finanzen', 'firma', 'geraete', 'grafik', 'kundeninfo', 'loeschen', 'mailcfg', 'mitarbeiter', 'newsletter', 'offene', 'personen', 'preise', 'produkte', 'protokoll', 'rechnungswesen', 'schulung', 'sprache', 'teamanlegen', 'umstieg', 'umzug']
+ADMIN = ['ablage', 'auswertung', 'benutzer', 'bestellliste', 'codes', 'daten', 'finanzen', 'firma', 'geraete', 'grafik', 'kontrolle', 'kundeninfo', 'loeschen', 'mailcfg', 'mitarbeiter', 'newsletter', 'offene', 'personen', 'preise', 'produkte', 'protokoll', 'rechnungswesen', 'schulung', 'sprache', 'teamanlegen', 'umstieg', 'umzug']
 # Wörter, die auf Englisch gleich heissen wie auf Deutsch. Steht dort sonst noch etwas auf Deutsch, fehlt die Übersetzung in allen Sprachen
 GLEICH = set('Messenger|Admin|Service|Installation|Digital|Smart|Name|Sand|Aluminium|Rosé|Apricot|App|Code|Codes|Total|Status|Start|Newsletter|Post|Logo|Link|Person|Text|Goodwill|Reminder|Backup|Bank 2|https://…/{betrag}|April|August|September|November|Nov|sync.php|WooCommerce|Shopify|David’s APP'.split('|'))
 MARKEN = {'sync.php', 'WooCommerce', 'Shopify', 'David’s APP', 'https://…/{betrag}'}
@@ -340,7 +342,7 @@ async def sprachen(neu):
     for t, l in fehlt[:40]: print('::warning::Ohne Übersetzung (%s): «%s» in %s' % (wo[t], t[:120], 'allen Sprachen' if len(l) > 30 else ', '.join(l)))
     soll(len(fehlt) < 40, 'Fast alles ist übersetzt (offen: %d von %d Texten)' % (len(fehlt), len(L)))
     # Was auf Englisch noch genau gleich dasteht: Namen, Beträge und Dateinamen sind in Ordnung, der Rest ist vergessen gegangen
-    gleich = [t for t in wo if t in en and t not in GLEICH and re.search('[A-Za-zÄÖÜäöüß]{3}', ohne(t)) and json.dumps(t, ensure_ascii=False)[1:-1] not in daten and not re.search(r', \d{4} [A-ZÄÖÜ]|^\d{4} [A-ZÄÖÜ]|\.(json|pdf|zip)$|^[A-Z]{2,4}\d*$|\([A-Z]{3,4}\)$|bexio|https?:|BSP|@|_|\d\d\.\d\d\.\)?$|^(Beat|Petra|Anna|Paul|Muster) ', t)]
+    gleich = [t for t in wo if t in en and t not in GLEICH and re.search('[A-Za-zÄÖÜäöüß]{3}', ohne(t)) and json.dumps(t, ensure_ascii=False)[1:-1] not in daten and not re.search(r', \d{4} [A-ZÄÖÜ]|^\d{4} [A-ZÄÖÜ]|\.(json|pdf|zip)$|^[A-Z]{2,4}\d*$|\([A-Z]{3,4}\)$|bexio|https?:|BSP|@|_|\d\d\.\d\d\.\)?$|^(Beat|Petra|Anna|Paul|Muster) |^(Jan|Apr|Aug|Sep|Nov|April|August|September|November)( \d{4})?$', t)]   # Monate, die auf Englisch gleich heissen, sind kein Rest
     for t in gleich[:40]: print('::warning::Steht auf Englisch noch auf Deutsch (%s): «%s»' % (wo[t], t[:120]))
     soll(len(gleich) < 4, 'Auf Englisch steht nichts mehr auf Deutsch (%d mit %d Texten verglichen, offen: %d)' % (len(en), len(wo), len(gleich)))
     # Sätze mit Werten («Die Zahlung ist seit @ Tagen überfällig.») aus dem Programm, auch solche, die gerade auf keiner Seite stehen
@@ -361,7 +363,7 @@ INTERN = """async([l,alles])=>{lsSet('davidsapp.uilang',l);uiRefresh();var T=win
   saveFile=async function(n,b){T.n++;if(/\\.(csv|txt)$/.test(n))T.txt.push(b instanceof Blob?await b.text():String(b));return true};
   try{if(!a.geraete||!a.geraete.length){a.geraete=[{id:'g1',name:'X200',sn:'S1',farbe:'Rot',st:'bestellt',kommtAm:todayISO()},{id:'g2',name:'X300',st:'eingetroffen',eingetroffenAm:todayISO()}];touch(a,{now:true})}
     if(!spesenVon(u,ym).length)newRec('spese',{userId:u,userName:userName(),datum:todayISO(),monat:ym,kategorie:SP_KAT[0][0],text:'Q7',betrag:12.5,fotos:[]});
-    await zeitPdf(u,ym);await spesenPdf(u,ym);await bilPdfBytes(+ym.slice(0,4));await vgListePdf(a);await vgEtikPdf(a);await vgBestellPdf();await saLeerPdf();
+    await zeitPdf(u,ym);await spesenPdf(u,ym);await bilPdfBytes(+ym.slice(0,4));await vgListePdf(a);await vgEtikPdf(a);await vgBestellPdf();await saLeerPdf();if(typeof buildQuartalPdf==='function')await buildQuartalPdf({jahr:+ym.slice(0,4),q:[1,2,3,4],liste:'alle'});
     if(alles){await sicherheitsPdf();await grMusterBrief(settings(),'rechnung');await grMusterBericht(settings(),'intern');await exportCsv();await steuerExport();await steuerOffenePosten();T.txt.push(inExportText({stamp:'1',tag:'2',kunden:1,auftraege:2,docs:3,anl:4,offen:5,summe:6,fails:[]}),inOrdnerText({info:{bak:1,nf:1,app:1,bil:1},lesbar:true,bilanz:true,stamp:'1',dateien:2,bytes:3,fails:[]}))}
     return {ein:Object.keys(T.ein),pdf:Object.keys(T.pdf),xl:Object.keys(T.xl),txt:T.txt,n:T.n}}
   finally{inT=o1;PDFLib.PDFPage.prototype.drawText=z1;saveFile=s1;xlsxBytesV229=x1}}"""
@@ -461,7 +463,7 @@ ZETTEL = """Z=>{window.malZettel=async function(Z){var c=document.createElement(
   var d=x.getImageData(0,0,1500,2000);for(var j=0;j<d.data.length;j+=4){var n=(j*7919%31)-15;d.data[j]+=n;d.data[j+1]+=n;d.data[j+2]+=n}x.putImageData(d,0,0);return new File([await new Promise(r=>c.toBlob(r,'image/jpeg',0.82))],'zettel.jpg',{type:'image/jpeg'})}}"""
 async def texterkennung(neu):
     'Texterkennung: fotografierte Kassenzettel, gelesen auf dem Gerät, ohne KI und ohne Internet'
-    h = datetime.date.today() - datetime.timedelta(days=2); g = await neu(); await g.firma_gruenden(); await g.js("w=>bilSetup(w,w,'')", 'Pruefung Schluesselwort 2026'); await g.js("()=>{var s=settings();s.firma='Muster AG';s.mwst=8.1;saveSettings(s)}"); await g.js(ZETTEL, 0)
+    h = heute_tag() - datetime.timedelta(days=2); g = await neu(); await g.firma_gruenden(); await g.js("w=>bilSetup(w,w,'')", 'Pruefung Schluesselwort 2026'); await g.js("()=>{var s=settings();s.firma='Muster AG';s.mwst=8.1;saveSettings(s)}"); await g.js(ZETTEL, 0)
     soll(await g.js("ocrGeht()"), 'Die Texterkennung läuft in diesem Browser')
     feld = "()=>['#bbName','#bbNr','#bbDat','#bbBez'].map(s=>(document.querySelector(s)||{}).value).concat([...document.querySelectorAll('[data-bb=\"b\"],[data-bb=\"mw\"]')].map(e=>e.value))"
     async def lies(zeilen): await g.js("async z=>{await buDatei(await malZettel(z))}", zeilen); f = await g.js(feld); t = await g.text(); await g.js("closeDialog()"); return f, t
@@ -511,7 +513,7 @@ async def entsperren(neu):
 
 async def belege(neu):
     'Belege unterwegs: fotografieren, ablegen, später buchen; Paket für den Treuhänder'
-    h = datetime.date.today() - datetime.timedelta(days=2); g = await neu(); await g.firma_gruenden(); await g.js("()=>{var s=settings();s.firma='Muster AG';s.mwst=8.1;saveSettings(s)}"); await g.js(ZETTEL, 0)
+    h = heute_tag() - datetime.timedelta(days=2); g = await neu(); await g.firma_gruenden(); await g.js("()=>{var s=settings();s.firma='Muster AG';s.mwst=8.1;saveSettings(s)}"); await g.js(ZETTEL, 0)
     await g.js("newDialog()"); await g.pg.wait_for_timeout(300); soll(await g.js("!!document.querySelector('#scrim [data-act=\"zt-start\"]')"), '«Beleg» steht beim Plus'); await g.js("()=>{closeDialog();navTo('belege')}")
     Z = [['Dorfladen Huber', None, 1], ['Hauptstrasse 12, 8400 Winterthur', None], ['CHE-123.456.788 MWST', None], ['', ''], [h.strftime('%d.%m.%Y') + '  14:32', ''], ['Kabelbinder 100 Stk.', '26.50'], ['Isolierband schwarz', '4.50'], ['TOTAL CHF', '31.00', 1], ['Karte', '31.00'], ['MWST 8.1%  31.00', '2.32']]
     async def nimm(): await g.js("async z=>{zettelDateien([await malZettel(z)])}", Z); await g.pg.wait_for_selector('#ztName', timeout=90000); return await g.js("()=>['ztName','ztBetrag','ztDat','ztBez'].map(i=>document.getElementById(i).value)")
@@ -571,6 +573,15 @@ FOTOS = """async n=>{var F=[],i,o;for(var f=0;f<n;f++){var b=new Uint8Array(1500
   var k=newRec('kunde',{anrede:'Frau',nachname:'Foto',ort:'Zürich'});for(i=0;i<n;i+=5)newRec('auftrag',{nr:'F-'+i,kundeId:k.id,art:'reparatur',status:'offen',docs:[],titel:'Reparatur',anlagen:F.slice(i,i+5).map(function(x,j){return {id:newId(),name:'Foto '+j,type:'image/jpeg',at:Date.now(),data:x}})});
   await Local.q;var h=0;for(var x of F)h=(h*31+crc32(new TextEncoder().encode(x)))>>>0;return [h,n]}"""
 FOTOSUMME = """async()=>{var h=0,n=0,L=[];recs('auftrag').filter(a=>/^F-/.test(a.nr)).sort((a,b)=>(+a.nr.slice(2))-(+b.nr.slice(2))).forEach(a=>(a.anlagen||[]).forEach(x=>L.push(x.data)));for(var x of L){var s=await datHolen(x);if(s)n++;h=(h*31+crc32(new TextEncoder().encode(s)))>>>0}return [h,n]}"""
+# Zum Ausprobieren: PRUEF_TAG=2027-01-02 lässt alle Geräte glauben, es sei dieser Tag um 10 Uhr (Jahreswechsel, Quartalsende, Schalttag).
+# Prüfungen, die die Uhr selber auf einen festen Tag stellen, taugen damit nicht; gedacht ist es für einzelne Prüfungen mit --nur.
+PRUEF_TAG = os.environ.get('PRUEF_TAG') or ''
+PRUEF_MS = 0   # einmal gerechnet: Alle Geräte und der Prüf-Server gehen gleich vor oder nach
+if PRUEF_TAG:
+    import zoneinfo; _pj, _pm, _pt = map(int, PRUEF_TAG.split('-')); PRUEF_MS = int((datetime.datetime(_pj, _pm, _pt, 10, 0, tzinfo=zoneinfo.ZoneInfo('Europe/Zurich')).timestamp() - time.time()) * 1000)
+def pruef_versatz(): return PRUEF_MS
+def heute_tag(): return (datetime.datetime.now() + datetime.timedelta(milliseconds=PRUEF_MS)).date()
+def jetzt_s(): return int(time.time() + PRUEF_MS / 1000)
 UHR = """(()=>{const D=Date;class X extends D{constructor(...a){if(a.length)super(...a);else super(D.now()+%d)}static now(){return D.now()+%d}}window.Date=X})()"""
 async def mehrere_geraete(neu):
     'Abgleich zwischen Geräten: Nichts geht verloren (gleichzeitig geändert, falsche Uhr, Abbruch, Fotos, neuer Server)'
@@ -794,7 +805,7 @@ async def rechnung_folgt(neu):
 
 async def nacht_und_monat(neu):
     'Zeiterfassung: Schicht über Mitternacht, Saldo geht in den nächsten Monat mit'
-    def uhr(j, m, t, h, mi): import zoneinfo; return int((datetime.datetime(j, m, t, h, mi, tzinfo=zoneinfo.ZoneInfo('Europe/Zurich')).timestamp() - time.time()) * 1000)
+    def uhr(j, m, t, h, mi): import zoneinfo; return int((datetime.datetime(j, m, t, h, mi, tzinfo=zoneinfo.ZoneInfo('Europe/Zurich')).timestamp() - time.time()) * 1000) - (pruef_versatz() if PRUEF_TAG else 0)
     g = await neu(); u = uhr(2027, 1, 6, 0, 40); await g.ctx.add_init_script(UHR % (u, u)); await g.pg.reload(); await g.firma_gruenden()
     i = await g.js("""()=>{var u=newRec('benutzer',{name:'Max',role:'mitarbeiter'});Auth.user={id:u.id,name:'Max',role:'mitarbeiter'};var r=zeEnsure(u.id,'2026-12','Max'),d;for(d=1;d<=31;d++){var x='2026-12-'+pad2(d);if(zePersonArbeitstag(x,u.id))r.days[x]={beginn:'08:00',ende:'17:30',pausen:[{von:'12:00',bis:'12:45'}]}}touch(r);
       r=zeEnsure(u.id,'2027-01','Max');r.days['2027-01-05']={beginn:'20:00',pausen:[{von:'23:50',bis:'00:10'}]};touch(r);S.stack=[];S.view='home';S.tab='zeit';render();return u.id}"""); await g.pg.wait_for_timeout(300)
@@ -848,9 +859,9 @@ async def ausland(neu):
           if(Math.abs(r2(t.nettoTotal+t.mwstTotal)-t.totalRaw)>1e-6)bad++;if(Math.abs(t.rundung)>1e-9)rund++;if(Math.round(t.total*100)%5===0)n5++}
         o[c]=[fd,bad,rund,n5,vzRund(61.725),vkR05(61.725)]}
       var s0=settings();s0.land='CH';s0.waehrung='CHF';s0.mwst=8.1;saveSettings(s0);CURC.v=null;CURC.at=0;return o}""")
-    soll(z['CHF'][1] == 0 and z['CHF'][3] == 120 and z['CHF'][2] > 40 and z['CHF'][4:] == [61.75, 61.75], 'Franken wie bisher: jedes Total auf 5 Rappen %s' % z['CHF'])
+    soll(z['CHF'][1] == 0 and z['CHF'][3] == 120 and z['CHF'][2] > 40 and z['CHF'][4:] == [61.7, 61.75], 'Franken: jedes Total auf 5 Rappen abgerundet; die Vorauszahlung in Prozent wird seit 2.41 ab- statt aufgerundet %s' % z['CHF'])
     soll(all(z[c][1] == 0 and z[c][2] == 0 and z[c][3] < 90 and z[c][4] == 61.73 for c in ('NGN', 'ZAR', 'EUR')), 'Naira, Rand, Euro: Total auf den Rappen genau, keine Rundungszeile %s' % [z[c] for c in ('NGN', 'ZAR', 'EUR')])
-    soll(all(z[c][0] == 0 and z[c][1] == 0 and z[c][2] == 0 and z[c][4:] == [62, 62] for c in ('JPY', 'XOF')), 'Yen und CFA-Franc: ganze Beträge %s' % [z[c] for c in ('JPY', 'XOF')])
+    soll(all(z[c][0] == 0 and z[c][1] == 0 and z[c][2] == 0 and z[c][4:] == [61, 62] for c in ('JPY', 'XOF')), 'Yen und CFA-Franc: ganze Beträge (Vorauszahlung seit 2.41 abgerundet) %s' % [z[c] for c in ('JPY', 'XOF')])
     # 2. Bankverbindung als Text, Zeile unter dem Firmennamen, Dokumente von früher
     z = await g.js("async()=>{" + TXT + """var o={};o.frei=[bankFrei('GTBank 0123456789','NG'),bankFrei('0123456789','NG'),bankFrei('DE89 3704 0044 0532 0130 01','DE'),bankFrei('DE89 3','DE'),bankFrei('GTBank 0123456789','CH'),bankFrei('abc','NG')];
       FD=fdNeu();firmaDialog();await new Promise(r=>setTimeout(r,300));var sel=document.querySelector('#scrim [data-fd="land"]');sel.value='NG';sel.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(r=>setTimeout(r,400));o.vorwahl=FD.mw;document.querySelector('#scrim [data-act="fd-mw"][data-v="1"]').click();await new Promise(r=>setTimeout(r,300));o.landSatz=[num(document.querySelector('#scrim [data-fd="satz"]').value),LAND_SATZ.NG];
@@ -1221,7 +1232,7 @@ async def eine_wahrheit(neu):
         var t1=dashData().zahlung.some(function(x){return x.id===at.id}),nh=tbHeilen(),r4=rec(at.id).rechnung;
         R.gedeckt2=[t0[0],t0[1],t1,nh>=1,reBezahlt(r4),r4.bezahltAm===todayISO(),tbHeilen()];delRec(rec(at.id))}catch(e){R.gedeckt2=['ERR '+e.message]}
       /* Dokumente von früher behalten ihr Aussehen; Quittung im Laden */
-      var c1=mk([{text:'Lampe',menge:1,preis:149,mw:'inkl'},{text:'Kabel',menge:1,preis:19.9,mw:'inkl'}],raus()),dn=makeDoc(rec(c1.id),'rechnung',null,{stufe:0,noMask:true}),da=clone(dn);delete da.snap.zl;
+      var c1=mk([{text:'Lampe',menge:1,preis:149,mw:'inkl'},{text:'Kabel',menge:1,preis:19.9,mw:'inkl'}],raus()),dn=makeDoc(rec(c1.id),'rechnung',null,{stufe:0,noMask:true}),da=clone(dn);delete da.snap.zl;delete da.snap.rg;
       var Tn=(await pdfText(await docBytes(dn))).join(' '),Ta=(await pdfText(await docBytes(da))).join(' ');
       R.alt=[/Nettopreis/.test(Ta),/137\.83/.test(Ta),/Nettopreis/.test(Tn),/149\.00/.test(Tn)&&/19\.90/.test(Tn),/Betrag ohne MWST/.test(Tn)];
       var anon=vkAnonKunde(),av=newRec('auftrag',{nr:'V-TEST',kundeId:anon.id,art:'verkauf',status:'offen',docs:[],bestellung:{rows:[{text:'Kopfhörer',menge:1,preis:149,mw:'inkl'},{text:'Ladekabel',menge:1,preis:19.9,mw:'inkl'}]},verkauf:{zahlArt:['karte'],heim:false,teil:false,rabatt:0,zahlungen:[{id:'z1',chf:168.9,datum:todayISO(),art:'karte',at:Date.now()}],links:[],notiz:''}});touch(av,{now:true});
@@ -1259,14 +1270,14 @@ async def umzug(neu):
     z = await g.js(r"""async()=>{
       var s=settingsVorMus();Object.assign(s,{iban:'CH9300762011623852957',firma:'Test AG',kStrasse:'Weg',kHausnr:'1',kPlz:'8000',kOrt:'Zürich',mwst:8.1,preiseOk:1,reTeilen:false});delete s.waehrung;delete s.land;saveSettings(s);
       var k=newRec('kunde',{anrede:'Herr',vorname:'Hans',nachname:'Altkunde',strasse:'Hauptweg 1',plz:'8400',ort:'Winterthur',email:'hans@example.com'});touch(k,{now:true});
-      var alt=Date.now()-20*864e5,J=new Date().getFullYear(),R={w0:settingsVorMus().waehrung||null};
+      var alt=Date.now()-20*864e5,J=new Date().getFullYear(),JA=new Date(alt).getFullYear(),R={w0:settingsVorMus().waehrung||null};
       function mk(nr,pos,wann,extra){var re=Object.assign({nr:'R-'+nr,datum:isoOf(wann),positionen:pos,zahlungen:[],versandt:1,versandAt:wann,verrechnetAt:wann,status:'verrechnet',versandLog:[{at:wann,stufe:0,via:'Post',to:''}]},extra||{});
         var au=newRec('auftrag',{nr:String(nr),kundeId:k.id,art:'reparatur',status:'abgeschlossen',docs:[],rechnung:re,createdAt:wann,datum:isoOf(wann),abr:{art:'rechnung',gewaehlt:true,kvEnt:'nein'}});au.createdAt=wann;touch(au,{now:true});return au}
       var a1=mk(70001,[{text:'Netto-Ware',menge:2,preis:49.9,mw:'exkl'},{text:'Arbeit',menge:1.5,preis:95,mw:'leist',einheit:'h'}],alt);
       var a2=mk(70002,[{text:'Kabel',menge:3,preis:50,mw:'inkl'},{text:'Montage',menge:2,preis:120,mw:'leist',einheit:'h'}],alt,{anzahlung:100,anzahlungAm:isoOf(alt)});
       var a3=mk(70003,[{text:'Lampe',menge:1,preis:189,mw:'inkl'}],alt);a3.rechnung.bezahltAm=isoOf(alt+864e5);a3.rechnung.bezahltAt=alt+864e5;touch(a3,{now:true});
       function kurz(d){return [d.total,d.netto,d.mwst,d.n,Object.keys(d.saetze).join('+')]}
-      R.vor={t1:totals(rec(a1.id).rechnung).total,st:kurz(steuerDaten(J,'vereinbart')),kz:kennzahlen().offen};
+      R.vor={t1:totals(rec(a1.id).rechnung).total,st:kurz(steuerDaten(JA,'vereinbart')),kz:kennzahlen().offen};
       umzugDurchfuehren({stichtag:todayISO(),mode:'auslaufen',neu:{land:'DE',waehrung:'EUR',mwst:19,iban:'DE89370400440532013000',firma:'Test GmbH',kStrasse:'Allee',kHausnr:'2',kPlz:'10115',kOrt:'Berlin'}});
       /* sofort, ohne zu warten */
       var m=musterOf(rec(a1.id));R.muster=m?[m.s.waehrung,m.s.land,m.s.mwst]:null;R.heute=[CUR(),LAND(),settings().mwst,settingsVorMus().waehrung];
@@ -1292,7 +1303,7 @@ async def umzug(neu):
       var kn=[].slice.call(document.querySelectorAll('[data-act="sicht"]'));R.wahl=kn.map(function(b){return b.innerText.trim()+'|'+b.getAttribute('aria-pressed')});
       function karte(){var e=[].slice.call(document.querySelectorAll('.main .card')).filter(function(c){return /Umsatz und Übersicht/.test(c.innerText)})[0];return e?e.innerText.replace(/\s+/g,' '):''}
       R.finHeute=karte();if(kn[1])kn[1].click();await new Promise(function(r){setTimeout(r,1100)});
-      R.finAlt=karte();R.ctxAlt=[CUR(),LAND(),settings().mwst].join('/');R.stAlt=kurz(steuerDaten(J,'vereinbart'));R.kzAlt=kennzahlen().offen;
+      R.finAlt=karte();R.altHeuer=new Date(alt).getFullYear()===J;R.ctxAlt=[CUR(),LAND(),settings().mwst].join('/');R.stAlt=kurz(steuerDaten(JA,'vereinbart'));R.kzAlt=kennzahlen().offen;
       R.methAus=[].slice.call(document.querySelectorAll('[data-act="steuer-meth"]')).every(function(b){return b.disabled});
       navTo('dash');await new Promise(function(r){setTimeout(r,500)});R.ctxDanach=[CUR(),LAND(),settings().mwst].join('/');R.kzDanach=kennzahlen().offen;
       /* alter Auftrag offen: seine Angaben; Brief und E-Mail in seiner Währung */
@@ -1321,8 +1332,9 @@ async def umzug(neu):
                           'Seite «Rechnungen»: Jede Zeile zeigt ihre eigene Währung und Zahlenart %s' % [x[-40:] for x in Z[:3]])
     soll('Test GmbH' not in z['bu'].replace('R-7001', '') and 'R-70011' in z['bu'] and 'R-70001' not in z['bu'] and 'R-70002' not in z['bu'], 'Die Buchhaltung schlägt nur Rechnungen in der Währung von heute vor')
     soll(len(z['wahl']) == 2 and z['wahl'][0].startswith('Test GmbH · EUR') and z['wahl'][1].startswith('Test AG · CHF'), '«Umsatz & Steuern»: Wahl zwischen heute und dem früheren Muster %s' % z['wahl'])
-    soll('EUR 238,00' in z['finHeute'].replace('\u00a0', ' ') and 'CHF 540.35' in z['finAlt'].replace('\u00a0', ' ') and 'CHF 829.35' in z['finAlt'].replace('\u00a0', ' ') and 'EUR' not in z['finAlt'],
-         'Früheres Muster gewählt: Die Karte zeigt die Franken-Zahlen (verrechnet 829.35, offen 540.35)')
+    # «Verrechnet <Jahr>» nennt das laufende Jahr: In den ersten Januartagen liegen die alten Rechnungen (20 Tage alt) im Vorjahr, dann steht dort 0.00
+    soll('EUR 238,00' in z['finHeute'].replace('\u00a0', ' ') and 'CHF 540.35' in z['finAlt'].replace('\u00a0', ' ') and ('CHF 829.35' in z['finAlt'].replace('\u00a0', ' ')) == z['altHeuer'] and 'EUR' not in z['finAlt'],
+         'Früheres Muster gewählt: Die Karte zeigt die Franken-Zahlen (verrechnet %s, offen 540.35)' % ('829.35' if z['altHeuer'] else 'im laufenden Jahr noch nichts'))
     soll(z['ctxAlt'] == 'CHF/CH/8.1' and z['stAlt'] == z['vor']['st'] and abs(z['kzAlt'] - 540.35) < 0.005 and z['methAus'], 'Die MWST-Zahlen des früheren Musters sind dieselben wie vor dem Umzug %s' % z['stAlt'])
     aw = z.get('aw') or []; soll(len(aw) == 6 and aw[0] == 2 and aw[1] == [2, 400] and 'EUR' in aw[2] and aw[4][0] == 3 and abs(aw[4][1] - z['vor']['st'][1]) < 0.005 and 'CHF' in aw[5] and aw[1][0] + aw[4][0] == aw[3], 'Auswertung nach dem Umzug: je Sicht, nie Franken und Euro in einer Säule (bisher «EUR» über alles); Umsatz netto wie in «Umsatz & Steuern» %s' % aw[:6])
     soll(z['ctxDanach'] == 'EUR/DE/19' and abs(z['kzDanach'] - 238) < 0.005, 'Nach dem Verlassen der Seite gilt wieder das Muster von heute')
@@ -1510,6 +1522,22 @@ async def zeitkonto(neu):
     soll(z['summe'] == [135, 300] and 'Verrechnet werden 2,5 h' in z['karte'] and '15 Minuten' in z['karte'], 'Aufwand: gemessen 2:15 h, verrechnet 2,5 h für CHF 300.00; die Karte erklärt es («%s»)' % z['karte'][-110:-20])
     soll('Verrechnet werden' not in z['glatt'], 'Stimmen gemessene und verrechnete Zeit überein, steht kein Hinweis')
     soll(z['klein'] == ['', '4.5'], 'Kleinmaterial: ohne Einstellung «Preis folgt» wie bisher, mit Einstellung der feste Preis %s' % z['klein'])
+    # Monatsblatt (2.41): im laufenden Monat «bis heute», in abgeschlossenen Monaten der ganze Monat
+    await g.js("()=>{" + PDFTEXT + "}")
+    p = await g.js(r"""async()=>{ZE_NEU_AB='2000-01-01';var u=Auth.user.id,y=curMonat(),r=zeRec(u,y)||newRec('zeiterf',{id:zeId(u,y),userId:u,ym:y,days:{}});r.days[y+'-01']={beginn:'08:00',ende:'12:00'};touch(r,{now:true});
+      var dd=new Date(y+'-15T12:00:00');dd.setMonth(dd.getMonth()-1);var pm=dd.getFullYear()+'-'+pad2(dd.getMonth()+1),r2_=zeRec(u,pm)||newRec('zeiterf',{id:zeId(u,pm),userId:u,ym:pm,days:{}});r2_.days[pm+'-03']={beginn:'08:00',ende:'12:00'};touch(r2_,{now:true});
+      var m=zeMonth(u,y),hm=function(v){var a=Math.abs(v);return Math.floor(a/60)+':'+pad2(a%60)},T=(await pdfText(await buildZeitPdf(u,y))).join(' '),T2=(await pdfText(await buildZeitPdf(u,pm))).join(' ');
+      return {lauf:[/Soll bis heute/.test(T),/Saldo bis heute/.test(T),/Soll Monat/.test(T)],alt:[/Soll Monat/.test(T2),/Saldo Monat/.test(T2),/bis heute/.test(T2)],soll:[m.soll,m.sollBis,T.indexOf(hm(m.sollBis))>=0,T.indexOf(hm(m.saldoBis))>=0]}}""")
+    soll(p['lauf'] == [True, True, False] and p['soll'][2] and p['soll'][3], 'Monatsblatt im laufenden Monat: «Soll bis heute» und «Saldo bis heute» statt des Solls für den ganzen Monat %s' % p['soll'][:2])
+    soll(p['alt'] == [True, True, False], 'Monatsblatt eines abgeschlossenen Monats: Soll und Saldo des ganzen Monats wie bisher')
+    # Der Titel «Übersicht <Monat>» ist in jedem Monat und in jeder Sprache übersetzt (bisher nur für den Dezember: ab dem 1. Januar wäre er deutsch geblieben)
+    u = await g.js(r"""()=>{var uid=Auth.user.id,H=zeOverviewHTML(uid,curMonat()),d=document.createElement('div');d.innerHTML=H;var sp=[].slice.call(d.querySelectorAll('h2 span')).map(function(x){return x.textContent});
+ var M=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],F=[],n=0;
+ APP_LANGS.map(function(x){return x[0]}).filter(function(l){return l!=='de'}).forEach(function(l){n++;var r=null;try{r=uiText('Übersicht',l)}catch(e){}if(r==null)F.push(l+': Übersicht');
+   M.forEach(function(m){var r=null;try{r=uiText(m+' 2027',l)}catch(e){}if(r==null)F.push(l+': '+m)})});
+ return {sp:sp,lab:monatLabel(curMonat()),h2:d.querySelector('h2').textContent,n:n,F:F}}""")
+    soll(u['sp'][:2] == ['Übersicht', u['lab']] and u['h2'] == 'Übersicht ' + u['lab'], 'Zeiterfassung: Der Titel besteht aus «Übersicht» und dem Monat (%s)' % u['h2'])
+    soll(u['n'] >= 31 and u['F'] == [], '«Übersicht» und alle zwölf Monate sind in %d Sprachen übersetzt %s' % (u['n'], u['F'][:4]))
     soll(not g.fehler, 'keine Programmfehler %s' % g.fehler[:2])
 
 async def verkaeufe(neu):
@@ -1546,7 +1574,233 @@ async def verkaeufe(neu):
     soll(z['aw'][0] == 60 and abs(z['aw'][1] - z['aw'][2]) < 0.005 and abs(z['aw'][1] - z['steuer'][2]) < 0.005, 'Auswertung: Umsatz netto %.2f, derselbe Betrag wie auf der MWST-Seite' % z['aw'][1])
     soll(not g.fehler, 'keine Programmfehler %s' % g.fehler[:2])
 
-PRUEFUNGEN = [namen, rechnung, briefe, mahnungen, doppelt, allein, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, viel_auf_einmal, zusammenfuehren, kunde_loeschen, geld_abschluss, ausland, landesart, haerte, sicher_speichern, zweite_kopie, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, betraege, fremde_namen, mwst_datei, boese_eingaben, alltag, zweite_rechnung, eine_wahrheit, umzug, konstellationen, lieferung, zeitkonto, verkaeufe]
+# ---------- 2.41: neue Prüfungen ----------
+GOLD_240 = [[2091.9,156.74,1935.16,2091.9],[1720.25,128.9,1591.39,1688.7],[1090.35,81.7,1008.65,1090.35],[60,4.5,55.5,60],[37.6,2.81,34.8,37.6],[1600.65,119.94,1480.71,1600.65],[3668.1,274.86,3393.26,3531],[305.65,22.9,282.76,305.65],[3675.15,275.38,3399.79,3675.15],[211.05,15.81,195.25,211.05],[1850.45,138.66,1711.82,1850.45],[2353.35,176.33,2177.04,2353.35],[697.55,52.26,645.29,697.55],[2851.4,213.66,2637.78,2851.4],[308.85,23.14,285.74,245.75],[398.45,29.86,368.62,398.45],[760.3,56.97,703.36,760.3],[2448.4,183.46,2264.94,2448.4],[1488.3,111.52,1376.81,1488.3],[2823.75,211.58,2612.21,2635.3],[82.5,6.18,76.32,0],[4365.6,327.11,4038.49,4365.6],[1976.1,148.07,1828.06,1859.7],[2657.4,199.12,2458.28,2642.85],[2388.15,178.95,2209.23,2388.15],[3163.65,237.05,2926.62,3163.65],[71.25,5.34,65.91,71.25],[1717.8,128.72,1589.08,1717.8],[1530.15,114.66,1415.49,1530.15],[2060.6,154.4,1906.21,2060.6],[272.8,20.44,252.39,272.8],[2248.05,168.45,2079.64,2248.05],[919.7,68.91,850.79,871.4],[1804.25,135.19,1669.07,1804.25],[1973.6,147.88,1825.73,1973.6],[1318.35,98.79,1219.57,1318.35],[1850.05,138.62,1711.45,1850.05],[2419.2,181.27,2237.97,2419.2],[333.9,25.02,308.9,313.35],[1005.6,75.35,930.28,989.2]]
+ALT_GEN = r"""function gen(seed0){var seed=seed0;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+  var L=[];for(var i=0;i<40;i++){var nn=1+Math.floor(rnd()*4),pos=[];
+    for(var j=0;j<nn;j++){var mw=['inkl','exkl','leist'][Math.floor(rnd()*3)],mg=mw==='leist'?[0.25,0.5,0.75,1,1.5,2.25][Math.floor(rnd()*6)]:1+Math.floor(rnd()*4),pr=mw==='leist'?[95,120,140,165][Math.floor(rnd()*4)]:Math.round((1+rnd()*600)*100)/100;
+      pos.push({text:'P'+j,menge:mg,preis:pr,mw:mw,einheit:mw==='leist'?'h':''})}
+    L.push({pos:pos,rabatt:rnd()<0.3?[5,7.5,10,12.5][Math.floor(rnd()*4)]:0,anz:rnd()<0.2?Math.round(rnd()*200*20)/20:0})}
+  return L}"""
+FIRMA_JS = "var s=settings();Object.assign(s,{iban:'CH9300762011623852957',firma:'Test AG',kStrasse:'Weg',kHausnr:'1',kPlz:'8000',kOrt:'Zürich',mwst:8.1,preiseOk:1,reTeilen:false});saveSettings(s);"
+
+async def rundung(neu):
+    'Rundung (2.41): Nur das Total wird abgerundet, MWST, Rabatt und Zeilen sind genau; verschickte Rechnungen bleiben; Eingetragenes wird nie gerundet'
+    g = await neu(); await g.firma_gruenden(); await g.js("()=>{" + PDFTEXT + "}")
+    z = await g.js(r"""async()=>{""" + FIRMA_JS + r"""
+ var seed=4711;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+ function rr(x){return Math.round((Math.abs(x)*100).toPrecision(12))/100*(x<0?-1:1)}
+ function gl(a,b){return Math.abs((+a||0)-(+b||0))<0.0051}
+ var BAD=[],n=0,mitRund=0,mitRab=0,R=0.081;
+ for(var i=0;i<800;i++){
+   var art=i%5,nn=1+Math.floor(rnd()*4),pos=[];
+   for(var j=0;j<nn;j++){var mw=art===0?'inkl':art===1?'exkl':art===2?'leist':art===3?(j%2?'leist':'inkl'):['inkl','exkl','leist'][Math.floor(rnd()*3)];
+     var mg=mw==='leist'?[0.25,0.5,0.75,1,1.5,2.25][Math.floor(rnd()*6)]:(rnd()<0.8?1+Math.floor(rnd()*4):Math.round(rnd()*300)/100+0.01),pr=Math.round((0.5+rnd()*400)*100)/100;
+     pos.push({text:'P'+j,menge:mg,preis:pr,mw:mw,einheit:mw==='leist'?'h':'Stk.'})}
+   var rab=rnd()<0.6?0:[5,7.5,10,12][Math.floor(rnd()*4)],auf=rnd()<0.15&&art!==2,re={positionen:pos,rabatt:rab,aufschlagAn:auf,aufschlagPct:auf?5:0};
+   var t=totals(re),k=t.k,f=[];n++;if(rab)mitRab++;if(Math.abs(t.rundung)>0.001)mitRund++;
+   var S=0;pos.forEach(function(p){var zz=zAnz(p,t.rate),soll=rr(p.menge*p.preis);S+=zz.amt;if(!gl(zz.amt,soll))f.push('Zeile '+p.menge+'×'+p.preis+'='+zz.amt+' statt '+soll)});S=rr(S);
+   if(!gl(k.S,S))f.push('Zwischensumme '+k.S+'≠'+S);
+   var Rs=rab?rr((k.S-k.rabArb)*rab/100):0;if(!gl(k.R,Rs))f.push('Rabatt '+k.R+' statt '+Rs);
+   var Vs=0;k.V.forEach(function(x){var soll=rr((x.n+x.a)*x.rate/100);Vs+=x.v;if(!gl(x.v,soll))f.push('MWST '+x.v+' statt '+soll+' auf '+(x.n+x.a))});
+   var raw=rr(k.S-k.rabArb-k.R+k.A+Vs);if(!gl(raw,t.totalRaw))f.push('Kette '+raw+'≠'+t.totalRaw);
+   var tot=Math.floor(Math.round(raw*100)/5)*5/100;if(!gl(tot,t.total))f.push('Total '+t.total+' statt '+tot);if(t.rundung>0.0001||t.rundung<-0.0401)f.push('Rundung '+t.rundung);
+   if(!k.nNet&&!auf){var ms=rr(t.totalRaw-t.totalRaw/(1+R));if(!gl(t.mwstTotal,ms))f.push('enthaltene MWST '+t.mwstTotal+' statt '+ms)}
+   if(!k.nBru){var ms2=rr((k.S-k.R+k.A)*R);if(!gl(t.mwstTotal,ms2))f.push('MWST netto '+t.mwstTotal+' statt '+ms2)}
+   if(!gl(t.nettoTotal+t.mwstTotal,t.totalRaw))f.push('Netto+MWST');if(t.rg!==2)f.push('Regel '+t.rg);
+   if(f.length)BAD.push([i,JSON.stringify(pos.map(function(p){return [p.menge,p.preis,p.mw]})),rab,f])}
+ return {n:n,mitRabatt:mitRab,mitRundung:mitRund,nbad:BAD.length,bad:BAD.slice(0,3)}}""")
+    soll(z['n'] == 800 and z['nbad'] == 0 and z['mitRundung'] > 300 and z['mitRabatt'] > 200, '800 neue Rechnungen nachgerechnet wie ein Kunde: Zeile, Rabatt, MWST und Kette stimmen, nur das Total ist abgerundet (%d mit Rundung) %s' % (z['mitRundung'], z['bad'][:1]))
+    # Verschicktes von früher: dieselben Beträge wie in Version 2.40 (dort aufgezeichnet)
+    alt = await g.js(r"""()=>{""" + ALT_GEN + r"""
+ var k=newRec('kunde',{anrede:'Herr',vorname:'A',nachname:'Alt',strasse:'Weg 1',plz:'8000',ort:'Zürich'});touch(k,{now:true});var w=Date.now()-9*86400000,o=[],neu=[],rg=[];
+ gen(41).forEach(function(x,i){var re={nr:'R-'+(81000+i),datum:isoOf(w),positionen:x.pos,rabatt:x.rabatt,zahlungen:[],versandt:1,versandAt:w,verrechnetAt:w,status:'verrechnet',versandLog:[{at:w,stufe:0,via:'Per Post'}]};if(x.anz){re.anzahlung=x.anz;re.anzahlungAm=isoOf(w)}
+   var a=newRec('auftrag',{nr:String(81000+i),kundeId:k.id,art:'reparatur',status:'abgeschlossen',closedAt:w,docs:[],rechnung:re});delete a.rv;touch(a,{now:true});a=rec(a.id);var t=totals(a.rechnung),g=reGeld(a);o.push([t.total,t.mwstTotal,t.nettoTotal,g.offen]);rg.push(auftragRegel(a));
+   var t2=totals({positionen:JSON.parse(JSON.stringify(x.pos)),rabatt:x.rabatt});neu.push([t2.total,t2.mwstTotal])});
+ return {alt:o,rg:rg.filter(function(x){return x!==1}).length,anders:o.filter(function(x,i){return Math.abs(x[0]-neu[i][0])>0.004||Math.abs(x[1]-neu[i][1])>0.004}).length}}""")
+    soll(alt['alt'] == GOLD_240 and alt['rg'] == 0, '40 verschickte Rechnungen von früher: Total, MWST, Netto und offener Betrag wie in Version 2.40')
+    soll(alt['anders'] >= 5, 'Dieselben Positionen als neue Rechnung rechnen nach der neuen Regel (%d von 40 weichen um Rappen ab)' % alt['anders'])
+    # Neuer Auftrag: Regel 2 bleibt auch nach dem Versand; Dokument von heute und Nachdruck sind gleich
+    d = await g.js(r"""async()=>{var k=recs('kunde')[0],P=[{text:'Netzteil',menge:3,preis:33.33,mw:'exkl'},{text:'Kabel',menge:3,preis:7.35,mw:'inkl'},{text:'Arbeit',menge:1.5,preis:95,mw:'leist',einheit:'h'}];
+ var a=newRec('auftrag',{nr:'82001',kundeId:k.id,art:'reparatur',status:'abgeschlossen',docs:[],rechnung:{nr:'R-82001',datum:todayISO(),positionen:P,rabatt:7.5,zahlungen:[]}});touch(a,{now:true});a=rec(a.id);
+ var t0=totals(a.rechnung),doc=makeDoc(a,'rechnung',null,{stufe:0,noMask:true}),T1=(await pdfText(await docBytes(doc))).join(' ').replace(/[’'\s\u00a0\u202f]/g,'');
+ var r=a.rechnung;r.versandt=1;r.versandAt=Date.now();r.verrechnetAt=Date.now();r.status='verrechnet';r.versandLog=[{at:Date.now(),stufe:0,via:'Per Post'}];touch(a,{now:true});a=rec(a.id);
+ var t1=totals(a.rechnung),T2=(await pdfText(await docBytes(doc))).join(' ').replace(/[’'\s\u00a0\u202f]/g,'');
+ return {rv:[a.rv,auftragRegel(a),doc.snap.rg],gleich:[t0.total===t1.total,t0.mwstTotal===t1.mwstTotal,T1===T2],hat:[T1.indexOf(chf(t0.total).replace(/[’'\s]/g,''))>=0,T1.indexOf(chf(t0.mwstTotal).replace(/[’'\s]/g,''))>=0],mwst:t0.mwstTotal,total:t0.total,roh:t0.totalRaw}}""")
+    soll(d['rv'] == [2, 2, 2] and d['gleich'] == [True, True, True] and d['hat'] == [True, True], 'Neuer Auftrag: neue Regel vor und nach dem Versand, Rechnung und Nachdruck sind gleich (Total %.2f, MWST %.2f)' % (d['total'], d['mwst']))
+    # Gemischte Versionen: Das neuste Rechnungs-Dokument kam von einem Gerät mit älterer Version (ohne Vermerk der Regel): Dann gilt die alte Regel
+    x = await g.js(r"""()=>{var k=recs('kunde')[0],P=null,T=Date.now();
+ for(var s=1;s<400&&!P;s++){var C=[{text:'Netzteil',menge:1+s%4,preis:Math.round(((13.37*s)%97+0.03)*100)/100,mw:'exkl'},{text:'Kabel',menge:3,preis:Math.round(((7.77*s)%31+0.5)*100)/100,mw:'inkl'},{text:'Arbeit',menge:1.25,preis:95,mw:'leist',einheit:'h'}];
+  var r1=mitRegel(1,function(){return totals({positionen:JSON.parse(JSON.stringify(C)),rabatt:7.5})}),r2=mitRegel(2,function(){return totals({positionen:JSON.parse(JSON.stringify(C)),rabatt:7.5})});
+  if(r1.mwstTotal!==r2.mwstTotal&&r1.total!==r2.total)P=C}
+ if(!P)return {fehlt:1};
+ function neuA(nr){var a=newRec('auftrag',{nr:nr,kundeId:k.id,art:'reparatur',status:'abgeschlossen',docs:[],rechnung:{nr:'R-'+nr,datum:todayISO(),positionen:JSON.parse(JSON.stringify(P)),rabatt:7.5,zahlungen:[]}});touch(a,{now:true});return rec(a.id)}
+ function dok(a,D){a.docs=D;touch(a,{now:true});a=rec(a.id);var t=totals(a.rechnung);return [a.rv,auftragRegel(a),t.rg,t.total,t.mwstTotal]}
+ var a=neuA('82002'),neu=totals(a.rechnung),vor=[a.rv,auftragRegel(a),neu.rg],soll=mitRegel(1,function(){return totals({positionen:JSON.parse(JSON.stringify(P)),rabatt:7.5})});
+ var eigen=dok(a,[{id:'d0',typ:'rechnung',createdAt:T-9000,snap:{nr:'R-82002',rg:2}}]);
+ var kvAlt=dok(rec(a.id),[{id:'d0',typ:'rechnung',createdAt:T-9000,snap:{nr:'R-82002',rg:2}},{id:'d1',typ:'kv',createdAt:T-5000,snap:{nr:'82002'}}]);
+ var reAlt=dok(rec(a.id),[{id:'d0',typ:'rechnung',createdAt:T-9000,snap:{nr:'R-82002',rg:2}},{id:'d1',typ:'kv',createdAt:T-5000,snap:{nr:'82002'}},{id:'d2',typ:'rechnung',createdAt:T-1000,snap:{nr:'R-82002'}}]);
+ var b=neuA('82003'),nurKv=dok(b,[{id:'d1',typ:'kv',createdAt:T-5000,snap:{nr:'82003'}}]);
+ var c=neuA('82004'),rap=dok(c,[{id:'d1',typ:'servicerapport',createdAt:T-5000,snap:{input:{}}}]);
+ return {vor:vor,eigen:eigen.slice(0,3),kvAlt:kvAlt.slice(0,3),reAlt:reAlt.slice(0,3),nurKv:nurKv.slice(0,3),rap:rap.slice(0,3),gleich:[reAlt[3]===soll.total,reAlt[4]===soll.mwstTotal,eigen[3]===neu.total,eigen[4]===neu.mwstTotal],
+  anders:soll.mwstTotal!==neu.mwstTotal||soll.total!==neu.total}}""")
+    soll(not x.get('fehlt'), 'Es gibt Positionen, bei denen alte und neue Regel um Rappen auseinanderliegen')
+    soll(x['vor'] == [2, 2, 2] and x['eigen'] == [2, 2, 2] and x['kvAlt'] == [2, 2, 2] and x['rap'] == [2, 2, 2] and x['anders'],
+         'Neuer Auftrag: neue Regel; ein eigenes Dokument, ein fremder Kostenvoranschlag nach der Rechnung oder ein Rapport ändern daran nichts %s' % [x['vor'], x['eigen'], x['kvAlt'], x['rap']])
+    soll(x['reAlt'] == [1, 1, 1] and x['nurKv'] == [1, 1, 1] and x['gleich'] == [True] * 4,
+         'Neuste Rechnung von einem Gerät mit älterer Version: Der Auftrag rechnet weiter wie auf dem Papier %s' % [x['reAlt'], x['nurKv'], x['gleich']])
+    # Mahnung: Zins auf den Rappen, abgerundet wird nur das Total, die Rundung steht als Zeile da
+    m = await g.js(r"""async()=>{var s=settings();s.mahnGebuehr2=20;s.verzugszins=5;saveSettings(s);var L=[],bad=[];
+ for(var P=100.05;P<2600;P+=83.35){var c=mahnCalc(P,2,47,settings(),true);L.push(c);
+   if(Math.abs(r2(c.P+c.gebuehr+c.zins+c.zus+c.rund)-c.total)>0.0001||Math.abs(Math.round(c.total*20)-c.total*20)>1e-6||c.rund>0.0001||c.rund<-0.0401)bad.push([P,c])}
+ return {n:L.length,bad:bad.slice(0,2),nbad:bad.length,mitZins:L.filter(function(c){return c.zins>0}).length,ungerade:L.filter(function(c){return Math.abs(Math.round(c.zins*20)-c.zins*20)>1e-6}).length,mitRund:L.filter(function(c){return c.rund<-0.004}).length}}""")
+    soll(m['nbad'] == 0 and m['n'] == 30, 'Mahnung: Betrag + Gebühr + Zins + Rundung = Total, das Total steht auf 5 Rappen %s' % m['bad'])
+    if m['mitZins']: soll(m['ungerade'] > 0 and m['mitRund'] > 0, 'Der Verzugszins ist auf den Rappen genau (%d von %d nicht auf 5 Rappen), die Rundung ist eine eigene Zeile' % (m['ungerade'], m['mitZins']))
+    # Eingetragenes bleibt: Zahlung im Laden, Anzahlung, Teilrechnung
+    e = await g.js(r"""()=>[betragGenau(61.73),betragGenau(0.01),betragGenau(1999.99),rund2(12.345),runde5ab(61.73)]""")
+    soll(e[:3] == [61.73, 0.01, 1999.99] and e[4] == 61.7, 'Eingetragene Beträge bleiben auf den Rappen stehen, abgerundet wird nur ein Total: %s' % e)
+    soll(not g.fehler, 'keine Programmfehler %s' % g.fehler[:2])
+
+async def lieferanten(neu):
+    'Lieferanten (2.41): Rechnungen von Lieferanten und Spesen werden nie gerundet, die Vorsteuer stimmt auf den Rappen'
+    h = heute_tag(); iso, wort = h.isoformat(), 'Pruefung Schluesselwort 2026'; g = await neu(); await g.firma_gruenden(); await g.js("w=>bilSetup(w,w,'')", wort)
+    await g.js("""()=>{var s=settings();Object.assign(s,{firma:'Muster AG',mwst:8.1,steuerMethode:'vereinbart',iban:'CH9300762011623852957',kStrasse:'Hauptstrasse 1',kPlz:'8000',kOrt:'Zürich',uid:'CHE-106.017.086 MWST'});saveSettings(s);BIL.tab='vorschlag';S.stack=[];S.view='home';S.tab='admin';S.admSub='bilanz';render()}""")
+    zeilen = "x=>x.z.map(l=>l.k+(l.s?' S':' H')+(+(l.s||l.h)).toFixed(2)).join(' | ')"; letzte = "()=>(%s)(bilRecs('buchung').sort((a,b)=>b.createdAt-a.createdAt)[0])" % zeilen
+    n = 0
+    for betrag, erwartet in (('1351.27', '4000 S1250.02 | 1170 S101.25 | 2000 H1351.27'), ('87.03', '4000 S80.51 | 1170 S6.52 | 2000 H87.03'), ('0.99', '4000 S0.92 | 1170 S0.07 | 2000 H0.99')):
+        spc = '\n'.join(['SPC', '0200', '1', 'CH4431999123000889012', 'S', 'Elektromaterial Müller AG', 'Industriestrasse', '12', '8005', 'Zürich', 'CH', '', '', '', '', '', '', '', betrag, 'CHF', 'S', 'Muster AG', 'Weg', '1', '8000', 'Zürich', 'CH', 'QRR', '21000000000313947143000901%d' % (7 if n == 0 else n), 'Auftrag 47%d' % n, 'EPD', '//S1/10/X.6671%d/11/%s/30/106017086/32/8.1/40/0:30' % (n, h.strftime('%y%m%d'))])
+        await g.js("""async t=>{var c=document.createElement('canvas');c.width=900;c.height=900;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,900,900);
+          var q=qrcode(0,'M');q.addData(unescape(encodeURIComponent(t)));q.make();var n=q.getModuleCount(),m=n*3,k=n*0.45;x.translate(120,120);x.fillStyle='#000';for(var r=0;r<n;r++)for(var s=0;s<n;s++)if(q.isDark(r,s))x.fillRect(s*6,r*6,6.3,6.3);
+          x.fillStyle='#fff';x.fillRect(m-k-4,m-k-4,2*k+8,2*k+8);x.fillStyle='#000';x.fillRect(m-k,m-k,2*k,2*k);x.fillStyle='#fff';x.fillRect(m-k*0.2,m-k*0.65,k*0.4,k*1.3);x.fillRect(m-k*0.65,m-k*0.2,k*1.3,k*0.4);
+          await buDatei(new File([await new Promise(r=>c.toBlob(r,'image/png'))],'foto.png',{type:'image/png'}))}""", spc)
+        await g.warte("!!document.querySelector('[data-act=\"bb-ok\"]')"); f = await g.js("()=>[...document.querySelectorAll('[data-bb=\"b\"]')].map(e=>e.value)")
+        soll(betrag in f, 'Lieferantenrechnung über %s gelesen: der Betrag steht unverändert im Feld %s' % (betrag, f)); n += 1
+        await g.tippe('[data-act="bb-ok"]'); await g.warte("bilRecs('buchung').length===%d" % n); z = await g.js(letzte); soll(z == erwartet, 'Gebucht ohne Rundung, Vorsteuer auf den Rappen: %s' % z)
+    s = await g.js("()=>[bilModell(bilGjOf(todayISO())).diff,buOffeneLief().reduce((q,x)=>q+x.c,0)]"); soll(s[0] == 0 and s[1] == 135127 + 8703 + 99, 'Die Bilanz geht auf, offen bei Lieferanten sind genau CHF %.2f' % (s[1] / 100))
+    sp = await g.js("""()=>{var L=[12.37,0.99,148.03].map(function(b,i){var r=newRec('spese',{userId:Auth.user.id,datum:todayISO(),betrag:b,kategorie:'material',text:'Beleg '+i});touch(r,{now:true});return r.id});
+      return [recs('spese').reduce(function(s,x){return r2(s+(+x.betrag||0))},0),L.map(function(i){return rec(i).betrag})]}""")
+    soll(sp[0] == 161.39 and sp[1] == [12.37, 0.99, 148.03], 'Spesen bleiben auf den Rappen, wie eingetragen: %s' % sp[1])
+
+SZEN_JS = r"""var k=newRec('kunde',{anrede:'Herr',vorname:'T',nachname:'Teil',strasse:'Weg 1',plz:'8000',ort:'Zürich'});touch(k,{now:true});var T=86400000,now=Date.now(),n=0,O={};
+ function mk(name,pos,extra,auf,vor){n++;var w=now-(vor||20)*T,re=Object.assign({nr:'R-'+(71000+n),datum:isoOf(w),positionen:pos,zahlungen:[]},extra||{});
+   var a=newRec('auftrag',Object.assign({nr:String(71000+n),kundeId:k.id,art:'reparatur',status:'abgeschlossen',closedAt:w,docs:[],rechnung:re},auf||{}));touch(a,{now:true});O[name]=a.id;return a}
+ function raus(w){w=now-(w||20)*T;return {versandt:1,versandAt:w,verrechnetAt:w,status:'verrechnet',versandLog:[{at:w,stufe:0,via:'Per Post'}]}}
+ var P=function(){return [{text:'Anlage',menge:1,preis:1145.37,mw:'inkl'},{text:'Arbeit',menge:2.5,einheit:'h',preis:140,mw:'leist'}]};
+ mk('entwurf',P(),{},null,6);
+ mk('offen',P(),raus(4),null,4);
+ mk('ueber',P(),raus(60),null,60);
+ mk('bezahlt',P(),Object.assign(raus(40),{bezahltAt:now-5*T,bezahltAm:isoOf(now-5*T)}),null,40);
+ mk('anz_offen',P(),Object.assign(raus(3),{anzahlung:300,anzahlungAm:isoOf(now-15*T)}),null,3);
+ mk('anz_entwurf',P(),{anzahlung:300,anzahlungAm:isoOf(now-15*T)},{status:'offen'});
+ var a=mk('tr_offen',P(),{},{status:'offen'});a.teilrechnungen=[{id:'t0',n:1,betrag:890,grund:'Ware',datum:isoOf(now-12*T),at:now-12*T,by:'x'}];touch(a,{now:true});
+ a=mk('tr_bez',P(),{},{status:'offen'});a.teilrechnungen=[{id:'t1',n:1,betrag:890,grund:'Ware',datum:isoOf(now-12*T),at:now-12*T,by:'x',bezahltAm:isoOf(now-3*T)}];a.rechnung.zahlungen=[{id:'hand-1',dt:isoOf(now-3*T),betrag:890,ref:'',quelle:'von Hand',at:now,tr:'t1'}];touch(a,{now:true});
+ a=mk('tr_schluss',P(),raus(2),null,2);a.teilrechnungen=[{id:'t2',n:1,betrag:890,grund:'Ware',datum:isoOf(now-12*T),at:now-12*T,by:'x',bezahltAm:isoOf(now-9*T)}];a.rechnung.zahlungen=[{id:'bank-2',dt:isoOf(now-9*T),betrag:890,ref:'',quelle:'camt.054',at:now,tr:'t2'}];touch(a,{now:true});
+ mk('exkl',[{text:'Teil',menge:3,preis:19.99,mw:'exkl'}],raus(5),null,5);
+ mk('hand2',[{text:'Montage',menge:3,einheit:'h',preis:150,mw:'leist'}],Object.assign(raus(30),{bezahltAt:now-12*T,bezahltAm:isoOf(now-12*T)}),null,30);
+ window.O=O;"""
+
+async def kontrolle(neu):
+    'Kontrolle (2.41): zuoberst, was nicht stimmt; Bankdatei mit passenden, abweichenden und fremden Zahlungen; laufende Zahlen, Quartale und PDF nennen dieselben Beträge'
+    g = await neu(breite=1100); heute = heute_tag()
+    await g.firma_gruenden(); await g.js("()=>{" + PDFTEXT + "}")
+    z = await g.js(r"""()=>{""" + FIRMA_JS + SZEN_JS + r"""
+ var A=ktrBasis(),bad=[],su=0;Object.keys(O).forEach(function(nm){var a=rec(O[nm]),d=reGeld(a).draussen,x=A[a.id]||{off:0};su=r2(su+d);if(Math.abs(x.off/100-d)>0.005)bad.push([nm,x.off/100,d])});
+ var Z=ktrZahlen(),J=ktrJahr(new Date().getFullYear()),J2=ktrJahr(new Date(Date.now()-20*86400000).getFullYear()),F=ktrFunde(),dd=dashData(),sd=0;dd.zahlung.forEach(function(a){sd=r2(sd+reGeld(a).draussen)});
+ var qs=0,qo=0,qe=0;J.q.forEach(function(q){qo=r2(qo+q.offen)});J2.q.forEach(function(q){qs=r2(qs+q.ver);qe=r2(qe+q.ein)});
+ return {bad:bad,offen:[Z.offen,su,sd,r2(qo+J.alt.offen),Z.offenN,dd.zahlung.length],ver:[J2.j.ver,qs,J2.j.ein,qe],ueber:[Z.ueber,Z.ueberN],G:F.G.map(function(x){return x.k+':'+x.n+':'+x.c}),n:F.n,liste:J.liste.length,tage:J.tage,gw:J.gw}}""")
+    soll(not z['bad'], 'Zwei Rechenwege, ein Ergebnis: «heute offen» aus den Ereignissen und aus der Liste stimmen bei jedem Auftrag %s' % z['bad'][:2])
+    o = z['offen']; soll(o[0] == o[1] == o[2] == o[3] and o[4] == o[5] and o[0] > 0, 'Heute offen: CHF %.2f auf der Seite «Kontrolle», in der Liste und auf «Heute» (%d Rechnungen)' % (o[0], o[4]))
+    soll(z['ver'][0] == z['ver'][1] and z['ver'][2] == z['ver'][3] and z['ver'][0] > 0, 'Die Quartale ergeben zusammen das Jahr: verrechnet %.2f, eingegangen %.2f' % (z['ver'][0], z['ver'][2]))
+    soll(z['G'] == ['ueber:1:1495.35', 'nichtver:1:1495.35'] and z['ueber'] == [1495.35, 1], 'Ohne Bankdatei steht da: 1 überfällige Rechnung und 1 erledigter Auftrag ohne Rechnung %s' % z['G'])
+    # Teilrechnung von Hand bezahlen: steht danach als Zahlung da und zählt am selben Tag als eingegangen
+    await g.js("()=>{S.stack=[];S.view='auftrag';S.id=O.tr_offen;S.asec='rech';render()}"); await g.pg.wait_for_timeout(400); await g.tippe('[data-act="teil-paid"]'); await g.pg.wait_for_timeout(500)
+    t = await g.js(r"""()=>{var a=rec(O.tr_offen),x=a.teilrechnungen[0],Z=a.rechnung.zahlungen||[],e=0;KTR.b=null;ktrEv('vereinnahmt').forEach(function(v){if(v.aid===a.id&&v.d===todayISO())e+=ktrSum(v).c});
+ return [x.bezahltAm===todayISO(),Z.length,Z[0]&&Z[0].betrag,Z[0]&&Z[0].tr===x.id,e/100,reGeld(a).draussen,(a.docs||[]).length]}""")
+    soll(t == [True, 1, 890, True, 890, 0, 0], '«Als bezahlt markieren» bei der Teilrechnung: Zahlung von CHF 890.00 eingetragen, zählt heute als eingegangen, nichts mehr offen %s' % t)
+    await g.tippe('[data-act="teil-unpaid"]'); await g.pg.wait_for_timeout(400); soll(await g.js("()=>{var a=rec(O.tr_offen);return [a.teilrechnungen[0].bezahltAm||'',(a.rechnung.zahlungen||[]).length,reGeld(a).draussen]}") == ['', 0, 890], '«Zahlung zurücksetzen»: Die Teilrechnung ist wieder offen, die Zahlung ist entfernt')
+    # Bankdatei: passend, abweichend, ohne Angabe, fremd, Bestätigung einer von Hand bezahlten Rechnung
+    nr = await g.js("()=>['offen','ueber','bezahlt'].map(function(n){return rec(O[n]).rechnung.nr}).concat([reGeld(rec(O.offen)).offen,reGeld(rec(O.bezahlt)).total])")
+    tag = lambda d: (heute - datetime.timedelta(days=d)).isoformat()
+    ntry = lambda i, cd, betrag, d, text: '<Ntry><NtryRef>K%d</NtryRef><Amt Ccy="CHF">%.2f</Amt><CdtDbtInd>%s</CdtDbtInd><Sts>BOOK</Sts><BookgDt><Dt>%s</Dt></BookgDt><NtryDtls><TxDtls><RmtInf><Ustrd>%s</Ustrd></RmtInf></TxDtls></NtryDtls></Ntry>' % (i, betrag, cd, tag(d), text)
+    camt = '<?xml version="1.0" encoding="UTF-8"?><Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.04"><BkToCstmrStmt><Stmt><Id>1</Id><Acct><Id><IBAN>CH9300762011623852957</IBAN></Id><Ccy>CHF</Ccy></Acct>'
+    camt += ntry(1, 'CRDT', nr[3], 2, 'Rechnung ' + nr[0]) + ntry(2, 'CRDT', 1400, 3, 'Rechnung ' + nr[1]) + ntry(3, 'CRDT', 64.8, 4, 'Gutschrift Meier ohne Angabe') + ntry(4, 'CRDT', 777.77, 5, 'Einzahlung am Schalter') + ntry(5, 'CRDT', nr[4], 5, 'Rechnung ' + nr[2]) + ntry(6, 'DBIT', 120, 28, 'Miete') + ntry(7, 'DBIT', 50, 0, 'Porto') + '</Stmt></BkToCstmrStmt></Document>'
+    await g.js("()=>{closeDialog();S.stack=[];S.view='home';S.tab='admin';S.admDir='rw';S.admSub='rechnungswesen';render()}"); await g.pg.wait_for_timeout(400)
+    await g.pg.set_input_files('#zahlFile', {'name': 'bank.xml', 'mimeType': 'text/xml', 'buffer': camt.encode('utf-8')}); await g.warte("!!(ZAHL&&ZAHL.res)")
+    b = await g.js("()=>{KTR.c=null;var F=ktrFunde();return {st:ZAHL.res.map(function(r){return r.status}),rest:recs('bankrest').map(function(x){return x.st+':'+x.c}).sort(),zeit:ktrZeit().length,G:F.G.map(function(x){return x.k+':'+x.n+':'+x.c})}}")
+    soll(b['st'] == ['passt', 'abweichend', 'unbekannt', 'unbekannt', 'bezahlt', 'ausgang', 'ausgang'], 'Die Bankdatei ist eingelesen: %s' % b['st'])
+    soll(b['rest'] == ['abweichend:1400', 'bezahlt:1495.35', 'unbekannt:64.8', 'unbekannt:777.77'] and b['zeit'] == 1, 'Was nicht passt, bleibt stehen (4 Zeilen), dazu der Zeitraum des Auszugs')
+    soll(b['G'] == ['ueber:1:1495.35', 'nichtver:1:1495.35', 'passt:1:1495.35', 'bankabw:1:1400', 'bankohne:2:842.57', 'hand:1:450'], 'Kontrolle nach dem Einlesen: nicht übernommen, Betrag weicht ab, Geld ohne Rechnung, von Hand bezahlt und nicht im Auszug %s' % b['G'])
+    await g.tippe('[data-act="zahl-apply"]'); await g.pg.wait_for_timeout(500)
+    b = await g.js("()=>{KTR.c=null;return [reBezahlt(rec(O.offen).rechnung),ktrFunde().G.map(function(x){return x.k+':'+x.n})]}"); soll(b[0] and 'passt:1' not in b[1] and 'bankabw:1' in b[1], '«Übernehmen»: Die passende Zahlung ist verbucht, der Hinweis ist weg %s' % b[1])
+    await g.js("()=>{navTo('dash')}"); await g.pg.wait_for_timeout(400); kachel = await g.js("()=>{var t=document.querySelector('[data-act=\"ktr-auf\"]');return t?[t.querySelector('b').textContent,t.classList.contains('red')]:null}"); soll(kachel == ['6', True], '«Heute» zeigt dem Inhaber die Kachel «Kontrolle» mit 6 Punkten: %s' % kachel)
+    await g.tippe('[data-act="ktr-auf"]'); await g.pg.wait_for_timeout(600)
+    s = await g.js("()=>[S.tab,S.admSub,document.querySelectorAll('details.ktrg').length,document.querySelectorAll('.ktrr').length,document.querySelectorAll('[data-act=\"ktr-zu\"]').length,document.querySelectorAll('[data-act=\"ktr-ok\"]').length,!!document.querySelector('.awchart svg'),document.querySelectorAll('.ktrtab').length]")
+    soll(s == ['admin', 'kontrolle', 5, 6, 1, 4, True, 2], 'Die Seite «Kontrolle»: 5 Gruppen, 6 Zeilen, ein Vorschlag zum Zuordnen, Grafik und Tabellen %s' % s)
+    await g.tippe('[data-act="ktr-zu"]'); await g.pg.wait_for_timeout(600)
+    s = await g.js("()=>{var re=rec(O.exkl).rechnung;KTR.c=null;return [reBezahlt(re),(re.zahlungen||[]).map(function(z){return z.betrag+':'+z.quelle.slice(0,8)}),ktrFunde().G.map(function(x){return x.k+':'+x.n+':'+x.c})]}")
+    soll(s[0] and s[1] == ['64.8:camt.053'] and 'bankohne:1:777.77' in s[2], '«Zuordnen»: Die Zahlung ohne Angabe gehört jetzt zur Rechnung mit demselben Betrag, diese ist bezahlt %s' % s[1])
+    # Abhaken: von Hand bezahlt (bar) und die fremde Einzahlung
+    for wahl in ("[data-act='ktr-ok'][data-key^='hand:']", "details[data-k='bankohne'] [data-act='ktr-ok']"):
+        await g.tippe(wahl.replace("'", '"')); await g.pg.wait_for_selector('#dlgOk'); await g.tippe('#dlgOk'); await g.pg.wait_for_timeout(500)
+    s = await g.js("()=>{KTR.c=null;return [ktrFunde().G.map(function(x){return x.k+':'+x.n}),recs('kontrollok').length,recs('bankrest').filter(function(b){return b.ok}).length]}")
+    soll(s == [['ueber:1', 'nichtver:1', 'bankabw:1'], 1, 1], '«Abhaken»: Geklärtes verschwindet aus der Liste und bleibt vermerkt %s' % s)
+    # Live: Eine Änderung von aussen (anderes Gerät) erscheint ohne Zutun
+    await g.pg.wait_for_timeout(9000)   # erst Ruhe: Nachläufer früherer Änderungen (bis 8 s) bauen die Seite sonst zufällig neu auf
+    await g.js("()=>{var a=rec(O.ueber),r=a.rechnung;r.bezahltAt=Date.now();r.bezahltAm=todayISO();touch(a,{now:true})}"); await g.warte("document.querySelectorAll('details.ktrg').length===2", 6)
+    soll(await g.js("()=>[...document.querySelectorAll('details.ktrg')].map(d=>d.dataset.k)") == ['nichtver', 'bankabw'], 'Live: Wird die überfällige Rechnung bezahlt, verschwindet sie nach wenigen Sekunden von selbst')
+    # PDF: dieselben Zahlen, Auswahl der Quartale und der Liste
+    p = await g.js(r"""async()=>{var y=new Date(Date.now()-20*86400000).getFullYear(),J=ktrJahr(y),q=quartal(new Date(Date.now()-20*86400000).getMonth()),zahl=function(x){return String(x).replace(/[’'\s\u00a0\u202f]/g,'')};
+ var A=await buildQuartalPdf({jahr:y,q:[1,2,3,4],liste:'alle'}),TA=zahl((await pdfText(A)).join(' ')),B=await buildQuartalPdf({jahr:y,q:[q],liste:'keine'}),TB=zahl((await pdfText(B)).join(' ')),C=await buildQuartalPdf({jahr:y,q:[1,2,3,4],liste:'offen'}),TC=zahl((await pdfText(C)).join(' '));
+ return {kopf:/QUARTALSÜBERSICHT/.test(TA),zahlen:[J.j.ver,J.j.ein,J.j.offen].map(function(v){return TA.indexOf(zahl(chf(v)))>=0}),liste:[/Rechnungsliste/.test(TA),/Rechnungsliste|OffeneRechnungen/.test(TB),/OffeneRechnungen/.test(TC)],
+   zeilen:[(TA.match(/BezahltamBezahltam|Bezahltam/g)||[]).length,J.liste.filter(function(x){return x.off<=0&&x.c>0}).length,J.liste.filter(function(x){return x.off>0}).length],q:[/Q1,Q2,Q3,Q4/.test(TA),TB.indexOf('Q'+q)>=0&&!/Q1,Q2/.test(TB)],gross:[A.length,B.length]}}""")
+    soll(p['kopf'] and p['zahlen'] == [True, True, True], 'Quartalsübersicht als PDF: verrechnet, eingegangen und offen wie auf der Seite')
+    soll(p['liste'] == [True, False, True] and p['q'] == [True, True] and p['gross'][0] > p['gross'][1] > 3000, 'Einstellbar: Quartale und Rechnungsliste (alle, nur offene, keine) %s' % p['liste'])
+    soll(p['zeilen'][0] == p['zeilen'][1] and p['zeilen'][1] > 0, 'Die Rechnungsliste nennt bei jeder bezahlten Rechnung den Tag der Zahlung (%d Zeilen)' % p['zeilen'][1])
+    # Beträge als Text: Unverschicktes heilt beim Laden, Verschicktes bleibt und steht in der Kontrolle
+    x = await g.js(r"""()=>{var a=rec(O.entwurf),b=rec(O.anz_offen);a.rechnung.anzahlung='200,50';a.rechnung.rabatt='7,5';b.rechnung.anzahlung='300,00';Store.cases.set(a.id,a);Store.cases.set(b.id,b);KTR.c=null;
+ return [typeof a.rechnung.anzahlung,a.rechnung.anzahlung,a.rechnung.rabatt,typeof b.rechnung.anzahlung,ktrFunde().G.filter(function(g){return g.k==='text'}).map(function(g){return g.n})]}""")
+    soll(x == ['number', 200.5, 7.5, 'string', [1]], 'Betrag als Text («200,50»): beim Entwurf richtig eingelesen, bei der verschickten Rechnung unverändert und in der Kontrolle genannt %s' % x)
+    # Der grösste Betrag steht zuoberst: Eine grosse Einzahlung ohne Rechnung rückt ihre Gruppe an die Spitze (in der festen Reihenfolge stünde sie weit unten)
+    o = await g.js(r"""()=>{ktrBankMerk([{status:'unbekannt',e:{id:'T-gross',dt:todayISO(),cd:'CRDT',ccy:CUR(),betrag:98765.4,text:'Grosse Einzahlung',ref:'',typ:'camt'}}],{});KTR.c=null;var G=ktrFunde().G;
+ return {k:G.map(function(x){return x.k}),c:G.map(function(x){return x.c}),i:G.map(function(x){return x.i}),zeilen:G.every(function(x){return x.items.every(function(y,j){return !j||(x.items[j-1].c||0)>=(y.c||0)})})}}""")
+    soll(len(o['c']) >= 3 and o['k'][0] == 'bankohne' and o['c'] == sorted(o['c'], reverse=True) and o['zeilen'], 'Der grösste Betrag steht zuoberst: Gruppen und Zeilen sind nach Betrag geordnet %s' % o['k'])
+    soll(o['i'] != sorted(o['i']), 'Die Probe taugt: In der festen Reihenfolge stünde die Gruppe nicht zuoberst %s' % o['i'])
+    # MWST und Umsatz derselben Zeit: Eine Teilrechnung von 2026 zählt für die MWST erst mit der Schlussrechnung. Dann steht die Erklärung direkt bei der MWST (Seite und PDF); 2031 nicht
+    w = await g.js(r"""async()=>{var k=recs('kunde')[0];
+ function trA(nr,datum){var a=newRec('auftrag',{nr:nr,kundeId:k.id,art:'reparatur',status:'offen',docs:[],rechnung:{nr:'R-'+nr,datum:datum,positionen:[{text:'Anlage',menge:1,preis:2000,mw:'inkl'}],zahlungen:[]}});
+   a.teilrechnungen=[{id:'tx'+nr,n:1,betrag:500,grund:'Ware',datum:datum,at:Date.parse(datum+'T10:00:00'),by:'x'}];touch(a,{now:true});return a}
+ function reA(nr,datum){var w=Date.parse(datum+'T10:00:00'),a=newRec('auftrag',{nr:nr,kundeId:k.id,art:'reparatur',status:'abgeschlossen',closedAt:w,docs:[],rechnung:{nr:'R-'+nr,datum:datum,positionen:[{text:'Arbeit',menge:2,einheit:'h',preis:140,mw:'leist'}],zahlungen:[],
+   versandt:1,versandAt:w,verrechnetAt:w,status:'verrechnet',versandLog:[{at:w,stufe:0,via:'Per Post'}]}});touch(a,{now:true});return a}
+ trA('83001','2026-11-10');trA('83002','2031-03-10');reA('83003','2026-10-05');KTR.c=null;   /* die gewöhnliche Rechnung von 2026 sorgt dafür, dass es für 2026 an jedem Prüftag eine MWST laut Abrechnung gibt */
+ var m=steuerMethode(),ev=function(L,J){var s=0;L.forEach(function(e){if(String(e.d).slice(0,4)===J)s+=ktrSum(e).c});return s},leer=function(x){return String(x).replace(/\s+/g,' ')};
+ var j26=ktrJahr(2026),j31=ktrJahr(2031);KTR.jahr=2026;var h26=ktrQuartalHTML();KTR.jahr=2031;var h31=ktrQuartalHTML();KTR.jahr=null;
+ var A=leer((await pdfText(await buildQuartalPdf({jahr:2026,q:[1,2,3,4],liste:'keine'}))).join(' ')),B=leer((await pdfText(await buildQuartalPdf({jahr:2031,q:[1,2,3,4],liste:'keine'}))).join(' '));
+ return {t:[ktrTeilAbw(2026,m),ktrTeilAbw(2031,m)],e26:[ev(mwdEreignisse(m),'2026'),ev(ktrEv(m),'2026')],e31:[ev(mwdEreignisse(m),'2031'),ev(ktrEv(m),'2031')],s:[!!(j26.steuer&&j26.steuer.teil),!!(j31.steuer&&j31.steuer.teil)],
+  h:[/ktrteil/.test(h26),/ktrteil/.test(h31)],p:[/erst mit der Schlussrechnung/.test(A),/nicht immer zum Umsatz derselben Zeit/.test(A),/erst mit der Schlussrechnung/.test(B),/laut Abrechnung/.test(B)],fuss:[/Eingegangen zählt am Tag der Zahlung/.test(A),/Eingegangen zählt am Tag der Zahlung/.test(B)]}}""")
+    soll(w['e26'][0] != w['e26'][1] and w['e31'][0] == w['e31'][1] > 0, 'Teilrechnung von 2026: Die MWST-Abrechnung zählt sie noch nicht, der Betrieb schon; ab 2027 zählen beide gleich %s' % [w['e26'], w['e31']])
+    soll(w['t'] == [True, False] and w['s'] == [True, False] and w['h'] == [True, False], 'Die Erklärung dazu steht auf der Seite direkt bei der MWST, und nur wenn es so ist %s' % [w['t'], w['s'], w['h']])
+    soll(w['p'] == [True, True, False, True] and w['fuss'] == [True, True], 'Im PDF steht sie unter «MWST laut Abrechnung», und unter der Tabelle steht, was nach welchem Datum zählt %s' % [w['p'], w['fuss']])
+    # Erste Tage im Januar: Das neue Jahr ist noch leer. Die Seite zeigt zuerst das letzte Jahr mit Rechnungen; mit der ersten Rechnung des neuen Jahres dann dieses
+    import zoneinfo; jn = heute_tag().year + 1; h = await neu(breite=1100)
+    _u = int((datetime.datetime(jn, 1, 2, 10, 0, tzinfo=zoneinfo.ZoneInfo('Europe/Zurich')).timestamp() - time.time()) * 1000) - (pruef_versatz() if PRUEF_TAG else 0); await h.ctx.add_init_script(UHR % (_u, _u)); await h.pg.reload(); await h.firma_gruenden()
+    v = await h.js(r"""()=>{""" + FIRMA_JS + r""" var k=newRec('kunde',{anrede:'Herr',nachname:'Januar'});touch(k,{now:true});var T=86400000,now=Date.now();
+ function re(nr,vor){var w=now-vor*T,a=newRec('auftrag',{nr:nr,kundeId:k.id,art:'reparatur',status:'abgeschlossen',closedAt:w,docs:[],rechnung:{nr:'R-'+nr,datum:isoOf(w),positionen:[{text:'Arbeit',menge:2,einheit:'h',preis:140,mw:'leist'}],zahlungen:[],
+   versandt:1,versandAt:w,verrechnetAt:w,status:'verrechnet',versandLog:[{at:w,stufe:0,via:'Per Post'}]}});touch(a,{now:true});return a}
+ var y0=new Date().getFullYear();KTR.c=null;KTR.jahr=null;var h0=ktrQuartalHTML(),j0=KTR.jahr;
+ re('84001',13);KTR.c=null;KTR.jahr=null;var h1=ktrQuartalHTML(),j1=KTR.jahr;
+ re('84002',0);KTR.c=null;KTR.jahr=null;var h2=ktrQuartalHTML(),j2=KTR.jahr;
+ return {y0:y0,j:[j0,j1,j2],g:[/awchart/.test(h1),/awchart/.test(h2)],tag:isoOf(now)}}""")
+    soll(v['tag'] == '%d-01-02' % jn and v['j'] == [jn, jn - 1, jn] and v['g'] == [True, True], 'Am 2. Januar zeigt die Seite zuerst das letzte Jahr mit Rechnungen, nach der ersten Rechnung des neuen Jahres dieses %s' % v['j'])
+    soll(not h.fehler, 'keine Programmfehler am 2. Januar %s' % h.fehler[:2])
+    # Zeilen und Protokoll-Einträge, die nur mit passenden Daten erscheinen, sind in allen Sprachen übersetzt (bisher blieb «verlangt CHF …» deutsch)
+    u = await g.js(r"""()=>{var T=["verlangt CHF 1'495.35","überwiesen CHF 1'400.00","seit 30 Tagen überfällig","seit 1 Tag überfällig","seit 6 Tagen abgeschlossen","seit 1 Tag abgeschlossen","Kontrolle: Punkt abgehakt",
+ "Kontrolle: Zahlung vom 12.12.2026 der Rechnung R-71011 zugeordnet","Zahlung zurückgesetzt, Teilrechnung R-71003-T1 wieder offen","Teilrechnung R-71003-T1 als bezahlt markiert"],F=[],n=0;
+ APP_LANGS.map(function(x){return x[0]}).filter(function(l){return l!=='de'}).forEach(function(l){n++;T.forEach(function(t){var r=null;try{r=uiText(t,l)}catch(e){}
+   if(r==null||r===t||/Punkt abgehakt|Zahlung vom|verlangt|zugeordnet|wieder offen|überfällig|abgeschlossen/.test(r))F.push(l+': '+t)})});return {n:n,F:F}}""")
+    soll(u['n'] >= 31 and u['F'] == [], 'Zeilen und Protokoll-Einträge, die nur mit passenden Daten erscheinen, sind in allen %d Sprachen übersetzt %s' % (u['n'], u['F'][:4]))
+    soll(not g.fehler, 'keine Programmfehler %s' % g.fehler[:2])
+
+PRUEFUNGEN = [namen, rechnung, briefe, mahnungen, doppelt, allein, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, viel_auf_einmal, zusammenfuehren, kunde_loeschen, geld_abschluss, ausland, landesart, haerte, sicher_speichern, zweite_kopie, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, betraege, fremde_namen, mwst_datei, boese_eingaben, alltag, zweite_rechnung, eine_wahrheit, umzug, konstellationen, lieferung, zeitkonto, verkaeufe, rundung, lieferanten, kontrolle]
 async def main():
     schlecht, t0 = [], time.time(); shutil.rmtree(BILDER, ignore_errors=True); print('Geprüft wird', APP, '\n')
     async with async_playwright() as p:

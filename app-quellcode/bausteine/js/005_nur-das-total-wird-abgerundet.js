@@ -1,37 +1,40 @@
-/* ---------- Arbeitszeit und Kosten (Berechnung) ----------
-   Zwei Quellen; jede Minute zählt nur einmal:
-   1) Servicegang-Uhr: die Minuten kommen aus der Uhr (inkl. Korrektur). Notizen zur Uhr zählen keine Minuten.
-   2) Weitere Arbeiten von Hand: vorgängig oder nachträglich, mit Datum, Zeit von–bis oder Dauer.
-   Beides fließt in Kostenvoranschlag und Rechnung. Bei Garantie oder Kulanz: 0 CHF. */
-function isoDeMs(ms){var d=new Date(ms);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
-function hhmmDeMs(ms){var d=new Date(ms);return pad2(d.getHours())+':'+pad2(d.getMinutes())}
-function artLabel(art){return art==='nachtraeglich'?'nachträglich':'vorgängig'}
-function egArt(e){return (e.zeit&&e.zeit.art)||'vorgaengig'}
-function egDatum(e){var s=segs(e);return s.length?isoDeMs(s[0].start):((e.termin&&e.termin.datum)||todayISO())}
-function egZeitraum(e){var s=segs(e);if(!s.length)return '';var l=s[s.length-1];return hhmmDeMs(s[0].start)+'–'+(l.stop?hhmmDeMs(l.stop):'läuft')}
-function dtDe(iso){return String(iso||'').split('-').reverse().join('.')}
-/* Notizen zur Uhr und Altdaten aus v39 (Minuten entsprechen der Uhr) zählen keine Minuten */
-function arbIstNotiz(x,a){
-  if(!x)return true;
-  if(x.uhr)return true;
-  if(x.eg&&!x.art){var e=rec(x.eg);if(e){var mm=+x.min||0;if(Math.abs(mm-Math.round(gemessenMs(e)/60000))<=1||Math.abs(mm-arbeitMin(e))<=1)return true}}
-  return false;
+/* ===== 2.41: Nur das Total wird abgerundet =====
+   Bisher rundete die App jeden gerechneten Betrag ab: die MWST auf Nettopreisen (CHF 116.66 ergab 9.44, richtig sind 9.45), den Rabatt,
+   den Materialaufschlag, Zeilen mit Bruchteilen (0,25 h) und zuletzt das Total auf 5 Rappen.
+   Die Regel des Inhabers: Abgerundet wird nur das Total. Das ist ein Goodwill der Firma an den Kunden. Alles darunter ist genau, auf den
+   Rappen: Die MWST ist dem Staat geschuldet und muss mit dem Betrag übereinstimmen, auf dem sie steht, auch wenn das Total danach
+   abgerundet wird. Eingetippte Beträge (eine Zahlung, eine Pauschale) und alles von Lieferanten rundet die App nie.
+   REGEL: 0 = noch nicht bestimmt, 1 = Auftrag von früher (rechnet wie bisher, damit bleibt, was verschickt oder bezahlt ist), 2 = neu. */
+var REGEL=0;
+function regelAlt(){return REGEL===1||(!REGEL&&typeof seitenRegel==='function'&&seitenRegel()===1)}
+function rund2(x){return regelAlt()?floor2(x):r2(x)}
+/* ein eingetippter Betrag: nie auf 5 Rappen, nur auf die kleinste Einheit der Währung */
+function betragGenau(x){var c=wCode();return wStellen(c)===0?Math.round(+x||0):r2(x)}
+function posCalc2(p,rate){
+  var r=(rate==null?mwRate():rate)/100,pr=r2(num(p.preis)),mg=num(p.menge),m=mwOf(p),u=!!p.unbekannt;
+  if(m==='exkl'){var amt=u?0:r2(mg*pr);return {m:m,amt:amt,net:amt,vat:amt*r,unit:pr,rg:2}}
+  var g=u?0:r2(mg*pr),n=r2(g/(1+r));   /* Preis inkl. MWST: Die Zeile ist Menge mal Preis, die MWST ist darin enthalten */
+  return {m:m,amt:g,net:n,vat:r2(g-n),unit:m==='leist'?pr:r2(pr/(1+r)),rg:2};
 }
-function arbEintraege(a){return (a.arbeiten||[]).filter(function(x){return !arbIstNotiz(x,a)})}
-function arbSumme(a){
-  var v=0,n=0;
-  einsaetzeOf(a).forEach(function(e){var m=arbeitMin(e)||0;if(egArt(e)==='nachtraeglich')n+=m;else v+=m});
-  arbEintraege(a).forEach(function(x){var m=+x.min||0;if(x.art==='nachtraeglich')n+=m;else v+=m});
-  return {v:v,n:n,t:v+n};
+function totals2(re,rateOv){
+  var rate=rateOv!=null?rateOv:mwRate(),pos=(re&&re.positionen)||[],rab=(re&&parseFloat(re.rabatt))||0,r=rate/100;
+  var N=0,G=0,L=0,netG=0,sumP=0,offen=0,hasP=false,hasL=false,rabArb=0,rabPct=0;
+  pos.forEach(function(p){if(p.unbekannt){if(String(p.text||'').trim())offen++;return}var c=posCalc(p,rate);
+    if(c.m==='leist'){var dr=(+p.rab>0)?r2(c.amt*(+p.rab)/100):0;if(dr>0){rabArb+=dr;rabPct=+p.rab}L+=c.amt-dr;hasL=true}
+    else{hasP=true;sumP+=c.net;if(c.m==='exkl')N+=c.net;else{G+=c.amt;netG+=c.net}}});
+  N=r2(N);G=r2(G);L=r2(L);
+  /* Materialaufschlag: auf Material ohne MWST, vor Rabatt (wie bisher), genau */
+  var aufPct=(re&&re.aufschlagAn)?Math.min(10,Math.max(0,Math.round(+re.aufschlagPct||0))):0,matBasis=r2(N+netG),aufschlag=aufPct>0?r2(matBasis*aufPct/100):0;
+  /* Rabatt: einmal vom Ganzen, genau. Danach verteilt, so dass die Teile zusammen genau den Rabatt ergeben. */
+  var D=r2(N+G+L),R=rab>0?r2(D*rab/100):0,rN=rab>0?r2(N*rab/100):0,rest=r2(R-rN),rG=0,rL=0;
+  if(G>0&&L>0){rG=r2(G*rab/100);rL=r2(rest-rG)}else if(G>0)rG=rest;else if(L>0)rL=rest;else rN=R;
+  var exklE=r2(N-rN),gI=r2(G-rG),leist=r2(L-rL);
+  /* MWST: auf Nettopreisen der Satz vom Betrag; in Preisen inkl. MWST der Anteil im Betrag. Beides genau, nichts abgerundet. */
+  var mwstN=r2((exklE+aufschlag)*r),ink=r2(gI+leist),mwstInk=r2(ink-ink/(1+r)),mwstL=gI>0?r2(leist-leist/(1+r)):mwstInk,mwstG=r2(mwstInk-mwstL);
+  var netIf=r2(gI-mwstG),exkl=r2(exklE+netIf),mwst=r2(mwstN+mwstG),raw=r2(exkl+aufschlag+mwst+leist),totalR=runde5ab(raw),mwstTotal=r2(mwst+mwstL),sum=r2(sumP+L);
+  return {netto:sum,rabatt:r2(sum*rab/100),exkl:exkl,mwst:mwst,leist:leist,mwstLeist:mwstL,mwstTotal:mwstTotal,nettoTotal:r2(raw-mwstTotal),total:totalR,totalRaw:raw,rundung:r2(totalR-raw),offen:offen,hasP:hasP,hasL:hasL,rate:rate,rabArb:r2(rabArb),rabPct:rabPct,matBasis:matBasis,aufschlag:aufschlag,aufschlagPct:aufPct,matTot:r2(exkl+aufschlag)};
 }
-/* Arbeitszeilen für Rechnung und KV: Servicegang-Uhr und weitere Arbeiten, sortiert nach Art und Zeit */
-/* Titel und Details einer Arbeitszeile: der Titel ist das, was im Feld eingegeben wurde */
-/* Bezeichnung: Reparatur vor Ort = Servicegang N, Werkstattreparatur = Reparaturaufwand, Installation = Installation */
-function egBez(e){if(!e)return '';if(e.type==='WR')return 'Reparaturaufwand';if(e.type==='IA')return 'Installation';return 'Servicegang '+(e.lauf||1)}
-/* Servicegang-Nummer: fortlaufend pro Kunde über alle Aufträge (nur Reparatur vor Ort) */
-function nextSgNr(kundeId){var m=0;recs('einsatz').forEach(function(e){if(e.type!=='SR'&&e.type!=='SF')return;var au=rec(e.auftragId);if(au&&au.kundeId===kundeId)m=Math.max(m,e.lauf||0)});return m+1}
-/* Beträge immer abrunden (auf den Rappen) */
-function floor2(x){return Math.floor(x*100+1e-7)/100}
+
 function egVorOrt(e){return !!(e&&e.f&&e.f.ort_vorort===true)}
 /* Titel: was eingegeben wurde; sonst „Arbeitszeit“, bei Reparatur „/ Reparaturaufwand“, bei Vor-Ort-Einsatz „Servicegang N“. Die Zeit steht nicht im Titel. */
 /* Titel: was eingegeben wurde, sonst die Bezeichnung des Einsatzes */

@@ -120,7 +120,7 @@ function zeWeekStats(uid){var t=new Date(todayISO()+'T12:00:00'),mo=new Date(t),
   for(var i=0;i<7;i++){var d=new Date(mo);d.setDate(mo.getDate()+i);var iso=d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()),r=zeRec(uid,iso.slice(0,7)),day=r?zeDay(r,iso):null,ds=zeDaySoll(iso,day,uid);soll+=ds;
     if(day&&(day.beginn||day.code))ist+=iso===today?zeLiveMin(day):zeArbeitMin(day);else if(zeDayKind(iso,day,uid)==='schule'&&iso<=today)ist+=ds}
   return {ist:ist,soll:soll,kw:isoWeek(t)}}
-function zeOverviewHTML(uid,ym){var cur=ym===curMonat(),m=zeMonth(uid,ym),h='<div class="card zeov"><h2>Übersicht '+esc(monatLabel(ym))+'</h2>';
+function zeOverviewHTML(uid,ym){var cur=ym===curMonat(),m=zeMonth(uid,ym),h='<div class="card zeov"><h2><span>Übersicht</span> <span>'+esc(monatLabel(ym))+'</span></h2>';
   if(cur){var iso=todayISO(),r=zeRec(uid,iso.slice(0,7)),day=r?zeDay(r,iso):null,st=zeDaySoll(iso,day,uid);
     if(st>0&&!(day&&day.code))h+='<div id="zeOvHeute">'+zeLineHTML('Heute',day?zeLiveMin(day):0,st)+'</div>';
     var w=zeWeekStats(uid);h+=zeLineHTML('Woche '+w.kw,w.ist,w.soll)}
@@ -233,7 +233,7 @@ function vkAnonKunde(){var k=recs('kunde').filter(function(x){return x.anon&&!x.
 function vkCreate(kid){var a=newRec('auftrag',{kundeId:kid,art:'verkauf',status:'offen',nr:vkNr(),docs:[],bestellung:{rows:[]},verkauf:{zahlArt:[],heim:false,teil:false,rabatt:0,zahlungen:[],links:[],notiz:''}});
   try{audit('Verkauf angelegt: '+a.nr)}catch(e){}closeDialog();NF={};S.stack=[];S.view='home';go('auftrag',{id:a.id,asec:'vk'});return a}
 function vkRowNorm(r){if(r.vkName==null){r.vkName=String(r.text||'');r.liste=num(r.preis||'0')||0;r.rab=0;r.aus=false}return r}
-function vkRowCalc(r){vkRowNorm(r);var rab=Math.max(0,Math.min(vkMaxPos(),+r.rab||0));r.rab=rab;r.preis=String(vkR05(r.liste*(1-rab/100)));r.mw=r.mw||'inkl';r.unbekannt=!(r.liste>0);
+function vkRowCalc(r){vkRowNorm(r);var rab=Math.max(0,Math.min(vkMaxPos(),+r.rab||0));r.rab=rab;r.preis=String((regelAlt()?vkR05:betragGenau)(r.liste*(1-rab/100)));r.mw=r.mw||'inkl';r.unbekannt=!(r.liste>0);
   r.text=r.vkName+(r.aus?' · Ausstellungsstück':'')+(rab>0?' · Rabatt '+rab+' % (statt CHF '+chf(r.liste)+')':'');return r}
 function vkZeilen(a){return quellZeilen(a)}
 function vkTotals(a){return totals({positionen:vkZeilen(a),rabatt:vkV(a).rabatt||0})}
@@ -316,7 +316,7 @@ document.addEventListener('change',function(ev){var t=ev.target;if(!t||!t.isConn
     else if(f==='rab'){var rb=Math.max(0,parseFloat(t.value)||0);if(rb>vkMaxPos()){toast('Rabatt pro Gerät höchstens '+vkMaxPos()+' %.');rb=vkMaxPos()}r.rab=rb}
     vkRowCalc(r);touch(a);vkSyncRe(a);setTimeout(vkRefresh,0);return}
   if(t.dataset.vkset){v[t.dataset.vkset]=!!t.checked;if(t.dataset.vkset==='heim'&&!t.checked)v.zahlArt=v.zahlArt.filter(function(x){return x!=='rechnung'});touch(a);setTimeout(vkRefresh,0);return}
-  if(t.dataset.vkpay){var z=v.zahlungen.filter(function(x){return x.id===t.dataset.vkpay})[0];if(z){z.chf=vkR05(Math.max(0,num(t.value)||0));touch(a);vkSyncRe(a);setTimeout(vkRefresh,0)}return}
+  if(t.dataset.vkpay){var z=v.zahlungen.filter(function(x){return x.id===t.dataset.vkpay})[0];if(z){z.chf=betragGenau(Math.max(0,num(t.value)||0));touch(a);vkSyncRe(a);setTimeout(vkRefresh,0)}return}
   if(t.dataset.vkbeleg){vkBelegAdd(t.dataset.vkbeleg,t.files);return}
   if(t.dataset.vklink){vkLink(a.id,t.dataset.vklink,!!t.checked);return}
   if(t.id==='vkNotiz'||(t.dataset.vorlage&&t.dataset.vt==='vkNotiz')){setTimeout(function(){var n=$('#vkNotiz');if(n){v.notiz=n.value;touch(a)}},0)}});
@@ -334,7 +334,7 @@ function vkAct(act,b){var a=A();if(!a||a.art!=='verkauf')return;var v=vkV(a),row
     var r={vkName:n,menge:'1',liste:pr>0?pr:0,rab:0,aus:false,mw:'inkl'};vkRowCalc(r);rows.push(r);touch(a);vkSyncRe(a);vkRefresh();return}
   if(act==='vk-rowdel'){rows.splice(+b.dataset.i,1);touch(a);vkSyncRe(a);vkRefresh();return}
   if(act==='vk-pay'){var art=v.zahlArt.indexOf('karte')>=0?'karte':(v.zahlArt.indexOf('bar')>=0?'bar':null);if(!art){toast(v.zahlArt.indexOf('rechnung')>=0?'Auf Rechnung: keine Zahlung im Shop. Rechnung drucken.':'Zuerst Karte oder Bargeld wählen.');return}
-    var tot=vkTotal(a),bez=vkBezahlt(a),betrag=v.teil?Math.max(0,vkR05(vzRund(tot*0.5)-bez)):Math.max(0,r2(tot-bez));if(!(betrag>0)){toast('Es ist nichts mehr offen.');return}
+    var tot=vkTotal(a),bez=vkBezahlt(a),betrag=v.teil?Math.max(0,(regelAlt()?vkR05:betragGenau)(vzRund(tot*0.5)-bez)):Math.max(0,r2(tot-bez));if(!(betrag>0)){toast('Es ist nichts mehr offen.');return}
     v.zahlungen.push({id:'z'+Date.now().toString(36),art:art,chf:betrag,datum:todayISO(),typ:v.teil?(v.heim?'anzahlung':'teil'):'voll',belege:[]});touch(a,{now:true});vkSyncRe(a);
     try{audit('Zahlung im Shop: CHF '+chf(betrag)+' ('+(art==='karte'?'Karte':'bar')+') · '+a.nr)}catch(e){}toast('Zahlung CHF '+chf(betrag)+' erfasst'+(art==='karte'?'. Quittung jetzt fotografieren oder einfügen.':''));vkRefresh();return}
   if(act==='vk-paydel'){confirmDialog('Zahlung entfernen?','Die Zahlung und ihre Quittungen werden gelöscht.','Entfernen',function(){v.zahlungen=v.zahlungen.filter(function(z){return z.id!==b.dataset.id});touch(a,{now:true});vkSyncRe(a);vkRefresh()},true);return}
@@ -343,7 +343,7 @@ function vkAct(act,b){var a=A();if(!a||a.art!=='verkauf')return;var v=vkV(a),row
   if(act==='vk-liefer'){vkLieferung(a);return}
   if(act==='vk-brief'){vkBrief(a);return}}
 /* Zahlungsbrief: Anzahlung 50 % vor der Lieferung */
-async function vkBriefPdf(a){var st=settings(),k=kundeOf(a)||{},w=await letterDoc(aLang(a),st,replyMail(),'zahlung'),L=w.L,tot=vkTotal(a),bez=vkBezahlt(a),anz=Math.max(0,vkR05(vzRund(tot*0.5)-bez));
+async function vkBriefPdf(a){var st=settings(),k=kundeOf(a)||{},w=await letterDoc(aLang(a),st,replyMail(),'zahlung'),L=w.L,tot=vkTotal(a),bez=vkBezahlt(a),anz=Math.max(0,(regelAlt()?vkR05:betragGenau)(vzRund(tot*0.5)-bez));
   var lg=aLang(a),EN=lg==='en',T=vkbT(lg),bezT=EN?'Already paid':t_('Bereits bezahlt'),an=T?anredeZeile(k,lg):(k.anon?'Guten Tag':(k.anrede==='Frau'?'Sehr geehrte Frau '+(k.nachname||''):(k.anrede==='Herr'?'Sehr geehrter Herr '+(k.nachname||''):'Guten Tag '+[k.vorname,k.nachname].filter(Boolean).join(' '))));   w.addPage(false);w.address(k);w.text(st.kOrt+', '+(T?datumLang(todayISO(),lg):standText(todayISO())),L,10);w.gap(26);   w.para(T?T[0]:'Zahlungsaufforderung: Anzahlung für Ihre Lieferung',11,{font:'b',lh:15});w.gap(10);   w.para(an+',',10,{lh:14});w.gap(6);   w.para(T?T[1]:'vielen Dank für Ihren Einkauf bei uns. Gerne liefern wir Ihnen Ihre neuen Geräte nach Hause.',10,{lh:14});w.gap(6);   w.para(T?T[2]:'Bitte überweisen Sie uns vorab eine Anzahlung von 50 % des Kaufpreises, also CHF '+chf(anz)+'. Eine Auslieferung ist erst möglich, wenn mindestens 50 % angezahlt sind. Sobald die Anzahlung eingegangen ist, vereinbaren wir gerne den Liefertermin mit Ihnen.',10,{lh:14});w.gap(6);   if(w.FS){w.gap(2);w.amount(T?T[3]:'Kaufpreis','CHF '+chf(tot));if(bez>0)w.amount(T?bezT:'Bereits bezahlt','– CHF '+chf(bez));w.amount(T?T[4]:'Anzahlung','CHF '+chf(anz),true);w.gap(8)}   else{w.para((T?T[3]:'Kaufpreis')+': CHF '+chf(tot)+(bez>0?' · '+(T?bezT:'bereits bezahlt')+': CHF '+chf(bez):'')+' · '+(T?T[4]:'Anzahlung')+': CHF '+chf(anz),10,{font:'b',lh:14});w.gap(6)}   var vkBank=T?(ibanIst(st.iban)?(EN?' IBAN ':t_(' IBAN '))+QRB.fmtIban(st.iban)+(EN?', reference ':t_(', Vermerk '))+(a.nr||'')+'.':(bankText(st)?' '+bankText(st)+(EN?', reference ':t_(', Vermerk '))+(a.nr||'')+'.':'')):(ibanIst(st.iban)?' Zahlung an: '+st.firma+', IBAN '+QRB.fmtIban(st.iban)+', Vermerk '+(a.nr||'')+'.':(bankText(st)?' Zahlung an: '+st.firma+', '+bankText(st)+', Vermerk '+(a.nr||'')+'.':''));   w.para((T?(EN?'We will invoice the remaining amount and any additional expenses with the final invoice.':t_('Den Restbetrag und allfällige weitere Aufwände stellen wir Ihnen mit der Schlussrechnung in Rechnung.')):'Den Restbetrag und allfällige weitere Aufwände stellen wir Ihnen mit der Schlussrechnung nach der Lieferung in Rechnung.')+vkBank,10,{lh:14,keepNext:smSchlussH(w)});   w.gap(14);w.text(T?(EN?'Kind regards':t_('Freundliche Grüsse')):'Freundliche Grüsse',L,10);w.gap(w.sign?26:34);if(w.sign)w.sign();else w.text(st.firma,L,10,'b');
   return await w.doc.save()}
 async function vkBrief(a){try{var bytes=await vkBriefPdf(a);await saveFile(fnJoin(auftragKey(a),'ZA',fnD())+'.pdf',bytes,'application/pdf');try{audit('Zahlungsbrief erstellt · '+a.nr)}catch(e){}}catch(e){console.error(e);toast('Zahlungsbrief konnte nicht erstellt werden.')}}

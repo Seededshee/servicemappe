@@ -1,4 +1,4 @@
-DAVID’S APP 2.40.0 – LIES MICH ZUERST
+DAVID’S APP 2.41.0 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -24,6 +24,34 @@ Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.41.0: KONTROLLE - ZUOBERST, WAS NICHT STIMMT
+- Neue Seite Admin > Kontrolle fuer den Inhaber: Zuoberst
+  steht nur, was nicht stimmt, je mit Betrag und einem Tipp
+  zur Stelle. Sie rechnet bei jeder Aenderung neu.
+- Was nicht stimmt: ueberfaellige Rechnungen, erledigte
+  Auftraege ohne Rechnung, Rechnungen ohne vermerkten
+  Versand.
+- Bank: Was beim Einlesen zu keiner Rechnung passt, bleibt
+  stehen, bis es geklaert ist (Geld ohne Rechnung, anderer
+  Betrag, zweite Zahlung). Passt der Betrag genau zu einer
+  offenen Rechnung: "Zuordnen".
+- Von Hand bezahlt, aber im eingelesenen Kontoauszug nicht
+  gefunden: Die Seite meldet es. Bar bezahlt? Abhaken.
+- Laufende Zahlen fuer Monat, Quartal, Jahr und Vorjahr.
+  Quartale als Grafik.
+- Quartalsuebersicht als PDF: Saeulen, Kreis und Verlauf,
+  MWST laut Abrechnung, auf Wunsch jede Rechnung mit dem
+  Stand der Zahlung. Einstellbar: Jahr, Quartale, Liste.
+- Neue Rundung: Zeilen, Rabatt und MWST sind auf den Rappen
+  genau; abgerundet wird nur das Total. Verschickte
+  Rechnungen bleiben, wie sie sind. Rechnungen von
+  Lieferanten werden nie gerundet.
+- Teilrechnung von Hand als bezahlt markieren.
+- Zeiterfassung: Das Monatsblatt zeigt im laufenden Monat
+  "Soll bis heute" und "Saldo bis heute".
+- Einfach darueber installieren, die Daten bleiben. Bitte
+  alle Geraete aktualisieren.
 
 NEU IN 2.40.0: EIN BETRAG, EINE RECHENSTELLE
 - Was noch offen ist, steht ueberall gleich: Heute, Listen,

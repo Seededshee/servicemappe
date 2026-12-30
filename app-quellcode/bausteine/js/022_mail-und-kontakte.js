@@ -367,7 +367,7 @@ function zahlCardHTML(){
 document.addEventListener('change',function(ev){var t=ev.target;if(!t||t.id!=='zahlFile')return;var f=t.files&&t.files[0];t.value='';if(!f)return;
   var rd=new FileReader();
   rd.onload=function(){var p=zahlParse(rd.result);if(p.fehler){ZAHL={fehler:p.fehler};stay();return}
-    ZAHL={typ:p.typ,eintraege:p.eintraege,res:zahlAbgleich(p.eintraege,zahlRechnungen()),datei:f.name};stay()};
+    ZAHL={typ:p.typ,eintraege:p.eintraege,res:zahlAbgleich(p.eintraege,zahlRechnungen()),datei:f.name};try{ktrBankMerk(ZAHL.res,{passt:true,datei:f.name})}catch(e){console.warn(e)}stay()};
   rd.onerror=function(){ZAHL={fehler:'Die Datei liess sich nicht lesen.'};stay()};
   rd.readAsText(f,'utf-8')});
 /* ---------- Admin in Blöcke: Alltag oben und offen, die übrigen Blöcke einklappbar. Benutzer, Geräte und Abgleich, Protokoll und Mein Admin-Konto bleiben an ihrem Platz ---------- */

@@ -388,3 +388,38 @@ function parseDauer(s){
   if(m)return m[2]?Math.round(parseFloat(m[1]+'.'+m[3])*60):+m[1];
   return NaN;
 }
+/* ---------- Arbeitszeit und Kosten (Berechnung) ----------
+   Zwei Quellen; jede Minute zählt nur einmal:
+   1) Servicegang-Uhr: die Minuten kommen aus der Uhr (inkl. Korrektur). Notizen zur Uhr zählen keine Minuten.
+   2) Weitere Arbeiten von Hand: vorgängig oder nachträglich, mit Datum, Zeit von–bis oder Dauer.
+   Beides fließt in Kostenvoranschlag und Rechnung. Bei Garantie oder Kulanz: 0 CHF. */
+function isoDeMs(ms){var d=new Date(ms);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
+function hhmmDeMs(ms){var d=new Date(ms);return pad2(d.getHours())+':'+pad2(d.getMinutes())}
+function artLabel(art){return art==='nachtraeglich'?'nachträglich':'vorgängig'}
+function egArt(e){return (e.zeit&&e.zeit.art)||'vorgaengig'}
+function egDatum(e){var s=segs(e);return s.length?isoDeMs(s[0].start):((e.termin&&e.termin.datum)||todayISO())}
+function egZeitraum(e){var s=segs(e);if(!s.length)return '';var l=s[s.length-1];return hhmmDeMs(s[0].start)+'–'+(l.stop?hhmmDeMs(l.stop):'läuft')}
+function dtDe(iso){return String(iso||'').split('-').reverse().join('.')}
+/* Notizen zur Uhr und Altdaten aus v39 (Minuten entsprechen der Uhr) zählen keine Minuten */
+function arbIstNotiz(x,a){
+  if(!x)return true;
+  if(x.uhr)return true;
+  if(x.eg&&!x.art){var e=rec(x.eg);if(e){var mm=+x.min||0;if(Math.abs(mm-Math.round(gemessenMs(e)/60000))<=1||Math.abs(mm-arbeitMin(e))<=1)return true}}
+  return false;
+}
+function arbEintraege(a){return (a.arbeiten||[]).filter(function(x){return !arbIstNotiz(x,a)})}
+function arbSumme(a){
+  var v=0,n=0;
+  einsaetzeOf(a).forEach(function(e){var m=arbeitMin(e)||0;if(egArt(e)==='nachtraeglich')n+=m;else v+=m});
+  arbEintraege(a).forEach(function(x){var m=+x.min||0;if(x.art==='nachtraeglich')n+=m;else v+=m});
+  return {v:v,n:n,t:v+n};
+}
+/* Arbeitszeilen für Rechnung und KV: Servicegang-Uhr und weitere Arbeiten, sortiert nach Art und Zeit */
+/* Titel und Details einer Arbeitszeile: der Titel ist das, was im Feld eingegeben wurde */
+/* Bezeichnung: Reparatur vor Ort = Servicegang N, Werkstattreparatur = Reparaturaufwand, Installation = Installation */
+function egBez(e){if(!e)return '';if(e.type==='WR')return 'Reparaturaufwand';if(e.type==='IA')return 'Installation';return 'Servicegang '+(e.lauf||1)}
+/* Servicegang-Nummer: fortlaufend pro Kunde über alle Aufträge (nur Reparatur vor Ort) */
+function nextSgNr(kundeId){var m=0;recs('einsatz').forEach(function(e){if(e.type!=='SR'&&e.type!=='SF')return;var au=rec(e.auftragId);if(au&&au.kundeId===kundeId)m=Math.max(m,e.lauf||0)});return m+1}
+/* Beträge immer abrunden (auf den Rappen) */
+function floor2(x){return Math.floor(x*100+1e-7)/100}
+

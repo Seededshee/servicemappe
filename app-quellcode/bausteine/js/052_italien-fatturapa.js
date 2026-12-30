@@ -41,7 +41,7 @@ function fpaXml(a,part,prog){var re=ensureRechnung(a),st=settings(),f=fpaSt(),cu
   var re2={};for(var key in re)re2[key]=re[key];re2.positionen=part.pos;var t=totals(re2);
   var lines=[],sumL=0,offen=0,warn=[],cut=0,lg0=DOCLG,trd=function(x){try{return DOCLG!=='de'&&DOC_I18N[DOCLG]&&typeof docTxtL==='function'?docTxtL(x):x}catch(e){return x}};try{aLang(a)}catch(e){}
   part.pos.forEach(function(p){if(p.unbekannt){if(String(p.text||'').trim())offen++;return}if(!String(p.text||'').trim()&&!(+p.preis))return;
-    var rl=mwVs(p,rate),c=posCalc(p,rl),net;if(c.m==='leist'){var dr=(+p.rab>0)?floor2(c.amt*(+p.rab)/100):0;net=r2((c.amt-dr)/(1+rl/100))}else net=r2(c.net);
+    var rl=mwVs(p,rate),c=posCalc(p,rl),net;if(c.m==='leist'){var dr=(+p.rab>0)?rund2(c.amt*(+p.rab)/100):0;net=r2((c.amt-dr)/(1+rl/100))}else net=r2(c.net);
     var q=num(p.menge);if(!(q>0))q=1;var tx=fpaLat(trd(String(p.text||'').replace(/\s+/g,' ').trim())||'-');if(tx.length>1000){tx=tx.slice(0,1000);cut++}
     lines.push({txt:tx,q:q,net:net,rate:rl});sumL=r2(sumL+net)});
   var excl=r2(t.nettoTotal),vat=r2(t.mwstTotal),incl=r2(excl+vat),diff=r2(sumL-excl),pre=r2(part.pre||0),rund=r2(t.rundung||0),pay=r2(incl-pre+rund);

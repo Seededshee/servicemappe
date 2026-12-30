@@ -98,8 +98,11 @@ function reGeld(a){var re=a&&a.rechnung,o={hat:false,total:0,offen:0,weg:0,zahlb
   try{mitMuster(a,function(){var t=totals(re);o.split=!!(typeof mahnSplit==='function'&&mahnSplit(a,re));
     o.total=o.split?r2(zrTotal(re,'d')+zrTotal(re,'p')):(+t.total||0);o.bezahlt=!!reBezahlt(re);
     o.offen=o.bezahlt?0:reOffenBetragV240(a);o.weg=r2(Math.max(0,o.total-o.offen));o.teile=teilrechnungen(a).length;
-    o.zahlbar=o.bezahlt?0:(o.split?o.offen:Math.max(0,r2(o.total-(+re.anzahlung||0)-teilSumme(a))))})}catch(e){console.warn(e)}
+    o.zahlbar=o.bezahlt?0:(o.split?o.offen:Math.max(0,r2(o.total-(+re.anzahlung||0)-teilSumme(a))));
+    /* 2.41 «draussen»: was dem Kunden schon in Rechnung gestellt und noch nicht bezahlt ist. Vor der Schlussrechnung sind das die offenen Teilrechnungen. */
+    o.draussen=o.bezahlt?0:(reVersandt(re)>0?o.offen:trOffen(a))})}catch(e){console.warn(e)}
   return o}
+function trOffen(a){try{var re=a&&a.rechnung;if(!re||reBezahlt(re))return 0;return r2(teilrechnungen(a).reduce(function(s,x){return s+(x&&!x.bezahltAm?(+x.betrag||0):0)},0))}catch(e){return 0}}
 /* Betrag in Listen: offen, und das Total daneben, wenn schon etwas bezahlt ist */
 /* Deckt eine Anzahlung die ganze verschickte Rechnung, trägt die App «bezahlt» ein paar Sekunden später selber ein (reGedecktSetzen).
    In diesen Sekunden stand sie in «Heute» und unter «Rechnungen» als «Zahlung offen CHF 0.00». Jetzt zählt sie dort sofort nicht mehr. */
@@ -113,6 +116,7 @@ tbHeilen=function(){var n=tbHeilenV240.apply(this,arguments)||0;
     if(reGedecktSetzen(a)){touch(a,{now:true,meta:true});n++}}catch(e){console.warn('gedeckt240',e)}})}catch(e){}
   return n};
 function reOffenPill(a){var g=reGeld(a);
+  try{if(g.hat&&!g.bezahlt&&!(reVersandt(a.rechnung)>0)&&g.draussen>0.004)return '<span class="pill"><span style="margin-right:.35em">Teilrechnung</span><span class="notr">CHF '+chf(g.draussen)+'</span></span>'}catch(e){}
   if(g.weg>0.004&&g.offen>0.004)return '<span class="pill"><span style="margin-right:.35em">Noch offen</span><span class="notr">CHF '+chf(g.offen)+'</span></span><span class="pill" style="opacity:.72"><span style="margin-right:.35em">Total</span><span class="notr">CHF '+chf(g.total)+'</span></span>';
   return '<span class="pill">CHF '+chf(g.offen>0.004?g.offen:g.total)+'</span>'}
 /* Zeilen unter dem Total: was schon bezahlt ist und was bleibt */
@@ -175,16 +179,20 @@ var ZLN=1;
 function zAnz(p,rate){var c=posCalc(p,rate);if(!p||p.unbekannt)return {m:c.m,unit:0,amt:0};
   if(c.m==='leist')return {m:c.m,unit:r2(num(p.preis)),amt:c.amt};
   if(c.m==='exkl')return {m:c.m,unit:c.unit,amt:c.net};
+  if(c.rg===2)return {m:c.m,unit:r2(num(p.preis)),amt:c.amt};   /* 2.41: Menge mal Preis, genau */
   var q={},k;for(k in p)q[k]=p[k];if(typeof q.preis==='string')q.preis=num(q.preis);if(typeof q.menge==='string')q.menge=num(q.menge);
-  return {m:c.m,unit:r2(num(p.preis)),amt:totalsV240({positionen:[q],rabatt:0},rate).totalRaw}}
-function geldKette(re,rateOv,t){t=t||totals(re,rateOv);var base=t.rate,pos=geldPos((re&&re.positionen)||[]).filter(function(p){return p&&!p.unbekannt});
+  var pr=REGEL;REGEL=1;try{return {m:c.m,unit:r2(num(p.preis)),amt:totalsV240({positionen:[q],rabatt:0},rate).totalRaw}}finally{REGEL=pr}}
+function geldKette(re,rateOv,t){t=t||totals(re,rateOv);var rg=(t&&t.rg)||REGEL||2,vor=REGEL;REGEL=rg;try{return geldKetteR(re,rateOv,t,rg)}finally{REGEL=vor}}
+function geldKetteR(re,rateOv,t,rg){var base=t.rate,pos=geldPos((re&&re.positionen)||[]).filter(function(p){return p&&!p.unbekannt});
   var S=0,nNet=0,nBru=0,G={},keys=[];
   pos.forEach(function(p){var z=zAnz(p,base);S+=z.amt;if(z.m==='exkl')nNet++;else nBru++;var r=mwVs(p,base);if(!G[r]){G[r]=[];keys.push(r)}G[r].push(p)});
   keys.sort(function(x,y){return y-x});
   var sub=function(L,r,auf){return totalsV240({positionen:L,rabatt:re.rabatt,aufschlagAn:auf?!!re.aufschlagAn:false,aufschlagPct:auf?re.aufschlagPct:0},r)};
   var B=0,N=0,A=0,V=[];
   keys.forEach(function(r){var L=G[r],tr=sub(L,r,true),bru=L.filter(function(p){return mwOf(p)!=='exkl'}),net=L.filter(function(p){return mwOf(p)==='exkl'});
-    var b=bru.length?sub(bru,r,false).totalRaw:0,n=net.length?sub(net,r,false).exkl:0,a=+tr.aufschlag||0,v=r2(tr.totalRaw-b-n-a);
+    var n=net.length?sub(net,r,false).exkl:0,a=+tr.aufschlag||0,b,v;
+    if(rg===2){v=(n+a)>0.004?totalsV240({positionen:[{text:'·',menge:1,preis:r2(n+a),mw:'exkl'}],rabatt:0},r).mwst:0;b=r2(tr.totalRaw-n-a-v)}   /* 2.41: MWST = Satz vom gezeigten Betrag */
+    else{b=bru.length?sub(bru,r,false).totalRaw:0;v=r2(tr.totalRaw-b-n-a)}
     B+=b;N+=n;A+=a;if(net.length||a>0.004||Math.abs(v)>0.004)V.push({rate:+r,n:r2(n),a:r2(a),v:v})});
   var rabArb=+t.rabArb||0;
   return {S:r2(S),rabArb:r2(rabArb),R:r2(S-rabArb-B-N),B:r2(B),N:r2(N),A:r2(A),V:V,nNet:nNet,nBru:nBru,gemischt:nNet>0&&nBru>0}}
@@ -312,7 +320,7 @@ touch=function(r,opts){try{abrAuto(r)}catch(e){}return touchV240b.apply(this,arg
 /* Nach dem Versand ganz gedeckt (Anzahlung nachgetragen): gilt als bezahlt, sobald das Tippen fertig ist; bisher erst beim nächsten Start */
 var touchV240c=touch;
 touch=function(r,opts){var x=touchV240c.apply(this,arguments);
-  try{var re=r&&r.kind==='auftrag'&&r.rechnung;if(re&&!re.anzBez&&!reBezahlt(re)&&reVersandt(re)>0&&(+re.anzahlung>0||(re.teilBezahlt&&(re.teilBezahlt.d||re.teilBezahlt.p)))&&typeof tbBald==='function')tbBald(8000)}catch(e){}
+  try{var re=r&&r.kind==='auftrag'&&r.rechnung;if(re&&!re.anzBez&&!reBezahlt(re)&&reVersandt(re)>0&&(+re.anzahlung>0||(re.teilBezahlt&&(re.teilBezahlt.d||re.teilBezahlt.p))||(Array.isArray(r.teilrechnungen)&&r.teilrechnungen.length))&&typeof tbBald==='function')tbBald(8000)}catch(e){}
   return x};
 /* Betrag in Brief und E-Mail der Mahnung: dieselbe Rechenstelle wie die Listen (getrennte Rechnung: Summe der offenen Teile) */
 var mahnBetragTextV240=mahnBetragText;

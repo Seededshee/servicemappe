@@ -1,6 +1,6 @@
-DAVID’S APP 2.40.0 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.41.0 – AUSFÜHRLICHE ANLEITUNG
 ========================================
-Stand: 28. Dezember 2026
+Stand: 30. Dezember 2026
 
 Inhalt
   1.  Was ist David’s APP? Für wen ist sie?
@@ -841,6 +841,14 @@ Weitere Funktionen
     machen. Zahlt ein Kunde nach der Mahnung auch Mahngebühr und
     Verzugszins (ab 2.37), passt der Betrag ebenfalls; für Gebühr
     und Zins schlägt die Buchhaltung eine eigene Buchung vor.
+  • Kontrolle (ab 2.41): Admin › Kontrolle zeigt zuoberst, was nicht
+    stimmt: überfällige Rechnungen, erledigte Aufträge ohne Rechnung,
+    Rechnungen ohne vermerkten Versand, Geld von der Bank ohne
+    passende Rechnung. Darunter laufende Zahlen und Quartale, auch
+    als PDF mit Grafiken (Jahr, Quartale und Rechnungsliste wählbar).
+  • Rundung (ab 2.41): Auf neuen Rechnungen sind Zeilen, Rabatt und
+    MWST auf den Rappen genau; abgerundet wird nur das Total.
+    Verschickte Rechnungen bleiben, wie sie sind.
   • Umsatz und MWST: Admin › Bilanz & Firma.
   • MWST-Abrechnung als Datei (ab 2.33, Firmen in der Schweiz): auf
     derselben Seite. Quartal, Halbjahr oder Jahr wählen und

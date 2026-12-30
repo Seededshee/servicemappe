@@ -70,7 +70,7 @@ function dashData(){
   var laufend=es.filter(function(e){return e.status==='laufend'});
   var offen=auftraege().filter(function(a){if(a.status==='abgeschlossen')return false;return !einsaetzeOf(a).some(function(e){return e.status!=='erledigt'})}).sort(function(x,y){return (y.updatedAt||0)-(x.updatedAt||0)});
   var rech=auftraege().filter(function(a){return a.status==='abgeschlossen'&&!reVersandt(a.rechnung)&&!reBezahlt(a.rechnung)&&!keineRechnung(a)}).sort(function(x,y){return (x.closedAt||0)-(y.closedAt||0)});
-  var zahlung=auftraege().filter(function(a){return a.rechnung&&reVersandt(a.rechnung)&&!reBezahlt(a.rechnung)&&!reGleichBezahlt(a)});
+  var zahlung=auftraege().filter(function(a){return a.rechnung&&!reBezahlt(a.rechnung)&&((reVersandt(a.rechnung)&&!reGleichBezahlt(a))||trOffen(a)>0.004)});
   var ueberfaellig=zahlung.filter(function(a){return reUeberfaelligTage(a.rechnung)>0});
   var erledigt=recs('einsatz').filter(function(e){return e.status==='erledigt'&&auftragOf(e)}).sort(function(x,y){return (y.erledigtAt||0)-(x.erledigtAt||0)}).slice(0,6);
   return {verpasst:verpasst,heute:heute,morgen:morgen,bald:bald,laufend:laufend,offen:offen,rech:rech,zahlung:zahlung,ueberfaellig:ueberfaellig,erledigt:erledigt};
@@ -101,7 +101,7 @@ function dashHTML(){
     todo('Bestellungen offen',bo.length,'data-go="alle" data-st="bestoffen"',false,'Bestellen und Lieferung prüfen')+
     todo('Rechnungen verschicken',d.rech.length,'data-go="rech"',spaet>0,spaet?spaet+' davon seit mehr als '+st.tageBisRechnung+' Tagen fällig':'Abgeschlossene Aufträge')+
     (function(){try{var L=d.zahlung.filter(function(a){return !(reUeberfaelligTage(a.rechnung)>0)}),sm=0;L.forEach(function(a){try{sm+=reGeld(a).offen||0}catch(e){}});
-      return todo('Verschickt, Zahlung offen',L.length,'data-go="rech"',false,geldSummeHTML(L,function(a){return reGeld(a).offen}))}catch(e){return ''}})()+
+      return todo('Verschickt, Zahlung offen',L.length,'data-go="rech"',false,geldSummeHTML(L,function(a){return reGeld(a).draussen}))}catch(e){return ''}})()+
     todo('Zahlungen überfällig',d.ueberfaellig.length,'data-go="rech"',true,'Mahnung prüfen')+rzHeute()+'</div></section>';
   R+=dsec('Kürzlich erledigt',d.erledigt.length,d.erledigt.slice(0,4).map(function(e){return orderRow(auftragOf(e),{e:e,pill:'<span class="pill ok">Erledigt '+esc(fmtStamp(e.erledigtAt).split(',')[0])+'</span>'})}).join(''),'','Noch nichts erledigt.');
   return '<div class="dash2"><div>'+L+'</div><div>'+R+'</div></div>';

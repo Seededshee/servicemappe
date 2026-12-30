@@ -221,7 +221,7 @@ var TB_T=0;
 function tbBald(ms){clearTimeout(TB_T);TB_T=setTimeout(function(){try{if(typeof Auth==='undefined'||!Auth.unlocked)return;if(typeof SRV!=='undefined'&&SRV.busy)return tbBald(1500);
   var ae=document.activeElement,n=tbHeilen();if(n&&!document.getElementById('scrim')&&!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))refreshView()}catch(e){console.warn('Teile',e)}},ms||1500)}
 var mergeIncomingV2354=mergeIncoming;
-mergeIncoming=async function(d){var r=await mergeIncomingV2354.apply(this,arguments);try{if(r===true&&d&&d.kind==='auftrag'&&d.rechnung&&d.rechnung.teilBezahlt)tbBald()}catch(e){}return r};
+mergeIncoming=async function(d){var r=await mergeIncomingV2354.apply(this,arguments);try{if(r===true&&d&&d.kind==='auftrag'&&d.rechnung&&(d.rechnung.teilBezahlt||(+d.rechnung.anzahlung>0)||(d.teilrechnungen||[]).length))tbBald()}catch(e){}return r};
 /* ===== 2.35.4: Schon ganz bezahlte Rechnung gilt nach dem Verschicken als bezahlt =====
    Deckt die Anzahlung oder Vorauszahlung die ganze Rechnung, steht auf dem PDF «Vollständig bezahlt, vielen Dank» und es gibt keinen Zahlteil.
    In der App blieb die Rechnung trotzdem «verschickt, Zahlung offen» und wurde nach der Zahlungsfrist rot als überfällig gezeigt.
@@ -290,7 +290,8 @@ posCalc=function(p,rate){if(GANZ_IN||!p||!ganzW())return posCalcV236.apply(this,
 /* Beträge im Laden, Verzugszins und Vorauszahlung: 5 Rappen nur in Franken */
 var vkR05V236=vkR05;
 vkR05=function(x){var c=wCode();if(c==='CHF')return vkR05V236(x);return wStellen(c)===0?Math.round(+x||0):r2(x)};
-function vzRund(x){var c=wCode();x=+x||0;if(c==='CHF')return Math.ceil(r2(x)*20-1e-6)/20;return wStellen(c)===0?Math.ceil(x-1e-6):r2(x)}
+function vzRund(x){var c=wCode();x=+x||0;if(regelAlt()){if(c==='CHF')return Math.ceil(r2(x)*20-1e-6)/20;return wStellen(c)===0?Math.ceil(x-1e-6):r2(x)}
+  if(c==='CHF')return Math.floor(r2(x)*20+1e-6)/20;return wStellen(c)===0?Math.floor(x+1e-6):r2(x)}
 /* ===== 2.36: Bankverbindung ohne IBAN =====
    Viele Länder haben keine IBAN (Nigeria, Südafrika, Kenia, Japan, USA …). Das Feld nahm nur eine gültige IBAN an: Auf den Rechnungen
    stand dann nicht, wohin der Kunde zahlen soll. Neu darf ausserhalb der Schweiz und Liechtensteins ein freier Text im selben Feld stehen

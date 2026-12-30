@@ -543,7 +543,7 @@ buildRechnungPdf=async function(snap){
       re.nr=base?base+suffix:suffix.replace('-','');re.anzahlung=0;delete re._abzugTotal;delete re.zahlZeilen;
       re.betreff=teilBetreff(label,snap.rechnung.betreff);
       var sub=snapTotals(re.positionen,re.rabatt,st,{an:re.aufschlagAn,pct:re.aufschlagPct});
-      if(snap.mahnSplit&&snap.mahnTeile){var _mt=snap.mahnTeile[kat]||null;re._mahn=_mt;re._mahnZuschlag=_mt?r2(_mt.gebuehr+_mt.zins+_mt.zus):0}
+      if(snap.mahnSplit&&snap.mahnTeile){var _mt=snap.mahnTeile[kat]||null;re._mahn=_mt;re._mahnZuschlag=_mt?r2(_mt.gebuehr+_mt.zins+_mt.zus+(+_mt.rund||0)):0}
       var qr=snap.qr?qrDaten(snap.auftrag||{},re,sub.t,st,snap.kunde,lg):null;
       /* eindeutige QR-Referenz je Teil: QRR nimmt nur Ziffern (die Kennung fiele sonst weg); SCOR behält -I/-S/-V (alte: -D/-P) */
       if(qr&&qr.refType==='QRR')qr.ref=qrrFuer(base,kat);

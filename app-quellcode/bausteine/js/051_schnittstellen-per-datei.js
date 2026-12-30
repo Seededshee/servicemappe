@@ -24,7 +24,7 @@ function sbUbl(a,part){var re=ensureRechnung(a),st=settings(),cur=sbCur(),k=kund
   var re2={};for(var key in re)re2[key]=re[key];re2.positionen=part.pos;var t=totals(re2);
   var lines=[],sumL=0,offen=0;
   part.pos.forEach(function(p){if(p.unbekannt){if(String(p.text||'').trim())offen++;return}if(!String(p.text||'').trim()&&!(+p.preis))return;
-    var rl=mwVs(p,rate),c=posCalc(p,rl),net;if(c.m==='leist'){var dr=(+p.rab>0)?floor2(c.amt*(+p.rab)/100):0;net=r2((c.amt-dr)/(1+rl/100))}else net=r2(c.net);
+    var rl=mwVs(p,rate),c=posCalc(p,rl),net;if(c.m==='leist'){var dr=(+p.rab>0)?rund2(c.amt*(+p.rab)/100):0;net=r2((c.amt-dr)/(1+rl/100))}else net=r2(c.net);
     var q=num(p.menge);if(!(q>0))q=1;lines.push({txt:String(p.text||'').replace(/\s+/g,' ').trim()||'-',q:q,net:net,rate:rl});sumL=r2(sumL+net)});
   var excl=r2(t.nettoTotal),vat=r2(t.mwstTotal),incl=r2(excl+vat),diff=r2(sumL-excl),pre=r2(part.pre||0),rund=r2(t.rundung||0),pay=r2(incl-pre+rund);
   /* 2.9.5: je MWST-Satz eine Steuerkategorie (Z = Nullsatz, wenn daneben andere Sätze vorkommen; O = gar nicht steuerpflichtig) */
@@ -191,7 +191,7 @@ function sbText(text,name){var s=text.replace(/^\s+/,'');
   var r=sbCsvZahlungen(text,'Liste '+name);if(r.fehler){SB.msg={err:r.fehler};stay();return}
   return sbZahlVorschau(r,name,'Zahlungsliste (CSV)')}
 function sbZahlVorschau(r,name,typ){if(!r.eintraege.length){SB.msg={err:r.skip?'In der Datei wurden keine Zahlungen gefunden (# Zeilen übersprungen).'.replace('#',r.skip):'In der Datei wurden keine Zahlungen gefunden.'};stay();return}
-  ZAHL={typ:typ+' · '+name+(r.spalten?' · '+r.spalten:'')+(r.skip?' · '+r.skip+' Zeilen übersprungen':''),eintraege:r.eintraege,res:zahlAbgleich(r.eintraege,zahlRechnungen()),datei:name};
+  ZAHL={typ:typ+' · '+name+(r.spalten?' · '+r.spalten:'')+(r.skip?' · '+r.skip+' Zeilen übersprungen':''),eintraege:r.eintraege,res:zahlAbgleich(r.eintraege,zahlRechnungen()),datei:name};try{ktrBankMerk(ZAHL.res,{passt:true,datei:name})}catch(e){console.warn(e)}
   SB.msg={ok:'Eingelesen, bitte oben bei «Zahlungseingänge abgleichen» prüfen und übernehmen.'};stay();
   setTimeout(function(){var el=document.querySelector('[data-act="zahl-apply"]')||document.querySelector('#zahlFile');if(el&&el.closest)try{el.closest('.card').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}},80)}
 /* Rückmeldung zu eigener Rechnung übernehmen (z. B. Kennung von Plattform oder Behörde) */

@@ -444,7 +444,7 @@ document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closes
   if(act==='vz-pct'){vzSetPct(a,+b.dataset.v||0);closeDialog();vkRefresh();return}
   if(act==='vz-frage'){vzSetPct(a,+b.dataset.v||0);closeDialog();vkRefresh();if(vzAktiv(a))setTimeout(function(){vzFrage2(a)},250);return}
   if(act==='vz-zahlung'){closeDialog();setTimeout(function(){vzZahlDialog(a)},120);return}
-  if(act==='vz-zok'){var dt=($('#vzDat')||{}).value||todayISO(),c=vkR05(Math.max(0,num(($('#vzChf')||{}).value||'')||0));if(!(c>0)){toast('Bitte den Betrag eintragen.');return}
+  if(act==='vz-zok'){var dt=($('#vzDat')||{}).value||todayISO(),c=betragGenau(Math.max(0,num(($('#vzChf')||{}).value||'')||0));if(!(c>0)){toast('Bitte den Betrag eintragen.');return}
     vzV(a).zahlungen.push({id:'vz'+Date.now().toString(36),chf:c,datum:dt,at:Date.now(),von:userName()});touch(a,{now:true});vzSyncRe(a);
     try{logEvent(a,'Vorauszahlung eingegangen: CHF '+chf(c));audit('Vorauszahlung eingegangen: CHF '+chf(c)+' · '+(a.nr||''))}catch(e){}
     closeDialog();toast('Zahlung CHF '+chf(c)+' eingetragen. Jetzt die Bestätigung «Gezahlt» senden.');vkRefresh();return}

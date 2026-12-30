@@ -10,8 +10,9 @@ var VERZUG_PCT=5;
 function mahnGebuehr(st){var v=(st||settings()).mahnGebuehr;return (v!=null&&v!==''&&isFinite(+v)&&+v>=0)?+v:0}
 function verzugTage(re,datum,st){var f=faelligISO(re,st||settings()),d0=Date.parse(f+'T12:00:00'),d1=Date.parse((datum||todayISO())+'T12:00:00');return Math.max(0,Math.round((d1-d0)/86400000))}
 function mahnCalc(P,stf,tage,st,mitGeb){var j=VERZUG_PCT/100,g=(stf>=2&&mitGeb!==false&&P>0)?mahnGebuehr(st):0,z=0,zus=0,zt=0;
-  if(stf>=2&&P>0){zt=stf>=3?Math.min(tage,365):tage;z=vkR05(P*j*zt/365);if(stf>=3&&tage>365)zus=Math.floor(P*(1+j)*j*(tage-365)/365/10)*10}
-  return {P:r2(P),gebuehr:g,zins:z,zinsTage:zt,zus:zus,tage:tage,total:r2(P+g+z+zus)}}
+  if(stf>=2&&P>0){zt=stf>=3?Math.min(tage,365):tage;z=(regelAlt()?vkR05:betragGenau)(P*j*zt/365);if(stf>=3&&tage>365)zus=Math.floor(P*(1+j)*j*(tage-365)/365/10)*10}
+  var su=r2(P+g+z+zus),tot=(regelAlt()||!(g+z+zus>0))?su:runde5ab(su);   /* 2.41: Zins genau; abgerundet wird nur der Gesamtbetrag, die Rundung steht als eigene Zeile da */
+  return {P:r2(P),gebuehr:g,zins:z,zinsTage:zt,zus:zus,tage:tage,rund:r2(tot-su),total:tot}}
 /* Wurde die Rechnung geteilt verschickt? (gleiche Regel wie reSplitNoetig) */
 function mahnSplit(a,re){if(!re||!Array.isArray(re.positionen)||!re.positionen.length||(+re.anzahlung||0)>0||teilrechnungen(a).length)return false;
   var d=false,p=false;re.positionen.forEach(function(x){if(posKat(x)==='d')d=true;else p=true});return d&&p&&teileMitBetrag(re)}
@@ -21,7 +22,7 @@ function mahnTeile(a,re,st,stf,datum){var suf=reSuffixNeu(re),base=String(reNrMi
     out[kat]=Object.assign(mahnCalc(t.total,stf,tage,st,first),{nr:base+suf[kat]});first=false});return out}
 function mahnGesamt(a,re,t,st,stf,datum){
   if(mahnSplit(a,re)){var mt=mahnTeile(a,re,st,stf,datum),ks=Object.keys(mt),s={nrs:ks.map(function(k){return mt[k].nr}),P:0,gebuehr:0,zins:0,zus:0,total:0,abz:0,tage:verzugTage(re,datum,st),teile:mt};
-    ks.forEach(function(k){['P','gebuehr','zins','zus','total'].forEach(function(f){s[f]=r2(s[f]+mt[k][f])})});s.zinsTage=ks.length?mt[ks[0]].zinsTage:0;return s}
+    s.rund=0;ks.forEach(function(k){['P','gebuehr','zins','zus','rund','total'].forEach(function(f){s[f]=r2(s[f]+(+mt[k][f]||0))})});s.zinsTage=ks.length?mt[ks[0]].zinsTage:0;return s}
   var abz=r2((+re.anzahlung||0)+teilSumme(a)),c=mahnCalc(Math.max(0,r2((t.total||0)-abz)),stf,verzugTage(re,datum,st),st,true);c.nrs=[reNrMitKennung(re)];c.abz=abz;return c}
 function mahn3Moeglich(re){return !!re&&reStufeVerschickt(re,2)&&verzugTage(re,todayISO())>=365}
 function mahnDatum(re,stf){return re.mahnAt&&re.mahnAt[stf]?isoOf(re.mahnAt[stf]):todayISO()}
@@ -92,7 +93,7 @@ var makeDocV173=makeDoc;
 makeDoc=function(a,typ,e,opt){var d=makeDocV173.apply(this,arguments);
   try{if(typ==='rechnung'&&d&&d.stufe&&d.snap&&d.snap.rechnung){var s=d.snap,re=ensureRechnung(a),st=s.settings||settings(),datum=(s.brief&&s.brief.datum)||todayISO();
     if(mahnSplit(a,re)){s.mahnSplit=true;s.mahnTeile=mahnTeile(a,re,st,d.stufe,datum);s.teilBezahlt=clone(re.teilBezahlt||{})}
-    else{var g=mahnGesamt(a,re,s.totals||totals(re),st,d.stufe,datum);s.rechnung._mahn=g;s.rechnung._mahnZuschlag=r2(g.gebuehr+g.zins+g.zus);if(s.qr)s.qr=qrDaten(a,s.rechnung,s.totals||totals(re),st,s.kunde,s.lang)}}}catch(err){console.error('Mahnung',err)}
+    else{var g=mahnGesamt(a,re,s.totals||totals(re),st,d.stufe,datum);s.rechnung._mahn=g;s.rechnung._mahnZuschlag=r2(g.gebuehr+g.zins+g.zus+(+g.rund||0));if(s.qr)s.qr=qrDaten(a,s.rechnung,s.totals||totals(re),st,s.kunde,s.lang)}}}catch(err){console.error('Mahnung',err)}
   return d};
 /* PDF: Gebühr, Zins und Zusatzgebühr unter dem Total; Platz dafür beim Seitenumbruch freihalten */
 function mahnZeilenPdf(w,m,EN,stf){if(!m||!(m.gebuehr>0||m.zins>0||m.zus>0))return;
@@ -104,10 +105,11 @@ function mahnZeilenPdf(w,m,EN,stf){if(!m||!(m.gebuehr>0||m.zins>0||m.zus>0))retu
       ls.forEach(function(l,i){w.page.drawText(l,{x:w.R-260>w.L+20&&ls.length===1?w.R-260:w.L,y:w.y,size:w.RS,font:f,color:w.ink});
         if(i===ls.length-1){var vv=w.clean('CHF '+chf(m.zus));w.page.drawText(vv,{x:w.R-3-f.widthOfTextAtSize(vv,w.RS),y:w.y,size:w.RS,font:f,color:w.price})}w.y-=13});w.y-=2.5}
     else pl(lab,'CHF '+chf(m.zus))}
+  if(m.rund<-0.004)pl(EN?'Rounding':t_('Rundung'),'– CHF '+chf(-m.rund));
   if(w.FS)w.page.drawLine({start:{x:w.R-260,y:w.y+11},end:{x:w.R,y:w.y+11},thickness:0.6,color:w.steD});
   pl(EN?'Total amount due':t_('Total offen'),'CHF '+chf(m.total),true);w.gap(4)}
 rechTail=function(re,snap){re=re||{};var a=+re.anzahlung||0,tl=((snap&&snap.teilrechnungen)||[]).length,n=(a>0?((Array.isArray(re.zahlZeilen)&&re.zahlZeilen.length)||1):0)+tl,h=n?10+(n+1)*15.5+4+((re.zahlZeilen||[]).filter(function(z){return String(z.t||'').length>40}).length+tl)*12.5:0,m=re._mahn;
-  if(m&&(m.gebuehr>0||m.zins>0||m.zus>0))h+=6+((m.gebuehr>0?1:0)+(m.zins>0?1:0)+1)*15.5+(m.zus>0?3*13+3:0)+4;return h};
+  if(m&&(m.gebuehr>0||m.zins>0||m.zus>0))h+=6+((m.gebuehr>0?1:0)+(m.zins>0?1:0)+(m.rund<-0.004?1:0)+1)*15.5+(m.zus>0?3*13+3:0)+4;return h};
 /* Oberfläche: bezahlte Teile einer geteilten Rechnung, 3. Mahnung als Erinnerung */
 function teilPaidHTML(a,re){var suf=reSuffixNeu(re),base=reNrMitKennung(re),tb=re.teilBezahlt||{};
   return '<div class="grp" style="margin:16px 0 0"><span class="lab">Geteilte Rechnung: bezahlte Teile</span><span class="fhint">Die Mahnung enthält nur die offenen Teile, je mit eigenem Zahlteil.</span><div class="seg">'+

@@ -33,7 +33,7 @@ function tgAct(act,b){var a=act==='tg-open'?null:A();
   if(act==='tg-neu'){tgNeuDialog();return}
   if(act==='tg-save'){var n=String(($('#tgN')||{}).value||'').trim(),p=num(($('#tgP')||{}).value||''),s=String(($('#tgS')||{}).value||'').trim(),bis=($('#tgB')||{}).value||'';
     if(!n){toast('Bitte das Gerät eintragen.');return}
-    a.testgeraete.push({id:'tg'+Date.now().toString(36),name:n,preis:p>0?vkR05(p):0,sn:s,ab:todayISO(),bis:bis,status:'test'});touch(a,{now:true});
+    a.testgeraete.push({id:'tg'+Date.now().toString(36),name:n,preis:p>0?betragGenau(p):0,sn:s,ab:todayISO(),bis:bis,status:'test'});touch(a,{now:true});
     try{audit('Testgerät abgegeben: '+n+(s?' (SN '+s+')':'')+' · '+(a.nr||''))}catch(e){}closeDialog();toast('Testgerät erfasst. Testende '+(bis?fmtDate(bis):'offen')+'.');render();return}
   var g=a.testgeraete.filter(function(x){return x.id===b.dataset.id})[0];if(!g)return;
   if(act==='tg-keep'){var m=b.dataset.m;if(!(+g.preis>0)){toast('Bitte zuerst einen Preis erfassen.');return}
@@ -93,7 +93,7 @@ document.addEventListener('change',function(ev){var t=ev.target;if(!t||!t.isConn
   anfEUpdate(function(s,k){if(f==='ort'){var L=anfOrte().filter(function(x){return anfBas(x)===s.basis});
       if(t.value==='__rest'){var r=L.filter(function(x){return x.rest})[0];s.rest=true;s.ort=(k&&k.ort)||'Übrige Orte';if(r)s.chf=+r.chf||0}
       else{var h=L.filter(function(x){return !x.rest&&x.ort===t.value})[0];s.rest=false;s.ort=t.value;if(h)s.chf=+h.chf||0}s.manuell=false}
-    else if(f==='chf'){s.chf=vkR05(Math.max(0,num(t.value)||0));s.manuell=true}
+    else if(f==='chf'){s.chf=betragGenau(Math.max(0,num(t.value)||0));s.manuell=true}
     else if(f==='keine')s.keine=!!t.checked})});
 function anfEBasis(b){anfEUpdate(function(s,k){var v=anfVorschlag(k,b);s.basis=b;if(v){s.ort=v.ort;s.chf=v.chf;s.rest=v.rest}s.manuell=false})}
 /* Kostenvoranschlag und Bestellung: Preis aus der Liste, festgehalten */

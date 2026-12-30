@@ -53,7 +53,7 @@ function aufschlagBlockHTML(a,ctx){
     '<div class="actions" style="margin:8px 0 0"><button class="btn" data-act="aufschlag-step" data-d="-1" data-ctx="'+ctx+'"'+(p<=0?' disabled':'')+' aria-label="weniger">−</button>'+
     '<b style="min-width:72px;text-align:center;display:inline-block">'+(p>0?p+' %':'aus')+'</b>'+
     '<button class="btn" data-act="aufschlag-step" data-d="1" data-ctx="'+ctx+'"'+(p>=10?' disabled':'')+' aria-label="mehr">+</button></div>'+
-    '<span class="fhint">Basis CHF '+chf(bas)+(p>0?' · Aufschlag CHF '+chf(floor2(bas*p/100)):'')+'</span></div>'}
+    '<span class="fhint">Basis CHF '+chf(bas)+(p>0?' · Aufschlag CHF '+chf(rund2(bas*p/100)):'')+'</span></div>'}
 /* In der Rechnungsmaske (nach der Bestellpauschale) */
 function aufschlagSchalterHTML(a){return aufschlagBlockHTML(a,'rech')}
 /* Bestätigter KV (Ausführung): Rechnungsentwurf anlegen; am Aufschlag ändert das nichts */
@@ -334,7 +334,7 @@ function kennzahlen(){var now=new Date(),y=now.getFullYear(),m=now.getMonth(),o=
   recs('auftrag').forEach(function(a){var re=a.rechnung;if(a.archiviert)o.arch++;else if(a.status!=='abgeschlossen')o.auf++;if(fgOffen(a))o.fg++;
     if(re&&re.positionen&&re.positionen.length){var t=reGeld(a).total;
       if(reBezahlt(re)){var d=new Date(re.bezahltAt);if(d.getFullYear()===y){o.bezJ+=t;if(d.getMonth()===m)o.bezM+=t}}
-      if(reVersandt(re)){var dv=new Date(re.verrechnetAt||re.versandAt||0);if(dv.getFullYear()===y)o.versJ+=t;if(!reBezahlt(re)){var ro=reOffenBetrag(a);o.offen+=ro;o.offenN++;if(reUeberfaelligTage(re)){o.ueber+=ro;o.ueberN++}}}}});
+      if(reVersandt(re)){var dv=new Date(re.verrechnetAt||re.versandAt||0);if(dv.getFullYear()===y)o.versJ+=t;if(!reBezahlt(re)){var ro=reOffenBetrag(a);o.offen+=ro;o.offenN++;if(reUeberfaelligTage(re)){o.ueber+=ro;o.ueberN++}}}else if(!reBezahlt(re)){var to=trOffen(a);if(to>0.004){o.offen+=to;o.offenN++}}}});
   o.eu=recs('uebersicht').filter(function(h){return !h.convertedTo}).length;return o}
 /* ---------- Admin-Bereich (nur Admin-Aufgaben) ---------- */
 /* ---------- Kostenvoranschläge nachfassen: gesendet, aber noch keine Kundenantwort ---------- */

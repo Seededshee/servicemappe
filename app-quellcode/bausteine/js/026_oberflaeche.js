@@ -186,8 +186,8 @@ async function buildZeitPdf(uid,ym){
   need(60);y-=6;page.drawLine({start:{x:L,y:y},end:{x:R,y:y},thickness:0.6,color:gold});y-=16;
   var sumY=y,cw=(R-L)/6;
   function cell(i,lab,val,strong){var x=L+(i%6)*cw,yy=sumY-Math.floor(i/6)*30,lt=clean(lab);page.drawText(lt,{x:x,y:yy,size:inPass(helv,lt,7,cw-6),font:helv,color:grey});page.drawText(clean(val),{x:x,y:yy-12,size:strong?11:10,font:strong?helvB:helv,color:ink})}
-  cell(0,'Ist Monat',hm(m.ist),true);cell(1,'Soll Monat',hm(m.soll),true);cell(2,'Saldo Monat',hmSign(m.saldo),true);
-  cell(3,'Saldo Vormonat',hmSign(m.vor));cell(4,'Saldo neu',hmSign(m.neu),true);cell(5,m.schule?inZ('Ferien / Krankh.',' / ','Schule'):'Ferien / Krankh.',m.ferien+' / '+m.krank+(m.schule?' / '+m.schule:''));
+  var lfM=(ym===curMonat());cell(0,'Ist Monat',hm(m.ist),true);cell(1,lfM?'Soll bis heute':'Soll Monat',hm(lfM?m.sollBis:m.soll),true);cell(2,lfM?'Saldo bis heute':'Saldo Monat',hmSign(lfM?m.saldoBis:m.saldo),true);
+  cell(3,'Saldo Vormonat',hmSign(m.vor));cell(4,'Saldo neu',hmSign(lfM?m.neuBis:m.neu),true);cell(5,m.schule?inZ('Ferien / Krankh.',' / ','Schule'):'Ferien / Krankh.',m.ferien+' / '+m.krank+(m.schule?' / '+m.schule:''));
   y=sumY-54;
   var cz=clean('Codes: F Ferien · FT Feiertag · S Schule · K Krankheit · U Unfall · KO Kompensation · W Weiterbildung · MZ Militär/Zivilschutz');page.drawText(cz,{x:L,y:y,size:inPass(helv,cz,6.5,R-L),font:helv,color:grey});y-=16;
   page.drawText('________________________________',{x:L,y:y,size:9,font:helv,color:ink});page.drawText('________________________________',{x:L+300,y:y,size:9,font:helv,color:ink});y-=10;

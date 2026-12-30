@@ -314,6 +314,7 @@ function r2(n){n=+n||0;var r=Math.round(parseFloat((Math.abs(n)*100).toPrecision
 function rateTxt(r,en){return String(r).replace('.',en?'.':DZ())}
 /* Beträge immer abgerundet: Stückpreis netto auf den Rappen, Betrag = Menge × Stückpreis, MWST = Rest bei Preisen inkl. MWST */
 function posCalc(p,rate){
+  if(REGEL!==1)return posCalc2(p,rate);
   var r=(rate==null?mwRate():rate)/100,pr=r2(num(p.preis)),mg=num(p.menge),m=mwOf(p);
   if(m==='exkl'){var unit=floor2(pr),amt=p.unbekannt?0:floor2(mg*unit);return {m:m,amt:amt,net:amt,vat:amt*r,unit:unit}}
   if(m==='leist'){var g=p.unbekannt?0:floor2(mg*pr),n=floor2(g/(1+r));return {m:m,amt:g,net:n,vat:g-n,unit:pr}}
@@ -326,6 +327,7 @@ function sortCalc(pos){return pos.filter(isKvRow).concat(pos.filter(function(p){
 /* Total auf 5 Rappen abgerundet, nur wenn nötig; die Differenz ist die „Rundung“ */
 function runde5ab(x){var c=Math.round(x*100);return Math.floor(c/5)*5/100}
 function totals(re,rateOv){
+  if(REGEL!==1)return totals2(re,rateOv);
   var rate=rateOv!=null?rateOv:mwRate(),pos=(re&&re.positionen)||[],rab=(re&&parseFloat(re.rabatt))||0,f=1-rab/100,r=rate/100;
   var netP=0,grossL=0,sum=0,offen=0,hasP=false,hasL=false,rabArb=0,rabPct=0,grossI=0,netI=0;
   pos.forEach(function(p){if(p.unbekannt){if(String(p.text||'').trim())offen++;return}var c=posCalc(p,rate);
