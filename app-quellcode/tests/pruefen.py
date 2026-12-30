@@ -1512,7 +1512,41 @@ async def zeitkonto(neu):
     soll(z['klein'] == ['', '4.5'], 'Kleinmaterial: ohne Einstellung «Preis folgt» wie bisher, mit Einstellung der feste Preis %s' % z['klein'])
     soll(not g.fehler, 'keine Programmfehler %s' % g.fehler[:2])
 
-PRUEFUNGEN = [namen, rechnung, briefe, mahnungen, doppelt, allein, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, viel_auf_einmal, zusammenfuehren, kunde_loeschen, geld_abschluss, ausland, landesart, haerte, sicher_speichern, zweite_kopie, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, betraege, fremde_namen, mwst_datei, boese_eingaben, alltag, zweite_rechnung, eine_wahrheit, umzug, konstellationen, lieferung, zeitkonto]
+async def verkaeufe(neu):
+    'Verkauf im Laden (2.40): 60 Verkäufe mit Zufallspreisen, Rabatt und einer oder zwei Zahlungen; Quittung, Kennzahl «bezahlt», MWST-Seite, Auswertung und Buchung nennen dieselben Beträge'
+    g = await neu(); await g.firma_gruenden(); await g.js("()=>{" + PDFTEXT + "}")
+    z = await g.js(r"""async()=>{var s=settings();Object.assign(s,{iban:'CH9300762011623852957',firma:'Test AG',kStrasse:'Weg',kHausnr:'1',kPlz:'8000',kOrt:'Zürich',mwst:8.1,preiseOk:1,reTeilen:false});saveSettings(s);
+ var seed=20261230;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+ function gl(a,b){return Math.abs((+a||0)-(+b||0))<0.0051}
+ function zahl(x){return String(x).replace(/[’'\s\u00a0\u202f]/g,'')}
+ var anon=vkAnonKunde(),BAD=[],N=0,SUM=0,SUMV=0,kz0=kennzahlen(),J=new Date().getFullYear(),st0=steuerDaten(J,'vereinbart'),stv0=steuerDaten(J,'vereinnahmt'),npdf=0;
+ for(var i=0;i<60;i++){try{
+   var nn=1+Math.floor(rnd()*4),rows=[];for(var j=0;j<nn;j++){var p=rnd()<0.5?Math.round((0.5+rnd()*900)*20)/20:Math.round((0.5+rnd()*300)*100)/100;rows.push({text:'Artikel '+(j+1),menge:1+Math.floor(rnd()*3),preis:p,mw:'inkl'})}
+   var rab=rnd()<0.7?0:(rnd()<0.5?5:10);
+   var av=newRec('auftrag',{nr:'V-'+(9000+i),kundeId:anon.id,art:'verkauf',status:'offen',docs:[],bestellung:{rows:rows},verkauf:{zahlArt:['bar'],heim:false,teil:false,rabatt:rab,zahlungen:[],links:[],notiz:''}});touch(av,{now:true});
+   var a=rec(av.id),t=vkTotals(a),T=t.total;
+   var zwei=rnd()<0.3,z1=zwei?Math.round(T*0.4*20)/20:T;a.verkauf.zahlungen=[{id:'z1',chf:z1,datum:todayISO(),art:'bar',at:Date.now()}];if(zwei){a.verkauf.teil=true;a.verkauf.zahlungen.push({id:'z2',chf:r2(T-z1),datum:todayISO(),art:'karte',at:Date.now()})}
+   a.status='abgeschlossen';a.closedAt=Date.now();touch(a,{now:true});vkSyncRe(rec(av.id));a=rec(av.id);
+   var name='Verkauf '+i+' ('+nn+' Zeilen'+(rab?', Rabatt '+rab:'')+(zwei?', 2 Zahlungen':'')+')',f=[],g=reGeld(a),re=a.rechnung,st=re?reSteuer(re):null,tr=re?totals(re):null;
+   if(!re)f.push('keine Rechnung');
+   else{if(!gl(tr.total,T))f.push('totals '+tr.total+' ≠ vkTotals '+T);if(!gl(g.total,T))f.push('reGeld.total '+g.total+' ≠ '+T);if(g.offen>0.004)f.push('offen '+g.offen);
+     if(!gl(st.total,T)||!gl(st.mwst,t.mwstTotal))f.push('reSteuer '+st.total+'/'+st.mwst+' ≠ '+T+'/'+t.mwstTotal);
+     var um=awUmsatz(a);if(!gl(um,r2(T-t.mwstTotal)))f.push('Auswertung '+um+' ≠ '+r2(T-t.mwstTotal));
+     try{var b=buTeile(a,re);if(b&&(!gl(b.T/100,T)||!gl(b.V/100,t.mwstTotal)))f.push('Buchung '+b.T/100+'/'+b.V/100+' ≠ '+T+'/'+t.mwstTotal)}catch(e){f.push('buTeile '+e.message)}
+     if(!reBezahlt(re))f.push('nicht als bezahlt markiert');
+     if(i%6===0){var d=makeDoc(a,'rechnung',null,{stufe:0,noMask:true}),Tx=zahl((await pdfText(await docBytes(d))).join(' '));npdf++;if(Tx.indexOf(zahl(chf(T)))<0)f.push('PDF ohne '+chf(T));if(!/QUITTUNG/i.test(Tx))f.push('PDF nicht «Quittung»');if(Tx.indexOf(zahl(chf(t.mwstTotal)))<0)f.push('PDF ohne MWST '+chf(t.mwstTotal))}}
+   if(f.length)BAD.push([name,f]);N++;SUM=r2(SUM+T);SUMV=r2(SUMV+t.mwstTotal)}catch(e){BAD.push(['Verkauf '+i,['FEHLER '+e.message]])}}
+ var kz1=kennzahlen(),st1=steuerDaten(J,'vereinbart'),stv1=steuerDaten(J,'vereinnahmt'),o={n:N,pdf:npdf,summe:SUM,mwst:SUMV,bad:BAD.slice(0,6),nbad:BAD.length};
+ o.kz=[r2((kz1.bezJ||0)-(kz0.bezJ||0)),r2((kz1.offen||0)-(kz0.offen||0))];o.steuer=[r2(st1.total-st0.total),r2(st1.mwst-st0.mwst),r2(st1.netto-st0.netto)];o.steuerV=[r2(stv1.total-stv0.total),r2(stv1.mwst-stv0.mwst)];
+ var aw=awDaten().items.filter(function(x){return x.a.art==='verkauf'});o.aw=[aw.length,r2(aw.reduce(function(q,x){return q+x.um},0)),r2(SUM-SUMV)];
+ return o}""")
+    soll(z['n'] == 60 and z['nbad'] == 0, '60 Verkäufe: Total, Quittung, MWST, Auswertung und Buchung stimmen bei jedem überein, alle gelten als bezahlt %s' % z['bad'][:2])
+    soll(abs(z['kz'][0] - z['summe']) < 0.005 and abs(z['kz'][1]) < 0.005, 'Kennzahl «bezahlt» steigt genau um die Summe der Verkäufe (%.2f), nichts bleibt offen' % z['summe'])
+    soll(abs(z['steuer'][0] - z['summe']) < 0.005 and abs(z['steuer'][1] - z['mwst']) < 0.005 and z['steuer'][:2] == z['steuerV'], 'MWST-Seite, vereinbart und vereinnahmt: Umsatz %.2f, MWST %.2f' % (z['summe'], z['mwst']))
+    soll(z['aw'][0] == 60 and abs(z['aw'][1] - z['aw'][2]) < 0.005 and abs(z['aw'][1] - z['steuer'][2]) < 0.005, 'Auswertung: Umsatz netto %.2f, derselbe Betrag wie auf der MWST-Seite' % z['aw'][1])
+    soll(not g.fehler, 'keine Programmfehler %s' % g.fehler[:2])
+
+PRUEFUNGEN = [namen, rechnung, briefe, mahnungen, doppelt, allein, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, viel_auf_einmal, zusammenfuehren, kunde_loeschen, geld_abschluss, ausland, landesart, haerte, sicher_speichern, zweite_kopie, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, betraege, fremde_namen, mwst_datei, boese_eingaben, alltag, zweite_rechnung, eine_wahrheit, umzug, konstellationen, lieferung, zeitkonto, verkaeufe]
 async def main():
     schlecht, t0 = [], time.time(); shutil.rmtree(BILDER, ignore_errors=True); print('Geprüft wird', APP, '\n')
     async with async_playwright() as p:
