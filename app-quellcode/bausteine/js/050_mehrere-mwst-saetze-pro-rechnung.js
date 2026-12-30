@@ -47,7 +47,7 @@ reSteuer=function(re){var o=reSteuerV295.apply(this,arguments);if(!o)return o;tr
 /* Auswahl in der Position */
 var mwSelHTMLV295=mwSelHTML;
 mwSelHTML=function(attrs,p,dis){var h=mwSelHTMLV295.apply(this,arguments),L=mwSaetze(),v=p?mwNum(p.vs):null;
-  if(!L.length&&v==null)return h;if(v!=null&&L.indexOf(v)<0&&v!==mwRate())L=L.concat([v]);
+  if(!L.length&&(v==null||v===mwRate()))return h;if(v!=null&&L.indexOf(v)<0&&v!==mwRate())L=L.concat([v]);
   var a2=String(attrs).replace(/"mw"/,'"vs"');if(a2===attrs)return h;
   return h+'<select class="mwsel vssel" '+a2+' aria-label="MWST-Satz"'+(dis?' disabled':'')+' style="margin-top:4px"><option value=""'+(v==null||v===mwRate()?' selected':'')+'>'+esc('Satz '+rateTxt(mwRate())+' %')+'</option>'+
     L.map(function(x){return '<option value="'+x+'"'+(v===x&&x!==mwRate()?' selected':'')+'>'+esc('Satz '+rateTxt(x)+' %')+'</option>'}).join('')+'</select>'};

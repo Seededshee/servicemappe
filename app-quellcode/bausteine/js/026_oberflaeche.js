@@ -28,7 +28,7 @@ function zeitTabHTML(){
     '<div><span>Übertrag Vormonat</span><b>'+hmSign(m.vor)+'</b></div>'+
     '<div class="'+(ne<0?'red':'')+'"><span>Saldo neu</span><b>'+hmSign(ne)+'</b></div>'+
     '<div><span>Ferien / Krankheit'+(m.schule?' / Schule':'')+'</span><b>'+m.ferien+' / '+m.krank+(m.schule?' / '+m.schule:'')+'</b></div></div>'+
-    (laufend?'<p class="hint" style="margin:8px 0 0">Soll Monat gesamt: '+hm(m.soll)+'. Der laufende Saldo zählt nur die Tage bis heute.</p>':'');
+    (laufend?'<p class="hint" style="margin:8px 0 0">Soll Monat gesamt: '+hm(m.soll)+'. Der laufende Saldo zählt nur die Tage bis heute.</p>'+zeHeuteOffenHint(uid):'');
   h+='<div class="actions"><button class="btn" data-act="ze-pdf" data-u="'+esc(uid)+'" data-m="'+ym+'">'+I.pdf+'Monats-PDF</button>'+(admin?'<button class="btn" data-act="ze-vormonat" data-u="'+esc(uid)+'" data-m="'+ym+'">Übertrag Vormonat setzen</button>':'')+'</div></div>';
   /* Tagesliste */
   h+=(admin?zeOverviewHTML(uid,ym):'')+'<details class="card zedet"'+(ZE_VIEW.open?' open':'')+'><summary><b>Tage bearbeiten</b><span class="hint">Zeiten korrigieren und Tage nachtragen</span></summary><div class="listhead"><h2 style="margin:0">Tage</h2>'+((own||admin)?'<button class="btn sm" data-act="ze-add" data-u="'+esc(uid)+'" data-m="'+ym+'">'+I.plus+'Weiteren Tag erfassen</button>':'')+'</div>';
@@ -267,8 +267,8 @@ function eurClick(act,b){if(act==='eur-open')eurDialog(b&&b.dataset?b.dataset.v:
 function updRechnungTotals(){
   var a=A();if(!a||!a.rechnung)return;var re=a.rechnung,t=totals(re),st=settings();
   re.positionen.forEach(function(p,i){var c=$('#rb-'+i);if(c)c.innerHTML=rowAmtHTML(p)});
-  var el=$('#rTot');if(el)el.innerHTML=totHTML(t);
-  var ee=$('#rEur');if(ee)ee.innerHTML=eurBoxHTML(t.total,Math.max(0,r2(t.total-(+re.anzahlung||0))));
+  var el=$('#rTot');if(el)el.innerHTML=totHTML(reTotAnz(a,t),{post:reAbzugHTML(a,true)});
+  var ee=$('#rEur');if(ee)ee.innerHTML=eurBoxHTML(t.total,reEurRest(a,t));
 }
 function rr(){if(S.view!=='einsatz'||!E())return stay();renderSection(true);renderRail()}
 

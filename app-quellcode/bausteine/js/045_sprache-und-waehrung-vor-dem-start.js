@@ -91,7 +91,7 @@ document.addEventListener('change',function(ev){var t=ev.target;if(!t||!t.datase
   if(t.dataset.sprw==='lang'){lsSet('davidsapp.uilang',t.value);try{document.documentElement.lang=t.value;document.documentElement.dir=/^(fa|ar)$/.test(t.value)?'rtl':'ltr'}catch(e){}toast('Sprache gespeichert');try{if(typeof uiRefresh==='function')uiRefresh()}catch(e){}return}
   if(t.dataset.sprw==='cur'){var v=t.value;if(!isAdmin())return;var hatRe=recs('auftrag').some(function(a){return a.rechnung&&a.rechnung.nr});
     function go(){var s=settings();s.waehrung=v;saveSettings(s);lsSet('davidsapp.waehrung',v);CURC.v=null;toast('Währung: '+v)}
-    if(hatRe&&v!==(settings().waehrung||'CHF')){if(confirm('Es gibt schon Rechnungen. Neue Dokumente erscheinen ab jetzt in '+v+', bestehende behalten ihre Währung. Wechseln?'))go();else t.value=settings().waehrung||'CHF'}else go()}});
+    if(hatRe&&v!==(settings().waehrung||CUR())){if(confirm('Es gibt schon Rechnungen. Neue Dokumente erscheinen ab jetzt in '+v+', bestehende behalten ihre Währung. Wechseln?'))go();else t.value=settings().waehrung||CUR()}else go()}});
 var settingsDialogV24=settingsDialog;
 settingsDialog=function(){var r=settingsDialogV24.apply(this,arguments);
   try{var dl=$('#scrim .dialog'),ft=dl&&dl.querySelector('.foot');if(dl){var w=document.createElement('div');w.innerHTML=sprCardHTML();var c=w.firstChild;c.style.margin='12px 0';

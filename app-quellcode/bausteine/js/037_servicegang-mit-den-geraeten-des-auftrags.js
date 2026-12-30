@@ -1,3 +1,29 @@
+/* ===== ab 1.42: Servicegang mit den Geräten des Auftrags, Bereich Laden strenger, Einsatzort auf den Formularen ===== */
+/* Einsatzort: Auftragsblatt und Servicerapport nennen ihn neben der Kundenadresse */
+function kundeZeileEo(k,a,EN){var s=adresseZeilen(k).join(', ');try{if(!a||!a.adr)return s;var f=function(L){return Array.isArray(L)?L.filter(function(y){return y&&y.id===a.adr})[0]:null},x=f(k&&k.adressen);
+  if(!x){var kk=rec(a.kundeId);x=f(kk&&kk.adressen)}var z=x?adrZeile(x):'';return z?s+' · '+(EN?'Service address: ':t_('Einsatzort: '))+z:s}catch(err){return s}}
+/* Servicegang: das Gerät kommt aus den Geräten des Auftrags; bei mehreren lassen sich einzelne abwählen (e.gids) */
+function sgGids(e,a){var ids=vgList(a).map(function(g){if(!g.id)g.id=newId();return g.id}),cur=e&&Array.isArray(e.gids)?e.gids.filter(function(x){return ids.indexOf(x)>=0}):[];return cur.length?cur:ids}
+var geraeteCardHTMLV141=geraeteCardHTML;
+geraeteCardHTML=function(a){var h=geraeteCardHTMLV141.apply(this,arguments);if(S.view!=='einsatz'||!a)return h;var e=E(),G=vgList(a),mehr=G.length>1&&e&&(e.type==='SF'||e.type==='SR');
+  h=h.replace('Aus dem Katalog wählen oder frei erfassen.','Die Geräte des Auftrags. Seriennummer und Foto hier ergänzen.'+(mehr?' Gilt der Servicegang nicht für alle, die anderen abwählen.':''));
+  if(mehr){var on=sgGids(e,a);h=h.replace(/(data-act="g-del" data-i="(\d+)">[\s\S]*?<\/button><\/div>)/g,function(m,x,i){var g=G[+i];return g?x+'<label class="sgchk"><input type="checkbox" data-sggi="'+esc(g.id)+'"'+(on.indexOf(g.id)>=0?' checked':'')+'>In diesem Servicegang</label>':x})}
+  if(G.length)h=h.replace(/<button type="button" class="btn(?: primary)?" data-act="g-kat">[\s\S]*?<\/button>/,'');
+  return h};
+document.addEventListener('change',function(ev){var t=ev.target;if(!t||!t.dataset||t.dataset.sggi==null||!Auth.unlocked)return;var e=E(),a=e?auftragOf(e):null;if(!e||!a)return;
+  var ids=vgList(a).map(function(g){return g.id}),on=sgGids(e,a).slice(),id=t.dataset.sggi,i=on.indexOf(id);
+  if(t.checked){if(i<0)on.push(id)}else if(i>=0)on.splice(i,1);
+  if(!on.length){t.checked=true;toast('Mindestens ein Gerät gehört zum Servicegang.');return}
+  if(on.length>=ids.length)delete e.gids;else e.gids=on;touch(e,{keepStatus:true});syncGeraete(a)});
+var syncGeraeteV141=syncGeraete;
+syncGeraete=function(a){var r=syncGeraeteV141.apply(this,arguments);try{if(!a)return r;var g=vgList(a),alleSn=g.map(function(x){return x.sn}).filter(Boolean).join(', ');
+  einsaetzeOf(a).forEach(function(e){if(!Array.isArray(e.gids)||!e.gids.length||(e.type!=='SF'&&e.type!=='SR')||(e.type==='SF'&&e.status==='erledigt'))return;
+    var G=g.filter(function(x){return e.gids.indexOf(x.id)>=0});if(!G.length)return;e.f=e.f||{};e.f.geraet_modell=G.map(function(x){return x.name}).filter(Boolean).join(', ');
+    var sn=G.map(function(x){return x.sn}).filter(Boolean).join(', ');if(sn||!e.f.geraet_serie||e.f.geraet_serie===alleSn)e.f.geraet_serie=sn;touch(e,{keepStatus:true})})}catch(err){console.warn(err)}return r};
+/* Bereich Laden: Servicegänge öffnen sich nur als Werkstattreparatur, auch bestehende */
+var goV141=go;
+go=function(view,o){if(view==='einsatz'&&istBereich('laden')){var e=o&&o.eid?rec(o.eid):null;if(e&&e.type!=='WR'){toast(meineBereiche().length>1?'Im Bereich Laden öffnen sich nur Werkstattreparaturen. Für diesen Servicegang oben den Bereich wechseln.':'Servicegänge vor Ort bearbeiten Service und Büro.');return}}
+  return goV141.apply(this,arguments)};
 /* ===== ab 1.43: Geräte im Servicegang wieder hinzufügen, Formular «Service-Auftrag» leichter finden, Hilfetexte in einer Zeile ===== */
 /* Servicegang: abgewählte Geräte stehen in e.gidsAus; neu hinzugefügte gehören automatisch dazu (ersetzt e.gids aus 1.42) */
 function sgAus(e,a){if(!e)return [];var ids=vgList(a).map(function(g){if(!g.id)g.id=newId();return g.id});
@@ -66,7 +92,7 @@ calRow=function(x){if(!x)return '';if(x.k)return keRowHTML(x.k);var ef=esc(erfas
   return x.e?orderRow(x.a,{e:x.e,cls:x.cls==='red'?'red':'',extra:ef,pill:x.cls==='ok'?'<span class="pill ok">Erledigt</span>':(x.cls==='red'?'<span class="pill red">Verpasst</span>':null)}):orderRow(x.a,{extra:'Kundenanfrage'+(ef?' '+ef:'')})};
 var calendarHTMLBasisV143=calendarHTMLBasis;
 calendarHTMLBasis=function(){var h=calendarHTMLBasisV143.apply(this,arguments),d=(S.cal&&S.cal.sel)||todayISO();
-  var o=kalOrt(),seg='<div class="seg kalort" role="group" aria-label="Standort">'+[['','Alle']].concat(anfBasen().map(function(b){return [b,b]})).map(function(x){return '<button type="button" data-act="kal-ort" data-v="'+esc(x[0])+'" aria-pressed="'+(o===x[0])+'">'+esc(x[1])+'</button>'}).join('')+'</div>';
+  var o=kalOrt(),seg='<div class="seg kalort" role="group" aria-label="Standort">'+[['','Alle']].concat(anfBasen().map(function(b){return [b,b]})).map(function(x){return '<button type="button" data-act="kal-ort" data-v="'+esc(x[0])+'" aria-pressed="'+(o===x[0])+'">'+esc(x[1])+'</button>'}).join('')+'</div>';if(anfBasen().length<2)seg='';
   return seg+h.replace('<div class="calday">','<div class="calday"><div class="actions kalneu"><button type="button" class="btn" data-act="kal-neu" data-d="'+esc(d)+'">'+I.plus+'Eintrag</button><button type="button" class="btn" data-act="kal-auftrag" data-d="'+esc(d)+'">'+I.plus+'Auftrag</button></div>')};
 /* Eintrag erfassen und bearbeiten */
 function keDialog(k,iso){var neu=!k,z=k?kalZiel(k):null,d=k?k.datum:(iso||todayISO());

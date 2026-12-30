@@ -61,7 +61,7 @@ async function zlPdfBlock(w,o){try{
 
 /* ---------- E-Mail zur Rechnung und Mahnung ---------- */
 function zlMailZeilen(a,stf){var z=zlConf();if(!z.link&&!z.kAdr)return [];var re=ensureRechnung(a),st=settings(),t=totals(re),EN=aLang(a)==='en';
-  var b=r2((t.total||0)-(re._abzugTotal!=null?re._abzugTotal:(+re.anzahlung||0)));
+  var b=(function(){try{var g=reGeld(a);if(g.hat)return g.zahlbar}catch(e){}return r2((t.total||0)-(re._abzugTotal!=null?re._abzugTotal:(+re.anzahlung||0)))})();
   if(stf){try{var g=mahnGesamt(a,re,t,st,stf,todayISO());b=r2(b+(+g.gebuehr||0)+(+g.zins||0)+(+g.zus||0))}catch(e){}}
   if(!(b>0))return [];var T=function(de,en){return EN?en:t_(de)},L=[],link=zlLink(z,b,re.nr,re.nr),kr=zlKr(z);
   if(link)L.push((z.label||T('Online bezahlen','Pay online'))+': '+link);

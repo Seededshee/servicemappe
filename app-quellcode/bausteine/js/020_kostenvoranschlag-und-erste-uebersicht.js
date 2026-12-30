@@ -182,7 +182,7 @@ function kalkHTMLBasis(h){if(kvEntfaellt(h))return kvFallHTML(h);
     (pos.length?pos.map(function(p,i){return '<tr><td data-l="Position '+(i+1)+'"><input data-kvp="'+i+'" data-kvf="text" value="'+esc(posZeig(p))+'" placeholder="z. B. Netzteil, Ersatzteil"></td>'+
       '<td data-l="MWST" style="width:150px">'+mwSelHTML('data-kvp="'+i+'" data-kvf="mw"',p)+'</td>'+
       '<td class="num" data-l="Menge" style="width:68px"><input data-kvp="'+i+'" data-kvf="menge" inputmode="decimal" value="'+esc(String(p.menge==null?1:p.menge).replace('.',DZ()))+'"></td>'+
-      '<td data-l="Einheit" style="width:78px"><input data-kvp="'+i+'" data-kvf="einheit" value="'+esc(uiWort(p.einheit||''))+'"></td><td class="num" data-l="Preis CHF" style="width:96px"><input data-kvp="'+i+'" data-kvf="preis" inputmode="decimal" value="'+(p.unbekannt?'':esc(String(p.preis==null?'':p.preis).replace('.',DZ())))+'" placeholder="'+(p.unbekannt?'offen':'')+'"'+(p.unbekannt?' disabled':'')+'></td>'+
+      '<td data-l="Einheit" style="width:78px"><input data-kvp="'+i+'" data-kvf="einheit" value="'+esc(uiWort(p.einheit||''))+'"></td><td class="num" data-l="Preis CHF" style="width:96px"><input data-kvp="'+i+'" data-kvf="preis" inputmode="decimal" value="'+(p.unbekannt?'':esc(geldFeld(p.preis)))+'" placeholder="'+(p.unbekannt?'offen':'')+'"'+(p.unbekannt?' disabled':'')+'></td>'+
       '<td class="amt" id="kvb-'+i+'" data-l="Betrag" style="width:92px">'+rowAmtHTML(p)+'</td>'+
       '<td class="unk"><button class="chip pchip" data-act="kvp-unk" data-i="'+i+'" aria-pressed="'+!!p.unbekannt+'">Preis offen</button> <button class="chip" data-act="kvp-del" data-i="'+i+'" aria-label="Position entfernen">×</button></td></tr>'}).join(''):
       '<tr><td colspan="7" class="hint empty1" style="padding:10px 0">Noch keine Positionen.</td></tr>')+pauschaleKvRow(h)+'</tbody></table></div>'+
@@ -332,7 +332,7 @@ function archivDialog(){if(!isAdmin())return;var list=recs('auftrag').filter(fun
 /* ---------- Kennzahlen ---------- */
 function kennzahlen(){var now=new Date(),y=now.getFullYear(),m=now.getMonth(),o={bezM:0,bezJ:0,versJ:0,offen:0,offenN:0,ueber:0,ueberN:0,auf:0,fg:0,arch:0,eu:0};
   recs('auftrag').forEach(function(a){var re=a.rechnung;if(a.archiviert)o.arch++;else if(a.status!=='abgeschlossen')o.auf++;if(fgOffen(a))o.fg++;
-    if(re&&re.positionen&&re.positionen.length){var t=totals(re).total;
+    if(re&&re.positionen&&re.positionen.length){var t=reGeld(a).total;
       if(reBezahlt(re)){var d=new Date(re.bezahltAt);if(d.getFullYear()===y){o.bezJ+=t;if(d.getMonth()===m)o.bezM+=t}}
       if(reVersandt(re)){var dv=new Date(re.verrechnetAt||re.versandAt||0);if(dv.getFullYear()===y)o.versJ+=t;if(!reBezahlt(re)){var ro=reOffenBetrag(a);o.offen+=ro;o.offenN++;if(reUeberfaelligTage(re)){o.ueber+=ro;o.ueberN++}}}}});
   o.eu=recs('uebersicht').filter(function(h){return !h.convertedTo}).length;return o}

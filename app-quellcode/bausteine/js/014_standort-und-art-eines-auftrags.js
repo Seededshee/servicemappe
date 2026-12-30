@@ -305,7 +305,7 @@ function naechsteSchritte(a){
   function s(text,btns,cls){out.push('<div class="step2'+(cls?' '+cls:'')+'"><p>'+text+'</p>'+(btns?'<div class="actions">'+btns+'</div>':'')+'</div>')}
   if(!k)s('Kunde zuordnen, damit Formulare und Rechnung eine Adresse haben.','<button class="btn primary" data-act="a-kunde-wechseln">'+I.search+'Kunden zuordnen</button>','red');
   es.filter(function(e){return e.status==='laufend'}).forEach(function(e){s(''+egBez(e)+' ('+typName(e.type)+') ist offen'+(laeuft(e)?', die Zeit läuft.':'.'),'<button class="btn primary" data-act="open-e" data-id="'+e.id+'">'+I.pen+'Weiterarbeiten</button>','gold')});
-  es.filter(function(e){return e.status==='geplant'}).sort(function(x,y){return (terminTs(x)||0)-(terminTs(y)||0)}).forEach(function(e){var t=terminTs(e),verp=t&&t<now;
+  es.filter(function(e){return e.status==='geplant'}).sort(function(x,y){return (terminTs(x)||0)-(terminTs(y)||0)}).forEach(function(e){var t=terminTs(e),verp=t&&isoOf(t)<todayISO();
     s(verp?'Der Termin vom '+esc(terminLabel(e))+' ist verpasst.':'Termin am '+esc(terminLabel(e))+'.',
       '<button class="btn'+(verp?'':' primary')+'" data-act="open-e" data-id="'+e.id+'">'+'Servicegang öffnen'+'</button>'+(verp?'<button class="btn" data-act="add-termin" data-type="'+e.type+'">Neuen Termin planen</button>':''),verp?'red':'')});
   if(!closed&&!es.length&&istService(a))s('Noch kein Termin und kein Servicegang.','<button class="btn primary" data-act="sg-wahl" data-aid="'+a.id+'">'+I.plus+'Servicegang beginnen oder planen</button>');
@@ -316,7 +316,7 @@ function naechsteSchritte(a){
   var kvOn=kv.gebuehr!=null||(kv.positionen&&kv.positionen.length);
   if(kvOn&&!kv.antwort&&!closed&&!kvEntfaellt(a))s(kv.gesendetAt?'Kostenvoranschlag verschickt am '+esc(fmtStamp(kv.gesendetAt).split(',')[0])+'. Antwort des Kunden eintragen, sobald sie da ist.':'Der Kostenvoranschlag ist noch nicht verschickt.','<button class="btn" data-act="asec" data-v="kv">Zum Kostenvoranschlag</button>','gold');
   if(!closed&&es.length&&!es.some(function(e){return e.status!=='erledigt'})&&!(bRows&&bestellStatus(b)!=='geliefert'))s('Alle Servicegänge sind erledigt. Ist der Auftrag fertig?','<button class="btn primary" data-act="a-close">'+I.check+'Auftrag abschliessen</button><button class="btn" data-act="sg-wahl" data-aid="'+a.id+'">Weiterer Servicegang</button>');
-  if(!closed&&a.art==='bestellung'&&bRows&&bestellStatus(b)==='geliefert'&&liefErledigt(a)&&!es.some(function(e){return e.status!=='erledigt'}))s('Die Ware ist beim Kunden. Auftrag abschliessen und Rechnung verschicken.','<button class="btn primary" data-act="a-close">'+I.check+'Auftrag abschliessen</button>');
+  if(!closed&&a.art==='bestellung'&&bRows&&bestellStatus(b)==='geliefert'&&liefErledigt(a)&&!es.length)s('Die Ware ist beim Kunden. Auftrag abschliessen und Rechnung verschicken.','<button class="btn primary" data-act="a-close">'+I.check+'Auftrag abschliessen</button>');
   if(closed){
     if(re&&reBezahlt(re))s('Erledigt. Rechnung bezahlt am '+esc(fmtDate(re.bezahltAm||isoOf(re.bezahltAt)))+'.','','ok');
     else if(re&&reVersandt(re)){var ue=reUeberfaelligTage(re);s(ue?'Die Zahlung ist seit '+ue+(ue===1?' Tag':' Tagen')+' überfällig.':'Rechnung verschickt, zahlbar bis '+esc(fmtDate(reFaelligISO(re)))+'.','<button class="btn'+(ue?' primary':'')+'" data-act="asec" data-v="rech">'+(ue?'Mahnung vorbereiten':'Zur Rechnung')+'</button>',ue?'red':'')}

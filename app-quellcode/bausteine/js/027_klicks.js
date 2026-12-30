@@ -554,7 +554,7 @@ document.addEventListener('click',function(ev){
     case 'zus-add':e.zusatz=e.zusatz||[];e.zusatz.push({text:'',preis:'',mw:'inkl'});touch(e);rr();break;
     case 'zus-del':{var _zi=+b.dataset.i;if(e.zusatz&&e.zusatz[_zi]){e.zusatz.splice(_zi,1);touch(e);rr()}break}
     case 'zus-unk':{var _zr=e.zusatz&&e.zusatz[+b.dataset.i];if(_zr){_zr.unbekannt=!_zr.unbekannt;if(_zr.unbekannt)_zr.preis='';touch(e);rr()}break}
-    case 'zus-klein':e.zusatz=e.zusatz||[];e.zusatz.push({text:'Kleinmaterial',preis:'',mw:'inkl'});touch(e);rr();break;
+    case 'zus-klein':e.zusatz=e.zusatz||[];e.zusatz.push({text:'Kleinmaterial',preis:kleinPreis(),mw:'inkl'});touch(e);rr();break;
     case 'zus-versand':versandRechner();break;
     case 'vs-add':{var vkg=num($('#vsKg')?$('#vsKg').value:'')||0,vdim=$('#vsDim')?$('#vsDim').value.trim():'',vp=versandPreis(vkg);
       e.zusatz=e.zusatz||[];e.zusatz.push({text:'Versandkosten'+(vkg?' ('+String(vkg).replace('.',DZ())+' kg'+(vdim?', '+vdim:'')+')':''),preis:String(vp),mw:'inkl'});touch(e);closeDialog();rr();toast('Versandkosten CHF '+chf(vp)+' übernommen');break}

@@ -1,3 +1,79 @@
+/* ---------- Status von Hand ----------
+   Anfrage, Offen, In Arbeit oder «Automatisch» (folgt den Servicegängen wie bisher). Abgeschlossen nur mit dem Abschluss.
+   Der Status ändert sich nur von Hand oder mit der Unterschrift, nie durch Notizen, Kundenanfragen oder Dokumente. */
+STATUS_LABEL.inarbeit='In Arbeit';
+STATUS_TIP.inarbeit='Es wird daran gearbeitet.';
+var STATUS_HAND=[['anfrage','Anfrage','Noch unklar, was zu tun ist.'],['offen','Offen','Erfasst, die Arbeit hat noch nicht begonnen.'],['inarbeit','In Arbeit','Es wird daran gearbeitet.']];
+function statusHand(a){var v=a&&a.statusHand;return STATUS_HAND.some(function(x){return x[0]===v})?v:''}
+var auftragStatusV135=auftragStatus;
+auftragStatus=function(a){if(a&&a.status!=='abgeschlossen'){var h=statusHand(a);if(h)return h}return auftragStatusV135.apply(this,arguments)};
+var pillClsV135=pillCls;
+pillCls=function(st){return st==='inarbeit'?'gold':pillClsV135(st)};
+var ST_AID=null;
+abrStatusDialog=function(a){if(!a)return;ST_AID=a.id;var st=auftragStatus(a),closed=a.status==='abgeschlossen',h=statusHand(a),auto=auftragStatusV135(a);
+  function opt(v,l,d,on){return '<button type="button" class="strow'+(on?' on':'')+'" data-act="st-set" data-v="'+v+'" aria-pressed="'+on+'"><span class="rd" aria-hidden="true"></span><span class="t"><b>'+esc(l)+'</b><span>'+esc(d)+'</span></span></button>'}
+  openDialog('<h2>Status: '+esc(STATUS_LABEL[st]||'')+'</h2><p class="hint" style="margin:0 0 12px">Ändert sich nur hier oder mit der Unterschrift.'+qh('Notizen, Kundenanfragen und Dokumente ändern den Status nie. «Automatisch» folgt den Servicegängen: Geplant, Läuft oder Offen.')+'</p>'+
+    (closed?'<div class="note">Abgeschlossen am '+esc(fmtStamp(a.closedAt))+'. Zum Ändern zuerst wieder öffnen.</div>':
+      '<div class="stlist" role="group" aria-label="Status">'+STATUS_HAND.map(function(x){return opt(x[0],x[1],x[2],h===x[0])}).join('')+opt('auto','Automatisch','Folgt den Servicegängen, jetzt «'+(STATUS_LABEL[auto]||auto)+'».',!h)+'</div>')+
+    '<div class="foot"><button class="btn" data-act="abr-menu">Zurück</button>'+(closed?'<button class="btn primary" data-act="abr-reopen">Wieder öffnen</button>':'<button class="btn primary" data-act="a-close">'+I.check+'Auftrag abschliessen</button>')+'</div>',{center:true})};
+document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="st-set"]');if(!b||b.disabled||!Auth.unlocked)return;
+  var a=rec(ST_AID)||(S.view==='einsatz'?auftragOf(E()):A());if(!a||a.status==='abgeschlossen')return;
+  var v=b.dataset.v==='auto'?null:b.dataset.v,alt=statusHand(a)||null;if(v===alt)return;
+  a.statusHand=v;a.statusHandAt=Date.now();a.statusHandBy=userName();
+  logEvent(a,v?'Status von Hand: '+STATUS_LABEL[v]:'Status wieder automatisch ('+STATUS_LABEL[auftragStatusV135(a)]+')');touch(a);
+  try{stay()}catch(err){}abrStatusDialog(a)});
+
+/* ---------- «Neu erfassen»: vier Wege, «Aus Foto» gilt für jeden Weg ---------- */
+var NF_WEGE=[['telefon','phone','Kundenanfrage oder Pendenz','Rückruf, Support oder Reklamation: per Telefon, im Laden oder per E-Mail.'],
+  ['sg','wrench','Serviceauftrag','Vor Ort, Werkstatt oder Installation. Jetzt starten oder Termin planen.'],
+  ['vb','box','Bestellung oder Verkauf','Lagerbestellung mit Abholen oder Versand, oder Verkauf im Laden.'],
+  ['eu','invoice','Erste Übersicht','Schnelle, unverbindliche Kostenschätzung ohne Auftrag.']];
+function nfFotoZeileHTML(){
+  return NF.foto?'<div class="note nffoto on">'+I.camera+'<span>Foto als Vorlage angehängt. Es kommt zu dem, was du jetzt anlegst.</span><span class="nffl"><button type="button" class="linkbtn" data-act="nf-foto-view">ansehen</button> · <button type="button" class="linkbtn" data-act="nf-foto-del">entfernen</button></span></div>':
+    '<div class="nffoto"><button type="button" class="btn sm" data-act="nf-foto">'+I.camera+'Aus Foto</button><button type="button" class="btn sm" data-act="nf-datei">'+I.upload+'Aus Datei</button><span class="hint">Auftragsblatt fotografieren oder als Bild oder PDF wählen und als Vorlage anhängen, bei jedem Weg.</span></div>'}
+newDialog=function(kundeId){
+  var keepFoto=NF&&NF.foto;
+  NF={kind:null,kundeId:kundeId||null,addTo:null,foto:keepFoto||null};
+  openDialog('<h2>Neu erfassen</h2><p>Was möchtest du anlegen?</p><input type="file" id="nfFotoFile" accept="image/*" hidden><input type="file" id="nfDateiFile" accept="image/*,application/pdf,.pdf" hidden><div class="tiles nfwege">'+
+    NF_WEGE.map(function(o){var at=o[0]==='sg'?'data-act="nf-sg"':(o[0]==='vb'?'data-act="nf-vb"':'data-act="nf-kind" data-k="'+o[0]+'"');
+      return '<button class="tile" '+at+'>'+I[o[1]]+'<b>'+o[2]+'</b><span>'+o[3]+'</span></button>'}).join('')+'</div>'+nfFotoZeileHTML()+
+    '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button></div>');
+  var fi=$('#nfFotoFile');if(fi)fi.onchange=function(){var f=this.files&&this.files[0];this.value='';if(f)nfFotoRead(f)};
+};
+function nfVbDialog(){
+  openDialog('<h2>Bestellung oder Verkauf</h2><p>Bestellt der Kunde, oder nimmt er die Ware gleich mit?</p><div class="tiles nfwege">'+
+    '<button class="tile" data-act="nf-kind" data-k="bestellung">'+I.box+'<b>Bestellung</b><span>Geräte ins Lager bestellen. Danach holt der Kunde ab, oder sie gehen mit der Post an ihn. Auf Wunsch mit Montage.</span></button>'+
+    '<button class="tile" data-act="nf-kind" data-k="verkauf">'+I.invoice+'<b>Verkauf im Laden</b><span>Geräte, Zahlung, Quittung. Kunde freiwillig.</span></button></div>'+
+    (NF.foto?'<p class="hint" style="margin:10px 0 0">'+I.camera+' Das Vorlage-Foto kommt mit.</p>':'')+
+    '<div class="foot"><button class="btn" data-act="nf-zurueck">Zurück</button></div>');
+}
+document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="nf-vb"]');if(!b||!Auth.unlocked)return;nfVbDialog()});
+/* Vorlage-Foto auch bei Verkauf und Erster Übersicht anhängen */
+function fotoAnhaengen(a,data){if(!a||!data)return;a.anlagen=a.anlagen||[];a.anlagen.push({id:newId(),name:(a.nr?fileSafe(a.nr):'Auftrag')+'_Auftragsblatt_Vorlage',type:'image/jpeg',at:Date.now(),data:data});touch(a)}
+var vkCreateV135=vkCreate;
+vkCreate=function(kid){var foto=NF&&NF.foto;var a=vkCreateV135.apply(this,arguments);if(foto&&a){try{fotoAnhaengen(a,foto)}catch(err){console.warn(err)}}return a};
+var euNewV135=euNew;
+euNew=function(kid,art,von){var h=euNewV135.apply(this,arguments);if(!von&&h&&NF&&NF.kind==='eu'&&NF.foto){try{fotoAnhaengen(h,NF.foto);NF.foto=null}catch(err){console.warn(err)}}return h};
+
+/* ---------- Bestellung: auf Wunsch gleich mit einem Servicegang für die Montage ---------- */
+var nfDetailsV135=nfDetails;
+nfDetails=function(){var r=nfDetailsV135.apply(this,arguments);
+  try{if(NF.kind==='bestellung'){var ft=$('#scrim .foot');if(ft&&!$('#nfMont')){var d=document.createElement('div');d.className='nfmont';
+    d.innerHTML='<h3 class="sub3">Lieferung und Montage</h3><p class="hint" style="margin:0 0 8px">Die Ware kommt zuerst ins Lager. Abholen oder Versand legst du im Auftrag fest.</p>'+
+      '<label class="chkrow"><input type="checkbox" id="nfMont"><span>Mit Montage oder Installation: Servicegang planen</span></label>'+
+      '<div class="grid" id="nfMontT" hidden><label class="fld"><span class="lab">Termin (optional)</span><input id="nfMontD" type="date"></label><label class="fld"><span class="lab">Zeit</span><input id="nfMontZ" type="time"></label></div>';
+    ft.parentNode.insertBefore(d,ft);var cb=$('#nfMont');if(cb)cb.addEventListener('change',function(){var t=$('#nfMontT');if(t)t.hidden=!cb.checked})}}}catch(err){console.warn(err)}
+  return r};
+var nfCreateV135=nfCreate;
+nfCreate=function(){var mont=NF.kind==='bestellung'&&$('#nfMont')&&$('#nfMont').checked,md=mont&&$('#nfMontD')?$('#nfMontD').value:'',mz=mont&&$('#nfMontZ')?$('#nfMontZ').value:'';
+  var r=nfCreateV135.apply(this,arguments);
+  if(mont){try{var a=A();if(a&&a.kind==='auftrag'){var e=neuerEinsatz(a,montageForm(),md?{datum:md,zeit:mz}:null,'geplant');montageLieferung(a);logEvent(a,'Servicegang für die Montage geplant'+(md?' am '+fmtDate(md)+(mz?', '+mz:''):', noch ohne Termin'));touch(a);stay();toast('Bestellung angelegt, Montage '+(md?'am '+fmtDate(md):'ohne Termin')+' geplant')}}catch(err){console.warn(err)}}
+  return r};
+
+/* Bestellung und Verkauf behalten ihre Art, auch wenn ein Servicegang für Montage oder Lieferung dazukommt */
+var auftragArtV135=auftragArt;
+auftragArt=function(a){if(a&&a.kind==='auftrag'&&(a.art==='bestellung'||a.art==='verkauf'))return a.art;return auftragArtV135.apply(this,arguments)};
+
 /* ---------- Lagerbestellung: Stand der Ware, danach Abholen im Laden oder Versand mit der Post ----------
    a.lieferung = {art:'abholen'|'versand', kg, preis (von Hand, sonst nach Gewichtsstufen), sendung, erledigtAt, erledigtBy}.
    Versandkosten kommen bei «Rechnung» als eigene Zeile auf die Rechnung, bei Garantie und Kulanz nicht. */
@@ -65,7 +141,7 @@ document.addEventListener('change',function(ev){var t=ev.target;if(!t||!t.datase
    Bestellung: Lieferung und Zahlung; Service: Aufwand und Testgeräte (wie bisher); Notizen und Pendenzen überall. */
 function zahlKarte136(a){if(a.art!=='bestellung')return '';var re=a.rechnung,t=re?totals(re):totals({positionen:quellZeilen(a),rabatt:0}),st=reStandText(a);
   var cls=st==='Bezahlt'?'ok':(st==='Überfällig'?'red':(st==='Verschickt'?'gold':''));
-  return '<div class="card zahlcard"><h2><span>Zahlung</span><span class="pill '+cls+'">'+esc(st)+'</span></h2><div class="lfsum"><span>'+(re?'Rechnung':'Voraussichtlich')+'</span><b>CHF '+chf(t.total)+'</b>'+(t.offen?'<span>Ohne Preis</span><b style="color:var(--warn)">'+t.offen+'</b>':'')+'</div>'+
+  return '<div class="card zahlcard"><h2><span>Zahlung</span><span class="pill '+cls+'">'+esc(st)+'</span></h2><div class="lfsum"><span>'+(re?'Rechnung':'Voraussichtlich')+'</span><b>CHF '+chf(re?reTotAnz(a,t).total:t.total)+'</b>'+(t.offen?'<span>Ohne Preis</span><b style="color:var(--warn)">'+t.offen+'</b>':'')+(re?reAbzugHTML(a,false):'')+'</div>'+
     '<div class="actions"><button class="btn" data-act="asec" data-v="rech">'+I.invoice+(re?'Zur Rechnung':'Rechnung vorbereiten')+'</button></div></div>'}
 function uebBausteineHTML(a){try{return (a.art!=='verkauf'?liefCardHTML(a,true):'')+zahlKarte136(a)}catch(err){console.warn(err);return ''}}
 /* Nächster Schritt einer Bestellung: nach dem Eintreffen Abholen oder Versand */
@@ -362,40 +438,3 @@ document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closes
 var alleHTMLV137=alleHTML;
 alleHTML=function(){if(S.aview==='pak')return paketListHTML();return alleHTMLV137.apply(this,arguments)};
 
-/* ---------- Auftrag: Karte «Pakete» in der Übersicht ---------- */
-function pakCardHTML(a){var L=paketeOf(a);if(!L.length&&!istService(a))return '';
-  return '<div class="card pakcard"><h2><span>Pakete <span class="cnt">'+L.length+'</span></span></h2>'+
-    (L.length?L.map(function(p){return '<button type="button" class="pakmini" data-act="pak-open" data-id="'+esc(p.id)+'"><span>'+esc(pakTitel(p))+(p.geraet?' · '+esc(p.geraet):'')+'</span><span class="pill '+pakCls(p)+'">'+esc(PAK_SLAB[p.stand]||'')+'</span>'+I.chev+'</button>'}).join(''):'<p class="hint" style="margin:0 0 8px">Geht etwas mit der Post an den Hersteller, an den Kunden oder kommt etwas zurück? Hier erfassen.</p>')+
-    '<div class="actions"><button type="button" class="btn" data-act="pak-neu" data-aid="'+esc(a.id)+'">'+I.box+'Paket erfassen</button></div></div>'}
-var uebBausteineHTMLV137=uebBausteineHTML;
-uebBausteineHTML=function(a){var h=uebBausteineHTMLV137.apply(this,arguments);try{h+=pakCardHTML(a)}catch(err){console.warn(err)}return h};
-
-/* ---------- Reklamation: Art «DOA», Retoure an den Lieferanten und Ersatzgerät ---------- */
-if(!VG_RKAT.some(function(x){return x[0]==='doa'}))VG_RKAT.splice(2,0,['doa','DOA, defekt angekommen']);
-function vgPakCardHTML(v){var L=pakete().filter(function(p){return p.vorgangId===v.id}),bez=v.bezugId?rec(v.bezugId):null,doa=v.rkat==='doa';
-  if(v.typ!=='reklamation')return '';
-  return '<div class="card pakcard"><h2><span>'+(doa?'DOA: Retoure und Ersatz':'Pakete')+' <span class="cnt">'+L.length+'</span></span></h2>'+
-    (doa?'<p class="hint" style="margin:0 0 8px">Defekt angekommen: Gerät an den Lieferanten zurück und, wenn nötig, Ersatz bestellen.</p>':'')+
-    L.map(function(p){return '<button type="button" class="pakmini" data-act="pak-open" data-id="'+esc(p.id)+'"><span>'+esc(pakTitel(p))+(p.geraet?' · '+esc(p.geraet):'')+'</span><span class="pill '+pakCls(p)+'">'+esc(PAK_SLAB[p.stand]||'')+'</span>'+I.chev+'</button>'}).join('')+
-    '<div class="actions"><button type="button" class="btn'+(doa?' primary':'')+'" data-act="pak-neu" data-art="lieferant">'+I.box+'Retoure an Lieferant</button>'+
-      (doa&&bez&&bez.kind==='auftrag'?'<button type="button" class="btn" data-act="vg-ersatz">'+I.plus+'Ersatzgerät in '+esc(bez.nr||'den Auftrag')+'</button>':'')+'</div>'+
-    (doa&&!(bez&&bez.kind==='auftrag')?'<p class="hint" style="margin:8px 0 0">Für das Ersatzgerät die Reklamation mit dem Auftrag verknüpfen.</p>':'')+'</div>'}
-var renderVorgangV137=renderVorgang;
-renderVorgang=function(){var r=renderVorgangV137.apply(this,arguments);try{var v=rec(S.id),col=document.querySelector('#app .cols2 > div');if(v&&col){var d=document.createElement('div');d.innerHTML=vgPakCardHTML(v);if(d.firstChild)col.appendChild(d.firstChild)}}catch(err){console.warn(err)}return r};
-document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="vg-ersatz"]');if(!b||!Auth.unlocked)return;var v=rec(S.id),a=v&&v.bezugId?rec(v.bezugId):null;if(!a||a.kind!=='auftrag')return;
-  var ret=pakete().filter(function(p){return p.vorgangId===v.id&&p.art==='lieferant'})[0],name=(ret&&ret.geraet)||'Ersatzgerät';
-  a.geraete=a.geraete||[];a.geraete.push({id:newId(),name:'Ersatz: '+name,herkunft:'neu',st:'offen',bem:'DOA-Ersatz zur Reklamation',frei:1});logEvent(a,'Ersatzgerät für DOA in die Geräte: '+name);touch(a,{now:true});
-  try{vgLog(v,'Ersatzgerät in '+(a.nr||'Auftrag')+' erfasst')}catch(err){}toast('Ersatzgerät steht in den Geräten von '+(a.nr||'dem Auftrag'));stay()});
-
-/* ---------- Versand-Auswahl im KV und bei der Werkstatt-Rückgabe entfällt: erfasst wird unter Pakete ---------- */
-function kvPaketHinweisHTML(h){var a=h&&h.kind==='auftrag'?h:null,L=a?paketeOf(a):[];
-  return '<div class="grp" style="margin:18px 0 0"><span class="lab">Versand</span><span class="fhint">Versand und Rücksendung stehen unter Pakete.'+qh('Versand und Rücksendung erfasst du unter Pakete. Bei Rechnung kommen die Kosten von selbst auf die Rechnung.')+'</span>'+
-    (L.length?'<p class="hint" style="margin:6px 0 0">'+L.map(function(p){return esc(pakTitel(p)+' · '+(PAK_SLAB[p.stand]||''))}).join(' · ')+'</p>':'')+
-    (a?'<div class="actions" style="margin-top:6px"><button type="button" class="btn sm" data-act="pak-neu" data-aid="'+esc(a.id)+'">'+I.box+'Paket erfassen</button></div>':'')+'</div>'}
-(SCHEMA.WR&&SCHEMA.WR.sections||[]).forEach(function(s){(s.items||[]).forEach(function(it){if(it&&it.id==='rueckgabe'&&Array.isArray(it.opts)){it.opts=it.opts.filter(function(o){return o[0]!=='rueck_versand'});it.hint='Versand an den Kunden: unter Pakete erfassen.'}})});
-
-/* Servicegang (Werkstatt, Rückgabe): Pakete nur anzeigen und verlinken */
-function sgPakHTML(e){var a=auftragOf(e);if(!a)return '';var L=paketeOf(a);
-  return '<div class="card pakcard sgpak"><h2><span>Versand <span class="cnt">'+L.length+'</span></span></h2><p class="hint" style="margin:0 0 8px">Geht das Gerät mit der Post zurück, wird das Paket unter Pakete erfasst.</p>'+
-    L.map(function(p){return '<button type="button" class="pakmini" data-act="pak-open" data-id="'+esc(p.id)+'"><span>'+esc(pakTitel(p))+(p.geraet?' · '+esc(p.geraet):'')+'</span><span class="pill '+pakCls(p)+'">'+esc(PAK_SLAB[p.stand]||'')+'</span>'+I.chev+'</button>'}).join('')+
-    '<div class="actions"><button type="button" class="btn" data-act="pak-neu" data-aid="'+esc(a.id)+'" data-art="kunde">'+I.box+'Paket erfassen</button></div></div>'}

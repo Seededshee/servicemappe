@@ -59,14 +59,14 @@ function nfDetails(){
   if(kind==='telefon'){
     h+=nfQuelleRow()+'<div class="fld" style="margin-top:12px"><span class="lab">Anliegen</span><textarea id="nfText" rows="5" placeholder="Was wünscht der Kunde? Gerät, Problem, Wunschtermin …">'+esc(NF.text||'')+'</textarea></div>'+
       nfArtRows()+
-      '<div class="grid"><label class="fld"><span class="lab">Aufgenommen von</span><input id="nfVon" value="'+esc(NF.von!=null?NF.von:(lsGet('servicemappe.lastStaff')||''))+'"></label><span></span>'+
+      '<div class="grid"><label class="fld"><span class="lab">Aufgenommen von</span><input id="nfVon" value="'+esc(NF.von!=null?NF.von:(lsGet('servicemappe.lastStaff')||werIch()))+'"></label><span></span>'+
       '<label class="fld"><span class="lab">Termin (optional)</span><input id="nfDatum" type="date" value="'+esc(NF.datum||'')+'"></label><label class="fld"><span class="lab">Zeit</span><input id="nfZeit" type="time" value="'+esc(NF.zeit||'')+'"></label></div>';
   }else if(kind==='termin'){
     h+='<div class="grp" style="margin-top:12px"><span class="lab">Formular</span><div class="seg">'+SG_TYPEN.map(function(o){return '<button type="button" data-act="nf-type" data-v="'+o[0]+'" aria-pressed="'+((NF.type||sgFormPref())===o[0])+'">'+o[1]+'</button>'}).join('')+'</div></div>'+
       '<div class="grid"><label class="fld"><span class="lab">Datum</span><input id="nfDatum" type="date" value="'+todayISO()+'"></label><label class="fld"><span class="lab">Zeit</span><input id="nfZeit" type="time"></label></div>'+
       '<div class="fld"><span class="lab" id="nfTextLab">'+((NF.type||sgFormPref())==='SF'?SA_NOTIZ_LAB:'Notiz (intern)')+'</span><textarea id="nfText" rows="2"></textarea></div>';
   }else if(kind==='bestellung'){
-    h+='<h3 class="sub3">Produkte wählen</h3><p class="hint" style="margin:0 0 8px">Antippen fügt hinzu, nochmals antippen gibt eins mehr.'+qh('Antippen fügt das Produkt hinzu, nochmals antippen erhöht die Menge. Angezeigt sind Listenpreise inkl. MWST.')+'</p>'+pickerHTML('nf')+
+    h+='<h3 class="sub3">Produkte wählen</h3>'+(function(ph){return ph+(ph.indexOf('Kein Produkt gefunden')<0?'<p class="hint" style="margin:6px 0 8px">Antippen fügt hinzu, nochmals antippen gibt eins mehr.'+qh('Antippen fügt das Produkt hinzu, nochmals antippen erhöht die Menge. Angezeigt sind Listenpreise inkl. MWST.')+'</p>':'')})(pickerHTML('nf'))+
       '<div class="frei"><span class="lab">Artikel, der nicht im Katalog ist</span><div class="fldrow"><input id="nfFreiText" placeholder="Bezeichnung"><input id="nfFreiPreis" class="preisin" inputmode="decimal" placeholder="CHF inkl. MWST"><button type="button" class="btn" data-act="nf-frei">'+I.plus+'Hinzufügen</button></div><span class="fhint">Preis leer lassen, wenn er noch offen ist.</span></div>'+
       '<h3 class="sub3">Gewählte Artikel <span id="nfCartN" class="cnt">'+((NF.cart||[]).length||'')+'</span></h3><div id="nfCart" class="cart">'+nfCartHTML()+'</div>';
   }

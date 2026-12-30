@@ -150,7 +150,7 @@ function adminHTML(){
   var sR=h.length;
   h+='<div class="card"><h2>Rechnungswesen <span class="cnt">'+_rd.rech.length+'</span></h2>'+
     '<p class="hint" style="margin:0 0 10px">Abgeschlossene Aufträge, die noch abgerechnet werden müssen. Antippen öffnet die Rechnung zum Bearbeiten, Verschicken oder für „keine Rechnung nötig".</p>'+
-    (_rd.rech.length?'<div class="menu">'+_rd.rech.slice(0,40).map(function(a){var t=a.rechnung&&a.rechnung.positionen?totals(a.rechnung).total:totals({positionen:quellZeilen(a)}).total;return '<button data-act="open-rech" data-id="'+esc(a.id)+'">'+I.invoice+'<div>'+esc(kShort(kundeOf(a)))+(a.nr?' · '+esc(a.nr):'')+'<span>abgeschlossen '+esc(fmtDate(isoOf(a.closedAt)))+' · CHF '+chf(t)+'</span></div></button>'}).join('')+'</div>':'<p class="hint" style="margin:0 0 6px">Alles abgerechnet – nichts offen.</p>')+
+    (_rd.rech.length?'<div class="menu">'+_rd.rech.slice(0,40).map(function(a){var t=a.rechnung&&a.rechnung.positionen?reGeld(a).total:totals({positionen:quellZeilen(a)}).total;return '<button data-act="open-rech" data-id="'+esc(a.id)+'">'+I.invoice+'<div>'+esc(kShort(kundeOf(a)))+(a.nr?' · '+esc(a.nr):'')+'<span>abgeschlossen '+esc(fmtDate(isoOf(a.closedAt)))+' · CHF '+chf(t)+'</span></div></button>'}).join('')+'</div>':'<p class="hint" style="margin:0 0 6px">Alles abgerechnet – nichts offen.</p>')+
     (_rd.zahlung.length?'<p class="hint" style="margin:10px 0 0">Verschickt, Zahlung noch offen: '+_rd.zahlung.length+'</p>':'')+
     '<div class="actions"><button class="btn" data-act="nav" data-t="rech">Ganzer Rechnungen-Bereich</button></div></div>';
   var cRech=h.slice(sR);

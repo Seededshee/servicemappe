@@ -24,7 +24,7 @@ function einstHTML(){
   var h='<p class="hint" style="margin:0 0 16px">Wird sofort gespeichert.'+qh('Änderungen werden sofort gespeichert und beim nächsten Abgleich auf die anderen Geräte übertragen.')+'</p><div class="setgrid">';
   h+='<div class="card"><h2>Mein Profil</h2>'+profilHTML(isAdmin())+'</div>';
   if(!isLehrling()){h+='<div class="card"><h2>Preise</h2>'+(isAdmin()?'':'<p class="hint" style="margin:0 0 10px">Vom Admin festgelegt.</p>')+'<div class="grid"><div class="fld" style="grid-column:1/-1"><span class="lab">Stundenansätze (CHF pro Stunde)</span><span class="fhint">A '+s.ansaetze[0]+' · B '+s.ansaetze[1]+'. Eingestellt werden sie im Admin unter Rechnungswesen → Preise.</span></div>'+
-    inp('anfahrtProH','Anfahrt pro Stunde (CHF)','number','1')+'</div>'+
+    inp('anfahrtProH','Anfahrt pro Stunde (CHF)','number','1')+inp('kleinmaterial','Kleinmaterial pauschal (CHF)','number','0.05','Leer: Preis jedes Mal von Hand.')+'</div>'+
     seg('rundungArbeit','Arbeitszeit verrechnen je angebrochene',[[15,'15 Min.'],[30,'30 Min.'],[60,'Stunde']])+seg('rundungAnfahrt','Anfahrt verrechnen je angebrochene',[[5,'5 Min.'],[15,'15 Min.'],[30,'30 Min.'],[60,'Stunde']])+
     '<p class="hint" style="margin:10px 0 0">Stundenansätze und Anfahrt sind Endpreise inkl. MWST. '+esc(MWST_ERKL)+' MWST-Satz: '+rateTxt(s.mwst)+' % (legt der Admin fest).</p></div>';
   h+='<div class="card"><h2>Rechnung und Mahnung</h2><div class="grid">'+inp('zahlungsfrist','Zahlungsfrist Rechnung (Tage)','number','1')+inp('mahnFrist','Zahlungsfrist Mahnung (Tage)','number','1')+inp('mahnGebuehr','Mahngebühr ab 2. Mahnung (CHF)','number','1')+
@@ -153,7 +153,7 @@ function vgZustName(v){var u=v.zugewiesen?rec(v.zugewiesen):null;return u&&u.nam
 function vgMein(v){return !!(Auth.user&&v.zugewiesen&&v.zugewiesen===Auth.user.id)}
 function vgZuweisen(v,uid){var u=uid?rec(uid):null;v.zugewiesen=u?u.id:null;v.zugewiesenName=u?(u.name||''):'';
   vgLog(v,u?'Zuständig: '+(u.name||'?'):'Zuweisung aufgehoben');touch(v,{now:true});vgIdxReset()}
-function vgZustOptions(sel){return '<option value="">Noch niemand</option>'+benutzer().filter(function(u){return !u.disabled||u.id===sel}).map(function(u){return '<option value="'+esc(u.id)+'"'+(u.id===sel?' selected':'')+'>'+esc(u.name||'?')+'</option>'}).join('')}
+function vgZustOptions(sel){return '<option value="">Noch niemand</option>'+benutzer().filter(function(u){return !u.disabled||u.id===sel}).map(function(u){return '<option value="'+esc(u.id)+'"'+(u.id===sel?' selected':'')+'>'+esc(anzeigeName(u.id,u.name)||'?')+'</option>'}).join('')}
 function vgNrZeit(m){var d,h;
   var mins={m10:10,m30:30,h1:60,h2:120};
   if(mins[m]){d=new Date(Date.now()+mins[m]*60000);return {datum:isoOf(d.getTime()),zeit:pad2(d.getHours())+':'+pad2(d.getMinutes())}}
@@ -280,7 +280,7 @@ function vgForm(){
     h+='<div class="match" style="background:var(--surface-2);border-color:var(--line)"><b>Betrifft einen bestehenden Auftrag?</b>Optional. Lässt sich später ändern.<div class="actions"><button type="button" class="btn" data-act="vg-bezug" data-id="" aria-pressed="'+(!NF.bezug)+'">Kein bestimmter Auftrag</button>'+
       ol.map(function(a){return '<button type="button" class="btn" data-act="vg-bezug" data-id="'+esc(a.id)+'" aria-pressed="'+(NF.bezug===a.id)+'">'+esc((a.nr||'Ohne Nr.')+' · '+ART[auftragArt(a)])+'</button>'}).join('')+'</div></div>';
   }
-  h+='<div class="grid"><label class="fld"><span class="lab">Aufgenommen von</span><input id="nfVon" value="'+esc(NF.von!=null?NF.von:(lsGet('servicemappe.lastStaff')||''))+'"></label><label class="fld"><span class="lab">Zuständig</span><select id="nfZust">'+vgZustOptions(NF.zust||'')+'</select></label></div>'+
+  h+='<div class="grid"><label class="fld"><span class="lab">Aufgenommen von</span><input id="nfVon" value="'+esc(NF.von!=null?NF.von:(lsGet('servicemappe.lastStaff')||werIch()))+'"></label><label class="fld"><span class="lab">Zuständig</span><select id="nfZust">'+vgZustOptions(NF.zust||'')+'</select></label></div>'+
     '<div class="grp"><span class="lab">Quelle</span><div class="seg">'+Object.keys(VG_KANAL).map(function(c){return '<button type="button" data-act="vg-kanal" data-v="'+c+'" aria-pressed="'+(kanal===c)+'">'+VG_KANAL[c]+'</button>'}).join('')+'</div></div>'+
     '<p class="hint" style="margin:10px 0 0">Der Eintrag kommt in die Pendenzenliste. Daraus lässt sich später ein Auftrag erstellen.</p>'+
     '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="vg-create">Speichern</button></div>';

@@ -1141,7 +1141,370 @@ async def zweite_rechnung(neu):
     soll(z['offen'][7] == 120 and z['offen'][8] == 0, 'Aufwand: Franken der Arbeit stehen bei der Vorarbeit, wo auch die Stunden stehen %s' % z['offen'][7:])
     soll(z['teil'] == [True, 'R-70003', 'R-70003-D+R-70003-P', True, 'R-70003'], 'Getrennt verrechnen je Rechnung: ein, zwei Rechnungen mit -D und -P, wieder aus %s' % z['teil'])
     soll(z['grund'] == '' and z['eine'] == ['Soundbar|Soundbar montiert', 1010, 'R-70004', False, True, 1], 'Zwei Aufträge zusammengeführt: EINE Rechnung mit Ware und Arbeit %s %s' % (z['grund'], z['eine']))
-PRUEFUNGEN = [namen, rechnung, briefe, mahnungen, doppelt, allein, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, viel_auf_einmal, zusammenfuehren, kunde_loeschen, geld_abschluss, ausland, landesart, haerte, sicher_speichern, zweite_kopie, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, betraege, fremde_namen, mwst_datei, boese_eingaben, alltag, zweite_rechnung]
+async def eine_wahrheit(neu):
+    'Ein Betrag, eine Rechenstelle (2.40): Total, offen, Zahlteil, Brief, E-Mail, Listen, «Heute» und Bank-Zuordnung nennen dieselben Zahlen; die Zeilen ergeben das Total; alte Rechnungen ändern sich nicht mit dem MWST-Satz'
+    g = await neu(); await g.firma_gruenden(); await g.js("()=>{" + PDFTEXT + "}")
+    z = await g.js(r"""async()=>{
+      var s=settings();Object.assign(s,{iban:'CH9300762011623852957',firma:'Test AG',kStrasse:'Weg',kHausnr:'1',kPlz:'8000',kOrt:'Zürich',mwst:8.1,preiseOk:1,reTeilen:false});saveSettings(s);
+      var k=newRec('kunde',{anrede:'Herr',vorname:'Hans',nachname:'Geld',strasse:'Hauptweg 1',plz:'8400',ort:'Winterthur',email:'hans@example.com'});touch(k,{now:true});
+      var n=0,alt=Date.now()-5*864e5,uralt=Date.now()-70*864e5,OUT={},kz0=kennzahlen().offen;
+      function mk(pos,extra,auf){n++;var re=Object.assign({nr:'R-'+(60000+n),datum:todayISO(),positionen:pos,zahlungen:[]},extra||{});var au=newRec('auftrag',Object.assign({nr:String(60000+n),kundeId:k.id,art:'reparatur',status:'abgeschlossen',docs:[],rechnung:re,abr:{art:'rechnung',gewaehlt:true,kvEnt:'nein'}},auf||{}));touch(au,{now:true});return au}
+      function raus(o,wann){wann=wann||alt;return Object.assign({versandt:1,versandAt:wann,verrechnetAt:wann,status:'verrechnet',versandLog:[{at:wann,stufe:0,via:'Post',to:''}],datum:isoOf(wann)},o||{})}
+      function P(){return [{text:'Kabel',menge:3,preis:50,mw:'inkl'},{text:'Montage',menge:2,preis:120,mw:'leist',einheit:'h'}]}
+      function zahl(x){return String(x).replace(/[’'\s\u00a0\u202f]/g,'')}
+      function drin(text,betrag){return zahl(text).indexOf('CHF'+zahl(chf(betrag)))>=0}
+      async function sicht(au,name,stufe){var a=rec(au.id),re=a.rechnung,o={},G=reGeld(a);S.id=a.id;o.total=G.total;o.offen=G.offen;o.zahlbar=G.zahlbar;o.split=G.split;
+        var Z=zrEintraege(a);o.zrRE=r2(Z.filter(function(x){return !x.tr&&!x.vz&&!x.storno&&!x.teil&&!x.bezahlt}).reduce(function(q,x){return q+x.offen},0));
+        o.zrTR=r2(Z.filter(function(x){return x.tr&&!x.bezahlt}).reduce(function(q,x){return q+x.offen},0));o.zrVZ=r2(Z.filter(function(x){return x.vz&&!x.bezahlt}).reduce(function(q,x){return q+x.offen},0));
+        o.zrT=Z.filter(function(x){return x.teil}).map(function(x){return [x.teil,x.offen,!!x.bezahlt]});
+        var d=makeDoc(a,'rechnung',null,{stufe:stufe||0,noMask:true});if(stufe){d.stufe=stufe;if(d.snap)d.snap.stufe=stufe}o.qr=d.snap&&d.snap.qr?d.snap.qr.amount:null;
+        var T=await pdfText(await docBytes(d));o.briefTotal=drin(T[0],G.total);o.briefZahlbar=drin(T[0],G.zahlbar);o.pdfZahlbar=drin(T.slice(1).join(' '),G.zahlbar);o.seiten=T.length;
+        var m=rechnungMailText(a,stufe||0);o.mailTotal=drin(m,G.total);o.mailZahlbar=drin(m,G.zahlbar);
+        var h=rechnungenHTML(),i=h.indexOf('data-id="'+a.id+'"'),zeile=i<0?'':h.slice(i,h.indexOf('</button>',i)).replace(/<[^>]+>/g,' ');o.listeOffen=drin(zeile,G.offen);
+        o.karte=drin(zahlKarte136(Object.assign({},a,{art:'bestellung'})).replace(/<[^>]+>/g,' '),G.offen);o.seite=drin(rechnungHTML(a).replace(/<[^>]+>/g,' '),G.offen);
+        OUT[name]=o;return a}
+      var a1=mk(P(),raus());await sicht(a1,'schlicht');
+      var a2=mk(P(),raus({anzahlung:100,anzahlungAm:isoOf(alt)}));await sicht(a2,'anzahlung');
+      /* Vorauszahlung 50 %, danach wächst der Auftrag */
+      var a3=mk(P(),{status:'entwurf'},{art:'bestellung'});vzV(a3).pct=50;var soll3=vzSoll(a3);vzV(a3).zahlungen.push({id:'vzT1',chf:soll3,datum:isoOf(alt),at:alt,von:'Admin'});touch(a3,{now:true});vzSyncRe(a3);
+      a3=rec(a3.id);a3.rechnung.positionen.push({text:'Zusatzarbeit',menge:1,preis:120,mw:'leist',einheit:'h'});touch(a3,{now:true});var vzVor=[vzSoll(a3),vzOffen(a3)];Object.assign(a3.rechnung,raus());touch(a3,{now:true});
+      await sicht(a3,'voraus');OUT.voraus.vz=[soll3,vzVor[0],vzVor[1],vzSoll(rec(a3.id)),vzOffen(rec(a3.id))];OUT.voraus.karte2=vzCardHTML(rec(a3.id)).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
+      var a4=mk(P(),raus(),{teilrechnungen:[{id:'tA',betrag:100,datum:isoOf(alt),bezahltAm:isoOf(alt)},{id:'tB',betrag:50,datum:isoOf(alt)}]});await sicht(a4,'teil');
+      var a6=mk(P(),raus({rabatt:10,aufschlagAn:true,aufschlagPct:5,anzahlung:50,anzahlungAm:isoOf(alt)}));await sicht(a6,'rabatt');
+      var a7=mk(P(),raus({anzahlung:100,anzahlungAm:isoOf(uralt),mahnstufe:1,mahnAt:{1:Date.now()-864e5}},uralt));await sicht(a7,'mahnung',1);
+      /* getrennt: krumme Preise, und ein Teil bezahlt */
+      s=settings();s.reTeilen=true;saveSettings(s);
+      var a9=mk([{text:'A',menge:1,preis:149.97,mw:'inkl'},{text:'C',menge:3,preis:7.33,mw:'inkl'},{text:'E',menge:1.5,preis:95.33,mw:'leist',einheit:'h'}],raus());await sicht(a9,'getrennt');OUT.getrennt.teile=[zrTotal(rec(a9.id).rechnung,'d'),zrTotal(rec(a9.id).rechnung,'p'),totals(rec(a9.id).rechnung).total];
+      var a5=mk(P(),raus({teilBezahlt:{p:isoOf(alt)}}));await sicht(a5,'getrenntBezahlt');s=settings();s.reTeilen=false;saveSettings(s);
+      /* Preise als Text */
+      var a10=mk([{text:'Kabel',menge:'2',preis:'19,90',mw:'inkl'},{text:'Arbeit',menge:'1,5',preis:'120',mw:'leist',einheit:'h'}],raus());await sicht(a10,'text');
+      var kz1=kennzahlen().offen;navTo('dash');await new Promise(function(r){setTimeout(r,400)});
+      var heute=[].slice.call(document.querySelectorAll('.todo')).map(function(b){return b.innerText.replace(/\s+/g,' ')}).filter(function(x){return /Zahlung offen/.test(x)})[0]||'';
+      var sum=0;Object.keys(OUT).forEach(function(q){sum+=OUT[q].offen});
+      var R={OUT:OUT,kz:r2(kz1-kz0),sum:r2(sum),heute:drin(heute,r2(sum)),heuteText:heute};
+      /* MWST-Satz ändert: was draussen ist, bleibt; der Entwurf folgt */
+      var b1=mk([{text:'Netto-Ware',menge:1,preis:100,mw:'exkl'},{text:'Arbeit',menge:1,preis:100,mw:'leist',einheit:'h'}],raus()),b2=mk([{text:'Netto-Ware',menge:1,preis:100,mw:'exkl'}],{status:'entwurf'});
+      var v1=totals(rec(b1.id).rechnung),s1=reSteuer(rec(b1.id).rechnung),va=totals(rec(a1.id).rechnung).mwstTotal;s=settings();s.mwst=7.7;saveSettings(s);
+      var n1=totals(rec(b1.id).rechnung),sn=reSteuer(rec(b1.id).rechnung);R.satz={vor:[v1.total,v1.mwstTotal,s1.mwst],nach:[n1.total,n1.mwstTotal,sn.mwst],a1:[va,totals(rec(a1.id).rechnung).mwstTotal],entwurf:totals(rec(b2.id).rechnung).total,teile:r2(zrTotal(rec(b1.id).rechnung,'d')+zrTotal(rec(b1.id).rechnung,'p'))};
+      s=settings();s.mwst=8.1;saveSettings(s);
+      /* Kette: Zeilen → Rabatt → Aufschlag → MWST → Rundung → Total */
+      var seed=20261230;function rnd(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff}
+      var MW=['inkl','inkl','inkl','exkl','leist','leist'],bad=[],pdfBad=[],np=0;
+      for(var i=0;i<300;i++){var nn=1+Math.floor(rnd()*6),pos=[];
+        for(var j=0;j<nn;j++){var m=MW[Math.floor(rnd()*MW.length)];pos.push({text:'Pos '+(j+1),menge:rnd()<0.6?1+Math.floor(rnd()*4):Math.round((0.25+rnd()*5)*100)/100,preis:Math.round((0.5+rnd()*(rnd()<0.3?1500:120))*100)/100,mw:m,einheit:m==='leist'?'h':'Stk.'});if(rnd()<0.12)pos[j].vs=rnd()<0.5?2.6:3.8}
+        var re={nr:'R-'+(70000+i),datum:todayISO(),positionen:pos,zahlungen:[],rabatt:rnd()<0.25?[5,10,12.5][Math.floor(rnd()*3)]:0,aufschlagAn:rnd()<0.15,aufschlagPct:5};
+        var t=totals(re),K=t.k,sv=K.V.reduce(function(q,x){return q+x.v},0),links=r2(K.S-K.rabArb-K.R+K.A+sv+(t.rundung||0)),zs=r2(pos.reduce(function(q,p){return q+zAnz(p,t.rate).amt},0));
+        if(Math.abs(links-t.total)>0.0051||Math.abs(zs-K.S)>0.0051||K.R<-0.0051)bad.push([i,links,t.total,K.S,zs]);
+        if(i%30===0){var au=newRec('auftrag',{nr:String(70000+i),kundeId:k.id,art:'reparatur',status:'abgeschlossen',docs:[],rechnung:re});touch(au,{now:true});
+          var d=makeDoc(au,'rechnung',null,{stufe:0,noMask:true}),T=zahl((await pdfText(await docBytes(d))).slice(1).join(' ')),fehlt=[];np++;
+          pos.forEach(function(p){var w=zahl(chf(zAnz(p,t.rate).amt));if(T.indexOf(w)<0)fehlt.push('Zeile '+w)});
+          [['Total',t.total]].concat(K.V.map(function(x){return ['MWST',x.v]})).concat(K.R>0.004?[['Rabatt',K.R]]:[]).forEach(function(x){if(T.indexOf(zahl(chf(x[1])))<0)fehlt.push(x[0]+' '+x[1])});
+          var folgt=K.A>0.004||K.V.some(function(x){return Math.abs(x.v)>0.004})||Math.abs(t.rundung||0)>0.001,sollZw=K.R>0.004||(pos.length>1&&folgt),hatZw=T.indexOf('Zwischensumme'+zahl(chf(r2(K.S-K.rabArb))))>=0;
+          if(sollZw&&!hatZw)fehlt.push('Zwischensumme fehlt');if(!sollZw&&T.indexOf('Zwischensumme')>=0)fehlt.push('Zwischensumme zu viel');
+          if(d.snap.qr&&Math.abs(d.snap.qr.amount-t.total)>0.005)fehlt.push('QR '+d.snap.qr.amount);if(fehlt.length)pdfBad.push([i,fehlt])}}
+      R.kette=[bad.length,bad.slice(0,3),np,pdfBad.slice(0,3)];
+      /* Zwischensumme: steht da, sobald nach mehreren Zeilen noch etwas dazukommt oder weggeht */
+      var zwN=0;async function zw(pos){zwN++;var au=newRec('auftrag',{nr:String(71000+zwN),kundeId:k.id,art:'reparatur',status:'abgeschlossen',docs:[],rechnung:{nr:'R-'+(71000+zwN),datum:todayISO(),positionen:pos,zahlungen:[]}});touch(au,{now:true});
+        var a2=rec(au.id),Tz=zahl((await pdfText(await docBytes(makeDoc(a2,'rechnung',null,{stufe:0,noMask:true})))).slice(1).join(' ')),m=/Zwischensumme([\d.]+?\.\d\d)/.exec(Tz),h=zahl(totHTML(totals(a2.rechnung),{}).replace(/<[^>]+>/g,' ')),m2=/Zwischensumme([\d.]+?\.\d\d)/.exec(h);return [m?m[1]:'',m2?m2[1]:'']}
+      try{R.zw=[await zw([{text:'Messer',menge:1,preis:42,mw:'exkl'},{text:'Anfahrt',menge:0.25,preis:50,mw:'leist',einheit:'h'},{text:'Arbeit',menge:1.5,preis:120,mw:'leist',einheit:'h'}]),
+        await zw([{text:'Kabel',menge:3,preis:50,mw:'inkl'},{text:'Montage',menge:2,preis:120,mw:'leist',einheit:'h'}]),
+        await zw([{text:'Netzteil',menge:1,preis:100,mw:'exkl'}]),
+        await zw([{text:'A',menge:1,preis:149.97,mw:'inkl'},{text:'C',menge:3,preis:7.33,mw:'inkl'}])]}catch(e){R.zw=['ERR '+e.message]}
+      /* Ganz gedeckt: zählt sofort nicht mehr als «Zahlung offen» (bisher einige Sekunden lang «Zahlung offen CHF 0.00») */
+      try{var wz=Date.now()-3*864e5,az=newRec('auftrag',{nr:'72001',kundeId:k.id,art:'reparatur',status:'abgeschlossen',docs:[],abr:{art:'rechnung',gewaehlt:true,kvEnt:'nein'},rechnung:{nr:'R-72001',datum:isoOf(wz),positionen:[{text:'Kabel',menge:2,preis:50,mw:'inkl'}],zahlungen:[],versandt:1,versandAt:wz,verrechnetAt:wz,status:'verrechnet',versandLog:[{at:wz,stufe:0,via:'Post',to:''}]}});touch(az,{now:true});
+        var drin0=dashData().zahlung.some(function(x){return x.id===az.id}),a3=rec(az.id);a3.rechnung.anzahlung=60;touch(a3,{now:true});var drin1=dashData().zahlung.some(function(x){return x.id===az.id}),off1=reGeld(rec(az.id)).offen;
+        a3=rec(az.id);a3.rechnung.anzahlung=100;a3.rechnung.anzahlungAm=todayISO();touch(a3,{now:true});
+        R.gedeckt=[drin0,drin1,off1,dashData().zahlung.some(function(x){return x.id===az.id}),reGeld(rec(az.id)).offen];delRec(rec(az.id))}catch(e){R.gedeckt=['ERR '+e.message]}
+      /* … und wenn eine bezahlte Teilrechnung alles deckt: nicht mehr offen, und die App trägt «bezahlt» selber nach */
+      try{var wt=Date.now()-3*864e5,at=newRec('auftrag',{nr:'72002',kundeId:k.id,art:'reparatur',status:'abgeschlossen',docs:[],abr:{art:'rechnung',gewaehlt:true,kvEnt:'nein'},teilrechnungen:[{id:'t1',betrag:100,datum:isoOf(wt)}],rechnung:{nr:'R-72002',datum:isoOf(wt),positionen:[{text:'Kabel',menge:2,preis:50,mw:'inkl'}],zahlungen:[],versandt:1,versandAt:wt,verrechnetAt:wt,status:'verrechnet',versandLog:[{at:wt,stufe:0,via:'Post',to:''}]}});touch(at,{now:true});
+        var t0=[dashData().zahlung.some(function(x){return x.id===at.id}),reGeld(rec(at.id)).offen],a4=rec(at.id);a4.teilrechnungen[0].bezahltAm=todayISO();touch(a4,{now:true});
+        var t1=dashData().zahlung.some(function(x){return x.id===at.id}),nh=tbHeilen(),r4=rec(at.id).rechnung;
+        R.gedeckt2=[t0[0],t0[1],t1,nh>=1,reBezahlt(r4),r4.bezahltAm===todayISO(),tbHeilen()];delRec(rec(at.id))}catch(e){R.gedeckt2=['ERR '+e.message]}
+      /* Dokumente von früher behalten ihr Aussehen; Quittung im Laden */
+      var c1=mk([{text:'Lampe',menge:1,preis:149,mw:'inkl'},{text:'Kabel',menge:1,preis:19.9,mw:'inkl'}],raus()),dn=makeDoc(rec(c1.id),'rechnung',null,{stufe:0,noMask:true}),da=clone(dn);delete da.snap.zl;
+      var Tn=(await pdfText(await docBytes(dn))).join(' '),Ta=(await pdfText(await docBytes(da))).join(' ');
+      R.alt=[/Nettopreis/.test(Ta),/137\.83/.test(Ta),/Nettopreis/.test(Tn),/149\.00/.test(Tn)&&/19\.90/.test(Tn),/Betrag ohne MWST/.test(Tn)];
+      var anon=vkAnonKunde(),av=newRec('auftrag',{nr:'V-TEST',kundeId:anon.id,art:'verkauf',status:'offen',docs:[],bestellung:{rows:[{text:'Kopfhörer',menge:1,preis:149,mw:'inkl'},{text:'Ladekabel',menge:1,preis:19.9,mw:'inkl'}]},verkauf:{zahlArt:['karte'],heim:false,teil:false,rabatt:0,zahlungen:[{id:'z1',chf:168.9,datum:todayISO(),art:'karte',at:Date.now()}],links:[],notiz:''}});touch(av,{now:true});
+      try{vkSyncRe(av);var dv=makeDoc(rec(av.id),'rechnung',null,{stufe:0,noMask:true}),Tv=(await pdfText(await docBytes(dv))).join(' '),Tq=Tv.replace(/\s+/g,'');
+        R.quittung=[/QUITTUNG/i.test(Tq)&&!/RECHNUNGR-/i.test(Tq),/149\.00/.test(Tv)&&/168\.90/.test(Tv),/Laufkunde/.test(Tv),/137\.83/.test(Tv),/12\.66/.test(Tv)&&/156\.24/.test(Tv)]}catch(e){R.quittung=['ERR '+e.message]}
+      await Local.flushAll();return R}""")
+    O = z['OUT']
+    for name in ('schlicht', 'anzahlung', 'voraus', 'teil', 'rabatt', 'text'):
+        o = O[name]; ab = o['total'] - o['zahlbar'] > 0.004
+        soll(abs((o['qr'] or 0) - o['zahlbar']) < 0.005 and abs(o['zrRE'] - o['zahlbar']) < 0.005 and abs(o['zrRE'] + o['zrTR'] - o['offen']) < 0.005,
+             '%s: Zahlteil, Bank-Zuordnung und offener Betrag stimmen überein (Total %.2f, Zahlteil %.2f, offen %.2f)' % (name, o['total'], o['zahlbar'], o['offen']))
+        soll(o['briefTotal'] and o['mailTotal'] and (not ab or (o['briefZahlbar'] and o['mailZahlbar'] and o['pdfZahlbar'])), '%s: Brief und E-Mail nennen das Total%s' % (name, ' und den Restbetrag' if ab else ''))
+        soll(o['listeOffen'] and o['karte'] and o['seite'], '%s: Seite «Rechnungen», Karte «Zahlung» und Rechnungsseite zeigen den offenen Betrag' % name)
+    soll(abs(O['text']['total'] - 219.8) < 0.005, 'Preis als Text «19,90» zählt in der Summe (219.80, zeigt %.2f)' % O['text']['total'])
+    m = O['mahnung']; soll(abs(m['qr'] - m['zahlbar']) < 0.005 and m['briefZahlbar'] and m['mailZahlbar'] and m['listeOffen'], 'Mahnung nach einer Anzahlung: überall der Restbetrag (%.2f)' % m['zahlbar'])
+    v = O['voraus']['vz']; soll(v[0] == v[1] == v[3] and v[2] == 0 and v[4] == 0 and O['voraus']['zrVZ'] == 0, 'Vorauszahlung bleibt beim vereinbarten Betrag, auch wenn der Auftrag wächst; nichts mehr «offen» %s' % v)
+    soll('abgezogen' in O['voraus']['karte2'] and 'Noch offen' not in O['voraus']['karte2'] and 'Admin' not in O['voraus']['karte2'], 'Karte «Vorauszahlung» nach der Schlussrechnung: nur noch, was eingegangen ist («%s»)' % O['voraus']['karte2'][:90])
+    t = O['getrennt']; soll(t['split'] and abs(t['teile'][0] + t['teile'][1] - t['total']) < 0.005 and t['briefTotal'] and t['mailTotal'] and t['listeOffen'] and t['seite'],
+                             'Getrennte Rechnung: Brief, E-Mail und Listen nennen die Summe der zwei Teile (%.2f + %.2f = %.2f; als Ganzes gerundet wären es %.2f)' % (t['teile'][0], t['teile'][1], t['total'], t['teile'][2]))
+    b = O['getrenntBezahlt']; soll(b['split'] and abs(b['offen'] - 240) < 0.005 and b['listeOffen'] and b['karte'], 'Getrennt, ein Teil bezahlt: offen ist der andere Teil (%.2f)' % b['offen'])
+    soll(abs(z['kz'] - z['sum']) < 0.005 and z['heute'], '«Heute», die Kennzahl «offen» und die Summe der Rechnungen stimmen überein: %.2f (%s)' % (z['sum'], z['heuteText'][:60]))
+    s = z['satz']; soll(s['vor'] == s['nach'] and s['a1'][0] == s['a1'][1] and abs(s['teile'] - s['vor'][0]) < 0.06, 'MWST-Satz der Firma geändert: Rechnungen, die draussen sind, behalten Total und MWST %s → %s' % (s['vor'], s['nach']))
+    soll(abs(s['entwurf'] - 107.7) < 0.005, 'Der Entwurf rechnet mit dem neuen Satz (107.70, zeigt %.2f)' % s['entwurf'])
+    kk = z['kette']; soll(kk[0] == 0 and kk[2] >= 10 and not kk[3], '300 Zufallsrechnungen: Zeilen, Rabatt, Aufschlag, MWST und Rundung ergeben genau das Total; im PDF stehen dieselben Zahlen %s %s' % (kk[1], kk[3]))
+    zw = z.get('zw') or []; soll(zw == [['234.50', '234.50'], ['', ''], ['', ''], ['171.96', '171.96']], 'Zwischensumme steht auf dem Papier und in der App, sobald nach mehreren Zeilen noch etwas dazukommt oder weggeht (MWST, Rundung); sonst nicht %s' % zw)
+    gd = z.get('gedeckt') or []; soll(gd == [True, True, 40, False, 0], 'Deckt die Anzahlung die ganze Rechnung, zählt sie sofort nicht mehr als «Zahlung offen» (bisher einige Sekunden «CHF 0.00»); teilweise angezahlt bleibt sie drin %s' % gd)
+    g2 = z.get('gedeckt2') or []; soll(g2 == [True, 100, False, True, True, True, 0], 'Teilrechnung deckt alles und wird erst nach der Schlussrechnung bezahlt: nicht mehr offen, und die App trägt «bezahlt» mit dem Datum der Zahlung nach (bisher blieb «Zahlung offen CHF 0.00») %s' % g2)
+    soll(z['alt'] == [True, True, False, True, True], 'Dokumente von früher sehen aus wie bisher; neue zeigen die Preise, wie sie eingegeben sind %s' % z['alt'])
+    q = z['quittung']; soll(len(q) > 4 and q[0] and q[1] and not q[2] and not q[3] and q[4], 'Verkauf im Laden, bezahlt: «Quittung» mit Ladenpreisen und enthaltener MWST (12.66 von 168.90), ohne «Laufkunde» %s' % q[:5])
+    soll(not g.fehler, 'keine Programmfehler %s' % g.fehler[:2])
+
+async def umzug(neu):
+    'Umzug in ein anderes Land mit neuer Währung (2.40): Alte Aufträge rechnen und drucken weiter wie vorher, jede Zeile zeigt ihre Währung, Summen mischen nie, «Umsatz & Steuern» rechnet je Muster'
+    g = await neu(); await g.firma_gruenden(); await g.js("()=>{" + PDFTEXT + "}")
+    z = await g.js(r"""async()=>{
+      var s=settingsVorMus();Object.assign(s,{iban:'CH9300762011623852957',firma:'Test AG',kStrasse:'Weg',kHausnr:'1',kPlz:'8000',kOrt:'Zürich',mwst:8.1,preiseOk:1,reTeilen:false});delete s.waehrung;delete s.land;saveSettings(s);
+      var k=newRec('kunde',{anrede:'Herr',vorname:'Hans',nachname:'Altkunde',strasse:'Hauptweg 1',plz:'8400',ort:'Winterthur',email:'hans@example.com'});touch(k,{now:true});
+      var alt=Date.now()-20*864e5,J=new Date().getFullYear(),R={w0:settingsVorMus().waehrung||null};
+      function mk(nr,pos,wann,extra){var re=Object.assign({nr:'R-'+nr,datum:isoOf(wann),positionen:pos,zahlungen:[],versandt:1,versandAt:wann,verrechnetAt:wann,status:'verrechnet',versandLog:[{at:wann,stufe:0,via:'Post',to:''}]},extra||{});
+        var au=newRec('auftrag',{nr:String(nr),kundeId:k.id,art:'reparatur',status:'abgeschlossen',docs:[],rechnung:re,createdAt:wann,datum:isoOf(wann),abr:{art:'rechnung',gewaehlt:true,kvEnt:'nein'}});au.createdAt=wann;touch(au,{now:true});return au}
+      var a1=mk(70001,[{text:'Netto-Ware',menge:2,preis:49.9,mw:'exkl'},{text:'Arbeit',menge:1.5,preis:95,mw:'leist',einheit:'h'}],alt);
+      var a2=mk(70002,[{text:'Kabel',menge:3,preis:50,mw:'inkl'},{text:'Montage',menge:2,preis:120,mw:'leist',einheit:'h'}],alt,{anzahlung:100,anzahlungAm:isoOf(alt)});
+      var a3=mk(70003,[{text:'Lampe',menge:1,preis:189,mw:'inkl'}],alt);a3.rechnung.bezahltAm=isoOf(alt+864e5);a3.rechnung.bezahltAt=alt+864e5;touch(a3,{now:true});
+      function kurz(d){return [d.total,d.netto,d.mwst,d.n,Object.keys(d.saetze).join('+')]}
+      R.vor={t1:totals(rec(a1.id).rechnung).total,st:kurz(steuerDaten(J,'vereinbart')),kz:kennzahlen().offen};
+      umzugDurchfuehren({stichtag:todayISO(),mode:'auslaufen',neu:{land:'DE',waehrung:'EUR',mwst:19,iban:'DE89370400440532013000',firma:'Test GmbH',kStrasse:'Allee',kHausnr:'2',kPlz:'10115',kOrt:'Berlin'}});
+      /* sofort, ohne zu warten */
+      var m=musterOf(rec(a1.id));R.muster=m?[m.s.waehrung,m.s.land,m.s.mwst]:null;R.heute=[CUR(),LAND(),settings().mwst,settingsVorMus().waehrung];
+      R.sofort=[totals(rec(a1.id).rechnung).total,reGeld(rec(a2.id)).offen,mitMuster(rec(a1.id),function(){return [CUR(),LAND(),settings().mwst].join('/')})];
+      /* neue Aufträge: heute angelegt (nicht «vor einer Stunde»: kurz nach Mitternacht wäre das gestern und damit noch das alte Muster) */
+      var b1=mk(70011,[{text:'Kabel',menge:2,preis:59.5,mw:'inkl'},{text:'Montage',menge:1,preis:119,mw:'leist',einheit:'h'}],Date.now()-1000);
+      var b2=mk(70012,[{text:'Router',menge:1,preis:238,mw:'inkl'}],Date.now()-1000);b2.rechnung.bezahltAm=todayISO();b2.rechnung.bezahltAt=Date.now();touch(b2,{now:true});
+      R.neu=[totals(rec(b1.id).rechnung).total,totals(rec(b1.id).rechnung).mwstTotal,auftragCur(rec(b1.id)),auftragCur(rec(a1.id))];
+      /* Dokumente */
+      async function pdf(a){var d=makeDoc(rec(a.id),'rechnung',null,{stufe:0,noMask:true});return (await pdfText(await docBytes(d))).join(' ')}
+      var Pa=await pdf(a2),Pn=await pdf(b1);
+      R.pdfAlt=[/CHF 390\.00/.test(Pa),/CHF 290\.00/.test(Pa),/EUR/.test(Pa),/Test AG/.test(Pa)&&!/Test GmbH/.test(Pa),/8,1 %/.test(Pa),/Zahlteil/.test(Pa)];
+      R.pdfNeu=[/EUR 238,00/.test(Pn),/CHF/.test(Pn),/Test GmbH/.test(Pn),/19 %/.test(Pn)];
+      /* Summen und Listen */
+      R.kzHeute=kennzahlen().offen;R.stHeute=kurz(steuerDaten(J,'vereinbart'));R.bu=buVorschlaege().map(function(x){return String(x.text||x.t||'')}).join(' | ');
+      navTo('dash');await new Promise(function(r){setTimeout(r,700)});
+      R.heuteZeile=[].slice.call(document.querySelectorAll('.todo')).map(function(b){return b.innerText.replace(/\s+/g,' ')}).filter(function(x){return /Zahlung offen/.test(x)})[0]||'';
+      navTo('rech');await new Promise(function(r){setTimeout(r,900)});
+      function zeile(a){var e=document.querySelector('.main [data-id="'+a.id+'"]');return e?e.innerText.replace(/\s+/g,' '):''}
+      R.zeilen=[zeile(a1),zeile(a2),zeile(b1),zeile(a3),zeile(b2)];
+      /* Umsatz & Steuern: heute und früheres Muster */
+      S.stack=[];S.view='home';S.tab='admin';S.admDir='fin';S.admSub='finanzen';render();await new Promise(function(r){setTimeout(r,900)});
+      var kn=[].slice.call(document.querySelectorAll('[data-act="sicht"]'));R.wahl=kn.map(function(b){return b.innerText.trim()+'|'+b.getAttribute('aria-pressed')});
+      function karte(){var e=[].slice.call(document.querySelectorAll('.main .card')).filter(function(c){return /Umsatz und Übersicht/.test(c.innerText)})[0];return e?e.innerText.replace(/\s+/g,' '):''}
+      R.finHeute=karte();if(kn[1])kn[1].click();await new Promise(function(r){setTimeout(r,1100)});
+      R.finAlt=karte();R.ctxAlt=[CUR(),LAND(),settings().mwst].join('/');R.stAlt=kurz(steuerDaten(J,'vereinbart'));R.kzAlt=kennzahlen().offen;
+      R.methAus=[].slice.call(document.querySelectorAll('[data-act="steuer-meth"]')).every(function(b){return b.disabled});
+      navTo('dash');await new Promise(function(r){setTimeout(r,500)});R.ctxDanach=[CUR(),LAND(),settings().mwst].join('/');R.kzDanach=kennzahlen().offen;
+      /* alter Auftrag offen: seine Angaben; Brief und E-Mail in seiner Währung */
+      go('auftrag',{id:a2.id,asec:'rech'});await new Promise(function(r){setTimeout(r,1900)});
+      var seite=document.querySelector('.main').innerText.replace(/\s+/g,' ');R.seiteAlt=[/Total CHF 390\.00/.test(seite),/Noch offen CHF 290\.00/.test(seite),/EUR/.test(seite.replace(/Test GmbH/g,''))];
+      var ml=rechnungMailText(rec(a2.id),0);R.mailAlt=[/CHF 390\.00/.test(ml),/CHF 290\.00/.test(ml)];
+      navTo('dash');await Local.flushAll();return R}""")
+    soll(z['w0'] is None, 'Ausgangslage wie bei den meisten Firmen: Die Währung steht nicht in den Firmenangaben (kommt vom Gerät)')
+    soll(z['muster'] == ['CHF', 'CH', 8.1] and z['heute'] == ['EUR', 'DE', 19, 'EUR'], 'Der Umzug schreibt Währung und Land ins alte Muster und in die neuen Angaben %s %s' % (z['muster'], z['heute']))
+    soll(abs(z['vor']['t1'] - 250.35) < 0.005 and abs(z['sofort'][0] - 250.35) < 0.005 and abs(z['sofort'][1] - 290) < 0.005 and z['sofort'][2] == 'CHF/CH/8.1',
+         'Sofort nach dem Umzug: Der alte Auftrag rechnet wie vorher (CHF 250.35 auf 5 Rappen, offen 290.00, 8.1 %%) %s' % z['sofort'])
+    soll(abs(z['neu'][0] - 238) < 0.005 and abs(z['neu'][1] - 38) < 0.005 and z['neu'][2:] == ['EUR', 'CHF'], 'Der neue Auftrag rechnet in Euro mit 19 %% (238.00, MWST 38.00) %s' % z['neu'])
+    soll(z['pdfAlt'] == [True, True, False, True, True, True], 'Rechnung zum alten Auftrag, nach dem Umzug gedruckt: Franken, alte Adresse, 8,1 %%, QR-Zahlteil %s' % z['pdfAlt'])
+    soll(z['pdfNeu'] == [True, False, True, True], 'Rechnung zum neuen Auftrag: Euro, neue Adresse, 19 %% %s' % z['pdfNeu'])
+    soll(abs(z['vor']['kz'] - 540.35) < 0.005 and abs(z['kzHeute'] - 238) < 0.005 and z['stHeute'][:4] == [476, 400, 76, 2],
+         'Summen von heute zählen nur Euro: offen 238.00, Umsatz 476.00, MWST 76.00 (vorher mit Franken vermischt) %s %s' % (z['kzHeute'], z['stHeute']))
+    hz = z['heuteZeile'].replace('\u00a0', ' '); soll('EUR 238,00' in hz and 'CHF 540.35' in hz, '«Heute» nennt die offenen Beträge je Währung: «%s»' % hz[-60:])
+    Z = z['zeilen']; soll('CHF' in Z[0] and 'EUR' not in Z[0] and 'CHF' in Z[1] and '290.00' in Z[1] and 'EUR 238,00' in Z[2] and 'CHF' in Z[3] and 'EUR' in Z[4],
+                          'Seite «Rechnungen»: Jede Zeile zeigt ihre eigene Währung und Zahlenart %s' % [x[-40:] for x in Z[:3]])
+    soll('Test GmbH' not in z['bu'].replace('R-7001', '') and 'R-70011' in z['bu'] and 'R-70001' not in z['bu'] and 'R-70002' not in z['bu'], 'Die Buchhaltung schlägt nur Rechnungen in der Währung von heute vor')
+    soll(len(z['wahl']) == 2 and z['wahl'][0].startswith('Test GmbH · EUR') and z['wahl'][1].startswith('Test AG · CHF'), '«Umsatz & Steuern»: Wahl zwischen heute und dem früheren Muster %s' % z['wahl'])
+    soll('EUR 238,00' in z['finHeute'].replace('\u00a0', ' ') and 'CHF 540.35' in z['finAlt'].replace('\u00a0', ' ') and 'CHF 829.35' in z['finAlt'].replace('\u00a0', ' ') and 'EUR' not in z['finAlt'],
+         'Früheres Muster gewählt: Die Karte zeigt die Franken-Zahlen (verrechnet 829.35, offen 540.35)')
+    soll(z['ctxAlt'] == 'CHF/CH/8.1' and z['stAlt'] == z['vor']['st'] and abs(z['kzAlt'] - 540.35) < 0.005 and z['methAus'], 'Die MWST-Zahlen des früheren Musters sind dieselben wie vor dem Umzug %s' % z['stAlt'])
+    soll(z['ctxDanach'] == 'EUR/DE/19' and abs(z['kzDanach'] - 238) < 0.005, 'Nach dem Verlassen der Seite gilt wieder das Muster von heute')
+    soll(z['seiteAlt'] == [True, True, False] and z['mailAlt'] == [True, True], 'Alter Auftrag geöffnet: Seite, Brief und E-Mail in Franken %s %s' % (z['seiteAlt'], z['mailAlt']))
+    soll(not g.fehler, 'keine Programmfehler %s' % g.fehler[:2])
+
+KOMBI_JS = r'''async(prof)=>{
+  __PDFTEXT__;
+  var s=settings();Object.assign(s,{iban:'CH9300762011623852957',firma:'Test AG',kStrasse:'Weg',kHausnr:'1',kPlz:'8000',kOrt:'Zürich',mwst:8.1,preiseOk:1,reTeilen:false,mahnGebuehr:20},prof.s||{});saveSettings(s);try{CURC.v=null;ZSC.v=null;W_FD={}}catch(e){}
+  var k=newRec('kunde',{anrede:'Herr',vorname:'Hans',nachname:'Geld',strasse:'Hauptweg 1',plz:'8400',ort:'Winterthur',email:'hans@example.com'});touch(k,{now:true});
+  var QL=[],qrV=qrDaten;qrDaten=function(){var q=qrV.apply(this,arguments);QL.push(q&&q.amount!=null?q.amount:null);return q};
+  var n=0,alt=Date.now()-5*864e5,uralt=Date.now()-70*864e5,BAD={},NCHK=0,NPDF=0,MAL=prof.mal||1,FEHL=[],NST=0;
+  function mk(pos,extra,auf,wann){n++;var re=Object.assign({nr:'R-'+(60000+n),datum:todayISO(),positionen:pos,zahlungen:[]},extra||{});var o=Object.assign({nr:String(60000+n),kundeId:k.id,art:'reparatur',status:'abgeschlossen',docs:[],rechnung:re,abr:{art:'rechnung',gewaehlt:true,kvEnt:'nein'}},auf||{});
+    if(wann){o.createdAt=wann;o.datum=isoOf(wann)}var au=newRec('auftrag',o);if(wann)au.createdAt=wann;touch(au,{now:true});return au}
+  function raus(o,wann){wann=wann||alt;return Object.assign({versandt:1,versandAt:wann,verrechnetAt:wann,status:'verrechnet',versandLog:[{at:wann,stufe:0,via:'Post',to:''}],datum:isoOf(wann)},o||{})}
+  function m(x){return Math.round(x*MAL*100)/100}
+  var POS={
+    misch:function(){return [{text:'Kabel',menge:3,preis:m(50),mw:'inkl'},{text:'Montage',menge:2,preis:m(120),mw:'leist',einheit:'h'}]},
+    netto:function(){return [{text:'Netto-Ware',menge:2,preis:m(49.9),mw:'exkl'},{text:'Arbeit',menge:1.5,preis:m(95),mw:'leist',einheit:'h'}]},
+    krumm:function(){return [{text:'A',menge:1,preis:m(149.97),mw:'inkl'},{text:'C',menge:3,preis:m(7.33),mw:'inkl'},{text:'E',menge:1.5,preis:m(95.33),mw:'leist',einheit:'h'}]},
+    saetze:function(){return [{text:'Buch',menge:2,preis:m(24.5),mw:'inkl',vs:2.6},{text:'Lampe',menge:1,preis:m(189),mw:'inkl'},{text:'Montage',menge:1,preis:m(120),mw:'leist',einheit:'h'}]}
+  };
+  function zahl(x){return String(x).replace(/[’'\s\u00a0\u202f]/g,'')}
+  function sum(L,f){return r2(L.filter(f).reduce(function(q,x){return q+(+x.offen||0)},0))}
+  function gl(x,y){return Math.abs((+x||0)-(+y||0))<0.0051}
+  async function pruef(au,name,stufe){var a=rec(au.id),re=a.rechnung,E=[];S.id=a.id;NCHK++;
+    function nein(was,ist){E.push(was+(ist!==undefined?' ['+ist+']':''))}
+    function W(b){return mitMuster(a,function(){return zahl(CUR()+chf(b))})}
+    function hat(text,b){var z=zahl(text);return z.indexOf(W(b))>=0||z.indexOf(mitMuster(a,function(){return zahl('CHF'+chf(b))}))>=0}
+    try{
+    var G=reGeld(a),t=mitMuster(a,function(){return totals(re)});
+    if(!gl(G.offen,reOffenBetrag(a)))nein('offen≠reOffenBetrag',G.offen+'/'+reOffenBetrag(a));
+    if(!G.split&&!gl(G.total,t.total))nein('reGeld.total≠totals',G.total+'/'+t.total);
+    if(G.split&&!gl(G.total,mitMuster(a,function(){return r2(zrTotal(re,'d')+zrTotal(re,'p'))})))nein('getrennt: Total≠Summe der Teile',G.total);
+    /* Kette */
+    var K=t.k,sv=K.V.reduce(function(q,x){return q+x.v},0),links=r2(K.S-K.rabArb-K.R+K.A+sv+(t.rundung||0));if(!gl(links,t.total))nein('Kette ergibt nicht das Total',links+'/'+t.total);
+    /* Bank-Zuordnung */
+    var Z=zrEintraege(a),zRE=sum(Z,function(x){return !x.tr&&!x.vz&&!x.storno&&!x.teil&&!x.bezahlt}),zTR=sum(Z,function(x){return x.tr&&!x.bezahlt}),zT=sum(Z,function(x){return x.teil&&!x.bezahlt}),zVZ=sum(Z,function(x){return x.vz&&!x.bezahlt});
+    if(G.split){if(!gl(zT,G.offen))nein('Bank: offene Teile≠offen',zT+'/'+G.offen)}
+    else{if(!gl(zRE,G.zahlbar))nein('Bank: Rechnung≠Zahlteil',zRE+'/'+G.zahlbar);if(!gl(zRE+zTR,G.offen))nein('Bank: Rechnung+Teilrechnungen≠offen',(zRE+zTR)+'/'+G.offen)}
+    if(zVZ>0.004)nein('Bank: Vorauszahlung noch offen, obwohl die Rechnung draussen ist',zVZ);
+    /* Dokument */
+    var d=makeDoc(a,'rechnung',null,{stufe:stufe||0,noMask:true});if(stufe){d.stufe=stufe;if(d.snap)d.snap.stufe=stufe}
+    QL.length=0;var T=await pdfText(await docBytes(d)),q0=d.snap&&d.snap.qr?d.snap.qr.amount:null,qrs=QL.filter(function(x){return x!=null});NPDF++;
+    var alles=T.join(' '),brief=T[0]||'';S.view='auftrag';S.id=a.id;try{MUS_V.t=0}catch(e9){}var mail=rechnungMailText(a,stufe||0),karteH=zahlKarte136(Object.assign({},a,{art:'bestellung'})).replace(/<[^>]+>/g,' '),seiteH=rechnungHTML(a).replace(/<[^>]+>/g,' ');S.view='home';try{MUS_V.t=0}catch(e9){}
+    var zahlen=[];  /* was der Kunde jetzt zahlen soll */
+    if(G.offen>0.004){
+      if(stufe>=2){var mg=mitMuster(a,function(){return mahnGesamt(a,re,totals(re),settings(),stufe,todayISO())});
+        if(mg.teile)Object.keys(mg.teile).forEach(function(kk){zahlen.push(mg.teile[kk].total)});else zahlen.push(mg.total);
+        if(!hat(brief,mg.total))nein('Mahnbrief nennt den Gesamtbetrag nicht',mg.total);if(!hat(mail,mg.total))nein('Mahn-E-Mail nennt den Gesamtbetrag nicht',mg.total)}
+      else if(G.split){var tb=re.teilBezahlt||{};mitMuster(a,function(){['d','p'].forEach(function(kk){if(!tb[kk])zahlen.push(zrTotal(re,kk))})})}
+      else zahlen.push(G.zahlbar)}
+    if(prof.qr&&mitMuster(a,function(){return /^(CH|LI)/.test(String(settings().iban||''))})){
+      var ist=(qrs.length?qrs:(q0!=null?[q0]:[])).map(function(x){return r2(x)}).sort(),sollq=zahlen.filter(function(x){return x>0.004}).map(function(x){return r2(x)}).sort();
+      var uniq=ist.filter(function(x,i){return ist.indexOf(x)===i});
+      if(JSON.stringify(uniq)!==JSON.stringify(sollq.filter(function(x,i){return sollq.indexOf(x)===i})))nein('Zahlteil',JSON.stringify(uniq)+' statt '+JSON.stringify(sollq));
+      if(!sollq.length&&/Zahlteil/.test(alles))nein('Zahlteil gedruckt, obwohl nichts offen ist')}
+    if(G.offen>0.004&&!(stufe>=2)){var summe=r2(zahlen.reduce(function(q,x){return q+x},0));
+      if(!G.split&&G.weg>0.004){if(!stufe&&!hat(brief,G.total))nein('Brief ohne Total',G.total);if(!hat(brief,G.zahlbar))nein('Brief ohne Restbetrag',G.zahlbar);if(!hat(mail,G.zahlbar))nein('E-Mail ohne Restbetrag',G.zahlbar);if(!hat(T.slice(1).join(' '),G.zahlbar))nein('Rechnung ohne Restbetrag',G.zahlbar)}
+      else{if(!hat(brief,summe))nein('Brief nennt den offenen Betrag nicht',summe);if(!hat(mail,summe))nein('E-Mail nennt den offenen Betrag nicht',summe)}}
+    if(!G.split&&!hat(T.slice(1).join(' ')||alles,G.total))nein('Rechnung (PDF) ohne Total',G.total);
+    /* Listen und Karten */
+    if(G.offen>0.004){
+      var h=rechnungenHTML(),i=h.indexOf('data-id="'+a.id+'"'),zeile=i<0?'':h.slice(i,h.indexOf('</button>',i)).replace(/<[^>]+>/g,' ');
+      if(i<0)nein('nicht in der Liste «Rechnungen»');else if(!hat(zeile,G.offen))nein('Liste «Rechnungen» zeigt den offenen Betrag nicht',zahl(zeile).slice(-60));
+      if(!hat(karteH,G.offen))nein('Karte «Zahlung» zeigt den offenen Betrag nicht');
+      if(!hat(seiteH,G.offen))nein('Rechnungsseite zeigt den offenen Betrag nicht')}
+    /* MWST-Datei und Buchhaltung */
+    var M=mitMuster(a,function(){return mwdTeile(a,re)}),B=mitMuster(a,function(){return buTeile(a,re)});
+    if(M){var su=0;Object.keys(M.s).forEach(function(r){su+=M.s[r].n+M.s[r].v});if(su!==M.T)nein('MWST-Datei: Sätze ergeben nicht das Total',su+'/'+M.T);
+      if(!gl(M.T/100,mitMuster(a,function(){return bc(G.total)/100})))nein('MWST-Datei: Total≠Rechnung',M.T/100+'/'+G.total)}
+    if(B&&M&&B.T!==M.T)nein('Buchhaltung≠MWST-Datei',B.T+'/'+M.T);
+    if(B&&M&&!buBrutto()){var mv=0;Object.keys(M.s).forEach(function(r){mv+=M.s[r].v});if(B.V!==mv)nein('Buchhaltung: MWST≠MWST-Datei',B.V+'/'+mv)}
+    }catch(e){nein('FEHLER '+e.message+' '+String(e.stack||'').split('\n')[1])}
+    if(E.length)BAD[name]=E;return a}
+  /* Zustände */
+  var PAY=['nichts','anz','vz','teil','voll','ueber'],SPL=[false,true],STF=[0,1,2],RAB=[[0,false],[10,true]],LISTE=[];
+  Object.keys(POS).forEach(function(pk){PAY.forEach(function(pay){SPL.forEach(function(spl){STF.forEach(function(stf){RAB.forEach(function(rb){
+    if(stf>0&&(pay==='voll'||pay==='ueber'))return;LISTE.push([pk,pay,spl,stf,rb])})})})})});
+  if(prof.schritt)LISTE=LISTE.filter(function(x,i){return i%prof.schritt===(prof.rest||0)});
+  var kz0=kennzahlen().offen,umz=false,halb=Math.floor(LISTE.length/2),SUMME=0,KZ=[],IDS=[],GES=0,heute='';
+  for(var li=0;li<LISTE.length;li++){var c=LISTE[li],pk=c[0],pay=c[1],spl=c[2],stf=c[3],rb=c[4],name=[pk,pay,spl?'getrennt':'eine',stf?'Mahnung'+stf:'',rb[0]?'Rabatt':'' ].filter(Boolean).join(' ');
+    if(prof.umzug&&!umz&&li===halb){umz=true;umzugDurchfuehren({stichtag:todayISO(),mode:'auslaufen',neu:prof.umzug});try{CURC.v=null;ZSC.v=null;W_FD={}}catch(e){}
+      for(var ai=0;ai<IDS.length;ai++){var vorher=reGeld(rec(IDS[ai][0])).offen;if(!gl(vorher,IDS[ai][3]))BAD[IDS[ai][1]+' (alter Auftrag nach dem Umzug)']=['offen war '+IDS[ai][3]+', nach dem Umzug '+vorher];else await pruef(rec(IDS[ai][0]),IDS[ai][1]+' (alter Auftrag, nach dem Umzug geprüft)',IDS[ai][2])}}
+    if(umz)name+=' (nach Umzug)';
+    s=settings();if(!!s.reTeilen!==spl){s.reTeilen=spl;saveSettings(s)}
+    var wann=stf?uralt:alt,vor=prof.umzug&&!umz?Date.now()-30*864e5:null,ex=raus({rabatt:rb[0],aufschlagAn:rb[1],aufschlagPct:5},wann),auf={},au;
+    if(stf){ex.mahnstufe=stf;ex.mahnAt=stf===2?{1:Date.now()-20*864e5,2:Date.now()-864e5}:{1:Date.now()-864e5}}
+    try{
+    if(pay==='vz'){au=mk(POS[pk](),{status:'entwurf',rabatt:rb[0],aufschlagAn:rb[1],aufschlagPct:5},{art:'bestellung'},vor);vzV(au).pct=50;var so=vzSoll(au);vzV(au).zahlungen.push({id:'vz'+n,chf:so,datum:isoOf(wann),at:wann,von:'Test'});touch(au,{now:true});vzSyncRe(au);au=rec(au.id);Object.assign(au.rechnung,ex);touch(au,{now:true})}
+    else{if(pay==='teil')auf.teilrechnungen=[{id:'tA'+n,betrag:m(100),datum:isoOf(wann),bezahltAm:isoOf(wann)},{id:'tB'+n,betrag:m(50),datum:isoOf(wann)}];
+      au=mk(POS[pk](),ex,auf,vor);
+      if(pay==='anz'){au.rechnung.anzahlung=m(100);au.rechnung.anzahlungAm=isoOf(wann);touch(au,{now:true})}
+      if(pay==='voll'||pay==='ueber'){var tt=mitMuster(au,function(){return totals(au.rechnung).total});au.rechnung.anzahlung=r2(tt+(pay==='ueber'?m(50):0));au.rechnung.anzahlungAm=isoOf(wann);touch(au,{now:true})}}
+    await pruef(au,name,stf);
+    if(pay==='nichts'&&stf===0){var a9=rec(au.id),G9=reGeld(a9),S9=reSummen(a9),b0=kennzahlen().bezJ;a9.rechnung.bezahltAm=todayISO();a9.rechnung.bezahltAt=Date.now();touch(a9,{now:true});
+      var b1=kennzahlen().bezJ;if(!gl(b1-b0,G9.total))BAD[name+' · bezahlt']=['Kennzahl «bezahlt» steigt um '+r2(b1-b0)+' statt '+G9.total];
+      reStorno(a9,'Test');var x9=(rec(au.id).rechnungStorniert||[])[0];if(!x9||!gl(x9.total,G9.total)||!gl(x9.mwstTotal,S9.mwst))BAD[name+' · Storno']=['Gutschrift '+(x9&&x9.total)+' / MWST '+(x9&&x9.mwstTotal)+' statt '+G9.total+' / '+S9.mwst];
+      var st9=reSteuer(rec(au.id).rechnung);NST++}
+    var off1=reGeld(rec(au.id)).offen;IDS.push([au.id,name,stf,off1]);SUMME=r2(SUMME+off1)
+    }catch(e){FEHL.push(name+': '+e.message)}
+    if(li%24===23||li===LISTE.length-1){
+      var jeW={},erst={};IDS.forEach(function(q){var x=rec(q[0]),c=auftragCur(x);if(!reVersandt(x.rechnung)||reBezahlt(x.rechnung))return;jeW[c]=r2((jeW[c]||0)+reGeld(x).offen);if(!erst[c])erst[c]=x});
+      var kz=r2(kennzahlen().offen-kz0),sollKz=r2(jeW[CUR()]||0);KZ.push([li,kz,sollKz,Object.keys(jeW).join('+')]);
+      if(!gl(kz,sollKz))BAD['Kennzahl nach '+(li+1)]=['Kennzahl «offen» '+kz+' ≠ Summe '+sollKz+' ('+CUR()+')'];
+      S.view='home';S.stack=[];navTo('dash');await new Promise(function(r){setTimeout(r,350)});
+      heute=[].slice.call(document.querySelectorAll('.todo')).map(function(b){return b.innerText.replace(/\s+/g,' ')}).filter(function(x){return /Zahlung offen/.test(x)})[0]||'';
+      Object.keys(jeW).forEach(function(c){var w=mitMuster(erst[c],function(){return zahl(c+chf(jeW[c]))});if(jeW[c]>0.004&&zahl(heute).indexOf(w)<0)BAD['Heute nach '+(li+1)+' '+c]=['«Heute» zeigt '+w+' nicht: '+heute]});
+      IDS.forEach(function(q){var x=rec(q[0]);if(x)delRec(x)});IDS=[];GES=r2(GES+SUMME);SUMME=0;var kzn=r2(kennzahlen().offen-kz0);if(!gl(kzn,0))BAD['Nach dem Löschen '+(li+1)]=['Kennzahl «offen» bleibt bei '+kzn]}
+  }
+  await Local.flushAll();return {n:NCHK,pdf:NPDF,nst:NST,bad:BAD,fehl:FEHL,summe:GES,heute:heute,cur:CUR(),kz:KZ.slice(-2)}}'''
+KOMBI_PROFILE = [
+    ('Schweiz, Franken', {'s': {}, 'qr': 1, 'schritt': 7}),
+    ('Deutschland, Euro', {'s': {'land': 'DE', 'waehrung': 'EUR', 'mwst': 19, 'iban': 'DE89370400440532013000', 'kPlz': '10115', 'kOrt': 'Berlin'}, 'qr': 0, 'schritt': 8}),
+    ('Japan, Yen ohne Rappen', {'s': {'land': 'JP', 'waehrung': 'JPY', 'mwst': 10, 'iban': '', 'kPlz': '100-0001', 'kOrt': 'Tokyo'}, 'qr': 0, 'mal': 100, 'schritt': 6}),
+    ('Firma ohne MWST', {'s': {'mwst': 0, 'mwstSaetze': []}, 'qr': 1, 'schritt': 7, 'rest': 1}),
+    ('Umzug Schweiz → Deutschland mitten in der Arbeit', {'s': {}, 'qr': 1, 'schritt': 5, 'rest': 2, 'umzug': {'land': 'DE', 'waehrung': 'EUR', 'mwst': 19, 'iban': 'DE89370400440532013000', 'kPlz': '10115', 'kOrt': 'Berlin', 'firma': 'Test GmbH', 'kStrasse': 'Allee', 'kHausnr': '2'}}),
+]
+async def konstellationen(neu):
+    'Viele Konstellationen, eine Wahrheit (2.40): Anzahlung, Vorauszahlung, Teilrechnung, getrennt, Mahnung, Rabatt und Aufschlag in fünf Arten von Firmen; jede Rechnung an jeder Stelle abgelesen'
+    js = KOMBI_JS.replace('__PDFTEXT__', PDFTEXT)
+    for name, prof in KOMBI_PROFILE:
+        g = await neu(); await g.firma_gruenden()
+        r = await g.js(js, prof)
+        arten = sorted(set(e.split(' [')[0] for E in r['bad'].values() for e in E))
+        soll(r['n'] >= 25 and r['pdf'] >= 25 and (r.get('nst') or 0) >= 3 and not r['bad'] and not r['fehl'],
+             '%s: %d Rechnungen, %d Dokumente, %d Storni; Listen, Karten, Brief, E-Mail, Zahlteil, Bank-Zuordnung, Kennzahl, «Heute», MWST-Datei und Buchhaltung nennen dieselben Beträge %s %s' % (name, r['n'], r['pdf'], r.get('nst') or 0, arten[:4], r['fehl'][:2]))
+        soll(not g.fehler, '%s: keine Programmfehler %s' % (name, g.fehler[:2]))
+
+async def lieferung(neu):
+    'Bestellung mit Montage (2.40): «Wir bringen sie mit» als dritter Weg; nach dem Servicegang gilt die Ware als geliefert; Anfahrt ohne «von Hauptsitz aus» bei einem Standort'
+    g = await neu(); await g.firma_gruenden()
+    z = await g.js(r"""async()=>{var s=settings();Object.assign(s,{iban:'CH9300762011623852957',mwst:8.1,preiseOk:1});saveSettings(s);
+      var k=newRec('kunde',{anrede:'Herr',vorname:'Hans',nachname:'Liefer',strasse:'Hauptweg 1',plz:'8400',ort:'Winterthur'});touch(k,{now:true});
+      var a=newRec('auftrag',{nr:'90001',kundeId:k.id,art:'bestellung',status:'offen',docs:[],bestellung:{rows:[{text:'Fernseher',menge:1,preis:1890,mw:'inkl',status:'geliefert'}],status:'geliefert'}});touch(a,{now:true});
+      var o={stand0:liefStandText(a),schritt0:liefSchritt(a).t};
+      go('auftrag',{id:a.id,asec:'bestell'});await new Promise(function(r){setTimeout(r,900)});
+      o.knoepfe=[].slice.call(document.querySelectorAll('[data-act="lf-art"]')).map(function(b){return b.innerText.trim()});
+      var b=document.querySelector('[data-act="lf-art"][data-v="mit"]');if(b)b.click();await new Promise(function(r){setTimeout(r,700)});
+      a=rec(a.id);o.art=a.lieferung&&a.lieferung.art;o.stand1=liefStandText(a);o.schritt1=liefSchritt(a).t;
+      var t0=Date.now()-3600e3,e=neuerEinsatz(a,'SF',{datum:isoOf(t0),zeit:'10:00'},'laufend');e.zeit=Object.assign(e.zeit||{},{segs:[{start:t0,stop:t0+50*6e4}],korr:0,ansatz:120});e.status='erledigt';e.erledigtAt=t0+50*6e4;touch(e,{now:true,keepStatus:true});
+      a=rec(a.id);o.nach=[!!(a.lieferung&&a.lieferung.erledigtAt),liefStandText(a),liefCls(a)];
+      go('auftrag',{id:a.id,asec:'bestell'});await new Promise(function(r){setTimeout(r,900)});o.karte=(document.querySelector('#liefCard')||{innerText:''}).innerText.replace(/\s+/g,' ');
+      var c=newRec('auftrag',{nr:'90002',kundeId:k.id,art:'bestellung',status:'abgeschlossen',docs:[],bestellung:{rows:[{text:'Radio',menge:1,preis:99,mw:'inkl',status:'geliefert'}],status:'geliefert'}});touch(c,{now:true});
+      o.zu=[liefStandText(c),liefCls(c)];
+      /* Ware noch nicht da: Der Servicegang liefert nichts aus */
+      var d=newRec('auftrag',{nr:'90003',kundeId:k.id,art:'bestellung',status:'offen',docs:[],lieferung:{art:'mit'},bestellung:{rows:[{text:'Lampe',menge:1,preis:99,mw:'inkl',status:'bestellt'}],status:'bestellt'}});touch(d,{now:true});
+      var e2=neuerEinsatz(d,'SF',{datum:isoOf(t0),zeit:'10:00'},'laufend');e2.status='erledigt';e2.erledigtAt=t0;touch(e2,{now:true,keepStatus:true});o.frueh=[!!rec(d.id).lieferung.erledigtAt,liefStandText(rec(d.id))];
+      o.anf=[anfBasen().length,anfText({rest:false,ort:'Winterthur',basis:'Hauptsitz'}),anfText({rest:true,basis:'Hauptsitz'}),anfKlammer('Hauptsitz')];
+      var f0=montageForm();lsSet('servicemappe.sgIA','1');var f1=montageForm();lsSet('servicemappe.sgIA','0');var m=newRec('auftrag',{nr:'90004',kundeId:k.id,art:'bestellung',status:'offen',docs:[]});montageLieferung(m);o.mont=[f0,f1,m.lieferung&&m.lieferung.art];
+      navTo('dash');await Local.flushAll();return o}""")
+    soll(z['knoepfe'] == ['Abholen im Laden', 'Per Post', 'Wir bringen sie mit'] and z['schritt0'].endswith('Wie kommt sie zum Kunden?'), 'Lieferung: drei Wege zur Wahl %s' % z['knoepfe'])
+    soll(z['art'] == 'mit' and z['stand1'] == 'Bereit zum Mitbringen' and 'zum Termin mit' in z['schritt1'], '«Wir bringen sie mit» gewählt: «%s»' % z['stand1'])
+    soll(z['nach'] == [True, 'Geliefert', 'ok'] and 'Geliefert am' in z['karte'] and 'Abgeholt' not in z['karte'], 'Servicegang erledigt: Die Ware gilt als geliefert, die Karte sagt es')
+    soll(z['zu'] == ['Geliefert', 'ok'], 'Abgeschlossener Auftrag ohne gewählten Weg: nicht mehr «Im Lager, Lieferung offen» %s' % z['zu'])
+    soll(z['frueh'][0] is False, 'Ist die Ware noch nicht eingetroffen, liefert ein Servicegang nichts aus %s' % z['frueh'])
+    soll(z['anf'] == [1, 'Pauschale Winterthur', 'Pauschale', '(Pauschale)'], 'Anfahrt-Pauschale ohne «von Hauptsitz aus», wenn es nur einen Standort gibt %s' % z['anf'])
+    soll(z['mont'] == ['SF', 'IA', 'mit'], 'Bestellung mit Montage: kurzer Rapport statt Installationsformular (ausser es wurde gewählt), Ware «Wir bringen sie mit» %s' % z['mont'])
+    soll(not g.fehler, 'keine Programmfehler %s' % g.fehler[:2])
+
+async def zeitkonto(neu):
+    'Zeit und Aufwand (2.40): Wer nie gestempelt hat, hat kein Soll; der Aufwand im Auftrag sagt, wie viele Stunden verrechnet werden'
+    g = await neu(); await g.firma_gruenden()
+    z = await g.js(r"""async()=>{var s=settings();Object.assign(s,{mwst:8.1,preiseOk:1});saveSettings(s);
+      var u=newRec('user',{name:'Luca Test',vorname:'Luca',nachname:'Test',role:'mitarbeiter'});touch(u,{now:true});
+      var ym=curMonat(),iso=todayISO(),o={kind0:zeDayKind(iso,null,u.id)},m=zeMonth(u.id,ym);o.m0=[m.ist,m.sollBis,m.saldoBis,m.fehlend.length];
+      var ich=Auth.user;try{Auth.user={id:u.id,name:u.name,role:'mitarbeiter'};o.knopf=/data-act="ze-punch"/.test(konto42PunchHTML(iso,null))}catch(x){o.knopf='ERR '+x.message}finally{Auth.user=ich}
+      var r=zeEnsure(u.id,ym,'Luca Test');r.days=r.days||{};r.days[iso]={beginn:'08:00',ende:'12:00'};touch(r,{now:true});
+      var m1=zeMonth(u.id,ym);o.m1=[m1.ist,m1.sollBis,m1.saldoBis,zeSollMinU(u.id)];o.wd=zeIsWorkday(iso);
+      r=zeRec(u.id,ym);r.days[iso]={beginn:'08:00'};touch(r,{now:true});var m2=zeMonth(u.id,ym);o.m2=[m2.ist,m2.sollBis,m2.saldoBis,zeState(zeDay(zeRec(u.id,ym),iso))];
+      r=zeRec(u.id,ym);r.days[iso]={beginn:'08:00',ende:'12:00'};touch(r,{now:true});var m3=zeMonth(u.id,ym);o.m3=[m3.ist,m3.sollBis,m3.saldoBis];
+      /* Aufwand: zwei Servicegänge, 72 und 63 Minuten, je auf 15 Minuten aufgerundet */
+      var k=newRec('kunde',{anrede:'Herr',vorname:'Hans',nachname:'Zeit',strasse:'Hauptweg 1',plz:'8400',ort:'Winterthur'});touch(k,{now:true});
+      var a=newRec('auftrag',{nr:'80001',kundeId:k.id,art:'reparatur',status:'offen',docs:[]});touch(a,{now:true});
+      var t0=new Date();t0.setDate(t0.getDate()-1);t0.setHours(9,0,0,0);t0=t0.getTime();
+      function eins(segs,korr){var e=neuerEinsatz(a,'SF',{datum:isoOf(segs[0][0]),zeit:'09:00'},'laufend');e.zeit=Object.assign(e.zeit||{},{segs:segs.map(function(q){return {start:q[0],stop:q[1]}}),korr:korr||0,ansatz:120});e.status='erledigt';e.erledigtAt=segs[segs.length-1][1];touch(e,{now:true,keepStatus:true});return e}
+      eins([[t0,t0+67*6e4]],5);eins([[t0+3*36e5,t0+3*36e5+25*6e4],[t0+4*36e5,t0+4*36e5+38*6e4]],0);touch(a,{now:true});try{vzWeg()}catch(x){}
+      a=rec(a.id);o.summe=[arbSumme(a).t,arbSummeChf(a).t];o.karte=arbCardHTML(a).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
+      var e3=newRec('auftrag',{nr:'80002',kundeId:k.id,art:'reparatur',status:'offen',docs:[]});touch(e3,{now:true});a=e3;eins([[t0,t0+60*6e4]],0);o.glatt=arbCardHTML(rec(e3.id)).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
+      o.klein=[kleinPreis()];var s2=settings();s2.kleinmaterial=4.5;saveSettings(s2);o.klein.push(kleinPreis());
+      await Local.flushAll();return o}""")
+    soll(z['m0'] == [0, 0, 0, 0] and (z['kind0'] == 'arbeit' or not z['wd']) and (z['knopf'] or not z['wd']), 'Nie gestempelt: kein Soll, kein Minus (vorher jeden Arbeitstag −8:24); der Knopf «Kommen» steht da %s %s' % (z['m0'], z['kind0']))
+    soll(z['m1'][0] == 240 and (z['m1'][1] == z['m1'][3] or not z['wd']) and z['m1'][2] == 240 - z['m1'][1], 'Ab dem ersten Stempeln zählt das Soll %s' % z['m1'])
+    soll(z['m2'] == [0, 0, 0, 'arbeit'] and z['m3'] == z['m1'][:3], 'Der laufende Tag zählt erst mit dem Feierabend: tagsüber kein Minus (bisher −8:24 bis zum Abend), danach wie gehabt %s %s' % (z['m2'], z['m3']))
+    soll(z['summe'] == [135, 300] and 'Verrechnet werden 2,5 h' in z['karte'] and '15 Minuten' in z['karte'], 'Aufwand: gemessen 2:15 h, verrechnet 2,5 h für CHF 300.00; die Karte erklärt es («%s»)' % z['karte'][-110:-20])
+    soll('Verrechnet werden' not in z['glatt'], 'Stimmen gemessene und verrechnete Zeit überein, steht kein Hinweis')
+    soll(z['klein'] == ['', '4.5'], 'Kleinmaterial: ohne Einstellung «Preis folgt» wie bisher, mit Einstellung der feste Preis %s' % z['klein'])
+    soll(not g.fehler, 'keine Programmfehler %s' % g.fehler[:2])
+
+PRUEFUNGEN = [namen, rechnung, briefe, mahnungen, doppelt, allein, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, viel_auf_einmal, zusammenfuehren, kunde_loeschen, geld_abschluss, ausland, landesart, haerte, sicher_speichern, zweite_kopie, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, betraege, fremde_namen, mwst_datei, boese_eingaben, alltag, zweite_rechnung, eine_wahrheit, umzug, konstellationen, lieferung, zeitkonto]
 async def main():
     schlecht, t0 = [], time.time(); shutil.rmtree(BILDER, ignore_errors=True); print('Geprüft wird', APP, '\n')
     async with async_playwright() as p:

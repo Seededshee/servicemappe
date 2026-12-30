@@ -214,9 +214,9 @@ function offenePunkte(a){
   });
   ((a.rechnung&&a.rechnung.positionen)||[]).forEach(function(z){if(z.unbekannt)out.push('Preis unbekannt: '+z.text)});
   if(a.rechnung&&a.rechnung.offenNotiz)out.push(a.rechnung.offenNotiz);
-  if(a.rechnung&&!reGeraet(a))out.push('Gerätebezeichnung fehlt: Im Text steht dann «'+inS(reWas(a))+'».');
+  if(a.rechnung&&!reGeraet(a)&&(a.art==='reparatur'||a.art==='werkstatt'))out.push('Gerätebezeichnung fehlt: Im Text steht dann «'+inS(reWas(a))+'».');
   if(kvOhneAntwort(a)&&(a.status==='abgeschlossen'||einsaetzeOf(a).length))out.push('Kostenvoranschlag: Antwort des Kunden fehlt. Sie bestimmt die Gebühr auf der Rechnung.');
-  if(a.bestellung&&a.bestellung.rows&&a.bestellung.rows.length&&!(a.bestellung.pauschale&&String(a.bestellung.pauschale.preis==null?'':a.bestellung.pauschale.preis).trim()!==''))out.push('Bestellpauschale: Betrag eintragen oder 0 setzen.');
+  
   return out;
 }
 function rechnungAlterTage(a){if(!a.closedAt)return 0;return Math.floor((Date.now()-a.closedAt)/86400000)}

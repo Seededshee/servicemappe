@@ -60,7 +60,7 @@ function nrReDoppelt(){return nrGruppen(recs('auftrag').filter(function(a){retur
 ADM_NOTIF.push(function(){if(!isAdmin())return [];var n=nrReDoppelt().length;return n?[{lvl:'rot',t:'Doppelte Rechnungsnummern: '+n,act:'nr-doppelt',btn:'Ansehen'}]:[]});
 function nrDialog(){var G=nrReDoppelt();
   openDialog('<h2>Doppelte Rechnungsnummern</h2><p class="hint" style="margin:0 0 10px"><span>Diese Rechnungen sind schon draussen und haben dieselbe Nummer.</span> <span>Das kann passieren, wenn zwei Geräte ohne Verbindung arbeiten.</span> <span>Storniere jeweils eine davon und erstelle sie neu: Sie bekommt dann eine eigene Nummer.</span></p>'+
-    G.map(function(g){return '<h3 class="sub3 notr" style="margin:14px 0 4px">'+esc(g[0].rechnung.nr)+'</h3>'+g.map(function(a){var k=kundeOf(a);return '<div class="kvrow"><div class="kvt"><b class="notr">'+esc(k?kName(k):a.nr||'')+'</b><span class="notr">'+esc([a.nr,fmtDate(a.rechnung.datum),CUR()+' '+chf(totals(a.rechnung).total||0)].filter(Boolean).join(' · '))+'</span></div><div class="kvact"><button type="button" class="btn sm" data-act="nr-auf" data-id="'+esc(a.id)+'">Öffnen</button></div></div>'}).join('')}).join('')+
+    G.map(function(g){return '<h3 class="sub3 notr" style="margin:14px 0 4px">'+esc(g[0].rechnung.nr)+'</h3>'+g.map(function(a){var k=kundeOf(a);return '<div class="kvrow"><div class="kvt"><b class="notr">'+esc(k?kName(k):a.nr||'')+'</b><span class="notr">'+esc([a.nr,fmtDate(a.rechnung.datum),CUR()+' '+chf(reGeld(a).total||0)].filter(Boolean).join(' · '))+'</span></div><div class="kvact"><button type="button" class="btn sm" data-act="nr-auf" data-id="'+esc(a.id)+'">Öffnen</button></div></div>'}).join('')}).join('')+
     '<div class="foot"><button type="button" class="btn primary" data-act="dlg-close">Schliessen</button></div>')}
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="nr-doppelt"],[data-act="nr-auf"]');if(!b||!Auth.unlocked)return;
   if(b.dataset.act==='nr-doppelt')return nrDialog();if(rec(b.dataset.id)){closeDialog();go('auftrag',{id:b.dataset.id})}});
@@ -771,21 +771,21 @@ function umzugUntertitel(){var L=musterListe();return L.length?(L.length===1?'1 
 function umzugCardHTML(){var L=musterListe(),s=settingsVorMus();
   var h='<div class="card"><h2>Umzug der Firma</h2>'+
     '<p class="hint">Zieht die Firma um oder wechselt Land und Währung, bleiben alte Aufträge nach dem bisherigen Muster abrechenbar \u2013 auch steuerlich. Neue Aufträge laufen nach dem neuen Muster. Dokumente behalten ihre Angaben, Nachdrucke bleiben gleich.</p>'+
-    '<div class="falt"><h2>Jetziges Muster</h2><div class="fcont"><div class="mini notr"><b>'+esc(s.firma||'')+'</b><br>'+esc(s.adresse||'')+'<br>'+esc(s.land||'CH')+' \u00b7 '+esc(s.waehrung||'CHF')+' \u00b7 '+esc(String(s.mwst))+'% MWST</div></div></div>';
+    '<div class="falt"><h2>Jetziges Muster</h2><div class="fcont"><div class="mini notr"><b>'+esc(s.firma||'')+'</b><br>'+esc(s.adresse||'')+'<br>'+esc(s.land||landOf(s))+' \u00b7 '+esc(s.waehrung||CUR())+' \u00b7 '+esc(String(s.mwst))+'% MWST</div></div></div>';
   if(L.length){h+='<h3 style="margin:14px 0 6px">Frühere Muster</h3>';
     L.slice().reverse().forEach(function(m){var o=offeneImMuster(m);
       h+='<div class="falt nocur"><h2 class="notr nocur">'+esc(m.label||('bis '+fmtDate(m.stichtag)))+'</h2><div class="fcont nocur"><div class="mini nocur"><span class="notr"><b>'+esc(m.s.firma||'')+'</b> \u00b7 '+esc(m.s.waehrung||'')+' \u00b7 bis '+esc(fmtDate(m.stichtag))+(m.mode==='behalten'?'':(m.auslaufBis?' \u00b7 ':''))+'</span>'+(m.mode==='behalten'?' \u2013 wird behalten':(m.auslaufBis?'auslaufen bis <span class="notr">'+esc(fmtDate(m.auslaufBis))+'</span>':''))+
         '<br>'+(o===1?'<span>1 offener Auftrag in diesem Muster</span>':'<span class="notr">'+o+'</span> offene Aufträge in diesem Muster')+'</div></div></div>'});}
   try{var _ug=s.umzugGeplant;if(_ug&&_ug.stichtag)h+='<div class="note" style="margin:12px 0 0">'+uiSatz('Vorgemerkt: Ab @ gelten die neuen Angaben (@, @). Bis dahin bleibt alles wie bisher.',fmtDate(_ug.stichtag),esc((_ug.neu||{}).firma||''),esc((_ug.neu||{}).waehrung||''))+' <button type="button" class="linkbtn" data-act="umzug-absagen">Vormerkung löschen</button></div>'}catch(e){}
-  if(L.length)h+='<p class="hint" style="margin-top:10px">In Listen kann bei alten Aufträgen die neue Währung stehen. Im geöffneten Auftrag und auf Rechnungen, Mahnungen und Gutschriften steht immer die richtige (alte) Währung.</p>';
+  if(L.length)h+='';
   h+='<div class="actions" style="margin-top:14px"><button type="button" class="btn primary" data-act="umzug-start">'+(L.length?'Weiterer Umzug':'Umzug starten')+'</button></div></div>';
   return h}
 function umzugAssistent(){var s=settingsVorMus();
   var h='<h2>Umzug der Firma</h2><p>Fülle nur aus, was sich ändert \u2013 der Rest bleibt wie bisher. Aufträge von vor dem Stichtag rechnen und drucken weiter nach dem bisherigen Muster.</p>'+
     '<label class="fld"><span class="lab">Ab wann gilt das Neue? (Stichtag)</span><input type="date" id="uzStich" value="'+esc(todayISO())+'"></label>'+
     '<h3 style="margin:14px 0 4px">Neue Angaben</h3>'+
-    '<label class="fld"><span class="lab">Land</span>'+uzCountrySelect('uzLand',s.land||'CH')+'</label>'+
-    '<label class="fld"><span class="lab">Währung</span>'+uzCurSelect('uzCur',s.waehrung||'CHF')+'</label>'+
+    '<label class="fld"><span class="lab">Land</span>'+uzCountrySelect('uzLand',s.land||landOf(s))+'</label>'+
+    '<label class="fld"><span class="lab">Währung</span>'+uzCurSelect('uzCur',s.waehrung||CUR())+'</label>'+
     '<label class="fld"><span class="lab">Firma</span><input id="uzFirma" class="notr" value="'+esc(s.firma||'')+'"></label>'+
     '<div class="grid"><label class="fld"><span class="lab">Strasse</span><input id="uzStr" class="notr" value="'+esc(s.kStrasse||'')+'" autocomplete="off"></label><label class="fld"><span class="lab">Nr.</span><input id="uzNr" class="notr" value="'+esc(s.kHausnr||'')+'" autocomplete="off"></label>'+
     '<label class="fld"><span class="lab">PLZ</span><input id="uzPlz" class="notr" value="'+esc(s.kPlz||'')+'" autocomplete="off"></label><label class="fld"><span class="lab">Ort</span><input id="uzOrt" class="notr" value="'+esc(s.kOrt||'')+'" autocomplete="off"></label>'+
@@ -809,11 +809,11 @@ function umzugSpeichern(){function v(id){var e=document.getElementById(id);retur
   var s0=settingsVorMus();
   if(stich<=(s0.musterStichtag||'')){toast('Der Stichtag muss nach dem letzten Umzug liegen.');return}
   var mode=(document.querySelector('input[name=uzMode]:checked')||{}).value||'auslaufen';
-  var neu={land:v('uzLand')||s0.land,waehrung:v('uzCur')||s0.waehrung,firma:v('uzFirma'),kStrasse:v('uzStr'),kHausnr:v('uzNr'),kPlz:v('uzPlz'),kOrt:v('uzOrt'),iban:v('uzIban'),uid:v('uzUid')};neu.adresse=[[neu.kStrasse,neu.kHausnr].filter(Boolean).join(' '),[neu.kPlz,neu.kOrt].filter(Boolean).join(' ')].filter(Boolean).join(', ');if(v('uzTel'))neu.telefon=v('uzTel');if(v('uzMail'))neu.antwortMail=v('uzMail');try{if(neu.land!==(s0.land||'CH')){var _tc=TEL_CC.filter(function(x){return x[0]===neu.land})[0];if(_tc)neu.telcc=_tc[1]}}catch(e){}
+  var neu={land:v('uzLand')||s0.land,waehrung:v('uzCur')||s0.waehrung,firma:v('uzFirma'),kStrasse:v('uzStr'),kHausnr:v('uzNr'),kPlz:v('uzPlz'),kOrt:v('uzOrt'),iban:v('uzIban'),uid:v('uzUid')};neu.adresse=[[neu.kStrasse,neu.kHausnr].filter(Boolean).join(' '),[neu.kPlz,neu.kOrt].filter(Boolean).join(' ')].filter(Boolean).join(', ');if(v('uzTel'))neu.telefon=v('uzTel');if(v('uzMail'))neu.antwortMail=v('uzMail');try{if(neu.land!==(s0.land||landOf(s0))){var _tc=TEL_CC.filter(function(x){return x[0]===neu.land})[0];if(_tc)neu.telcc=_tc[1]}}catch(e){}
   var mw=num(v('uzMwst'));if(isFinite(mw)&&mw>=0)neu.mwst=mw;
-  var label=(s0.firma||'')+' \u00b7 '+(s0.waehrung||'CHF')+' (bis '+fmtDate(stich)+')';
+  var label=(s0.firma||'')+' \u00b7 '+(s0.waehrung||CUR())+' (bis '+fmtDate(stich)+')';
   var opt={stichtag:stich,mode:mode,auslaufBis:(mode==='auslaufen'?v('uzBis'):''),dokAbsender:(mode==='behalten'?(v('uzAbs')||'alt'):'alt'),label:label,neu:neu};
-  confirmDialog('Umzug speichern?',uiSatz('Ab @ gelten die neuen Angaben (@, @). Alte Aufträge bleiben beim bisherigen Muster (@).',fmtDate(stich),esc(neu.firma||''),esc(neu.waehrung),esc(s0.waehrung||'CHF')),'Umzug speichern',function(){
+  confirmDialog('Umzug speichern?',uiSatz('Ab @ gelten die neuen Angaben (@, @). Alte Aufträge bleiben beim bisherigen Muster (@).',fmtDate(stich),esc(neu.firma||''),esc(neu.waehrung),esc(s0.waehrung||CUR())),'Umzug speichern',function(){
     if(opt.stichtag>todayISO()){try{var _sg=settingsVorMus();_sg.umzugGeplant=opt;saveSettings(_sg)}catch(e){toast('Umzug nicht möglich.');return}toast('Umzug vorgemerkt.');closeDialog();try{admNav('fin','umzug',false)}catch(e){}stay();return}try{umzugDurchfuehren(opt);MUS_C.L=null}catch(e){toast('Umzug nicht möglich.');return}
     toast('Umzug gespeichert.');closeDialog();try{admNav('fin','umzug',false)}catch(e){}stay()})}
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="umzug-start"]');if(!b)return;if(!isAdmin()){toast('Nur das Admin-Gerät kann einen Umzug eintragen.');return}umzugAssistent()},false);
@@ -917,7 +917,7 @@ kostenZeilen=function(e){var out=kostenZeilenV239.apply(this,arguments);
   return out};
 var offenePunkteV239=offenePunkte;
 offenePunkte=function(a){var L=offenePunkteV239.apply(this,arguments);
-  try{if(a&&a.kv&&a.kv.antwort==='ausfuehrung'&&a.rechnung&&(a.rechnung.positionen||[]).length&&!reBezahlt(a.rechnung)){var k=kvTotals(a).total,r=totals(a.rechnung).total;
+  try{if(a&&a.kv&&a.kv.antwort==='ausfuehrung'&&a.rechnung&&(a.rechnung.positionen||[]).length&&!reBezahlt(a.rechnung)){var k=kvTotals(a).total,r=reGeld(a).total;
       if(k>0&&r>k+0.05)L.push(uiSatzText('Die Rechnung liegt CHF @ über dem Kostenvoranschlag (CHF @).',chf(r-k),chf(k)))}}catch(e){}
   return L};
 /* Satz «Vorauszahlung üblich» im Kostenvoranschlag nur noch bei Bestellungen (über 500), nicht bei Reparatur und Service */

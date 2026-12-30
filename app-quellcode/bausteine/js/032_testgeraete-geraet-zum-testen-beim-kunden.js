@@ -100,12 +100,12 @@ function anfEBasis(b){anfEUpdate(function(s,k){var v=anfVorschlag(k,b);s.basis=b
 function kvAnfPauschHTML(h){var pa=h?anfPausch(kundeOf(h)):null;
   return pa?'<div class="note gold" style="margin:12px 0 0">Anfahrt '+(pa.rest?'':'<b>'+esc(pa.ort)+'</b> ')+'(von '+esc(pa.basis)+' aus): Pauschale CHF '+chf(pa.chf)+'. <button type="button" class="btn sm" data-act="kv-anf-pausch">Pauschale übernehmen</button></div>':''}
 function kvAnfPausch(){var h=kvHost();if(!h)return;var pa=anfPausch(kundeOf(h));if(!pa)return;h.kv=h.kv||{};var ex=kvAnfahrtPos(h),p=ex||{kind:'anfahrt',edited:true};
-  p.text='Anfahrt '+(pa.rest?'':pa.ort+' ')+'(Pauschale, von '+pa.basis+' aus)';p.menge=1;p.einheit='Pauschal';p.preis=pa.chf;p.mw='leist';p.unbekannt=false;if(!ex){p.anfahrtMin=null;kvPos(h).push(p)}
+  p.text='Anfahrt '+(pa.rest?'':pa.ort+' ')+anfKlammer(pa.basis);p.menge=1;p.einheit='Pauschal';p.preis=pa.chf;p.mw='leist';p.unbekannt=false;if(!ex){p.anfahrtMin=null;kvPos(h).push(p)}
   touch(h);closeDialog();stay();toast('Anfahrt-Pauschale übernommen')}
 function anfBestZeile(a){if(!a||auftragArt(a)!=='bestellung'||!(a.bestellung&&a.bestellung.rows&&a.bestellung.rows.length))return [];
   if(einsaetzeOf(a).some(function(e){return e.type!=='WR'&&e.zeit&&(e.zeit.anfahrtMin>0||(e.zeit.anf&&!e.zeit.anf.keine))}))return [];
   var s=a.bestellung.anf;if(!s){var v=anfPausch(kundeOf(a),true);if(!v)return [];s={ort:v.ort,chf:v.chf,basis:v.basis,rest:v.rest,at:Date.now()};a.bestellung.anf=s;setTimeout(function(){try{touch(a)}catch(e){}},0)}
-  return s.keine?[]:[{key:'b:anfahrt',grp:'',text:'Anfahrt '+(s.rest?'':s.ort+' ')+'(Pauschale, von '+s.basis+' aus)',det:'',menge:1,einheit:'Pauschal',preis:+s.chf||0,unbekannt:false,mw:'leist'}]}
+  return s.keine?[]:[{key:'b:anfahrt',grp:'',text:'Anfahrt '+(s.rest?'':s.ort+' ')+anfKlammer(s.basis),det:'',menge:1,einheit:'Pauschal',preis:+s.chf||0,unbekannt:false,mw:'leist'}]}
 /* Admin: Preisliste je Ausgangsort */
 function anfOrteCardHTML(){var L=anfOrte(),bs=anfBasen(),ab=(S.anfAdm&&bs.indexOf(S.anfAdm)>=0)?S.anfAdm:anfStdBasis(),std=anfFirmBasis(),rows='',rest=null;
   L.forEach(function(x,i){if(anfBas(x)!==ab)return;if(x.rest){rest={x:x,i:i};return}

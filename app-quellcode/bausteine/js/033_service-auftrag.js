@@ -91,7 +91,7 @@ function sfAuto(e){
   var a=auftragOf(e),f=e.f||(e.f={}),ch=false,prev=saVorige(e),pf=(prev&&prev.f)||{};
   function set(key,val){if(f[key]===undefined&&val!=null&&val!==''&&val!==false){f[key]=val;ch=true}}
   SA_UEBERNEHMEN.forEach(function(key){if(pf[key]!==undefined&&pf[key]!=='')set(key,pf[key])});
-  if(a){set('sa_bearbeiter',(a.anfrage&&a.anfrage.von)||a.createdByName||userName());
+  if(a){set('sa_bearbeiter',(a.anfrage&&a.anfrage.von)||anzeigeName(a.createdBy,a.createdByName||userName())||userName());
     set('sa_annahme',isoOf((a.anfrage&&a.anfrage.at)||a.createdAt));
     var g=(a.geraete||[]).filter(function(x){return String(x.name||'').trim()});
     if(g.length){set('geraet_modell',g.map(function(x){return String(x.name).trim()}).join(', '));var sn=g.map(function(x){return String(x.sn||'').trim()}).filter(Boolean).join(', ');if(sn)set('geraet_serie',sn)}
@@ -260,7 +260,7 @@ document.addEventListener('click',function(ev){
       var frei=0;for(var i=1;i<=SA_N;i++){if(!String(f['sa_a'+i]||'').trim()){frei=i;break}}
       if(!frei){toast('Alle Zeilen sind belegt.');break}
       f['sa_a'+frei]=t;f['sa_a'+frei+'_x']=saBegonnen(e);if(frei>=saSichtbar(f))f.sa_n=Math.min(SA_N,frei+1);touch(e);sfSync(e);rr();break}
-    case 'sa-klein':{var kz=saKlein(e);if(kz)e.zusatz=(e.zusatz||[]).filter(function(z){return z!==kz});else{e.zusatz=e.zusatz||[];e.zusatz.push({text:'Kleinmaterial',preis:'',mw:'inkl',sa:'klein'})}touch(e);rr();break}
+    case 'sa-klein':{var kz=saKlein(e);if(kz)e.zusatz=(e.zusatz||[]).filter(function(z){return z!==kz});else{e.zusatz=e.zusatz||[];e.zusatz.push({text:'Kleinmaterial',preis:kleinPreis(),mw:'inkl',sa:'klein'})}touch(e);rr();break}
     case 'sa-fertig':case 'sa-folge':{var pre=act==='sa-fertig'?'sa_fertig_':'sa_folge_',v=b.dataset.v,on=f[pre+v]===true;f[pre+'ja']=false;f[pre+'nein']=false;if(!on)f[pre+v]=true;
       sfSchliesst(e);touch(e);rr();break}
     case 'sa-folge-neu':{if(sfFolgeNeu(e,true))rr();break}
@@ -500,52 +500,4 @@ renderLock=async function(){
   var alt=false;try{alt=await genAltDaten()}catch(e){console.warn(e)}
   if(alt){closeDialog();$('#app').innerHTML=lockShell(genScreenHTML());return}
   return renderLockV133.apply(this,arguments)};
-
-/* ---------- Benutzer: Vorname, Nachname, Kürzel ---------- */
-function kzRein(s){return String(s||'').toUpperCase().replace(/[^A-ZÄÖÜ0-9]/g,'').slice(0,4)}
-function nameTeile(n){var w=String(n||'').trim().split(/\s+/).filter(Boolean);return {vor:w.length>1?w.slice(0,-1).join(' '):(w[0]||''),nach:w.length>1?w[w.length-1]:''}}
-function kzAusName(n){var w=String(n||'').trim().split(/\s+/).filter(Boolean);if(!w.length)return '';if(w.length===1)return kzRein(w[0].slice(0,2));return kzRein(w[0].charAt(0)+w[w.length-1].charAt(0))}
-function userKz(u){if(!u||u.role==='admin')return '';return kzRein(u.kuerzel)||kzAusName((u.vorname||u.nachname)?((u.vorname||'')+' '+(u.nachname||'')):u.name)}
-function kzBelegt(kz,id){return benutzer().some(function(x){return x.id!==id&&!x.deleted&&userKz(x)===kz})}
-function kzVorschlag(vor,nach,id){var v=String(vor||'').trim(),n=String(nach||'').trim();if(!v&&!n)return '';
-  var c=[kzRein(v.charAt(0)+n.charAt(0)),kzRein(v.charAt(0)+n.slice(0,2)),kzRein(v.slice(0,2)+n.charAt(0)),kzRein(v.slice(0,2)+n.slice(0,2))];
-  for(var i=0;i<c.length;i++)if(c[i].length>=2&&!kzBelegt(c[i],id))return c[i];
-  for(var j=2;j<10;j++){var k=kzRein(c[0]+j);if(!kzBelegt(k,id))return k}return c[0]}
-function meKz(){var u=meRec();return u?userKz(u):(Auth.user&&Auth.user.role==='admin'?'':kzAusName(userName()))}
-function userIstAdmin(uid,name){var u=uid?rec(uid):null;return !!((u&&u.role==='admin')||/^u-admin-/.test(uid||'')||normLogin(name)==='admin')}
-function kzChipHTML(u){if(!u)return '';if(u.role==='admin')return '<i class="ucchip adm" title="Admin">'+I.shield+'</i>';var i=ucIndex(u.id),kz=userKz(u)||'?';
-  return '<i class="ucchip"'+(i>=0?' style="--ucl:'+UC_PAL[i][0]+';--ucd:'+UC_PAL[i][1]+'"':'')+'>'+esc(kz)+'</i>'}
-userDialog=function(u){var neu=!u;u=u||{};var t=(u.vorname||u.nachname)?{vor:u.vorname||'',nach:u.nachname||''}:nameTeile(u.name),kz=kzRein(u.kuerzel)||(neu?'':userKz(u));
-  openDialog('<h2>'+(neu?'Benutzer hinzufügen':'Benutzer bearbeiten')+'</h2><p>'+(neu?'Angemeldet wird mit Vor- und Nachnamen. Das Startpasswort gibst du der Person; sie muss es beim ersten Anmelden ändern. Der Wiederherstellungscode wird danach einmal angezeigt.':'Name, Kürzel, Absender-E-Mail und Sperre. Das Passwort ändert die Person selbst.')+'</p>'+
-    '<div class="grid">'+txtField('nuVor','Vorname',t.vor,'off','z. B. Anna')+txtField('nuNach','Nachname',t.nach,'off','z. B. Muster')+'</div>'+
-    '<div class="fld"><label class="lab" for="nuKz">Kürzel</label><input id="nuKz" value="'+esc(kz)+'" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" data-auto="'+(kz?'0':'1')+'" placeholder="z. B. AM"><span class="fhint">Kurzzeichen der Person, steht bei ihren Aufträgen.'+qh('Steht bei jedem Auftrag, den die Person erfasst. Entsteht aus Vor- und Nachname, lässt sich ändern. Jedes Kürzel gibt es nur einmal.')+'</span></div>'+
-    '<input type="hidden" id="nuName" value="'+esc(u.name||'')+'">'+
-    '<div class="fld"><span class="lab">Rolle</span><div class="seg">'+[['user','Benutzer'],['lehrling','Lehrling']].map(function(o){return '<button type="button" data-act="nu-role" data-v="'+o[0]+'" aria-pressed="'+((u.role||'user')===o[0])+'">'+o[1]+'</button>'}).join('')+'</div><span class="fhint">Lehrlinge haben weniger Rechte.'+qh('Lehrling: keine Rechnungen versenden, kein E-Mail-Bereich, keine Anrufe, Löschungen oder Einstellungen. Das Konto lässt sich auch mit dem Admin-Passwort öffnen.')+'</span></div>'+
-    '<div class="fld"><label class="lab" for="nuMail">Absender-E-Mail</label><input id="nuMail" type="email" inputmode="email" autocapitalize="off" value="'+esc(u.sendMail||'')+'"><span class="fhint">Die Geschäfts-E-Mail dieser Person.'+qh('Vom Geschäft für die Person bestimmte Adresse. Sie erscheint in den Kunden-E-Mails und als Antwort-Link in den PDFs.')+'</span></div>'+
-    (neu?pwField('nuPw','Startpasswort','new-password')+pwRulesHTML('nuRules'):'<button class="agree" type="button" data-act="nu-sperre" aria-pressed="'+!!u.disabled+'" id="nuSperre"><span class="box">'+I.check+'</span><span>Konto gesperrt<small>Die Person kann sich auf keinem Gerät mehr anmelden (gilt nach dem Abgleich).</small></span></button>')+
-    '<input type="hidden" id="nuRole" value="'+esc(u.role||'user')+'"><p class="err" id="nuErr" role="alert"></p><div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="nu-save" data-id="'+(u.id||'')+'">'+(neu?'Anlegen':'Speichern')+'</button></div>',{center:true});
-  if(neu&&!kz){var kf=$('#nuKz');if(kf)kf.value=''}};
-var userSaveV133=userSave;
-userSave=async function(id){var err=$('#nuErr');if(!$('#nuVor'))return userSaveV133.apply(this,arguments);
-  var vor=String($('#nuVor').value||'').trim().replace(/\s+/g,' '),nach=String($('#nuNach').value||'').trim().replace(/\s+/g,' '),kz=kzRein($('#nuKz').value);
-  if(!vor||!nach){err.textContent='Bitte Vor- und Nachnamen eintragen.';return}
-  var name=vor+' '+nach;
-  if(normLogin(vor)==='admin'||normLogin(name)==='admin'){err.textContent='„Admin“ ist reserviert.';return}
-  if(benutzer().some(function(x){return x.id!==id&&normLogin(x.name)===normLogin(name)})){err.textContent='Diesen Namen gibt es schon. Bitte unterscheidbar machen, z. B. mit zweitem Vornamen.';return}
-  if(!kz)kz=kzVorschlag(vor,nach,id);
-  if(kz.length<2){err.textContent='Das Kürzel braucht mindestens zwei Zeichen.';return}
-  if(kzBelegt(kz,id)){err.textContent='Das Kürzel «'+kz+'» hat schon jemand. Bitte ein anderes wählen.';return}
-  $('#nuName').value=name;var t0=Date.now();
-  await userSaveV133.apply(this,arguments);
-  var r=id?rec(id):benutzer().filter(function(x){return normLogin(x.name)===normLogin(name)&&(x.createdAt||0)>=t0-5000})[0];
-  if(!r||normLogin(r.name)!==normLogin(name))return;
-  r.vorname=vor;r.nachname=nach;r.kuerzel=kz;touch(r,{now:true});await usersToMeta();admUserListRender()};
-var profilHTMLV133=profilHTML;
-profilHTML=function(adm){var h=profilHTMLV133(adm),r=meRec();
-  if(adm)return h.replace('<div class="valbtn" style="cursor:default">','<div class="valbtn" style="cursor:default">'+kzChipHTML({role:'admin'}));
-  var kz=r?userKz(r):'';
-  return h.replace('<div class="valbtn" style="cursor:default">','<div class="valbtn" style="cursor:default">'+(r?kzChipHTML(r):'')).replace('<span class="fhint">Den Namen ändert der Admin.</span>','<span class="fhint">'+(kz?'Kürzel '+esc(kz)+'. ':'')+'Name und Kürzel ändert der Admin.</span>')};
-document.addEventListener('input',function(ev){var t=ev.target;if(!t||!t.id)return;
-  if(t.id==='nuKz'){var p=t.selectionStart,v=kzRein(t.value);if(v!==t.value){t.value=v;try{t.setSelectionRange(p,p)}catch(e){}}t.dataset.auto=v?'0':'1';return}
-  if(t.id==='nuVor'||t.id==='nuNach'){var k=$('#nuKz');if(!k||k.dataset.auto!=='1')return;var b=$('[data-act="nu-save"]');k.value=kzVorschlag(($('#nuVor')||{}).value,($('#nuNach')||{}).value,b&&b.dataset.id||null)}});
 

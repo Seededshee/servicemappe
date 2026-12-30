@@ -63,14 +63,14 @@ function orderRow(a,o){
 function dashData(){
   var now=Date.now(),t0=new Date();t0.setHours(0,0,0,0);var t1=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+1).getTime(),t2=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+2).getTime();
   var es=recs('einsatz').filter(function(e){var a=auftragOf(e);return a&&!a.archiviert&&e.status!=='erledigt'});
-  var verpasst=es.filter(function(e){var t=terminTs(e);return t&&t<now&&!laeuft(e)&&e.status==='geplant'}).sort(function(x,y){return terminTs(x)-terminTs(y)});
-  var heute=es.filter(function(e){var t=terminTs(e);return t&&t>=now&&t<t1}).sort(function(x,y){return terminTs(x)-terminTs(y)});
+  var tH0=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()).getTime();var verpasst=es.filter(function(e){var t=terminTs(e);return t&&t<tH0&&!laeuft(e)&&e.status==='geplant'}).sort(function(x,y){return terminTs(x)-terminTs(y)});
+  var heute=es.filter(function(e){var t=terminTs(e);return t&&t>=tH0&&t<t1&&(t>=now||(e.status==='geplant'&&!laeuft(e)))}).sort(function(x,y){return terminTs(x)-terminTs(y)});
   var morgen=es.filter(function(e){var t=terminTs(e);return t&&t>=t1&&t<t2}).sort(function(x,y){return terminTs(x)-terminTs(y)});
   var bald=es.filter(function(e){var t=terminTs(e);return t&&t>=t2}).sort(function(x,y){return terminTs(x)-terminTs(y)});
   var laufend=es.filter(function(e){return e.status==='laufend'});
   var offen=auftraege().filter(function(a){if(a.status==='abgeschlossen')return false;return !einsaetzeOf(a).some(function(e){return e.status!=='erledigt'})}).sort(function(x,y){return (y.updatedAt||0)-(x.updatedAt||0)});
   var rech=auftraege().filter(function(a){return a.status==='abgeschlossen'&&!reVersandt(a.rechnung)&&!reBezahlt(a.rechnung)&&!keineRechnung(a)}).sort(function(x,y){return (x.closedAt||0)-(y.closedAt||0)});
-  var zahlung=auftraege().filter(function(a){return a.rechnung&&reVersandt(a.rechnung)&&!reBezahlt(a.rechnung)});
+  var zahlung=auftraege().filter(function(a){return a.rechnung&&reVersandt(a.rechnung)&&!reBezahlt(a.rechnung)&&!reGleichBezahlt(a)});
   var ueberfaellig=zahlung.filter(function(a){return reUeberfaelligTage(a.rechnung)>0});
   var erledigt=recs('einsatz').filter(function(e){return e.status==='erledigt'&&auftragOf(e)}).sort(function(x,y){return (y.erledigtAt||0)-(x.erledigtAt||0)}).slice(0,6);
   return {verpasst:verpasst,heute:heute,morgen:morgen,bald:bald,laufend:laufend,offen:offen,rech:rech,zahlung:zahlung,ueberfaellig:ueberfaellig,erledigt:erledigt};
@@ -100,8 +100,8 @@ function dashHTML(){
     todo('Anfragen ohne Termin',d.offen.length,'data-go="alle" data-st="ohne"',false,'Termin planen oder Servicegang starten')+
     todo('Bestellungen offen',bo.length,'data-go="alle" data-st="bestoffen"',false,'Bestellen und Lieferung prüfen')+
     todo('Rechnungen verschicken',d.rech.length,'data-go="rech"',spaet>0,spaet?spaet+' davon seit mehr als '+st.tageBisRechnung+' Tagen fällig':'Abgeschlossene Aufträge')+
-    (function(){try{var L=d.zahlung.filter(function(a){return !(reUeberfaelligTage(a.rechnung)>0)}),sm=0;L.forEach(function(a){try{sm+=mitMuster(a,function(){return totals(a.rechnung).total})||0}catch(e){}});
-      return todo('Verschickt, Zahlung offen',L.length,'data-go="rech"',false,'<span class="notr">CHF '+chf(sm)+'</span>')}catch(e){return ''}})()+
+    (function(){try{var L=d.zahlung.filter(function(a){return !(reUeberfaelligTage(a.rechnung)>0)}),sm=0;L.forEach(function(a){try{sm+=reGeld(a).offen||0}catch(e){}});
+      return todo('Verschickt, Zahlung offen',L.length,'data-go="rech"',false,geldSummeHTML(L,function(a){return reGeld(a).offen}))}catch(e){return ''}})()+
     todo('Zahlungen überfällig',d.ueberfaellig.length,'data-go="rech"',true,'Mahnung prüfen')+rzHeute()+'</div></section>';
   R+=dsec('Kürzlich erledigt',d.erledigt.length,d.erledigt.slice(0,4).map(function(e){return orderRow(auftragOf(e),{e:e,pill:'<span class="pill ok">Erledigt '+esc(fmtStamp(e.erledigtAt).split(',')[0])+'</span>'})}).join(''),'','Noch nichts erledigt.');
   return '<div class="dash2"><div>'+L+'</div><div>'+R+'</div></div>';
@@ -112,12 +112,12 @@ function rechnungenHTML(){
   var h='<p class="lead" style="color:var(--ink-2);margin:0 0 16px">Welche Rechnungen noch verschickt werden müssen, auf welche die Zahlung noch aussteht und welche bezahlt sind. Ziel: spätestens '+st.tageBisRechnung+' Tage nach Auftragsabschluss verschicken. Antippen öffnet die Rechnung.</p>';
   var kvo=kvRechOffen();h+=dsec('Kostenvoranschlag ohne Antwort',kvo.length,lpListe('rkv',kvo,function(a){return orderRow(a,{act:'open-a',extra:'Die Antwort bestimmt die Gebühr auf der Rechnung',pill:'<span class="pill gold">KV-Antwort fehlt</span>'})}),'','Keine offenen Antworten.');
   h+=dsec('Noch nicht verschickt',d.rech.length,lpListe('rneu',d.rech,function(a){var age=rechnungAlterTage(a),t=totals(a.rechnung||{}),ex=a.rechnung&&a.rechnung.firstExportAt;
-    return orderRow(a,{act:'open-rech',cls:age>=st.tageBisRechnung?'red':'',extra:age<1?'heute abgeschlossen':'abgeschlossen vor '+age+(age===1?' Tag':' Tagen'),pill:'<span class="pill '+(age>=st.tageBisRechnung?'red':'')+'">'+(ex?'PDF erstellt':'Entwurf')+'</span>'+(kvOhneAntwort(a)?'<span class="pill gold">KV-Antwort fehlt</span>':'')+(a.rechnung&&a.rechnung.positionen?'<span class="pill">CHF '+chf(t.total)+'</span>':'')})}),'','Keine Rechnung wartet auf den Versand.');
+    return orderRow(a,{act:'open-rech',cls:age>=st.tageBisRechnung?'red':'',extra:age<1?'heute abgeschlossen':'abgeschlossen vor '+age+(age===1?' Tag':' Tagen'),pill:'<span class="pill '+(age>=st.tageBisRechnung?'red':'')+'">'+(ex?'PDF erstellt':'Entwurf')+'</span>'+(kvOhneAntwort(a)?'<span class="pill gold">KV-Antwort fehlt</span>':'')+(a.rechnung&&a.rechnung.positionen?'<span class="pill">CHF '+chf(reGeld(a).total)+'</span>':'')})}),'','Keine Rechnung wartet auf den Versand.');
   var off=d.zahlung.slice().sort(function(x,y){return reFaelligISO(x.rechnung,st)<reFaelligISO(y.rechnung,st)?-1:1});
   h+=dsec('Verschickt, Zahlung offen',off.length,lpListe('roff',off,function(a){var re=a.rechnung,ue=reUeberfaelligTage(re,st);
-    return orderRow(a,{act:'open-rech',cls:ue?'red':'',extra:ue?'seit '+ue+(ue===1?' Tag':' Tagen')+' überfällig':'zahlbar bis '+fmtDate(reFaelligISO(re,st)),pill:rePill(re,st)+'<span class="pill">CHF '+chf(totals(re).total)+'</span>'})}),'','Keine offenen Zahlungen.');
+    return orderRow(a,{act:'open-rech',cls:ue?'red':'',extra:ue?'seit '+ue+(ue===1?' Tag':' Tagen')+' überfällig':'zahlbar bis '+fmtDate(reFaelligISO(re,st)),pill:rePill(re,st)+reOffenPill(a)})}),'','Keine offenen Zahlungen.');
   var bez=auftraege().filter(function(a){return reBezahlt(a.rechnung)}).sort(function(x,y){return (y.rechnung.bezahltAt||0)-(x.rechnung.bezahltAt||0)}).slice(0,10);
-  h+=dsec('Zuletzt bezahlt',bez.length,bez.map(function(a){return orderRow(a,{act:'open-rech',pill:rePill(a.rechnung,st)+'<span class="pill ok">CHF '+chf(totals(a.rechnung).total)+'</span>'})}).join(''),'','Noch keine Rechnung als bezahlt markiert.');
+  h+=dsec('Zuletzt bezahlt',bez.length,bez.map(function(a){return orderRow(a,{act:'open-rech',pill:rePill(a.rechnung,st)+'<span class="pill ok">CHF '+chf(reGeld(a).total)+'</span>'})}).join(''),'','Noch keine Rechnung als bezahlt markiert.');
   return h;
 }
 /* Offene Erste Übersichten (noch nicht in einen Auftrag umgewandelt). Erscheinen übergreifend unter Aufträge: in der Liste unabhängig von Filtern und in der Suche */
@@ -386,7 +386,7 @@ async function docRefreshEntry(x,inPopup){
 function verlaufListe(a){
   var L=[];function info(at,t,g,o){if(!at)return;var x={at:at,kind:'info',text:t,g:g||'',art:(o&&o.art)||'Status'};if(o&&o.eid)x.eid=o.eid;if(o&&o.re)x.re=1;L.push(x)}   /* ab 1.30: jeder Eintrag nennt seine Art; Servicegang und Rechnung lassen sich öffnen */
   info(a.createdAt,'Auftrag angelegt');
-  if(a.anfrage&&a.anfrage.at)info(a.anfrage.at,'Kundenanfrage aufgenommen · '+anfQuelle(a)+(a.anfrage.von?' · '+a.anfrage.von:''),'',{art:'Anfrage'});
+  if(a.anfrage&&a.anfrage.at)info(a.anfrage.at,'Kundenanfrage aufgenommen · '+anfQuelle(a)+(a.anfrage.von?' · '+anzeigeName(null,a.anfrage.von):''),'',{art:'Anfrage'});
   vgFuer(a).forEach(function(v){info(v.createdAt,vgTypLabel(v.typ,v.kanal)+' · '+(VG_KANAL[v.kanal]||'Telefon')+(v.text?': '+String(v.text).replace(/\s+/g,' ').slice(0,60):''),'',{art:'Kontakt'})});
   einsaetzeOf(a).forEach(function(e){var n=''+egBez(e)+(typName(e.type)===egBez(e)?'':' · '+typName(e.type)),o={art:'Servicegang',eid:e.id};
     info(e.createdAt,n+(e.termin&&e.termin.datum?' · geplant für '+terminLabel(e):' · begonnen'),'',o);

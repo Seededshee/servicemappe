@@ -1,4 +1,4 @@
-DAVID’S APP 2.39.0 – LIES MICH ZUERST
+DAVID’S APP 2.40.0 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -24,6 +24,32 @@ Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.40.0: EIN BETRAG, EINE RECHENSTELLE
+- Was noch offen ist, steht ueberall gleich: Heute, Listen,
+  Karten, Brief, E-Mail, Zahlteil und Bank-Zuordnung nennen
+  denselben Betrag, auch nach Anzahlung, Vorauszahlung oder
+  Teilrechnung.
+- Die Vorauszahlung bleibt, wie vereinbart, auch wenn der
+  Auftrag spaeter waechst.
+- Verschickte Rechnungen aendern sich nicht mehr, wenn die
+  Firma ihren MWST-Satz aendert.
+- Die Rechnung laesst sich nachrechnen: Jede Zeile zeigt den
+  Preis, wie er eingegeben wurde. Zwischensumme, Rabatt, MWST
+  und Rundung ergeben genau das Total.
+- Getrennte Rechnung (Arbeit / Material): ueberall die Summe
+  der zwei Teile, auch bei Storno und Gutschrift.
+- Umzug mit neuer Waehrung: Jede Zeile zeigt ihre Waehrung.
+  Summen stehen je Waehrung einzeln. Unter Admin > Bilanz &
+  Firma > Umsatz & Steuern waehlt man das Muster.
+- Lieferung "Wir bringen sie mit" fuer Bestellungen mit
+  Montage. Kleinmaterial mit festem Preis (Einstellungen >
+  Preise).
+- Zeiterfassung: Der laufende Tag zaehlt erst mit dem
+  Feierabend (bisher den ganzen Tag ein Minus). Wer nie
+  stempelt, hat kein Minus mehr.
+- Quittung im Laden mit Ladenpreisen.
+- Einfach darueber installieren, die Daten bleiben.
 
 NEU IN 2.39.0: IM ALLTAG DURCHGESPIELT
 - Eine Rechnung: Arbeit und Material stehen auf einer

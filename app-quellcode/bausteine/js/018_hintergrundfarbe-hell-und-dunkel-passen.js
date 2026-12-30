@@ -48,7 +48,7 @@ async function exportCsv(){
   var list=recs('auftrag');if(!list.length){toast('Keine Aufträge');return}
   var lines=[['Auftrags-Nr.','Art','Status','Anrede','Vorname','Nachname','Firma','Kunden-Nr.','Adresse','Handy','Festnetz','E-Mail','Servicegänge','Nächster Termin','Abgeschlossen','Rechnung CHF','Rechnung verschickt','Mahnstufe','Bezahlt am'].map(function(x){return inS(x)})];
   list.forEach(function(a){var k=kundeOf(a)||{},nt=nextTermin(a),re=a.rechnung;
-    lines.push([a.nr,inS(ART[auftragArt(a)]),inS(STATUS_LABEL[auftragStatus(a)]),inS(k.anrede||''),k.vorname,k.nachname,k.firma,k.kundenNr,kAddr(k),k.mobil,k.festnetz,k.email,einsaetzeOf(a).length,nt?terminLabel(nt):'',a.closedAt?fmtStamp(a.closedAt):'',re&&re.positionen?chf(totals(re).total):'',
+    lines.push([a.nr,inS(ART[auftragArt(a)]),inS(STATUS_LABEL[auftragStatus(a)]),inS(k.anrede||''),k.vorname,k.nachname,k.firma,k.kundenNr,kAddr(k),k.mobil,k.festnetz,k.email,einsaetzeOf(a).length,nt?terminLabel(nt):'',a.closedAt?fmtStamp(a.closedAt):'',re&&re.positionen?chf(reGeld(a).total):'',
       reVersandt(re)?reVersandt(re)+'×':'',re&&reStufe(re)?inS(STUFE_LABEL[reStufe(re)]):'',reBezahlt(re)?fmtDate(re.bezahltAm||isoOf(re.bezahltAt)):''])});
   var csv='\ufeff'+lines.map(function(r){return r.map(function(v){v=String(v==null?'':v);if(/^[=@]|^[+\-][A-Za-z(@=]/.test(v))v="'"+v;return /[;"\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')}).join('\r\n');
   await saveFile(fnJoin('AUF',fnD())+'.csv',csv,'text/csv');
@@ -306,7 +306,7 @@ var MW_OPTS=[['exkl','Gerät/Material exkl. MWST'],['inkl','Gerät/Material inkl
 var MW_SHORT={exkl:'exkl. MWST',inkl:'inkl. MWST',leist:'Leistung inkl. MWST'};
 var LEIST_NOTE='Leistungen wie Arbeitsaufwand, Anfahrt, Versand und Pauschalen verstehen sich inkl. MWST.';
 var LEIST_NOTE_EN='Services such as labour, travel, shipping and flat rates are stated including VAT.';
-var MWST_ERKL='So wird gerechnet: Geräte und Material erscheinen netto; ob ihr Preis inkl. oder exkl. MWST erfasst ist, wählst du pro Position. Leistungen wie Arbeitsaufwand, Anfahrt, Versand und Pauschalen sind Endpreise inkl. MWST und stehen so in der Aufstellung. Am Schluss weist das Dokument die gesamte enthaltene MWST aus.';
+var MWST_ERKL='So wird gerechnet: Jede Zeile zeigt den Preis, wie er eingegeben ist; ob er inkl. oder exkl. MWST gilt, wählst du pro Position. Leistungen wie Arbeitsaufwand, Anfahrt, Versand und Pauschalen sind Endpreise inkl. MWST und stehen so in der Aufstellung. Am Schluss weist das Dokument die gesamte enthaltene MWST aus.';
 function mwLeg(){return settings().preiseInkl?'inkl':'exkl'}
 function mwOf(p){return p&&MW_SHORT[p.mw]?p.mw:mwLeg()}
 function mwRate(){var r=+settings().mwst;return isFinite(r)?r:0}
