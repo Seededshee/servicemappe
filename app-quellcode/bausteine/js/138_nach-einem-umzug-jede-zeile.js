@@ -73,17 +73,30 @@ kennzahlen=function(){var o=kennzahlenV240.apply(this,arguments);
 /* Solange auf «Umsatz & Steuern» ein früheres Muster gewählt ist, gelten dort seine Firmenangaben */
 var musSichtV240=musSicht;
 musSicht=function(){var id=musSichtV240.apply(this,arguments);if(id)return id;
-  try{if(SICHT.key&&typeof S==='object'&&S&&S.view==='home'&&S.tab==='admin'&&S.admSub==='finanzen'){var x=sichtAkt();return x&&x.m?x.m.id:null}}catch(e){}
+  try{if(SICHT.key&&typeof S==='object'&&S&&S.view==='home'&&S.tab==='admin'&&sichtSeite()){var x=sichtAkt();return x&&x.m?x.m.id:null}}catch(e){}
   return null};
+/* Die Sicht gilt auf zwei Seiten: «Umsatz & Steuern» und «Auswertung». Beide zählen über alle Aufträge zusammen. */
+function sichtSeite(){try{return typeof S==='object'&&!!S&&(S.admSub==='finanzen'||S.admSub==='auswertung')}catch(e){return false}}
+function sichtSchalterHTML(){var L=sichtListe(),akt=sichtAkt();
+  return '<div class="card" id="sichtCard" style="grid-column:1/-1"><div class="seg nocur" role="group">'+L.map(function(x){var s=x.m?x.m.s:settingsVorMus();
+      return '<button type="button" data-act="sicht" data-v="'+esc(x.key)+'" aria-pressed="'+(x.key===akt.key)+'"><span class="notr">'+esc(((s.firma||'')+' · '+(s.waehrung||lsGet('davidsapp.waehrung')||'CHF')).replace(/^ · /,''))+'</span></button>'}).join('')+'</div>'+
+    '<p class="hint" style="margin:8px 0 0">Jedes Muster hat seine eigene Abrechnung. Beträge in verschiedenen Währungen zählt die App nie zusammen.</p></div>'}
 var adminHTMLV240=adminHTML;
-adminHTML=function(){try{if(!(typeof S==='object'&&S&&S.admSub==='finanzen'))SICHT.key=null}catch(e){}
+adminHTML=function(){try{if(!sichtSeite())SICHT.key=null}catch(e){}
   var h=adminHTMLV240.apply(this,arguments);
-  try{if(S.admSub==='finanzen'&&sichtNoetig()){var L=sichtListe(),akt=sichtAkt(),mm=/<div[^>]*class="card"[^>]*><h2>Umsatz und Übersicht<\/h2>/.exec(h),i=mm?mm.index:-1;
-    if(i>=0){var sw='<div class="card" id="sichtCard" style="grid-column:1/-1"><div class="seg nocur" role="group">'+L.map(function(x){var s=x.m?x.m.s:settingsVorMus();
-        return '<button type="button" data-act="sicht" data-v="'+esc(x.key)+'" aria-pressed="'+(x.key===akt.key)+'"><span class="notr">'+esc(((s.firma||'')+' · '+(s.waehrung||lsGet('davidsapp.waehrung')||'CHF')).replace(/^ · /,''))+'</span></button>'}).join('')+'</div>'+
-        '<p class="hint" style="margin:8px 0 0">Jedes Muster hat seine eigene Abrechnung. Beträge in verschiedenen Währungen zählt die App nie zusammen.</p></div>';
-      h=h.slice(0,i)+sw+h.slice(i)}}}catch(e){console.warn(e)}
+  try{if(sichtSeite()&&sichtNoetig()){var mm=(S.admSub==='finanzen'?/<div[^>]*class="card"[^>]*><h2>Umsatz und Übersicht<\/h2>/:/<div[^>]*class="card[^"]*"[^>]*><h2>Auswertung<\/h2>/).exec(h),i=mm?mm.index:-1;
+    if(i>=0)h=h.slice(0,i)+sichtSchalterHTML()+h.slice(i)}}catch(e){console.warn(e)}
   return h};
+/* Auswertung: Nach einem Umzug mit neuer Währung zählte sie Franken und Euro in dieselbe Säule. Jetzt zählt sie die Aufträge der gewählten Sicht.
+   Umsatz netto heisst überall dasselbe: Total der Rechnung minus MWST, wie in «Umsatz & Steuern» und in der Buchhaltung. Bisher nahm die Auswertung
+   den Betrag vor der 5-Rappen-Rundung und lag je Rechnung bis 4 Rappen daneben; bei getrennter Rechnung zählt die Summe der zwei Teile. */
+if(typeof awDaten==='function')awDaten=inSicht(awDaten);
+if(typeof awUmsatz==='function'){var awUmsatzV240=awUmsatz;
+  awUmsatz=function(a){try{
+      if(a&&a.art==='verkauf'){var t=vkTotals(a);if(t&&t.total!=null&&t.mwstTotal!=null)return r2(t.total-t.mwstTotal)}
+      else if(a&&a.rechnung&&Array.isArray(a.rechnung.positionen)&&a.rechnung.positionen.length){var s=reSummen(a);return r2(s.total-s.mwst)}
+    }catch(e){}
+    return awUmsatzV240.apply(this,arguments)}}
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="sicht"]');if(!b)return;
   SICHT.key=b.getAttribute('data-v')||null;try{MUS_V.t=0;MUS_V.k='';CURC.v=null;ZSC.v=null;W_FD={}}catch(e){}
   try{if(typeof stay==='function')stay();else render()}catch(e){try{render()}catch(e2){}}},false);

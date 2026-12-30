@@ -139,7 +139,7 @@ Alle Dateien in `js/` ergeben hintereinander das Programm. Die Reihenfolge zähl
 - **`135_betraege-eintippen.js`** (4 KB): Beträge eintippen
 - **`136_nacharbeiten-aus-der-fehlersuche.js`** (11 KB): Nacharbeiten aus der Fehlersuche · Kleine Helfer · Zeiterfassung: Der Admin erfasst hier auch seine eigene Zeit · Kopf des Auftrags: Ist es eng, verschwindet zuerst die Abrechnung, dann die Art. Der Status bleibt lesbar · Doppelt getippt · Der Cursor bleibt, wo jemand tippt · Mahnung: Die Sätze nennen nur, was wirklich verrechnet wird
 - **`137_mahn234.js`** (20 KB): mahn234
-- **`138_nach-einem-umzug-jede-zeile.js`** (9 KB): Nach einem Umzug – jede Zeile in ihrer Währung, Summen nie gemischt
+- **`138_nach-einem-umzug-jede-zeile.js`** (10 KB): Nach einem Umzug – jede Zeile in ihrer Währung, Summen nie gemischt
 - **`139_funde-aus-dem-alltagstest-runde-2.js`** (8 KB): Funde aus dem Alltagstest, Runde 2 (was kein Geld ist)
 - **`140_zusammengesetzte-saetze-uebersetzen.js`** (9 KB): Zusammengesetzte Sätze übersetzen
 - **`141_uebersetzung-der-oberflaeche.js`** (38 KB): Übersetzung der Oberfläche

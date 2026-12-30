@@ -1299,6 +1299,13 @@ async def umzug(neu):
       go('auftrag',{id:a2.id,asec:'rech'});await new Promise(function(r){setTimeout(r,1900)});
       var seite=document.querySelector('.main').innerText.replace(/\s+/g,' ');R.seiteAlt=[/Total CHF 390\.00/.test(seite),/Noch offen CHF 290\.00/.test(seite),/EUR/.test(seite.replace(/Test GmbH/g,''))];
       var ml=rechnungMailText(rec(a2.id),0);R.mailAlt=[/CHF 390\.00/.test(ml),/CHF 290\.00/.test(ml)];
+      /* Auswertung: je Sicht, nie Franken und Euro in einer Säule */
+      try{recs('auftrag').forEach(function(a){if(!a.closedAt){a.closedAt=a.createdAt||Date.now();touch(a,{now:true})}});
+        S.view='home';S.tab='admin';S.admSub='auswertung';SICHT.key=null;render();await new Promise(function(r){setTimeout(r,500)});
+        function awS(){var it=awDaten().items;return [it.length,r2(it.reduce(function(q,x){return q+x.um},0))]}
+        function awT(){var e=document.querySelector('.main .viz-root')||document.querySelector('.main');return ((e?e.innerText:'').match(/(EUR|CHF)\s?[\d'.,]+/g)||[]).slice(0,1).join('')}
+        var kw=[].slice.call(document.querySelectorAll('[data-act="sicht"]'));R.aw=[kw.length,awS(),awT(),recs('auftrag').filter(function(a){return a.closedAt&&a.status==='abgeschlossen'}).length];
+        if(kw[1]){kw[1].click();await new Promise(function(r){setTimeout(r,600)});R.aw.push(awS());R.aw.push(awT())}}catch(e){R.aw=['ERR '+e.message]}
       navTo('dash');await Local.flushAll();return R}""")
     soll(z['w0'] is None, 'Ausgangslage wie bei den meisten Firmen: Die Währung steht nicht in den Firmenangaben (kommt vom Gerät)')
     soll(z['muster'] == ['CHF', 'CH', 8.1] and z['heute'] == ['EUR', 'DE', 19, 'EUR'], 'Der Umzug schreibt Währung und Land ins alte Muster und in die neuen Angaben %s %s' % (z['muster'], z['heute']))
@@ -1317,6 +1324,7 @@ async def umzug(neu):
     soll('EUR 238,00' in z['finHeute'].replace('\u00a0', ' ') and 'CHF 540.35' in z['finAlt'].replace('\u00a0', ' ') and 'CHF 829.35' in z['finAlt'].replace('\u00a0', ' ') and 'EUR' not in z['finAlt'],
          'Früheres Muster gewählt: Die Karte zeigt die Franken-Zahlen (verrechnet 829.35, offen 540.35)')
     soll(z['ctxAlt'] == 'CHF/CH/8.1' and z['stAlt'] == z['vor']['st'] and abs(z['kzAlt'] - 540.35) < 0.005 and z['methAus'], 'Die MWST-Zahlen des früheren Musters sind dieselben wie vor dem Umzug %s' % z['stAlt'])
+    aw = z.get('aw') or []; soll(len(aw) == 6 and aw[0] == 2 and aw[1] == [2, 400] and 'EUR' in aw[2] and aw[4][0] == 3 and abs(aw[4][1] - z['vor']['st'][1]) < 0.005 and 'CHF' in aw[5] and aw[1][0] + aw[4][0] == aw[3], 'Auswertung nach dem Umzug: je Sicht, nie Franken und Euro in einer Säule (bisher «EUR» über alles); Umsatz netto wie in «Umsatz & Steuern» %s' % aw[:6])
     soll(z['ctxDanach'] == 'EUR/DE/19' and abs(z['kzDanach'] - 238) < 0.005, 'Nach dem Verlassen der Seite gilt wieder das Muster von heute')
     soll(z['seiteAlt'] == [True, True, False] and z['mailAlt'] == [True, True], 'Alter Auftrag geöffnet: Seite, Brief und E-Mail in Franken %s %s' % (z['seiteAlt'], z['mailAlt']))
     soll(not g.fehler, 'keine Programmfehler %s' % g.fehler[:2])
