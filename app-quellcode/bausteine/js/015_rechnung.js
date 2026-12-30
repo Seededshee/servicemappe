@@ -253,7 +253,7 @@ function makeDoc(a,typ,e,opt){
   else if(typ==='teilrechnung'){var ti=opt.teilIndex||0,tr=teilrechnungen(a)[ti]||{},st2=settings(),tn=trNum(a,ti),base2=((a.rechnung&&a.rechnung.nr)||ensureRechnung(a).nr||'').replace(/-K\d+$/,'');
     var tre={nr:base2+'-T'+tn,datum:tr.datum||todayISO(),betreff:(aLang(a)==='en'?'Partial invoice ':t_('Teilrechnung '))+tn+(a.nr?' · '+(aLang(a)==='en'?'Order ':t_('Auftrag '))+a.nr:''),positionen:[{text:(aLang(a)==='en'?'Partial invoice ':t_('Teilrechnung '))+tn+(tr.grund?' — '+tr.grund:''),menge:1,einheit:'',preis:+tr.betrag||0,mw:'inkl'}],rabatt:0,bemerkung:(aLang(a)==='en'?'Fixed partial invoice.':t_('Feste Teilrechnung.'))+(tr.grund?' '+tr.grund:'')};
     var tt2=totals(tre);d.title='Teilrechnung '+tn+' · '+tre.nr;d.stufe=0;
-    d.snap={lang:aLang(a),kunde:clone(k),auftrag:{nr:a.nr,geraete:geraetePaarText(a)},rechnung:tre,settings:st2,mail:replyMail(),totals:tt2,stufe:0,brief:briefDaten(a,tre,tt2,st2),qr:qrDaten(a,tre,tt2,st2,k,aLang(a))}}
+    d.snap={lang:aLang(a),kunde:clone(k),auftrag:{nr:a.nr,geraete:geraetePaarText(a),wort:geraeteWort(a)},rechnung:tre,settings:st2,mail:replyMail(),totals:tt2,stufe:0,brief:briefDaten(a,tre,tt2,st2),qr:qrDaten(a,tre,tt2,st2,k,aLang(a))}}
   else if(typ==='telefon'){var nt=nextTermin(a);d.title='Kundenanfrage';d.snap={kunde:clone(k),auftrag:{nr:a.nr,art:a.art,anfrage:clone(a.anfrage),notiz:a.notiz,notizen:notizenListe(a).map(function(n){return {at:n.at||0,by:n.by||'',text:n.text||''}}).concat(notizAlt(a)?[{at:0,by:'',text:notizAlt(a)}]:[])},termin:nt?terminLabel(nt):'',
     frueher:k?auftraegeOf(k).filter(function(x){return x.id!==a.id}).slice(0,3).map(function(x){return (x.nr||'Ohne Nr.')+': '+lastWork(x).replace(/&[^;]+;/g,'')}):[]}}
   else if(typ==='kv'||typ==='eu'){var eu=typ==='eu';d.title=eu?'Erste Übersicht':'Kostenvoranschlag'+(a.nr?' '+a.nr:'');kvPos(a);d.snap={mode:eu?'eu':'kv',gebuehr:eu?0:kvGebuehrFuer(a),lang:aLang(a),kunde:clone(k),auftrag:{nr:eu?'':a.nr},art:eu?(a.art||'reparatur'):auftragArt(a),kv:clone(a.kv||{}),geraet:geraeteText(a),leist:leistContext(a),settings:settings(),mail:replyMail(),signer:userName()&&!isAdmin()?userName():settings().unterzeichner,datum:todayISO(),zeilen:kvEntfaellt(a)?[]:kvAlle(a),fall:kvFall(a)}}
@@ -261,7 +261,7 @@ function makeDoc(a,typ,e,opt){
     if(stf){re.mahnAt=re.mahnAt||{};var schon=(re.versandLog||[]).some(function(x){return (x.stufe||0)===stf&&x.at>=(re.mahnAt[stf]||0)});if(!re.mahnAt[stf]||!schon)re.mahnAt[stf]=now}
     d.title=(stf?STUFE_LABEL[stf]+' · Rechnung '+reNrMitKennung(re):'Rechnung '+reNrListe(a,re).join(' + '));   /* 1.71: wie auf dem Dokument */
     var reC=clone(re);reC._abzugTotal=r2((+reC.anzahlung||0)+teilSumme(a));reC.nr=reNrMitKennung(re);   /* 1.70: Inhalt hinten */
-    d.snap={lang:aLang(a),kunde:clone(k),auftrag:{nr:a.nr,geraete:geraetePaarText(a)},rechnung:reC,teilrechnungen:clone(teilrechnungen(a)),settings:st,mail:replyMail(),totals:tt,stufe:stf,brief:stf?mahnDaten(a,re,tt,st,stf):briefDaten(a,re,tt,st),qr:qrDaten(a,reC,tt,st,k,aLang(a))}}
+    d.snap={lang:aLang(a),kunde:clone(k),auftrag:{nr:a.nr,geraete:geraetePaarText(a),wort:geraeteWort(a)},rechnung:reC,teilrechnungen:clone(teilrechnungen(a)),settings:st,mail:replyMail(),totals:tt,stufe:stf,brief:stf?mahnDaten(a,re,tt,st,stf):briefDaten(a,re,tt,st),qr:qrDaten(a,reC,tt,st,k,aLang(a))}}
   else if(typ==='auftragsinfos'){d.title='Auftragsinfos'+(e?' · '+egBez(e):'');d.snap={sections:collectInfo(e),nr:a.nr||'',lauf:e?e.lauf:'',datum:todayISO()}}
   d.srcAt=docSourceAt(a,d)+1;
   return d;
@@ -348,6 +348,6 @@ function nfKunde(){
 function renderKres(q){
   var el=$('#kres');if(!el)return;q=q.trim().toLowerCase();
   if(!q){el.innerHTML='';return}
-  var list=recs('kunde').filter(function(k){var t=[kName(k),k.firma,kTelText(k),kTelDigits(k),kAddr(k),k.email,k.kundenNr].join(' ').toLowerCase();return q.split(/\s+/).every(function(w){return suchHat(t,w)||(digits(w).length>=4&&kTelDigits(k).indexOf(digits(w))>=0)})}).slice(0,8);
+  var list=recs('kunde').filter(function(k){var t=[kName(k),k.firma,kTelText(k),kTelDigits(k),kAddr(k),mailsText(k),k.kundenNr].join(' ').toLowerCase();return q.split(/\s+/).every(function(w){return suchHat(t,w)||(digits(w).length>=4&&kTelDigits(k).indexOf(digits(w))>=0)})}).slice(0,8);
   el.innerHTML=list.length?list.map(function(k){return '<button class="pickrow" data-act="nf-pick" data-id="'+k.id+'"><b>'+esc(kName(k))+(k.kundenNr?' · Kunden-Nr. '+esc(k.kundenNr):'')+'</b><span>'+esc(kAddr(k))+(kTel1(k)?' · '+esc(kTelText(k)):'')+'</span></button>'}).join(''):'<div class="emptyline">Kein Kunde gefunden. Unten neu erfassen.</div>';
 }

@@ -12,7 +12,7 @@ function dlKatStd(){try{var l=uiL(),r=l?uiText('Dienstleistungen',l):null;return
 function dlZeileHTML(it){var eh=dlEinheit(it),o=DL_EH.slice();if(!o.some(function(x){return x[0]===eh}))o.push([eh,eh]);
   return '<div class="hint ekline"><i class="dltag">Dienstleistung</i><span>Einheit</span><select data-kat="'+esc(it.id)+'" data-kf="einheit" aria-label="Einheit">'+
     o.map(function(x){return '<option value="'+esc(x[0])+'"'+(x[0]===eh?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')+'</select></div>'}
-function dlNeuHTML(){return '<div class="card" id="dlNeu"><h2>Neue Dienstleistung</h2><p class="hint" style="margin:0 0 10px">Preis pro Einheit, inkl. MWST. In Offerten und Rechnungen zählt sie als Dienstleistung.</p><div class="grid">'+
+function dlNeuHTML(){if(!isAdmin()||katLokalAn())return '';return '<div class="card" id="dlNeu"><h2>Neue Dienstleistung</h2><p class="hint" style="margin:0 0 10px">Preis pro Einheit, inkl. MWST. In Offerten und Rechnungen zählt sie als Dienstleistung.</p><div class="grid">'+
   '<label class="fld wide"><span class="lab">Bezeichnung</span><input id="dlNeuName" placeholder="z. B. Beratung vor Ort"></label>'+
   '<label class="fld"><span class="lab">Preis CHF inkl. MWST</span><input id="dlNeuPreis" inputmode="decimal" placeholder="leer = Preis offen"></label>'+
   '<label class="fld"><span class="lab">Einheit</span><select id="dlNeuEh">'+DL_EH.map(function(x){return '<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>'}).join('')+'</select></label>'+
@@ -94,7 +94,7 @@ document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closes
   if(act==='kat-all'&&S.kk==='__dl'){S.kk='alle';return}
   if(act==='dl-all'){ev.preventDefault();ev.stopPropagation();try{clearTimeout(KAT_T)}catch(e){}S.kall=true;S.kq='';S.kk='__dl';var q=$('#katPq');if(q)q.value='';
     $$('[data-act="katp-kat"]').forEach(function(y){y.setAttribute('aria-pressed','false')});var t=$('#katTab');if(t){t.innerHTML=katTableHTML();try{uiApply(t)}catch(e){}}return}
-  if(act==='dl-add'){ev.preventDefault();ev.stopPropagation();var nn=String(($('#dlNeuName')||{}).value||'').trim();if(!nn){toast('Bitte eine Bezeichnung eintragen.');return}
+  if(act==='dl-add'){ev.preventDefault();ev.stopPropagation();if(!katDarfNeu())return;var nn=String(($('#dlNeuName')||{}).value||'').trim();if(!nn){toast('Bitte eine Bezeichnung eintragen.');return}
     var pr=String(($('#dlNeuPreis')||{}).value||'').trim(),it={id:'u'+Date.now().toString(36),art:'dienst',kat:String(($('#dlNeuKat')||{}).value||'').trim()||dlKatStd(),name:nn,
       artnr:String(($('#dlNeuArt')||{}).value||'').trim(),preis:pr?num(pr):null,einheit:($('#dlNeuEh')||{}).value||'h',q:'eigen'};
     var an=artAssign('katalog',it);saveKatalog(clone(katalog()).concat([it]));if(an)artRaise('katalog',an);S.kk='__dl';S.kall=true;S.kq='';katalogEditor();toast(nn+' hinzugefügt');return}

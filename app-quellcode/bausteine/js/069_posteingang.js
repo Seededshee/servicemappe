@@ -124,8 +124,8 @@ function peZuordnen(m){var ids=[m.irt].concat(m.refs||[]).filter(Boolean);
   if(ids.length){var q=recs('mailout').filter(function(o){return o.msgid&&ids.indexOf(o.msgid)>=0})[0]||recs('mailin').filter(function(o){return o.id!==m.id&&o.msgid&&ids.indexOf(o.msgid)>=0&&(o.kundeId||o.auftragId)})[0];
     if(q){if(q.kundeId)m.kundeId=q.kundeId;if(q.auftragId&&rec(q.auftragId))m.auftragId=q.auftragId}}
   var a=String((m.von&&m.von.a)||'').toLowerCase();
-  if(!m.kundeId&&a){var K=recs('kunde').filter(function(k){return String(k.email||'').toLowerCase()===a});if(K.length===1)m.kundeId=K[0].id;
-    if(!K.length){var C=recs('kontakt').filter(function(c){return String(c.email||'').toLowerCase()===a});if(C.length===1)m.kontaktId=C[0].id}}
+  if(!m.kundeId&&a){var K=recs('kunde').filter(function(k){return hatMail(k,a)});if(K.length===1)m.kundeId=K[0].id;
+    if(!K.length){var C=recs('kontakt').filter(function(c){return hatMail(c,a)});if(C.length===1)m.kontaktId=C[0].id}}
   if(!m.auftragId&&m.betreff){var A=recs('auftrag').filter(function(x){return x.nr&&String(x.nr).length>=4&&(!m.kundeId||x.kundeId===m.kundeId)&&new RegExp('(^|[^0-9A-Za-z])'+String(x.nr).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^0-9A-Za-z])').test(m.betreff)});
     if(A.length===1){m.auftragId=A[0].id;if(!m.kundeId&&A[0].kundeId)m.kundeId=A[0].kundeId}}
   if(m.auftragId)peAnAuftrag(m)}
@@ -283,7 +283,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden&&Aut
 
 /* ---------- Klicks und Eingaben ---------- */
 document.addEventListener('input',function(ev){var t=ev.target;if(!t||t.id!=='peKq')return;var q=String(t.value||'').toLowerCase().trim(),box=document.getElementById('peKh');if(!box)return;
-  if(q.length<2){box.hidden=true;return}var w=q.split(/\s+/),H=recs('kunde').filter(function(k){var s=[kName(k),k.firma,k.email,k.kundenNr,k.ort].join(' ').toLowerCase();return w.every(function(x){return s.indexOf(x)>=0})}).slice(0,8);
+  if(q.length<2){box.hidden=true;return}var w=q.split(/\s+/),H=recs('kunde').filter(function(k){var s=[kName(k),k.firma,mailsText(k),k.kundenNr,k.ort].join(' ').toLowerCase();return w.every(function(x){return s.indexOf(x)>=0})}).slice(0,8);
   box.hidden=!H.length;box.innerHTML=H.map(function(k){return '<button type="button" data-act="pe-kwahl" data-k="'+esc(k.id)+'"><b class="notr">'+esc(kName(k)||kShort(k))+'</b><small class="notr">'+esc([k.email,k.ort].filter(Boolean).join(' · '))+'</small></button>'}).join('')});
 document.addEventListener('change',function(ev){var t=ev.target;if(!t||t.id!=='peAw')return;var b=document.querySelector('[data-act="pe-zu"]'),m=b?rec(b.dataset.id):null;if(m)peSetzen(m,m.kundeId,t.value||null)});
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act^="pe-"]');if(!b||b.disabled||!Auth.unlocked)return;var a=b.dataset.act,id=b.dataset.id;

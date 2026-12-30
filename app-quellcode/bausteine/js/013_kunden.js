@@ -62,13 +62,13 @@ function katalogPageHTML(){
   h+='<details class="qshelp" style="margin:10px 0 8px"><summary>Erweiterte Suche</summary><div class="seg filters katchips" style="margin:10px 0 8px">'+['alle'].concat(kats).map(function(k){return '<button type="button" data-act="katp-kat" data-v="'+esc(k)+'" aria-pressed="'+((S.kk||'alle')===k)+'">'+esc(k==='alle'?'Alle':k)+'</button>'}).join('')+'</div>';
   h+='<div class="seg filters katchips" style="margin:0 0 14px"><span class="fhint" style="align-self:center;margin-right:4px">Plattform:</span>'+[['alle','Alle'],['plattform_analog','Analog'],['plattform_digital','Digital'],['plattform_netz','Netzwerk'],['plattform_smart','Smart']].map(function(p){return '<button type="button" data-act="katp-plat" data-v="'+p[0]+'" aria-pressed="'+((S.kplat||'alle')===p[0])+'">'+esc(p[1])+'</button>'}).join('')+'</div>';
   h+='</details>';
-  h+='<div class="katsplit"><div class="card" id="katTab">'+katTableHTML()+'</div><div><div class="card"><h2>Neues Produkt</h2><div class="grid">'+
+  h+='<div class="katsplit"><div class="card" id="katTab">'+katTableHTML()+'</div><div>'+((isAdmin()&&!katLokalAn())?'<div class="card"><h2>Neues Produkt</h2><div class="grid">'+
     '<label class="fld wide"><span class="lab">Bezeichnung</span><input id="katNeuName" placeholder="z. B. Lautsprecher XY"></label>'+
     '<label class="fld"><span class="lab">Preis CHF inkl. MWST</span><input id="katNeuPreis" inputmode="decimal" placeholder="leer = Preis offen"></label>'+
     '<label class="fld"><span class="lab">Art.-Nr. (optional)</span><input id="katNeuArt" placeholder="leer = ab 5000 automatisch"></label>'+
     '<label class="fld wide"><span class="lab">Kategorie</span><input id="katNeuKat" list="katKats" placeholder="z. B. Kabel und Kleinteile"><datalist id="katKats">'+kats.map(function(k){return '<option value="'+esc(k)+'">'}).join('')+'</datalist></label></div>'+
-    '<div class="actions"><button class="btn primary" data-act="kat-add">'+I.plus+'Produkt hinzufügen</button></div></div>'+
-    '<div class="actions"><button class="btn ghost danger" data-act="kat-reset">Standardkatalog wiederherstellen</button></div></div></div>';
+    '<div class="actions"><button class="btn primary" data-act="kat-add">'+I.plus+'Produkt hinzufügen</button></div></div>':katNurAdminHTML())+
+    (isAdmin()?'<div class="actions"><button class="btn ghost danger" data-act="kat-reset">Standardkatalog wiederherstellen</button></div><p class="hint" style="margin:6px 0 0">Gilt nur für dieses Gerät. Die Liste des Teams bleibt.</p>':'')+'</div></div>';
   return h;
 }
 function platLabel(k){return {plattform_analog:'Analog / klassisch',plattform_digital:'Digital, ohne Netzwerk',plattform_netz:'Netzwerkfähig',plattform_smart:'Smart / App-gesteuert'}[k]||''}
@@ -97,9 +97,9 @@ function kundeFormHTML(k,pfx){
   function inp(f,l,type,wide,ph,extra){return '<label class="fld'+(wide?' wide':'')+'"><span class="lab">'+l+'</span><input data-'+pfx+'="'+f+'" type="'+(type||'text')+'" value="'+esc(k[f]||'')+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+(extra||'')+' autocomplete="off"></label>'}
   var neu=pfx==='nk',nrLeer=!String(k.kundenNr||'').trim();
   var nr='<label class="fld"><span class="lab">Kunden-Nr.</span><div class="fldrow"><input data-'+pfx+'="kundenNr" value="'+esc(k.kundenNr||'')+'"'+(neu?' placeholder="'+esc(naechsteKundenNr())+'"':'')+' autocomplete="off" autocapitalize="characters">'+
-    (nrLeer?'<button type="button" class="btn" data-act="knr-next" data-pfx="'+pfx+'">Nächste Nr.</button>':'')+'</div>'+
+    (nrLeer?'<button type="button" class="btn" data-act="knr-next" data-pfx="'+pfx+'">Nr. übernehmen</button>':'')+'</div>'+
     '<span class="fhint">'+(neu?'Leer lassen: Der neue Kunde erhält automatisch die nächste freie Nummer.':'Fortlaufend aus der Kundendatenbank. Eine bestehende Nummer eintippen zeigt den passenden Kunden an.')+'</span></label>';
-  return '<div class="grp"><span class="lab">Anrede</span><div class="seg">'+ANREDEN.concat(['Ohne']).map(function(a){var v=a==='Ohne'?'':a;return '<button type="button" data-act="anrede" data-pfx="'+pfx+'" data-v="'+v+'" aria-pressed="'+((k.anrede||'')===v)+'">'+a+'</button>'}).join('')+'</div></div>'+
+  return '<div class="grp"><span class="lab">Anrede</span><div class="seg">'+anreden().concat(k.anrede&&anreden().indexOf(k.anrede)<0?[k.anrede]:[]).concat(['Ohne']).map(function(a){var v=a==='Ohne'?'':a;return '<button type="button" data-act="anrede" data-pfx="'+pfx+'" data-v="'+v+'" aria-pressed="'+((k.anrede||'')===v)+'">'+a+'</button>'}).join('')+'</div></div>'+
     '<div class="grp"><span class="lab">Sprache der Dokumente und E-Mails</span><div class="seg">'+dlShown(kLang(k)).map(function(s){return '<button type="button" data-act="sprache" data-pfx="'+pfx+'" data-v="'+s[0]+'" aria-pressed="'+(kLang(k)===s[0])+'"><span class="notr">'+s[1]+'</span></button>'}).join('')+dlMore(kLang(k),'data-act="sprache" data-pfx="'+pfx+'"')+'</div><span class="fhint">Gilt für alle Dokumente und E-Mails dieses Kunden.'+qh('Gilt für Servicerapport, Installation, Infoblatt, Kostenvoranschlag, Rechnung, Mahnungen und die E-Mail-Texte dieses Kunden.')+'</span></div>'+
     (k.telAlt?'<div class="note warn" id="'+pfx+'TelAlt">Aus der früheren Version liess sich „'+esc(k.telAlt)+'“ keinem Feld zuordnen. Bitte unten bei Handy oder Festnetz eintragen. <button type="button" class="linkbtn inline" data-act="telalt-ok" data-pfx="'+pfx+'">Erledigt, Hinweis entfernen</button></div>':'')+
     '<div class="grid">'+inp('vorname','Vorname')+inp('nachname','Nachname')+inp('firma','Firma (optional)','text',1)+inp('strasse','Strasse und Nr.','text',1)+

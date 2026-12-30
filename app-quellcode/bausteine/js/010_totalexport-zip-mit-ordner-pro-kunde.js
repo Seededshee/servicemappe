@@ -66,7 +66,7 @@ function exAnlageExt(t){return t==='application/pdf'?'.pdf':(t==='image/png'?'.p
 async function exRechnungBytes(a,k){
   var re=a.rechnung,st=settings(),tt=totals(re),stf=reStufe(re);
   var reC=clone(re);reC._abzugTotal=r2((+reC.anzahlung||0)+teilSumme(a));if(!(reC.teilSuffix&&reC.teilSuffix.d))reC.teilSuffix=reSuffixNeu(re);reC.nr=reNrMitKennung(re);
-  var snap={lang:aLang(a),kunde:clone(k),auftrag:{nr:a.nr,geraete:geraetePaarText(a)},rechnung:reC,teilrechnungen:clone(teilrechnungen(a)),settings:st,mail:replyMail(),totals:tt,stufe:stf,brief:stf?mahnDaten(a,re,tt,st,stf):briefDaten(a,re,tt,st),qr:qrDaten(a,reC,tt,st,k,aLang(a))};
+  var snap={lang:aLang(a),kunde:clone(k),auftrag:{nr:a.nr,geraete:geraetePaarText(a),wort:geraeteWort(a)},rechnung:reC,teilrechnungen:clone(teilrechnungen(a)),settings:st,mail:replyMail(),totals:tt,stufe:stf,brief:stf?mahnDaten(a,re,tt,st,stf):briefDaten(a,re,tt,st),qr:qrDaten(a,reC,tt,st,k,aLang(a))};
   if(stf)snap.mahnNr=docNummer('mahnung',re.nr,reKennung(re));
   return await buildRechnungPdf(snap);
 }

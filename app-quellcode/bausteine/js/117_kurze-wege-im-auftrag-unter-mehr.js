@@ -11,7 +11,7 @@ function aufOrdnen(meta,ueb){var d=document.createElement('div');d.innerHTML=ueb
   var nx=c.querySelector('.card.next');if(nx)L.insertBefore(nx,L.firstChild);
   var K=[];function leer(card){var n=card.querySelector('h2 .cnt');return !!card.querySelector('.emptyline')||(n&&n.textContent.trim()==='0')}
   [].forEach.call(d.querySelectorAll('.card'),function(card){var b=card.querySelector('[data-act="pak-neu"],[data-act="vg-new-a"],[data-act="tg-neu"]')||(card.classList.contains('gueb')?card.querySelector('.actions [data-act="asec"]'):null),note=card.classList.contains('notizcard')?card.querySelector('[data-act="a-notizen"]'):null;
-    if(card===nx||!(b||note))return;
+    if(card===nx||!(b||note))return;if(b&&leer(card)&&!dazuPasst(b)&&!card.querySelectorAll('.orow,.kvrow,.grow,li').length){card.remove();return}
     if(note){if(!/^0$/.test(((card.querySelector('.cnt')||{}).textContent||'').trim()))return;K.push('<button type="button" class="btn sm" data-act="a-notizen">'+I.pen+'Notiz schreiben</button>');card.remove();return}
     if(!leer(card)||card.querySelectorAll('.orow,.kvrow,.grow,li').length)return;b.className='btn sm';K.push(b.outerHTML);card.remove()});
   if(K.length){var z=document.createElement('div');z.className='card dazu';z.innerHTML='<h2>Dazu erfassen</h2><div class="actions">'+K.join('')+'</div>';L.appendChild(z)}

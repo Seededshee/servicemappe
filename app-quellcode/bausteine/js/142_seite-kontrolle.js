@@ -1,4 +1,5 @@
 /* ⟪Baustein kontrolle241⟫ */
+function offWort(){return uiLang()==='ja'?'Offener Betrag':'Offen'}   /* 2.42: «Offen» heisst auf Japanisch sonst «unerledigt» */
 /* ===== 2.41: Seite «Kontrolle» (Admin) =====
    Zuoberst steht nur, was nicht stimmt: je Punkt der Betrag und ein Knopf direkt zur Stelle. Darunter die laufenden Zahlen und die Quartale.
    Gerechnet wird aus denselben Stellen wie überall sonst: reGeld (was heute offen ist) und mwdAuftrag (was wann verrechnet wurde und einging).
@@ -225,7 +226,7 @@ function ktrGruppeHTML(g){var auf=KTR.auf[g.k];if(auf==null)auf=g.items.length<=
     g.items.slice(0,80).map(ktrZeileHTML).join('')+(g.items.length>80?'<div class="emptyline" style="padding:8px 14px">+'+(g.items.length-80)+' weitere</div>':'')+'</div></details>'}
 /* Säulen je Quartal: bezahlt, offen, überfällig. Gleiche Bauart wie die Grafik der Auswertung. */
 function ktrChartHTML(D){var eng=Math.min(innerWidth,screen.width||9999)<620,W=eng?380:640,H=eng?220:240,L=eng?42:50,R=eng?4:8,T=20,B=26,pw=W-L-R,ph=H-T-B,band=pw/4,bw=Math.min(64,band*0.5),i,c;
-  var ser=[{n:'Bezahlt',c:'var(--s3)',k:'bez'},{n:'Offen',c:'var(--s1)',k:'on'},{n:'Überfällig',c:'var(--s2)',k:'ueber'}],mx=0;
+  var ser=[{n:'Bezahlt',c:'var(--s3)',k:'bez'},{n:offWort(),c:'var(--s1)',k:'on'},{n:'Überfällig',c:'var(--s2)',k:'ueber'}],mx=0;
   D.q.forEach(function(q){q.on=Math.max(0,r2(q.offen-q.ueber));mx=Math.max(mx,q.bez+q.on+q.ueber)});mx=awNice(mx||1);
   var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc('Quartale '+D.jahr)+'">';
   for(i=0;i<=4;i++){var v=mx*i/4,y=T+ph-ph*i/4;s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" class="'+(i?'awgrid':'awbase')+'"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" class="awax">'+esc(awTick(v,'umsatz'))+'</text>'}
@@ -250,7 +251,7 @@ function ktrQuartalHTML(){var Y=ktrJahre(),jahr=KTR.jahr&&Y.indexOf(KTR.jahr)>=0
     '<div class="awbar"><div class="awnav"><button type="button" class="btn sm" data-act="ktr-jahr" data-d="1" aria-label="Zurück"'+(i<Y.length-1?'':' disabled')+'>‹</button><b class="notr">'+jahr+'</b><button type="button" class="btn sm" data-act="ktr-jahr" data-d="-1" aria-label="Weiter"'+(i>0?'':' disabled')+'>›</button></div>'+
     '<button type="button" class="btn" data-act="ktr-pdf">'+I.pdf+'Quartalsübersicht als PDF</button></div>';
   if(!(j.ver>0||j.ein>0))return h+'<div class="emptyline">In diesem Jahr ist noch nichts verrechnet.</div></div>';
-  h+=ktrChartHTML(D)+'<div style="overflow-x:auto;margin-top:12px"><table class="ktrtab"><thead><tr><th>Quartal</th><th>Verrechnet</th><th>Eingegangen</th><th>Offen</th><th>Davon überfällig</th><th>Rechnungen</th></tr></thead><tbody>'+
+  h+=ktrChartHTML(D)+'<div style="overflow-x:auto;margin-top:12px"><table class="ktrtab"><thead><tr><th>Quartal</th><th>Verrechnet</th><th>Eingegangen</th><th>'+offWort()+'</th><th>Davon überfällig</th><th>Rechnungen</th></tr></thead><tbody>'+
     D.q.map(function(q,k){return z(q,'Q'+(k+1))}).join('')+z(j,'Jahr gesamt','sum')+'</tbody></table></div>';
   var Z=[];
   if(D.alt.offen>0)Z.push('<div><span>Offen aus früheren Jahren</span><b>CHF '+chf(D.alt.offen)+'</b></div>');

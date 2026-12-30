@@ -88,7 +88,7 @@ function vcardParse(txt){
       else if(key==='EMAIL')mail.push(val);
       else if(key==='TEL'){if(/CELL|MOBILE/.test(par))o.mobil=val;else tel.push(val)}
       else if(key==='ADR'){var a=val.split(';');o.strasse=(a[2]||'').trim();o.plz=(a[5]||'').trim();o.ort=(a[3]||'').trim()}});
-    o.email=mail[0]||'';if(!o.mobil&&tel.length)o.festnetz=tel[0];else if(tel.length)o.festnetz=tel[0];
+    o.email=mail[0]||'';if(mail.length>1)o.mails=mxRein(mail.slice(1).map(function(a){return {a:a,w:''}}));if(!o.mobil&&tel.length)o.festnetz=tel[0];else if(tel.length)o.festnetz=tel[0];
     if(o._fn&&!o.vorname&&!o.nachname){var parts=o._fn.split(' ');o.nachname=parts.pop()||'';o.vorname=parts.join(' ')}delete o._fn;
     if(o.vorname||o.nachname||o.firma)out.push(o)});
   return out;
@@ -241,20 +241,21 @@ function spesenTabHTML(){
   h+='<div class="card"><h2>Posten <span class="cnt">'+list.length+'</span></h2>';
   h+=(list.length?list.map(speseRow).join(''):'<div class="emptyline">Noch keine Spesen in diesem Monat.</div>');
   var canAdd=!admin||uid===(Auth.user&&Auth.user.id);
-  h+='<div class="actions">'+(canAdd?'<button class="btn primary" data-act="sp-new" data-m="'+monat+'">'+I.plus+'Spese erfassen</button>':'<span class="hint">Eigene Spesen erfasst jeder Mitarbeiter selbst.</span>')+
-    (list.length?'<button class="btn" data-act="sp-pdf" data-u="'+esc(uid)+'" data-m="'+monat+'">'+I.pdf+'Monatsabrechnung als PDF</button>':'')+'</div></div>';
+  h+='<div class="actions">'+(canAdd?(spZu(monat)?'<span class="hint">'+SP_ZU_TEXT+'</span>':'<button class="btn primary" data-act="sp-new" data-m="'+monat+'">'+I.plus+'Spese erfassen</button>'):'<span class="hint">Eigene Spesen erfasst jeder Mitarbeiter selbst.</span>')+
+    (list.length?'<button class="btn" data-act="sp-pdf" data-u="'+esc(uid)+'" data-m="'+monat+'">'+I.pdf+'Monatsabrechnung als PDF</button>':'')+'</div><p class="hint sp-erkl" data-kurz="0" style="margin:10px 0 0">Spesen – wenn vereinbart – werden im Folgemonat abgerechnet und müssen vor Ablauf des laufenden Monats eingetragen sein.</p></div>';
   return h;
 }
 function speseRow(s){var fotos=(s.fotos||[]).length;
   return '<div class="erow sprow"><span class="n">'+I.receipt+'</span><span class="t"><b>'+esc(fmtDate(s.datum))+' · '+esc(spKatLabel(s.kategorie))+(s.auftragNr?' · '+esc(s.auftragNr):'')+'</b><span>'+esc(s.text||'')+(fotos?' · '+fotos+(fotos===1?' Foto':' Fotos'):'')+'</span></span>'+
-    '<span class="amt">CHF '+chf(s.betrag)+'</span><button class="btn sm" data-act="sp-edit" data-id="'+s.id+'">Bearbeiten</button></div>';
+    '<span class="amt">CHF '+chf(s.betrag)+'</span>'+(spZu(s.monat)?'':'<button class="btn sm" data-act="sp-edit" data-id="'+s.id+'">Bearbeiten</button>')+'</div>';
 }
 var SPE=null;
 function speseDialog(s,monat){
+  if(s?spZu(s.monat):spZu(monat||curMonat())){toast(SP_ZU_TEXT);return}
   var neu=!s;s=s||{kategorie:'auftrag',datum:todayISO(),monat:monat||curMonat(),fotos:[]};
   SPE={id:s.id||null,fotos:(s.fotos||[]).slice(),monat:s.monat||monat||curMonat()};
   openDialog('<h2>'+(neu?'Spese erfassen':'Spese bearbeiten')+'</h2><div class="grid">'+
-    '<label class="fld"><span class="lab">Datum</span><input id="spDatum" type="date" value="'+esc(s.datum||todayISO())+'"></label>'+
+    '<label class="fld"><span class="lab">Datum</span><input id="spDatum" type="date" value="'+esc(s.datum||todayISO())+'"'+(isAdmin()?'':' min="'+spMonatRand().min+'" max="'+spMonatRand().max+'"')+'></label>'+
     '<label class="fld"><span class="lab">Kategorie</span><select id="spKat">'+SP_KAT.map(function(o){return '<option value="'+o[0]+'"'+(s.kategorie===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'+
     '<label class="fld"><span class="lab">Betrag CHF</span><input id="spBetrag" inputmode="decimal" value="'+esc(s.betrag==null?'':String(s.betrag).replace('.',DZ()))+'"></label>'+
     '<label class="fld"><span class="lab">Auftrag (optional)</span><input id="spAuftrag" value="'+esc(s.auftragNr||'')+'" placeholder="z. B. 00012"></label>'+
@@ -280,6 +281,7 @@ function spFotoAdd(cam){
 function speseSave(){
   if(!SPE)return;var err=$('#spErr'),betrag=num($('#spBetrag').value),datum=$('#spDatum').value||todayISO();
   if(!(betrag>0)){err.textContent='Bitte einen Betrag grösser als 0 eintragen.';return}
+  if(!isAdmin()){if(uhrSperre())return;var spAlt=SPE.id?rec(SPE.id):null,spGes=!!(spAlt&&spZu(spAlt.monat));if(spGes||!spDarf(datum)){err.textContent=spGes?SP_ZU_TEXT:'Das Datum muss im laufenden Monat liegen.';return}}
   var monat=datum.slice(0,7),r;
   r=SPE.id?rec(SPE.id):null;if(!r){var sa=SPE.id&&SPE_ALT&&SPE_ALT.id===SPE.id?SPE_ALT:null;r=newRec('spese',{userId:sa&&sa.userId?sa.userId:Auth.user.id,userName:sa&&sa.userName?sa.userName:userName()});}
   r.datum=datum;r.monat=monat;r.kategorie=$('#spKat').value;r.betrag=betrag;r.auftragNr=$('#spAuftrag').value.trim();r.text=$('#spText').value.trim();r.fotos=SPE.fotos;
@@ -369,7 +371,9 @@ function zeDayKind(iso,day,uid){
 }
 function zeDaysAgo(n){var d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
 /* Einträge eines Lehrlings sind 2 Wochen änderbar, danach nur noch durch den Admin */
-function zeEditable(iso){if(isAdmin())return true;if(!isLehrling())return true;return iso>=zeDaysAgo(14)}
+function zeAbMonat(uid){var d=new Date(),v=new Date(d.getFullYear(),d.getMonth()-1,1),ab=v.getFullYear()+'-'+pad2(v.getMonth()+1);
+  try{var u=rec(uid),c=u&&u.createdAt?new Date(u.createdAt):null;if(c&&!isNaN(c)){var cm=c.getFullYear()+'-'+pad2(c.getMonth()+1);if(cm>ab)ab=cm}}catch(e){}return ab}
+function zeEditable(iso){if(isAdmin())return true;if(!isLehrling())return String(iso)>=zeAbMonat(Auth.user&&Auth.user.id)+'-01';return iso>=zeDaysAgo(14)}
 function zeWocheMin(){var v=num(settings().zeitWoche==null?42:settings().zeitWoche);return Math.round((isFinite(v)&&v>0?v:42)*60)}
 function zeSollMin(){var n=zeTage().length;return n?Math.round(zeWocheMin()/n):0}   /* 42 h / Arbeitstage */
 function hDec(min){return (Math.round(min/60*100)/100).toString().replace('.',DZ())}
@@ -409,6 +413,7 @@ function zeArbeitMin(day){if(!day||day.code)return 0;var a=t2m(day.beginn),e=t2m
 function zeState(day){if(!day)return 'neu';if(day.code)return 'code';if(!day.beginn)return 'neu';if(day.ende)return 'fertig';var ps=day.pausen||[];if(ps.length&&ps[ps.length-1].von&&!ps[ps.length-1].bis)return 'pause';return 'arbeit'}
 /* Stempeln */
 function zePunch(action,iso){
+  if(uhrSperre())return;
   if(!zeEditable(iso)&&!isAdmin()){toast('Eingefroren. Nur der Admin kann das ändern.');return}
   var uid=Auth.user.id,ym=iso.slice(0,7),r=zeEnsure(uid,ym),day=r.days[iso]||{pausen:[]};r.days[iso]=day;day.pausen=day.pausen||[];
   if(action==='kommen'){day.beginn=nowT();delete day.ende;day.code=''}

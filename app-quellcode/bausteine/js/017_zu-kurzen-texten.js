@@ -25,7 +25,7 @@ function qh(t){return t?'<button type="button" class="qh" data-qh="'+esc(t)+'" a
 function ddGroupHTML(e,it,mode){var f=e.f||{};
   var sel=optsOn(it,f).filter(function(o){return f[o[0]]===true}).map(function(o){return o[1]});
   if(it.free&&String(f[it.free.k]||'').trim())sel.push(f[it.free.k]);
-  var na=it.id&&f['na_'+it.id],summ=sel.length?sel.join(', '):(na?'entfällt':'auswählen …');
+  var na=it.id&&f['na_'+it.id],summ=sel.length?sel.join(', '):(na||sgFrei(it)?'entfällt':'auswählen …');
   return '<details class="ddgrp"'+(sel.length?' open':'')+'><summary><span class="lab">'+esc(it.l)+(mode==='multi'?' <span class="hint">· mehrere</span>':'')+'</span><span class="ddsum">'+esc(summ)+'</span>'+I.chev+'</summary><div class="ddbody"><div class="seg">'+optBtns(e,it,mode,mode==='multi'?'chip':'')+'</div>'+(it.free?freeHTML(e,it.free):'')+'</div></details>';}
 function itemHTML(e,it){
   var f=e.f||{};
@@ -37,7 +37,7 @@ function itemHTML(e,it){
     case 'sub':return '<h3 class="sub3">'+esc(it.t)+qh(it.tip)+'</h3>';
     case 'note':return '<div class="note'+(it.warn?' warn':'')+'">'+esc(it.text)+'</div>';
     case 'single':return it.dd?ddGroupHTML(e,it,'single'):'<div class="grp"><span class="lab">'+esc(it.l)+'</span>'+ghint(it)+'<div class="seg">'+optBtns(e,it,'single','')+'</div>'+(it.free?freeHTML(e,it.free):'')+'</div>';
-    case 'multi':return it.dd?ddGroupHTML(e,it,'multi'):'<div class="grp"><span class="lab">'+esc(it.l)+' <span class="hint">· mehrere möglich</span></span>'+ghint(it)+'<div class="seg">'+optBtns(e,it,'multi','chip')+'</div>'+(it.free?freeHTML(e,it.free):'')+'</div>';
+    case 'multi':return it.dd?ddGroupHTML(e,it,'multi'):'<div class="grp"><span class="lab">'+esc(it.l)+' <span class="hint">· mehrere</span></span>'+ghint(it)+'<div class="seg">'+optBtns(e,it,'multi','chip')+'</div>'+(it.free?freeHTML(e,it.free):'')+'</div>';
     case 'vorlage':return formVorlageHTML(it.typ,it.target);
     case 'ddins':{var dio=it.opts?it.opts.map(function(o){return Array.isArray(o)?o[0]:o}):(it.list?it.list.map(function(x){return x[0]}):[]);
       return '<div class="grp"><select class="ddins-sel" data-ddins="'+it.target+'" aria-label="'+esc(it.l)+' einfügen …"><option value="">'+esc(it.l)+' einfügen …</option>'+dio.map(function(o){return '<option value="'+esc(o)+'">'+esc(o.length>60?o.slice(0,58)+' …':o)+'</option>'}).join('')+'</select></div>';}
@@ -59,7 +59,7 @@ function itemHTML(e,it){
     case 'timer':return timerHTML(e,false);
     case 'km':return kmFeldHTML(e);
     case 'rows':return rowsHTML(e);   /* ab 1.30: der Hinweis steht im Abschnitt bzw. bei den Preisen */
-    case 'netrows':return (e.f&&e.f.na_netztyp&&e.f.na_netzkonf)?'<p class="hint" style="margin:6px 0 18px">Netzwerk und Konfiguration entfallen.</p>':netrowsHTML(e);
+    case 'netrows':return netzLeer(e)?'<p class="hint" style="margin:6px 0 18px">Bei Bedarf oben wählen, dann erscheinen die Felder.</p>':netrowsHTML(e);
   }
   return '';
 }
@@ -92,7 +92,7 @@ function timerHTML(e,big){
   else sub=e.type==='WR'?'Werkstatt: Arbeitszeit mit „Zeit nachtragen“ von Hand eintragen.':'Noch nicht gestartet. Start vergessen? Mit „Zeit nachtragen“ die Arbeitszeit von Hand eintragen.';
   return '<div class="timer"><span class="lab">Arbeitszeit des Servicegangs</span><div class="clock'+(run?' run':'')+'" data-tick="'+e.id+'">'+fmtClock(zeitMs(e))+'</div>'+
     '<div class="sub">'+sub+'</div>'+
-    '<div class="actions">'+(run?'<button class="btn stop" data-act="t-stop">Stopp</button>':(e.type==='WR'?'':'<button class="btn go" data-act="t-start">'+(n?'Fortsetzen':'Start')+'</button>'))+
+    '<div class="actions">'+(run?'<button class="btn stop" data-act="t-stop">Stopp</button>':((e.type==='WR'||n)?'':'<button class="btn go" data-act="t-start">Start</button>'))+
     (!run?'<button class="btn" data-act="w-zeit">'+I.pen+(n||k?'Zeit ändern':'Zeit nachtragen')+'</button>':'')+
     ((n||k)&&!run?'<button class="btn" data-act="t-reset">Zurücksetzen</button>':'')+'</div></div>';
 }
@@ -370,7 +370,7 @@ function listToolsHTML(kind){
     (isAdmin()?'<button data-act="lst-import" data-k="'+kind+'">'+I.upload+'<div>Importieren<span>Überschreibt Einträge mit gleicher Art.-Nr. oder ID, ergänzt neue</span></div></button>':'')+
     '<button data-act="lst-export" data-k="'+kind+'">'+I.table+'<div>Exportieren<span>Als Excel (.xlsx), mit Spalte «ID intern»</span></div></button>'+
     '<button data-act="lst-share" data-k="'+kind+'">'+I.share+'<div>Teilen<span>Excel über Quick Share, Mail oder Ablage senden</span></div></button>'+
-    '<button data-act="lst-add" data-k="'+kind+'">'+I.plus+'<div>Von Hand erweitern<span>Einen Eintrag einzeln erfassen</span></div></button>'+(isAdmin()?'<button data-act="lst-std-set" data-k="'+kind+'">'+I.key+'<div>Als Standard festlegen<span>Andere Geräte übernehmen ihn erst nach deiner Genehmigung</span></div></button>':'')+'</div>';
+    ((isAdmin()||kind!=='katalog')?'<button data-act="lst-add" data-k="'+kind+'">'+I.plus+'<div>Von Hand erweitern<span>Einen Eintrag einzeln erfassen</span></div></button>':'')+(isAdmin()?'<button data-act="lst-std-set" data-k="'+kind+'">'+I.key+'<div>Als Standard festlegen<span>Andere Geräte übernehmen ihn erst nach deiner Genehmigung</span></div></button>'+(kind==='katalog'?katWerkzeugHTML():''):'')+'</div>';
 }
 function lstKey(it){var a=String(it.artnr||'').trim();return a?'a:'+a.toLowerCase():'n:'+((it.kat||'')+'|'+(it.name||it.bez||'')).toLowerCase()}
 function lstPlatCode(s){var t=String(s||'').toLowerCase();if(!t.trim())return '';if(t.indexOf('analog')>=0||t.indexOf('klass')>=0)return 'plattform_analog';if(t.indexOf('digital')>=0)return 'plattform_digital';if(t.indexOf('netz')>=0)return 'plattform_netz';if(t.indexOf('smart')>=0||t.indexOf('app')>=0)return 'plattform_smart';return ''}

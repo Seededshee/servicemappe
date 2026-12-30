@@ -153,7 +153,7 @@ function kontaktHTML(k){
   if(k.festnetz)h+=pPhone()?'<a class="tlink" href="'+telHref(k.festnetz)+'" data-stop="1">'+I.call+'<span><small>Festnetz anrufen</small>'+esc(k.festnetz)+'</span></a>':'<span class="tlink none" data-stop="1">'+I.call+'<span><small>Festnetz</small>'+esc(k.festnetz)+'</span></span>';
   if(!k.mobil&&!k.festnetz)h+='<span class="tlink none">'+I.call+'<span><small>Telefon</small>Keine Nummer erfasst</span></span>';
   if(k.telAlt)h+='<span class="tlink none warn">'+I.call+'<span><small>Nummer prüfen</small>'+esc(k.telAlt)+'</span></span>';
-  if(k.email)h+=pMail()?'<a class="tlink" href="mailto:'+esc(k.email)+'" data-stop="1">'+I.mail+'<span><small>E-Mail schreiben</small>'+esc(k.email)+'</span></a>':'<span class="tlink none" data-stop="1">'+I.mail+'<span><small>E-Mail</small>'+esc(k.email)+'</span></span>';
+  mailsVon(k).forEach(function(m){var w=m.w?' · <span class="notr">'+esc(m.w)+'</span>':'';h+=pMail()?'<a class="tlink" href="mailto:'+esc(m.a)+'" data-stop="1">'+I.mail+'<span><small><span>E-Mail schreiben</span>'+w+'</small>'+esc(m.a)+'</span></a>':'<span class="tlink none" data-stop="1">'+I.mail+'<span><small><span>E-Mail</span>'+w+'</small>'+esc(m.a)+'</span></span>'});
   h+=map?'<a class="tlink" href="'+esc(map)+'" target="_blank" rel="noopener" data-stop="1">'+I.pin+'<span><small>Route öffnen</small>'+esc(kAddr(k))+'</span></a>':'<span class="tlink none">'+I.pin+'<span><small>Adresse</small>Fehlt noch</span></span>';
   return h;
 }
@@ -373,10 +373,12 @@ function konto42HTML(){
   if(!Auth.user||isAdmin())return '';
   var uid=Auth.user.id,ym=curMonat(),m=zeMonth(uid,ym),iso=todayISO(),r=zeRec(uid,iso.slice(0,7)),day=r?zeDay(r,iso):null,pa=zePausenMin(day);
   var heute=(day&&day.beginn)?('Beginn '+day.beginn+(day.ende?' · Ende '+day.ende:' · noch offen')+(pa?' · Pause '+hm(pa):'')):(zeFehlendHeute()?'Heute noch nicht gestempelt':'Heute kein Eintrag nötig');
+  var lauf=!!(day&&day.beginn&&!day.ende&&!day.code),heuteH=lauf?('<span>'+esc('Beginn '+day.beginn)+'</span> · <span>Heute erfasst</span> <b id="k42Live" class="notr">'+hm(zeLiveMin(day))+'</b>'+(pa?' · <span>'+esc('Pause '+hm(pa))+'</span>':'')):esc(heute);
+  var hin='';try{if(zeHeuteOffenHint(uid))hin='<span class="k-hin">Der heutige Tag zählt mit dem Feierabend.</span>'}catch(e){}
   var pk=konto42PunchHTML(iso,day);
   return '<button type="button" class="konto42"'+(pk?' style="margin-bottom:8px"':'')+' data-act="nav" data-t="zeit"><span class="k-t">Arbeitszeit · '+zeKontoH(uid)+'-h-Konto</span>'+
     '<span class="k-row"><span><small>Ist diesen Monat</small><b>'+hm(m.ist)+'</b></span><span><small>Soll bis heute</small><b>'+hm(m.sollBis)+'</b></span><span class="k-saldo"><small>Saldo bis heute</small><b>'+hmSign(m.saldoBis)+'</b></span></span>'+
-    '<span class="k-heute">'+esc(heute)+'</span></button>'+pk;
+    hin+'<span class="k-heute">'+heuteH+'</span></button>'+pk;
 }
 /* Ausgeführte Arbeiten pro Auftrag */
 function arbSumMin(a){return (a.arbeiten||[]).reduce(function(s,x){return s+(+x.min||0)},0)}
@@ -395,8 +397,8 @@ function parseDauer(s){
    Beides fließt in Kostenvoranschlag und Rechnung. Bei Garantie oder Kulanz: 0 CHF. */
 function isoDeMs(ms){var d=new Date(ms);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
 function hhmmDeMs(ms){var d=new Date(ms);return pad2(d.getHours())+':'+pad2(d.getMinutes())}
-function artLabel(art){return art==='nachtraeglich'?'nachträglich':'vorgängig'}
-function egArt(e){return (e.zeit&&e.zeit.art)||'vorgaengig'}
+function artLabel(art){return art==='nachtraeglich'?'Zusätzliche Arbeit':''}
+function egArt(){return 'vorgaengig'}   /* 2.42.0: Servicegänge sind immer Hauptarbeitsaufgaben */
 function egDatum(e){var s=segs(e);return s.length?isoDeMs(s[0].start):((e.termin&&e.termin.datum)||todayISO())}
 function egZeitraum(e){var s=segs(e);if(!s.length)return '';var l=s[s.length-1];return hhmmDeMs(s[0].start)+'–'+(l.stop?hhmmDeMs(l.stop):'läuft')}
 function dtDe(iso){return String(iso||'').split('-').reverse().join('.')}
@@ -411,7 +413,7 @@ function arbEintraege(a){return (a.arbeiten||[]).filter(function(x){return !arbI
 function arbSumme(a){
   var v=0,n=0;
   einsaetzeOf(a).forEach(function(e){var m=arbeitMin(e)||0;if(egArt(e)==='nachtraeglich')n+=m;else v+=m});
-  arbEintraege(a).forEach(function(x){var m=+x.min||0;if(x.art==='nachtraeglich')n+=m;else v+=m});
+  arbEintraege(a).forEach(function(x){var m=+x.min||0;n+=m});
   return {v:v,n:n,t:v+n};
 }
 /* Arbeitszeilen für Rechnung und KV: Servicegang-Uhr und weitere Arbeiten, sortiert nach Art und Zeit */

@@ -120,7 +120,7 @@ function egKundeDaten(r){var d=r.d||{},o={};
   Object.keys(o).forEach(function(x){if(o[x]===''||o[x]==null)delete o[x]});return o}
 function egKundeFinden(r){if(r.kundeId){var k0=rec(r.kundeId);if(k0)return {k:k0,why:['übernommen']}}
   var kd=egKundeDaten(r),m=kundeMatches(kd)[0];if(m)return m;
-  if(kd.email){var lc=kd.email.toLowerCase(),k1=recs('kunde').filter(function(k){return String(k.email||'').toLowerCase()===lc})[0];if(k1)return {k:k1,why:['E-Mail']}}
+  if(kd.email){var lc=kd.email.toLowerCase(),k1=recs('kunde').filter(function(k){return hatMail(k,lc)})[0];if(k1)return {k:k1,why:['E-Mail']}}
   return null}
 async function egKunde(r){var m=egKundeFinden(r);if(m)return m.k;var kd=egKundeDaten(r);if(!kd.nachname&&!kd.firma){toast('Für einen neuen Kunden fehlt der Name.');return null}
   kd.id=egFolgeId('k',r);var k=newRec('kunde',kd);if(k.mobil||k.festnetz)kTelSync(k);try{await signKunde(k)}catch(e){}touch(k,{now:true});try{audit('Kunde aus dem Eingang angelegt: '+kShort(k))}catch(e){}return k}
@@ -148,7 +148,7 @@ function egZeigen(id){var r=rec(id);if(!r)return;var d=r.d||{},neu=r.status==='n
     (neu?'<button class="btn" data-act="eg-erledigt" data-id="'+esc(r.id)+'">Erledigt</button><button class="btn primary" data-act="eg-auftrag" data-id="'+esc(r.id)+'">'+(I.plus||'')+(r.art==='formular'?'Als Auftrag übernehmen':'Als Bestellung übernehmen')+'</button>':
       '<button class="btn" data-act="eg-wieder" data-id="'+esc(r.id)+'">Wieder als neu</button><button class="btn primary" data-act="dlg-close">Schliessen</button>')+'</div>',{wide:true})}
 function egErledigt(r,extra){r.status='erledigt';r.erledigtAm=Date.now();r.erledigtVon=userName();if(extra)for(var k in extra)r[k]=extra[k];touch(r,{now:true})}
-function egKontaktZeile(r,k){var kd=egKundeDaten(r),x=[];if(kd.email&&String(k.email||'').toLowerCase()!==kd.email.toLowerCase())x.push(kd.email);
+function egKontaktZeile(r,k){var kd=egKundeDaten(r),x=[];if(kd.email&&!hatMail(k,kd.email))x.push(kd.email);
   var tel=kd.mobil||kd.festnetz;if(tel&&[k.mobil,k.festnetz].indexOf(tel)<0)x.push(tel);var adr=[kd.strasse,[kd.plz,kd.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ');if(adr&&kd.strasse&&normName(kd.strasse)!==normName(k.strasse))x.push(adr);
   return x.length?'Angaben im Formular: '+x.join(', '):''}
 async function egAlsAuftrag(r){var k=await egKunde(r);if(!k)return;var d=r.d||{},a;

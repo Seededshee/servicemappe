@@ -1302,7 +1302,7 @@ a.btn.primary{color:var(--btn-ink)}
 .konto42 small{font-size:12px;color:var(--ink-2)}
 .konto42 b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
 .konto42 .k-saldo b{color:#8A5A00}
-.konto42 .k-heute{font-size:13px;color:var(--ink-2)}
+.konto42 .k-heute{font-size:13px;color:var(--ink-2)}.konto42 .k-hin{display:block;font-size:12.5px;color:var(--ink-3);margin:-2px 0 6px}
 .updother{display:flex;gap:12px;align-items:flex-start;margin-top:14px;cursor:pointer}
 .updother input{width:24px;height:24px;flex:none;margin:2px 0 0;accent-color:var(--btn)}
 .k-punch{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}

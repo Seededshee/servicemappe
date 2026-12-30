@@ -95,7 +95,7 @@ var admUserListRenderV138=admUserListRender;
 admUserListRender=async function(){var r=await admUserListRenderV138.apply(this,arguments);
   try{var el=$('#admUserList');if(!el||!isAdmin())return r;el.querySelectorAll('.urow').forEach(function(row){var b=row.querySelector('[data-id]');var uid=b&&b.dataset.id;var u=uid?rec(uid):null;if(!u||u.role==='admin'||row.querySelector('.berrow'))return;
     var cur=Array.isArray(u.bereiche)&&u.bereiche.length?u.bereiche:['laden','service','buero'];var d=document.createElement('div');d.className='berrow';
-    d.innerHTML='<span class="lab">Bereiche</span>'+BEREICHE.map(function(x){return '<button type="button" class="chip" data-act="ber-tog" data-uid="'+esc(uid)+'" data-v="'+x[0]+'" aria-pressed="'+(cur.indexOf(x[0])>=0)+'">'+x[1]+'</button>'}).join('');
+    d.innerHTML='<div class="seg" data-lab="Arbeitet als">'+BEREICHE.map(function(x){return '<button type="button" class="chip" data-act="ber-tog" data-uid="'+esc(uid)+'" data-v="'+x[0]+'" aria-pressed="'+(cur.indexOf(x[0])>=0)+'">'+(x[0]==='service'?'Techniker':x[1])+'</button>'}).join('')+'</div><span class="fhint">Nur Techniker führen Servicegänge aus.</span>';
     var first=row.firstElementChild;if(first)first.appendChild(d)})}catch(err){console.warn(err)}return r};
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="ber-tog"]');if(!b||!Auth.unlocked||!isAdmin())return;var u=rec(b.dataset.uid);if(!u||u.kind!=='benutzer')return;
   var cur=Array.isArray(u.bereiche)&&u.bereiche.length?u.bereiche.slice():['laden','service','buero'],v=b.dataset.v,i=cur.indexOf(v);

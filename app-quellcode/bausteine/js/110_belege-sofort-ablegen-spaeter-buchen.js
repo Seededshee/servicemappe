@@ -58,7 +58,7 @@ async function zettelOk(){var D=zettelStand(),f,z,r,neu=!ZT.id;if(!D)return;
   if((f=ztBetragSetzen(D)))return zettelDialog(f);
   if(!D.name&&!D.betrag&&!D.datei)return zettelDialog('Bitte einen Betrag eintragen.');
   if(!/^\d{4}-\d{2}-\d{2}$/.test(D.datum||''))return zettelDialog('Bitte ein Datum wählen.');
-  if(!isAdmin()&&D.bez==='priv'){if(!(D.betrag>0))return zettelDialog('Bitte einen Betrag grösser als 0 eintragen.');
+  if(!isAdmin()&&D.bez==='priv'){if(!(D.betrag>0))return zettelDialog('Bitte einen Betrag grösser als 0 eintragen.');if(!spDarf(D.datum))return zettelDialog('Das Datum muss im laufenden Monat liegen.');if(uhrSperre())return;
     var bild=D.bilder&&D.bilder[0];r=newRec('spese',{userId:Auth.user.id,userName:userName()});r.datum=D.datum;r.monat=D.datum.slice(0,7);r.kategorie='quittung';r.betrag=D.betrag;r.auftragNr='';r.text=[D.name,D.txt].filter(Boolean).join(' · ');r.fotos=bild?[{data:'data:image/jpeg;base64,'+bild,at:Date.now()}]:[];touch(r,{now:true});
     if(ZT.id){z=rec(ZT.id);if(z)delRec(z)}if(ZT.reihe.length)return zettelNaechste();ZT=null;closeDialog();refreshView();toast('Zu deinen Spesen gelegt');return}
   r=neu?newRec('zettel',{}):rec(ZT.id);if(!r)return;

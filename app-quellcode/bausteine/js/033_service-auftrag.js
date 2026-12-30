@@ -72,7 +72,7 @@ function saVorige(e){var a=auftragOf(e);if(!a)return null;var l=einsaetzeOf(a).f
 function saErgNr(e){var a=auftragOf(e);if(!a)return 1;var ids=einsaetzeOf(a).filter(function(x){return x.type==='SF'||x.type==='SR'}).map(function(x){return x.id});return ids.indexOf(e.id)>0?2:1}
 function saVorEintrag(e){var a=auftragOf(e);return a?(a.arbeiten||[]).filter(function(x){return x.sa&&x.eg===e.id})[0]||null:null}
 function saVorMin(e){var a=auftragOf(e);if(!a)return 0;return arbEintraege(a).filter(function(x){return x.eg===e.id&&(x.art||'nachtraeglich')==='vorgaengig'}).reduce(function(s,x){return s+(+x.min||0)},0)}
-function saVorTitel(e){var f=e.f||{},v=[f.sa_v1,f.sa_v2,f.sa_v3].map(function(s){return String(s||'').trim()}).filter(Boolean);return 'Vorarbeit '+egBez(e)+(v.length?': '+v.join(', '):'')}
+function saVorTitel(e){var f=e.f||{},v=[f.sa_v1,f.sa_v2,f.sa_v3].map(function(s){return String(s||'').trim()}).filter(Boolean);var vx=saVorEintrag(e);return (vx&&/^Vorarbeit /.test(vx.t||'')?'Vorarbeit ':'Zusätzliche Arbeit ')+egBez(e)+(v.length?': '+v.join(', '):'')}
 function saVorschlaege(){var out=[],seen={};SA_ARB_VORSCHLAG.concat(vorlagen('arbeiten')||[]).forEach(function(t){t=String(t||'').trim().replace(/\.$/,'');var k=t.toLowerCase();if(t&&t.length<=70&&!seen[k]){seen[k]=1;out.push(t)}});return out.slice(0,16)}
 function saNorm(t){return String(t||'').trim().replace(/\.$/,'').toLowerCase()}
 function saHat(f,t){var n=saNorm(t);for(var i=1;i<=SA_N;i++)if(saNorm(f['sa_a'+i])===n)return true;return false}
@@ -105,7 +105,7 @@ function sfAuto(e){
 /* Abgeleitete Angaben: «Ausgeführte Arbeiten» als Text (Listen, Export, Infoblatt), Titel der Vorarbeit im Aufwand */
 function sfSync(e){
   if(!e||e.type!=='SF')return;var f=e.f||(e.f={}),z=saZeilen(e),done=[];
-  z.v.forEach(function(x){if(x.x)done.push('Vorarbeiten: '+x.t)});
+  var vw=/(^|\n)Vorarbeiten: /.test(String(f.arbeiten||''))?'Vorarbeiten: ':'Zusätzliche Arbeiten: ';z.v.forEach(function(x){if(x.x)done.push(vw+x.t)});
   z.a.forEach(function(x){if(x.x)done.push(x.t)});
   if(z.test)done.push('Allgemeine Funktionskontrolle und Testlauf durchgeführt');
   if(z.ueber)done.push('Funktionstüchtig übergeben');
@@ -165,17 +165,17 @@ function saKvHTML(e){var a=auftragOf(e),b=abrOf(a),f=e.f||{},geb=kvGebuehrFuer(a
     chk('data-act="sa-abr" data-v="garantie"',b.art==='garantie','Garantiereparatur / Nachbesserung'+(b.art==='garantie'&&b.garverl?' (verlängert)':''))+
     '<div class="sakv-max">'+chk('data-act="sa-abr" data-v="kulanz"',b.art==='kulanz','Kulanz / Austausch: Bemerkungen')+'<input data-sakul="1" value="'+esc((b.k&&b.k.grund)||'')+'" placeholder="Bemerkungen" aria-label="Kulanz, Bemerkungen" autocomplete="off"></div>'+
     '</div><span class="fhint" style="margin-top:8px">Kostenvoranschlag, Garantie und Kulanz gelten für den ganzen Auftrag, wie unter Abrechnung.</span></div>'}
-function saZeitRowsHTML(e){return saZeitZeilen(e).map(function(r){return '<tr'+(r.id===e.id?' class="cur"':'')+'><td data-l="Datum">'+esc(r.datum||'–')+'</td><td data-l="Vorarbeit">'+esc(r.vor||'–')+'</td><td data-l="Zeit vor Ort">'+esc(r.ort||'–')+'</td><td data-l="Techniker">'+esc(r.tech||'–')+'</td></tr>'}).join('')}
+function saZeitRowsHTML(e){return saZeitZeilen(e).map(function(r){return '<tr'+(r.id===e.id?' class="cur"':'')+'><td data-l="Datum">'+esc(r.datum||'–')+'</td><td data-l="Zusätzliche Arbeit">'+esc(r.vor||'–')+'</td><td data-l="Zeit vor Ort">'+esc(r.ort||'–')+'</td><td data-l="Techniker">'+esc(r.tech||'–')+'</td></tr>'}).join('')}
 function saZeitHTML(e){var ve=saVorEintrag(e),vm=ve?(+ve.min||0):0;
-  return '<div class="grid" style="margin-top:10px"><label class="fld"><span class="lab">Vorarbeit in hh:mm</span><input data-savor="1" inputmode="numeric" value="'+(vm?fmtHM(vm):'')+'" placeholder="z. B. 0:30" autocomplete="off"></label></div>'+
-    '<span class="fhint" style="margin:6px 0 14px">Zeit vor dem Einsatz, z. B. Gerät vorbereiten.'+qh('Zeit vor dem Einsatz, z. B. Gerät vorbereiten. Kommt als Vorarbeit in den Aufwand und in die Rechnung.')+'</span>'+
-    '<div class="tablewrap"><table class="mini satab"><thead><tr><th>Datum</th><th>Vorarbeit</th><th>Zeit vor Ort</th><th>Techniker</th></tr></thead><tbody>'+saZeitRowsHTML(e)+
+  return '<div class="grid" style="margin-top:10px"><label class="fld"><span class="lab">Zusätzliche Arbeit in hh:mm</span><input data-savor="1" inputmode="numeric" value="'+(vm?fmtHM(vm):'')+'" placeholder="z. B. 0:30" autocomplete="off"></label></div>'+
+    '<span class="fhint" style="margin:6px 0 14px">Zeit ausserhalb des Einsatzes, z. B. Gerät vorbereiten. Kommt in den Aufwand und in die Rechnung.</span>'+
+    '<div class="tablewrap"><table class="mini satab"><thead><tr><th>Datum</th><th>Zusätzliche Arbeit</th><th>Zeit vor Ort</th><th>Techniker</th></tr></thead><tbody>'+saZeitRowsHTML(e)+
     '</tbody></table></div><span class="fhint" style="margin:6px 0 24px">So steht es oben auf der Rückseite: die Servicegänge dieses Auftrags bis heute.</span>'}
 function saListHTML(e){var f=e.f||{},n=saSichtbar(f);
   function box(k){return '<button type="button" class="salbox" data-act="opt" data-mode="multi" data-k="'+k+'" aria-pressed="'+(f[k]===true)+'" aria-label="Erledigt">'+I.check+'</button>'}
   function zeile(k,ph,pre){return '<div class="sal">'+box(k+'_x')+(pre?'<span class="salpre">'+esc(pre)+'</span>':'')+'<input data-k="'+k+'" value="'+esc(f[k]||'')+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+' autocomplete="off" aria-label="'+esc(pre||'Ausgeführte Arbeit')+'"></div>'}
   function fix(k,label){return '<button type="button" class="check salfix" data-act="opt" data-mode="multi" data-k="'+k+'" aria-pressed="'+(f[k]===true)+'"><span class="box">'+I.check+'</span><span>'+esc(label)+'</span></button>'}
-  var h='<div class="salist"><div class="salgrp">Vorarbeiten</div>'+zeile('sa_v1','Was vorab gemacht wurde','Vorarbeiten:')+zeile('sa_v2','')+zeile('sa_v3','')+
+  var h='<div class="salist"><div class="salgrp">Zusätzliche Arbeiten</div>'+zeile('sa_v1','Was ausserhalb des Einsatzes gemacht wurde','Zusätzliche Arbeiten:')+zeile('sa_v2','')+zeile('sa_v3','')+
     fix('sa_fahrt','Fahrt zum Kunden (Servicegang, Wegpauschale)')+'<div class="salgrp">Arbeiten</div>';
   for(var i=1;i<=n;i++)h+=zeile('sa_a'+i,i===1?saBeispiel():'');
   h+=(n<SA_N?'<button type="button" class="linkadd" data-act="sa-zeile">+ Weitere Zeile</button>':'')+
@@ -290,7 +290,7 @@ function sfInput(e){
   function preis(r){return (!r.unbekannt&&String(r.preis||'').trim()&&!isNaN(num(r.preis)))?chf(num(r.preis)):''}
   var kz=saKlein(e),z=saZeilen(e),sigOk=!!(e.sig&&e.sig.kunde);
   var line=[sg.name,sg.ort].filter(function(x){return x&&String(x).trim()}).join(', ');
-  if(!sigOk&&e.ohneSig)line='Ohne Unterschrift des Kunden – vermerkt am '+fmtDate(isoOf(e.ohneSig.at));
+  if(!sigOk&&e.ohneSig)line=ohneSigWort(e)+fmtDate(isoOf(e.ohneSig.at));
   function jn(p){return f[p+'_ja']===true?'ja':(f[p+'_nein']===true?'nein':'')}
   return {type:'SF',lang:aLang(a),form:'SA-01',nr:a.nr||'',lauf:e.lauf||1,bez:egBez(e),firma:firmaName(),
     kopf:{bearbeiter:f.sa_bearbeiter||'',annahme:fmtDate(f.sa_annahme||''),telP:k.festnetz||'',telG:'',mobil:k.mobil||'',termin:dat?saDatumLang(dat):'',
@@ -398,7 +398,7 @@ async function buildServiceAuftragPdf(inp){if(inp.lang&&inp.lang!=='de')setDocLg
   pg.drawRectangle({x:TX,y:H-(tt+th*5),width:TR-TX,height:th*5,borderWidth:0.8,borderColor:LN});
   for(var r0=1;r0<5;r0++)hl(TX,TR,tt+r0*th,r0===1?0.8:0.5,r0===1?LN:LT);
   TC.slice(1,4).forEach(function(x){vl(x,tt,tt+th*5,0.6)});
-  ['Datum','Vorarbeit in hh:mm','Zeit vor Ort','Techniker'].forEach(function(s,i){T(s,TC[i]+6,tt+14.5,{b:1,s:9.5})});
+  ['Datum','Zusätzlich hh:mm','Zeit vor Ort','Techniker'].forEach(function(s,i){T(s,TC[i]+6,tt+14.5,{b:1,s:9.5})});
   for(var zi=0;zi<4;zi++){var zr=ZT[zi];if(!zr)continue;var yy=tt+th*(zi+1)+14.5;T(zr.datum,TC[0]+6,yy,{s:9.5,c:BLUE});T(zr.vor,TC[1]+6,yy,{s:9.5,c:BLUE});T(zr.ort,TC[2]+6,yy,{s:9.5,c:BLUE});T(zr.tech,TC[3]+6,yy,{s:9.5,c:BLUE,fit:TC[4]-TC[3]-10})}
   /* Ausgeführte Arbeiten und Material */
   var at=tt+th*5+40,M0=L+262,M1=M0+44,M2=R-56,M3=R,LX=L+20,LR=M0-8;
@@ -415,7 +415,7 @@ async function buildServiceAuftragPdf(inp){if(inp.lang&&inp.lang!=='de')setDocLg
     if(text){var f=hv,s=clean(text),size=9;while(size>7&&f.widthOfTextAtSize(s,size)>w)size=Math.round((size-0.25)*100)/100;
       if(f.widthOfTextAtSize(s,size)<=w)pg.drawText(s,{x:x,y:H-base,size:size,font:f,color:BLUE});else TW(s,x,bt+9,w,2,{s:7,min:6,c:BLUE,lh:8.2})}}
   var V=A.v||[],WA=A.a||[];
-  zeile(0,!!(V[0]&&V[0].x),V[0]?V[0].t:'','Vorarbeiten:');zeile(1,!!(V[1]&&V[1].x),V[1]?V[1].t:'');zeile(2,!!(V[2]&&V[2].x),V[2]?V[2].t:'');
+  zeile(0,!!(V[0]&&V[0].x),V[0]?V[0].t:'',(V[0]&&V[0].t)||(V[1]&&V[1].t)||(V[2]&&V[2].t)?'Zusätzliche Arbeiten:':'');zeile(1,!!(V[1]&&V[1].x),V[1]?V[1].t:'');zeile(2,!!(V[2]&&V[2].x),V[2]?V[2].t:'');
   zeile(3,!!A.fahrt,'');T('Fahrt zum Kunden (Servicegang, Wegpauschale)',LX+7,RT+3*RH+RH-7,{s:9});
   for(var wi=0;wi<16;wi++){var wz=WA[wi];zeile(4+wi,!!(wz&&wz.x),wz?wz.t:'')}
   zeile(20,!!A.test,'');T('Allgemeine Funktionskontrolle und Testlauf durchgeführt',LX+7,RT+20*RH+RH-7,{s:9});
@@ -457,7 +457,7 @@ var SA_INFO={
   sakv:function(e,it,P){var a=auftragOf(e),b=abrOf(a),f=e.f||{},o=[];if(b.kva)o.push('Kostenvoranschlag');if(f.sa_max_x===true||String(f.sa_max||'').trim())o.push('Reparieren bis max CHF '+String(f.sa_max||'').trim());
     if(f.sa_kvbez===true)o.push('KV bezahlt');if(b.art==='garantie')o.push('Garantie');if(b.art==='kulanz')o.push('Kulanz'+((b.k&&b.k.grund)?': '+b.k.grund:''));if(o.length)P.push(['Kosten',o.join(', ')])},
   sazeit:function(e,it,P){var vm=saVorMin(e);if(vm>0)P.push(['Vorarbeit',fmtHM(vm)+' h'])},
-  salist:function(e,it,P,T){var z=saZeilen(e),l=[];z.v.forEach(function(x){l.push((x.x?'[x] ':'[ ] ')+'Vorarbeiten: '+x.t)});if(z.fahrt)l.push('[x] Fahrt zum Kunden (Servicegang, Wegpauschale)');
+  salist:function(e,it,P,T){var z=saZeilen(e),l=[];z.v.forEach(function(x){l.push((x.x?'[x] ':'[ ] ')+'Zusätzliche Arbeiten: '+x.t)});if(z.fahrt)l.push('[x] Fahrt zum Kunden (Servicegang, Wegpauschale)');
     z.a.forEach(function(x){l.push((x.x?'[x] ':'[ ] ')+x.t)});if(z.test)l.push('[x] Allgemeine Funktionskontrolle und Testlauf durchgeführt');if(z.ueber)l.push('[x] Funktionstüchtig übergeben'+(z.visum?' (Visum '+z.visum+')':''));
     if(l.length)T.push(['Ausgeführte Arbeiten',l.join('\n')])},
   samat:function(e,it,P,T){SA_WS.forEach(function(w){var r=saPreset(e,w[0]);if(r&&!saRowLeer(r))T.push(['Material',String(r.menge).trim()+' m '+w[1]])});if(saKlein(e))T.push(['Material','Kleinmaterial'])},

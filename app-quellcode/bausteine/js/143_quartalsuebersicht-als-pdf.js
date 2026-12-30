@@ -51,7 +51,7 @@ async function buildQuartalPdf(opt){opt=opt||{};
   S.n=QW.length===4?D.j.n:(function(){var a={};D.liste.forEach(function(x){if(QW.indexOf(x.q)>=0)a[x.aid]=1});return Object.keys(a).length})();
 
   /* Kennzahlen */
-  (function(){var K=[['Verrechnet',S.ver],['Eingegangen',S.ein],['Offen',S.offen],['Davon überfällig',S.ueber]],bw=(R-L-3*8)/4;
+  (function(){var K=[['Verrechnet',S.ver],['Eingegangen',S.ein],[offWort(),S.offen],['Davon überfällig',S.ueber]],bw=(R-L-3*8)/4;
     K.forEach(function(k,i){var x=L+i*(bw+8);page.drawRectangle({x:x,y:y-34,width:bw,height:44,color:barc});
       TL(tx(k[0]),x+8,y-4,8,helv,grey,bw-16);TL(geld(k[1]),x+8,y-24,13,helvB,i===3&&k[1]>0?cU:ink,bw-16)});y-=52})();
 
@@ -65,9 +65,9 @@ async function buildQuartalPdf(opt){opt=opt||{};
       [[q.bez,cB],[q.on,cO],[q.ueber,cU]].forEach(function(s){if(!(s[0]>0))return;var h=s[0]/mx*ph;page.drawRectangle({x:x,y:by+acc+(acc?0.8:0),width:bw,height:Math.max(0.6,h-(acc?0.8:0)),color:s[1],opacity:an?1:0.45});acc+=h});
       if(tot>0)TM(clean(awTick(tot,'umsatz')),x+bw/2,by+acc+3,7.5,helvB,ink);
       TM('Q'+(c+1),x+bw/2,by-10,8,an?helvB:helv,an?ink:grey)});
-    var lx=L,ly=by-24;[['Bezahlt',cB],['Offen',cO],['Überfällig',cU]].forEach(function(s){page.drawRectangle({x:lx,y:ly,width:7,height:7,color:s[1]});var t=tx(s[0]);TL(t,lx+10,ly+0.5,8,helv,ink);lx+=10+helv.widthOfTextAtSize(t,8)+14});
+    var lx=L,ly=by-24;[['Bezahlt',cB],[offWort(),cO],['Überfällig',cU]].forEach(function(s){page.drawRectangle({x:lx,y:ly,width:7,height:7,color:s[1]});var t=tx(s[0]);TL(t,lx+10,ly+0.5,8,helv,ink);lx+=10+helv.widthOfTextAtSize(t,8)+14});
     /* Kreis: Anteile am verrechneten Betrag des Jahres */
-    var cx=L+cw+24+50,cy=top-20-50,ro=50,ri=28,j=D.j,on=Math.max(0,r2(j.offen-j.ueber)),P=[[j.bez,cB,'Bezahlt'],[on,cO,'Offen'],[j.ueber,cU,'Überfällig']],sum=j.bez+on+j.ueber,a0=0;
+    var cx=L+cw+24+50,cy=top-20-50,ro=50,ri=28,j=D.j,on=Math.max(0,r2(j.offen-j.ueber)),P=[[j.bez,cB,'Bezahlt'],[on,cO,offWort()],[j.ueber,cU,'Überfällig']],sum=j.bez+on+j.ueber,a0=0;
     TL(tx('Anteile',' ',String(jahr)),L+cw+24,top-2,10.5,helvB,ink,R-(L+cw+24));
     function bogen(a,b,col){var la=(b-a)>Math.PI?1:0,s=Math.sin,c=Math.cos,f=function(v){return v.toFixed(3)};
       var d='M '+f(ro*s(a))+' '+f(-ro*c(a))+' A '+ro+' '+ro+' 0 '+la+' 1 '+f(ro*s(b))+' '+f(-ro*c(b))+' L '+f(ri*s(b))+' '+f(-ri*c(b))+' A '+ri+' '+ri+' 0 '+la+' 0 '+f(ri*s(a))+' '+f(-ri*c(a))+' Z';
@@ -80,7 +80,7 @@ async function buildQuartalPdf(opt){opt=opt||{};
 
   /* Tabelle je Quartal */
   (function(){titel(tx('Quartale',' ',String(jahr)));
-    var C=[['Quartal',64,0],['Verrechnet',80,1],['Umsatz netto',80,1],['Eingegangen',80,1],['Offen',76,1],['Davon überfällig',76,1],['Rechnungen',55,1]],x=L,X=[];
+    var C=[['Quartal',64,0],['Verrechnet',80,1],['Umsatz netto',80,1],['Eingegangen',80,1],[offWort(),76,1],['Davon überfällig',76,1],['Rechnungen',55,1]],x=L,X=[];
     C.forEach(function(c){X.push(x);x+=c[1]});
     page.drawRectangle({x:L,y:y-3,width:R-L,height:13,color:barc});
     C.forEach(function(c,i){var s=tx(c[0]);if(c[2])TR(s,X[i]+c[1]-3,y,7.5,helvB,ink,c[1]-6);else TL(s,X[i]+3,y,7.5,helvB,ink,c[1]-6)});y-=15;
@@ -125,7 +125,7 @@ async function buildQuartalPdf(opt){opt=opt||{};
 
   /* Rechnungsliste */
   if(LI!=='keine')(function(){var Z=D.liste.filter(function(x){return QW.indexOf(x.q)>=0&&(LI==='alle'||x.off>0)});
-    var C=[['Datum',50,0],['Nr.',76,0],['Kunde',104,0],['Art',58,0],['Betrag',58,1],['Offen',54,1],['Stand der Zahlung',111,0]],X=[],x=L;C.forEach(function(c){X.push(x);x+=c[1]});
+    var C=[['Datum',50,0],['Nr.',76,0],['Kunde',104,0],['Art',58,0],['Betrag',58,1],[offWort(),54,1],['Stand der Zahlung',111,0]],X=[],x=L;C.forEach(function(c){X.push(x);x+=c[1]});
     function lkopf(){page.drawRectangle({x:L,y:y-3,width:R-L,height:13,color:barc});C.forEach(function(c,i){var s=tx(c[0]);if(c[2])TR(s,X[i]+c[1]-3,y,7.5,helvB,ink,c[1]-6);else TL(s,X[i]+3,y,7.5,helvB,ink,c[1]-6)});y-=15}
     need(60);titel(tx(LI==='offen'?'Offene Rechnungen':'Rechnungsliste'));lkopf();
     if(!Z.length){TL(tx(LI==='offen'?'Nichts offen.':'Keine Rechnungen in diesem Zeitraum.'),L+3,y,8.5,helv,grey);y-=14;return}

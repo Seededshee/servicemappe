@@ -454,7 +454,7 @@ async function umExport(v){if(!isAdmin()){toast('Nur für den Admin');return}var
     ok=await saveFile((de?'Kunden_':'Customers_')+umDatum()+'.csv',new TextEncoder().encode(umCsv(rows,';',true)),'text/csv')}
   else if(v==='vcf'){var ks2=recs('kunde');n=ks2.length;var V=function(s){return String(s||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;')};
     var out=ks2.map(function(k){var L=['BEGIN:VCARD','VERSION:3.0','N:'+V(k.nachname)+';'+V(k.vorname)+';;;','FN:'+V(kName(k)||k.firma||'Kunde')];
-      if(k.firma)L.push('ORG:'+V(k.firma));if(k.mobil)L.push('TEL;TYPE=CELL:'+V(k.mobil));if(k.festnetz)L.push('TEL;TYPE=VOICE:'+V(k.festnetz));if(k.email)L.push('EMAIL;TYPE=INTERNET:'+V(k.email));
+      if(k.firma)L.push('ORG:'+V(k.firma));if(k.mobil)L.push('TEL;TYPE=CELL:'+V(k.mobil));if(k.festnetz)L.push('TEL;TYPE=VOICE:'+V(k.festnetz));mailsVon(k).forEach(function(m){L.push('EMAIL;TYPE=INTERNET:'+V(m.a))});
       if(k.strasse||k.ort||k.plz)L.push('ADR;TYPE=WORK:;;'+V(k.strasse)+';'+V(k.ort)+';;'+V(k.plz)+';');if(k.kundenNr)L.push('NOTE:'+V((de?'Kunden-Nr. ':'Customer no. ')+k.kundenNr));
       L.push('END:VCARD');return L.map(umFold).join('\r\n')}).join('\r\n')+'\r\n';
     ok=await saveFile((de?'Kunden_':'Customers_')+umDatum()+'.vcf',new TextEncoder().encode(out),'text/vcard')}

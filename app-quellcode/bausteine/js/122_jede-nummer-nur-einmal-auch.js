@@ -601,7 +601,7 @@ function uhrHinweis(srvMs){try{if(Date.now()-UHRF.gezeigt<12*3600000)return;UHRF
 function uhrBauTag(){try{var t=Date.parse(appMeta('servicemappe-stand')+'T00:00:00Z');if(t&&Date.now()<t-2*86400000){uhrHinweis(0);return true}}catch(e){}return false}
 async function uhrPruefen(){try{if(Date.now()-UHRF.am<6*3600000)return;UHRF.am=Date.now();if(uhrBauTag())return;if(!srvBereit())return;
     var t0=Date.now(),j=await (await srvFetch('a=ping',{timeout:15000})).json(),t1=Date.now();if(!j||!(j.zeit>1e9)||t1-t0>20000)return;
-    UHRF.d=(t0+t1)/2-j.zeit*1000;if(Math.abs(UHRF.d)>15*60000)uhrHinweis(j.zeit*1000+(t1-t0)/2)}catch(e){}}
+    UHRF.d=(t0+t1)/2-j.zeit*1000;if(Math.abs(UHRF.d)>15*60000)uhrHinweis(j.zeit*1000+(t1-t0)/2);else if(Math.abs(UHRF.d)<5*60000&&uhrZurueck())uhrFrei()}catch(e){}}
 var srvAbgleichV238=srvAbgleich;
 srvAbgleich=async function(){var r=await srvAbgleichV238.apply(this,arguments);try{if(r)uhrPruefen()}catch(e){}return r};
 setTimeout(function(){try{if(typeof Auth!=='undefined'&&Auth.unlocked)uhrBauTag()}catch(e){}},20000);
@@ -965,7 +965,7 @@ lagerBuchen=function(art,delta,grund){if(!art)return;var r=lagerRec();if(!r){r={
   touch(r,{now:true});try{audit('Lager '+art+': '+(delta>0?'+':'')+delta+' → '+v+(grund?' ('+grund+')':''))}catch(e){}return v};
 /* Plus und Minus beim Ersatzteil sind Buchungen, eine eingetippte Zahl ist eine Zählung */
 var etBestV232=etBest;
-etBest=function(id,d){var it=etById(id);if(!it)return;if(!isAdmin()||!it.artnr||lagerGet(it)==null)return etBestV232.apply(this,arguments);var b=lagerBuchen(String(it.artnr).trim(),d,'');if(b!=null&&b<=ET_MIN)toast((it.bez||it.artnr)+': nur noch '+b+' an Lager');renderEtRes()};
+etBest=function(id,d){var it=etById(id);if(!it)return;if(!isAdmin()||!it.artnr||lagerGet(it)==null)return etBestV232.apply(this,arguments);var b=lagerBuchen(String(it.artnr).trim(),d,'');if(b!=null&&b<=ET_MIN){toast((it.bez||it.artnr)+': nur noch '+b+' an Lager');lagerNach()}renderEtRes()};
 var mergeIncomingV232l=mergeIncoming;
 mergeIncoming=async function(d){var e=await mergeIncomingV232l.apply(this,arguments);
   if(e===true&&d&&d.kind==='lager'&&!d.deleted){var r=lagerRec(),n=0;if(r&&r.items)Object.keys(r).forEach(function(f){if(f.slice(0,2)!=='w:')return;var k=f.slice(2),v=r.items[k];if(typeof v!=='number'||r[f]!==v)return;var s=Math.max(0,lgSumme(r,k));if(s!==v){r.items[k]=r[f]=s;n++}});if(n)touch(r,{now:true})}

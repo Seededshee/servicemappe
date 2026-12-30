@@ -387,7 +387,7 @@ function auftragMenu(){
   var archGrund=arch?(isAdmin()?'':'Nur Admin'):(a.status!=='abgeschlossen'?'Erst nach dem Abschluss':(!pDelete()?'Nicht für Lehrlinge':(archivierbar(a)?'':(!reBezahlt(a.rechnung)?'Erst wenn bezahlt':(fgOffen(a)?'Freigabe noch offen':'Nicht möglich')))));
   var delOk=isAdmin()||canQuickDelete(a);
   openDialog('<h2>Auftrag</h2><div class="menu">'+
-    mi({act:'a-notizen',ic:I.pen,t:'Notizen',sub:'Intern, mit Person und Zeit',val:String(notizenZahl(a))})+
+    mi({act:'a-notizen',ic:I.pen,t:'Notizen',val:String(notizenZahl(a))})+
     mi({act:'a-anfrage',ic:I.phone,t:'Kundenanfrage',sub:a.anfrage?'Text, Quelle und PDF':'Noch keine erfasst',val:a.anfrage?anfQuelle(a):''})+
     mi({act:'eu-new-from',id:a.id,ic:I.doc,t:'Erste Übersicht',sub:'Unverbindliche Kostenschätzung erstellen'})+
     mi({act:'a-kunde-wechseln',ic:I.users,t:'Kunde wechseln',sub:k?'Anderen Kunden zuordnen':'Kunden zuordnen'})+

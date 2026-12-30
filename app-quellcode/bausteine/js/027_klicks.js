@@ -94,7 +94,7 @@ document.addEventListener('click',function(ev){
     case 'sp-new':speseDialog(null,b.dataset.m);break;
     case 'sp-edit':speseDialog(rec(b.dataset.id));break;
     case 'sp-save':speseSave();break;
-    case 'sp-del':{var sd=rec(b.dataset.id);closeDialog();if(sd)confirmDialog('Spese löschen?','Dieser Posten wird mit seinen Fotos gelöscht.','Löschen',function(){delRec(sd);if(S.tab==='spesen')render();toast('Gelöscht')},true);break}
+    case 'sp-del':{var sd=rec(b.dataset.id);closeDialog();if(sd&&spZu(sd.monat)){toast(SP_ZU_TEXT);break}if(sd)confirmDialog('Spese löschen?','Dieser Posten wird mit seinen Fotos gelöscht.','Löschen',function(){delRec(sd);if(S.tab==='spesen')render();toast('Gelöscht')},true);break}
     case 'sp-foto':spFotoAdd(b.dataset.cam==='1');break;
     case 'sp-foto-del':{if(SPE){SPE.fotos.splice(+b.dataset.i,1);var box=$('#spFotos');if(box)box.innerHTML=spFotosHTML()}break}
     case 'sp-pdf':spesenPdf(b.dataset.u,b.dataset.m);break;
@@ -102,11 +102,11 @@ document.addEventListener('click',function(ev){
     case 'ze-edit':zeEditDialog(b.dataset.d,b.dataset.u);break;
     case 'ze-add':zeAddDayDialog(b.dataset.u,b.dataset.m);break;
     case 'ze-o':{if(ZED){ZED.o=b.dataset.v;$$('[data-act="ze-o"]').forEach(function(y){y.setAttribute('aria-pressed',String(y===b))});zeCalc()}break}
-    case 'ze-add-go':{var dt=$('#zeAddDate').value;closeDialog();if(dt){if(!zeEditable(dt)&&!isAdmin()){toast('Dieser Tag ist eingefroren (älter als 2 Wochen).');break}zeEditDialog(dt,b.dataset.u||undefined)}break}
+    case 'ze-add-go':{var dt=$('#zeAddDate').value;closeDialog();if(dt){if(!zeEditable(dt)&&!isAdmin()){toast(isLehrling()?'Dieser Tag ist eingefroren (älter als 2 Wochen).':'Eingefroren. Nur der Admin kann das ändern.');break}zeEditDialog(dt,b.dataset.u||undefined)}break}
     case 'ze-pause-add':if(ZED){ZED.pausen.push({von:'',bis:''});var pb=$('#zePausen');if(pb)pb.innerHTML=zePausenEditHTML();zeCalc()}break;
     case 'ze-pause-del':if(ZED){ZED.pausen.splice(+b.dataset.i,1);var pb2=$('#zePausen');if(pb2)pb2.innerHTML=zePausenEditHTML();zeCalc()}break;
     case 'ze-day-save':zeDaySave();break;
-    case 'ze-day-del':{if(ZED){if(!zeEditable(ZED.iso)&&!isAdmin()){toast('Eingefroren.');break}var ym0=ZED.iso.slice(0,7),zr=zeRec(ZED.uid,ym0);if(zr&&zr.days){delete zr.days[ZED.iso];touch(zr,{now:true})}}closeDialog();if(S.tab==='zeit')render();toast('Tag geleert');break}
+    case 'ze-day-del':{if(ZED){if(!zeEditable(ZED.iso)&&!isAdmin()){toast('Eingefroren.');break}var ym0=ZED.iso.slice(0,7),zr=zeRec(ZED.uid,ym0);var zkT=(zr&&zr.days)?zkLeeren(zr,ZED.iso):''}if(zkT==='UHR')break;closeDialog();if(S.tab==='zeit')render();if((zkT||'x')!==' ')toast(zkT||'Tag geleert');break}
     case 'ze-pdf':zeitPdf(b.dataset.u,b.dataset.m);break;
     case 'ze-vormonat':zeVormonatDialog(b.dataset.u,b.dataset.m);break;
     case 'ze-vormonat-save':zeVormonatSave(b.dataset.u,b.dataset.m);break;
@@ -302,10 +302,10 @@ document.addEventListener('click',function(ev){
     case 'lst-import':lstPick(b.dataset.k);break;
     case 'lst-export':lstExport(b.dataset.k);break;
     case 'lst-share':lstShare(b.dataset.k);break;
-    case 'lst-add':lstAdd(b.dataset.k);break;
+    case 'lst-add':if(b.dataset.k==='katalog'&&!katDarfNeu())break;lstAdd(b.dataset.k);break;
     case 'lst-std-set':stdSet(b.dataset.k);break;
     case 'std-accept':stdAccept(b.dataset.k);break;
-    case 'lst-add-save':{var _kn=(($('#lstKN')||{}).value||'').trim();if(!_kn){toast('Bitte eine Bezeichnung eintragen.');break}
+    case 'lst-add-save':{if(!katDarfNeu())break;var _kn=(($('#lstKN')||{}).value||'').trim();if(!_kn){toast('Bitte eine Bezeichnung eintragen.');break}
       var _kp=(($('#lstKP')||{}).value||'').trim();
       var _it={id:'u'+Date.now().toString(36),kat:(($('#lstKK')||{}).value||'').trim()||'Eigene Produkte',name:_kn,artnr:(($('#lstKA')||{}).value||'').trim(),preis:_kp?num(_kp):null,q:'eigen'};
       var _lkn=artAssign('katalog',_it);saveKatalog(clone(katalog()).concat([_it]));if(_lkn)artRaise('katalog',_lkn);closeDialog();katalogEditor();toast(_kn+' hinzugefügt');break}
@@ -329,9 +329,9 @@ document.addEventListener('click',function(ev){
     case 'et-clear':if(isAdmin())confirmDialog('Ersatzteilliste leeren?','Alle importierten Ersatzteile werden entfernt.','Leeren',function(){saveErsatzteile([]);etImportDialog();toast('Liste geleert')},true);break;
     case 'kat-edit':katalogEditor();break;
     case 'kat-del':{var kid=b.dataset.id,kit=katalog().filter(function(x){return x.id===kid})[0];confirmDialog('Produkt löschen?','„'+esc(kit?kit.name:'')+'“ wird aus dem Katalog entfernt.','Löschen',function(){saveKatalog(katalog().filter(function(x){return x.id!==kid}));katalogEditor()},true);break}
-    case 'kat-add':{var nn=$('#katNeuName').value.trim();if(!nn){toast('Bitte eine Bezeichnung eintragen.');return}var it={id:'u'+Date.now().toString(36),kat:$('#katNeuKat').value.trim()||'Eigene Produkte',name:nn,artnr:$('#katNeuArt')?$('#katNeuArt').value.trim():'',preis:$('#katNeuPreis').value.trim()?num($('#katNeuPreis').value):null,q:'eigen'};
+    case 'kat-add':{if(!katDarfNeu())break;var nn=$('#katNeuName').value.trim();if(!nn){toast('Bitte eine Bezeichnung eintragen.');return}var it={id:'u'+Date.now().toString(36),kat:$('#katNeuKat').value.trim()||'Eigene Produkte',name:nn,artnr:$('#katNeuArt')?$('#katNeuArt').value.trim():'',preis:$('#katNeuPreis').value.trim()?num($('#katNeuPreis').value):null,q:'eigen'};
       var _kan=artAssign('katalog',it);saveKatalog(clone(katalog()).concat([it]));if(_kan)artRaise('katalog',_kan);katalogEditor();toast(nn+' hinzugefügt');break}
-    case 'kat-reset':if(!isAdmin())break;confirmDialog('Katalog zurücksetzen?','Eigene Produkte und geänderte Preise gehen verloren.','Zurücksetzen',function(){saveKatalog(clone(DEFAULT_KATALOG));toast('Standardkatalog wiederhergestellt');katalogEditor()},true);break;
+    case 'kat-reset':if(!isAdmin())break;katLokalFragen();break;
     case 'jump':{var el=document.getElementById(b.dataset.to);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});break}
     case 'flt':S.flt[b.dataset.f]=b.dataset.v;renderHomeBody();break;
     case 'cal':{var d=+b.dataset.d,c=S.cal;if(d===0){var n=new Date();c.y=n.getFullYear();c.m=n.getMonth();c.sel=isoOf(Date.now())}else{c.m+=d;if(c.m<0){c.m=11;c.y--}if(c.m>11){c.m=0;c.y++}}renderHomeBody();break}

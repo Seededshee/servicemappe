@@ -97,8 +97,8 @@ function kmAnredeTausch(b,k){var c=KM.ctx||{},lgN=kmLg(k,c.auftragId?rec(c.auftr
   var gen=kmSp(lgA).hallo;if(lgA===lgN&&b.value.indexOf(gen)===0&&/^([,!:\u060c\uff1a]|\n)/.test(b.value.slice(gen.length)))b.value=anredeZeile(k,lgN)+b.value.slice(gen.length)}
 /* ---------- Empfänger ---------- */
 function kmTreffer(q){q=String(q||'').toLowerCase().trim();if(q.length<2)return [];var w=q.split(/\s+/),out=[];function hit(t){t=t.toLowerCase();return w.every(function(x){return t.indexOf(x)>=0})}
-  recs('kunde').forEach(function(k){if(!k.email)return;if(hit([kName(k),k.firma,k.email,k.kundenNr,k.ort].join(' ')))out.push({a:k.email,n:kName(k)||k.firma,s:'Kunde'+(k.ort?' · '+k.ort:''),kid:k.id})});
-  recs('kontakt').forEach(function(c){if(!c.email)return;if(hit([c.firma,c.name,c.rolle,c.email].join(' ')))out.push({a:c.email,n:c.firma||c.name,s:'Kontakt'+(c.rolle?' · '+c.rolle:''),ktid:c.id})});
+  recs('kunde').forEach(function(k){var M=mailsVon(k);if(!M.length)return;if(hit([kName(k),k.firma,mailsText(k),k.kundenNr,k.ort].join(' ')))M.forEach(function(m){out.push({a:m.a,n:kName(k)||k.firma,s:'Kunde'+(m.w?' · '+m.w:'')+(k.ort?' · '+k.ort:''),kid:k.id})})});
+  recs('kontakt').forEach(function(c){var M=mailsVon(c);if(!M.length)return;if(hit([c.firma,c.name,c.rolle,mailsText(c)].join(' ')))M.forEach(function(m){out.push({a:m.a,n:c.firma||c.name,s:'Kontakt'+(m.w?' · '+m.w:'')+(c.rolle?' · '+c.rolle:''),ktid:c.id})})});
   benutzer().forEach(function(u){if(!u.sendMail||u.disabled)return;if(hit([u.name,u.sendMail,u.funktion].join(' ')))out.push({a:u.sendMail,n:kmPersonName(u)||u.name,s:'Team'+(u.funktion?' · '+u.funktion:'')})});
   kmTeam().forEach(function(p){if(hit([p.n,p.a].join(' ')))out.push({a:p.a,n:p.n||p.a,s:'Team-Postfach'})});
   return out.slice(0,10)}
@@ -142,7 +142,7 @@ function kmCompose(o){o=o||{};if(!pMail()){lehrlingStop('E-Mail schreiben');retu
     (eig.length?'<optgroup label="Eigene Textbausteine">'+eig.map(function(t,i){return '<option value="eig:'+i+'">'+esc(t.length>60?t.slice(0,58)+' …':t)+'</option>'}).join('')+'</optgroup>':'');
   var mob=k&&k.mobil;
   openDialog('<h2><span>Neue E-Mail</span>'+(k?' · <span class="notr">'+esc(kShort(k))+'</span>':'')+'</h2>'+
-    '<label class="fld"><span class="lab">An</span><input id="kmTo" type="text" inputmode="email" autocapitalize="off" autocomplete="off" value="'+esc(to)+'" placeholder="Name oder E-Mail suchen …"><span class="fhint">Mehrere Adressen mit Komma trennen.</span></label><div class="kmhits" id="kmHits" hidden></div>'+
+    '<label class="fld"><span class="lab">An</span><input id="kmTo" type="text" inputmode="email" autocapitalize="off" autocomplete="off" value="'+esc(to)+'" placeholder="Name oder E-Mail suchen …"><span class="fhint">Mehrere Adressen mit Komma trennen.</span></label><div class="kmhits" id="kmHits" hidden></div>'+kmAdrHTML(k||(o.ktId?rec(o.ktId):null),to,'kmTo')+
     '<div class="grid" style="margin-top:6px"><label class="fld"><span class="lab">Von</span><select id="kmFrom">'+(pf.length?pf.map(function(p){return '<option value="'+esc(p.a)+'"'+(p.a===from?' selected':'')+'>'+esc(p.a)+' · '+esc(p.n)+'</option>'}).join(''):'<option value="">(im Profil hinterlegen)</option>')+'</select><span class="fhint">In der Mail-App dasselbe Konto wählen.</span></label>'+
     '<label class="fld"><span class="lab">Vorlage</span><select id="kmTpl">'+tplOpts+'</select></label></div>'+
     '<details class="kmcc"'+(o.cc||o.bcc?' open':'')+'><summary>Kopie und Blindkopie</summary><div class="grid" style="margin-top:6px"><label class="fld"><span class="lab">Kopie (CC)</span><input id="kmCc" type="email" inputmode="email" autocapitalize="off" value="'+esc(o.cc||'')+'"></label>'+
@@ -329,7 +329,7 @@ function kmTplEdit(key,lg){lg=lg||kmUiLg();var t=kmTplText(key,lg);
     '<div class="foot"><button class="btn" data-act="km-tpl-std" data-v="'+key+'">Standard zurückholen</button><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="km-tpl-save" data-v="'+key+'">Speichern</button></div>',{wide:true})}
 function kmSetSave(f){var s=settings();f(s);saveSettings(s)}
 if(typeof admTilesHTML==='function'){var admTilesHTMLKM=admTilesHTML;admTilesHTML=function(head,T){
-  try{if(isAdmin()&&Array.isArray(T)&&!T.some(function(x){return x.id==='mailcfg'}))T=T.concat([{id:'mailcfg',dir:'kun',t:'E-Mail-Einstellungen',ic:'mail',s:'Konten, Signatur, Vorlagen',html:S.admSub==='mailcfg'?kmAdminHTML():''}])}catch(e){}
+  try{if(isAdmin()&&Array.isArray(T)&&!T.some(function(x){return x.id==='mailcfg'}))T=T.concat([{id:'mailcfg',dir:'fin',t:'E-Mail-Einstellungen',ic:'mail',s:'Konten, Signatur, Vorlagen',html:S.admSub==='mailcfg'?kmAdminHTML():''}])}catch(e){}
   return admTilesHTMLKM.call(this,head,T)}}
 /* Admin › Benutzer: Funktion, Direktnummer, Webmail und Signatur */
 if(typeof userDialog==='function'){var userDialogKM=userDialog;userDialog=function(u){var r=userDialogKM.apply(this,arguments);

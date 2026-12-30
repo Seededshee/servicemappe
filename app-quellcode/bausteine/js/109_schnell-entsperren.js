@@ -65,9 +65,14 @@ async function fingerEin(leise){SCHN.stand=null;var st=await schnStand();if(!st.
     try{audit('Schnelles Entsperren eingeschaltet')}catch(e){}toast('Gespeichert');schnNeu();return true
   }catch(e){SCHN.hat.finger=false;if(!/abbruch/i.test(String(e&&e.message||e)))toast('Das hat nicht geklappt. Bitte nochmals versuchen.');schnNeu();return false}}
 async function fingerWeg(){SCHN.hat.finger=false;try{await DB.write([{store:'meta',del:'finger'}])}catch(e){}try{await capRufen('Schloss','vergessen')}catch(e){}}
-async function fingerAuf(){if(SCHN.fragt||Auth.unlocked)return;var f=await DB.get('meta','finger');if(!f)return;SCHN.fragt=true;SCHN.zuletzt=Date.now();
+/* Ist auf dem Sperrbildschirm genau die Person gewählt, die das schnelle Entsperren auf diesem Gerät eingerichtet hat? */
+function schnGewaehlt(){try{var n=$('#lgName');return !!(SCHN.fuer&&n&&normLogin(n.value)===normLogin(SCHN.fuer))}catch(e){return false}}
+async function fingerAuf(){if(SCHN.fragt||Auth.unlocked)return;var f=await DB.get('meta','finger');if(!f)return;
+  var fu=await DB.get('meta','user:'+f.u);if(!fu)return;SCHN.fuer=fu.name;if(!schnGewaehlt())return;   /* eine andere Person ist gewählt: nichts tun */
+  SCHN.fragt=true;SCHN.zuletzt=Date.now();
   try{var r=await capRufen('Schloss','holen',Object.assign({iv:f.iv,ct:f.ct},fingerTexte('Entsperren')));lockBusy(true,'Wird geprüft …');
-    if(!(await schnOeffnen(r.daten))){await fingerWeg();await renderLock();toast('Bitte einmal mit dem Passwort anmelden und das schnelle Entsperren neu einschalten.')}
+    var passt=false;try{passt=JSON.parse(r.daten).u===f.u}catch(e){}   /* der Inhalt muss zur Person gehören, für die er abgelegt wurde */
+    if(!passt||!(await schnOeffnen(r.daten))){await fingerWeg();await renderLock();toast('Bitte einmal mit dem Passwort anmelden und das schnelle Entsperren neu einschalten.')}
   }catch(e){lockBusy(false);if(/ungueltig/i.test(String(e&&e.message||e))){await fingerWeg();await renderLock();toast('Bitte einmal mit dem Passwort anmelden und das schnelle Entsperren neu einschalten.')}}
   finally{SCHN.fragt=false;SCHN.zuletzt=Date.now()}}
 
@@ -86,12 +91,13 @@ renderLock=async function(){var r=await renderLockV231.apply(this,arguments);
   try{var pw=$('#pw'),b=$('#lockBtn');if(Auth.unlocked||!pw||!b||b.dataset.act!=='unlock'||LOCK.invite||LOCK.lehrling)return r;
     if(SCHN.mem){pinSeite();return r}
     var f=await DB.get('meta','finger');if(!f)return r;var st=await schnStand(),u=await DB.get('meta','user:'+f.u);if(!st.geht||!u||u.disabled||(u.pwAt||0)!==(f.at||0)||Auth.unlocked||!document.body.contains(pw))return r;
-    var h=pw.closest('.lock-card').querySelector('h1');if(!h||$('#fingerBtn'))return r;
-    h.insertAdjacentHTML('afterend','<button type="button" class="btn primary wide fingerknopf" id="fingerBtn" data-act="finger-auf">'+I.key+'<span>'+fingerWort()+'</span></button><div class="fingeroder"><span>oder mit Passwort</span></div>');
-    b.classList.remove('primary');try{pw.blur()}catch(e){}
-    if(SCHN.auto&&document.visibilityState==='visible'){SCHN.auto=false;fingerAuf()}
+    if($('#fingerBtn'))return r;SCHN.fuer=u.name;
+    b.insertAdjacentHTML('afterend','<button type="button" class="btn wide fingerknopf" id="fingerBtn" data-act="finger-auf" style="margin:10px 0 0;display:none">'+I.key+'<span>'+fingerWort()+'</span></button>');
+    var nf=$('#lgName'),zeig=function(){var k=$('#fingerBtn');if(k)k.style.display=schnGewaehlt()?'':'none'};
+    if(nf){nf.addEventListener('change',zeig);nf.addEventListener('input',zeig)}zeig();
+    SCHN.auto=false;   /* 2.41.1: Das Gerät fragt nicht mehr von selbst; es kommt immer zuerst der Startbildschirm */
   }catch(e){console.warn(e)}return r};
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!Auth.unlocked&&$('#fingerBtn')&&!SCHN.fragt&&Date.now()-SCHN.zuletzt>3000)fingerAuf()});
+/* 2.41.1: kein Entsperren von selbst beim Zurückkommen */
 
 /* ---------- Sperren: Zugang für den PIN einpacken und den Ort merken ---------- */
 var lockAppV231=lockApp;

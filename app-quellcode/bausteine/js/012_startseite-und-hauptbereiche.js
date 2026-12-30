@@ -157,7 +157,7 @@ function kvFallCoverText(snap,EN){
 function kvFallMailText(h){
   var en=aLang(h)==='en',k=kundeOf(h),st=settings(),g=kvFall(h)==='garantie',L=[anredeZeile(k,DOCLG)+',',''];
   L.push(en?'Thank you for your enquiry. Please find attached our confirmation: '+(g?'the work on your device is carried out under warranty.':'the work on your device is carried out as a goodwill gesture.')+' No costs will be charged to you.'
-           :t_('vielen Dank für Ihre Anfrage. Im Anhang finden Sie unsere Bestätigung: ')+(g?t_('Die Arbeiten an Ihrem Gerät erfolgen im Rahmen der Garantie.'):t_('Die Arbeiten an Ihrem Gerät erfolgen aus Kulanz.'))+t_(' Für Sie entstehen dabei keine Kosten.'),'');
+           :t_('vielen Dank für Ihre Anfrage. Im Anhang finden Sie unsere Bestätigung: ')+(brGeraete()?(g?t_('Die Arbeiten an Ihrem Gerät erfolgen im Rahmen der Garantie.'):t_('Die Arbeiten an Ihrem Gerät erfolgen aus Kulanz.')):(g?t_('Die aufgeführten Arbeiten und Teile erfolgen im Rahmen der Garantie.'):t_('Die aufgeführten Arbeiten und Teile erfolgen aus Kulanz.')))+t_(' Für Sie entstehen dabei keine Kosten.'),'');
   L.push(en?'If you have any questions, simply call us on '+st.telefon+' or reply to this email.':t_('Bei Fragen rufen Sie uns einfach an unter ')+st.telefon+t_(' oder antworten Sie auf diese E-Mail.'),'');
   L.push(en?'Kind regards':t_('Freundliche Grüsse'),'');L.push.apply(L,mailSignatur());return L.join('\n');
 }
@@ -214,7 +214,7 @@ function alleTabsHTML(){var ne=recs('uebersicht').filter(function(h){return !h.c
 function searchHTML(q){
   var toks=q.toLowerCase().split(/\s+/).filter(Boolean),hits={},kHits=[];
   function dateKeys(t){if(!t)return '';var iso=typeof t==='number'?isoOf(t):t;var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);if(!m)return '';return [m[3]+'.'+m[2]+'.'+m[1],m[2]+'.'+m[1],m[1]+'-'+m[2],iso].join(' ')}
-  function kText(k){return [kName(k),k.firma,kTelText(k),kTelDigits(k),k.email,kAddr(k),k.kundenNr].join(' ').toLowerCase()}
+  function kText(k){return [kName(k),k.firma,kTelText(k),kTelDigits(k),mailsText(k),kAddr(k),k.kundenNr].join(' ').toLowerCase()}
   function aText(a){var s=[a.nr,(a.nrAlt||[]).join(' '),a.titel,a.anfrage&&a.anfrage.text,a.notiz,ART[auftragArt(a)],dateKeys(a.createdAt),dateKeys(a.closedAt)];
     ((a.bestellung&&a.bestellung.rows)||[]).forEach(function(r){s.push(r.text,r.artnr)});
     einsaetzeOf(a).forEach(function(e){var f=e.f||{};s.push(f.geraet_modell,f.geraet_serie,f.befund,f.arbeiten,f.fehler_kunde,f.techniker,f.monteure,dateKeys(f.datum),dateKeys(e.termin&&e.termin.datum),dateKeys(e.erledigtAt));

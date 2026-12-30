@@ -30,8 +30,8 @@ function mailTabHTML(){
 }
 function kontaktListeHTML(q){var ks=kontakte(),kd=[];q=String(q||'').toLowerCase().trim();
   var toks=q.split(/\s+/).filter(Boolean);function hit(t){return toks.every(function(w){return suchHat(t,w)})}
-  var l1=ks.filter(function(c){return !toks.length||hit([c.firma,c.name,c.rolle,c.email,c.tel,c.notiz].join(' ').toLowerCase())});
-  if(toks.length)kd=recs('kunde').filter(function(k){return k.email&&hit([kName(k),k.firma,k.email,k.kundenNr].join(' ').toLowerCase())}).slice(0,10);
+  var l1=ks.filter(function(c){return !toks.length||hit([c.firma,c.name,c.rolle,mailsText(c),c.tel,c.notiz].join(' ').toLowerCase())});
+  if(toks.length)kd=recs('kunde').filter(function(k){return k.email&&hit([kName(k),k.firma,mailsText(k),k.kundenNr].join(' ').toLowerCase())}).slice(0,10);
   return (l1.length?l1.map(function(c){return '<div class="erow"><span class="t"><b>'+esc(c.firma||c.name)+(c.firma&&c.name?' · '+esc(c.name):'')+'</b><span>'+esc(c.rolle||'')+(c.email?' · '+esc(c.email):'')+(c.tel?' · '+esc(c.tel):'')+'</span></span>'+
       (c.email?'<button class="btn" data-act="mail-new" data-to="'+esc(c.email)+'" data-kt="'+c.id+'">'+I.mail+'E-Mail</button>':'')+'<button class="btn" data-act="kt-edit" data-id="'+c.id+'">Bearbeiten</button></div>'}).join(''):(toks.length?'':'<div class="emptyline">Noch keine Kontakte erfasst.</div>'))+
     (kd.length?'<div class="dgroup">Kunden</div>'+kd.map(function(k){return '<div class="erow"><span class="t"><b>'+esc(kName(k))+'</b><span>Kunde · '+esc(k.email)+'</span></span><button class="btn" data-act="mail-new" data-to="'+esc(k.email)+'" data-k="'+k.id+'">'+I.mail+'E-Mail</button></div>'}).join(''):'')+

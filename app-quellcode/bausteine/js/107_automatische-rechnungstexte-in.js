@@ -13,7 +13,7 @@ var POS_RX=[
   [/^Anfahrt (.*?)\s?\(Pauschale, von (.+) aus\)$/,function(m,o,b){return pdW('Anfahrt')+' · Pauschale'+(b==='Hauptsitz'?' (von Hauptsitz aus)'+(o?': '+o:''):(o?' '+b+' – '+o:' ('+b+')'))}],
   [/^Anfahrt (.+) \(Pauschale\)$/,function(m,o){return pdW('Anfahrt')+' '+o+' · Pauschale'}],
   [/^(\S+ · )Installation$/,function(m,a){return a+pdW('Installation')}],
-  [/^(Installation|Reparaturaufwand)(?= · (?:vorgängig|nachträglich) · )/,function(m,a){return pdW(a)}],
+  [/^(Installation|Reparaturaufwand)(?= · )/,function(m,a){return pdW(a)}],
   [/^(\S+ · )?Reparaturaufwand$/,function(m,a){return (a||'')+pdW('Reparaturaufwand')}],
   [/Garantie\/Kulanz: keine Kosten$/,function(m){return pdW(m)}],
   [/ – Garantie\/Kulanz$/,function(){return ' – '+pdGK()}],

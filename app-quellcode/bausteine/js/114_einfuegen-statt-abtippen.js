@@ -49,7 +49,7 @@ async function efFoto(){var f=await bildWahl(!isPC());if(!f||!$('#efBox'))return
   try{var t=await textAusBild(f,function(x){var e=$('#efLauf');if(e)e.firstChild.style.width=Math.max(3,Math.round(x))+'%'});if($('#efBox'))efVerarbeiten(t,true)}catch(e){console.warn('Visitenkarte',e);efMelden('Das Bild konnte nicht gelesen werden.')}
   var l=$('#efLauf');if(l)l.remove()}
 /* Der übrige Text wird zur Notiz des neuen Auftrags */
-var nfKundeV231=nfKunde;nfKunde=function(){EF.rest='';var r=nfKundeV231.apply(this,arguments),b=document.querySelector('#scrim [data-act="nk-save"]');if(b&&b.textContent==='Neuen Kunden speichern und weiter')b.textContent='Speichern und weiter';return r};
+var nfKundeV231=nfKunde;nfKunde=function(){EF.rest='';var r=nfKundeV231.apply(this,arguments),b=document.querySelector('#scrim [data-act="nk-save"]');if(b&&b.textContent==='Neuen Kunden speichern und weiter')b.textContent=NF.kind==='kunde-only'?'Speichern':'Speichern und weiter';return r};
 var nfDetailsV231=nfDetails;
 nfDetails=function(){var r=nfDetailsV231.apply(this,arguments);try{var t=$('#scrim #nfText');if(t&&EF.rest&&!t.value){t.value=EF.rest;NF.text=EF.rest;EF.rest=''}}catch(e){}return r};
 var nfCreateV231=nfCreate;

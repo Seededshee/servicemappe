@@ -6,7 +6,7 @@ function zeitTabHTML(){
   var name=(rec(uid)&&rec(uid).name)||(zeRec(uid,ym)&&zeRec(uid,ym).userName)||userName();
   var m=zeMonth(uid,ym),own=uid===Auth.user.id;
   var h=(own&&!admin&&ym===curMonat())?zeStempelHTML(todayISO()):'';if(!admin)h+=zeOverviewHTML(uid,ym);
-  h+='<p class="hint" style="margin:0 0 12px">Arbeitszeit erfassen: stempeln oder von Hand eintragen. Soll '+hm(zeSollMinU(uid))+' ('+hDec(zeSollMinU(uid))+' h) pro Arbeitstag. Das Wochenmuster gilt automatisch; einzelne Tage lassen sich beim Tag ab- oder zuwählen.'+(admin?' Als Admin siehst und korrigierst du alle.':'')+'</p>';
+  h+='<p class="hint" style="margin:0 0 12px">Arbeitszeit erfassen: stempeln oder von Hand eintragen. Soll '+hm(zeSollMinU(uid))+' ('+hDec(zeSollMinU(uid))+' h) pro Arbeitstag. Das Wochenmuster gilt automatisch; einzelne Tage lassen sich beim Tag ab- oder zuwählen.'+(admin?' Als Admin siehst und korrigierst du alle.':'')+'</p>'+(admin?'':'<p class="hint zkhin" data-kurz="0" style="margin:-6px 0 12px">Von Hand Eingetragenes gilt erst, wenn der Admin es genehmigt hat. Gestempeltes gilt sofort.</p>');
   /* Auswahl */
   h+='<div class="card"><div class="grid" style="margin:0">';
   if(admin){var ma=spMitarbeiter();h+='<label class="fld"><span class="lab">Mitarbeiter</span><select data-ze="user">'+ma.map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===uid?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select></label>'}
@@ -37,9 +37,10 @@ function zeitTabHTML(){
   return h;
 }
 function zeTageText(uid){var n=['So','Mo','Di','Mi','Do','Fr','Sa'],days=uid?zeArbeitstage(uid):zeTage();return days.map(function(d){return n[d]}).join('–')}
-function zeMonateOpt(uid,cur){var set={};recs('zeiterf').forEach(function(r){if(r.userId===uid)set[r.ym]=1});set[curMonat()]=1;set[cur]=1;
+function zeMonateOpt(uid,cur){var set={};recs('zeiterf').forEach(function(r){if(r.userId===uid)set[r.ym]=1});set[curMonat()]=1;set[cur]=1;var abM=isAdmin()?'':zeAbMonat(uid);
   /* Vormonat und nächste ein, zwei Monate zur Auswahl */
   var base=new Date();for(var k=-2;k<=1;k++){var d=new Date(base.getFullYear(),base.getMonth()+k,1);set[d.getFullYear()+'-'+pad2(d.getMonth()+1)]=1}
+  if(abM){var mitD={};recs('zeiterf').forEach(function(r){if(r.userId===uid&&Object.keys(r.days||{}).length)mitD[r.ym]=1});Object.keys(set).forEach(function(ym){if(ym<abM&&ym!==cur&&!mitD[ym])delete set[ym]})}
   return Object.keys(set).sort().reverse().map(function(ym){return '<option value="'+ym+'"'+(ym===cur?' selected':'')+'>'+esc(monatLabel(ym))+'</option>'}).join('')}
 function zeLiveMin(day){if(!day||day.code)return 0;var a=t2m(day.beginn);if(a==null)return 0;var ps=day.pausen||[],open=ps.length&&ps[ps.length-1].von&&!ps[ps.length-1].bis;
   var e=day.ende?t2m(day.ende):(open?t2m(ps[ps.length-1].von):t2m(nowT()));if(e==null)return 0;return Math.max(0,e-a-zePausenMin(day))}
@@ -54,7 +55,7 @@ function zeStempelHTML(iso){
   if(zeArbeitstage(Auth.user.id).indexOf(new Date(iso+'T12:00:00').getDay())<0&&st!=='code')h+='<p class="hint" style="margin:0 0 8px">Heute ist kein fester Arbeitstag. Erfasste Zeit zählt als Überzeit (Soll 0).</p>';
   if(st==='code'){h+='<p>'+uiSatz('Als @ erfasst.','<b>'+esc(uiWort(zeCodeLabel(day.code)))+'</b>')+'</p>'}
   else{
-    h+='<div class="ze-now"><span>Heute erfasst</span><b id="zeLive">'+hm(live)+'</b>'+((day&&day.beginn)?'<span class="ze-livesaldo '+((live-soll)<0?'neg':'pos')+'" id="zeLiveSaldo">'+hmSign(live-soll)+'</span>':'')+(day&&day.beginn?'<span class="hint">Soll '+hm(soll)+' · seit '+esc(day.beginn)+(day.ende?' bis '+esc(day.ende):'')+'</span>':'')+'</div>';
+    h+='<div class="ze-now"><span>Heute erfasst</span><b id="zeLive">'+hm(live)+'</b>'+((day&&day.beginn&&day.ende)?'<span class="ze-livesaldo '+((live-soll)<0?'neg':'pos')+'" id="zeLiveSaldo">'+hmSign(live-soll)+'</span>':'')+(day&&day.beginn?'<span class="hint">Soll '+hm(soll)+' · seit '+esc(day.beginn)+(day.ende?' bis '+esc(day.ende):'')+'</span>':'')+'</div>';
     h+=zeShiftHTML(live,soll)+'<div class="ze-btns">';
     if(st==='neu')h+='<button class="btn primary big" data-act="ze-punch" data-p="kommen" data-d="'+iso+'">'+I.play+'Kommen</button>';
     else if(st==='arbeit')h+='<button class="btn big" data-act="ze-punch" data-p="pause" data-d="'+iso+'">'+I.pause+'Pause</button><button class="btn primary big" data-act="ze-punch" data-p="ende" data-d="'+iso+'">'+I.stop+'Feierabend</button>';
@@ -71,16 +72,17 @@ function zeDaysListHTML(uid,ym){
     var d=new Date(iso+'T12:00:00'),dow=d.getDay();
     var day=r?zeDay(r,iso):null,dk=zeDayKind(iso,day,uid);if(dk!=='arbeit'&&dk!=='schule'&&!zeHasEntry(day)&&!(day&&day.o)&&dk!=='code')return;   /* Arbeits-/Schultage + Einträge + Einzel-Übersteuerungen */
     var ft=feiertag(iso),k=zeDayKind(iso,day,uid),soll=zeDaySoll(iso,day,uid),arbeit=zeArbeitMin(day),hasE=zeHasEntry(day);
-    var schule=!hasE&&k==='schule',frei=!hasE&&k==='frei',kommt=!hasE&&k==='arbeit'&&iso>todayISO(),saldo=(schule||frei||kommt)?0:((day&&day.code&&day.code!=='KO')?0:(arbeit-soll));
+    var laeuft=!!(iso===todayISO()&&day&&day.beginn&&!day.ende&&!day.code);if(laeuft)arbeit=zeLiveMin(day);
+    var schule=!hasE&&k==='schule',frei=!hasE&&k==='frei',kommt=(!hasE&&k==='arbeit'&&iso>todayISO())||laeuft,saldo=(schule||frei||kommt)?0:((day&&day.code&&day.code!=='KO')?0:(arbeit-soll));
     var kw=isoWeek(d);if(curKw!==null&&kw!==curKw)rows+='<div class="ze-wsep"></div>';curKw=kw;
     var locked=!zeEditable(iso),canEdit=(admin||own)&&!locked;
-    var info=schule?'<span class="pill">S Schule</span>':(frei?'<span class="pill">Frei</span>':(ft?'<span class="pill">FT '+esc(ft)+'</span>':(day&&day.code?'<span class="pill gold">'+esc(day.code)+' '+esc(zeCodeLabel(day.code))+'</span>':
-      (day&&day.beginn?esc(day.beginn)+'–'+esc(day.ende||'…')+(zePausenMin(day)?' · Pause '+hm(zePausenMin(day)):''):kommt?'':'<span class="hint">nicht erfasst</span>'))));
+    var info=schule?'<span class="pill">S Schule</span>':(frei?'<span class="pill">Frei</span>':(ft&&!(day&&day.code)?'<span class="pill">FT '+esc(ft)+'</span>'+(day&&day.beginn?' '+esc(day.beginn)+'–'+esc(day.ende||'…')+(zePausenMin(day)?' · Pause '+hm(zePausenMin(day)):''):(hasE||kommt)?'':' <span class="hint">nicht erfasst</span>'):(day&&day.code?'<span class="pill gold">'+esc(day.code)+' '+esc(zeCodeLabel(day.code))+'</span>':
+      (day&&day.beginn?esc(day.beginn)+'–'+esc(day.ende||'…')+(zePausenMin(day)?' · Pause '+hm(zePausenMin(day)):''):kommt?'':'<span class="hint">nicht erfasst</span>'))));if(day&&day.kor)info+='<span class="pill zkp">Korrektur wartet</span>';
     rows+='<div class="ze-row'+(k==='arbeit'&&!hasE&&iso<todayISO()?' miss':'')+'">'+
       '<span class="ze-d"><b>'+esc(fmtDate(iso).slice(0,5))+'</b> '+['So','Mo','Di','Mi','Do','Fr','Sa'][dow]+'</span>'+
       '<span class="ze-i">'+info+(day&&day.bemerkung?' <span class="hint">· '+esc(day.bemerkung)+'</span>':'')+(locked&&own&&!admin?' <span class="hint">· eingefroren</span>':'')+'</span>'+
       '<span class="ze-a">'+(schule?hm(soll):(frei?'–':(hasE?hm(arbeit):'–')))+'</span>'+
-      '<span class="ze-s '+(saldo<0?'neg':saldo>0?'pos':'')+'">'+((schule||frei||kommt)?(schule?hmSign(0):'–'):(ft||(day&&day.code&&day.code!=='KO')?'–':hmSign(saldo)))+'</span>'+
+      '<span class="ze-s '+(saldo<0?'neg':saldo>0?'pos':'')+'">'+((schule||frei||kommt)?(schule?hmSign(0):'–'):((day&&day.code&&day.code!=='KO')?'–':hmSign(saldo)))+'</span>'+
       (canEdit?'<button class="btn sm" data-act="ze-edit" data-d="'+iso+'"'+(admin&&!own?' data-u="'+esc(uid)+'"':'')+'>Bearbeiten</button>':'<span></span>')+'</div>';
   });
   return '<div class="ze-list"><div class="ze-row head"><span class="ze-d">Tag</span><span class="ze-i">Zeiten / Code</span><span class="ze-a">Ist</span><span class="ze-s">Saldo</span><span></span></div>'+rows+'</div>';
@@ -96,7 +98,7 @@ function zeAddDayDialog(uid,ym){
 var ZED=null;
 function zeEditDialog(iso,uid){
   uid=uid||Auth.user.id;
-  if(!zeEditable(iso)&&!(isAdmin())){toast('Dieser Tag ist eingefroren (älter als 2 Wochen). Änderungen nur durch den Admin.');return}var ym=iso.slice(0,7),r=zeRec(uid,ym),day=(r&&zeDay(r,iso))||{pausen:[]};
+  if(!zeEditable(iso)&&!(isAdmin())){toast(isLehrling()?'Dieser Tag ist eingefroren (älter als 2 Wochen). Änderungen nur durch den Admin.':'Eingefroren. Nur der Admin kann das ändern.');return}var ym=iso.slice(0,7),r=zeRec(uid,ym),day=(r&&zeDay(r,iso))||{pausen:[]},zkGilt=day;if(!isAdmin()&&day.kor&&day.kor.v)day=zkMit(day,day.kor.v);
   var kind0=zeDayKind(iso,day,uid);
   ZED={iso:iso,uid:uid,o:(day.o||''),pausen:(day.pausen||[]).map(function(p){return {von:p.von||'',bis:p.bis||''}})};
   var ft=feiertag(iso),natWork=(zePersonArbeitstag(iso,uid)||zeIsSchultag(iso,uid)),curWork=(day.o?day.o==='arbeit':natWork);
@@ -108,7 +110,7 @@ function zeEditDialog(iso,uid){
     '<span class="lab">Pausen</span><div id="zePausen">'+zePausenEditHTML()+'</div><div class="actions"><button class="btn sm" data-act="ze-pause-add">'+I.plus+'Pause</button></div></div>'+
     '<label class="fld"><span class="lab">Bemerkung (Kunde, Auftrags-Nr., Einsatzort)</span><input id="zeBem" value="'+esc(day.bemerkung||'')+'"></label>'+
     '<div class="tot" id="zeCalc" style="margin-top:8px"></div>'+
-    '<div class="foot">'+((r&&zeDay(r,iso))?'<button class="btn danger" data-act="ze-day-del" data-d="'+iso+'" data-u="'+esc(uid)+'">Leeren</button>':'')+'<button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="ze-day-save">Speichern</button></div>',{wide:true});
+    '<div class="foot">'+((r&&zeDay(r,iso))?'<button class="btn danger" data-act="ze-day-del" data-d="'+iso+'" data-u="'+esc(uid)+'">Leeren</button>':'')+'<button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="ze-day-save">'+(isAdmin()?'Speichern':'Korrektur beantragen')+'</button></div>'+zkDialogHinweis(uid,iso,zkGilt),{wide:true});
   zeToggleTimes();zeCalc();
 }
 function zePausenEditHTML(){if(!ZED)return '';return (ZED.pausen.length?ZED.pausen.map(function(p,i){return '<div class="grid zepause"><label class="fld"><span class="lab">von</span><input type="time" data-zep="'+i+'" data-zf="von" value="'+esc(p.von)+'"></label><label class="fld"><span class="lab">bis</span><input type="time" data-zep="'+i+'" data-zf="bis" value="'+esc(p.bis)+'"></label><button class="chip" data-act="ze-pause-del" data-i="'+i+'" aria-label="Pause entfernen">×</button></div>'}).join(''):(landCH()?'<span class="hint">Keine Pause erfasst. Ab 7 Std. sind mind. 30 Min. Pause vorgeschrieben.</span>':''))}
@@ -122,7 +124,9 @@ function zeDaySave(){
   var natWork=(zePersonArbeitstag(ZED.iso,ZED.uid)||zeIsSchultag(ZED.iso,ZED.uid)),o=(ZED.o&&((ZED.o==='arbeit')!==natWork))?ZED.o:'';
   var day={code:c,beginn:c?'':$('#zeBeginn').value,ende:c?'':$('#zeEnde').value,pausen:c?[]:pausen,bemerkung:$('#zeBem').value.trim(),o:o||undefined};
   if(o==='frei'){day.beginn='';day.ende='';day.pausen=[]}
-  if(!c&&!o&&!day.beginn&&!day.ende&&!day.bemerkung){delete r.days[ZED.iso]}else r.days[ZED.iso]=day;
+  if(!isAdmin()){if(uhrSperre())return;var zkA=zkAntrag(r,ZED.iso,day);ZED=null;closeDialog();if(S.tab==='zeit')render();else refreshView();if(zkAntragText(zkA)!==' ')toast(zkAntragText(zkA));return}
+  zkAdminSpur(r,ZED.iso,day);
+  if(!c&&!o&&!day.beginn&&!day.ende&&!day.bemerkung&&!day.ke){delete r.days[ZED.iso]}else r.days[ZED.iso]=day;
   touch(r,{now:true});ZED=null;closeDialog();if(S.tab==='zeit')render();else refreshView();toast('Gespeichert')}
 function zeVormonatDialog(uid,ym){
   var r=zeRec(uid,ym),cur=(r&&r.saldoVormonat)||0;
@@ -166,19 +170,19 @@ async function buildZeitPdf(uid,ym){
   days.forEach(function(iso){
     var d=new Date(iso+'T12:00:00'),dow=d.getDay();var day0=r?zeDay(r,iso):null,dk0=zeDayKind(iso,day0,uid);if(dk0!=='arbeit'&&dk0!=='schule'&&!zeHasEntry(day0)&&!(day0&&day0.o)&&dk0!=='code')return;
     var kw=isoWeek(d);if(curKw!==null&&kw!==curKw){flushWeek(curKw)}curKw=kw;
-    var day=r?zeDay(r,iso):null,ft=feiertag(iso),dk=zeDayKind(iso,day,uid),soll=zeDaySoll(iso,day,uid),arbeit=zeArbeitMin(day),hasE=zeHasEntry(day),schule=!hasE&&dk==='schule',frei=!hasE&&dk==='frei',code=schule?'S':(frei?'FREI':(ft?'FT':(day&&day.code||''))),
+    var day=r?zeDay(r,iso):null,ft=feiertag(iso),dk=zeDayKind(iso,day,uid),soll=zeDaySoll(iso,day,uid),arbeit=zeArbeitMin(day),hasE=zeHasEntry(day),schule=!hasE&&dk==='schule',frei=!hasE&&dk==='frei',code=schule?'S':(frei?'FREI':(day&&day.code||'')),
         saldo=(schule||frei)?0:((code&&code!=='KO')?0:arbeit-soll);
     need(14);
     var ps=(day&&day.pausen)||[];
     var row=[clean(fmtDate(iso).slice(0,6)),['So','Mo','Di','Mi','Do','Fr','Sa'][dow],
       code?'':(day&&day.beginn||''),(ps[0]&&ps[0].von)||'',(ps[0]&&ps[0].bis)||'',(ps[1]&&ps[1].von)||'',(ps[1]&&ps[1].bis)||'',
       code?'':(day&&day.ende||''),code?'':(zePausenMin(day)?hm(zePausenMin(day)):''),
-      schule?hm(soll):(frei?'':(code&&code!=='KO'?'':(day&&(day.beginn||day.code)?hm(arbeit):''))),(ft||frei)?'0:00':hm(soll),
-      schule?hmSign(0):(frei?'–':((code&&code!=='KO')||ft?'–':((day&&(day.beginn||day.code))?hmSign(saldo):''))),(frei?'':code),clean(schule?'Schule':(frei?'Frei':(ft?ft:roh((day&&day.bemerkung)||''))))];
+      schule?hm(soll):(frei?'':(code&&code!=='KO'?'':(day&&(day.beginn||day.code)?hm(arbeit):''))),frei?'0:00':hm(soll),
+      schule?hmSign(0):(frei?'–':(code&&code!=='KO'?'–':((day&&(day.beginn||day.code))?hmSign(saldo):''))),(frei?'':(code||(ft?'FT':''))),clean(schule?'Schule':(frei?'Frei':(ft?(day&&day.bemerkung?inZ(ft,' · ',roh(day.bemerkung)):ft):roh((day&&day.bemerkung)||''))))];
     var bz=pdfWrap(helv,clean(roh(row[13]||'')),7,cols[13][2]-4).filter(Boolean),bh=8*Math.max(0,bz.length-1);if(bh)need(14+bh);
     cols.forEach(function(c,i){if(i>=row.length)return;if(i===13){bz.forEach(function(z,n){page.drawText(z,{x:c[1]+2,y:y-8*n,size:7,font:helv,color:ink})});return}var tx=clean(String(row[i]||''));page.drawText(tx,{x:c[1]+2,y:y,size:inPass(helv,tx,7.5,c[2]-3),font:helv,color:ink})});
     page.drawLine({start:{x:L,y:y-3-bh},end:{x:R,y:y-3-bh},thickness:0.3,color:rule});
-    weekRows.push({y:y});if(schule)kwIst+=soll;else if(frei){}else if(!ft&&!(day&&day.code))kwIst+=arbeit;else if(code==='KO')kwIst+=arbeit;
+    weekRows.push({y:y});if(schule)kwIst+=soll;else if(frei){}else if(!(day&&day.code))kwIst+=arbeit;else if(code==='KO')kwIst+=arbeit;
     y-=14+bh;lastWorkIso=iso;
   });
   flushWeek(curKw);

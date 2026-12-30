@@ -15,7 +15,7 @@ function pkItemById(id){id=String(id||'');if(id.indexOf('et:')===0){var ei=ersat
 function pkListHTML(ctx){
   var s=pkS(ctx),q=s.q.toLowerCase().split(/\s+/).filter(Boolean),grp='',h='';
   var list=pkItems(s).filter(function(it){if(s.kat!=='alle'&&it.kat!==s.kat)return false;var t=(it.kat+' '+it.name+' '+(it.artnr||'')+' '+(it.q||'')).toLowerCase();return q.every(function(w){return suchHat(t,w)})});
-  if(!list.length)return '<div class="emptyline" style="padding:12px 14px">Kein Produkt gefunden. Unten als freien Artikel erfassen oder den Katalog ergänzen.</div>';
+  if(!list.length)return '<div class="emptyline" style="padding:12px 14px">Kein Produkt gefunden. Als freien Artikel erfassen oder den Katalog ergänzen.</div>';
   list.forEach(function(it){
     if(s.kat==='alle'&&it.kat!==grp){grp=it.kat;h+='<div class="pkgrp">'+esc(grp)+'</div>'}
     var n=pkMenge(ctx,it.id);
@@ -228,7 +228,7 @@ function qrDaten(a,re,t,st,k,lg){lg=lg||kLang(k);
 }
 
 /* ---------- Servicegang-Editor ---------- */
-function visibleSections(e){var f=e.f||{};if(S.sgAbr)return abrSections(e);var RANG={'Kunde und Termin':1,'Kunde':1,'Vorbereitung':2,'Serviceart':3,'Gerät':4,'Fehlerbild Kunde':5,'Bestandsaufnahme':6,'Plattform und Multiroom':7,'Netzwerk':8,'Goldene Reihenfolge':9,'Material und Ersatzteile':10};return SCHEMA[e.type].sections.filter(function(s){return !(s.when&&!s.when(f))&&SG_OHNE.indexOf(s.id)<0}).map(function(s,i){return {s:s,i:i,r:RANG[s.t]||50}}).sort(function(a,b){return a.r-b.r||a.i-b.i}).map(function(x){return x.s})}
+function visibleSections(e){var f=e.f||{};if(S.sgAbr)return abrSections(e);var RANG={'Kunde und Termin':1,'Kunde':1,'Vorbereitung':2,'Serviceart':3,'Gerät':4,'Fehlerbild Kunde':5,'Bestandsaufnahme':6,'Bestandsaufnahme vor Ort':6,'Plattform und Multiroom':7,'Netzwerk':8,'Goldene Reihenfolge':9,'Material und Ersatzteile':10};return SCHEMA[e.type].sections.filter(function(s){return !(s.when&&!s.when(f))&&SG_OHNE.indexOf(s.id)<0}).map(function(s,i){return {s:s,i:i,r:RANG[s.t]||50}}).sort(function(a,b){return a.r-b.r||a.i-b.i}).map(function(x){return x.s})}
 function itemOn(it,f){return !(it.when&&!it.when(f))}
 function optsOn(it,f){return it.opts.filter(function(o){return !(o[2]&&!o[2](f))})}
 function walkItems(items,fn){(items||[]).forEach(function(it){if(it.grid)it.grid.forEach(function(f){fn('field',f)});else if(it.stack)it.stack.forEach(function(f){fn('field',f)});else fn(it.type,it)})}
@@ -373,7 +373,7 @@ function fieldHTML(e,f){
 function optBtns(e,it,mode,cls){
   var f=e.f||{},opts=optsOn(it,f),keys=it.opts.map(function(o){return o[0]}).join(',');
   return opts.map(function(o){return '<button type="button" class="'+cls+'" data-act="opt" data-mode="'+mode+'" data-k="'+o[0]+'" data-group="'+keys+'" data-gid="'+(it.id||'')+'" aria-pressed="'+(f[o[0]]===true)+'">'+esc(o[1])+'</button>'}).join('')+
-    (it.id&&it.id!=='plattform'?'<button type="button" class="chip na" data-act="na" data-gid="'+it.id+'" data-group="'+keys+'" aria-pressed="'+!!f['na_'+it.id]+'" title="Trifft nicht zu">entfällt</button>':'');
+    (it.id&&it.id!=='plattform'?'<button type="button" class="chip na" data-act="na" data-gid="'+it.id+'" data-group="'+keys+'" aria-pressed="'+!!(f['na_'+it.id]||(sgFrei(it)&&!it.opts.some(function(o){return f[o[0]]===true})))+'" title="Trifft nicht zu">entfällt</button>':'');
 }
 function freeHTML(e,fr){return '<div class="freeline">'+fieldHTML(e,{k:fr.k,l:fr.l+' (Freitext)',hint:fr.hint})+'</div>'}
 function ghint(it){return it.hint?'<span class="fhint">'+esc(it.hint)+'</span>':''}

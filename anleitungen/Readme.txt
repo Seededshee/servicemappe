@@ -1,4 +1,4 @@
-DAVID’S APP 2.41.0 – LIES MICH ZUERST
+DAVID’S APP 2.42.0 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -24,6 +24,59 @@ Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.42.0: FUER JEDEN BERUF, AUSGABEN UND GEWINN, MEHRERE FIRMEN
+- Branche waehlen (64 Berufe): Der Servicegang fragt nach dem
+  Passenden, in der Garage etwa nach Kennzeichen und Kilometerstand.
+  Vorlagen fuer Befund und Arbeiten passen dazu. Multimedia bleibt,
+  wie es war.
+- "Das braucht die Firma": Ausgeschaltetes verschwindet aus den
+  Menues, geloescht wird nichts.
+- Endkunden, Lieferanten und Partner getrennt, mehrere
+  E-Mail-Adressen je Eintrag, Pflichtfelder und Kunden-Nr. nach
+  eigenem Muster.
+- Auswahl ueberall als Zeile statt frei stehender Knoepfe.
+- Aufwand: "Hauptarbeitsaufgaben" und "Zusaetzliche Arbeiten".
+- Ausgaben, einmalig und wiederkehrend; Gewinn je Monat; was in den
+  naechsten 90 Tagen kommt.
+- Lohn und Personalangaben verschluesselt beim Mitarbeiter, mit
+  Datenblatt als PDF. Kosten und Umsatz je Person.
+- Bis zu 5 Firmen auf einem Geraet, sauber getrennt.
+- E-Mail schreiben ohne Anmeldung steht zuoberst.
+- Arbeit an einem Feiertag: Die Zeiten stehen jetzt auch auf dem
+  Monatsblatt (bisher nur im Total).
+- Neues Heft "Der eigene Server" (Davids-APP_Server.pdf).
+- Geprueft: 68 Bereiche, in der Gegenprobe 81 absichtlich
+  falsche Staende, alle erkannt.
+- Einfach darueber installieren, die Daten bleiben. Die sync.php von
+  2.35.0 passt weiterhin. Bitte alle Geraete aktualisieren.
+
+NEU IN 2.41.1: KORREKTUREN BRAUCHEN EINE GENEHMIGUNG
+- Zeit: Gestempelt gilt sofort. Was Mitarbeitende von Hand
+  eintragen, gilt erst, wenn der Admin es genehmigt hat. Der
+  Admin sieht auf "Heute" alt -> neu mit der Differenz; die
+  Antwort kommt mit dem naechsten Abgleich zurueck.
+- Hoechstens ein Monat zurueck, und nie vor dem Monat, in dem
+  das Profil angelegt wurde.
+- Uhr zurueckgestellt: Mitarbeitende koennen auf dem Geraet
+  weder stempeln noch eintragen, bis die Uhr stimmt.
+- Spesen: nur im laufenden Monat eintragen und aendern. Sie
+  werden - wenn vereinbart - im Folgemonat abgerechnet.
+- Produkteliste: "Fruehere Staende" holt die Liste eines der
+  letzten 14 Tage zurueck; Lagerbestaende bleiben. Neue
+  Eintraege macht nur der Admin.
+- "Standardkatalog wiederherstellen" gilt nur noch auf dem
+  eigenen Geraet, ohne Abgleich.
+- Lager: unter 5 Stueck kommt die Meldung "nachbestellen".
+- Admin > Mitarbeiter > Benutzer zeigt, wer welche Kunden und
+  Kontakte erfasst hat (Erstkontakt).
+- Schnell entsperren: Knopf unten, nur bei der Person, die es
+  eingerichtet hat. Nach dem Sperren kommt immer zuerst der
+  Startbildschirm.
+- Abgleich & Backup: "Dieses Geraet" zuoberst, Abgleich von
+  Hand zuunterst in eigener Schachtel.
+- Servicegang: "Bestandsaufnahme vor Ort"; kein "Fortsetzen"
+  mehr im Schritt "Zeit" (Start und Stopp sind oben).
 
 NEU IN 2.41.0: KONTROLLE - ZUOBERST, WAS NICHT STIMMT
 - Neue Seite Admin > Kontrolle fuer den Inhaber: Zuoberst
@@ -337,8 +390,7 @@ NEU IN 2.33.0: BACKUP VON SELBST, BREO, MWST-DATEI
               Steuerverwaltung, vorausgefüllt. Prüfen, speichern,
               im Portal einlesen, einreichen.
   Kunden      Wartungsvertrag direkt beim Kunden: «Hat einen» öffnet
-              das ausgefüllte Formular, «Möchte einen» merkt ihn für
-              den Admin vor.
+              das ausgefüllte Formular (nur beim Admin, ab 2.42).
   Ansicht     Kästchen mit Titel lassen sich auf- und zuklappen,
               alles ist runder. Was sich seitlich schieben lässt,
               bewegt sich kurz von selber.

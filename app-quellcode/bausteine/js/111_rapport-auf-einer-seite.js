@@ -31,7 +31,7 @@ function krAnsatzHTML(e){var L=krAnsaetze(),v=krAnsatz(e),cur=settings().waehrun
 /* ---------- Seite ---------- */
 function krSegHTML(k){return '<div class="seg krseg" role="group"><button type="button" data-act="kr-modus" data-v="1" aria-pressed="'+k+'">Kurz</button><button type="button" data-act="kr-modus" data-v="0" aria-pressed="'+!k+'">Ausführlich</button></div>'}
 function krKopfHTML(e,a,k){var f=e.f||{},v=kView(k),t=terminLabel(e),tel=v?(v.mobil||v.festnetz||''):'',map=v?mapHref(v):'',team='';try{team=sgTeamWahlHTML(e,'data-eid="'+esc(e.id)+'"')||''}catch(x){}
-  var h='<div class="krkopf">'+(k?'<h1 class="notr">'+esc(kName(k)||uiWort('Ohne Namen'))+'</h1>':'<h1>Kunde fehlt</h1>')+'<p class="lead">'+[t?esc(t):'',a&&a.nr?'<span>Auftrag</span> <span class="notr">'+esc(a.nr)+'</span>':''].filter(Boolean).join(' · ')+'</p>';
+  var h='<div class="krkopf">'+(k?'<h1 class="notr">'+esc(anrUi(kName(k))||uiWort('Ohne Namen'))+'</h1>':'<h1>Kunde fehlt</h1>')+'<p class="lead">'+[t?esc(t):'',a&&a.nr?'<span>Auftrag</span> <span class="notr">'+esc(a.nr)+'</span>':''].filter(Boolean).join(' · ')+'</p>';
   h+='<div class="krknopf">'+(k?(tel&&pPhone()?'<a class="btn sm" href="'+esc(telHref(tel))+'">'+I.call+'Anrufen</a>':'')+(map?'<a class="btn sm" href="'+esc(map)+'" target="_blank" rel="noopener">'+I.pin+'Route</a>':'')+'<button type="button" class="btn sm" data-act="open-k" data-id="'+esc(k.id)+'">'+I.users+'Kunde</button>':
     '<button type="button" class="btn primary" data-act="a-kunde-wechseln">'+I.search+'Kunden suchen oder neu erfassen</button>')+'</div>';
   if(String(f.bemerkungen||'').trim())h+='<div class="note warn"><span class="notr">'+esc(f.bemerkungen)+'</span></div>';
@@ -48,7 +48,7 @@ function krZeile(e,i){var f=e.f||{},t=f['sa_a'+i]||'';
     (t?'<button type="button" class="krx" data-act="kr-weg" data-i="'+i+'" aria-label="Entfernen">×</button>':'')+'</div>'}
 function krFrei(f){for(var i=1;i<=SA_N;i++)if(!String(f['sa_a'+i]||'').trim())return i;return 0}
 function krArbeitenHTML(e){var f=e.f||{},h='<section class="krb"><h2>Arbeiten</h2>',i,fr=krFrei(f),V;
-  [1,2,3].forEach(function(j){var t=String(f['sa_v'+j]||'').trim();if(t)h+='<div class="krz sal"><button type="button" class="salbox" data-act="opt" data-mode="multi" data-k="sa_v'+j+'_x" aria-pressed="'+(f['sa_v'+j+'_x']===true)+'" aria-label="Erledigt">'+I.check+'</button><input data-k="sa_v'+j+'" value="'+esc(t)+'" autocomplete="off" aria-label="Vorarbeiten"></div>'});
+  [1,2,3].forEach(function(j){var t=String(f['sa_v'+j]||'').trim();if(t)h+='<div class="krz sal"><button type="button" class="salbox" data-act="opt" data-mode="multi" data-k="sa_v'+j+'_x" aria-pressed="'+(f['sa_v'+j+'_x']===true)+'" aria-label="Erledigt">'+I.check+'</button><input data-k="sa_v'+j+'" value="'+esc(t)+'" autocomplete="off" aria-label="Zusätzliche Arbeiten"></div>'});
   for(i=1;i<=SA_N;i++)if(String(f['sa_a'+i]||'').trim()||i===fr)h+=krZeile(e,i);
   V=saVorschlaege().filter(function(t){return !saHat(f,t)});
   if(V.length&&fr)h+='<div class="krchips">'+V.slice(0,KR.alle?99:5).map(function(t){return '<button type="button" class="chip" data-act="kr-vors" data-v="'+esc(t)+'">+ '+esc(t)+'</button>'}).join('')+(!KR.alle&&V.length>5?'<button type="button" class="chip" data-act="kr-alle">Mehr …</button>':'')+'</div>';
@@ -168,17 +168,19 @@ async function buildRapportPdf(inp){var d=inp.kr,EN=inp.lang==='en',o=await repo
   var wer=[inp.kopf.tech1,inp.kopf.tech2].filter(Boolean).join(', '),kd=adresseZeilen(d.kunde).join(', ')||inp.kunde.zeilen.join(', '),P=[[T('Kunde','Customer'),roh(kd)],[T('Datum','Date'),fmtDate(d.datum)+(d.von&&d.bis?', '+d.von+' – '+d.bis:'')]];
   if(wer)P.push([T('Ausgeführt von','Carried out by'),roh(wer)]);if(d.geraet)P.push([T('Gerät','Device'),roh(d.geraet)]);
   o.kv(P,2);o.y-=2;
+  var ob=d.obj||{O:[],anl:[],bef:[],mw:[]},lw=inp.lang||'de';function obT(t,L){if(!L.length)return;o.bar(prWort(t,lw));L.forEach(function(z){o.para(roh(prZustand(z,lw)),10);o.y-=2});o.y-=5}function obK(t,L){if(!L.length)return;o.bar(prWort(t,lw));o.kv(L.map(function(x){return [prWort(x[0],lw),roh(x[1])]}),3);o.y-=4}
+  obK(ob.t,ob.O);obT('Anliegen des Kunden',ob.anl);obT('Befund',ob.bef);
   var A=inp.arb.v.concat(inp.arb.a),done=A.filter(function(x){return x.x}),off=A.filter(function(x){return !x.x});
   function punkt(t,leer){o.need(18);var x=L+2,y=o.y;o.page.drawRectangle({x:x,y:y-1,width:8,height:8,borderColor:o.grey,borderWidth:0.7});if(!leer){o.page.drawLine({start:{x:x+1.6,y:y+3},end:{x:x+3.4,y:y+1},thickness:1.1,color:o.ink});o.page.drawLine({start:{x:x+3.4,y:y+1},end:{x:x+6.6,y:y+5.6},thickness:1.1,color:o.ink})}
-    o.para(roh(t),10,{x:L+18,w:R-L-18});o.y-=3}
+    o.para(roh(prZustand(t,lw)),10,{x:L+18,w:R-L-18});o.y-=3}
   o.bar(T('Ausgeführte Arbeiten','Work carried out'));
   if(done.length)done.forEach(function(x){punkt(x.t)});else o.para('–',10);
   if(inp.arb.test)punkt(T('Allgemeine Funktionskontrolle und Testlauf durchgeführt','General function check and test run carried out'));
   if(inp.arb.ueber)punkt(T('Funktionstüchtig übergeben','Handed over in working order'));
-  o.y-=6;
+  o.y-=6;obK('Messwerte',ob.mw);
   var M=inp.mat.free.filter(function(r){return r.mat}).map(function(r){return [r.anz||'1',r.mat]});if(inp.mat.klein.x)M.push(['',T('Kleinmaterial','Small parts')]);inp.mat.ws.forEach(function(w,i){if(w.anz)M.push([w.anz+' m',t_(SA_WS[i][1])])});
   if(M.length){o.bar(T('Material','Material'));M.forEach(function(r){o.need(18);if(r[0])o.text(/^[\d.,]+$/.test(r[0])?r[0]+' ×':r[0],L+2,10,false,o.grey);o.para(roh(r[1]),10,{x:L+70,w:R-L-70});o.y-=3});o.y-=6}
-  o.bar(T('Zeit','Time'));var Z=[[T('Arbeitszeit','Working time'),d.min?fmtHM(d.min)+' h':'–']];if(d.vor)Z.push([T('Vorarbeit','Preparation'),fmtHM(d.vor)+' h']);if(d.fahrt)Z.push([T('Anfahrt','Travel'),T('Ja','Yes')]);o.kv(Z,3);
+  o.bar(T('Zeit','Time'));var Z=[[T('Arbeitszeit','Working time'),d.min?fmtHM(d.min)+' h':'–']];if(d.vor)Z.push([T('Zusätzliche Arbeit','Additional work'),fmtHM(d.vor)+' h']);if(d.fahrt)Z.push([T('Anfahrt','Travel'),T('Ja','Yes')]);o.kv(Z,3);
   if(d.nicht||off.length){o.bar(T('Noch offen','Still open'));off.forEach(function(x){punkt(x.t,true)});if(d.offen)o.para(roh(d.offen),10);if(inp.ende.folgeDatum)o.para(T('Folgetermin: ','Next appointment: ')+inp.ende.folgeDatum+(inp.ende.folgeZeit?', '+inp.ende.folgeZeit:''),10);o.y-=6}
   if(d.bem){o.bar(T('Bemerkungen','Remarks'));o.para(roh(d.bem),10);o.y-=6}
   /* Unterschrift: bleibt zusammen */

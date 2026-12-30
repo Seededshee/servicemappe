@@ -3,9 +3,10 @@
 #   python3 app-quellcode/tests/pruefen.py [App-Datei]        alles prüfen
 #   python3 app-quellcode/tests/pruefen.py --nur backup       nur eine Prüfung
 #   PRUEF_TAG=2027-01-02 python3 app-quellcode/tests/pruefen.py   alles so prüfen, als wäre es ein anderer Tag (Jahreswechsel, Quartalsende, Schalttag)
+#   PRUEF_ZONE=Asia/Tokyo python3 app-quellcode/tests/pruefen.py    alles in einer anderen Zeitzone prüfen
 # Braucht: pip install playwright und Google Chrome (oder «playwright install chromium»).
 # GitHub führt das vor jeder neuen Version aus (.github/workflows/pruefen.yml). Schlägt etwas fehl, entsteht keine Version.
-import asyncio, base64, datetime, functools, http.server, json, os, re, shutil, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse, zipfile
+import asyncio, base64, datetime, functools, hashlib, http.server, json, os, re, shutil, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse, zipfile
 from playwright.async_api import async_playwright
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -82,7 +83,7 @@ class Geraet:
     sprache = 'de-CH'    # Sprache von Gerät und Browser: Auf en-US nehmen Zahlenfelder kein Komma an, auf de-DE ist es das Dezimalzeichen
     def __init__(self, p, ordner): self.p, self.ordner, self.fehler, self.dateien = p, ordner, [], {}
     async def an(self, breite=412):
-        o = dict(args=['--no-sandbox', '--disable-features=PasswordLeakDetection'], viewport={'width': breite, 'height': 900}, locale=self.sprache, timezone_id='Europe/Zurich', accept_downloads=True)
+        o = dict(args=['--no-sandbox', '--disable-features=PasswordLeakDetection'], viewport={'width': breite, 'height': 900}, locale=self.sprache, timezone_id=PRUEF_ZONE, accept_downloads=True)
         if self.sprache != 'de-CH': o['args'].append('--lang=' + self.sprache); o['env'] = {**os.environ, 'LANGUAGE': self.sprache[:2], 'LANG': self.sprache.replace('-', '_') + '.UTF-8'}
         if BROWSER in ('webkit', 'firefox'): o.pop('args'); self.ctx = await getattr(self.p, BROWSER).launch_persistent_context(self.ordner, **o)
         else:
@@ -510,6 +511,38 @@ async def entsperren(neu):
     for i in range(5): await pin('90%02d' % i)
     soll(await g.js("!Auth.unlocked&&!!document.querySelector('#pw')&&!document.querySelector('#pinEin')&&SCHN.mem===null"), 'Nach fünf Fehlern gilt nur noch das Passwort'); await g.anmelden()
     await g.js("lockApp()"); await g.pg.wait_for_selector('#pw', timeout=30000); soll(await g.js("!document.querySelector('#pinEin')"), '«Jetzt sperren» verlangt das Passwort')
+    # 2.41.1: Fingerabdruck oder Bildschirmsperre (Android, hier nachgestellt). Bisher stand der Knopf zuoberst mit «oder mit Passwort», egal welcher Name gewählt war:
+    # Wer «Admin» wählte und den Knopf antippte, war als die Person angemeldet, die das schnelle Entsperren eingerichtet hat
+    await g.anmelden()
+    f = await g.js(r"""async()=>{window.SCHLOSS=[];capNativ=function(){return true};var hatV=capHat;capHat=function(n){return n==='Schloss'||hatV.apply(this,arguments)};var rufV=capRufen;
+ capRufen=async function(p,m,a){if(p!=='Schloss')return rufV.apply(this,arguments);SCHLOSS.push(m);if(m==='stand')return {geht:true,art:'finger'};if(m==='merken')return {iv:'iv',ct:btoa(unescape(encodeURIComponent(a.daten)))};
+   if(m==='holen')return {daten:decodeURIComponent(escape(atob(a.ct)))};return {}};
+ SCHN.stand=null;var ok=await fingerEin(true),ich=Auth.user.id,name=Auth.user.name;
+ await DB.write([{store:'meta',put:{k:'user:u-luca',id:'u-luca',name:'Luca',role:'ma',ok:true,pwAt:7}}]);
+ return {ok:ok,ich:ich,name:name,slot:(await DB.get('meta','finger')).u}}""")
+    soll(f['ok'] and f['slot'] == f['ich'], 'Schnelles Entsperren für die angemeldete Person eingeschaltet')
+    await g.js("()=>{SCHN.auto=false;lockApp()}"); await g.pg.wait_for_selector('#pw', timeout=30000); await g.pg.wait_for_selector('#fingerBtn', state='attached', timeout=30000)
+    lage = """()=>{var k=document.querySelector('#fingerBtn'),b=document.querySelector('#lockBtn'),n=document.querySelector('#lgName');
+ return {tag:n.tagName,wahl:n.value,sicht:!!(k&&k.offsetParent),unten:!!(k&&b&&(b.compareDocumentPosition(k)&4)),oder:!!document.querySelector('.fingeroder'),haupt:b.classList.contains('primary')&&!k.classList.contains('primary')}}"""
+    l1 = await g.js(lage); soll(l1['tag'] == 'SELECT' and l1['wahl'] == f['name'] and l1['sicht'] and l1['unten'] and not l1['oder'] and l1['haupt'], 'Gewählt ist die Person mit dem schnellen Entsperren: Der Knopf steht unten als Möglichkeit, «Anmelden» bleibt der Hauptknopf, kein «oder» %s' % l1)
+    await g.pg.select_option('#lgName', 'Luca'); l2 = await g.js(lage); soll(l2['wahl'] == 'Luca' and not l2['sicht'], 'Andere Person gewählt: kein Knopf zum schnellen Entsperren')
+    n0 = await g.js("SCHLOSS.filter(function(m){return m==='holen'}).length"); await g.js("fingerAuf()"); await g.pg.wait_for_timeout(500)
+    soll(await g.js("!Auth.unlocked") and await g.js("SCHLOSS.filter(function(m){return m==='holen'}).length") == n0, 'Andere Person gewählt: Auch ein direkter Aufruf fragt nicht nach dem Fingerabdruck und meldet niemanden an')
+    # Der abgelegte Zugang gehört einer anderen Person als der Vermerk: nicht anmelden, schnelles Entsperren entfernen
+    await g.js("async()=>{var x=await DB.get('meta','finger');x.u='u-luca';x.at=7;await DB.write([{store:'meta',put:x}]);await renderLock()}"); await g.pg.wait_for_selector('#fingerBtn', state='attached', timeout=30000)
+    l3 = await g.js(lage); soll(l3['wahl'] != 'Luca' and not l3['sicht'], 'Gehört das schnelle Entsperren Luca, sieht es bei «%s» niemand' % l3['wahl'])
+    await g.pg.select_option('#lgName', 'Luca'); l4 = await g.js(lage); soll(l4['sicht'], 'Bei Luca steht der Knopf'); await g.tippe('#fingerBtn'); await g.pg.wait_for_timeout(1500)
+    soll(await g.js("!Auth.unlocked") and await g.js("async()=>!(await DB.get('meta','finger'))"), 'Passt der abgelegte Zugang nicht zur Person, wird niemand angemeldet und das schnelle Entsperren entfernt')
+    # Der gewöhnliche Fall: eingerichtet, gesperrt, gewählt, entsperrt
+    await g.pg.wait_for_selector('#pw'); await g.pg.select_option('#lgName', f['name']); await g.pg.fill('#pw', PASSWORT); await g.pg.press('#pw', 'Enter'); await g.warte("Auth.unlocked&&!!document.querySelector('[data-act=\"nav\"]')", 120); await g.pg.wait_for_timeout(500)
+    await g.js("async()=>{SCHN.stand=null;await fingerEin(true);SCHN.auto=false;await lockApp()}"); await g.pg.wait_for_selector('#fingerBtn', state='attached', timeout=30000)
+    await g.pg.select_option('#lgName', f['name']); await g.tippe('#fingerBtn'); await g.warte("Auth.unlocked"); soll(await g.js("Auth.user.id") == f['ich'], 'Die gewählte Person entsperrt mit dem Fingerabdruck und ist als sie selbst angemeldet')
+    # 2.41.1: Nach dem Sperren kommt der Startbildschirm; das Gerät fragt nicht von selbst (auch nicht beim Zurückkommen aus dem Hintergrund)
+    await g.js("async()=>{SCHN.stand=null;await fingerEin(true);SCHN.auto=true;SCHN.zuletzt=0;window.N0=SCHLOSS.filter(function(m){return m==='holen'}).length;await lockApp('Automatisch gesperrt')}"); await g.pg.wait_for_selector('#fingerBtn', state='attached', timeout=30000)
+    await g.pg.wait_for_timeout(1200); await g.js("()=>{document.dispatchEvent(new Event('visibilitychange'))}"); await g.pg.wait_for_timeout(1200)
+    l5 = await g.js(lage); soll(await g.js("!Auth.unlocked&&SCHLOSS.filter(function(m){return m==='holen'}).length===N0") and l5['sicht'] and l5['wahl'] == f['name'], 'Gesperrt nach Zeitablauf: Es kommt der Startbildschirm, das Gerät fragt nicht von selbst; der Knopf steht bereit')
+    await g.pg.select_option('#lgName', 'Luca'); soll(await g.js("!Auth.unlocked&&!document.querySelector('#fingerBtn').offsetParent"), 'So lässt sich eine andere Person wählen, ohne die App zu schliessen')
+    await g.pg.select_option('#lgName', f['name']); await g.tippe('#fingerBtn'); await g.warte("Auth.unlocked")
 
 async def belege(neu):
     'Belege unterwegs: fotografieren, ablegen, später buchen; Paket für den Treuhänder'
@@ -576,11 +609,14 @@ FOTOSUMME = """async()=>{var h=0,n=0,L=[];recs('auftrag').filter(a=>/^F-/.test(a
 # Zum Ausprobieren: PRUEF_TAG=2027-01-02 lässt alle Geräte glauben, es sei dieser Tag um 10 Uhr (Jahreswechsel, Quartalsende, Schalttag).
 # Prüfungen, die die Uhr selber auf einen festen Tag stellen, taugen damit nicht; gedacht ist es für einzelne Prüfungen mit --nur.
 PRUEF_TAG = os.environ.get('PRUEF_TAG') or ''
+# PRUEF_ZONE=Asia/Tokyo lässt alle Geräte in einer anderen Zeitzone laufen (die App geht auch nach Nigeria, Südafrika, Japan). Ohne Angabe: Europe/Zurich.
+PRUEF_ZONE = os.environ.get('PRUEF_ZONE') or 'Europe/Zurich'
 PRUEF_MS = 0   # einmal gerechnet: Alle Geräte und der Prüf-Server gehen gleich vor oder nach
 if PRUEF_TAG:
-    import zoneinfo; _pj, _pm, _pt = map(int, PRUEF_TAG.split('-')); PRUEF_MS = int((datetime.datetime(_pj, _pm, _pt, 10, 0, tzinfo=zoneinfo.ZoneInfo('Europe/Zurich')).timestamp() - time.time()) * 1000)
+    import zoneinfo; _pj, _pm, _pt = map(int, PRUEF_TAG.split('-')); PRUEF_MS = int((datetime.datetime(_pj, _pm, _pt, 10, 0, tzinfo=zoneinfo.ZoneInfo(PRUEF_ZONE)).timestamp() - time.time()) * 1000)
 def pruef_versatz(): return PRUEF_MS
-def heute_tag(): return (datetime.datetime.now() + datetime.timedelta(milliseconds=PRUEF_MS)).date()
+def heute_tag():
+    import zoneinfo; return (datetime.datetime.now(zoneinfo.ZoneInfo(PRUEF_ZONE)) + datetime.timedelta(milliseconds=PRUEF_MS)).date()
 def jetzt_s(): return int(time.time() + PRUEF_MS / 1000)
 UHR = """(()=>{const D=Date;class X extends D{constructor(...a){if(a.length)super(...a);else super(D.now()+%d)}static now(){return D.now()+%d}}window.Date=X})()"""
 async def mehrere_geraete(neu):
@@ -805,7 +841,7 @@ async def rechnung_folgt(neu):
 
 async def nacht_und_monat(neu):
     'Zeiterfassung: Schicht über Mitternacht, Saldo geht in den nächsten Monat mit'
-    def uhr(j, m, t, h, mi): import zoneinfo; return int((datetime.datetime(j, m, t, h, mi, tzinfo=zoneinfo.ZoneInfo('Europe/Zurich')).timestamp() - time.time()) * 1000) - (pruef_versatz() if PRUEF_TAG else 0)
+    def uhr(j, m, t, h, mi): import zoneinfo; return int((datetime.datetime(j, m, t, h, mi, tzinfo=zoneinfo.ZoneInfo(PRUEF_ZONE)).timestamp() - time.time()) * 1000) - (pruef_versatz() if PRUEF_TAG else 0)
     g = await neu(); u = uhr(2027, 1, 6, 0, 40); await g.ctx.add_init_script(UHR % (u, u)); await g.pg.reload(); await g.firma_gruenden()
     i = await g.js("""()=>{var u=newRec('benutzer',{name:'Max',role:'mitarbeiter'});Auth.user={id:u.id,name:'Max',role:'mitarbeiter'};var r=zeEnsure(u.id,'2026-12','Max'),d;for(d=1;d<=31;d++){var x='2026-12-'+pad2(d);if(zePersonArbeitstag(x,u.id))r.days[x]={beginn:'08:00',ende:'17:30',pausen:[{von:'12:00',bis:'12:45'}]}}touch(r);
       r=zeEnsure(u.id,'2027-01','Max');r.days['2027-01-05']={beginn:'20:00',pausen:[{von:'23:50',bis:'00:10'}]};touch(r);S.stack=[];S.view='home';S.tab='zeit';render();return u.id}"""); await g.pg.wait_for_timeout(300)
@@ -1300,7 +1336,7 @@ async def umzug(neu):
       R.zeilen=[zeile(a1),zeile(a2),zeile(b1),zeile(a3),zeile(b2)];
       /* Umsatz & Steuern: heute und früheres Muster */
       S.stack=[];S.view='home';S.tab='admin';S.admDir='fin';S.admSub='finanzen';render();await new Promise(function(r){setTimeout(r,900)});
-      var kn=[].slice.call(document.querySelectorAll('[data-act="sicht"]'));R.wahl=kn.map(function(b){return b.innerText.trim()+'|'+b.getAttribute('aria-pressed')});
+      var kn=[].slice.call(document.querySelectorAll('[data-act="sicht"]'));R.wahl=kn.map(function(b){return b.textContent.trim()+'|'+b.getAttribute('aria-pressed')});
       function karte(){var e=[].slice.call(document.querySelectorAll('.main .card')).filter(function(c){return /Umsatz und Übersicht/.test(c.innerText)})[0];return e?e.innerText.replace(/\s+/g,' '):''}
       R.finHeute=karte();if(kn[1])kn[1].click();await new Promise(function(r){setTimeout(r,1100)});
       R.finAlt=karte();R.altHeuer=new Date(alt).getFullYear()===J;R.ctxAlt=[CUR(),LAND(),settings().mwst].join('/');R.stAlt=kurz(steuerDaten(JA,'vereinbart'));R.kzAlt=kennzahlen().offen;
@@ -1314,9 +1350,11 @@ async def umzug(neu):
       try{recs('auftrag').forEach(function(a){if(!a.closedAt){a.closedAt=a.createdAt||Date.now();touch(a,{now:true})}});
         S.view='home';S.tab='admin';S.admSub='auswertung';SICHT.key=null;render();await new Promise(function(r){setTimeout(r,500)});
         function awS(){var it=awDaten().items;return [it.length,r2(it.reduce(function(q,x){return q+x.um},0))]}
-        function awT(){var e=document.querySelector('.main .viz-root')||document.querySelector('.main');return ((e?e.innerText:'').match(/(EUR|CHF)\s?[\d'.,]+/g)||[]).slice(0,1).join('')}
-        var kw=[].slice.call(document.querySelectorAll('[data-act="sicht"]'));R.aw=[kw.length,awS(),awT(),recs('auftrag').filter(function(a){return a.closedAt&&a.status==='abgeschlossen'}).length];
-        if(kw[1]){kw[1].click();await new Promise(function(r){setTimeout(r,600)});R.aw.push(awS());R.aw.push(awT())}}catch(e){R.aw=['ERR '+e.message]}
+        function awT(){var e=[].slice.call(document.querySelectorAll('.main .viz-root')).filter(function(x){return x.id!=='agGewinn'})[0]||document.querySelector('.main');return ((e?e.textContent:'').match(/(EUR|CHF)\s?[\d'.,]+/g)||[]).slice(0,1).join('')}
+        function awG(){var k=document.querySelector('#agGewinn .hint'),D=gewinnJahr(+todayISO().slice(0,4));return [k?k.textContent.replace(/\s+/g,' ').split('· ').pop():'',D.j.um,D.j.ag]}
+        var kw=[].slice.call(document.querySelectorAll('[data-act="sicht"]'));var t0=todayISO(),frueher=isoMonate(t0,-1,3).slice(0,4)===t0.slice(0,4)?isoMonate(t0,-1,3):t0.slice(0,4)+'-01-01';newRec('ausgabe',{t:'Alt',betrag:77,tag:t0.slice(0,4)+'-01-01',rh:'',bez:{},cur:'CHF'});newRec('ausgabe',{t:'Neu',betrag:55,tag:t0,rh:'',bez:{},cur:'EUR'});render();await new Promise(function(r){setTimeout(r,300)});kw=[].slice.call(document.querySelectorAll('[data-act="sicht"]'));
+        R.aw=[kw.length,awS(),awT(),recs('auftrag').filter(function(a){return a.closedAt&&a.status==='abgeschlossen'}).length];R.gew=[awG()];
+        if(kw[1]){kw[1].click();await new Promise(function(r){setTimeout(r,600)});R.aw.push(awS());R.aw.push(awT());R.gew.push(awG())}}catch(e){R.aw=['ERR '+e.message]}
       navTo('dash');await Local.flushAll();return R}""")
     soll(z['w0'] is None, 'Ausgangslage wie bei den meisten Firmen: Die Währung steht nicht in den Firmenangaben (kommt vom Gerät)')
     soll(z['muster'] == ['CHF', 'CH', 8.1] and z['heute'] == ['EUR', 'DE', 19, 'EUR'], 'Der Umzug schreibt Währung und Land ins alte Muster und in die neuen Angaben %s %s' % (z['muster'], z['heute']))
@@ -1337,6 +1375,7 @@ async def umzug(neu):
          'Früheres Muster gewählt: Die Karte zeigt die Franken-Zahlen (verrechnet %s, offen 540.35)' % ('829.35' if z['altHeuer'] else 'im laufenden Jahr noch nichts'))
     soll(z['ctxAlt'] == 'CHF/CH/8.1' and z['stAlt'] == z['vor']['st'] and abs(z['kzAlt'] - 540.35) < 0.005 and z['methAus'], 'Die MWST-Zahlen des früheren Musters sind dieselben wie vor dem Umzug %s' % z['stAlt'])
     aw = z.get('aw') or []; soll(len(aw) == 6 and aw[0] == 2 and aw[1] == [2, 400] and 'EUR' in aw[2] and aw[4][0] == 3 and abs(aw[4][1] - z['vor']['st'][1]) < 0.005 and 'CHF' in aw[5] and aw[1][0] + aw[4][0] == aw[3], 'Auswertung nach dem Umzug: je Sicht, nie Franken und Euro in einer Säule (bisher «EUR» über alles); Umsatz netto wie in «Umsatz & Steuern» %s' % aw[:6])
+    gw = z.get('gew') or []; soll(len(gw) == 2 and gw[0][0] == 'EUR' and gw[0][2] == 5500 and gw[1][0] == 'CHF' and gw[1][2] == 7700 and gw[0][1] != gw[1][1], 'Gewinn nach dem Umzug: Umsatz und Ausgaben je Währung getrennt %s' % gw)
     soll(z['ctxDanach'] == 'EUR/DE/19' and abs(z['kzDanach'] - 238) < 0.005, 'Nach dem Verlassen der Seite gilt wieder das Muster von heute')
     soll(z['seiteAlt'] == [True, True, False] and z['mailAlt'] == [True, True], 'Alter Auftrag geöffnet: Seite, Brief und E-Mail in Franken %s %s' % (z['seiteAlt'], z['mailAlt']))
     soll(not g.fehler, 'keine Programmfehler %s' % g.fehler[:2])
@@ -1472,7 +1511,7 @@ async def lieferung(neu):
       var a=newRec('auftrag',{nr:'90001',kundeId:k.id,art:'bestellung',status:'offen',docs:[],bestellung:{rows:[{text:'Fernseher',menge:1,preis:1890,mw:'inkl',status:'geliefert'}],status:'geliefert'}});touch(a,{now:true});
       var o={stand0:liefStandText(a),schritt0:liefSchritt(a).t};
       go('auftrag',{id:a.id,asec:'bestell'});await new Promise(function(r){setTimeout(r,900)});
-      o.knoepfe=[].slice.call(document.querySelectorAll('[data-act="lf-art"]')).map(function(b){return b.innerText.trim()});
+      o.knoepfe=[].slice.call(document.querySelectorAll('[data-act="lf-art"]')).map(function(b){return b.textContent.trim()});
       var b=document.querySelector('[data-act="lf-art"][data-v="mit"]');if(b)b.click();await new Promise(function(r){setTimeout(r,700)});
       a=rec(a.id);o.art=a.lieferung&&a.lieferung.art;o.stand1=liefStandText(a);o.schritt1=liefSchritt(a).t;
       var t0=Date.now()-3600e3,e=neuerEinsatz(a,'SF',{datum:isoOf(t0),zeit:'10:00'},'laufend');e.zeit=Object.assign(e.zeit||{},{segs:[{start:t0,stop:t0+50*6e4}],korr:0,ansatz:120});e.status='erledigt';e.erledigtAt=t0+50*6e4;touch(e,{now:true,keepStatus:true});
@@ -1538,6 +1577,61 @@ async def zeitkonto(neu):
  return {sp:sp,lab:monatLabel(curMonat()),h2:d.querySelector('h2').textContent,n:n,F:F}}""")
     soll(u['sp'][:2] == ['Übersicht', u['lab']] and u['h2'] == 'Übersicht ' + u['lab'], 'Zeiterfassung: Der Titel besteht aus «Übersicht» und dem Monat (%s)' % u['h2'])
     soll(u['n'] >= 31 and u['F'] == [], '«Übersicht» und alle zwölf Monate sind in %d Sprachen übersetzt %s' % (u['n'], u['F'][:4]))
+    # 2.41.1: Auf «Heute» läuft die Arbeitszeit sichtbar mit. Bisher stand während der Arbeit nur «Beginn … · noch offen», und die drei Zahlen ändern sich erst mit dem Feierabend
+    k = await g.js(r"""()=>{var uid=Auth.user.id,y=curMonat(),iso=todayISO(),r=zeRec(uid,y)||newRec('zeiterf',{id:zeId(uid,y),userId:uid,ym:y,days:{}}),n=t2m(nowT()),vor=Math.min(25,n),istAdmin=isAdmin;
+ var gestern=isoOf(Date.now()-86400000);if(gestern.slice(0,7)===y)r.days[gestern]={beginn:'08:00',ende:'12:00'};   /* damit es für heute ein Soll gibt (wer nie gestempelt hat, hat keines) */
+ r.days[iso]={beginn:m2t(n-vor)};touch(r,{now:true});isAdmin=function(){return false};
+ try{var d=document.createElement('div');d.id='k42Probe';d.innerHTML=konto42HTML();document.body.appendChild(d);
+   var live=d.querySelector('#k42Live'),o={da:!!live,zeit:live?live.textContent:'',soll:hm(zeLiveMin(r.days[iso])),vor:vor,text:(d.querySelector('.k-heute')||{textContent:''}).textContent,hin:(d.querySelector('.k-hin')||{textContent:''}).textContent,mitSoll:zeDaySoll(iso,r.days[iso],uid)>0};
+   r.days[iso]={beginn:m2t(n-vor),pausen:[]};var frueher=Math.min(70,n);r.days[iso].beginn=m2t(n-frueher);k42Tick();o.nachTick=live?live.textContent:'';o.sollTick=hm(frueher);
+   r.days[iso].ende=nowT();d.innerHTML=konto42HTML();o.zu=[!!d.querySelector('#k42Live'),d.querySelector('.k-heute').textContent,(d.querySelector('.k-hin')||{textContent:''}).textContent];
+   d.remove();return o}finally{isAdmin=istAdmin}}""")
+    soll(k['da'] and k['zeit'] == k['soll'] and 'Heute erfasst' in k['text'] and 'Beginn' in k['text'] and 'noch offen' not in k['text'], 'Auf «Heute» steht während der Arbeit die erfasste Zeit: «%s»' % k['text'])
+    soll(k['nachTick'] == k['sollTick'] and k['nachTick'] != k['zeit'] if k['vor'] >= 25 else True, 'Die Zeit läuft mit (%s, danach %s)' % (k['zeit'], k['nachTick']))
+    soll((k['hin'] == 'Der heutige Tag zählt mit dem Feierabend.') == k['mitSoll'], 'Direkt unter Ist, Soll und Saldo steht, dass der heutige Tag mit dem Feierabend zählt (an Arbeitstagen) «%s»' % k['hin'])
+    soll(k['zu'][0] is False and 'Ende' in k['zu'][1] and k['zu'][2] == '', 'Nach dem Feierabend stehen Beginn und Ende da, ohne laufende Zeit: «%s»' % k['zu'][1])
+    # 2.41.1: Der laufende Tag zeigt weder Minus noch Plus (Kalender, Tagesliste, Stempelkarte); beides kommt mit dem Feierabend
+    q = await g.js(r"""()=>{var uid=Auth.user.id,y=curMonat(),iso=todayISO(),r=zeRec(uid,y),n=t2m(nowT());r.days[iso]={beginn:m2t(n-Math.min(25,n))};touch(r,{now:true});
+ function lage(){var d=document.createElement('div');d.innerHTML=zeKalHTML(uid,y)+zeDaysListHTML(uid,y)+zeStempelHTML(iso);var k=d.querySelector('.zkal [data-d="'+iso+'"]')||d.querySelector('.zkal .heute'),
+   zeile=[].slice.call(d.querySelectorAll('.ze-row')).filter(function(x){return x.querySelector('[data-d="'+iso+'"]')})[0];
+   return {saldo:zeTagSaldo(uid,iso,r.days[iso]).t,kal:k?[/\bneg\b|\bpos\b/.test(k.className),k.querySelector('i').textContent]:null,liste:zeile?zeile.querySelector('.ze-s').textContent:null,live:!!d.querySelector('#zeLiveSaldo'),erfasst:!!d.querySelector('#zeLive')}}
+ var offen=lage();r.days[iso].ende=nowT();var zu=lage();delete r.days[iso].ende;return {offen:offen,zu:zu}}""")
+    soll(q['offen']['saldo'] == 'offen' and q['offen']['kal'] == [False, ''] and q['offen']['liste'] == '–' and not q['offen']['live'] and q['offen']['erfasst'], 'Solange der Tag läuft: kein Minus und kein Plus im Kalender, in der Tagesliste und auf der Stempelkarte %s' % q['offen'])
+    soll(q['zu']['saldo'] == 'saldo' and q['zu']['kal'][0] and q['zu']['kal'][1] != '' and q['zu']['liste'] not in ('–', '') and q['zu']['live'], 'Nach dem Feierabend steht der Saldo des Tages da %s' % q['zu'])
+    # 2.41.1: Mitarbeitende sehen und ändern höchstens einen Monat zurück, und nie vor dem Monat, in dem ihr Profil angelegt wurde. Der Admin sieht alles
+    m = await g.js(r"""()=>{var uid=Auth.user.id,u=rec(uid),d=new Date(),ym=function(k){var x=new Date(d.getFullYear(),d.getMonth()+k,1);return x.getFullYear()+'-'+pad2(x.getMonth()+1)},istAdmin=isAdmin,alt=u.createdAt,ich=Auth.user;
+ function monate(id){var e=document.createElement('select');e.innerHTML=zeMonateOpt(id||uid,curMonat());return [].slice.call(e.options).map(function(o){return o.value})}
+ var o={admin:[monate().indexOf(ym(-2))>=0,zeEditable(ym(-5)+'-10')]};isAdmin=function(){return false};
+ try{u.createdAt=Date.now()-400*86400000;var leer=!recs('zeiterf').some(function(r){return r.userId===uid&&r.ym===ym(-2)&&Object.keys(r.days||{}).length});
+   o.lang=[monate().indexOf(ym(-1))>=0,leer?monate().indexOf(ym(-2))<0:true,zeEditable(ym(-1)+'-01'),zeEditable(ym(-2)+'-28'),zeEditable(todayISO()),zeAbMonat(uid)===ym(-1)];
+   var r3=zeEnsure(uid,ym(-3),u.name);r3.days[ym(-3)+'-10']={beginn:'08:00',ende:'12:00'};o.alt=[monate().indexOf(ym(-3))>=0,zeEditable(ym(-3)+'-10')];delete r3.days[ym(-3)+'-10'];
+   var n=newRec('benutzer',{name:'Neu Dabei',role:'user'});Auth.user={id:n.id,name:n.name,role:'user'};var M=monate(n.id);
+   o.neu=[M.indexOf(ym(-1))<0,M.indexOf(ym(-2))<0,M.indexOf(ym(0))>=0,zeEditable(ym(-1)+'-15'),zeEditable(todayISO()),zeAbMonat(n.id)===ym(0)]}finally{isAdmin=istAdmin;u.createdAt=alt;Auth.user=ich}
+ return o}""")
+    soll(m['admin'] == [True, True], 'Der Admin sieht und ändert weiter alle Monate')
+    soll(m['lang'] == [True, True, True, False, True, True], 'Mitarbeitende: laufender Monat und Vormonat, älter nicht %s' % m['lang'])
+    soll(m['alt'] == [True, False], 'Ein älterer Monat mit eigenen Einträgen bleibt zum Ansehen da, ändern lässt er sich nicht %s' % m['alt'])
+    soll(m['neu'] == [True, True, True, False, True, True], 'Neues Profil: keine leeren Monate vor dem Monat, in dem es angelegt wurde %s' % m['neu'])
+    # 2.42: Gearbeitet an einem Feiertag, dazu Kompensation, Krankheit und Bemerkung: Liste, Kalender, Monatsblatt und Total nennen dieselben Stunden
+    await g.js("()=>{" + PDFTEXT + "}")
+    f = await g.js(r"""async()=>{var uid=Auth.user.id,d=new Date(),v=new Date(d.getFullYear(),d.getMonth()-1,1),ym=v.getFullYear()+'-'+pad2(v.getMonth()+1),r=zeEnsure(uid,ym,Auth.user.name),alt=r.days,ft=feiertageEnsure(),neu=[],o={};
+ var frei=zeMonthDays(ym).filter(function(i){return !feiertag(i)&&zeIsWorkday(i)}),F=frei[3],G=frei[8];
+ [F,G].forEach(function(i){var x={date:i,name:'Testfeiertag'};ft.items.push(x);neu.push(x)});touch(ft,{now:true});
+ r.days={};frei.forEach(function(i,n){r.days[i]={beginn:'08:00',ende:'16:'+pad2(n*2)}});
+ r.days[F]={beginn:'08:00',ende:'10:30',bemerkung:'Notfall Meier'};r.days[G]={code:'K'};r.days[frei[1]]={code:'KO'};r.days[frei[2]]={code:'F'};touch(r,{now:true});
+ var m=zeMonth(uid,ym),k=document.createElement('div');k.innerHTML=zeKalHTML(uid,ym)+zeDaysListHTML(uid,ym);
+ var zeile=function(i){return [].slice.call(k.querySelectorAll('.ze-row')).filter(function(x){return x.querySelector('.ze-d')&&x.querySelector('.ze-d').textContent.indexOf(fmtDate(i).slice(0,5))===0})[0]};
+ var z=zeile(F);o.liste=z?[z.querySelector('.ze-i').textContent,z.querySelector('.ze-a').textContent,z.querySelector('.ze-s').textContent]:null;
+ z=zeile(G);o.krank=z?[z.querySelector('.ze-i').textContent,z.querySelector('.ze-s').textContent]:null;
+ var c=[].slice.call(k.querySelectorAll('.zkal .zk-d')).filter(function(x){return x.querySelector('b').textContent===String(+F.slice(8))})[0];o.kal=c?c.querySelector('i').textContent:null;
+ var min=function(t){var p=String(t).split(':');return (+p[0])*60+(+p[1])},T=(await pdfText(await buildZeitPdf(uid,ym))).join(' '),kw=0;(T.match(/KW \d+: \d+:\d\d/g)||[]).forEach(function(x){kw+=min(x.replace(/^KW \d+: /,''))});
+ var li=0;[].slice.call(k.querySelectorAll('.ze-row .ze-a')).forEach(function(x){if(/^\d+:\d\d$/.test(x.textContent))li+=min(x.textContent)});
+ o.summe=[m.ist,kw,li];var tag=T.slice(T.indexOf(fmtDate(F).slice(0,6)));o.blatt=tag.slice(0,90);o.krankBlatt=T.slice(T.indexOf(fmtDate(G).slice(0,6))).slice(0,50);
+ r.days=alt||{};touch(r,{now:true});ft.items=ft.items.filter(function(x){return neu.indexOf(x)<0});touch(ft,{now:true});return o}""")
+    soll(f['liste'] and '08:00–10:30' in f['liste'][0] and 'Testfeiertag' in f['liste'][0] and f['liste'][1:] == ['2:30', '+2:30'] and f['kal'] == '+150', 'Gearbeitet an einem Feiertag: Die Liste zeigt Zeiten und Plus wie der Kalender %s %s' % (f['liste'], f['kal']))
+    soll('08:00' in f['blatt'] and '10:30' in f['blatt'] and '+2:30' in f['blatt'] and 'FT' in f['blatt'] and 'Notfall Meier' in f['blatt'], 'Dasselbe steht auf dem Monatsblatt zum Unterschreiben «%s»' % f['blatt'])
+    soll(f['krank'] and 'K' in f['krank'][0] and f['krank'][1] == '–' and ' K ' in f['krankBlatt'], 'Krank an einem Feiertag bleibt krank %s «%s»' % (f['krank'], f['krankBlatt']))
+    soll(f['summe'][0] == f['summe'][1] == f['summe'][2] and f['summe'][0] > 0, 'Total des Monats = Summe der Wochen auf dem Blatt = Summe der Liste %s' % f['summe'])
     soll(not g.fehler, 'keine Programmfehler %s' % g.fehler[:2])
 
 async def verkaeufe(neu):
@@ -1735,7 +1829,7 @@ async def kontrolle(neu):
     await g.js("()=>{navTo('dash')}"); await g.pg.wait_for_timeout(400); kachel = await g.js("()=>{var t=document.querySelector('[data-act=\"ktr-auf\"]');return t?[t.querySelector('b').textContent,t.classList.contains('red')]:null}"); soll(kachel == ['6', True], '«Heute» zeigt dem Inhaber die Kachel «Kontrolle» mit 6 Punkten: %s' % kachel)
     await g.tippe('[data-act="ktr-auf"]'); await g.pg.wait_for_timeout(600)
     s = await g.js("()=>[S.tab,S.admSub,document.querySelectorAll('details.ktrg').length,document.querySelectorAll('.ktrr').length,document.querySelectorAll('[data-act=\"ktr-zu\"]').length,document.querySelectorAll('[data-act=\"ktr-ok\"]').length,!!document.querySelector('.awchart svg'),document.querySelectorAll('.ktrtab').length]")
-    soll(s == ['admin', 'kontrolle', 5, 6, 1, 4, True, 2], 'Die Seite «Kontrolle»: 5 Gruppen, 6 Zeilen, ein Vorschlag zum Zuordnen, Grafik und Tabellen %s' % s)
+    soll(s == ['admin', 'kontrolle', 5, 6, 1, 4, True, 3], 'Die Seite «Kontrolle»: 5 Gruppen, 6 Zeilen, ein Vorschlag zum Zuordnen, Grafik, zwei Tabellen und «Was kommt» %s' % s)
     await g.tippe('[data-act="ktr-zu"]'); await g.pg.wait_for_timeout(600)
     s = await g.js("()=>{var re=rec(O.exkl).rechnung;KTR.c=null;return [reBezahlt(re),(re.zahlungen||[]).map(function(z){return z.betrag+':'+z.quelle.slice(0,8)}),ktrFunde().G.map(function(x){return x.k+':'+x.n+':'+x.c})]}")
     soll(s[0] and s[1] == ['64.8:camt.053'] and 'bankohne:1:777.77' in s[2], '«Zuordnen»: Die Zahlung ohne Angabe gehört jetzt zur Rechnung mit demselben Betrag, diese ist bezahlt %s' % s[1])
@@ -1782,7 +1876,7 @@ async def kontrolle(neu):
     soll(w['p'] == [True, True, False, True] and w['fuss'] == [True, True], 'Im PDF steht sie unter «MWST laut Abrechnung», und unter der Tabelle steht, was nach welchem Datum zählt %s' % [w['p'], w['fuss']])
     # Erste Tage im Januar: Das neue Jahr ist noch leer. Die Seite zeigt zuerst das letzte Jahr mit Rechnungen; mit der ersten Rechnung des neuen Jahres dann dieses
     import zoneinfo; jn = heute_tag().year + 1; h = await neu(breite=1100)
-    _u = int((datetime.datetime(jn, 1, 2, 10, 0, tzinfo=zoneinfo.ZoneInfo('Europe/Zurich')).timestamp() - time.time()) * 1000) - (pruef_versatz() if PRUEF_TAG else 0); await h.ctx.add_init_script(UHR % (_u, _u)); await h.pg.reload(); await h.firma_gruenden()
+    _u = int((datetime.datetime(jn, 1, 2, 10, 0, tzinfo=zoneinfo.ZoneInfo(PRUEF_ZONE)).timestamp() - time.time()) * 1000) - (pruef_versatz() if PRUEF_TAG else 0); await h.ctx.add_init_script(UHR % (_u, _u)); await h.pg.reload(); await h.firma_gruenden()
     v = await h.js(r"""()=>{""" + FIRMA_JS + r""" var k=newRec('kunde',{anrede:'Herr',nachname:'Januar'});touch(k,{now:true});var T=86400000,now=Date.now();
  function re(nr,vor){var w=now-vor*T,a=newRec('auftrag',{nr:nr,kundeId:k.id,art:'reparatur',status:'abgeschlossen',closedAt:w,docs:[],rechnung:{nr:'R-'+nr,datum:isoOf(w),positionen:[{text:'Arbeit',menge:2,einheit:'h',preis:140,mw:'leist'}],zahlungen:[],
    versandt:1,versandAt:w,verrechnetAt:w,status:'verrechnet',versandLog:[{at:w,stufe:0,via:'Per Post'}]}});touch(a,{now:true});return a}
@@ -1800,7 +1894,489 @@ async def kontrolle(neu):
     soll(u['n'] >= 31 and u['F'] == [], 'Zeilen und Protokoll-Einträge, die nur mit passenden Daten erscheinen, sind in allen %d Sprachen übersetzt %s' % (u['n'], u['F'][:4]))
     soll(not g.fehler, 'keine Programmfehler %s' % g.fehler[:2])
 
-PRUEFUNGEN = [namen, rechnung, briefe, mahnungen, doppelt, allein, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, viel_auf_einmal, zusammenfuehren, kunde_loeschen, geld_abschluss, ausland, landesart, haerte, sicher_speichern, zweite_kopie, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, betraege, fremde_namen, mwst_datei, boese_eingaben, alltag, zweite_rechnung, eine_wahrheit, umzug, konstellationen, lieferung, zeitkonto, verkaeufe, rundung, lieferanten, kontrolle]
+async def abgleichfenster(neu):
+    'Fenster «Abgleich & Backup» (2.41.1): «Dieses Gerät» zuoberst als eigenes Kästchen, der Abgleich von Hand zuunterst in einer eigenen Schachtel, keine veralteten Wörter'
+    g = await neu(); await g.firma_gruenden()
+    o = await g.js(r"""async()=>{QRS.open();await new Promise(function(r){setTimeout(r,800)});var d=document.querySelector('#qrsDlg'),K=[].slice.call(d.children),ge=d.querySelector('#qrsGeraet'),h=d.querySelector('#qrsHand'),s=d.querySelector('#srvSetup'),T=d.textContent;
+ return {reihe:[K[0].tagName,K.indexOf(ge),s?K.indexOf(s):-1,K.indexOf(h),K.length],geraet:[!!ge.querySelector('[data-act="dev-rename"]'),ge.textContent.indexOf(Dev.label())>=0,getComputedStyle(ge).backgroundColor!=='rgba(0, 0, 0, 0)'],
+  hand:[h.tagName,h.open,!!h.querySelector('#qrsFileOut'),!!h.querySelector('#qrsFileIn'),!!h.querySelector('.qshelp'),/Nur die/.test(h.textContent)],nach:K.slice(K.indexOf(h)+1).map(function(e){return e.id||e.className||e.tagName}),
+  alt:[/QR-Code/.test(h.textContent),/oder Bluetooth\)/.test(T),/2 · Backup/.test(T),/Empfohlen: über Datei/.test(T)],text:/Jeder Weg geht/.test(h.textContent)}}""")
+    soll(o['reihe'][0] == 'H2' and o['reihe'][1] == 1 and o['reihe'][2] > 1 and o['geraet'] == [True, True, True], '«Dieses Gerät» steht zuoberst in einem eigenen Kästchen, vor dem Server, mit dem Knopf «Name / Nr. ändern» %s' % o['reihe'])
+    soll(o['hand'] == ['DETAILS', False, True, True, True, True] and o['reihe'][3] > o['reihe'][2] and all('foot' in x or 'qrsFileInput' in x for x in o['nach']), 'Der Abgleich von Hand steht zuunterst in einer eigenen, zugeklappten Schachtel, samt Erklärung und Hilfe %s' % o['nach'])
+    soll(o['alt'] == [False, False, False, False] and o['text'], 'Die Texte stimmen: kein QR-Code mehr, keine Vorgabe für den Versand, keine Nummer vor «Backup»')
+    await g.js("()=>{var h=document.querySelector('#qrsHand');h.open=true}"); await g.pg.wait_for_timeout(300)
+    soll(await g.js("!!document.querySelector('#qrsFileOut').offsetParent&&typeof document.querySelector('#qrsFileOut').onclick==='function'&&typeof document.querySelector('#qrsFileIn').onclick==='function'"), 'Aufgeklappt sind «Datei senden» und «Datei laden» da und arbeiten')
+    soll(not g.fehler, 'keine Programmfehler %s' % g.fehler[:2])
+
+ALS = """()=>{window.ADM=Auth.user;window.ISTA=isAdmin;window.als=function(u){Auth.user=u||ADM;isAdmin=u?function(){return false}:ISTA};
+ window.TAG=function(k){var d=new Date();d.setDate(d.getDate()-k);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())};window.LUCA={id:'u-luca',name:'Luca',role:'user'}}"""
+async def zeitkorrektur(neu):
+    'Zeit-Korrekturen (2.41.1): Gestempelt gilt sofort, von Hand Eingetragenes erst nach der Genehmigung des Admins; die Antwort kommt mit dem Abgleich zurück'
+    a = await neu(); await a.firma_gruenden(); weg = '/sync7.php'; SYNC.pop(weg, None)
+    await a.js("u=>{var s=settings();s.srvUrl=u;s.srvToken='T'.repeat(30);s.srvAuto=false;saveSettings(s)}", URL.replace('/app.html', weg)); d = await sichern(a); b = await aus_backup(neu, d, a.code); ab = lambda g: g.js("srvAbgleich(false)")
+    for g in (a, b, a): await ab(g)
+    for g in (a, b): await g.js(ALS)
+    await b.js("()=>{als(LUCA)}")
+    # Ein gestempelter Tag von gestern; die Person korrigiert ihn im kleinen Kalender von Hand
+    o = await b.js(r"""async()=>{var d1=TAG(1),ym=d1.slice(0,7),r=zeEnsure(LUCA.id,ym,'Luca');r.days[d1]={beginn:'08:00',ende:'17:00',pausen:[{von:'12:00',bis:'12:45'}]};touch(r,{now:true});
+ var vor=JSON.stringify(zeMonth(LUCA.id,ym));zeEditDialog(d1);var o={hin:!!document.querySelector('#scrim .zkhin'),knopf:document.querySelector('[data-act="ze-day-save"]').textContent};
+ document.querySelector('#zeBeginn').value='07:00';document.querySelector('[data-act="ze-day-save"]').click();await new Promise(function(r){setTimeout(r,300)});
+ var t=r.days[d1];o.gilt=[t.beginn,t.ende];o.kor=JSON.stringify(t.kor&&t.kor.v);o.zahlen=JSON.stringify(zeMonth(LUCA.id,ym))===vor;o.toast=(document.querySelector('.toast')||{}).textContent||'';
+ o.kal=/class="zk-d[^"]* kor/.test(zeKalHTML(LUCA.id,ym));o.liste=/Korrektur wartet/.test(zeDaysListHTML(LUCA.id,ym));o.meine=/Korrektur wartet/.test(zkMeineHTML());
+ zePunch('kommen',todayISO());var h=zeRec(LUCA.id,curMonat()).days[todayISO()];o.stempel=[!!h.beginn,!h.kor];return o}""")
+    soll(o['hin'] and o['knopf'] == 'Korrektur beantragen', 'Im Fenster des Tages steht für Mitarbeitende «Korrektur beantragen», die Erklärung direkt darunter')
+    soll(o['gilt'] == ['08:00', '17:00'] and o['kor'] == '{"beginn":"07:00"}' and o['zahlen'], 'Von Hand geändert: Es gilt weiter die alte Zeit, die Zahlen des Monats bleiben; gemerkt ist nur, was sich ändert %s' % o['kor'])
+    soll('genehmigt' in o['toast'] and o['kal'] and o['liste'] and o['meine'], 'Die Person sieht, dass die Korrektur wartet (Meldung, Kalender, Tagesliste, Karte)')
+    soll(o['stempel'] == [True, True], 'Gestempelt gilt sofort, ohne Genehmigung')
+    await ab(b); await ab(a)
+    # Admin: sieht alt → neu mit der Differenz; währenddessen stempelt die Person weiter
+    await a.js("()=>{navTo('dash')}"); await a.pg.wait_for_timeout(500)
+    c = await a.js(r"""()=>{var k=document.querySelector('#zkAdmin');return {offen:zkOffen().length,karte:k?k.textContent.replace(/\s+/g,' '):'',pm:k&&k.querySelector('.zkpm')?k.querySelector('.zkpm').textContent:'',hin:k?/Genehmigt gilt die neue Zeit/.test(k.textContent):false,
+ notif:admNotifs().some(function(n){return /Zeit-Korrekturen warten/.test(n.t)})}}""")
+    soll(c['offen'] == 1 and '08:00–17:00' in c['karte'] and '07:00–17:00' in c['karte'] and c['pm'] == '+1:00' and 'Luca' in c['karte'], 'Beim Admin steht nach dem Abgleich alt → neu mit der Differenz %s' % c['pm'])
+    soll(c['hin'] and c['notif'], 'Die Erklärung steht direkt unter den Knöpfen, und unter «Benachrichtigungen» steht ein Hinweis')
+    await b.js("()=>{zePunch('pause',todayISO())}")
+    await a.tippe('#zkAdmin [data-act="zk-ok"]'); await a.pg.wait_for_timeout(400)
+    for g in (a, b, a, b): await ab(g)
+    z = [await g.js(r"""()=>{var d1=TAG(1),r=zeRec('u-luca',d1.slice(0,7)),t=r.days[d1],h=zeRec('u-luca',curMonat()).days[todayISO()];return [t.beginn,t.ende,t.ke?t.ke.ok:null,!!t.kor,!!h.beginn,(h.pausen||[]).length]}""") for g in (a, b)]
+    soll(z == [['07:00', '17:00', 1, False, True, 1]] * 2, 'Genehmigt: Auf beiden Geräten gilt die neue Zeit, und was die Person inzwischen gestempelt hat, ist noch da %s' % z)
+    await b.js("()=>{navTo('dash')}"); await b.pg.wait_for_timeout(500)
+    m = await b.js("()=>{var k=document.querySelector('#zkMeine');return k?k.textContent.replace(/\\s+/g,' '):''}")
+    soll('Genehmigt' in m and '07:00–17:00' in m, 'Die Person bekommt nach dem Abgleich die Antwort «Genehmigt» %s' % m[:80])
+    await b.tippe('#zkMeine [data-act="zk-gesehen"]'); await b.pg.wait_for_timeout(300)
+    soll(await b.js("()=>{var d1=TAG(1),t=zeRec('u-luca',d1.slice(0,7)).days[d1];return t.ke.ges===1&&!zkMeineHTML()}"), '«Gesehen» räumt die Antwort weg')
+    # Leerer Tag: Antrag, Ablehnung, danach ist der Tag wieder leer
+    o = await b.js(r"""async()=>{var d2=TAG(2),ym=d2.slice(0,7),ist=zeMonth(LUCA.id,ym).ist;zeEditDialog(d2);document.querySelector('#zeBeginn').value='08:00';document.querySelector('#zeEnde').value='12:00';
+ document.querySelector('[data-act="ze-day-save"]').click();await new Promise(function(r){setTimeout(r,300)});var t=zeRec(LUCA.id,ym).days[d2];return [!!(t&&t.kor),zeHasEntry(t),zeMonth(LUCA.id,ym).ist===ist]}""")
+    soll(o == [True, False, True], 'Ein nachgetragener Tag zählt nicht, bevor er genehmigt ist %s' % o)
+    await ab(b); await ab(a); await a.js("()=>{navTo('dash')}"); await a.pg.wait_for_timeout(400); await a.tippe('#zkAdmin [data-act="zk-nein"]'); await a.pg.wait_for_timeout(300)
+    for g in (a, b, a, b): await ab(g)
+    await b.js("()=>{navTo('dash')}"); await b.pg.wait_for_timeout(400)
+    m = await b.js("()=>{var k=document.querySelector('#zkMeine');return [k?k.textContent.replace(/\\s+/g,' '):'',zeHasEntry(zeRec('u-luca',TAG(2).slice(0,7)).days[TAG(2)])]}")
+    soll('Abgelehnt' in m[0] and not m[1], 'Abgelehnt: Die Person sieht es, und der Tag bleibt, wie er war')
+    await b.tippe('#zkMeine [data-act="zk-gesehen"]'); await b.pg.wait_for_timeout(300)
+    soll(await b.js("()=>zeRec('u-luca',TAG(2).slice(0,7)).days[TAG(2)]===undefined"), 'Nach «Gesehen» ist vom abgelehnten Tag nichts mehr übrig')
+    # Zurückziehen
+    o = await b.js(r"""async()=>{var d3=TAG(3),ym=d3.slice(0,7);zeEditDialog(d3);document.querySelector('#zeBeginn').value='09:00';document.querySelector('#zeEnde').value='10:00';document.querySelector('[data-act="ze-day-save"]').click();
+ await new Promise(function(r){setTimeout(r,300)});var da=!!zeRec(LUCA.id,ym).days[d3].kor;zeEditDialog(d3);var vor=document.querySelector('#zeBeginn').value,zk=document.querySelector('#scrim [data-act="zk-zurueck"]');zk.click();
+ await new Promise(function(r){setTimeout(r,300)});return [da,vor,zeRec(LUCA.id,ym).days[d3]===undefined]}""")
+    soll(o == [True, '09:00', True], 'Eine wartende Korrektur lässt sich öffnen (mit den beantragten Werten) und zurückziehen %s' % o)
+    # Der Admin ändert den Tag von Hand, während ein Antrag wartet: Das ist der Entscheid
+    await b.js(r"""async()=>{var d1=TAG(1);zeEditDialog(d1);document.querySelector('#zeEnde').value='18:00';document.querySelector('[data-act="ze-day-save"]').click();await new Promise(function(r){setTimeout(r,300)})}""")
+    await ab(b); await ab(a)
+    o = await a.js(r"""async()=>{var d1=TAG(1);zeEditDialog(d1,'u-luca');var box=!!document.querySelector('#scrim .zkwart [data-act="zk-ok"]'),kn=document.querySelector('[data-act="ze-day-save"]').textContent;
+ document.querySelector('#zeEnde').value='17:30';document.querySelector('[data-act="ze-day-save"]').click();await new Promise(function(r){setTimeout(r,300)});var t=zeRec('u-luca',d1.slice(0,7)).days[d1];return [box,kn,t.ende,t.ke&&t.ke.ok,!!t.kor]}""")
+    soll(o == [True, 'Speichern', '17:30', 0, False], 'Ändert der Admin den Tag selber, gilt seine Zeit, und der Antrag ist damit entschieden %s' % o)
+    for g in (a, b, a, b): await ab(g)
+    m = await b.js("()=>zkMeineHTML().replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ')")
+    soll('Abgelehnt' in m and '07:00–17:30' in m, 'Die Person sieht, was jetzt gilt %s' % m[:90])
+    st = [await g.js("()=>{var o={};Store.cases.forEach(c=>{if(c.kind==='zeiterf')o[c.id]=c.deleted?'weg':miText(miSicht(c))});return miText(o)}") for g in (a, b)]; soll(st[0] == st[1], 'Beide Geräte haben am Schluss dieselben Zeiten')
+    # Viele Anträge: «Alle genehmigen»
+    await b.js(r"""async()=>{for(var k=4;k<=6;k++){zeEditDialog(TAG(k));document.querySelector('#zeBeginn').value='08:00';document.querySelector('#zeEnde').value='1'+k+':00';document.querySelector('[data-act="ze-day-save"]').click();await new Promise(function(r){setTimeout(r,250)})}}""")
+    await ab(b); await ab(a); await a.js("()=>{navTo('dash')}"); await a.pg.wait_for_timeout(400)
+    soll(await a.js("zkOffen().length") == 3 and await a.js("!!document.querySelector('#zkAdmin [data-act=\"zk-alle\"]')"), 'Ab drei Anträgen gibt es «Alle genehmigen»')
+    await a.tippe('#zkAdmin [data-act="zk-alle"]'); await a.pg.wait_for_timeout(400)
+    soll(await a.js("()=>zkOffen().length===0&&[4,5,6].every(function(k){var t=zeRec('u-luca',TAG(k).slice(0,7)).days[TAG(k)];return t.beginn==='08:00'&&t.ende==='1'+k+':00'&&t.ke&&t.ke.ok===1})"), '«Alle genehmigen» übernimmt alle drei')
+    for g in (a, b, a, b): await ab(g)
+    # ältere Tage bleiben zu
+    o = await b.js("()=>{var d=new Date();d.setMonth(d.getMonth()-3);var iso=d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-10';closeDialog();zeEditDialog(iso);return !document.querySelector('#scrim')}")
+    soll(o, 'Tage, die mehr als einen Monat zurückliegen, lassen sich auch nicht beantragen')
+    soll(not a.fehler and not b.fehler, 'keine Programmfehler %s' % (a.fehler + b.fehler)[:2])
+
+async def spesen_monat(neu):
+    'Spesen (2.41.1): Mitarbeitende tragen nur im laufenden Monat ein und ändern nur dort; ein vergangener Monat ist abgeschlossen. Die Erklärung steht direkt unter der Funktion'
+    g = await neu(); await g.firma_gruenden(); await g.js(ALS)
+    o = await g.js(r"""async()=>{var d=new Date(),v=new Date(d.getFullYear(),d.getMonth()-1,15),vm=v.getFullYear()+'-'+pad2(v.getMonth()+1),o={};
+ var alt=newRec('spese',{userId:LUCA.id,userName:'Luca',datum:vm+'-15',monat:vm,kategorie:'auftrag',betrag:12.5,text:'Parkgebühr',fotos:[]});touch(alt,{now:true});
+ als(LUCA);SP_VIEW.monat=null;var h=spesenTabHTML();o.jetzt=[/data-act="sp-new"/.test(h),/Spesen – wenn vereinbart – werden im Folgemonat abgerechnet und müssen vor Ablauf des laufenden Monats eingetragen sein\./.test(h),h.indexOf('sp-erkl')>h.indexOf('sp-new')];
+ SP_VIEW.monat=vm;h=spesenTabHTML();o.alt=[/data-act="sp-new"/.test(h),/data-act="sp-edit"/.test(h),/Dieser Monat ist abgeschlossen/.test(h),/Parkgebühr/.test(h)];
+ speseDialog(alt);o.zu=[!document.querySelector('#scrim'),(document.querySelector('.toast')||{}).textContent||''];
+ var n=spesen().length;speseDialog(null,curMonat());var dt=document.querySelector('#spDatum');o.rand=[dt.min.slice(0,7)===curMonat(),dt.max.slice(0,7)===curMonat(),dt.min.slice(8)==='01'];
+ dt.value=vm+'-20';document.querySelector('#spBetrag').value='5';speseSave();o.falsch=[document.querySelector('#spErr').textContent,spesen().length===n,!!document.querySelector('#scrim')];
+ dt.value=todayISO();speseSave();o.gut=[spesen().length===n+1,!document.querySelector('#scrim')];
+ var neu=spesen().filter(function(s){return s.datum===todayISO()})[0];speseDialog(neu);o.heute=!!document.querySelector('#spDatum');closeDialog();
+ als(null);SP_VIEW.user=LUCA.id;SP_VIEW.monat=vm;h=spesenTabHTML();speseDialog(alt);o.admin=[/data-act="sp-edit"/.test(h),!!document.querySelector('#spDatum'),document.querySelector('#spDatum').min===''];closeDialog();return o}""")
+    soll(o['jetzt'] == [True, True, True], 'Im laufenden Monat: «Spese erfassen», und dein Satz steht direkt darunter %s' % o['jetzt'])
+    soll(o['alt'] == [False, False, True, True], 'Vergangener Monat: sichtbar, aber weder «Spese erfassen» noch «Bearbeiten» %s' % o['alt'])
+    soll(o['zu'][0] and 'abgeschlossen' in o['zu'][1], 'Eine alte Spese lässt sich nicht mehr öffnen')
+    soll(o['rand'] == [True, True, True] and 'laufenden Monat' in o['falsch'][0] and o['falsch'][1:] == [True, True], 'Ein Datum im Vormonat nimmt die App nicht an %s' % o['falsch'])
+    soll(o['gut'] == [True, True] and o['heute'], 'Mit einem Datum im laufenden Monat wird gespeichert, und die Spese lässt sich diesen Monat noch ändern')
+    soll(o['admin'] == [True, True, True], 'Der Admin kann weiterhin berichtigen %s' % o['admin'])
+    # Auch ein privat ausgelegter Beleg (Plus › «Beleg») kommt nicht in einen abgeschlossenen Monat
+    # zettelOk läuft asynchron und braucht einen offenen Beleg (ZT): ohne beides passiert gar nichts, und die Prüfung prüft nichts
+    z = await g.js(r"""async()=>{var d=new Date(),v=new Date(d.getFullYear(),d.getMonth()-1,15),vm=v.getFullYear()+'-'+pad2(v.getMonth()+1),n=spesen().length,S0=zettelStand,B0=ztBetragSetzen,D0=zettelDialog,Z0=ZT,o={};
+ als(LUCA);try{ztBetragSetzen=function(){return ''};zettelDialog=function(f){window.ZDF=f||''};
+   window.ZDF=null;zettelStand=function(){return {datum:vm+'-20',betrag:5,bez:'priv',name:'Kiosk',txt:'',bilder:[]}};ZT={id:null,reihe:[]};await zettelOk();o.alt=[String(ZDF),spesen().length===n];
+   window.ZDF=null;zettelStand=function(){return {datum:todayISO(),betrag:5,bez:'priv',name:'Kiosk',txt:'',bilder:[]}};ZT={id:null,reihe:[]};try{await zettelOk()}catch(e){o.f=String(e)}o.neu=[ZDF,spesen().length===n+1]}
+ finally{zettelStand=S0;ztBetragSetzen=B0;zettelDialog=D0;ZT=Z0;als(null)}return o}""")
+    soll('laufenden Monat' in z['alt'][0] and z['alt'][1] and z['neu'][1], 'Ein privat ausgelegter Beleg mit Datum im Vormonat wird nicht zur Spese; mit heutigem Datum schon %s' % z)
+    soll(not g.fehler, 'keine Programmfehler %s' % g.fehler[:2])
+
+async def produkteliste(neu):
+    'Produkteliste (2.41.1): frühere Stände 14 Tage lang, Lager bleibt unberührt, Standardkatalog nur auf diesem Gerät, neue Einträge nur durch den Admin, Meldung unter 5 Stück'
+    a = await neu(); await a.firma_gruenden(); weg = '/sync8.php'; SYNC.pop(weg, None)
+    await a.js("u=>{var s=settings();s.srvUrl=u;s.srvToken='T'.repeat(30);s.srvAuto=false;saveSettings(s)}", URL.replace('/app.html', weg)); d = await sichern(a); b = await aus_backup(neu, d, a.code); ab = lambda g: g.js("srvAbgleich(false)")
+    for g in (a, b, a): await ab(g)
+    P = "[{id:'p1',name:'Eins',kat:'A',artnr:'100',preis:10},{id:'p2',name:'Zwei',kat:'A',artnr:'200',preis:20}]"
+    o = await a.js("""()=>{saveKatalog(%s);var S=katStaende(),o={erst:[S.length,S[0]&&S[0].items.length]};lagerSet({artnr:'100',id:'p1'},7);
+ var s=S[0];s.tag=katTag(Date.now()-86400000);s.at-=86400000;touch(s,{now:true});
+ saveKatalog([{id:'p1',name:'Eins',kat:'A',artnr:'100',preis:99}]);S=katStaende();o.tag=[S.length,S[0].items.length,S[0].tag===katTag(),S[0].items[0].preis];
+ saveKatalog([{id:'p1',name:'Eins',kat:'A',artnr:'100',preis:5}]);S=katStaende();o.gleich=[S.length,S[0].items.length,S[0].items[0].preis];o.lager=lagerRec().items['a:100'];return o}""" % P)
+    soll(o['erst'] == [1, 0], 'Erste Liste: gemerkt ist der Stand davor (leer) %s' % o['erst'])
+    soll(o['tag'] == [1, 2, True, 10] and o['gleich'] == [1, 2, 10], 'Vor der ersten Änderung eines Tages merkt sich die App die Liste; weitere Änderungen am selben Tag ändern den gemerkten Stand nicht %s %s' % (o['tag'], o['gleich']))
+    await ab(a); await ab(b)
+    await b.js("()=>{katStaendeDialog()}"); await b.pg.wait_for_timeout(300)
+    t = await b.text(); soll('Produkte: 2' in t and 'anders als heute: 1' in t and 'heute nicht mehr da: 1' in t and 'Lagerbestände bleiben' in t, 'Das andere Gerät zeigt den früheren Stand mit dem Unterschied zu heute, die Erklärung direkt darunter %s' % t[:120])
+    await b.tippe('#scrim [data-act="kst-holen"]'); await b.pg.wait_for_timeout(300); await b.tippe('#dlgOk'); await b.pg.wait_for_timeout(500)
+    for g in (b, a, b): await ab(g)
+    z = [await g.js("()=>[katalog().map(function(x){return x.id+':'+x.preis}).join(),lagerRec().items['a:100'],katStaende().filter(function(s){return s.vr}).map(function(s){return s.items.length+'/'+s.items[0].preis}).join()]") for g in (a, b)]
+    soll(z == [['p1:10,p2:20', 7, '1/5']] * 2, 'Wiederhergestellt auf allen Geräten; der Lagerbestand ist unberührt, und der Stand direkt davor ist auch gemerkt %s' % z)
+    soll(await a.js("()=>{var n=katStaende().length;Store.cases.forEach(function(r){if(r.kst)r.at=Date.now()-15*86400000});var m=katStaende().length;Store.cases.forEach(function(r){if(r.kst)r.at=Date.now()});return n>=2&&m===0}"), 'Stände, die älter als 14 Tage sind, zeigt die App nicht mehr')
+    # Standardkatalog: nur auf diesem Gerät
+    await b.js("()=>{katLokalFragen()}"); await b.pg.wait_for_timeout(300); await b.tippe('#dlgOk'); await b.pg.wait_for_timeout(400)
+    o = await b.js("""()=>{var o={an:katLokalAn(),liste:katalog().length,team:katTeamRec().items.length};saveKatalog([{id:'x',name:'Falsch',kat:'A',preis:1}]);o.team2=katTeamRec().items.length;
+ var h=katalogPageHTML();o.seite=[/id="katLokal"/.test(h),/Liste des Teams wieder verwenden/.test(h),/id="katNeuName"/.test(h)];return o}""")
+    soll(o['an'] and o['liste'] == 0 and o['team'] == 2 and o['team2'] == 2 and o['seite'] == [True, True, False], 'Standardkatalog gewählt: Dieses Gerät zeigt ihn, die Liste des Teams bleibt, und ändern lässt sich hier nichts %s' % o)
+    for g in (b, a, b): await ab(g)
+    soll(await a.js("()=>katalog().length===2&&!katLokalAn()"), 'Das andere Gerät merkt davon nichts: kein Abgleich')
+    await a.js("()=>{katVerteilen()}"); await a.pg.wait_for_timeout(300); await a.tippe('#dlgOk'); await a.pg.wait_for_timeout(300)
+    await ab(a); await ab(b)
+    soll(await b.js("()=>!katLokalAn()&&katalog().length===2"), 'Verteilt der Admin die Liste, gilt sie auch auf dem Gerät mit Standardkatalog wieder')
+    await b.js("()=>{katLokalFragen()}"); await b.pg.wait_for_timeout(300); await b.tippe('#dlgOk'); await b.pg.wait_for_timeout(300)
+    soll(await b.js("()=>{var an=katLokalAn();lstApply('katalog',[['Art.-Nr.','Kategorie','Bezeichnung','Preis CHF'],['300','A','Drei','30']]);return an&&!katLokalAn()&&katTeamRec().items.length===3&&katalog().length===3}"), 'Eine hochgeladene Liste kommt in die Liste des Teams, und das Gerät zeigt sie wieder')
+    # neue Einträge nur durch den Admin
+    await b.js(ALS)
+    o = await b.js("""()=>{als(LUCA);var h=katalogPageHTML(),o={seite:[/id="katNeuName"/.test(h),/id="katNurAdmin"/.test(h),/data-act="lst-add"/.test(h),/id="dlNeu"/.test(dlNeuHTML()),/data-act="kat-reset"/.test(h)],darf:katDarfNeu(),toast:(document.querySelector('.toast')||{}).textContent};
+ als(null);h=katalogPageHTML();o.admin=[/id="katNeuName"/.test(h),/data-act="lst-add"/.test(h),/data-act="kst-liste"/.test(h),/data-act="kat-verteilen"/.test(h),/Gilt nur für dieses Gerät/.test(h)];return o}""")
+    soll(o['seite'] == [False, True, False, False, False] and o['darf'] is False and 'Admin' in (o['toast'] or ''), 'Mitarbeitende: kein «Neues Produkt», kein «Von Hand erweitern», dafür der Satz, wer es macht %s' % o['seite'])
+    soll(o['admin'] == [True, True, True, True, True], 'Admin: alles da, samt «Frühere Stände» und «An alle Geräte verteilen» %s' % o['admin'])
+    # Lager: unter 5 Stück kommt die Meldung
+    o = await b.js("""()=>{var o={min:ET_MIN};lagerSet({artnr:'100',id:'p1'},5);o.f=[lagerTief().length,admNotifs().some(function(n){return /Bitte nachbestellen/.test(n.t)})];
+ lagerSet({artnr:'100',id:'p1'},4);var t=document.querySelector('.toast');o.v=[lagerTief().length,admNotifs().filter(function(n){return /Bestand unter 5 Stück\\. Bitte nachbestellen\\./.test(n.t)}).length,admNotifs().some(function(n){return /Lager: Eins – noch 4 Stück/.test(n.t)}),!!(t&&t.querySelector('.tz')),t?t.textContent:''];return o}""")
+    soll(o['min'] == 4 and o['f'] == [0, False], 'Bei 5 Stück kommt noch keine Meldung')
+    soll(o['v'][:4] == [1, 1, True, True] and 'nur noch 4 an Lager' in o['v'][4] and 'nachbestellen' in o['v'][4], 'Bei 4 Stück: Meldung beim Buchen und beim Admin, mit «Bitte nachbestellen.» %s' % o['v'])
+    soll(not a.fehler and not b.fehler, 'keine Programmfehler %s' % (a.fehler + b.fehler)[:2])
+
+async def kleines2411(neu):
+    'Kleines aus 2.41.1: Uhr zurückgestellt, Erstkontakt beim Mitarbeiter, «Bestandsaufnahme vor Ort», Zeit-Karte ohne «Fortsetzen», Techniker aus den Benutzern, «Dieses Gerät»'
+    g = await neu(); await g.firma_gruenden(); await g.js(ALS)
+    o = await g.js(r"""async()=>{var o={},u=newRec('benutzer',{name:'Luca',role:'user'});touch(u,{now:true});var L={id:u.id,name:'Luca',role:'user'};
+ /* Uhr */
+ als(L);zePunch('kommen',todayISO());var r=zeRec(u.id,curMonat());o.normal=!!(r&&r.days[todayISO()]&&r.days[todayISO()].beginn);delete r.days[todayISO()];
+ lsSet('servicemappe.uhrMax',String(Date.now()+3600000));zePunch('kommen',todayISO());var dl=(document.querySelector('#scrim')||{}).textContent||'';o.zu=[uhrZurueck(),!r.days[todayISO()],/zurückgestellt/.test(dl)&&/gibt der Admin dieses Gerät frei/.test(dl)];
+ zeEditDialog(todayISO());document.querySelector('#zeBeginn').value='06:00';zeDaySave();o.zu.push(!r.days[todayISO()]);closeDialog();
+ als(null);navTo('dash');await new Promise(function(x){setTimeout(x,400)});var k=document.querySelector('#uhrKarte');o.karte=!!k;if(k)k.querySelector('[data-act="zk-uhr-ok"]').click();await new Promise(function(x){setTimeout(x,300)});
+ o.frei=[uhrZurueck(),!!document.querySelector('#uhrKarte')];als(L);zePunch('kommen',todayISO());o.wieder=!!(r.days[todayISO()]&&r.days[todayISO()].beginn);
+ lsSet('servicemappe.uhrMax',String(Date.now()+5*60000));o.toleranz=uhrZurueck();lsSet('servicemappe.uhrMax',String(Date.now()));
+ /* Erstkontakt */
+ var kd=newRec('kunde',{anrede:'Frau',nachname:'Erstkontakt',ort:'Uster'}),kt=newRec('kontakt',{firma:'Lieferant AG',name:'Meier'});o.von=[kd.createdBy===u.id,kt.createdBy===u.id];
+ als(null);newRec('kunde',{anrede:'Herr',nachname:'VomChef'});userDialog(rec(u.id));var e=document.querySelector('#scrim #erstKontakte');
+ o.erst=e?[e.querySelector('.cnt').textContent,/Erstkontakt/.test(e.textContent),/Lieferant AG/.test(e.textContent),/VomChef/.test(e.textContent),/wer den ersten Kontakt hergestellt hat/.test(e.textContent)]:null;closeDialog();
+ /* Techniker */
+ o.tech=[staffPool().indexOf('Luca')>=0];u.bereiche=['buero'];o.tech.push(staffPool().indexOf('Luca')<0);u.bereiche=['service'];o.tech.push(staffPool().indexOf('Luca')>=0);
+ /* Schritte */
+ function tt(t){return SCHEMA[t].sections.filter(function(s){return s.id==='bestand'})[0].t}var v=visibleSections({type:'SR',f:{}}).map(function(s){return s.id});
+ o.best=[tt('SR'),tt('WR'),v.indexOf('bestand')>=0&&v.indexOf('bestand')<v.indexOf('plattform')];
+ var jetzt=Date.now(),t1=timerHTML({id:'t1',type:'SR',zeit:{segs:[{start:jetzt-60000,stop:jetzt-50000}]}}),t0=timerHTML({id:'t0',type:'SR',zeit:{segs:[]}}),t2=timerHTML({id:'t2',type:'SR',zeit:{segs:[{start:jetzt-60000}]}});
+ o.uhr=[/t-start/.test(t1),/Fortsetzen/.test(t1),/w-zeit/.test(t1)&&/t-reset/.test(t1),/t-start/.test(t0),/t-stop/.test(t2)];
+ var dd=document.createElement('div');dd.innerHTML=itemHTML({type:'SR',f:{}},{type:'ddins',l:'Vorschläge',target:'bemerkungen',list:BEM_SR});document.querySelector('.main').appendChild(dd);await new Promise(function(x){setTimeout(x,500)});var dk=dd.querySelector('.ddm-btn');if(dk)dk.click();await new Promise(function(x){setTimeout(x,250)});var dO=[].slice.call(dd.querySelectorAll('.ddm-opt'));o.strich=[dO.length,dO.length>1&&dO[0].offsetHeight>0&&dO.slice(1).every(function(x){var c=getComputedStyle(x);return parseFloat(c.borderTopWidth)>=1&&c.borderTopStyle==='solid'&&!/rgba\(0, 0, 0, 0\)|transparent/.test(c.borderTopColor)}),BEM_SR.length];dd.remove();
+ /* Dieses Gerät */
+ try{localStorage.removeItem('servicemappe.devName')}catch(x){}QRS.open();await new Promise(function(x){setTimeout(x,700)});o.ger=[!!document.querySelector('#qrsGeraet .gb-fehlt')];closeDialog();
+ Dev.setName('Büro-PC');QRS.open();await new Promise(function(x){setTimeout(x,700)});o.ger.push(!document.querySelector('#qrsGeraet .gb-fehlt'),/Büro-PC/.test(document.querySelector('#qrsGeraet').textContent));closeDialog();return o}""")
+    soll(o['normal'] and o['zu'] == [True, True, True, True], 'Uhr zurückgestellt: Mitarbeitende können weder stempeln noch von Hand eintragen, und die App sagt warum %s' % o['zu'])
+    soll(o['karte'] and o['frei'] == [False, False] and o['wieder'] and o['toleranz'] is False, 'Der Admin sieht es auf «Heute» und gibt das Gerät frei; ein paar Minuten Abweichung sperren nichts %s' % o['frei'])
+    soll(o['von'] == [True, True] and o['erst'] == ['2', True, True, False, True], 'Neue Kunden und Kontakte stehen beim Admin unter dem Namen dessen, der sie erfasst hat %s' % o['erst'])
+    soll(o['tech'] == [True, True, True], 'Als Techniker vorgeschlagen werden Benutzer mit dem Bereich «Service», nicht jemand mit nur «Büro» %s' % o['tech'])
+    soll(o['best'] == ['Bestandsaufnahme vor Ort', 'Bestandsaufnahme', True], 'Der Schritt heisst im Servicegang «Bestandsaufnahme vor Ort», in der Werkstatt «Bestandsaufnahme», die Reihenfolge bleibt %s' % o['best'])
+    soll(o['uhr'] == [False, False, True, True, True], 'Zeit im Servicegang: gestoppt gibt es kein «Fortsetzen» mehr (Start und Stopp sind oben), «Start» und «Stopp» bleiben sonst %s' % o['uhr'])
+    soll(o['strich'][0] == o['strich'][2] and o['strich'][1] is True, 'Vorschläge zum Einfügen: ein sichtbarer Strich zwischen den Einträgen der aufgeklappten Liste %s' % o['strich'])
+    soll(o['ger'] == [True, True, True], '«Dieses Gerät» sagt, wenn noch kein eigener Name gesetzt ist %s' % o['ger'])
+    # Der Server bestätigt die Uhr: Das Gerät wird von selbst frei
+    weg = '/sync9.php'; SYNC.pop(weg, None)
+    await g.js("u=>{var s=settings();s.srvUrl=u;s.srvToken='T'.repeat(30);s.srvAuto=false;saveSettings(s)}", URL.replace('/app.html', weg)); await g.js("srvAbgleich(false)")
+    soll(await g.js("async()=>{lsSet('servicemappe.uhrMax',String(Date.now()+3600000));var vor=uhrZurueck();UHRF.am=0;await uhrPruefen();return vor&&!uhrZurueck()}"), 'Meldet der Server dieselbe Zeit wie das Gerät, wird es von selbst frei')
+    soll(not g.fehler, 'keine Programmfehler %s' % g.fehler[:2])
+
+async def ausgaben(neu):
+    'Ausgaben, was kommt, Gewinn: jede Ausgabe zählt genau einmal, wiederkehrende am richtigen Tag, Überfälliges ist nicht «sicher», das Konto stimmt'
+    g = await neu(); await g.firma_gruenden()
+    z = await g.js(r"""async()=>{var o={},h=todayISO(),w=ms=>new Promise(r=>setTimeout(r,ms));
+      /* Fälligkeiten: 31. eines Monats, Schaltjahr, letztes Datum, einmalig */
+      o.m31=agTermine({tag:'2027-01-31',rh:'m'},'2027-01-01','2027-06-30');o.schalt=agTermine({tag:'2027-11-30',rh:'q'},'2027-11-01','2028-08-31');o.ende=agTermine({tag:'2027-01-15',rh:'m',bis:'2027-03-15'},'2027-01-01','2027-12-31');
+      o.jahr=agTermine({tag:'2024-02-29',rh:'j'},'2024-01-01','2028-12-31');o.halb=agTermine({tag:'2026-08-31',rh:'h'},'2026-08-01','2027-12-31');o.ein=agTermine({tag:'2027-05-05',rh:''},'2027-05-06','2027-12-31').length;
+      /* Firma mit MWST (effektiv): 1 bezahlte Rechnung, 1 offene (fällig in 20 Tagen), 1 überfällige */
+      var s=settings();s.firma='Test AG';s.mwst=8.1;s.steuerMethode='vereinbart';s.zahlungsfrist=20;s.iban='CH9300762011623852957';saveSettings(s);var k=newRec('kunde',{nachname:'Test',ort:'Bern'});
+      function re(b,tage,bez){var a=newRec('auftrag',{nr:naechsteNr(),kundeId:k.id,art:'reparatur',status:'abgeschlossen',docs:[],closedAt:Date.now()}),r=ensureRechnung(a);r.positionen=[{id:newId(),text:'Arbeit',menge:1,preis:b,mw:'inkl'}];r.datum=ktrIsoPlus(h,tage);r.versandt=1;r.versandAt=Date.now()+tage*864e5;r.status='verrechnet';if(bez){r.bezahltAt=Date.now();r.bezahltAm=h}touch(a,{now:true});return a}
+      var A=[re(1081,0,true),re(540.5,0,false),re(216.2,-60,false)];o.pr0=(function(){var P=prognose(30);return [P.sEin,P.unsicher,P.sAus]})();
+      /* Ausgaben über das Fenster erfassen */
+      ausgabeDialog(null);var F=(i,v)=>{var e=document.getElementById(i);e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))};document.querySelector('[data-act="ag-ok"]').click();o.leer=document.querySelector('#agErr').textContent;
+      F('agT','Miete');F('agB',"1'200.50");F('agD',ktrIsoPlus(h,10));F('agR','m');o.sicht=[document.querySelector('#agBisW').hidden,document.querySelector('#agZW').hidden];document.querySelector('[data-act="ag-ok"]').click();await w(300);
+      newRec('ausgabe',{t:'Werkzeug',betrag:108.1,mw:8.1,tag:h,rh:'',bez:{},cur:CUR()});newRec('ausgabe',{t:'Alt',betrag:50,tag:ktrIsoPlus(h,-5),rh:'',bez:{},cur:CUR()});newRec('zettel',{name:'Lieferant AG',betrag:324.3,datum:h,fael:ktrIsoPlus(h,15),bez:'offen',L:[{b:324.3,mw:8.1}]});
+      function pr(t){var P=prognose(t);return [P.sEin,P.sAus,P.rueck,P.saldo]}o.p30=pr(30);o.p60=pr(60);
+      var r={id:'ag-konto',kind:'ausgabe',createdAt:Date.now(),updatedAt:Date.now(),stand:1000,am:h};Store.cases.set(r.id,r);var P=prognose(30);o.konto=[P.konto.c,P.kurve[P.kurve.length-1].c,P.tief.c,P.kurve[0].c];
+      /* Antippen heisst bezahlt */
+      S.stack=[];S.view='home';S.tab='admin';S.admDir='rw';S.admSub='ausgaben';AGS.f='offen';render();await w(400);var x=recs('ausgabe').filter(a=>a.t==='Werkzeug')[0],c=document.querySelector('[data-agbez="'+x.id+'"]');c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}));await w(600);o.bez=[agBez(rec(x.id),h)===h,!document.querySelector('[data-agbez="'+x.id+'"]')];o.p30b=pr(30);
+      /* Gewinn: Umsatz ohne MWST minus Ausgaben ohne Vorsteuer; alles im Monat, zu dem es gehört */
+      var J=+h.slice(0,4),G=gewinnJahr(J);o.gew=[G.j.um,G.j.ag,G.j.gew];o.summe=G.m.reduce((s,m)=>s+m.gew,0)===G.j.gew;o.kum=ktrJahr(J).q.reduce((s,q)=>s+q.netto,0);
+      s=settings();s.mwstDatei=Object.assign({},s.mwstDatei||{},{art:'saldo'});saveSettings(s);o.saldo=gewinnJahr(J).j.ag;s.mwstDatei.art='eff';saveSettings(s);
+      /* Beleg gebucht: zählt danach nur noch als Buchung */
+      await bilSetup('Tresor-Wort1!','Tresor-Wort1!',null);await bilCacheSync();o.vor=agEreignisse('2000-01-01','2100-01-01').filter(e=>/Lieferant AG/.test(e.t)).map(e=>e.art+' '+e.c);
+      o.alle=agEreignisse('2000-01-01',ktrIsoPlus(h,400)).length;o.txt=[...document.querySelectorAll('.agz')].length;return o}""")
+    soll(z['m31'] == ['2027-01-31', '2027-02-28', '2027-03-31', '2027-04-30', '2027-05-31', '2027-06-30'] and z['schalt'] == ['2027-11-30', '2028-02-29', '2028-05-30', '2028-08-30'] and z['jahr'][1] == '2025-02-28' and z['jahr'][4] == '2028-02-29' and z['halb'] == ['2026-08-31', '2027-02-28', '2027-08-31'], 'Wiederkehrend: Monatsende bleibt Monatsende, auch im Februar und im Schaltjahr %s' % z['jahr'])
+    soll(len(z['ende']) == 3 and z['ein'] == 0, 'Letztmals am: danach keine Fälligkeit mehr'); soll(z['pr0'] == [54050, 21620, 0], 'Was kommt: Fälliges zählt, Überfälliges steht als unsicher daneben %s' % z['pr0'])
+    soll('wofür' in z['leer'] and z['sicht'] == [False, True], 'Erfassen: Pflichtfeld gemeldet; bei Wiederholung erscheint «Letztmals am», «Bezahlt am» nicht')
+    soll(z['p30'] == [54050, 120050 + 10810 + 5000 + 32430, 5000, 54050 - 168290], '30 Tage: Miete einmal, Werkzeug, die überfällige und der offene Beleg %s' % z['p30']); soll(z['p60'][1] in (z['p30'][1] + 120050,), '60 Tage: die Miete zweimal %s' % z['p60'])
+    soll(z['konto'][0] == 100000 and z['konto'][1] == 100000 + z['p30'][3] and z['konto'][3] == 100000 - 10810 - 5000 and z['konto'][2] <= min(z['konto'][1], z['konto'][3]), 'Konto heute und am Ende, tiefster Stand dazwischen %s' % z['konto'])
+    soll(z['bez'] == [True, True] and z['p30b'][1] == z['p30'][1] - 10810, 'Kästchen antippen: bezahlt mit heutigem Datum, fällt aus «Was kommt» %s' % z['p30b']); soll(z['summe'] and z['gew'][0] == round(z['kum'] * 100), 'Gewinn: der Umsatz ist derselbe wie bei den Quartalen %s' % (z['gew'] + [z['kum'], z['summe']]))
+    soll(z['gew'][2] == z['gew'][0] - z['gew'][1] and z['saldo'] > z['gew'][1], 'Vorsteuer: effektiv ohne, beim Saldosteuersatz mit MWST %s %s' % (z['gew'][1], z['saldo'])); soll(z['vor'] == ['zettel 32430'], 'Der Beleg zählt genau einmal %s' % z['vor'])
+    # Zwei Geräte haken offline verschiedene Fälligkeiten ab: beide bleiben
+    weg = '/sync11.php'; SYNC.pop(weg, None); await g.js("u=>{var s=settings();s.srvUrl=u;s.srvToken='T'.repeat(30);s.srvAuto=false;saveSettings(s)}", URL.replace('/app.html', weg)); d = await sichern(g); b = await aus_backup(neu, d, g.code); ab = lambda x: x.js("srvAbgleich(false)")
+    for x in (g, b, g): await ab(x)
+    M = "(t)=>{var a=recs('ausgabe').filter(x=>x.t==='Miete')[0];a.bez=Object.assign({},a.bez||{});a.bez[t]=todayISO();touch(a,{now:true})}"
+    await g.js(M, '2027-01-10'); await b.pg.wait_for_timeout(40); await b.js(M, '2027-02-10')
+    for x in (g, b, g, b): await ab(x)
+    r = [await x.js("()=>Object.keys(recs('ausgabe').filter(x=>x.t==='Miete')[0].bez).sort()") for x in (g, b)]; soll(r[0] == r[1] == ['2027-01-10', '2027-02-10'], 'Zwei Geräte haken verschiedene Monate ab: beide bleiben %s' % r[0])
+
+async def personal(neu):
+    'Lohn und Personalangaben: doppelt verschlüsselt, richtig gerechnet, Ablage, Datenblatt, Kosten neben Umsatz; Mitarbeitende sehen nichts davon'
+    g = await neu(); await g.firma_gruenden()
+    z = await g.js(r"""async()=>{var o={},w=ms=>new Promise(r=>setTimeout(r,ms)),h=todayISO(),J=h.slice(0,4);var u=newRec('benutzer',{name:'Luca Testmann',role:'user'});touch(u,{now:true});
+      perOeffnen(u.id);o.ohne=/Schlüsselwort festlegen/.test((document.querySelector('#scrim')||{}).textContent||'');closeDialog();await bilSetup('Tresor-Wort1!','Tresor-Wort1!',null);await bilCacheSync();
+      perOeffnen(u.id);await w(200);o.fach=[...document.querySelectorAll('#scrim .kfach')].map(d=>d.dataset.kf).join();var f=document.querySelector('[data-per="geb"]');f.value='1990-04-12';f.dispatchEvent(new Event('change',{bubbles:true}));
+      document.querySelector('[data-act="per-lohn"]').click();await w(100);document.querySelector('[data-act="per-lohn-ok"]').click();o.err=document.querySelector('#lwErr').textContent;document.querySelector('#lwAb').value='2026-03';document.querySelector('#lwB').value="6'200";document.querySelector('#lwZus').value='10';document.querySelector('[data-act="per-lohn-ok"]').click();await w(300);
+      var p=perRec(u.id);o.da=[p.P.geb,p.L.length,p.L[0].betrag,p.L[0].zus,p.L[0].d13];
+      /* Rechnen: Eintritt am 16. März, Lohnwechsel, 13. Monatslohn, Austritt am 15. September */
+      perSichern(u.id,q=>{q.P.ein='2026-03-16';q.P.aus='2027-09-15';q.L[0].tag=25;q.L.push({id:newId(),ab:'2026-11',art:'monat',betrag:6600,tag:28,zus:10,d13:true})});p=perRec(u.id);function m(y){var x=lohnMonat(p,y);return [x.brutto,x.d13,x.ag,x.total]}
+      o.m02=m('2026-02');o.m03=m('2026-03');o.m10=m('2026-10');o.m11=m('2026-11');o.a12=lohnAuszahlung(p,'2026-12');o.s13=[3,4,5,6,7,8,9,10,11,12].reduce((s,i)=>s+lohnMonat(p,'2026-'+pad2(i)).d13,0);o.m0927=m('2027-09');o.a0927=lohnAuszahlung(p,'2027-09');o.m1027=m('2027-10');
+      o.tag=lohnEreignisse('2026-10-01','2026-11-30').map(e=>e.d);o.summe=[2026].map(j=>{var a=0,b=0;for(var i=1;i<=12;i++){a+=lohnMonat(p,j+'-'+pad2(i)).total;b+=lohnAuszahlung(p,j+'-'+pad2(i))}return Math.abs(a-b)})[0];
+      /* Stundenlohn */ var st={uid:u.id,P:{},L:[{ab:'2026-01',art:'stunde',betrag:30,fer:8.33,fei:3,zus:0}]},alt=lohnStunden;window.lohnStunden=function(){return 100};o.std=lohnMonat(st,'2026-05').brutto;window.lohnStunden=alt;
+      /* Ablage */ await perDateiNeu(new File([new Uint8Array(2000).fill(65)],'Vertrag Luca.pdf',{type:'application/pdf'}));await w(200);p=perRec(u.id);o.datei=[p.D.length,p.D[0]&&p.D[0].titel];var s=Store.cases.get(p.D[0].id),x=await bilOpenObj(s);o.inhalt=b64ToBytes(x.data).length;
+      await fiRuhe();o.roh=[...Store.cases.values()].filter(r=>r.kind==='personal'||r.kind==='perdatei').map(r=>JSON.stringify(r)).join(' ');o.klar=/6200|1990|Testmann|Vertrag/.test(o.roh);o.arten=[...Store.cases.values()].filter(r=>r.kind==='personal'||r.kind==='perdatei').every(r=>!!r.sealed);o.roh=o.roh.length>200;
+      /* Datenblatt */ perSichern('__firma',q=>{q.P.bur='A1'});var b=await perDatenblatt(u.id),d=await PDFLib.PDFDocument.load(b);o.pdf=[d.getPageCount(),b.length>3000];
+      /* Notfallkontakt beim Benutzer, ohne Schlüssel */ userDialog(u);await w(200);var n=document.querySelector('[data-nux="n"]');n.value='Eva';n.dispatchEvent(new Event('change',{bubbles:true}));o.notf=(rec(u.id).notf||{}).n;o.zeile=!!document.querySelector('#scrim [data-act="per-auf"]');closeDialog();
+      /* Verschlossen: Löhne fehlen, und die Seite sagt es */ var J1=gewinnJahr(2026).j.lohn;bilLockAll();o.zu=[J1>0,gewinnJahr(2026).j.lohn,lohnGesperrt()];S.stack=[];S.view='home';S.tab='admin';S.admDir=null;S.admSub='auswertung';render();await w(300);o.satz=/verschlossen/.test((document.querySelector('#agGewinn')||{}).textContent||'');
+      perOeffnen(u.id);await w(150);document.querySelector('#perW').value='falsch';document.querySelector('[data-act="per-schl-ok"]').click();await w(2500);o.falsch=[bilEntsperrt(),(document.querySelector('#perErr')||{}).textContent];document.querySelector('#perW').value='Tresor-Wort1!';document.querySelector('[data-act="per-schl-ok"]').click();for(var i=0;i<60&&!document.querySelector('[data-kf="per-lohn"]');i++)await w(150);o.auf=[bilEntsperrt(),!!document.querySelector('[data-kf="per-lohn"]')];closeDialog();return o}""")
+    soll(z['ohne'], 'Ohne Bilanz-Schlüsselwort: zuerst eines festlegen'); soll(z['fach'] == 'per-lohn,per-person,per-anst,per-ende,per-dat,per-firma', 'Ein Fenster mit Fächern: Lohn, Person, Anstellung, Austritt, Ablage, Firma'); soll('Betrag' in z['err'] and z['da'] == ['1990-04-12', 1, 6200, 10, True], 'Angaben und Lohn gespeichert %s' % z['da'])
+    soll(z['m02'] == [0, 0, 0, 0] and z['m03'][0] == 320000 and z['m10'] == [620000, 51667, 67167, 738834] and z['m11'][0] == 660000, 'Lohn: Eintritt mitten im Monat nach Tagen, neuer Lohn ab November %s %s' % (z['m03'], z['m10']))
+    soll(abs(z['a12'] - round(660000 * 1.1 + z['s13'] * 1.1)) <= 12 and z['summe'] <= 12, '13. Monatslohn: im Dezember ausbezahlt, übers Jahr gleich viel wie die monatlichen Anteile %s' % z['a12']); soll(z['m0927'][0] == 330000 and z['m1027'][0] == 0 and z['a0927'] > 330000 * 1.1, 'Austritt am 15.: halber Monat, der Rest des 13. kommt dann, danach nichts mehr')
+    soll(z['tag'] == ['2026-10-25', '2026-11-28'], 'Zahltag je Lohn %s' % z['tag']); soll(z['std'] == round(300000 * 1.1133), 'Stundenlohn mit Ferien- und Feiertagszuschlag %s' % z['std'])
+    soll(z['datei'] == [1, 'Vertrag Luca'] and z['inhalt'] == 2000, 'Ablage: PDF abgelegt und unverändert zu öffnen'); soll(z['roh'] and z['arten'] and not z['klar'], 'Im Speicher steht nichts davon lesbar'); soll(z['pdf'][0] == 1 and z['pdf'][1], 'Datenblatt als PDF auf einer Seite %s' % z['pdf'])
+    soll(z['notf'] == 'Eva' and z['zeile'], 'Notfallkontakt beim Benutzer, dazu die Zeile «Lohn und Personalangaben»'); soll(z['zu'] == [True, 0, True] and z['satz'], 'Verschlossen: Die Seite sagt, dass die Löhne fehlen'); soll(z['falsch'][0] is False and z['falsch'][1] and z['auf'] == [True, True], 'Falsches Wort öffnet nichts, das richtige schon %s' % z['falsch'])
+    # Umsatz geteilt nach Stunden; Kosten daneben, nichts verrechnet
+    k = await g.js(r"""()=>{var u=recs('benutzer').filter(x=>x.name==='Luca Testmann')[0],ad=Auth.user.id,k=newRec('kunde',{nachname:'Geteilt',ort:'Bern'}),a=newRec('auftrag',{nr:naechsteNr(),kundeId:k.id,art:'reparatur',status:'offen',docs:[]}),e=neuerEinsatz(a,'SR',null,'laufend'),t=Date.now()-5*36e5;e.zeit.segs=[{start:t,stop:t+3*36e5,uid:u.id},{start:t,stop:t+36e5,uid:ad}];touch(e,{now:true});var r=ensureRechnung(a);r.positionen=[{id:newId(),text:'x',menge:1,preis:400,mw:'inkl'}];a.status='abgeschlossen';a.closedAt=Date.now();touch(a,{now:true});
+      var h=todayISO(),U=perUmsatz(h.slice(0,8)+'01',h.slice(0,8)+'31'),s=awUmsatz(a);S.stack=[];S.view='home';S.tab='admin';S.admDir='ma';S.admSub='personen';render();var c=document.querySelector('#perKosten');return {l:U[u.id]&&r2(U[u.id].um),a:U[ad]&&r2(U[ad].um),s:s,t:c?c.textContent:''}}""")
+    soll(abs(k['l'] - k['s'] * 0.75) < 0.01 and abs(k['a'] - k['s'] * 0.25) < 0.01, 'Zwei Personen an einem Auftrag: Der Umsatz teilt sich nach Stunden %s' % [k['l'], k['a'], k['s']]); soll('Lohn mit Beiträgen' in k['t'] and 'nichts wird verrechnet' in k['t'], 'Kosten und Umsatz stehen nebeneinander')
+    # Mitarbeiter: kein Weg dorthin
+    m = await g.js(r"""()=>{var u=recs('benutzer').filter(x=>x.name==='Luca Testmann')[0],A=Auth.user;Auth.user={id:u.id,name:u.name,role:'user'};try{var h=typeof agAlle==='function'&&S?1:0;S.stack=[];S.view='home';S.tab='admin';S.admSub='ausgaben';try{render()}catch(e){}var t=(document.querySelector('.main')||{}).textContent||'';perOeffnen;var b=document.createElement('button');b.dataset.act='per-auf';b.dataset.id=u.id;document.body.appendChild(b);b.click();var d=!!document.querySelector('#scrim');b.dataset.act='ag-neu';b.click();var d2=!!document.querySelector('#scrim');b.remove();return [/Ausgabe erfassen|Umsatz netto/.test(t),d,d2]}finally{Auth.user=A;S.tab='dash';render()}}""")
+    soll(m == [False, False, False], 'Mitarbeitende kommen weder zu Löhnen noch zu Ausgaben %s' % m)
+
+async def mehrere_firmen(neu):
+    'Mehrere Firmen auf einem Gerät: jede hat ihren eigenen Speicher, keine kommt der anderen in die Quere (Prüfsummen von aussen gelesen)'
+    # Der Speicher wird an der App vorbei gelesen: ein leerer Rahmen hat eigene, unveränderte Zugänge
+    ROH = r"""async vor=>{const f=document.createElement('iframe');document.body.appendChild(f);await new Promise(r=>setTimeout(r,30));const w=f.contentWindow,L=w.localStorage,o={ls:{},db:{}},h=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('');
+      const mein=n=>vor?n.startsWith(vor):!/^f[2-5]:/.test(n);for(let i=0;i<L.length;i++){const k=L.key(i);if(k!=='davidsapp.firmen'&&mein(k)&&/(servicemappe|davidsapp)\./.test(k))o.ls[k]=await h(L.getItem(k))}
+      for(const d of await w.indexedDB.databases()){if(!mein(d.name)||/servicemappe-update$/.test(d.name))continue;const db=await new Promise((j,n)=>{const q=w.indexedDB.open(d.name);q.onsuccess=()=>j(q.result);q.onerror=()=>n(q.error)});o.db[d.name]={};
+        for(const s of db.objectStoreNames){const t=db.transaction(s).objectStore(s),g=q=>new Promise((j,n)=>{q.onsuccess=()=>j(q.result);q.onerror=()=>n(q.error)});const K=await g(t.getAllKeys()),V=await g(db.transaction(s).objectStore(s).getAll());o.db[d.name][s]=[K.length,await h(JSON.stringify([K,V],(k,v)=>v instanceof ArrayBuffer?[...new Uint8Array(v)].join():v))]}db.close()}
+      f.remove();return JSON.stringify(o)}"""
+    def ordner(o, f):
+        L = {}
+        for n in (('zweitkopie', 'zweitkopie/dat') if f == 1 else ('zweitkopie/f%d' % f, 'zweitkopie/f%ddat' % f)):
+            p = os.path.join(o, n)
+            for x in (sorted(os.listdir(p)) if os.path.isdir(p) else []):
+                if os.path.isfile(os.path.join(p, x)): L[n + '/' + x] = hashlib.sha256(open(os.path.join(p, x), 'rb').read()).hexdigest()[:16]
+        return L
+    def anders(x, y):   # was sich geändert hat; der Messenger hat je Person eine eigene Datenbank mit einmaliger Kennung, neue Personen zählen nicht als Änderung
+        x, y = json.loads(x), json.loads(y); return [k for k in set(x['ls']) | set(y['ls']) if x['ls'].get(k) != y['ls'].get(k)] + [k for k in set(x['db']) | set(y['db']) if x['db'].get(k) != y['db'].get(k) and not (k not in x['db'] and k.startswith('funkbox-'))]
+    async def fertig(g): await g.warte("typeof KOP!=='undefined'&&KOP.stand==='an'&&!KOP.warte.length&&!Local.offen.size&&(!DAT.an||[...DAT.da.values()].every(m=>m.o))", 60); await g.pg.wait_for_timeout(900)
+    async def zu(g, i):
+        async with g.pg.expect_navigation(timeout=60000): await g.js("i=>{firmaOeffnen(i)}", i)
+        await g.pg.wait_for_selector('#lgName, #pw, [data-act="oeff-neu-team"]', timeout=90000)
+    async def dazu(g, name):
+        async with g.pg.expect_navigation(timeout=60000): await g.js("n=>{firmaAnlegen(n)}", name)
+        await g.pg.wait_for_selector('[data-act="oeff-neu-team"]', timeout=90000)
+    DATEN = r"""async n=>{var s=settings();s.firma=n;s.iban='CH9300762011623852957';saveSettings(s);var k=newRec('kunde',{vorname:'Kundin',nachname:'von '+n,ort:'Bern'}),a=newRec('auftrag',{nr:naechsteNr(),kundeId:k.id,art:'reparatur',status:'offen',docs:[]}),e=neuerEinsatz(a,'SF',null,'laufend');e.rows=[{bezeichnung:'Kabel '+n,menge:'1',preis:'10',mw:'inkl'}];touch(e,{now:true});ensureRechnung(a);touch(a,{now:true});await fiRuhe();return a.nr}"""
+    g = await neu(ordner=True); await g.firma_gruenden(); soll(await g.js("()=>!FIRMA.an&&FIRMA.lesen()===null&&Object.getOwnPropertyDescriptor(Storage.prototype,'getItem').value.toString().includes('native')&&indexedDB.open.toString().includes('native')&&!document.querySelector('.fi-lock')"), 'Mit einer Firma bleibt die Trennung ganz aus, nichts ändert sich'); s = await g.js(FOTOS, 3); await g.js(DATEN, 'Alpha AG'); await fertig(g); aO = ordner(g.ordnerApp, 1); aN = await g.js("recs('auftrag').length")
+    await g.js("()=>{navTo('einst')}"); await g.pg.wait_for_timeout(500); soll(await g.js("()=>{var k=document.querySelector('#fiKarte');return !!k&&/Alpha AG/.test(k.textContent)&&!!k.querySelector('[data-act=\"fi-neu\"]')}"), 'Einstellungen: Karte «Firmen auf diesem Gerät» mit der offenen Firma')
+    await dazu(g, 'Beta GmbH'); soll(await g.js("()=>FIRMA.n===2&&FIRMA.an&&Store.cases.size===0&&lsGet('davidsapp.uilang')==='de'"), 'Neue Firma: Die App startet leer, in derselben Sprache'); a0 = await g.js(ROH, ''); aO = ordner(g.ordnerApp, 1)
+    soll(await g.js("()=>{var k=document.querySelector('.fi-lock');return !!k&&/Beta GmbH/.test(k.textContent)&&k.querySelectorAll('[data-act=\"fi-auf\"]').length===2}"), 'Anmeldeseite: Die Firma ist wählbar')
+    # In Beta alles tun, was Speicher anfasst: gründen, Daten, Fotos, Backup, Kopie, Zurücksetzen, nochmals gründen
+    await g.firma_gruenden(); soll(await g.js("settings().firma") == 'Beta GmbH', 'Der Name der neuen Firma steht schon in ihren Einstellungen'); await g.js(FOTOS, 2); await g.js(DATEN, 'Beta GmbH'); await fertig(g); d = await sichern(g); soll(any(n.startswith('Backup_F2-') for n in g.dateien), 'Das Backup der zweiten Firma heisst anders: %s' % [n for n in g.dateien][-1:]); soll(len(ordner(g.ordnerApp, 2)) >= 4, 'Zweite Kopie der Firma Beta in ihrem eigenen Ordner')
+    soll(not anders(a0, await g.js(ROH, '')) and ordner(g.ordnerApp, 1) == aO, 'In Beta gearbeitet: Alpha ist Bit für Bit unverändert (Gerätespeicher, Datenbanken, Ordner) %s' % anders(a0, await g.js(ROH, '')))
+    soll(await g.js("()=>Object.keys(localStorage).length>3&&Object.keys(localStorage).every(k=>!/^f\\d:/.test(k)&&k!=='davidsapp.firmen')&&'servicemappe.devId' in localStorage&&!('gibt.es.nicht' in localStorage)&&localStorage.length===Object.keys(localStorage).length"), 'Auch beim Aufzählen sieht die App nur die eigenen Kennungen')
+    await g.js("()=>DB.write([{store:'cases',clear:true},{store:'meta',clear:true}])"); await g.pg.wait_for_timeout(900); await g.js("()=>{Object.keys(localStorage).forEach(k=>localStorage.removeItem(k));localStorage.clear()}"); soll(not anders(a0, await g.js(ROH, '')) and ordner(g.ordnerApp, 1) == aO, 'Beta zurückgesetzt und ihren Speicher geleert: Alpha unverändert')
+    await g.pg.reload(); await g.pg.wait_for_selector('#sprOk, [data-act="oeff-neu-team"]', timeout=60000)
+    if await g.pg.locator('#sprOk').count(): await g.pg.click('[data-spr="de"]'); await g.pg.click('#sprOk'); await g.pg.wait_for_selector('[data-act="oeff-neu-team"]', timeout=60000)
+    await g.firma_gruenden(); await g.js(DATEN, 'Beta GmbH'); await fertig(g); bN = await g.js("recs('auftrag').length"); bU = await g.js("'funkbox-'+Auth.user.id")
+    await zu(g, 1); b0 = await g.js(ROH, 'f2:'); bO = ordner(g.ordnerApp, 2); await g.anmelden(); soll(await g.js("()=>[recs('auftrag').length,settings().firma]") == [aN, 'Alpha AG'] and await g.js(FOTOSUMME) == s, 'Zurück bei Alpha: alles da, auch die Fotos')
+    soll(await g.js("()=>{navTo('dash');var k=document.querySelector('.fi-kopf');return k&&k.textContent}") == 'Alpha AG', 'Die Leiste zeigt, welche Firma offen ist'); await g.js(DATEN, 'Alpha AG'); await fertig(g); soll(await g.js(ROH, 'f2:') == b0 and ordner(g.ordnerApp, 2) == bO, 'In Alpha gearbeitet: Beta ist Bit für Bit unverändert')
+    # Fünf Firmen, die sechste geht nicht
+    for n in ('Gamma', 'Delta', 'Epsilon'): await dazu(g, n)
+    soll(await g.js("()=>[FIRMA.n,FIRMA.lesen().L.map(x=>x.i).join()]") == [5, '1,2,3,4,5'], 'Fünf Firmen nebeneinander'); await g.firma_gruenden(); await g.js("n=>{firmaAnlegen(n)}", 'Zeta'); await g.pg.wait_for_timeout(500); soll(await g.js("()=>FIRMA.lesen().L.length") == 5, 'Die sechste lehnt die App ab')
+    # Entfernen: nur diese eine Firma
+    await g.js("()=>firmaEntfernen(2)"); r = json.loads(await g.js(ROH, 'f2:')); soll(r == {'ls': {}, 'db': {}} and not ordner(g.ordnerApp, 2) and bU not in json.loads(await g.js(ROH, ''))['db'], 'Beta entfernt: kein Rest im Gerätespeicher, in den Datenbanken und im Ordner'); a1 = await g.js("()=>FIRMA.lesen().L.map(x=>x.i).join()"); soll(a1 == '1,3,4,5', 'Die andern bleiben in der Liste: %s' % a1)
+    await zu(g, 1); await g.anmelden(); soll(await g.js("recs('auftrag').length") == aN + 1 and await g.js(FOTOSUMME) == s, 'Alpha ist danach vollständig')
+    # Der ganze Gerätespeicher geht verloren: Alle Firmen kommen aus dem Ordner zurück
+    await dazu(g, 'Beta GmbH'); await g.firma_gruenden(); await g.js(DATEN, 'Beta GmbH'); await fertig(g); await zu(g, 1); await g.anmelden(); await g.js("()=>{KOP.stand='neu';KOP.neuPlanen(10)}"); await g.pg.wait_for_timeout(500); await fertig(g)
+    await g.js("""async()=>{const f=document.createElement('iframe');document.body.appendChild(f);const w=f.contentWindow;for(const d of await w.indexedDB.databases())w.indexedDB.deleteDatabase(d.name);w.localStorage.clear()}"""); await g.pg.reload(); await g.pg.wait_for_selector('#pw', timeout=90000); await g.anmelden()
+    soll(await g.js("()=>[recs('auftrag').length,(FIRMA.lesen()||{L:[]}).L.length]") == [aN + 1, 5], 'Ganzer Gerätespeicher weg: Alpha und die Liste der Firmen sind zurück'); await zu(g, 2); await g.anmelden(); soll(await g.js("()=>[recs('auftrag').length,settings().firma]") == [bN, 'Beta GmbH'], '… und Beta auch'); await g.aus()
+    # Ein Gerät, das die Speicher nicht trennen kann: nie in die falsche Firma schreiben
+    h = await neu(); await h.firma_gruenden(); await h.js("()=>{localStorage.setItem('davidsapp.firmen',JSON.stringify({akt:2,L:[{i:1,n:'Alpha'},{i:2,n:'Beta'}]}))}"); await h.ctx.add_init_script("(()=>{var l=window.localStorage;Object.defineProperty(window,'localStorage',{configurable:false,get:()=>l})})()"); await h.pg.reload(); await h.anmelden()
+    soll(await h.js("()=>FIRMA.fehler&&FIRMA.n===1&&!document.querySelector('#fiKarte')&&Object.keys(localStorage).every(k=>!/^f2:/.test(k))"), 'Kann ein Gerät nicht trennen, bleibt es bei der ersten Firma und schreibt nichts Fremdes')
+
+FREIE = r"""()=>{function sicht(e){if(!e.isConnected||e.style.display==='none')return false;var d=e.closest('details:not([open])');return !!(e.offsetParent||d)}
+  return {frei:[...document.querySelectorAll('.seg')].filter(s=>!s.closest('.ddbody')&&sicht(s)).map(s=>{var b=s.querySelector('button');return (b&&b.dataset.act||'-')+'['+[...s.children].map(c=>c.textContent.trim().slice(0,14)).slice(0,3).join('|')+']'}),
+    ohne:[...document.querySelectorAll('.awz')].filter(d=>{var l=d.querySelector(':scope>summary>.lab');return !l||!l.textContent.trim()}).length,n:document.querySelectorAll('.awz').length}}"""
+ROHFELD = r"""()=>{var o={};document.querySelectorAll('input,select,textarea,button').forEach(function(e){if(/hidden|file|checkbox|radio|range|color/.test(e.type)||e.closest('.ddm'))return;var c=getComputedStyle(e),w=e.tagName==='BUTTON'?c.backgroundColor==='rgb(239, 239, 239)'||c.borderTopStyle==='outset':c.borderTopStyle==='inset'||((parseFloat(c.borderTopWidth)||0)>0&&(parseFloat(c.borderTopLeftRadius)||0)<6);
+ if(w)o[(e.tagName+' '+(e.id||e.dataset.act||Object.keys(e.dataset).join('/')||'')+' in .'+(e.parentElement.className||'')).toLowerCase()]=1});return Object.keys(o)}"""
+
+async def auswahl(neu):
+    'Auswahl: überall eine Zeile in einer Schachtel (Wort links, Wert rechts), nie frei stehende Knöpfe; jede Admin-Seite sagt, wo man ist'
+    g = await neu(390); await g.firma_gruenden(); await g.beispiele(); frei, ohne, zahl, titel, roh = {}, [], 0, {}, {}
+    async def nimm(ort):
+        nonlocal zahl
+        await g.pg.wait_for_timeout(60); r = await g.js(FREIE); zahl += r['n']
+        for x in r['frei']: frei.setdefault(x, ort)
+        if r['ohne']: ohne.append(ort)
+        for x in await g.js(ROHFELD): roh.setdefault(x, ort)
+    for t in ('dash', 'kal', 'alle', 'kunden', 'mail', 'spesen', 'zeit', 'katalog', 'einst', 'mehr'): await g.js("t=>{try{closeDialog()}catch(e){}S.stack=[];navTo(t)}", t); await nimm(t)
+    for v in ('eu', 'pend', 'pak'): await g.js("v=>{navTo('alle');S.aview=v;renderHomeBody()}", v); await nimm('alle/' + v)
+    for d in ('ma', 'auf', 'kun', 'rw', 'fin', 'dat', None):
+        zu = "d=>{S.stack=[];S.view='home';S.tab='admin';S.admDir=d;S.admSub=null;render()}"; await g.js(zu, d); await nimm('admin/%s' % d)
+        for i in range(await g.js("document.querySelectorAll('.main [data-act=\"adm-tile\"]').length")):
+            await g.js(zu, d); W = await g.js("i=>{var b=document.querySelectorAll('.main [data-act=\"adm-tile\"]')[i],h=b.querySelector('b,h3,strong')||b;var s=h.textContent.trim();b.click();return s}", i); await nimm('admin/%s/%s' % (d, W))
+            T = await g.js("()=>{closeDialog();var b=document.querySelector('#app .topbar .title b');return b?b.textContent.trim():''}"); titel[W] = T
+    I = await g.js("()=>{var o={};recs('auftrag').forEach(a=>{var t=auftragArt(a);if(!o[t])o[t]=a.id});return o}")
+    for a, i in I.items():
+        for s in ('ueb', 'termine', 'arbeit', 'docs', 'rech', 'verlauf', 'best', 'vk'): await g.js("([i,s])=>{S.stack=[];go('auftrag',{id:i,asec:s})}", [i, s]); await nimm('auftrag/%s/%s' % (a, s))
+    for typ in ('SR', 'IA', 'WR'):
+        L = await g.js("t=>{var a=recs('auftrag').filter(x=>x.kundeId)[0],e=neuerEinsatz(a,t,null,'laufend');go('einsatz',{eid:e.id});return visibleSections(e).map(s=>s.id)}", typ)
+        for s in L: await g.js("s=>{S.section=s;renderEinsatz()}", s); await nimm('einsatz/%s/%s' % (typ, s))
+    F = {'neu': "newDialog()", 'kunde': "(NF={kind:'kunde-only'},nfKunde())", 'telefon': "(NF={kind:'telefon',kundeId:recs('kunde')[0].id},nfDetails())", 'SR': "(NF={kind:'SR',kundeId:recs('kunde')[0].id},nfDetails())", 'laden': "(NF={kind:'laden',kundeId:recs('kunde')[0].id},nfDetails())", 'benutzer': "userDialog(null)", 'kontakt': "kontaktDialog()", 'spese': "speseDialog(null)", 'mail': "kmCompose({})"}
+    for n, js in F.items(): await g.js("()=>{try{closeDialog()}catch(e){}S.stack=[];navTo('dash')}"); await g.js("()=>{" + js + "}"); await nimm('Fenster ' + n)
+    await g.js("()=>{closeDialog();var s=settings();s.branchen=['auto'];saveSettings(s);S.stack=[];S.view='home';S.tab='admin';S.admDir=null;S.admSub='sgcfg';render()}"); await nimm('admin/sgcfg Garage'); n = await g.js("document.querySelectorAll('.kdz input').length"); await g.js("()=>{var s=settings();s.branchen=['multimedia'];saveSettings(s)}")
+    soll(n >= 5 and not roh, 'Kein Feld und kein Knopf sieht aus wie vom Browser statt von der App (%d Felder der Garage dabei) %s' % (n, dict(list(roh.items())[:5]) if roh else ''))
+    soll(zahl > 60 and not frei, 'Keine frei stehende Knopfreihe auf 60 Seiten und Fenstern (%d Zeilen gezählt) %s' % (zahl, dict(list(frei.items())[:5]) if frei else '')); soll(not ohne, 'Jede Zeile hat links ein Wort %s' % ohne[:5]); T = {k: v for k, v in titel.items() if (not v or v[:8] != k[:8]) and k not in ('E-Mail-Einstellungen', 'Öffnen')}; soll(len(titel) > 20 and not T, 'Admin: Jede der %d Seiten trägt oben den Namen der Kachel, die man angetippt hat %s' % (len(titel), T))
+    z = await g.js(r"""async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms)),o={};closeDialog();S.stack=[];navTo('alle');await w(150);var L=[...document.querySelectorAll('.awz')].filter(d=>d.offsetParent&&!d.classList.contains('awz-m')&&d.querySelectorAll('.ddbody .seg button').length>1&&!/mult/.test(d.className)),d=L[0],k=d.dataset.k;
+      o.zu=!d.open;d.querySelector('summary').click();await w(60);o.auf=document.querySelector('.awz[data-k="'+k+'"]').open;d=document.querySelector('.awz[data-k="'+k+'"]');var B=[...d.querySelectorAll('.ddbody .seg button')],b=B.filter(x=>x.getAttribute('aria-pressed')!=='true')[0],t=b.textContent.trim();b.click();await w(250);
+      d=document.querySelector('.awz[data-k="'+k+'"]');o.wert=d?d.querySelector(':scope>summary>.ddsum').textContent.replace(/\s+/g,' ').trim():'';o.t=t;o.wieder=d?!d.open:null;return o}""")
+    soll(z['zu'] and z['auf'] and z['wert'] and z['wert'][:6] == z['t'][:6] and z['wieder'], 'Antippen öffnet die Zeile, die Wahl steht danach rechts, und die Zeile ist wieder zu %s' % z)
+
+async def fensterlage(neu):
+    'Fenster: nach einer Wahl bleibt die Stelle, ein geöffnetes Fach am unteren Rand wird sichtbar, die Knöpfe unten sind immer zu sehen; nach dem Schlüsselwort geht es beim Lohn weiter'
+    g = await neu(390); await g.firma_gruenden()
+    z = await g.js(r"""async()=>{var o={},w=ms=>new Promise(r=>setTimeout(r,ms)),D=()=>document.querySelector('#scrim .dialog'),B='<div style="height:1800px"></div><details class="ddgrp kfach" id="xf"><summary><span class="lab">Fach</span></summary><div class="ddbody"><div style="height:300px">Inhalt</div></div></details><div style="height:900px"></div><div class="foot"><button class="btn">Fertig</button></div>';
+      openDialog('<h2>Probe</h2>'+B);D().scrollTop=700;openDialog('<h2>Probe</h2>'+B);o.gleich=D().scrollTop;openDialog('<h2>Anderes</h2>'+B);o.anders=D().scrollTop;
+      var x=document.querySelector('#xf');D().scrollTop=x.offsetTop-D().clientHeight+140;await w(50);x.querySelector('summary').click();await w(900);var r=x.getBoundingClientRect(),f=D().querySelector('.foot').getBoundingClientRect();o.fach=[Math.round(r.bottom),Math.round(f.top),x.open];
+      openDialog('<div id="abrDlg"><h2>Huelle</h2><div style="height:1500px"></div><div class="foot"><button class="btn">Fertig</button></div></div>');await w(50);o.fuss=[Math.round(D().querySelector('.foot').getBoundingClientRect().bottom),innerHeight];closeDialog();
+      var P=wheel('Rad',[{items:[0,1,2,3].map(i=>({v:i,l:i+' h'})),value:0}]);await w(80);document.querySelector('.wheel div[data-i="2"]').click();await w(200);document.querySelector('#wOk').click();o.rad=await P;closeDialog();
+      var u=newRec('benutzer',{name:'Luca Testmann',role:'user'});touch(u,{now:true});perOeffnen(u.id);document.querySelector('[data-act="per-bil"]').click();await w(200);o.seite=S.admSub;document.querySelector('#bilW1').value=document.querySelector('#bilW2').value='Tresor-Wort1!';document.querySelector('[data-act="bil-setup-go"]').click();
+      for(var i=0;i<80&&!/Personalangaben/.test((D()||{}).textContent||'');i++)await w(250);o.lohn=(D()||{innerText:''}).innerText.replace(/\s+/g,' ').slice(0,60);return o}""")
+    soll(z['gleich'] == 700 and z['anders'] == 0, 'Dasselbe Fenster neu gezeichnet bleibt an der Stelle, ein anderes beginnt oben %s' % [z['gleich'], z['anders']]); soll(z['fach'][2] and z['fach'][0] <= z['fach'][1] + 2, 'Ein Fach am unteren Rand rückt hinauf, bis man alles sieht %s' % z['fach'])
+    soll(z['rad'] == [2], 'Zeit-Rad: ein Tippen auf den Wert wählt ihn %s' % z['rad'])
+    soll(z['fuss'][0] <= z['fuss'][1] + 1, 'Die Knöpfe bleiben auch in Fenstern mit einer Hülle sichtbar %s' % z['fuss']); soll(z['seite'] == 'bilanz' and 'Luca Testmann' in z['lohn'], 'Schlüsselwort festgelegt: Es geht beim Lohn dieser Person weiter %s' % [z['seite'], z['lohn']])
+
+async def kontakte_neu(neu):
+    'Kunden, Lieferanten und Partner: mehrere E-Mail-Adressen (auch von zwei Geräten), Nummern nach eigenem Muster, Verschieben ohne Verlust, Wartungsvertrag nur beim Admin'
+    a = await neu(); await a.firma_gruenden(); weg = '/sync1.php'; SYNC.pop(weg, None)
+    z = await a.js(r"""async()=>{var o={},w=ms=>new Promise(r=>setTimeout(r,ms)),ev=(e,t)=>e.dispatchEvent(new Event(t,{bubbles:true}));settings();var s=settings();s.bedarf={wartung:true};saveSettings(s);
+      var k=newRec('kunde',{nachname:'Adressreich',vorname:'Ada',email:'eins@example.com',mobil:'079 000 00 01',strasse:'Testweg 1',plz:'3000',ort:'Bern'});kTelSync(k);touch(k,{now:true});window.KID=k.id;go('kunde',{id:k.id});await w(200);
+      window.mxNeu=async function(adr,wort){document.querySelector('[data-act="mx-neu"][data-pfx="kd"]').click();await w(40);var L=[...document.querySelectorAll('.mxz')],z=L[L.length-1],i=z.querySelector('[data-mx="a"]'),s=z.querySelector('[data-mx="w"]');i.value=adr;ev(i,'input');s.value=wort;ev(s,'input')};
+      o.alt=mailsVon(rec(k.id)).map(m=>m.a);await mxNeu('zwei@example.com','Buchhaltung');await mxNeu('drei@example.com','');await w(60);o.drei=mailsVon(rec(k.id)).map(m=>m.a+'|'+m.w);document.querySelector('[data-act="mx-haupt"]').click();await w(60);k=rec(k.id);o.haupt=[k.email,mailsVon(k).length,mailsVon(k).map(m=>m.a).sort().join()];
+      /* eine E-Mail von der weiteren Adresse findet den Kunden, eine vom Lieferanten den Lieferanten */
+      var c=newRec('kontakt',{firma:'Grosshandel Test',rolle:'Lieferant',email:'info@gross.example',mails:[{id:'m1',a:'bestellung@gross.example',w:'Bestellungen'}]});touch(c,{now:true});
+      ['drei@example.com','bestellung@gross.example','fremd@example.org'].forEach((x,i)=>newRec('mailin',{id:'mk'+i,konto:'k1',inh:'team',von:{n:'x',a:x},an:[],betreff:'Hallo',text:'Hallo',datum:Date.now(),am:Date.now(),anh:[]}));MZ.done={};mzAuto();o.post=[rec('mk0').kundeId===k.id,rec('mk1').kontaktId===c.id,!rec('mk2').kundeId&&!rec('mk2').kontaktId];
+      /* Nummern: eigenes Muster, führende Nullen, nie doppelt */ s=settings();s.knrStart='K-0007';saveSettings(s);o.nr=[naechsteKundenNr()];newRec('kunde',{nachname:'N1',kundenNr:'K-0009'});newRec('kunde',{nachname:'N2',kundenNr:'X-9999'});o.nr.push(naechsteKundenNr());newRec('kunde',{nachname:'N3',kundenNr:'K-9999'});o.nr.push(naechsteKundenNr());return o}""")
+    soll(z['alt'] == ['eins@example.com'] and z['drei'] == ['eins@example.com|', 'zwei@example.com|Buchhaltung', 'drei@example.com|'], 'Alte Einträge mit einer Adresse gehen weiter, zwei weitere mit Stichwort kommen dazu %s' % z['drei'])
+    soll(z['haupt'] == ['zwei@example.com', 3, 'drei@example.com,eins@example.com,zwei@example.com'], 'Hauptadresse tauschen: keine geht verloren %s' % z['haupt']); soll(z['post'] == [True, True, True], 'E-Mail von einer weiteren Adresse findet Kunde und Lieferant, eine fremde niemanden %s' % z['post']); soll(z['nr'] == ['K-0007', 'K-0010', 'K-10000'], 'Nächste Kunden-Nr. nach eigenem Muster %s' % z['nr'])
+    # zwei Geräte ergänzen gleichzeitig je eine Adresse
+    await a.js("u=>{var s=settings();s.srvUrl=u;s.srvToken='T'.repeat(30);s.srvAuto=false;saveSettings(s)}", URL.replace('/app.html', weg)); d = await sichern(a); b = await aus_backup(neu, d, a.code); ab = lambda g: g.js("srvAbgleich(false)"); kid = await a.js("KID")
+    for g in (a, b, a): await ab(g)
+    for g, x in ((a, 'a4@example.com'), (b, 'b5@example.com')): await g.js("([i,x])=>{var k=rec(i);k.mails=(k.mails||[]).concat([{id:newId(),a:x,w:''}]);touch(k,{now:true})}", [kid, x])
+    for g in (a, b, a, b): await ab(g)
+    z = [await g.js("i=>mailsVon(rec(i)).map(m=>m.a).sort().join()", kid) for g in (a, b)]; soll(z[0] == z[1] and 'a4@' in z[0] and 'b5@' in z[0] and z[0].count('@') == 5, 'Zwei Geräte ergänzen gleichzeitig: beide Adressen bleiben %s' % z)
+    # Endkunde wird Lieferant: alles zieht mit
+    z = await a.js(r"""async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms)),k=newRec('kunde',{firma:'Holz Muster AG',nachname:'Holz',mobil:'079 555 00 00',email:'h@example.com',mails:[{id:'q1',a:'b@example.com',w:'Buchhaltung'}],strasse:'Sägeweg 3',plz:'8000',ort:'Zürich',notiz:'Rampe hinten'});touch(k,{now:true});var n=kontakte().length;kZuLief(k);await w(150);[...document.querySelectorAll('#scrim button')].filter(b=>/^Verschieben$/.test(b.textContent.trim()))[0].click();await w(300);
+      var c=kontakte().filter(x=>x.firma==='Holz Muster AG')[0];closeDialog();S.stack=[];navTo('kunden');await w(100);document.querySelector('[data-act="k-art"][data-v="lief"]').click();await w(200);var t=document.querySelector('.main').innerText;document.querySelector('[data-act="k-art"][data-v="kunde"]').click();await w(150);var t2=document.querySelector('.main').innerText;
+      return [!rec(k.id),kontakte().length-n,c&&c.rolle,c&&mailsVon(c).map(m=>m.a).join(),c&&/555/.test(c.tel||''),c&&/Sägeweg 3/.test(ktAddr(c)),/Holz Muster/.test(t),/Holz Muster/.test(t2)]}""")
+    soll(z == [True, 1, 'Lieferant', 'h@example.com,b@example.com', True, True, True, False], 'Zu den Lieferanten verschoben: Name, Adresse, Telefon und beide E-Mail-Adressen ziehen mit %s' % z)
+    # Wartungsvertrag: Admin ja, Mitarbeiter nur eine Notiz
+    z = await a.js(r"""async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms)),o={},A=Auth.user,u=newRec('benutzer',{name:'Luca Testmann',role:'user'});touch(u,{now:true});go('kunde',{id:KID});await w(200);var such=()=>[...document.querySelectorAll('.main [data-act]')].map(b=>b.dataset.act).filter(x=>/^wv-|vertrag/.test(x)).join();o.admin=such();
+      Auth.user={id:u.id,name:u.name,role:'user'};try{render();await w(200);o.ma=such();o.text=/Wartungsvertrag/.test(document.querySelector('.main').innerText)}finally{Auth.user=A;render()}return o}""")
+    soll(z['admin'] and z['admin'] != z['ma'] and not re.search(r'neu|edit|save', z['ma']), 'Wartungsvertrag erfassen und ändern: nur beim Admin %s' % z)
+
+async def branchen(neu):
+    'Branchen: über 50 Berufe mit eigenen Vorlagen in jeder Sprache; Multimedia bleibt, wie es war; die Garage fragt nach dem Fahrzeug, auch im PDF; wer keine Servicegänge ausführt, kann keinen starten'
+    g = await neu(); await g.firma_gruenden()
+    z = await g.js(r"""()=>{var o={},S0=APP_LANGS.map(x=>x[0]).filter(l=>l!=='de');o.n=BR242.length;o.leer=BR242.filter(b=>b[0]!=='andere'&&b[0]!=='multimedia'&&((BEF_PRESET[b[0]]||[]).length<3||(ARB_PRESET[b[0]]||[]).length<3)).map(b=>b[0]);o.doppelt=BR242.filter(b=>new Set(BEF_PRESET[b[0]]).size!==BEF_PRESET[b[0]].length||new Set(ARB_PRESET[b[0]]).size!==ARB_PRESET[b[0]].length).map(b=>b[0]);
+      var T=[];BR242.forEach(b=>T=T.concat([b[1]],BEF_PRESET[b[0]],ARB_PRESET[b[0]]));T=[...new Set(T)];o.t=T.length;o.fehlt={};S0.forEach(l=>{var f=T.filter(t=>{var r=uiText(t,l);return r==null||r===t&&t.indexOf(': ')>0&&l!=='nl'&&l!=='af'&&l!=='nb'&&l!=='sv'});if(f.length)o.fehlt[l]=[f.length,f[0]]});return o}""")
+    soll(z['n'] > 50 and not z['leer'] and not z['doppelt'], '%d Berufe, jeder mit eigenen Vorlagen für Befund und Arbeiten, keine doppelt %s %s' % (z['n'], z['leer'][:4], z['doppelt'][:4])); soll(not z['fehlt'], '%d Vorlagen und Namen in 31 Sprachen %s' % (z['t'], dict(list(z['fehlt'].items())[:4])))
+    z = await g.js(r"""async()=>{var o={},w=ms=>new Promise(r=>setTimeout(r,ms)),k=newRec('kunde',{nachname:'Wagen',mobil:'079 000 00 02',strasse:'Weg 1',plz:'3000',ort:'Bern'});function sr(){var a=newRec('auftrag',{nr:naechsteNr(),kundeId:k.id,art:'reparatur',status:'offen',docs:[]});return neuerEinsatz(a,'SR',null,'laufend')}
+      var e0=sr();o.ohne=[!!sgProfil(e0),visibleSections(e0).map(s=>s.id).join()];var s=settings();s.branchen=['multimedia'];saveSettings(s);o.st=arbSt().br.join();var e1=sr();o.mm=[!!sgProfil(e1),visibleSections(e1).map(s=>s.id).join()];
+      s=settings();s.branchen=['auto'];saveSettings(s);var e=sr(),p=sgProfil(e);window.EID=e.id;o.auto=[p&&p.f,visibleSections(e).map(s=>s.id).join()];go('einsatz',{eid:e.id});o.T={};for(var x of visibleSections(e)){S.section=x.id;renderEinsatz();await w(40);o.T[x.id]=(document.querySelector('#app')||document.body).innerText.replace(/\s+/g,' ')}
+      o.alt=visibleSections(e1).map(s=>s.id).join();return o}""")
+    soll(z['ohne'][0] is False and z['mm'][0] is False and z['ohne'][1] == z['mm'][1] == z['alt'], 'Ohne Angabe und mit Multimedia: Der Servicegang hat dieselben Schritte wie bisher %s' % z['mm'][1])
+    alles = ' '.join(z['T'].values()); soll(z['auto'][0] == 'fahrzeug' and re.search(r'Kennzeichen|Kontrollschild|Nummernschild', alles) and 'Chassisnummer' in alles and 'Kilometerstand' in alles, 'Garage: Der Servicegang fragt nach Kennzeichen, Chassisnummer und Kilometerstand %s' % z['auto']); soll('Multiroom' not in alles and 'EN 50' not in alles, 'Garage: nichts von Multiroom und keine Sicherheitsprüfung nach EN')
+    await g.js("()=>{" + PDFTEXT + "}")
+    z = await g.js(r"""async()=>{var e=rec(EID),p=sgProfil(e);p.L.forEach((x,i)=>{e.f[x.k]=x.t==='datum'?'2020-05-04':/ilometer/.test(x.l)?'84200':x.l==='Chassisnummer'?'TESTVIN0000000001':'Wert'+i});e.f.bestand_text='Bremsbeläge: abgenutzt';e.f.arbeiten='Bremsbeläge: ersetzt';touch(e,{now:true});await Local.flushAll();var d=makeDoc(auftragOf(e),'servicerapport',e),T=await pdfText(await docBytes(d));return {n:T.length,t:T.join(' '),titel:d.title}}""")
+    soll('TESTVIN0000000001' in z['t'].replace(' ', '') and 'abgenutzt' in z['t'] and 'ersetzt' in z['t'] and 'Multiroom' not in z['t'] and z['n'] == 1, 'Garage: Der Rapport als PDF zeigt auf einer Seite Fahrzeug, Befund und Arbeiten, nichts von Multiroom %s' % [z['n'], z['titel'], z['t'][:300]])
+    z = await g.js(r"""async()=>{var o={},e=rec(EID),a=auftragOf(e),k=kundeOf(a),n=t=>String(t).replace(/\\s+/g,'').toLowerCase();k.sprache='fr';touch(k,{now:true});e.ohneSig={at:Date.now()};e.status='erledigt';e.zeit.segs=[{start:Date.now()-36e5,stop:Date.now()-18e5}];e.zeit.ansatz=120;touch(e,{now:true,keepStatus:true});
+      a.status='abgeschlossen';a.closedAt=Date.now();a.abr={art:'rechnung',gewaehlt:true,kvEnt:'nein'};ensureRechnung(a);touch(a,{now:true});setDocLg('fr');var soll=n(uiText('Bremsbeläge: ersetzt','fr')),R=n((await pdfText(await docBytes(makeDoc(a,'servicerapport',e)))).join(' ')),B=n((await pdfText(await docBytes(makeDoc(a,'rechnung',null,{stufe:0,noMask:true})))).join(' '));
+      o.soll=soll;o.rapport=R.indexOf(soll)>=0;o.rechnung=B.indexOf(soll)>=0;o.deutsch=/ersetzt|vermerkt|unterschrift/.test(R+B);setDocLg('de');k.sprache='de';touch(k,{now:true});return o}""")
+    soll(z['rapport'] and z['rechnung'] and not z['deutsch'], 'Kunde auf Französisch: Arbeiten aus den Vorlagen stehen auf Rapport und Rechnung in seiner Sprache %s' % z)
+    z = await g.js(r"""async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms)),o={},A=Auth.user,u=newRec('benutzer',{name:'Bea Büro',role:'user'});u.bereiche=['buero'];touch(u,{now:true});var t=newRec('benutzer',{name:'Toni Technik',role:'user'});t.bereiche=['service'];touch(t,{now:true});
+      function probe(x){Auth.user={id:x.id,name:x.name,role:'user'};try{var a=rec(rec(EID).auftragId),e=neuerEinsatz(a,'SR',null,'laufend'),n=(e.zeit.segs||[]).length,m=recs('einsatz').length;startTimer(e);var lauf=(e.zeit.segs||[]).length>n;var b=document.createElement('button');b.dataset.act='nf-kind';b.dataset.k='SR';document.body.appendChild(b);b.click();b.remove();var neu=!!document.querySelector('#scrim');closeDialog();
+        newDialog();var t=(document.querySelector('#scrim [data-act="nf-sg"]')||{textContent:''}).textContent;closeDialog();return [sgDarf(),lauf,neu,/planen/.test(t)]}finally{Auth.user=A}}o.b=probe(u);o.t=probe(t);o.a=sgDarf();return o}""")
+    soll(z['b'] == [False, False, False, True] and z['t'][:3] == [True, True, True] and z['a'], 'Wer nur Büroarbeit macht, kann Servicegänge planen, aber keinen starten; Techniker und Admin schon %s' % z)
+    # Was die Firma braucht: ausblenden, nie löschen
+    z = await g.js(r"""async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms)),o={},v=newRec('vertrag',{kundeId:recs('kunde')[0].id,titel:'Wartung',intervall:12,naechste:'2027-06-01',preis:200});touch(v,{now:true});function da(){S.stack=[];navTo('admin');S.admDir='auf';S.admSub=null;render();return /Wartungsvertr/.test(document.querySelector('.main').innerText)}
+      var s=settings();s.bedarf={wartung:true};saveSettings(s);await w(80);o.an=da();s=settings();s.bedarf={wartung:false};saveSettings(s);await w(80);o.aus=da();o.daten=!!rec(v.id);S.stack=[];navTo('einst');await w(200);o.zahl=(document.querySelector('#bedarfKarte')||{innerText:''}).innerText.replace(/\s+/g,' ');s=settings();s.bedarf={wartung:true};saveSettings(s);await w(80);o.wieder=da();return o}""")
+    soll(z['an'] and not z['aus'] and z['daten'] and z['wieder'], 'Wartungsverträge ausgeschaltet: nicht mehr sichtbar, aber noch da; eingeschaltet kommen sie zurück %s' % {k: v for k, v in z.items() if k != 'zahl'}); soll('Ausgeblendet, bleibt gespeichert' in z['zahl'], 'Die Seite sagt, was ausgeblendet und noch gespeichert ist')
+
+async def branchenweg(neu):
+    'Firma ohne Geräte, hier eine Garage: Suche nach «Garage», kurzes Formular mit Fahrzeug, Reihenfolge in der Werkstatt, Fahrzeug auf der Rechnung, kein falscher Hinweis auf ein Gerät'
+    g = await neu(); await g.firma_gruenden(); await g.js("()=>{" + PDFTEXT + "}")
+    z = await g.js(r"""async()=>{var o={},w=ms=>new Promise(r=>setTimeout(r,ms));brDialog([],'firma');await w(80);var i=document.querySelector('#brQ');function such(q){i.value=q;i.dispatchEvent(new Event('input',{bubbles:true}));return [].filter.call(document.querySelectorAll('.brl button'),b=>!b.hidden).map(b=>b.dataset.v)}
+      o.garage=such('Garage');o.elektriker=such('elektriker');o.pool=such('Pool');o.sanitar=such('sanitar');o.car=such('car');o.nichts=such('qwxyz');o.alle=such('').length;closeDialog();return o}""")
+    soll('auto' in z['garage'] and 'elektriker' in z['elektriker'] and 'pool' in z['pool'] and 'sanitaer' in z['sanitar'] and 'auto' in z['car'] and z['nichts'] == ['andere'] and z['alle'] > 50, 'Branche suchen mit Alltagswörtern: Garage, Elektriker, Pool; ohne Treffer bleibt «Etwas anderes» %s' % z)
+    z = await g.js(r"""async()=>{var o={},w=ms=>new Promise(r=>setTimeout(r,ms)),s=settings();s.branchen=['auto'];s.bedarf={werkstatt:true,laden:false,bestell:false,katalog:false,wartung:false,pend:true};s.iban='CH9300762011623852957';saveSettings(s);
+      var k=newRec('kunde',{anrede:'Herr',vorname:'Peter',nachname:'Wagen',mobil:'079 000 00 02',strasse:'Weg 1',plz:'3000',ort:'Bern'});touch(k,{now:true});
+      function auf(typ){var a=newRec('auftrag',{nr:naechsteNr(),kundeId:k.id,art:typ==='WR'?'werkstatt':'reparatur',status:'offen',docs:[],abr:{art:'rechnung',gewaehlt:true,kvEnt:'nein'}});touch(a,{now:true});return neuerEinsatz(a,typ,null,'laufend')}
+      var e=auf('WR');o.wr=visibleSections(e).map(x=>x.id);Object.assign(e.f,{obj_marke:'VW',obj_modell:'Golf',obj_kz:'ZH 123 456',obj_km:'84200',arbeiten:'Bremsbeläge ersetzt'});e.zeit.segs=[{start:Date.now()-36e5,stop:Date.now()-18e5}];e.zeit.ansatz=120;
+      go('einsatz',{eid:e.id});o.T='';for(var x of visibleSections(e)){S.section=x.id;renderEinsatz();await w(40);o.T+=' '+document.querySelector('#content').innerText;document.querySelectorAll('#content [placeholder]').forEach(q=>o.T+=' '+q.placeholder)}
+      e.status='erledigt';touch(e,{now:true,keepStatus:true});var a=auftragOf(e);a.status='abgeschlossen';a.closedAt=Date.now();ensureRechnung(a);touch(a,{now:true});o.betreff=briefDaten(a,a.rechnung,totals(a.rechnung),settings()).betreff;o.offen=offenePunkte(a).join(' | ');
+      o.re=(await pdfText(await docBytes(makeDoc(a,'rechnung',null,{stufe:0,noMask:true})))).join(' ').replace(/\s+/g,' ');S.stack=[];go('auftrag',{id:a.id,asec:'ueb'});await w(250);o.tabs=[].map.call(document.querySelectorAll('.subtabs [data-act="asec"]'),b=>b.dataset.v);o.dazu=(document.querySelector('.dazu')||{innerText:''}).innerText.replace(/\s+/g,' ');
+      S.stack=[];go('kunde',{id:k.id});await w(250);o.kunde=(document.querySelector('#kObjCard')||{innerText:''}).innerText.replace(/\s+/g,' ');
+      var f=auf('SF');S.stack=[];go('einsatz',{eid:f.id});await w(300);var c=document.querySelector('.krobj');o.felder=c?[].map.call(c.querySelectorAll('input'),x=>x.dataset.k):[];if(c)c.querySelector('[data-act="obj-alt"]').click();await w(250);o.nach=[f.f.obj_marke,f.f.obj_kz,f.f.obj_km||''];
+      /* Kurz → Ausführlich → Kurz: Arbeiten, Bemerkung und Fahrzeug gehen mit, der Befund kommt auf den kurzen Rapport */
+      function modus(v){var b=document.querySelector('[data-act="kr-modus"][data-v="'+v+'"]');if(b)b.click();return !!b}Object.assign(f.f,{sa_a1:'Öl gewechselt',sa_a1_x:true,sa_a2:'Licht prüfen',sa_a2_x:false,sa_besp_text:'Bitte Reifen beobachten'});touch(f);renderSection(true);await w(150);
+      o.t1=[modus('0')];await w(300);o.t1=o.t1.concat([f.type,f.f.arbeiten,f.f.bemerkungen,visibleSections(f).map(x=>x.id).join()]);f.f.arbeiten+='\nProbefahrt gemacht';f.f.bestand_text='Batterie: schwach';touch(f);renderEinsatz();await w(200);o.t2=[modus('1')];await w(300);o.t2=o.t2.concat([f.type,saZeilen(f).a.map(x=>x.t+(x.x?'+':'-')).join(' | '),f.f.sa_besp_text,f.f.obj_kz]);
+      o.sf=(await pdfText(await docBytes(makeDoc(auftragOf(f),'servicerapport',f)))).join(' ').replace(/\s+/g,' ');S.stack=[];navTo('dash');newDialog();await w(60);o.laden=(document.querySelector('#scrim [data-act="nf-laden"]')||{innerText:''}).innerText.replace(/\s+/g,' ');closeDialog();sgWahlDialog();await w(60);o.wahl=document.querySelector('#scrim .sgwahl').innerText.replace(/\s+/g,' ');closeDialog();return o}""")
+    n = z['wr'].index; soll(n('auftrag') < n('objekt') < n('leistung') < n('bestand') < n('material') < n('arbeiten') < n('rueckgabe') < n('unterschrift'), 'Werkstatt: annehmen, Fahrzeug, Anliegen, Befund, Material, Arbeiten, Rückgabe, Unterschrift %s' % z['wr'])
+    soll(not re.search('Fernbedienung|Multiroom|Lautsprecher|Gerätekatalog|Das Gerät|Paket', z['T']), 'Kein Schritt der Garage redet von Geräten, Fernbedienung oder Paketen %s' % re.findall('.{20}(?:Fernbedienung|Multiroom|Lautsprecher|Gerätekatalog|Das Gerät|Paket).{10}', z['T'])[:3])
+    soll('VW Golf, ZH 123 456' in z['betreff'] and 'Fahrzeug: VW Golf, ZH 123 456' in z['re'] and 'Gerät' not in z['offen'], 'Rechnung: Fahrzeug im Betreff und auf dem Blatt, kein Hinweis auf eine fehlende Gerätebezeichnung %s' % [z['betreff'], z['offen'], z['re'][:260]])
+    soll('vorb' not in z['tabs'] and not re.search('Paket|Testgerät|Geräte', z['dazu']) and 'VW Golf, ZH 123 456' in z['kunde'], 'Auftrag ohne Reiter «Geräte»; beim Kunden steht das Fahrzeug %s' % [z['tabs'], z['dazu'], z['kunde']])
+    soll('obj_kz' in z['felder'] and z['nach'] == ['VW', 'ZH 123 456', ''], 'Kurzes Formular: Felder des Fahrzeugs, schon erfasstes mit einem Tippen, Kilometerstand jedes Mal neu %s' % [z['felder'], z['nach']]); soll(z['t1'][:4] == [True, 'SR', 'Öl gewechselt', 'Bitte Reifen beobachten\nNoch offen: Licht prüfen'] and 'objekt' in z['t1'][4] and z['t2'][:3] == [True, 'SF', 'Öl gewechselt+ | Licht prüfen- | Probefahrt gemacht+'] and z['t2'][3:] == ['Bitte Reifen beobachten', 'ZH 123 456'], 'Kurz und ausführlich: beim Wechsel geht alles mit, hin und zurück %s' % [z['t1'], z['t2']]); soll('ZH 123 456' in z['sf'] and 'FAHRZEUG' in z['sf'].upper().replace(' ', '') and 'schwach' in z['sf'], 'Der kurze Rapport zeigt das Fahrzeug %s' % z['sf'][:200])
+    soll('Verkauf' not in z['laden'] and 'Werkstattreparatur' in z['laden'] and 'Fehlersuche' not in z['wahl'] and 'Fahrzeug' in z['wahl'] and 'Installation' not in z['wahl'], '«Neu erfassen» und «Servicegang» in den Worten der Garage %s' % [z['laden'], z['wahl']])
+
+async def aufwand_gruppen(neu):
+    'Aufwand: Hauptarbeitsaufgaben und Zusätzliche Arbeiten bis zur Rechnung; alte Einträge stehen richtig, kein Betrag ändert sich'
+    g = await neu(); await g.firma_gruenden()
+    z = await g.js(r"""async()=>{var o={},w=ms=>new Promise(r=>setTimeout(r,ms)),k=newRec('kunde',{nachname:'Aufwand',mobil:'079 000 00 03',strasse:'Weg 1',plz:'3000',ort:'Bern'});
+      function bau(alt){var t0,a=newRec('auftrag',{nr:naechsteNr(),kundeId:k.id,art:'reparatur',status:'offen',docs:[]}),e=neuerEinsatz(a,'SR',null,'laufend');t0=Date.now()-(alt?4:8)*36e5;e.zeit.segs=[{start:t0,stop:t0+90*6e4,uid:Auth.user.id}];e.status='erledigt';if(alt)e.zeit.art='nachtraeglich';touch(e,{now:true});a.arbeiten=[{id:'z1',t:'Gerät vorbereitet',min:45,datum:todayISO(),wer:Auth.user.name}];if(alt)a.arbeiten[0].art='vorgaengig';touch(a,{now:true});return a}
+      var A=[bau(false),bau(true)];for(var i=0;i<2;i++){S.stack=[];go('auftrag',{id:A[i].id,asec:'arbeit'});await w(250);o['s'+i]=document.querySelector('.main').innerText.replace(/\s+/g,' ')}
+      o.re=A.map(x=>{var a=rec(x.id),re=ensureRechnung(a);touch(a,{now:true});return [r2(totals(re).total),(re.positionen||[]).length,(re.positionen||[]).map(p=>p.text).join(' / ')]});return o}""")
+    for i in (0, 1):
+        t = z['s%d' % i]; u = t.find('Gesamt'); h, d = t.find('Hauptarbeitsaufgaben', u), t.find('Zusätzliche Arbeiten', u); soll(0 < u < h < d and 'Gerät vorbereitet' in t[d:] and 'Servicegang %d ·' % (i + 1) in t[h:d] and 'Servicegang %d ·' % (i + 1) not in t[d:], '%s: Der Servicegang steht unter «Hauptarbeitsaufgaben», das von Hand Erfasste unter «Zusätzliche Arbeiten»' % ('Neuer Auftrag' if not i else 'Alter Eintrag mit «Vorarbeit» und «Nacharbeit»') ); soll('Nacharbeit' not in t and 'Vorarbeit' not in t, 'Die alten Wörter kommen nicht mehr vor')
+    soll(z['re'][0][0] == z['re'][1][0] > 0 and z['re'][0][1] == z['re'][1][1], 'Dieselbe Arbeit gibt dieselbe Rechnung, ob alt oder neu erfasst %s' % z['re']); soll(not re.search('Vorarbeit|Nacharbeit', z['re'][0][2] + z['re'][1][2]), 'Auf der Rechnung steht nirgends «Vorarbeit» oder «Nacharbeit» %s' % z['re'][1][2])
+
+async def wegweiser(neu):
+    'E-Mail ohne Server: «Ohne Anmeldung schreiben» steht hervorgehoben zuoberst, die Anmeldung ist ein Dropdown; Einstellungen für E-Mail stehen nicht bei den Kunden'
+    g = await neu(); await g.firma_gruenden()
+    z = await g.js(r"""async()=>{var o={},w=ms=>new Promise(r=>setTimeout(r,ms));navTo('mail');await w(300);var m=document.querySelector('.main'),t=m.innerText.replace(/\s+/g,' ');o.vorn=t.indexOf('Ohne Anmeldung schreiben');o.an=t.indexOf('E-Mail-Konto anmelden');var d=[...m.querySelectorAll('details')].filter(x=>/E-Mail-Konto anmelden/.test(x.querySelector('summary').textContent))[0];o.zu=!!d&&!d.open;if(d){d.querySelector('summary').click();await w(100);d=document.querySelector('#yxFach');o.felder=!!d&&d.open&&d.innerText.length>60}
+      o.wo={};for(var x of ['kun','dat','auf','ma','rw','fin']){S.stack=[];S.view='home';S.tab='admin';S.admDir=x;S.admSub=null;render();await w(60);o.wo[x]=/E-Mail-Einstellungen|E-Mail einrichten|E-Mail-Konten/.test(document.querySelector('.main').innerText)}return o}""")
+    soll(0 <= z['vorn'] < z['an'] and z['zu'] and z['felder'], 'Ohne Server: zuerst «Ohne Anmeldung schreiben», dann die Anmeldung als Dropdown %s' % {k: v for k, v in z.items() if k != 'wo'}); soll(z['wo']['kun'] is False and sum(z['wo'].values()) == 1, 'Die Einstellungen für E-Mail stehen an genau einem Ort, nicht bei den Kunden %s' % z['wo'])
+
+PRUEFUNGEN = [namen, rechnung, briefe, mahnungen, doppelt, allein, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, viel_auf_einmal, zusammenfuehren, kunde_loeschen, geld_abschluss, ausland, landesart, haerte, sicher_speichern, zweite_kopie, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, betraege, fremde_namen, mwst_datei, boese_eingaben, alltag, zweite_rechnung, eine_wahrheit, umzug, konstellationen, lieferung, zeitkonto, verkaeufe, rundung, lieferanten, kontrolle, abgleichfenster, zeitkorrektur, spesen_monat, produkteliste, kleines2411, ausgaben, personal, mehrere_firmen, auswahl, fensterlage, kontakte_neu, branchen, branchenweg, aufwand_gruppen, wegweiser]
 async def main():
     schlecht, t0 = [], time.time(); shutil.rmtree(BILDER, ignore_errors=True); print('Geprüft wird', APP, '\n')
     async with async_playwright() as p:

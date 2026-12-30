@@ -54,7 +54,7 @@ document.addEventListener('change',function(ev){var t=ev.target;if(!t||!t.datase
 var maParamHTMLV2280=maParamHTML;
 maParamHTML=function(){var h=maParamHTMLV2280.apply(this,arguments),k='Daraus ergibt sich das Pensum jeder Person.</span></label>',i=h.indexOf(k);if(i<0)return h;i+=k.length;
   var T=zeTage(),N=['So','Mo','Di','Mi','Do','Fr','Sa'];
-  return h.slice(0,i)+'<div class="grp" style="margin:12px 0 14px"><span class="lab">Arbeitstage</span><div class="seg zetage">'+[1,2,3,4,5,6,0].map(function(d){return '<button type="button" data-act="fz-tag" data-v="'+d+'" aria-pressed="'+(T.indexOf(d)>=0)+'">'+N[d]+'</button>'}).join('')+'</div><span class="fhint">Gilt für die ganze Firma.</span></div>'+h.slice(i)};
+  return h.slice(0,i)+'<div class="grp" style="margin:12px 0 14px"><span class="lab"><span>Arbeitstage</span> (<span>Firma</span>)</span><div class="seg zetage">'+[1,2,3,4,5,6,0].map(function(d){return '<button type="button" data-act="fz-tag" data-v="'+d+'" aria-pressed="'+(T.indexOf(d)>=0)+'">'+N[d]+'</button>'}).join('')+'</div><span class="fhint">Gilt für die ganze Firma.</span></div>'+h.slice(i)};
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="fz-tag"]');if(!b||!Auth.unlocked||!isAdmin())return;ev.preventDefault();ev.stopPropagation();
   var d=+b.dataset.v,a=zeTage(),i=a.indexOf(d);if(i>=0){if(a.length<=1){toast('Mindestens ein Arbeitstag.');return}a.splice(i,1)}else a.push(d);
   var s=settings();s.zeitTage=zeTagListe(a);saveSettings(s);maRefresh()},true);

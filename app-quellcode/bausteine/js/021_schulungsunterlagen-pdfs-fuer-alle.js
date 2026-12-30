@@ -141,7 +141,7 @@ function vorschlagKonflikt(uid,datum,zeit){return terminBelegt(uid,datum,zeit,nu
 function adminHTML(){
   if(!isAdmin())return '<div class="empty"><h2>Nur für den Admin</h2></div>';
   var kz=kennzahlen(),fg=recs('auftrag').filter(fgOffen),ka=recs('kunde').filter(function(k){return k.aend&&k.aend.f&&Object.keys(k.aend.f).length}),mn=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'][new Date().getMonth()];
-  var h='<p class="hint" style="margin:0 0 16px">Benutzer, Geräte und Exporte.'+qh('Admin-Entscheide sind digital unterschrieben und werden auf jedem Gerät geprüft.')+'</p>';
+  var h='';
   if(Alarm.list().length)h+='<div class="alarmbox"><b>⚠ Sicherheitswarnung vorhanden.</b> <button class="linkbtn inline" data-act="alarm-show">Details ansehen</button></div>';
   var offen=admOffenState();
   var hHead=h;
@@ -191,7 +191,7 @@ function adminHTML(){
   h+='<div class="card"><h2>Produkte</h2><p class="hint" style="margin:0 0 8px">Katalog, Ersatzteilliste und Standardkatalog.</p><div class="menu">'+
     '<button data-act="nav" data-t="katalog">'+I.box+'<div>Katalog<span>Produkte, Dienstleistungen und Listenpreise</span></div></button>'+
     '<button data-act="et-import">'+I.box+'<div>Ersatzteilliste<span>'+(ersatzteile().length?ersatzteile().length+' Ersatzteile · verwalten oder importieren':'Noch keine Ersatzteile · importieren')+'</span></div></button>'+
-    stdPendingHTML()+'<button data-act="kat-reset">'+I.box+'<div>Standardkatalog wiederherstellen<span>Eigene Produkte und geänderte Preise gehen verloren</span></div></button></div></div>';
+    stdPendingHTML()+'<button data-act="kat-reset">'+I.box+'<div>Standardkatalog wiederherstellen<span>Gilt nur für dieses Gerät. Die Liste des Teams bleibt.</span></div></button></div></div>';
   var cProd=h.slice(sP);
   var sD=h.length;
   h+='<div class="card"><h2>Daten</h2><div class="menu">'+
@@ -262,7 +262,7 @@ function adminSettingsHTML(){var s=settings();
     '</div></details>'}
 
 async function admUserListRender(){var el=$('#admUserList');if(!el)return;var metas=await metaUsers(),mm={};metas.forEach(function(m){mm[m.id]=m});
-  var us=benutzer();
+  var us=benutzer(),zn=document.querySelector('#admUsers h2 .cnt');if(zn)zn.textContent=us.length;
   el.innerHTML=us.map(function(u){var m=mm[u.id],ok=u.role==='admin'||(m&&m.ok);
     return '<div class="urow"><div><b>'+kzChipHTML(u)+esc(u.role==='admin'?anzeigeName(u.id,u.name):u.name)+'</b>'+(u.role==='admin'?' <span class="pill gold">Admin</span>':(u.role==='lehrling'?' <span class="pill">Lehrling</span>':''))+(u.disabled?' <span class="pill red">Gesperrt</span>':'')+
       '<span>'+(u.sendMail?esc(u.sendMail)+' · ':'')+(ok?'auf diesem Gerät freigegeben':'<b style="color:var(--warn)">auf diesem Gerät noch nicht freigegeben</b>')+(u.mustChange?' · muss Passwort ändern':'')+'</span></div>'+

@@ -40,8 +40,8 @@ function mzText(m){var k=m.kundeId?rec(m.kundeId):null,a=m.auftragId?rec(m.auftr
 
 /* ---------- Filter: alle E-Mails eines Kunden oder Auftrags ---------- */
 function mzFilterFn(kf){if(!kf||!kf.id)return null;var x=rec(kf.id);if(!x||x.deleted)return null;
-  if(kf.t==='k'){var em=mzLc(x.email),A={};recs('auftrag').forEach(function(a){if(a.kundeId===x.id)A[a.id]=1});
-    return function(m){if(m.kundeId===x.id||(m.auftragId&&A[m.auftragId]))return true;if(m.kundeId||m.auftragId||!em)return false;return mzAdrMail(m).indexOf(em)>=0}}
+  if(kf.t==='k'){var em=mailsVon(x).map(function(m){return mzLc(m.a)}),A={};recs('auftrag').forEach(function(a){if(a.kundeId===x.id)A[a.id]=1});
+    return function(m){if(m.kundeId===x.id||(m.auftragId&&A[m.auftragId]))return true;if(m.kundeId||m.auftragId||!em.length)return false;return mzAdrMail(m).some(function(a){return em.indexOf(a)>=0})}}
   if(kf.t==='a'){var nr=String(x.nr||''),re=nr.length>=4?mzNrRe(nr):null;
     return function(m){if(m.auftragId===x.id)return true;if(m.auftragId||!re)return false;if(m.kundeId&&x.kundeId&&m.kundeId!==x.kundeId)return false;
       var b=String(m.betreff||''),t=String(m.text||'').slice(0,20000);return (b.indexOf(nr)>=0&&re.test(b))||(t.indexOf(nr)>=0&&re.test(t))}}
@@ -51,7 +51,7 @@ function mzOffen(kf,m){return kf.t==='a'?!m.auftragId:!m.kundeId&&!m.auftragId}
 
 /* ---------- Treffer für Kunde und Auftrag ---------- */
 function mzKundenTreffer(q,max){var w=mzLc(q).split(/\s+/).filter(Boolean);if(!w.length)return [];var out=[];
-  recs('kunde').some(function(k){var tel='';try{tel=kTelText(k)}catch(e){}var t=[kName(k),k.firma,k.email,k.kundenNr,k.ort,tel].join(' ').toLowerCase();
+  recs('kunde').some(function(k){var tel='';try{tel=kTelText(k)}catch(e){}var t=[kName(k),k.firma,mailsText(k),k.kundenNr,k.ort,tel].join(' ').toLowerCase();
     if(w.every(function(x){return suchHat(t,x)}))out.push(k);return out.length>=(max||50)});
   return out}
 function mzAuftragTreffer(q,max){var w=mzLc(q).split(/\s+/).filter(Boolean),z=mzLc(q).replace(/\s+/g,'');if(z.length<2)return [];var out=[];
@@ -86,8 +86,8 @@ function mzAuto(){if(!Auth.unlocked)return 0;try{if(!pMail())return 0}catch(e){r
   var sig=mzSig();if(sig!==MZ.sig){MZ.sig=sig;MZ.done={}}
   var M=recs('mailin').filter(function(m){return !m.zuHand&&!m.auftragId&&!MZ.done[m.id]});if(!M.length)return 0;
   var K={},C={},OUT={},IN={},AK={},AU=[];
-  recs('kunde').forEach(function(k){var e=mzLc(k.email);if(e)(K[e]=K[e]||[]).push(k.id)});
-  recs('kontakt').forEach(function(c){var e=mzLc(c.email);if(e)(C[e]=C[e]||[]).push(c.id)});
+  recs('kunde').forEach(function(k){mailsVon(k).forEach(function(m){var e=mzLc(m.a);(K[e]=K[e]||[]).push(k.id)})});
+  recs('kontakt').forEach(function(c){mailsVon(c).forEach(function(m){var e=mzLc(m.a);(C[e]=C[e]||[]).push(c.id)})});
   recs('mailout').forEach(function(o){if(o.msgid)OUT[o.msgid]=o});
   recs('mailin').forEach(function(o){if(o.msgid&&(o.kundeId||o.auftragId))IN[o.msgid]=o});
   recs('auftrag').forEach(function(a){if(!a.nr||String(a.nr).length<4)return;AU.push(a);if(a.kundeId)(AK[a.kundeId]=AK[a.kundeId]||[]).push(a)});
@@ -118,7 +118,7 @@ function mzDomain(a){var d=String(a||'').split('@')[1]||'';d=d.toLowerCase();var
 function mzVorschlaege(m){var out=[],seen={},add=function(t,x){if(!x||seen[x.id]||out.length>=5)return;seen[x.id]=1;out.push({t:t,x:x})};
   var d=mzDomain(m.von&&m.von.a),nm=mzLc(peName(m.von)),b=String(m.betreff||''),t=String(m.text||'').slice(0,20000);
   recs('auftrag').forEach(function(a){var nr=String(a.nr||'');if(nr.length<4||(b.indexOf(nr)<0&&t.indexOf(nr)<0))return;var re=mzNrRe(nr);if(re.test(b)||(mzNrStark(nr)&&re.test(t)))add('a',a)});
-  recs('kunde').forEach(function(k){var e=mzLc(k.email);if(d&&e&&e.split('@')[1]===d){add('k',k);return}
+  recs('kunde').forEach(function(k){if(d&&mailsVon(k).some(function(m){return mzLc(m.a).split('@')[1]===d})){add('k',k);return}
     var vn=mzLc(k.vorname),nn=mzLc(k.nachname),fi=mzLc(k.firma);
     if(nm&&((nn.length>1&&vn.length>1&&nm.indexOf(nn)>=0&&nm.indexOf(vn)>=0)||(fi.length>2&&nm.indexOf(fi)>=0)))add('k',k)});
   return out}

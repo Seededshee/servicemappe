@@ -84,7 +84,7 @@ function sichtSchalterHTML(){var L=sichtListe(),akt=sichtAkt();
 var adminHTMLV240=adminHTML;
 adminHTML=function(){try{if(!sichtSeite())SICHT.key=null}catch(e){}
   var h=adminHTMLV240.apply(this,arguments);
-  try{if(sichtSeite()&&sichtNoetig()){var mm=(S.admSub==='finanzen'?/<div[^>]*class="card"[^>]*><h2>Umsatz und Übersicht<\/h2>/:/<div[^>]*class="card[^"]*"[^>]*><h2>Auswertung<\/h2>/).exec(h),i=mm?mm.index:-1;
+  try{if(sichtSeite()&&sichtNoetig()){var mm=(S.admSub==='finanzen'?/<div[^>]*class="card"[^>]*><h2>Umsatz und Übersicht<\/h2>/:/<div[^>]*class="card[^"]*"[^>]*(?:id="agGewinn"[^>]*>|><h2>(?:Auswertung|Aufträge im Vergleich)<\/h2>)/).exec(h),i=mm?mm.index:-1;
     if(i>=0)h=h.slice(0,i)+sichtSchalterHTML()+h.slice(i)}}catch(e){console.warn(e)}
   return h};
 /* Auswertung: Nach einem Umzug mit neuer Währung zählte sie Franken und Euro in dieselbe Säule. Jetzt zählt sie die Aufträge der gewählten Sicht.

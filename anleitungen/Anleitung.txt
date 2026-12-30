@@ -1,4 +1,4 @@
-DAVID’S APP 2.41.0 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.42.0 – AUSFÜHRLICHE ANLEITUNG
 ========================================
 Stand: 30. Dezember 2026
 
@@ -518,10 +518,17 @@ Kunden
   Adresse, Telefon und E-Mail aus einer kopierten Nachricht oder
   Signatur, «Visitenkarte» aus einem Foto. Kurz prüfen, speichern.
   Die Kundenkarte zeigt Kontakt, E-Mails und alle Aufträge.
-  Wartungsvertrag (ab 2.33): Hat der Kunde schon einen, «Hat einen»
-  antippen; das Formular öffnet sich mit seinen Angaben. Hätte er
-  gern einen, «Möchte einen»: Der Wunsch steht dann beim Admin
-  zuoberst bei den Wartungsverträgen.
+  Mehrere E-Mail-Adressen (ab 2.42): «Weitere E-Mail-Adresse» mit
+  Stichwort, z. B. «Buchhaltung». «Als Hauptadresse» tauscht sie. Eine
+  E-Mail von jeder dieser Adressen findet den richtigen Kunden.
+  Wartungsvertrag: erfasst und ändert nur der Admin (ab 2.42). Hat
+  der Kunde einen, «Hat einen» antippen; das Formular öffnet sich
+  mit seinen Angaben. Mitarbeitende schreiben dafür eine Notiz.
+  Endkunden, Lieferanten und Partner (ab 2.42): Auf der Seite Kunden
+  wählt «Zeigen» die Liste. «Zu den Lieferanten verschieben» nimmt
+  Name, Adresse, Telefon und E-Mail mit, solange es keinen Auftrag
+  gibt. Welche Felder es gibt, was Pflicht ist, die nächste
+  Kunden-Nr., Rollen und Anreden: Admin › Kunden › Kunden erfassen.
   Pro Kunde wählbar: Sprache der Dokumente und E-Mails (alle
   fertigen Sprachen).
 
@@ -552,7 +559,8 @@ Der Servicegang (digitales Formular)
   die App merkt sich die Wahl.
   Ablauf der ausführlichen Formulare:
     1. «Start» im Auftrag – die Uhr läuft.
-    2. Abschnitt für Abschnitt ausfüllen; «Entfällt» für Unpassendes.
+    2. Abschnitt für Abschnitt ausfüllen. Was nicht nötig ist, steht
+       von Anfang an auf «entfällt» (ab 2.42).
        Lieber wie auf Papier? «Stattdessen mit dem Formular».
     3. Uhr stoppen.
     4. Abschnitt «Unterschrift»: Kunde unterschreibt mit dem Finger.
@@ -778,11 +786,26 @@ Eingang von Webseite und Shop (ab 2.18)
     Werbung oder Tests auf allen Geräten.
   Lehrlinge sehen den Eingang nicht.
 
+Der Servicegang nach Branche (ab 2.42)
+  Einstellungen › «Das braucht die Firma»: Branche wählen, 64 Berufe
+  stehen bereit, mehrere sind möglich. Die erste bestimmt, was der
+  Servicegang fragt: die Garage nach Kennzeichen, Chassisnummer und
+  Kilometerstand, der Maler nach Raum, Fläche und Untergrund, die
+  Heizungsfirma nach Anlage und Messwerten. Befunde und Arbeiten zum
+  Antippen passen dazu. Bei Multimedia bleibt alles wie bisher.
+  Darunter ankreuzen, was die Firma braucht (Wartungsverträge,
+  Werkstatt, Verkauf im Laden, Spesen, Newsletter …). Ausgeschaltetes
+  verschwindet aus den Menüs, gelöscht wird nichts.
+  Schritte und Felder ändert der Admin unter Aufträge & Bestellungen ›
+  Servicegang einrichten.
+  «Arbeitet als» beim Benutzer: Nur Techniker führen Servicegänge aus.
+
 Verkauf im Laden
   1. + › Laden › Verkauf. Kunden wählen oder «Anonym, ohne Kunde».
   2. Artikel aus dem Katalog oder von Hand eintragen, bei Bedarf mit
      Rabatt.
-  3. Karte oder Bargeld wählen, «Zahlung im Shop erfassen».
+  3. Zahlungsart wählen (Karte oder Bargeld), «Zahlung im Shop
+     erfassen».
   4. «Rechnung / Quittung drucken»: Ist alles bezahlt, trägt der
      Beleg den Stempel «Gezahlt» und keinen Einzahlungsschein; für
      Laufkunden ist er eine einzige Seite (ab 2.28.1).
@@ -819,8 +842,10 @@ Weitere Funktionen
     eintragen › PDF erstellen und senden. Betreff, Datum, Rabatt und
     Bemerkung stehen unter den Positionen. Für Beratung, Kurse,
     Gartenarbeit und alles, was keinen Servicegang braucht.
-  • Aufwand: im Auftrag «Zum Aufwand» – Vorarbeit, Nacharbeit,
-    Stundenansatz, Anfahrt, Material, weitere Kosten.
+  • Aufwand: im Auftrag «Zum Aufwand» – «Hauptarbeitsaufgaben» (Zeit
+    aus Servicegang, Werkstatt und Installation), «Zusätzliche
+    Arbeiten» (von Hand erfasst), Stundenansatz, Anfahrt, Material,
+    weitere Kosten (ab 2.42; Beträge ändern sich dadurch nicht).
   • Der Entwurf einer Rechnung folgt dem Auftrag (ab 2.32): Neues
     Material kommt dazu, gelöschtes geht weg, bis das PDF erstellt
     ist. Danach steht unter «Noch offen», was fehlt oder sich
@@ -849,6 +874,31 @@ Weitere Funktionen
   • Rundung (ab 2.41): Auf neuen Rechnungen sind Zeilen, Rabatt und
     MWST auf den Rappen genau; abgerundet wird nur das Total.
     Verschickte Rechnungen bleiben, wie sie sind.
+  • Zeit-Korrekturen (ab 2.41.1): Gestempelt gilt sofort. Was
+    Mitarbeitende von Hand eintragen, gilt erst, wenn der Admin es
+    genehmigt hat. Der Admin sieht auf «Heute» alt → neu mit der
+    Differenz; die Antwort kommt mit dem nächsten Abgleich zurück.
+    Mitarbeitende reichen höchstens einen Monat zurück.
+  • Spesen (ab 2.41.1): nur im laufenden Monat eintragen und ändern.
+    Spesen – wenn vereinbart – werden im Folgemonat abgerechnet und
+    müssen vor Ablauf des laufenden Monats eingetragen sein.
+  • Produkteliste (ab 2.41.1): Katalog › Liste › «Frühere Stände»
+    holt die Liste eines der letzten 14 Tage zurück, Lagerbestände
+    bleiben. Neue Einträge macht der Admin. «Standardkatalog
+    wiederherstellen» gilt nur auf dem eigenen Gerät. Unter 5 Stück
+    meldet das Lager «nachbestellen».
+  • Ausgaben (ab 2.42): Admin › Rechnungswesen › Ausgaben, einmalig
+    oder wiederkehrend. Rechnungen von Lieferanten, Kassenzettel,
+    Spesen und Löhne kommen von selbst dazu. Ein Tipp aufs Kästchen
+    heisst «heute bezahlt». «Was kommt» auf der Seite Kontrolle zeigt
+    die nächsten 30, 60 oder 90 Tage, die Auswertung den Gewinn je
+    Monat (Umsatz ohne MWST minus Ausgaben, Spesen und Löhne; ohne
+    Abschreibungen und Steuern).
+  • Lohn und Personalangaben (ab 2.42): Admin › Mitarbeiter ›
+    Benutzer. Lohn, 13. Monatslohn, Beiträge, Anstellung, Austritt,
+    Ablage für Verträge und ein Datenblatt als PDF. Alles liegt im
+    Tresor der Bilanz; ohne deren Schlüsselwort sieht es niemand.
+    «Übersicht pro Person» stellt Kosten und Umsatz nebeneinander.
   • Umsatz und MWST: Admin › Bilanz & Firma.
   • MWST-Abrechnung als Datei (ab 2.33, Firmen in der Schweiz): auf
     derselben Seite. Quartal, Halbjahr oder Jahr wählen und
@@ -1056,6 +1106,15 @@ Webseite, Shop und E-Mail anbinden (ab 2.18, E-Mail-Konten ab 2.20)
   Zugangsdaten zu Shop und E-Mail-Konten liegen auf dem Server nur
   verschlüsselt; den Schlüssel hat nur die App. Abgeholte Einträge
   löscht der Server sofort, nicht abgeholte nach 60 Tagen.
+
+Mehrere Firmen auf einem Gerät (ab 2.42)
+  Einstellungen › «Firmen auf diesem Gerät» › «Weitere Firma». Die App
+  startet neu und ist leer: neu gründen, mit einer bestehenden Firma
+  verbinden oder ein Backup einlesen. Höchstens 5. Jede Firma hat
+  ihren eigenen Speicher, eigene Benutzer, eigene Codes und ihr
+  eigenes Backup. Offen ist immer eine; nur für sie laufen Abgleich,
+  Backup und Erinnerungen. Entfernen löscht die Daten dieser Firma
+  auf diesem Gerät, auf dem Server und auf anderen Geräten bleiben sie.
 
 
 16. BACKUP UND WIEDERHERSTELLUNG

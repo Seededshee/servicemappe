@@ -86,7 +86,7 @@ var naechsteSchritteV2280=naechsteSchritte;
 naechsteSchritte=function(a){var h=naechsteSchritteV2280.apply(this,arguments);if(!a||a.art!=='verkauf'||a.status==='abgeschlossen')return h;
   var da=gbRows(a).some(rowVoll),off=vkOffen(a),b,t;
   function zu(ic,l){return '<button class="btn primary" data-act="asec" data-v="vk">'+ic+l+'</button>'}
-  if(!da){t='Noch keine Geräte.';b=zu(I.box,'Geräte erfassen')}
+  if(!da){t='Noch keine Artikel.';b=zu(I.box,'Artikel erfassen')}
   else if(off>0.004||!vkBezahlt(a)){t='<span>Noch offen</span>: <b class="notr">'+esc(CUR())+' '+chf(off)+'</b>';b=zu(I.check,'Zahlung im Shop erfassen')}
   else{t='<span>Bezahlt</span>: <b class="notr">'+esc(CUR())+' '+chf(vkBezahlt(a))+'</b>';b=vkFertig(a)?'<button class="btn primary" data-act="a-close">'+I.check+'Auftrag abschliessen</button>':''}
   return '<div class="step2 gold"><p>'+t+'</p>'+(b?'<div class="actions">'+b+'</div>':'')+'</div>'+(h.indexOf('Im Moment ist nichts offen.')>=0?'':h)};

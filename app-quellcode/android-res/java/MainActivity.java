@@ -101,6 +101,7 @@ public class MainActivity extends BridgeActivity {
         super.onResume();
         WebView wv = smWebView();
         if (wv != null) {
+            wv.postInvalidate();   // 2.41.1: nach dem Hintergrund das Bild neu zeichnen (blieb manchmal grau, bis man tippte)
             wv.postDelayed(smLauf, 250L);
             wv.postDelayed(smLauf, 1500L);
         }
@@ -1122,6 +1123,11 @@ public class MainActivity extends BridgeActivity {
      */
     @CapacitorPlugin(name = "Schloss")
     public static class SchlossPlugin extends Plugin {
+        /** Firma 1 wie bisher; weitere Firmen auf demselben Handy haben je einen eigenen Schlüssel (2.42) */
+        static String name(PluginCall call) {
+            String f = call.getString("firma", "");
+            return "davidsapp-schloss" + (f != null && f.matches("f[2-5]") ? "-" + f : "");
+        }
 
         @PluginMethod
         public void stand(PluginCall call) {
@@ -1185,7 +1191,7 @@ public class MainActivity extends BridgeActivity {
             try {
                 java.security.KeyStore ks = java.security.KeyStore.getInstance("AndroidKeyStore");
                 ks.load(null);
-                ks.deleteEntry("davidsapp-schloss");
+                ks.deleteEntry(name(call));
             } catch (Exception e) {
                 // kein Schlüssel da
             }
@@ -1195,7 +1201,6 @@ public class MainActivity extends BridgeActivity {
 
     @androidx.annotation.RequiresApi(28)
     static final class SchlossKern {
-        private static final String NAME = "davidsapp-schloss";
 
         private interface Weiter { void tun(javax.crypto.Cipher c) throws Exception; }
 
@@ -1235,7 +1240,7 @@ public class MainActivity extends BridgeActivity {
         static void verschluesseln(android.app.Activity a, final PluginCall call, String daten) throws Exception {
             javax.crypto.KeyGenerator g = javax.crypto.KeyGenerator.getInstance(
                 android.security.keystore.KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
-            android.security.keystore.KeyGenParameterSpec.Builder b = new android.security.keystore.KeyGenParameterSpec.Builder(NAME,
+            android.security.keystore.KeyGenParameterSpec.Builder b = new android.security.keystore.KeyGenParameterSpec.Builder(SchlossPlugin.name(call),
                 android.security.keystore.KeyProperties.PURPOSE_ENCRYPT | android.security.keystore.KeyProperties.PURPOSE_DECRYPT)
                 .setBlockModes(android.security.keystore.KeyProperties.BLOCK_MODE_GCM)
                 .setEncryptionPaddings(android.security.keystore.KeyProperties.ENCRYPTION_PADDING_NONE)
@@ -1265,7 +1270,7 @@ public class MainActivity extends BridgeActivity {
         static void entschluesseln(android.app.Activity a, final PluginCall call) throws Exception {
             java.security.KeyStore ks = java.security.KeyStore.getInstance("AndroidKeyStore");
             ks.load(null);
-            java.security.Key k = ks.getKey(NAME, null);
+            java.security.Key k = ks.getKey(SchlossPlugin.name(call), null);
             if (k == null) {
                 call.reject("ungueltig");
                 return;

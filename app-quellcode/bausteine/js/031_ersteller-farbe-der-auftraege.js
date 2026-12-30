@@ -101,19 +101,20 @@ function zeLiveExtra(uid){var iso=todayISO(),r=zeRec(uid,iso.slice(0,7)),day=r?z
 function zeTagSaldo(uid,iso,day){var k=zeDayKind(iso,day,uid),hasE=zeHasEntry(day),today=todayISO();
   if(day&&day.code&&day.code!=='KO')return {t:'code',c:day.code};
   if(!hasE&&k==='schule')return {t:'code',c:'S'};
-  if(!hasE&&(k==='frei'||feiertag(iso)))return {t:'frei'};
+  if(!hasE&&k==='frei')return {t:'frei'};
   if(!hasE&&iso>=today)return {t:'offen'};
-  var ist=iso===today?zeLiveMin(day):zeArbeitMin(day);return {t:'saldo',v:ist-zeDaySoll(iso,day,uid)}}
+  if(iso===today&&day&&day.beginn&&!day.ende&&!day.code)return {t:'offen'};   /* 2.41.1: läuft noch, Minus oder Plus kommt mit dem Feierabend */
+  var ist=zeArbeitMin(day);return {t:'saldo',v:ist-zeDaySoll(iso,day,uid)}}
 function zeKalHTML(uid,ym){var r=zeRec(uid,ym),days=zeMonthDays(ym),off=(new Date(days[0]+'T12:00:00').getDay()+6)%7,admin=isAdmin(),own=uid===Auth.user.id,today=todayISO(),h='';
   ['Mo','Di','Mi','Do','Fr','Sa','So'].forEach(function(d){h+='<span class="zk-h">'+d+'</span>'});
   for(var i=0;i<off;i++)h+='<span></span>';
   days.forEach(function(iso){var day=r?zeDay(r,iso):null,s=zeTagSaldo(uid,iso,day),cls='zk-d',lab='';
     if(s.t==='saldo'){var v=Math.round(s.v);cls+=v<0?' neg':' pos';lab=(v<0?'−':'+')+Math.abs(v)}
     else if(s.t==='code'){cls+=' code';lab=s.c}else cls+=' '+s.t;
-    if(iso===today)cls+=' heute';
+    if(iso===today)cls+=' heute';if(day&&day.kor)cls+=' kor';
     var ed=(admin||own)&&zeEditable(iso),tag='<b>'+(+iso.slice(8))+'</b><i>'+esc(lab)+'</i>';
     h+=ed?'<button type="button" class="'+cls+'" data-act="ze-edit" data-d="'+iso+'"'+(admin&&!own?' data-u="'+esc(uid)+'"':'')+'>'+tag+'</button>':'<span class="'+cls+'">'+tag+'</span>'});
-  return '<div class="zkal">'+h+'</div><p class="hint zk-leg"><span class="zk-sw pos"></span>Plus <span class="zk-sw neg"></span>Minus · Minuten pro Tag · Tag antippen zum Bearbeiten</p>'}
+  return '<div class="zkal">'+h+'</div><p class="hint zk-leg"><span class="zk-sw pos"></span>Plus <span class="zk-sw neg"></span>Minus · Minuten pro Tag · Tag antippen zum Bearbeiten<span class="zk-leg2"><span class="zk-sw kor"></span><span>Korrektur wartet</span></span></p>'}
 function zeLineHTML(lbl,ist,soll){var p=soll>0?Math.min(100,Math.round(ist/soll*100)):0,d=ist-soll;
   return '<div class="zline"><div class="zline-t"><span>'+esc(lbl)+'</span><b>'+hm(ist)+' von '+hm(soll)+' h</b></div><div class="zebar"><i style="width:'+p+'%"></i></div><span class="zline-s'+(d>=0?' pos':'')+'">'+(d>0?'+'+hm(d)+' über Soll':(d===0?'Soll erreicht':'noch '+hm(-d)))+' · '+(soll>0?Math.round(ist/soll*100):0)+' %</span></div>'}
 function zeWeekStats(uid){var t=new Date(todayISO()+'T12:00:00'),mo=new Date(t),ist=0,soll=0,today=todayISO();mo.setDate(t.getDate()-((t.getDay()+6)%7));
@@ -188,14 +189,14 @@ ADM_NOTIF.push(function(){var ym=curMonat();return spMitarbeiter().map(function(
 /* ---------- Lagerbestand der Ersatzteile ----------
    Eigener Datensatz „lager“ (wird abgeglichen), Schlüssel = Art.-Nr. bzw. ID: ein neuer Excel-Import überschreibt den Bestand nicht.
    Ab ET_MIN Stück oder weniger erscheint eine Benachrichtigung im Admin. */
-var ET_MIN=2;
+var ET_MIN=4;
 function lagerRec(){var r=Store.cases.get('lager');return r&&!r.deleted?r:null}
 function lagerKey(it){return it.artnr?'a:'+String(it.artnr).trim():'i:'+it.id}
 function lagerGet(it){var r=lagerRec(),v=r&&r.items?r.items[lagerKey(it)]:null;return typeof v==='number'?v:null}
 function lagerSet(it,n){if(!isAdmin())return;var r=lagerRec();if(!r){r={id:'lager',kind:'lager',createdAt:Date.now(),items:{}};Store.cases.set('lager',r)}r.items=r.items||{};
   var k=lagerKey(it);if(n==null)delete r.items[k];else r.items[k]=Math.max(0,Math.round(n));lgNeu(r,k);touch(r,{now:true});
   try{audit('Lagerbestand '+(it.bez||it.artnr)+': '+(n==null?'nicht geführt':r.items[k]))}catch(e){}
-  if(n!=null&&r.items[k]<=ET_MIN)toast((it.bez||it.artnr)+': nur noch '+r.items[k]+' an Lager')}
+  if(n!=null&&r.items[k]<=ET_MIN){toast((it.bez||it.artnr)+': nur noch '+r.items[k]+' an Lager');lagerNach()}}
 function etById(id){return ersatzteile().filter(function(x){return x.id===id})[0]||null}
 function etBestandHTML(it,view){var b=lagerGet(it),low=b!=null&&b<=ET_MIN;
   if(view&&isAdmin())return '<span class="etbest'+(low?' low':'')+'"><span>Bestand</span><button type="button" class="chip" data-act="et-best" data-id="'+esc(it.id)+'" data-d="-1" aria-label="Bestand minus 1"'+(b==null||b<=0?' disabled':'')+'>−</button><input type="number" min="0" step="1" inputmode="numeric" data-etb="'+esc(it.id)+'" value="'+(b==null?'':b)+'" placeholder="–" aria-label="Bestand"><button type="button" class="chip" data-act="et-best" data-id="'+esc(it.id)+'" data-d="1" aria-label="Bestand plus 1">+</button></span>';
@@ -299,9 +300,9 @@ function vkHTML(a){var v=vkV(a),k=kundeOf(a)||{},anon=!!k.anon,rows=(a.bestellun
       (z.art==='karte'?'<div class="vkbel">'+(z.belege||[]).map(function(b,j){return /^image\//.test(b.t)?'<span class="vkthumb"><img src="'+b.d+'" alt="Quittung" data-act="vk-belview" data-id="'+esc(z.id)+'" data-i="'+j+'"><button type="button" class="chip" data-act="vk-beldel" data-id="'+esc(z.id)+'" data-i="'+j+'" aria-label="Quittung entfernen">×</button></span>':'<span class="vkthumb pdf"><a href="'+b.d+'" download="'+esc(b.n)+'">'+I.pdf+esc(b.n)+'</a><button type="button" class="chip" data-act="vk-beldel" data-id="'+esc(z.id)+'" data-i="'+j+'" aria-label="Quittung entfernen">×</button></span>'}).join('')+
         '<label class="vkdrop" data-vkz="'+esc(z.id)+'">'+I.camera+'<span>Quittung: Foto oder Datei wählen, hineinziehen oder mit Ctrl+V einfügen</span><input type="file" accept="image/*,application/pdf" data-vkbeleg="'+esc(z.id)+'" multiple hidden></label></div>':'')+'</div>'}).join('')+'</div>':'')+
     '<div class="vksum"><div><span>Zwischentotal</span><b>CHF '+chf(t0.total)+'</b></div>'+
-    '<div class="vkrab"><span>Rabatt am Schluss</span><span class="seg">'+[0,5,10,15,20,25,30].filter(function(p){return p<=mx}).map(function(p){return '<button type="button" data-act="vk-rab" data-v="'+p+'" aria-pressed="'+((+v.rabatt||0)===p)+'">'+p+' %</button>'}).join('')+'</span></div>'+
+    '<div class="vkrab"><span class="lab">Rabatt am Schluss</span><span class="seg">'+[0,5,10,15,20,25,30].filter(function(p){return p<=mx}).map(function(p){return '<button type="button" data-act="vk-rab" data-v="'+p+'" aria-pressed="'+((+v.rabatt||0)===p)+'">'+p+' %</button>'}).join('')+'</span></div>'+
     ((+v.rabatt||0)>0?'<div><span>Rabatt '+v.rabatt+' %</span><b>– CHF '+chf(r2(t0.total-t.total))+'</b></div>':'')+
-    '<div class="vktot"><span>Total</span><b>CHF '+chf(t.total)+'</b></div><div><span>Bezahlt</span><b>CHF '+chf(bez)+'</b></div><div class="'+(off>0?'vkoff':'')+'"><span>Noch offen</span><b>CHF '+chf(off)+'</b></div></div>'+
+    '<div class="vktot"><span>Total</span><b>CHF '+chf(t.total)+'</b></div><div><span>Bezahlt</span><b>CHF '+chf(bez)+'</b></div><div class="'+(off>0?'vkoff':'')+'"><span>'+(/^(ja|zh)$/.test(uiLang())?'Offener Betrag':'Noch offen')+'</span><b>CHF '+chf(off)+'</b></div></div>'+
     eurBoxHTML(t.total,off)+'<div class="actions" style="margin-top:12px"><button type="button" class="btn primary" data-act="doc-make" data-typ="rechnung">'+I.pdf+'Rechnung / Quittung drucken</button>'+(v.heim?'<button type="button" class="btn" data-act="vk-brief">'+I.mail+'Zahlungsbrief (Anzahlung 50 %)</button>':'')+'</div></div>';
   var lk=vkLinkable(a);
   h+='<div class="card"><h2>Lieferung und Gesamtrechnung</h2><p class="hint" style="margin:0 0 10px">Eingebundene Aufträge stehen auf dieser Rechnung.'+qh('Eingebundene Aufträge desselben Kunden erscheinen auf dieser Rechnung, nicht separat. Im Verkauf selbst gibt es keine Anfahrt.')+'</p>'+

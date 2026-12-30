@@ -57,7 +57,7 @@ document.addEventListener('change',function(ev){
   if(t.dataset&&t.dataset.ddins){var _dv=t.value;if(_dv){var _dk=t.dataset.ddins,_de=E();if(_de){_de.f=_de.f||{};_de.f[_dk]=(String(_de.f[_dk]||'').trim()?String(_de.f[_dk]).replace(/\s+$/,'')+'\n':'')+_dv;touch(_de);var _dta=$('#in-'+_dk);if(_dta)_dta.value=_de.f[_dk]}}t.value='';return}
   if(t.dataset&&t.dataset.vorlage){var vi=t.value;if(vi!==''){var vtx=vorlagen(t.dataset.vorlage)[+vi],vtg=t.dataset.vt==='befund'?$('[data-kvk="befund"]'):$('#'+t.dataset.vt);
     if(vtg&&vtx){vtg.value=vtg.value.trim()?vtg.value.replace(/\s+$/,'')+(vtg.tagName==='TEXTAREA'?'\n':' ')+vtx:vtx;vtg.dispatchEvent(new Event('input',{bubbles:true}))}t.value=''}return}
-  if(t.id==='dvon'||t.id==='dbis'){S[t.id]=t.value;renderHomeBody();return}
+  if(t.id==='dvon'||t.id==='dbis'){S[t.id]=t.value;AWZ.auf=awzOrt()+'dwin';renderHomeBody();return}
   if(t.id==='ledSel'){var e=E();var v=t.value;if(v==='__andere'){e.f.led_andere=true;e.f.led=''}else{e.f.led_andere=false;e.f.led=v}touch(e);rr()}
   if(t.dataset.rp!=null||t.dataset.rk==='rabatt'||t.dataset.rk==='anzahlung'){updRechnungTotals()}
   if(t.dataset.kvk==='versandPreis'){var av=A();if(av&&av.rechnung&&av.rechnung.positionen)syncPositionen(av,false)}
@@ -125,7 +125,7 @@ var VD=null;
 function versandDialog(a,fromPdf){var re=ensureRechnung(a),k=kundeOf(a),stf=reStufe(re),last=(a.mails||[]).filter(function(m){return m.kind==='rechnung'}).pop();VD={a:a.id,via:'E-Mail'};
   openDialog('<h2>'+(fromPdf?'PDF erstellt. Wie wird es versendet?':'Versand vermerken')+'</h2><p>'+(fromPdf?'Das PDF liegt in Downloads und im Auftrag unter Administrativ/Docs. ':'')+'Hier festhalten, wie die '+uiMitten(stf?STUFE_LABEL[stf]:'Rechnung')+' zum Kunden kommt. Erst damit läuft die Zahlungsfrist. Der Vermerk lässt sich auch später nachtragen.</p>'+
     '<div class="grp"><span class="lab">Versandart</span><div class="seg">'+[['E-Mail','Per E-Mail'],['Post','Per Post'],['Persönlich','Persönlich übergeben'],['Anderes','Anders']].map(function(o,i){return '<button type="button" data-act="vd-via" data-v="'+o[0]+'" aria-pressed="'+(i===0)+'">'+o[1]+'</button>'}).join('')+'</div></div>'+
-    '<div class="grid" style="margin-top:12px"><label class="fld"><span class="lab">Versanddatum</span><input id="vdAt" type="date" value="'+todayISO()+'"></label><label class="fld" id="vdToW"><span class="lab">An (E-Mail-Adresse)</span><input id="vdTo" type="email" inputmode="email" autocapitalize="off" value="'+esc((last&&last.to)||(k&&k.email)||'')+'"></label></div>'+
+    '<div class="grid" style="margin-top:12px"><label class="fld"><span class="lab">Versanddatum</span><input id="vdAt" type="date" value="'+todayISO()+'"></label><label class="fld" id="vdToW"><span class="lab">An (E-Mail-Adresse)</span><input id="vdTo" type="email" inputmode="email" autocapitalize="off" value="'+esc((last&&last.to)||(k&&k.email)||'')+'">'+kmAdrHTML(k,(last&&last.to)||(k&&k.email),'vdTo',1)+'</label></div>'+
     '<div class="foot"><button class="btn" data-act="dlg-close">'+(fromPdf?'Später':'Abbrechen')+'</button><button class="btn primary" data-act="vd-ok">'+I.check+'Versand vermerken</button></div>')}
 function rechnungVersandZeile(a,d){var re=a.rechnung;if(!re||!docAktiv(d))return '';var lg=(re.versandLog||[]).filter(function(v){return (v.stufe||0)===(d.stufe||0)}).pop();
   return lg?'<span class="vers">Verschickt '+esc(fmtDate(isoOf(lg.at)))+(lg.via?' · '+esc(lg.via):'')+(lg.to?' an '+esc(lg.to):'')+'</span>':'<span class="vers off">Noch nicht verschickt</span>'}
@@ -151,8 +151,11 @@ function dAufHTML(a){var k=kundeOf(a),st=auftragStatus(a),re=a.rechnung,ml=a.mai
     (rv?'<div class="dauf-t"><span>Rechnung</span> '+esc(rv)+'</div>':'')+
     '<div class="actions"><button class="btn primary" data-act="dauf-view" data-id="'+a.id+'">Ansehen</button><button class="btn" data-act="dauf-open" data-id="'+a.id+'">Auftrag öffnen</button></div></div>'}
 function dviewSwitch(){return '<div class="seg" style="margin:0 0 12px"><button type="button" data-act="dview" data-v="liste" aria-pressed="'+(S.dview!=='auftr')+'">Liste der Dokumente</button><button type="button" data-act="dview" data-v="auftr" aria-pressed="'+(S.dview==='auftr')+'">Aufträge mit Kalender und Status</button></div>'}
-function dateWindowHTML(){return '<div class="grid" style="margin:0 0 8px"><label class="fld"><span class="lab">Von</span><input id="dvon" type="date" value="'+esc(S.dvon||'')+'"></label><label class="fld"><span class="lab">Bis</span><input id="dbis" type="date" value="'+esc(S.dbis||'')+'"></label></div><div class="seg" style="margin:0 0 12px">'+
-  [['heute','Heute'],['7','7 Tage'],['30','30 Tage'],['alle','Alle Daten']].map(function(o){return '<button type="button" class="chip" data-act="dwin" data-v="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div>'}
+function dateWindowHTML(){var v=S.dvon||'',b=S.dbis||'',h=todayISO();function vor(n){var d=new Date();d.setDate(d.getDate()-(n-1));return isoOf(d.getTime())}
+  var akt=!v&&!b?'alle':b!==h?'':v===h?'heute':v===vor(7)?'7':v===vor(30)?'30':'',frei=akt?'':(v?fmtDate(v):'…')+' – '+(b?fmtDate(b):'…');
+  return '<details class="ddgrp awz zr" data-k="dwin" data-wert="'+esc(frei)+'"'+(AWZ.auf===awzOrt()+'dwin'?' open':'')+'><summary><span class="lab">Zeitraum</span><span class="ddsum"><span class="notr">'+esc(frei)+'</span><span class="awz-leer" hidden>auswählen …</span></span>'+I.chev+'</summary><div class="ddbody"><div class="seg" data-awz="1">'+
+  [['heute','Heute'],['7','7 Tage'],['30','30 Tage'],['alle','Alle Daten']].map(function(o){return '<button type="button" data-act="dwin" data-v="'+o[0]+'" aria-pressed="'+(akt===o[0])+'">'+o[1]+'</button>'}).join('')+'</div>'+
+  '<div class="grid zr-frei"><label class="fld"><span class="lab">Von</span><input id="dvon" type="date" value="'+esc(v)+'"></label><label class="fld"><span class="lab">Bis</span><input id="dbis" type="date" value="'+esc(b)+'"></label></div></div></details>'}
 function docsAuftraegeHTML(){
   var now=new Date();if(!S.dcal)S.dcal={y:now.getFullYear(),m:now.getMonth(),sel:isoOf(Date.now())};
   var q=String(S.q||'').trim().toLowerCase().split(/\s+/).filter(Boolean),fs=S.dstat||'alle',mode=(q.length||S.dmode==='alle')?'alle':'tag';

@@ -72,7 +72,7 @@ dashHTML=function(){var h=dashHTMLV225.apply(this,arguments);try{if(ansicht().al
 function ansKarteHTML(){var A=ansicht(),W=A.gesetzt?A:{allein:null,arbeit:[],aus:[]};
   return '<div class="card anscard" id="ansKarte"><h2>Ansicht</h2><p class="hint" style="margin:0 0 14px">Nur zeigen, was du brauchst. Gilt für dich auf diesem Gerät.'+qh('Ausgeblendete Bereiche stehen unter «Mehr». Es geht nichts verloren, und alles lässt sich wieder einblenden.')+'</p>'+
     ansFragenHTML(W,'e')+
-    '<div class="grp"><span class="lab">Im Menü zeigen</span><div class="seg">'+ANS_BEREICHE.map(function(o){return '<button type="button" data-act="ans-ber" data-v="'+o[0]+'" aria-pressed="'+(W.aus.indexOf(o[0])<0)+'">'+o[1]+'</button>'}).join('')+'</div></div>'+
+    '<div class="grp"><span class="lab">Im Menü zeigen</span><div class="seg">'+ANS_BEREICHE.filter(function(o){return brauchtTab(o[0])}).map(function(o){return '<button type="button" data-act="ans-ber" data-v="'+o[0]+'" aria-pressed="'+(W.aus.indexOf(o[0])<0)+'">'+o[1]+'</button>'}).join('')+'</div></div>'+
     (A.gesetzt?'<div class="actions"><button type="button" class="btn" data-act="ans-alles">Alles zeigen</button></div>':'')+'</div>'}
 var einstHTMLV225=einstHTML;
 einstHTML=function(){var h=einstHTMLV225.apply(this,arguments),c='';try{c=ansKarteHTML()}catch(e){console.warn(e)}

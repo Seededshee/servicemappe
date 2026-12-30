@@ -207,7 +207,7 @@ async function docMailDialog(a,kind,opt){var fu=!!(opt&&opt.followup);
   var mlRec=(kvHost()&&kind!=='rechnung'&&kind!=='vz'&&kind!=='gez')?kvHost():a;KVM={a:a.id,kind:kind,stufe:stf,file:null,doc:null,ready:null,fu:fu};
   openDialog('<h2><span>'+esc(name)+'</span> <span>per E-Mail</span></h2>'+dsTextHTML(share)+
     '<div class="grp" style="margin:0 0 10px"><span class="lab">Sprache von E-Mail und PDF</span><div class="seg">'+'<button type="button" data-act="mail-lang" data-kind="'+kind+'" data-v="auto" aria-pressed="'+(!/^(de|en|fr|it|ru|fi|hr|tr|es|nl|ha|yo|ig|ar|hi|pl|tl|zh|fa|sv|nb|is|cs|sk|sl|mk|ja|th|af|zu|st|xh)$/.test(mlRec.lang||''))+'">Auto (Kunde: <span class="notr">'+LANGNAME[kLang(kundeOf(mlRec))]+'</span>)</button>'+dlShown(mlRec.lang).map(function(o){return '<button type="button" data-act="mail-lang" data-kind="'+kind+'" data-v="'+o[0]+'" aria-pressed="'+(mlRec.lang===o[0])+'"><span class="notr">'+o[1]+'</span></button>'}).join('')+dlMore(mlRec.lang,'data-act="mail-lang" data-kind="'+kind+'"')+'</div></div>'+
-    '<div class="grid">'+dsVonHTML(kind)+'<label class="fld"><span class="lab">An</span><input id="kvmTo" type="email" inputmode="email" autocapitalize="off" value="'+esc(k&&k.email||'')+'" placeholder="E-Mail des Kunden"></label>'+
+    '<div class="grid">'+dsVonHTML(kind)+'<label class="fld"><span class="lab">An</span><input id="kvmTo" type="email" inputmode="email" autocapitalize="off" value="'+esc(k&&k.email||'')+'" placeholder="E-Mail des Kunden">'+kmAdrHTML(k,k&&k.email,'kvmTo',1)+'</label>'+
     '<label class="fld'+(dsKonten().length?' wide':'')+'"><span class="lab">Betreff</span><input id="kvmSubj" value="'+esc(subj)+'"></label></div>'+
     '<label class="fld" style="margin-top:12px"><span class="lab">Text der E-Mail</span><textarea id="kvmBody" class="mailbox edit" rows="16">'+esc((DOC_MAIL_X[kind]?DOC_MAIL_X[kind].text(a):(kind==='vz'||kind==='gez')?vzMailText(a,kind):fu?kvFollowMailText(a):(kind==='kv'||kind==='eu'?kvMailText(a):rechnungMailText(a,stf))))+'</textarea></label>'+
     '<p class="hint" id="kvmState" style="margin-top:8px">PDF wird vorbereitet …</p>'+
@@ -310,7 +310,7 @@ var MWST_ERKL='So wird gerechnet: Jede Zeile zeigt den Preis, wie er eingegeben 
 function mwLeg(){return settings().preiseInkl?'inkl':'exkl'}
 function mwOf(p){return p&&MW_SHORT[p.mw]?p.mw:mwLeg()}
 function mwRate(){var r=+settings().mwst;return isFinite(r)?r:0}
-function r2(n){n=+n||0;var r=Math.round(parseFloat((Math.abs(n)*100).toPrecision(12)))/100;return n<0&&r>0?-r:r}
+function r2(n){n=+n||0;var x=Math.abs(n)*100,f=x-Math.floor(x),r=(x<1e8&&(f<0.499||f>0.501)?Math.round(x):Math.round(parseFloat(x.toPrecision(12))))/100;return n<0&&r>0?-r:r}
 function rateTxt(r,en){return String(r).replace('.',en?'.':DZ())}
 /* Beträge immer abgerundet: Stückpreis netto auf den Rappen, Betrag = Menge × Stückpreis, MWST = Rest bei Preisen inkl. MWST */
 function posCalc(p,rate){

@@ -63,7 +63,7 @@ function arbeitZeilen(a){
     var z=e.zeit||{},am=arbeitMin(e);
     if(!(am>0))return;
     var art=egArt(e),dt=egDatum(e),hasN=(z.notizen||[]).some(function(n){return String(n.t||'').trim()!==''});
-    var frei=!z.art,zr=z.korr?'':egZeitraum(e),tit=egTitelTxt(e);
+    var frei=true,zr=z.korr?'':egZeitraum(e),tit=egTitelTxt(e);
     if(frei&&!hasN){var _ar=String((e.f||{}).arbeiten||'').split('\n').map(function(x){return x.trim()}).filter(Boolean).join(', ');if(_ar)tit=_ar.length>140?_ar.slice(0,137)+'\u2026':_ar}
     var pre=(hasN?[egBez(e)]:[]).concat(frei?[]:[artLabel(art)]);
     out.push({_s:[art==='nachtraeglich'?1:0,dt,zr],grp:frei?'':(art==='vorgaengig'?'vorgaengig':'nachtraeglich'),key:'e:'+e.id+':arbeit',
@@ -72,7 +72,7 @@ function arbeitZeilen(a){
   });
   arbEintraege(a).forEach(function(x){
     var min=+x.min||0;if(!(min>0))return;
-    var art=x.art||'nachtraeglich',dt=x.datum||todayISO(),ans=arbAnsM(x,a),eR=x.eg?rec(x.eg):null;
+    var art='nachtraeglich',dt=x.datum||todayISO(),ans=arbAnsM(x,a),eR=x.eg?rec(x.eg):null;
     var pre=(eR?[egBez(eR)]:[]).concat([artLabel(art)]);
     out.push({_s:[art==='nachtraeglich'?1:0,dt,x.von||''],grp:art==='vorgaengig'?'vorgaengig':'nachtraeglich',key:'arb:'+x.id,
       text:arbTitelM(x),det:arbDetTxt(pre,dt,x.von?(x.von+(x.bis?'–'+x.bis:'')):'',min,gratis,ans),
@@ -84,7 +84,7 @@ function arbeitZeilen(a){
 /* Kurze Übersicht im Auftrag (gleiche Zahlen wie in der Berechnung) */
 function arbCardHTML(a){
   var s=arbSumme(a),sc=arbSummeChf(a);
-  return '<div class="card"><h2>Aufwand</h2><div class="tot"><span>Vorarbeit</span><b>'+fmtHM(s.v)+' h · CHF '+chf(sc.v)+'</b><span>Nacharbeit</span><b>'+fmtHM(s.n)+' h · CHF '+chf(sc.n)+'</b><span>Gesamt</span><b>'+fmtHM(s.t)+' h · CHF '+chf(sc.t)+'</b></div>'+
+  return '<div class="card"><h2>Aufwand</h2><div class="tot"><span>Hauptarbeitsaufgaben</span><b>'+fmtHM(s.v)+' h · CHF '+chf(sc.v)+'</b><span>Zusätzliche Arbeiten</span><b>'+fmtHM(s.n)+' h · CHF '+chf(sc.n)+'</b><span>Gesamt</span><b>'+fmtHM(s.t)+' h · CHF '+chf(sc.t)+'</b></div>'+
     '<div class="actions" style="margin-top:8px"><button class="btn" data-act="asec" data-v="arbeit">Zum Aufwand</button></div></div>';
 }
 /* Anzeige im Reiter: kein Ansatz, keine Art (der Block sagt es schon); nur Rundung, wenn sie die Stunden verändert */
@@ -94,7 +94,7 @@ function arbRowM(a,x){
   var det=[eR?egBez(eR):'',dtDe(dt),zr,arbVerr(min)].filter(Boolean).join(' · ');
   return '<div class="arb-row"><div class="arb-t"><b>'+esc(arbTitelM(x))+'</b><small>'+esc(det)+'</small>'+(bet==null&&min>0?'<span class="arb-warn">Stundenansatz fehlt</span>':'')+'</div>'+
     '<div class="arb-m"><b>'+fmtHM(min)+' h</b>'+(bet!=null?'<small>CHF '+chf(bet)+'</small>':'')+'</div>'+
-    '<div class="arb-ctl"><button class="btn sm" data-act="arb-art-m" data-aid="'+esc(a.id)+'" data-id="'+esc(x.id)+'">'+(vor?'Zu Nacharbeit verschieben':'Zu Vorarbeit verschieben')+'</button><button class="btn sm danger" data-act="arb-del" data-aid="'+esc(a.id)+'" data-id="'+esc(x.id)+'">Löschen</button></div></div>';
+    '<div class="arb-ctl"><button class="btn sm danger" data-act="arb-del" data-aid="'+esc(a.id)+'" data-id="'+esc(x.id)+'">Löschen</button></div></div>';
 }
 function arbBetrag(a,key){var z=arbeitZeilen(a).filter(function(x){return x.key===key})[0];return z?rowAmt(z):null}
 /* Franken-Summen der Arbeitszeit: gleiche Zeilen wie in der Rechnung */
@@ -115,38 +115,38 @@ function arbeitFormHTML(a){
         det=[dtDe(egDatum(e)),egZeitraum(e)||'',(e.status==='erledigt'?'abgeschlossen':''),(laeuft(e)?'Uhr läuft':''),(mins>0?arbVerr(mins):'')].filter(Boolean).join(' · ');
     return '<div class="arb-row"><div class="arb-t"><b>'+esc(egTitelTxt(e))+'</b><small>'+esc(egBez(e))+' · '+esc(det)+'</small>'+(mins>0&&bet==null?'<span class="arb-warn">Stundenansatz fehlt</span>':'')+'</div>'+
       '<div class="arb-m"><b>'+fmtHM(mins)+' h</b>'+(mins>0&&bet!=null?'<small>CHF '+chf(bet)+'</small>':'')+'</div>'+
-      '<div class="arb-ctl"><button class="btn sm" data-act="sg-abr" data-eid="'+esc(e.id)+'">'+(e.type==='WR'?'Ansatz und Kosten':'Ansatz, Anfahrt, Kosten')+'</button><button class="btn sm" data-act="arb-art" data-eid="'+esc(e.id)+'" data-v="'+(vor?'nachtraeglich':'vorgaengig')+'">'+(vor?'Zu Nacharbeit verschieben':'Zu Vorarbeit verschieben')+'</button></div>'+
+      '<div class="arb-ctl"><button class="btn sm" data-act="sg-abr" data-eid="'+esc(e.id)+'">'+(e.type==='WR'?'Ansatz und Kosten':'Ansatz, Anfahrt, Kosten')+'</button></div>'+
       '<div class="arb-extra">'+kostenAlleHTML(e)+
       '<div class="arb-notiz"><input id="arbN-'+esc(e.id)+'" placeholder="Was wurde gemacht? (optional)" aria-label="Was wurde gemacht?"><button class="btn" data-act="arb-notiz-add" data-eid="'+esc(e.id)+'">Speichern</button></div></div></div>';
   };
   var sect=function(art,titel,hint){
     var list=es.filter(function(e){return egArt(e)===art}),
-        entL=ent.filter(function(x){return (x.art||'nachtraeglich')===art}).sort(function(x,y){return String(x.datum||'').localeCompare(String(y.datum||''))||String(x.von||'').localeCompare(String(y.von||''))});
-    return '<section class="arb-blk '+(art==='vorgaengig'?'v':'n')+'" aria-label="'+titel+'"><h3>'+titel+'</h3><p class="arb-hint">'+hint+'</p>'+
-      (list.length||entL.length?list.map(rowE).join('')+entL.map(function(x){return arbRowM(a,x)}).join(''):'<p class="arb-leer">Noch keine '+titel+' erfasst.</p>')+
-      '<div class="arb-foot"><button class="btn sm" data-act="arb-add" data-aid="'+esc(a.id)+'" data-art="'+art+'">'+I.plus+titel+' erfassen</button></div></section>';
+        entL=ent.filter(function(){return art==='nachtraeglich'}).sort(function(x,y){return String(x.datum||'').localeCompare(String(y.datum||''))||String(x.von||'').localeCompare(String(y.von||''))});
+    return '<section class="arb-blk '+(art==='vorgaengig'?'v':'n')+'" aria-label="'+titel+'"><h3>'+titel+'</h3>'+
+      (list.length||entL.length?list.map(rowE).join('')+entL.map(function(x){return arbRowM(a,x)}).join(''):'<p class="arb-leer">'+(art==='vorgaengig'?'Noch kein Servicegang mit Arbeitszeit.':'Noch nichts erfasst.')+'</p>')+
+      (art==='vorgaengig'?'':'<div class="arb-foot"><button class="btn sm" data-act="arb-add" data-aid="'+esc(a.id)+'" data-art="'+art+'">'+I.plus+'Zusätzliche Arbeit erfassen</button></div>')+'<p class="arb-hint">'+hint+'</p></section>';
   };
   return '<div class="card arbform"><h2>Aufwand</h2>'+
-    '<p class="arb-intro">Zeit aus den Servicegängen und von Hand. Jede Minute zählt nur einmal.'+qh('Die Zeit aus dem Servicegang erscheint hier automatisch. Mit «Verschieben» ordnest du sie der Vor- oder Nacharbeit zu. Stundenansatz, Anfahrt und Materialpreise setzt du pro Servicegang mit «Ansatz, Anfahrt, Kosten».')+'</p>'+
+    '<p class="arb-intro">Zeit aus den Servicegängen und von Hand. Jede Minute zählt nur einmal.'+qh('Die Zeit aus dem Servicegang erscheint hier automatisch. Stundenansatz, Anfahrt und Materialpreise setzt du pro Servicegang mit «Ansatz, Anfahrt, Kosten».')+'</p>'+
     (gratis?'<div class="note gold" style="margin:0 0 14px">Garantie oder Kulanz: keine Kosten für den Kunden. Die Zeit wird erfasst, berechnet wird 0 CHF.</div>':'')+
     '<div class="arb-sum" role="group" aria-label="Summen">'+
-      '<div class="v"><small>Vorarbeit</small><b>'+fmtHM(s.v)+' h</b><em>CHF '+chf(sc.v)+'</em></div>'+
-      '<div class="n"><small>Nacharbeit</small><b>'+fmtHM(s.n)+' h</b><em>CHF '+chf(sc.n)+'</em></div>'+
+      '<div class="v"><small>Hauptarbeitsaufgaben</small><b>'+fmtHM(s.v)+' h</b><em>CHF '+chf(sc.v)+'</em></div>'+
+      '<div class="n"><small>Zusätzliche Arbeiten</small><b>'+fmtHM(s.n)+' h</b><em>CHF '+chf(sc.n)+'</em></div>'+
       '<div class="all"><small>Gesamt</small><b>'+fmtHM(s.t)+' h</b><em>CHF '+chf(sc.t)+'</em></div></div>'+
     (sc.ohne?'<p class="hint warn" style="margin:-8px 0 14px">Positionen ohne Preis: '+sc.ohne+'. Sie zählen noch nicht in die Summe.</p>':'')+
-    sect('vorgaengig','Vorarbeit','Arbeit vorab. Steht in der Rechnung zuerst.')+
-    sect('nachtraeglich','Nacharbeit','Arbeit im Nachgang. Steht in der Rechnung danach.')+
+    sect('vorgaengig','Hauptarbeitsaufgaben','Arbeitszeit aus Servicegang, Werkstatt und Installation. Steht auf der Rechnung zuerst.')+
+    sect('nachtraeglich','Zusätzliche Arbeiten','Von Hand erfasst, z. B. Vorbereitung, Abklärung oder Rückruf. Steht auf der Rechnung danach.')+
     '</div>';
 }
 /* Weitere Arbeit von Hand: vorgängig oder nachträglich, Datum, Zeit von–bis oder Dauer */
 function arbDialog(aid,pre){
   var a=rec(aid);if(!a)return;pre=pre||{};
-  var art=pre.art==='vorgaengig'?'vorgaengig':'nachtraeglich',titel=art==='vorgaengig'?'Vorarbeit':'Nacharbeit';
+  var art='nachtraeglich',titel='Zusätzliche Arbeit';
   var egOpts='<option value="">– kein Servicegang –</option>'+einsaetzeOf(a).map(function(e){return '<option value="'+esc(e.id)+'"'+(pre.eg===e.id?' selected':'')+'>'+egBez(e)+' · '+esc(dtDe(egDatum(e)))+'</option>'}).join('');
   openDialog('<h2>'+titel+' erfassen</h2>'+
     '<p class="hint" style="margin:0 0 10px">Von–bis eintippen oder einfach die Dauer, z. B. 1:30.'+qh('Zeit von–bis oder die Dauer direkt. Dauer: 45 (Minuten), 1:30 (Stunden:Minuten) oder 1,5 (Stunden).')+'</p>'+
     '<input type="hidden" id="arbArt" value="'+art+'">'+
-    '<div class="fld"><label class="lab" for="arbTxt">Was wurde gemacht?</label><input id="arbTxt" value="'+esc(pre.t||'')+'" placeholder="z. B. Nachbearbeitung, Firmware, Rückruf"></div>'+
+    '<div class="fld"><label class="lab" for="arbTxt">Was wurde gemacht?</label><input id="arbTxt" value="'+esc(pre.t||'')+'" placeholder="z. B. Vorbereitung, Abklärung, Rückruf"></div>'+
     '<div class="grid"><div class="fld"><label class="lab" for="arbDat">Datum</label><input id="arbDat" type="date" value="'+esc(pre.datum||todayISO())+'"></div>'+
     '<div class="fld"><label class="lab" for="arbVon">von</label><input id="arbVon" type="time" value="'+esc(pre.von||'')+'"></div>'+
     '<div class="fld"><label class="lab" for="arbBis">bis</label><input id="arbBis" type="time" value="'+esc(pre.bis||'')+'"></div></div>'+
