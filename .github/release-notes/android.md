@@ -1,3 +1,8 @@
+## Neu in 2.42.1: Der Knopf zum schnellen Entsperren ist immer zu sehen
+- **Android:** Beim Öffnen und nach dem Sperren ging am Handy die Tastatur auf und verdeckte den Knopf «Mit Fingerabdruck entsperren». Jetzt bleibt sie zu, bis man ins Passwortfeld tippt.
+- Ausprobiert in einem nachgebauten Handy mit Android 14: Bildschirmsperre, Fingerabdruck, Teilen aus anderen Apps, Kurzwege, automatisches Backup und eine zweite Firma mit eigenem Schlüssel.
+- Sonst wie 2.42.0 (darunter). Einfach darüber installieren, die Daten bleiben.
+
 ## Neu in 2.42.0: Für jeden Beruf, mit Ausgaben und Gewinn, und mehrere Firmen in einer App
 Diese Version enthält auch alles aus 2.41.1 (siehe unten). Die Rückmeldungen vom 30. Dezember sind eingebaut, dazu drei grosse Teile: der Servicegang nach Branche, das Geld auch auf der Ausgabenseite und mehrere Firmen auf einem Gerät.
 - **Das braucht die Firma:** Unter Einstellungen wählt der Admin zuoberst die Branche (64 Berufe, mehrere möglich) und kreuzt an, was die Firma braucht: Wartungsverträge, Werkstatt, Verkauf im Laden, Spesen, Newsletter und mehr. Ausgeschaltetes verschwindet aus den Menüs, gelöscht wird nichts.

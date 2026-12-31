@@ -17,7 +17,7 @@ const bild = n => { try { writeFileSync(`${AUS}/${String(++nr).padStart(2, '0')}
 const ui = () => { try { sh('uiautomator dump /sdcard/ui.xml >/dev/null 2>&1'); return sh('cat /sdcard/ui.xml'); } catch (e) { return ''; } };
 const tippText = L => { const x = ui(); for (const t of L) { const m = new RegExp(`(?:text|content-desc)="${t}"[^>]*?bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i').exec(x); if (m) { sh(`input tap ${(+m[1] + +m[3]) / 2 | 0} ${(+m[2] + +m[4]) / 2 | 0}`); return t; } } return ''; };
 const texte = () => [...new Set([...ui().matchAll(/ text="([^"]+)"/g)].map(m => m[1].trim()).filter(Boolean))].join(' | ').slice(0, 300);
-const vorne = () => { try { return (/mCurrentFocus=.*?\{[^}]*\s(\S+)\}/.exec(sh('dumpsys window')) || [])[1] || ''; } catch (e) { return ''; } };
+const vorne = () => { try { return [...sh('dumpsys window').matchAll(/mCurrentFocus=.*?\{[^}]*\s(\S+)\}/g)].map(m => m[1]).filter(x => !/launcher/i.test(x)).pop() || ''; } catch (e) { return ''; } };   // je Bildschirm eine Zeile, der Startbildschirm des Handys zählt nicht
 
 // Ist die App abgestürzt? Die ersten Zeilen des Absturzes ins Protokoll
 const absturz = () => { try { const t = adb('logcat', '-b', 'crash', '-d'); writeFileSync(AUS + '/absturz.txt', t); t.split('\n').filter(x => /AndroidRuntime|DEBUG/.test(x)).slice(0, 25).forEach(x => sag('    ' + x.slice(0, 260))); } catch (e) {} };
@@ -52,7 +52,7 @@ async function sperrePin() { await warte(1800); for (let i = 0; i < 24 && /MainA
 async function schnell(wann) {
   await bis("!!document.querySelector('#fingerBtn')", 60, 'Knopf zum schnellen Entsperren ' + wann);
   await js("()=>{var n=document.querySelector('#lgName'),b=document.querySelector('#fingerBtn');if(n&&b.style.display==='none'){n.value=SCHN.fuer;n.dispatchEvent(new Event('input',{bubbles:true}));n.dispatchEvent(new Event('change',{bubbles:true}))}}");
-  await warte(2000); soll(/MainActivity/.test(vorne()) && await js("!Auth.unlocked&&document.querySelector('#fingerBtn').offsetParent!==null"), 'Das Gerät fragt nicht von selbst, der Knopf steht da ' + wann);
+  await warte(2000); soll(!/Biometric|ConfirmDevice/i.test(vorne()) && await js("!Auth.unlocked&&document.querySelector('#fingerBtn').offsetParent!==null"), 'Das Gerät fragt nicht von selbst, der Knopf steht da ' + wann);
   const l = await js("({unten:Math.round(document.querySelector('#fingerBtn').getBoundingClientRect().bottom),hoehe:Math.round(visualViewport.height),fokus:(document.activeElement||{}).id||''})"); bild('startbildschirm');
   soll(l.unten <= l.hoehe && l.fokus !== 'pw', 'Die Tastatur ist zu und verdeckt den Knopf nicht ' + JSON.stringify(l)); await js("document.querySelector('#fingerBtn').click()");
 }

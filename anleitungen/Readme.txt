@@ -1,4 +1,4 @@
-DAVID’S APP 2.42.0 – LIES MICH ZUERST
+DAVID’S APP 2.42.1 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -24,6 +24,12 @@ Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.42.1: KNOPF ZUM SCHNELLEN ENTSPERREN IMMER ZU SEHEN
+- Android: Beim Oeffnen verdeckte die Tastatur den Knopf "Mit
+  Fingerabdruck entsperren". Jetzt bleibt sie zu, bis man ins
+  Passwortfeld tippt.
+- Sonst wie 2.42.0.
 
 NEU IN 2.42.0: FUER JEDEN BERUF, AUSGABEN UND GEWINN, MEHRERE FIRMEN
 - Branche waehlen (64 Berufe): Der Servicegang fragt nach dem
