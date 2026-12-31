@@ -200,7 +200,11 @@ async function main() {
   });
   await abschnitt('Drehen und Zurück-Taste', async () => {
     await zu(); if (!(await js('Auth.unlocked'))) await entsperren(); await js("()=>{S.stack=[];navTo('dash');openDialog('<h2>Probe</h2><textarea id=\"prTxt\"></textarea><div class=\"foot\"><button class=\"btn\" data-act=\"dlg-close\">Zu</button></div>')}"); await setz('#prTxt', 'halb getippt');
-    sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 1'); await warte(2500); await bis('innerWidth>innerHeight', 20).catch(() => 0); soll(await js("innerWidth>innerHeight&&!!document.querySelector('#prTxt')&&document.querySelector('#prTxt').value==='halb getippt'"), 'Quer gedreht: Fenster und Text sind noch da'); bild('quer');
+    sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 1'); await warte(2500); await bis('innerWidth>innerHeight', 20).catch(() => 0); soll(await js("innerWidth>innerHeight&&!!document.querySelector('#prTxt')&&document.querySelector('#prTxt').value==='halb getippt'"), 'Quer gedreht: Fenster und Text sind noch da');
+    // Mit offener Tastatur gedreht: Das Feld muss danach wieder zu sehen sein (die Tastatur meldet ihre neue Höhe manchmal erst nach einigen Sekunden)
+    const FREI = "(()=>{const e=document.querySelector('#prTxt'),r=e.getBoundingClientRect(),v=visualViewport;return {feld:[Math.round(r.top),Math.round(r.bottom)],innen:innerHeight,sicht:Math.round(v.height),da:r.top>=-2&&r.bottom<=v.height+2}})()", tast = () => /mInputShown=true/.test(sh('dumpsys input_method'));
+    for (let i = 0; i < 8; i++) { const l = await js(FREI); sag('    nach ' + (2.5 + i * 1.5) + ' s: ' + JSON.stringify(l) + ' · Tastatur ' + (tast() ? 'offen' : 'zu')); if (i === 0) bild('quer'); if (l.da && l.innen < 300) break; await warte(1500); }
+    bild('quer_danach');
     sh('settings put system user_rotation 0'); await warte(2000); soll(await js("innerWidth<innerHeight&&(document.querySelector('#prTxt')||{}).value==='halb getippt'"), 'Zurück gedreht: Text ist noch da');
     // Die erste «Zurück»-Taste schliesst je nach Gerät nur die Tastatur, und auf einem langsamen Emulator kommt eine Taste auch einmal zu spät an (Lauf 52197997310).
     // Solange das Fenster offen ist, schliesst «Zurück» nie die App: darum bis zu viermal, aber nur solange das Fenster noch da ist.

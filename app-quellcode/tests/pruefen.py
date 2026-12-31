@@ -2,6 +2,7 @@
 # Prüft die fertige App in einem unsichtbaren Chrome, so wie ein Mensch sie bedient:
 #   python3 app-quellcode/tests/pruefen.py [App-Datei]        alles prüfen
 #   python3 app-quellcode/tests/pruefen.py --nur backup       nur eine Prüfung
+#   python3 app-quellcode/tests/pruefen.py --teil 1/3         jeder dritte Bereich (drei Teile nebeneinander brauchen einen Drittel der Zeit)
 #   PRUEF_TAG=2027-01-02 python3 app-quellcode/tests/pruefen.py   alles so prüfen, als wäre es ein anderer Tag (Jahreswechsel, Quartalsende, Schalttag)
 #   PRUEF_ZONE=Asia/Tokyo python3 app-quellcode/tests/pruefen.py    alles in einer anderen Zeitzone prüfen
 # Braucht: pip install playwright und Google Chrome (oder «playwright install chromium»).
@@ -12,7 +13,9 @@ from playwright.async_api import async_playwright
 HIER = os.path.dirname(os.path.abspath(__file__))
 ARG = [a for a in sys.argv[1:] if not a.startswith('--')]
 NUR = sys.argv[sys.argv.index('--nur') + 1] if '--nur' in sys.argv else None
+TEIL = [int(x) for x in sys.argv[sys.argv.index('--teil') + 1].split('/')] if '--teil' in sys.argv else None   # --teil 2/3: jeder dritte Bereich, damit drei Teile nebeneinander laufen können
 if NUR in ARG: ARG.remove(NUR)
+if TEIL: ARG.remove('%d/%d' % tuple(TEIL))
 APP = os.path.abspath(ARG[0] if ARG else os.path.join(HIER, '..', 'www', 'index.html'))
 BILDER = os.path.join(HIER, 'fehlerbilder')
 BROWSER = os.environ.get('BROWSER', '')      # webkit: in der Technik von Safari prüfen (playwright install webkit)
@@ -3069,7 +3072,7 @@ async def passt(neu):
 ALT_MESS = r"""async([seiten,merk])=>{/* Lage aller sichtbaren Teile auf jeder Seite; beim zweiten Mal: Was steht anderswo? */
  var w=ms=>new Promise(r=>setTimeout(r,ms)),P=eval(seiten)(recs('kunde')[0].id,recs('auftrag')[0].id),o={n:0,t:0,F:{}},M=window.__LAGE=window.__LAGE||{},l=document.documentElement.lang;
  var mess=()=>[].map.call(document.querySelectorAll('body *'),e=>{if(/^(SCRIPT|STYLE)$/.test(e.tagName))return 0;var r=e.getBoundingClientRect();return r.width<1||r.height<1?0:[e.tagName.toLowerCase()+'.'+(typeof e.className==='string'?e.className:'').slice(0,34),r.left,r.top,r.width,r.height]}).filter(Boolean);
- for(var p of P.concat([['sperre',()=>lockApp('')]])){try{closeDialog()}catch(e){}p[1]();await w(p[0]==='sperre'?900:60);var L=mess(),k=l+'/'+p[0];o.n++;o.t+=L.length;if(merk){M[k]=L;continue}
+ for(var p of P.concat([['sperre',()=>lockApp('')]])){try{closeDialog()}catch(e){}p[1]();await w(p[0]==='sperre'?900:60);/* Die Karte auf der Anmeldeseite rechnet ihre Lage aus ihrer Höhe; auf einem langsamen Gerät kommen die übersetzten Regeln erst danach */if(p[0]==='sperre'){if(ALT.an)altHat();wandPlatz();await w(60)}var L=mess(),k=l+'/'+p[0];o.n++;o.t+=L.length;if(merk){M[k]=L;continue}
    var A=M[k]||[],D=[];if(A.length!==L.length)D.push(A.length+' statt '+L.length+' Teile');else L.forEach((x,i)=>{if(x[0]!==A[i][0]||[1,2,3,4].some(j=>Math.abs(x[j]-A[i][j])>1.5))D.push(x[0]+' '+x.slice(1).map(Math.round)+' statt '+A[i].slice(1).map(Math.round))});if(D.length)o.F[k]=[D.length].concat(D.slice(0,3))}
  return o}"""
 async def altes_android(neu):
@@ -3095,9 +3098,9 @@ async def altes_android(neu):
 
 PRUEFUNGEN = [namen, rechnung, briefe, mahnungen, doppelt, allein, intern, senden, erinnerungen, laden, zeit, buchhaltung, texterkennung, entsperren, belege, kurzrapport, einfacher, backup, mehrere_geraete, viel_auf_einmal, zusammenfuehren, kunde_loeschen, geld_abschluss, ausland, landesart, haerte, sicher_speichern, zweite_kopie, rechnung_folgt, nacht_und_monat, eigene_codes, neustart, altes_safari, alte_daten, einstellungen, andere_geraete, tempo, sprachen, betraege, fremde_namen, mwst_datei, boese_eingaben, alltag, zweite_rechnung, eine_wahrheit, umzug, konstellationen, lieferung, zeitkonto, verkaeufe, rundung, lieferanten, kontrolle, abgleichfenster, zeitkorrektur, spesen_monat, produkteliste, kleines2411, ausgaben, personal, mehrere_firmen, auswahl, fensterlage, kontakte_neu, branchen, branchenweg, aufwand_gruppen, wegweiser, einrichten, schalter, uhr, nummern, tresor, buchwechsel, dinar, startbild, hintergrund, schnittstellen, wischen, knopflisten, bildmodus, wege, ansichtalt, textmaske, farbwahl, passt, altes_android]
 async def main():
-    schlecht, t0 = [], time.time(); shutil.rmtree(BILDER, ignore_errors=True); print('Geprüft wird', APP, '\n')
+    schlecht, t0 = [], time.time(); TEIL is None and shutil.rmtree(BILDER, ignore_errors=True); print('Geprüft wird', APP, '\n')
     async with async_playwright() as p:
-        for f in PRUEFUNGEN:
+        for f in (PRUEFUNGEN[TEIL[0] - 1::TEIL[1]] if TEIL else PRUEFUNGEN):
             if NUR and f.__name__ != NUR: continue
             for versuch in ((1,) if os.environ.get('EINMAL') else (1, 2)):   # ein zweiter Versuch, falls der Rechner gerade langsam war (EINMAL=1: für die Gegenprobe)
                 print('■ %s%s' % (f.__doc__, '' if versuch == 1 else ' (zweiter Versuch)'), flush=True); geraete, basis = [], tempfile.mkdtemp(prefix='pruefung_'); t = time.time()

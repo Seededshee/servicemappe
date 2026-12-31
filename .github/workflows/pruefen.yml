@@ -77,7 +77,11 @@ jobs:
         env:
           EINE: ${{ inputs.nur }}
         run: |
-          "$RUNNER_TEMP/pruefung/bin/python" app-quellcode/tests/pruefen.py ${EINE:+--nur "$EINE"}
+          P="$RUNNER_TEMP/pruefung/bin/python"; T=app-quellcode/tests/pruefen.py
+          if [ -n "$EINE" ]; then "$P" $T --nur "$EINE"; exit; fi
+          # Drei Teile nebeneinander: rund 10 statt 26 Minuten
+          for t in 1 2 3; do "$P" $T --teil $t/3 > "$RUNNER_TEMP/teil$t.txt" 2>&1 & p[$t]=$!; done
+          schlecht=0; for t in 1 2 3; do wait ${p[$t]} || schlecht=1; echo "===== Teil $t von 3"; cat "$RUNNER_TEMP/teil$t.txt"; done; exit $schlecht
 
       - name: Bilder zu Fehlern ablegen
         if: failure()
