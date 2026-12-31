@@ -187,7 +187,7 @@ async function renderLock(){
   }
   $('#app').innerHTML=lockShell(h);
   bindUpdFiles();
-  var f=$('#lgName');if(f&&f.type!=='hidden'&&!f.value)f.focus();else{var g=$('#pw');if(g)g.focus()}
+  var f=$('#lgName');if(f&&f.type!=='hidden'&&!f.value)f.focus();else{var g=$('#pw');if(g&&!(typeof SCHN!=='undefined'&&SCHN.ohne))g.focus()}
 }
 function lockBusy(on,label){var b=$('#lockBtn');if(!b)return;if(on){if(!b.dataset.label)b.dataset.label=b.textContent;b.textContent=label;b.disabled=true}else{b.textContent=b.dataset.label||b.textContent;b.disabled=false}}
 function lockFail(t){var err=$('#lockErr');if(err)err.textContent=t;lockBusy(false);var p=$('#pw');if(p)p.select()}

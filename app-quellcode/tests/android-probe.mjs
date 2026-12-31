@@ -48,6 +48,15 @@ const zu = () => js("()=>{if(document.querySelector('#scrim'))closeDialog()}");
 // Die Abfrage des Systems kommt im Emulator manchmal erst nach einigen Sekunden
 async function sperrePin() { await warte(1800); for (let i = 0; i < 24 && /MainActivity/.test(vorne()); i++) await warte(500); await warte(700); bild('systemabfrage'); sag('  Vorne: ' + vorne()); sh(`input text ${PIN}`); await warte(400); sh('input keyevent 66'); await warte(1500); }
 
+// Seit 2.41.1 fragt das Gerät nicht mehr von selbst: Zuerst steht der Startbildschirm da, der Knopf nur bei der Person, die es eingerichtet hat
+async function schnell(wann) {
+  await bis("!!document.querySelector('#fingerBtn')", 60, 'Knopf zum schnellen Entsperren ' + wann);
+  await js("()=>{var n=document.querySelector('#lgName'),b=document.querySelector('#fingerBtn');if(n&&b.style.display==='none'){n.value=SCHN.fuer;n.dispatchEvent(new Event('input',{bubbles:true}));n.dispatchEvent(new Event('change',{bubbles:true}))}}");
+  await warte(2000); soll(/MainActivity/.test(vorne()) && await js("!Auth.unlocked&&document.querySelector('#fingerBtn').offsetParent!==null"), 'Das Gerät fragt nicht von selbst, der Knopf steht da ' + wann);
+  const l = await js("({unten:Math.round(document.querySelector('#fingerBtn').getBoundingClientRect().bottom),hoehe:Math.round(visualViewport.height),fokus:(document.activeElement||{}).id||''})"); bild('startbildschirm');
+  soll(l.unten <= l.hoehe && l.fokus !== 'pw', 'Die Tastatur ist zu und verdeckt den Knopf nicht ' + JSON.stringify(l)); await js("document.querySelector('#fingerBtn').click()");
+}
+
 const TEIL = process.env.TEIL && process.env.TEIL !== 'alles' ? process.env.TEIL.split(',') : null;
 async function abschnitt(name, f) { if (TEIL && name !== 'Erster Start' && !TEIL.some(t => name.toLowerCase().includes(t.toLowerCase()))) return; sag('■ ' + name); try { await f(); } catch (e) { schlecht++; sag('  ✗ ' + String(e && e.message || e).split('\n')[0].slice(0, 400)); bild('fehler'); } }
 
@@ -88,13 +97,13 @@ async function main() {
   await abschnitt('Entsperren mit der Bildschirmsperre', async () => {
     sh('locksettings set-pin ' + PIN); await warte(1500); const st = await js("async()=>{SCHN.stand=null;var s=await schnStand();S.stack=[];navTo('einst');return s}"); sag('  Stand: ' + JSON.stringify(st)); if (API < 30) { soll(st.geht === false, 'Vor Android 11 braucht es einen Fingerabdruck, die Bildschirmsperre allein genügt nicht'); return; } if (!soll(st.geht === true, 'Die App erkennt die Bildschirmsperre')) return;
     await warte(500); await klick('[data-act="finger-schalter"]'); await sperrePin(); await bis('SCHN.hat.finger===true', 40, 'eingeschaltet'); soll(true, 'Eingeschaltet, einmal bestätigt'); bild('einstellungen');
-    await js("()=>{S.stack=[];navTo('kunden')}"); await js("lockApp('Automatisch gesperrt')"); await sperrePin(); await bis('Auth.unlocked', 60, 'entsperrt'); await warte(1500); soll(await js("S.tab==='kunden'"), 'Entsperrt und wieder am gleichen Ort'); bild('entsperrt');
-    await js("lockApp('Automatisch gesperrt')"); await warte(2500); sh('input keyevent 4'); await warte(2000); soll(await js("!Auth.unlocked&&!!document.querySelector('#fingerBtn')&&!!document.querySelector('#pw')"), 'Abgebrochen: Passwort und Knopf sind da'); bild('abgebrochen');
+    await js("()=>{S.stack=[];navTo('kunden')}"); await js("lockApp('Automatisch gesperrt')"); await schnell('(nach dem Sperren)'); await sperrePin(); await bis('Auth.unlocked', 60, 'entsperrt'); await warte(1500); soll(await js("S.tab==='kunden'"), 'Entsperrt und wieder am gleichen Ort'); bild('entsperrt');
+    await js("lockApp('Automatisch gesperrt')"); await schnell('(zum Abbrechen)'); await warte(2500); sh('input keyevent 4'); await warte(2000); soll(await js("!Auth.unlocked&&!!document.querySelector('#fingerBtn')&&!!document.querySelector('#pw')"), 'Abgebrochen: Passwort und Knopf sind da'); bild('abgebrochen');
     await js("document.querySelector('#fingerBtn').click()"); await sperrePin(); await bis('Auth.unlocked', 60, 'zweiter Versuch'); soll(true, 'Zweiter Versuch über den Knopf');
   });
 
   if (API >= 30) await abschnitt('Nach einem Neustart der App', async () => {
-    await js("async()=>{await Local.flushAll()}"); await warte(1000); sh('am force-stop ' + PKG); await warte(1500); sh(`am start -n ${AKT}`); await seite(); await bis("typeof Auth!=='undefined'&&!!document.querySelector('#fingerBtn')", 120, 'Anmeldeseite'); await sperrePin(); await bis('Auth.unlocked', 60, 'entsperrt'); soll(await js("isAdmin()&&!!ASig.priv"), 'Ohne Passwort entsperrt, mit allen Rechten des Admins');
+    await js("async()=>{await Local.flushAll()}"); await warte(1000); sh('am force-stop ' + PKG); await warte(1500); sh(`am start -n ${AKT}`); await seite(); await bis("typeof Auth!=='undefined'&&!!document.querySelector('#fingerBtn')", 120, 'Anmeldeseite'); await schnell('(nach dem Neustart)'); await sperrePin(); await bis('Auth.unlocked', 60, 'entsperrt'); soll(await js("isAdmin()&&!!ASig.priv"), 'Ohne Passwort entsperrt, mit allen Rechten des Admins');
   });
 
   await abschnitt('Fingerabdruck', async () => {
@@ -110,12 +119,12 @@ async function main() {
     await js("async()=>{SCHN.stand=null;await schnStand();S.stack=[];navTo('einst')}"); await warte(500); await auf('[data-act="finger-schalter"]'); await warte(600); soll(/Fingerabdruck/.test(await text()), 'Die Einstellungen nennen jetzt den Fingerabdruck'); bild('einstellungen_finger');
     // Ein neuer Finger macht den Schlüssel ungültig: Die App muss einmal das Passwort verlangen
     await js("lockApp('Automatisch gesperrt')"); await warte(3000); const alt = await js("({knopf:!!document.querySelector('#fingerBtn'),offen:Auth.unlocked})"); sag('  Nach dem neuen Finger: ' + JSON.stringify(alt)); bild('nach_neuem_finger');
-    if (alt.knopf) { try { adb('emu', 'finger', 'touch', '1'); await warte(300); adb('emu', 'finger', 'remove'); } catch (e) {} await warte(2500); }
-    if (!(await js('Auth.unlocked'))) { sh('input keyevent 4'); await warte(800); await setz('#pw', PW); await js("document.querySelector('[data-act=\"unlock\"]').click()"); await bis('Auth.unlocked', 90, 'Passwort'); }
+    if (alt.knopf) { await js("document.querySelector('#fingerBtn').click()"); await warte(1800); try { adb('emu', 'finger', 'touch', '1'); await warte(300); adb('emu', 'finger', 'remove'); } catch (e) {} await warte(2500); }
+    if (!(await js('Auth.unlocked'))) { if (!/MainActivity/.test(vorne())) sh('input keyevent 4'); await warte(800); await setz('#pw', PW); await js("document.querySelector('[data-act=\"unlock\"]').click()"); await bis('Auth.unlocked', 90, 'Passwort'); }
     await js("()=>{S.stack=[];navTo('einst')}"); await warte(700); if (!(await js('SCHN.hat.finger'))) { await klick('[data-act="finger-schalter"]'); await warte(1800); bild('finger_abfrage'); adb('emu', 'finger', 'touch', '1'); await warte(300); adb('emu', 'finger', 'remove'); await bis('SCHN.hat.finger===true', 30, 'mit Finger eingeschaltet'); }
-    await js("lockApp('Automatisch gesperrt')"); await warte(2200); bild('finger_entsperren'); adb('emu', 'finger', 'touch', '1'); await warte(300); adb('emu', 'finger', 'remove'); await bis('Auth.unlocked', 40, 'mit dem Finger entsperrt'); soll(true, 'Mit dem Fingerabdruck entsperrt');
+    await js("lockApp('Automatisch gesperrt')"); await schnell('(mit dem Finger)'); await warte(1800); bild('finger_entsperren'); adb('emu', 'finger', 'touch', '1'); await warte(300); adb('emu', 'finger', 'remove'); await bis('Auth.unlocked', 40, 'mit dem Finger entsperrt'); soll(true, 'Mit dem Fingerabdruck entsperrt');
     if (API < 30) {
-      await js("async()=>{await Local.flushAll()}"); await warte(1000); sh('am force-stop ' + PKG); await warte(1500); sh(`am start -n ${AKT}`); await seite(); await bis("typeof Auth!=='undefined'&&!!document.querySelector('#fingerBtn')", 120, 'Anmeldeseite'); await warte(2500);
+      await js("async()=>{await Local.flushAll()}"); await warte(1000); sh('am force-stop ' + PKG); await warte(1500); sh(`am start -n ${AKT}`); await seite(); await bis("typeof Auth!=='undefined'&&!!document.querySelector('#fingerBtn')", 120, 'Anmeldeseite'); await schnell('(nach dem Neustart)'); await warte(1800);
       adb('emu', 'finger', 'touch', '1'); await warte(300); adb('emu', 'finger', 'remove'); await bis('Auth.unlocked', 60, 'nach dem Neustart entsperrt'); soll(await js('isAdmin()&&!!ASig.priv'), 'Nach einem Neustart der App ohne Passwort entsperrt, mit allen Rechten des Admins');
     }
   });
@@ -149,6 +158,22 @@ async function main() {
     await Local.q; return Local.offen.size; };
   const entsperren = async () => { await bis("typeof Auth!=='undefined'&&!!document.querySelector('#pw')", 180, 'Anmeldeseite'); await warte(2500); if (await js("!!document.querySelector('#fingerBtn')")) { sh('input keyevent 4'); await warte(1200); } await setz('#pw', PW); await js("document.querySelector('[data-act=\"unlock\"]').click()"); await bis('Auth.unlocked', 120, 'Passwort'); };
   const neuStart = async () => { sh('am force-stop ' + PKG); await warte(1500); sh(`am start -n ${AKT}`); await seite(); };
+  // Jede Firma hat im Schlüsselspeicher von Android ihren eigenen Eintrag
+  if (API >= 30) await abschnitt('Zweite Firma mit eigenem Schlüssel', async () => {
+    const finger = /"count":\s*[1-9]|enrolled|count=[1-9]/.test(sh('dumpsys fingerprint')), ja = async () => { if (!finger) return sperrePin(); await warte(1800); adb('emu', 'finger', 'touch', '1'); await warte(300); adb('emu', 'finger', 'remove'); };
+    const stand = () => js("({f:FIRMA.n,k:recs('kunde').length,a:recs('auftrag').length,n:settings().firma||''})"); await zu(); const eins = await stand();
+    await js("()=>{S.stack=[];navTo('einst')}"); await warte(600); await klick('[data-act="fi-neu"]'); await bis("!!document.querySelector('#fiN')", 20); await setz('#fiN', 'Zweite Probe'); await klick('[data-act="fi-neu-ok"]'); await warte(5000);
+    await bis("typeof FIRMA!=='undefined'&&FIRMA.n===2&&!!document.querySelector('[data-act=\"oeff-neu-team\"]')", 120, 'Startseite der zweiten Firma'); bild('zweite_firma');
+    await klick('[data-act="oeff-neu-team"]'); await bis("!!document.querySelector('#mkVor')"); for (const [s, w] of [['#mkVor', 'Beat'], ['#mkNach', 'Probe'], ['#mkPw', PW], ['#mkPw2', PW]]) await setz(s, w);
+    await klick('[data-act="mk-ok2"]'); await bis("!!document.querySelector('#rcOk')", 180); await klick('#rcOk'); await bis('Auth.unlocked', 60); await warte(4000); await zu(); const zwei = await stand(); soll(zwei.f === 2 && zwei.k === 0 && zwei.a === 0, 'Die zweite Firma ist leer ' + JSON.stringify([eins, zwei]));
+    await js("async()=>{SCHN.stand=null;await schnStand();S.stack=[];navTo('einst')}"); await warte(600); await klick('[data-act="finger-schalter"]'); await ja(); await bis('SCHN.hat.finger===true', 40, 'in der zweiten Firma eingeschaltet');
+    await js("lockApp('Automatisch gesperrt')"); await schnell('(zweite Firma)'); await ja(); await bis('Auth.unlocked', 60, 'zweite Firma entsperrt'); soll(await js('FIRMA.n===2'), 'Zweite Firma: mit eigenem Schlüssel entsperrt');
+    await js("()=>{firmaOeffnen(1)}"); await warte(5000); await bis("typeof FIRMA!=='undefined'&&FIRMA.n===1&&!!document.querySelector('#fingerBtn')", 120, 'Startseite der ersten Firma'); await schnell('(zurück in der ersten Firma)'); await ja(); await bis('Auth.unlocked', 60, 'erste Firma entsperrt'); await warte(1500);
+    const danach = await stand(); soll(JSON.stringify(danach) === JSON.stringify(eins), 'Erste Firma: Schlüssel gilt noch, Daten unverändert ' + JSON.stringify([eins, danach]));
+    await js("()=>{S.stack=[];navTo('einst')}"); await warte(600); await klick('[data-act="fi-wahl"]'); await klick('[data-act="fi-weg"]'); await bis("!!document.querySelector('#fiW')", 20); await setz('#fiW', 'Zweite Probe'); await klick('[data-act="fi-weg-ok"]'); await bis('fiListe().length<2', 60, 'Firma entfernt'); await warte(1500);
+    await js("lockApp('Automatisch gesperrt')"); await schnell('(nach dem Entfernen der zweiten)'); await ja(); await bis('Auth.unlocked', 60, 'erste Firma nach dem Entfernen der zweiten entsperrt'); await zu(); const am = await stand(); soll(JSON.stringify(am) === JSON.stringify(eins), 'Zweite Firma entfernt: Die erste ist unberührt ' + JSON.stringify(am));
+  });
+
   await abschnitt('Automatisches Backup', async () => {
     await zu(); if (!(await js('Auth.unlocked'))) await entsperren();
     if (API < 30) for (const r of ['READ', 'WRITE']) try { sh(`pm grant ${PKG} android.permission.${r}_EXTERNAL_STORAGE`); } catch (e) {}

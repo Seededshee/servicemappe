@@ -378,7 +378,7 @@ document.addEventListener('input',function(ev){
   try{t.setSelectionRange(p,p)}catch(e){}
 });
 /* Benachrichtigung, wenn sich die Gerätenummer ändert (durch Admin oder Abgleich) */
-function nummerCheck(){
+function nummerCheck(){if(!Auth.unlocked)return;
   try{var _ex=lsGet('servicemappe.devNumExp');if(_ex){lsSet('servicemappe.devNumExp','');toast('Gerätenummer '+_ex+' ist abgelaufen (über '+DEVNUM_TAGE+' Tage kein Abgleich). Unter „Name / Nr. ändern“ eine Nummer neu vergeben.')}}catch(e){}
   var now = (primaryId()===Dev.id()) ? '1' : ((primaryId2()===Dev.id()) ? '2' : '-');
   var was = lsGet('servicemappe.lastNr');

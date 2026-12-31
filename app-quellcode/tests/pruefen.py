@@ -510,7 +510,7 @@ async def entsperren(neu):
     await pin('4711'); await g.warte("Auth.unlocked&&S.view==='auftrag'"); soll(await g.js("S.id") == ort, 'Richtiger PIN: weiter am gleichen Ort'); await g.pg.wait_for_timeout(600); await sperren()
     for i in range(5): await pin('90%02d' % i)
     soll(await g.js("!Auth.unlocked&&!!document.querySelector('#pw')&&!document.querySelector('#pinEin')&&SCHN.mem===null"), 'Nach fünf Fehlern gilt nur noch das Passwort'); await g.anmelden()
-    await g.js("lockApp()"); await g.pg.wait_for_selector('#pw', timeout=30000); soll(await g.js("!document.querySelector('#pinEin')"), '«Jetzt sperren» verlangt das Passwort')
+    await g.js("lockApp()"); await g.pg.wait_for_selector('#pw', timeout=30000); soll(await g.js("!document.querySelector('#pinEin')&&document.activeElement.id==='pw'"), '«Jetzt sperren» verlangt das Passwort, und man kann gleich tippen')
     # 2.41.1: Fingerabdruck oder Bildschirmsperre (Android, hier nachgestellt). Bisher stand der Knopf zuoberst mit «oder mit Passwort», egal welcher Name gewählt war:
     # Wer «Admin» wählte und den Knopf antippte, war als die Person angemeldet, die das schnelle Entsperren eingerichtet hat
     await g.anmelden()
@@ -525,6 +525,9 @@ async def entsperren(neu):
     lage = """()=>{var k=document.querySelector('#fingerBtn'),b=document.querySelector('#lockBtn'),n=document.querySelector('#lgName');
  return {tag:n.tagName,wahl:n.value,sicht:!!(k&&k.offsetParent),unten:!!(k&&b&&(b.compareDocumentPosition(k)&4)),oder:!!document.querySelector('.fingeroder'),haupt:b.classList.contains('primary')&&!k.classList.contains('primary')}}"""
     l1 = await g.js(lage); soll(l1['tag'] == 'SELECT' and l1['wahl'] == f['name'] and l1['sicht'] and l1['unten'] and not l1['oder'] and l1['haupt'], 'Gewählt ist die Person mit dem schnellen Entsperren: Der Knopf steht unten als Möglichkeit, «Anmelden» bleibt der Hauptknopf, kein «oder» %s' % l1)
+    # 2.42.1: Am Handy öffnete der Fokus im Passwortfeld die Tastatur, und die verdeckte den Knopf
+    soll(await g.js("document.activeElement.id!=='pw'"), 'Mit dem Knopf zum schnellen Entsperren bleibt das Passwortfeld ohne Fokus, die Tastatur bleibt zu')
+    await g.js("async()=>{window.LL=lsGet('servicemappe.lastLogin');lsSet('servicemappe.lastLogin','Luca');await renderLock()}"); l3 = await g.js(lage); soll(l3['wahl'] == 'Luca' and not l3['sicht'] and await g.js("document.activeElement.id==='pw'"), 'Vorgewählt ist eine andere Person: kein Knopf, dafür gleich das Passwortfeld %s' % l3); await g.js("async n=>{lsSet('servicemappe.lastLogin',LL||n);await renderLock()}", f['name']); await g.pg.wait_for_selector('#fingerBtn', state='attached', timeout=30000)
     await g.pg.select_option('#lgName', 'Luca'); l2 = await g.js(lage); soll(l2['wahl'] == 'Luca' and not l2['sicht'], 'Andere Person gewählt: kein Knopf zum schnellen Entsperren')
     n0 = await g.js("SCHLOSS.filter(function(m){return m==='holen'}).length"); await g.js("fingerAuf()"); await g.pg.wait_for_timeout(500)
     soll(await g.js("!Auth.unlocked") and await g.js("SCHLOSS.filter(function(m){return m==='holen'}).length") == n0, 'Andere Person gewählt: Auch ein direkter Aufruf fragt nicht nach dem Fingerabdruck und meldet niemanden an')

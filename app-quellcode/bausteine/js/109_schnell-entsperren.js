@@ -87,14 +87,16 @@ async function pinAuf(){var M=SCHN.mem,i=$('#pinEin'),b=$('#lockBtn'),p=i?i.valu
     $('#lockErr').textContent='PIN falsch.';i.value='';i.focus();return}
   var n=M.n,salz=M.salz,u=M.u;SCHN.mem=null;SCHN.pin={u:u,n:n,salz:salz,bits:bits};SCHN.hat.pin=true;if(!(await schnOeffnen(t))){SCHN.pin=null;SCHN.hat.pin=false;await renderLock();toast('Bitte mit dem Passwort anmelden.')}}
 var renderLockV231=renderLock;
-renderLock=async function(){var r=await renderLockV231.apply(this,arguments);
+renderLock=async function(){SCHN.ohne=false;
+  try{var f0=SCHN.mem||Auth.unlocked?null:await DB.get('meta','finger');if(f0){var s0=await schnStand(),u0=await DB.get('meta','user:'+f0.u);SCHN.ohne=!!(s0.geht&&u0&&!u0.disabled&&(u0.pwAt||0)===(f0.at||0))}}catch(e){SCHN.ohne=false}
+  var ohne=SCHN.ohne,r=await renderLockV231.apply(this,arguments);SCHN.ohne=false;
   try{var pw=$('#pw'),b=$('#lockBtn');if(Auth.unlocked||!pw||!b||b.dataset.act!=='unlock'||LOCK.invite||LOCK.lehrling)return r;
     if(SCHN.mem){pinSeite();return r}
     var f=await DB.get('meta','finger');if(!f)return r;var st=await schnStand(),u=await DB.get('meta','user:'+f.u);if(!st.geht||!u||u.disabled||(u.pwAt||0)!==(f.at||0)||Auth.unlocked||!document.body.contains(pw))return r;
     if($('#fingerBtn'))return r;SCHN.fuer=u.name;
     b.insertAdjacentHTML('afterend','<button type="button" class="btn wide fingerknopf" id="fingerBtn" data-act="finger-auf" style="margin:10px 0 0;display:none">'+I.key+'<span>'+fingerWort()+'</span></button>');
     var nf=$('#lgName'),zeig=function(){var k=$('#fingerBtn');if(k)k.style.display=schnGewaehlt()?'':'none'};
-    if(nf){nf.addEventListener('change',zeig);nf.addEventListener('input',zeig)}zeig();
+    if(nf){nf.addEventListener('change',zeig);nf.addEventListener('input',zeig)}zeig();if(ohne&&!schnGewaehlt())pw.focus();
     SCHN.auto=false;   /* 2.41.1: Das Gerät fragt nicht mehr von selbst; es kommt immer zuerst der Startbildschirm */
   }catch(e){console.warn(e)}return r};
 /* 2.41.1: kein Entsperren von selbst beim Zurückkommen */
