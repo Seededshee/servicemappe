@@ -112,7 +112,7 @@ function entwFelder(){var s=document.getElementById('scrim');if(!s)return [];ret
 async function entwSichern(){var F=entwFelder(),n=F.reduce(function(s,x){return s+x.t.length},0);if(!Sec.key||!Auth.user)return;
   if(n<20){if(ENTW.an){ENTW.an=0;try{localStorage.removeItem('servicemappe.entwurf')}catch(e){}}return}
   var h=document.querySelector('#scrim h2'),o=await Sec.enc(Sec.key,JSON.stringify({u:Auth.user.id,at:Date.now(),h:h?h.textContent.trim().slice(0,80):'',F:F}));ENTW.an=1;lsSet('servicemappe.entwurf',JSON.stringify(o))}
-async function entwZeigen(){var r=lsGet('servicemappe.entwurf'),o=null;if(!r||!Sec.key||!Auth.user)return;if(document.getElementById('scrim')){setTimeout(entwZeigen,4000);return}
+async function entwZeigen(){var r=lsGet('servicemappe.entwurf'),o=null;if(!r||!Sec.key||!Auth.user)return;if(document.getElementById('scrim')||GERF.tor){setTimeout(entwZeigen,4000);return}
   try{o=JSON.parse(await Sec.dec(Sec.key,JSON.parse(r)))}catch(e){localStorage.removeItem('servicemappe.entwurf');return}
   if(o.u!==Auth.user.id)return;localStorage.removeItem('servicemappe.entwurf');ENTW.an=0;if(Date.now()-o.at>14*864e5)return;
   openDialog('<h2>Dein angefangener Text</h2><p>Die App wurde gesperrt oder geschlossen, bevor du gespeichert hast.</p>'+(o.h?'<p class="hint" style="margin:0 0 10px"><span>Fenster</span>: '+esc(o.h)+' · <span class="notr">'+esc(fmtStamp(o.at))+'</span></p>':'')+

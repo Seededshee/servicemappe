@@ -317,3 +317,12 @@ L['p3_h3']='{{Zuerst einrichten}}'
 L['p3_t3']='N’ụlọ ọrụ ọhụrụ, a na-akpọchi ihe ụfọdụ ruo mgbe etinyere aka ọrụ, ozi ụlọ ọrụ na ọnụahịa. Ịpị ya na-eduga gị n’ebe ziri ezi. Na {{Admin › Firma › Das braucht die Firma}} ị na-agbanyụ ihe ị na-achọghị; ọ dịghị ihe a na-ehichapụ.'
 L['p6_h5']='{{Farben und Hintergrund}}'
 L['p6_p5']='Na {{Einstellungen}} onye ọ bụla na-ahọrọ: {{Hell}}, {{Dunkel}}, {{Regenbogen}} ma ọ bụ {{Wie Gerät}}, na agba. Foto nke gị n’azụ mbanye ga-ekwe omume ma admin kwe.'
+
+# 2.44 Inhalt
+import zus244 as _y
+_y.neu(L)
+L['p5_steps'][0]=L['p5_steps'][0].rstrip()+' Ọ dị ire awa 2.'
+L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Jiri okwuntughe mmalite banye.'
+L['p5_steps'].insert(2,'App ahụ na-emeghe mgbe nhazi ọnụ mbụ gasịrị: site na sava ma ọ bụ na ngwaọrụ ọzọ.')
+L['p6_h6']='{{Gerät sperren}}'
+L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Kpọchie ngwaọrụ**: Ngwa a na-emechi ebe ahụ, naanị admin nwere ike imepe ya. Ụlọ ọrụ ndị ọzọ na ngwaọrụ ahụ ka ghere oghe.<br>**Zoo ụlọ ọrụ ebe ahụ**: Enweghịzi ike ịhọrọ ya na peeji mbanye ebe ahụ. Onye maara aha ya na-eji “Ọzọ › Mepee ụlọ ọrụ ọzọ” emepe ya.<br>Ọ ga-amalite ozugbo ngwaọrụ ahụ haziri ọnụ ọzọ.'

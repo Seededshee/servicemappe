@@ -405,11 +405,11 @@ function drawQR(box,text){
   box.innerHTML='';box.appendChild(cv);
 }
 /* QR-Code der Einladung: der normale Fotoapparat des Geräts wird geöffnet, der Code wird aus dem Foto gelesen (kein Live-Kamerabild). Angenommen werden nur Codes mit den erwarteten Präfixen. */
-var Scan={resolve:null,pref:['SMPI1'],
+var Scan={resolve:null,pref:['SMPI2','SMPI1'],
   open:function(title,hint,pref){
     var self=this;
     if(this.resolve)this.cancel();
-    this.pref=pref&&pref.length?pref:['SMPI1'];
+    this.pref=pref&&pref.length?pref:['SMPI2','SMPI1'];
     return new Promise(function(res){
       self.resolve=res;
       $('#scanTitle').textContent=title;$('#scanHint').textContent=hint;

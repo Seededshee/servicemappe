@@ -7,8 +7,10 @@ function merkblatt181(o,abs,p,bullets){
     'Ab 1.77 installieren die Geräte nur unterschriebene Versionen. Wer eine fremde oder veränderte Version installiert oder startet, sperrt das Gerät: Die Zugangsdaten werden gelöscht, es erscheint «Gerät gesperrt». Wieder nutzbar erst nach «Gerät zurücksetzen» und neuem Einrichten.',
     'Neue Versionen kommen mit dem Abgleich. Jedes Gerät fragt: Ablehnen, Später oder Zulassen. Zugelassen wird nach einem Tag aktiv; bis dahin lässt sich die Version noch ablehnen. Problem mit einer Version: Einstellungen › App-Version › «Für alle ablehnen».',
     'Auf der Anmeldeseite stehen Version und Stand. So ist jederzeit sichtbar, welche Version läuft.',
-    'Gerät zurücksetzen löscht alles auf dem Gerät. Ein leeres Gerät kommt mit «Aus Backup wiederherstellen» oder dem QR-Code vom Admin-Gerät zum Team (Foto, Bild/Screenshot oder Datei Einladung_….txt). Einladung und QR-Code enthalten den Admin-Zugang, verschlüsselt mit dem Admin-Passwort: vertraulich behandeln.',
-    'Neue Person: auf ihrem Gerät «Neuer Mitarbeiter», der Admin gibt den Generalschlüssel ein, die Person wählt ihr Passwort selbst. Notfall mit Generalschlüssel: unter «Passwort vergessen?».',
+    'Gerät zurücksetzen löscht alles auf dem Gerät. Ein leeres Gerät kommt mit «Aus Backup wiederherstellen» oder dem QR-Code vom Admin-Gerät zum Team (Foto, Bild/Screenshot oder Datei Einladung_….txt). Einladung und QR-Code enthalten den Zugang einer Person, verschlüsselt mit ihrem Passwort: vertraulich behandeln.',
+    'QR-Code und Einladung für ein neues Gerät gelten 2 Stunden. Danach auf dem Admin-Gerät neu erzeugen.',
+    'Verloren oder gestohlen: Admin › Abgleich & Geräte › Geräte › Gerät antippen › «Gerät sperren». Es gilt, sobald das Gerät wieder abgleicht.',
+    'Neue Person: auf ihrem Gerät «Mehr» › «Neuer Mitarbeiter», der Admin gibt den Generalschlüssel ein, die Person wählt ihr Passwort selbst. Notfall mit Generalschlüssel: unter «Passwort vergessen?».',
     'Server-Zugangscode: nie per Chat, SMS oder E-Mail weitergeben. Ist er bekannt geworden: Admin › Abgleich & Geräte › «Neuer Zugangscode», sync.php neu herunterladen und hochladen, dann auf allen Geräten einmal abgleichen.',
     'Der Empfang einer Abgleich-Datei bestätigt sich mit dem nächsten Abgleich von selbst. Wann zuletzt gesendet und empfangen wurde, steht unter Admin › Abgleich & Geräte › «Protokoll».',
     'Gerät 1 (Hauptgerät) und Gerät 2: Ist eines festgelegt, verschwindet der Knopf. Wechseln nur, wenn ein Gerät ersetzt wird (aufklappen: «Gerät 1 wechseln»).'])}

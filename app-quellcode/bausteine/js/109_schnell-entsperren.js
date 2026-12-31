@@ -79,7 +79,7 @@ async function fingerAuf(){if(SCHN.fragt||Auth.unlocked)return;var f=await DB.ge
 /* ---------- Sperrbildschirm ---------- */
 function pinSeite(){var M=SCHN.mem;
   $('#app').innerHTML=lockShell('<h1>Gesperrt</h1><p class="notr"><b>'+esc(M.name)+'</b></p><div class="fld"><label class="lab" for="pinEin">PIN</label><input id="pinEin" class="pinfeld" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="'+M.n+'"></div>'+
-    '<p class="err" id="lockErr" role="alert"></p><button class="btn primary wide" data-act="pin-auf" id="lockBtn">Entsperren</button><div class="lockl"><button class="linkbtn" data-act="pin-pw">Mit Passwort anmelden</button></div>');
+    '<p class="err" id="lockErr" role="alert"></p><button class="btn primary wide" data-act="pin-auf" id="lockBtn">Entsperren</button>'+zl([{act:'pin-pw',ic:I.key,t:'Mit Passwort anmelden'}],'anmzl'));
   var i=$('#pinEin');i.addEventListener('input',function(){if(i.value.length>=M.n)pinAuf()});i.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();pinAuf()}});i.focus()}
 async function pinAuf(){var M=SCHN.mem,i=$('#pinEin'),b=$('#lockBtn'),p=i?i.value.replace(/\D/g,''):'';if(!M||!p||(b&&b.disabled))return;lockBusy(true,'Wird geprüft …');var t=null,bits=null;
   try{bits=await pinBits(p,M.salz);t=TD.decode(await Sec.unwrap(await pinKey(bits),M))}catch(e){t=null}
@@ -87,9 +87,9 @@ async function pinAuf(){var M=SCHN.mem,i=$('#pinEin'),b=$('#lockBtn'),p=i?i.valu
     $('#lockErr').textContent='PIN falsch.';i.value='';i.focus();return}
   var n=M.n,salz=M.salz,u=M.u;SCHN.mem=null;SCHN.pin={u:u,n:n,salz:salz,bits:bits};SCHN.hat.pin=true;if(!(await schnOeffnen(t))){SCHN.pin=null;SCHN.hat.pin=false;await renderLock();toast('Bitte mit dem Passwort anmelden.')}}
 var renderLockV231=renderLock;
-renderLock=async function(){SCHN.ohne=false;
-  try{var f0=SCHN.mem||Auth.unlocked?null:await DB.get('meta','finger');if(f0){var s0=await schnStand(),u0=await DB.get('meta','user:'+f0.u);SCHN.ohne=!!(s0.geht&&u0&&!u0.disabled&&(u0.pwAt||0)===(f0.at||0))}}catch(e){SCHN.ohne=false}
-  var ohne=SCHN.ohne,r=await renderLockV231.apply(this,arguments);SCHN.ohne=false;
+renderLock=async function(){var ohne=false;
+  try{var f0=SCHN.mem||Auth.unlocked?null:await DB.get('meta','finger');if(f0){var s0=await schnStand(),u0=await DB.get('meta','user:'+f0.u);ohne=!!(s0.geht&&u0&&!u0.disabled&&(u0.pwAt||0)===(f0.at||0))}}catch(e){ohne=false}
+  SCHN.ohne=ohne;var r=await renderLockV231.apply(this,arguments);
   try{var pw=$('#pw'),b=$('#lockBtn');if(Auth.unlocked||!pw||!b||b.dataset.act!=='unlock'||LOCK.invite||LOCK.lehrling)return r;
     if(SCHN.mem){pinSeite();return r}
     var f=await DB.get('meta','finger');if(!f)return r;var st=await schnStand(),u=await DB.get('meta','user:'+f.u);if(!st.geht||!u||u.disabled||(u.pwAt||0)!==(f.at||0)||Auth.unlocked||!document.body.contains(pw))return r;

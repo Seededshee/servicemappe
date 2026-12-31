@@ -163,6 +163,6 @@ function leerSagen(fehlt){var oft=!fehlt&&Date.now()-(+lsGet('davidsapp.leerAt')
 function kopAlt(){try{var b=bootInfo();return NAT.da()&&(KOP.stand==='aus'||(b.from==='store'&&b.fileBuild<353))?'Die installierte App ist älter als diese Version. Bitte einmal neu herunterladen und installieren: Erst dann schützt die zweite Kopie die Daten ganz.':''}catch(e){return ''}}
 var admGerHTMLV232k=admGerHTML,bootCardHTMLV232=bootCardHTML;
 bootCardHTML=function(){var h=bootCardHTMLV232.apply(this,arguments),t=kopAlt();return t?h+'<p class="hint kophint" style="margin:10px 0 0">'+t+'</p>':h};
-admGerHTML=function(){var h=admGerHTMLV232k.apply(this,arguments),t=kopAlt()||(KOP.stand!=='aus'||DB.ohne||DB.fest?'':'Ist der Speicher fast voll, darf der Browser die Daten der App löschen. Sicherer ist die App für Windows, Mac oder Android.');
+admGerHTML=function(){var h=admGerHTMLV232k.apply(this,arguments),t=kopAlt()||'';
   if(!t)return h;try{var d=document.createElement('div');d.innerHTML=h;var k=d.querySelector('.agcard');if(k){var p=document.createElement('p');p.className='hint kophint';p.style.margin='10px 0 0';p.textContent=t;k.appendChild(p)}return d.innerHTML}catch(e){return h}};
 

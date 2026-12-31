@@ -120,7 +120,7 @@
  "c2Title": "Leute ohne die App einladen",
  "c2Intro": "Wer nicht im Team ist oder ein iPhone hat, nutzt Briefanger im Browser. Die Adresse ist die der <code>sync.php</code>, zum Beispiel <code>https://www.deine-seite.ch/sync.php</code>.",
  "ci1H": "QR-Code zeigen",
- "ci1P": "Im Messenger der App: <b>Neu</b> → <b>Mein QR-Code</b>. Jede Person im Team darf einladen (ausser der Admin hat «Neue Leute nur noch über mich» gewählt).",
+ "ci1P": "Im Messenger der App: <b>Neu</b> → <b>Mein QR-Code</b>. Jede Person im Team darf einladen (ausser der Admin hat «Neue Leute nur noch über mich» gewählt). Der Code gilt 2 Stunden.",
  "ci2H": "Die andere Person scannt und installiert",
  "ci2P": "Sie scannt den Code mit der Handy-Kamera. Es öffnet sich die Seite der <code>sync.php</code>. Auf dem iPhone legt sie die Seite auf den Home-Bildschirm (Teil B, Schritt 2), gibt ihren Namen ein und tippt <b>Beitreten</b>.",
  "d_app": "App",

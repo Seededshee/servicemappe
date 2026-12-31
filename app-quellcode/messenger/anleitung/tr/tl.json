@@ -120,7 +120,7 @@
  "c2Title": "Pag-imbita ng tao na walang app",
  "c2Intro": "Ang hindi kasali sa team o may iPhone ay gumagamit ng Briefanger sa browser. Ang address ay ang sa <code>sync.php</code>, halimbawa <code>https://www.your-site.com/sync.php</code>.",
  "ci1H": "Ipakita ang QR code",
- "ci1P": "Sa messenger ng app: <b>Bago</b> → <b>Aking QR code</b>. Lahat sa team ay maaaring mag-imbita (maliban kung pinili ng admin ang «Bagong tao sa pamamagitan ko lamang»).",
+ "ci1P": "Sa messenger ng app: <b>Bago</b> → <b>Aking QR code</b>. Lahat sa team ay maaaring mag-imbita (maliban kung pinili ng admin ang «Bagong tao sa pamamagitan ko lamang»). May bisa ang code nang 2 oras.",
  "ci2H": "Ii-scan at ii-install ng kabila",
  "ci2P": "Ii-scan nila ang code gamit ang camera ng phone. Magbubukas ang pahina ng <code>sync.php</code>. Sa iPhone, ilalagay nila ang pahina sa home screen (Bahagi B, hakbang 2), ilalagay ang pangalan at ita-tap ang <b>Sumali</b>.",
  "d_app": "App",

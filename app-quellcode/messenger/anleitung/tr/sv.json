@@ -120,7 +120,7 @@
  "c2Title": "Bjud in personer utan appen",
  "c2Intro": "Den som inte är med i teamet eller har en iPhone använder Briefanger i webbläsaren. Adressen är den till <code>sync.php</code>, till exempel <code>https://www.din-sida.se/sync.php</code>.",
  "ci1H": "Visa QR-kod",
- "ci1P": "I appens chatt: <b>Ny</b> → <b>Min QR-kod</b>. Varje person i teamet får bjuda in (utom om admin har valt «Nya personer bara via mig»).",
+ "ci1P": "I appens chatt: <b>Ny</b> → <b>Min QR-kod</b>. Varje person i teamet får bjuda in (utom om admin har valt «Nya personer bara via mig»). Koden gäller i 2 timmar.",
  "ci2H": "Den andra personen skannar och installerar",
  "ci2P": "Personen skannar koden med mobilkameran. Sidan för <code>sync.php</code> öppnas. På iPhone lägger personen sidan på hemskärmen (del B, steg 2), anger sitt namn och trycker på <b>Gå med</b>.",
  "d_app": "App",

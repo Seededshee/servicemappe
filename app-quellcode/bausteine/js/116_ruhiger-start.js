@@ -25,19 +25,19 @@ function sprVorschlag(){var L=(navigator.languages&&navigator.languages.length?[
     if(!langInfo(b)||(b==='zh'&&/^(CN|SG|Hans)$/i.test(t[t.length-1])))return false;r={l:b,c:cur(b,ld)};return true});
   return r||{l:'en',c:cur('en',land)}}
 function sprWaehrung(l){var v=sprVorschlag();return v&&v.l===l?v.c:(langInfo(l)||[])[3]||'CHF'}
-sprWahl=function(done){var v=null;SPRW.lang=uiLang();SPRW.cur=lsGet('davidsapp.waehrung')||(SPRW.lang?sprWaehrung(SPRW.lang):null);SPRW.oben=SPRW.lang;
+sprWahl=function(done){var v=null;SPRW.lang=uiLang();SPRW.cur=lsGet('davidsapp.waehrung')||(SPRW.lang?sprWaehrung(SPRW.lang):null);SPRW.oben=SPRW.lang;SPRW.erst=!SPRW.lang;
   if(!SPRW.lang){v=sprVorschlag();if(v){SPRW.lang=SPRW.oben=v.l;SPRW.cur=v.c}}if(!SPRW.cur)SPRW.cur='CHF';try{closeDialog()}catch(e){}
   function draw(){var y=window.scrollY||0,app=$('#app');app.innerHTML=lockShell(sprWahlHTML());
-    var alt=$('#sprOk'),g=app.querySelector('.sprgrid'),li=langInfo(SPRW.lang),o=SPRW.oben&&g?g.querySelector('[data-spr="'+SPRW.oben+'"]'):null;if(alt)alt.remove();if(o)g.insertBefore(o,g.firstChild);
-    var f=document.createElement('div');f.className='sprfuss';f.innerHTML='<div><button type="button" class="btn sprw notr" id="sprW" aria-label="Währung · Currency">'+esc((li?li[1]+' · ':'')+SPRW.cur)+'</button><button type="button" class="btn primary" id="sprOk"'+(SPRW.lang?'':' disabled')+'>Weiter · Continue</button></div>';
+    var alt=$('#sprOk'),g=app.querySelector('.sprgrid'),li=langInfo(SPRW.lang),o=SPRW.oben&&g?g.querySelector('[data-spr="'+SPRW.oben+'"]'):null;if(alt)alt.remove();if(o)g.insertBefore(o,g.firstChild);if(!SPRW.erst){var wf=$('#sprCur'),wh=app.querySelector('h1');if(wf)wf.closest('.fld').remove();if(wh)wh.insertAdjacentHTML('beforebegin',anmZurueck().replace('anmz','anmzs'))}
+    var f=document.createElement('div');f.className='sprfuss';f.innerHTML='<div>'+(SPRW.erst?'<button type="button" class="btn sprw" id="sprW"><span><span>Währung</span><span class="notr">: '+esc(SPRW.cur)+'</span></span></button>':'')+'<button type="button" class="btn primary" id="sprOk"'+(SPRW.lang?'':' disabled')+'>Weiter · Continue</button></div>';
     app.querySelector('.lock').appendChild(f);window.scrollTo(0,y);
     app.querySelectorAll('h1,#sprOk,label[for="sprCur"]').forEach(function(x){x.classList.add('notr')});
     if(SPRW.lang==='en'){var ht=app.querySelector('h1+p.hint');if(ht)ht.textContent='Choose the language for this device.'}
     if(SPRW.lang&&SPRW.lang!=='de'){var w=document.createTreeWalker(app,NodeFilter.SHOW_TEXT,null),n,N=[];while((n=w.nextNode()))N.push(n);N.forEach(function(x){try{uiNode(x,SPRW.lang)}catch(e){}})}   /* auch Untertitel und Stand in der gewählten Sprache */
     $$('.sprbtn').forEach(function(b){b.addEventListener('click',function(){SPRW.lang=b.dataset.spr;SPRW.cur=sprWaehrung(SPRW.lang);draw()})});
     var sc=$('#sprCur');if(sc)sc.addEventListener('change',function(){SPRW.cur=sc.value;draw()});
-    $('#sprW').addEventListener('click',function(){var s=$('#sprCur');if(s){s.scrollIntoView({block:'center',behavior:'smooth'});s.focus({preventScroll:true})}});
-    $('#sprOk').addEventListener('click',function(){if(!SPRW.lang)return;lsSet('davidsapp.uilang',SPRW.lang);lsSet('davidsapp.waehrung',SPRW.cur||'CHF');CURC.v=null;
+    if($('#sprW'))$('#sprW').addEventListener('click',function(){var s=$('#sprCur');if(s){s.scrollIntoView({block:'center',behavior:'smooth'});s.focus({preventScroll:true})}});
+    $('#sprOk').addEventListener('click',function(){if(!SPRW.lang)return;lsSet('davidsapp.uilang',SPRW.lang);if(SPRW.erst||!lsGet('davidsapp.waehrung'))lsSet('davidsapp.waehrung',SPRW.cur||'CHF');CURC.v=null;
       try{document.documentElement.lang=SPRW.lang;document.documentElement.dir=/^(fa|ar)$/.test(SPRW.lang)?'rtl':'ltr'}catch(e){}window.scrollTo(0,0);festeTeile();done()})}
   draw()};
 /* Unterschrift und Code-Foto stehen fest im Dokument. Nach einem Sprachwechsel (auch beim allerersten Start) blieben sie bisher in der alten

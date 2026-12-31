@@ -120,7 +120,7 @@
  "c2Title": "Uygulaması olmayanları davet et",
  "c2Intro": "Ekipte olmayan veya iPhone’u olan, Briefanger’i tarayıcıda kullanır. Adres <code>sync.php</code>’nin adresidir, örneğin <code>https://www.senin-siten.com.tr/sync.php</code>.",
  "ci1H": "QR kodu göster",
- "ci1P": "Uygulamanın mesajlaşmasında: <b>Yeni</b> → <b>QR kodum</b>. Ekipteki herkes davet edebilir (admin «Yeni kişiler sadece benim üzerimden»i seçmediyse).",
+ "ci1P": "Uygulamanın mesajlaşmasında: <b>Yeni</b> → <b>QR kodum</b>. Ekipteki herkes davet edebilir (admin «Yeni kişiler sadece benim üzerimden»i seçmediyse). Kod 2 saat geçerlidir.",
  "ci2H": "Diğer kişi tarar ve kurar",
  "ci2P": "Kodu telefon kamerasıyla tarar. <code>sync.php</code> sayfası açılır. iPhone’da sayfayı ana ekrana koyar (Bölüm B, adım 2), adını girer ve <b>Katıl</b>’a dokunur.",
  "d_app": "Uygulama",

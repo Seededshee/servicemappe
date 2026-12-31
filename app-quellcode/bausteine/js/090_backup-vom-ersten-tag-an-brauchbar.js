@@ -134,6 +134,7 @@ updGo=async function(){if(!(UPD.rc&&UPD.rc.nc))return updGoV226.apply(this,argum
   /* Prüfen ohne Änderung: Erst wenn der Code passt und die Datei vollständig ist, wird etwas ersetzt */
   try{payload=await nfcOeffnen(UPD.rc.nc,v)}
   catch(e){fail(e&&e.message==='code'?'Der Code passt nicht zu diesem Backup. Es gilt der Code, der beim Erstellen des Backups gültig war.':'Die Datei ist beschädigt. Bitte ein anderes Backup nehmen.');return}
+  if(!(await updDarf(payload))){if(btn)btn.disabled=false;return}
   try{['servicemappe.lz','servicemappe.lzSeen','servicemappe.lzWarn'].forEach(function(x){localStorage.removeItem(x)})}catch(e){}
   try{var res=await nfRestore(payload),eigene=lsGet('servicemappe.devId'),fremd=!!(LOCK.fromLogin&&eigene&&res.device&&res.device.id&&res.device.id!==eigene);
     if(res.device&&!anderes&&!fremd)adoptDevice(res.device)}

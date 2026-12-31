@@ -99,7 +99,7 @@ function srvFehlerText(m){var T=Object.assign({},SRV_TXT,{zugang:'Der Zugangscod
 function srvRuhig(){var a=document.activeElement;return !(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))&&!document.querySelector('#scrim h2')}
 async function srvAbgleich(still){if(SRV.busy||!Auth.unlocked||!Auth.user||!srvBereit())return null;SRV.busy=true;var tx=0,rx=0,ok=false;
   try{if(!(SyncLog.get().srv||{}).rx)SyncLog.add(SRV_DEV,'rx',0);   /* der Server bekommt keine Team-Übergabe */
-    await srvPruefen();rx=await srvHolen();if(rx)nrNach();tx=await srvSenden();   /* siehe abgleich232 */
+    await srvPruefen();rx=await srvHolen();if(rx)nrNach();try{gerMelden()}catch(x){console.warn('Gerät melden',x)}tx=await srvSenden();   /* siehe abgleich232 */
     try{await appSrvSenden()}catch(x){console.warn('App-Paket senden',x)}
     SyncLog.add(SRV_DEV,'rx',rx);ok=true;SRV.fehler='';SRV.letzt=Date.now();lsSet('servicemappe.srvLast',String(SRV.letzt));lsSet('servicemappe.srvInfo',JSON.stringify({tx:tx,rx:rx}));
     if(!still)toast('Server-Abgleich: '+tx+' gesendet, '+rx+' empfangen.')}
@@ -257,8 +257,8 @@ function merkblattSpezial(o,abs,p,bullets){function sub(t){o.need(40);o.y-=6;o.t
   bullets(['Admin › Mitarbeiter › Mitarbeiter anlegen: Die Vorauswahl ist eine gespeicherte Liste mit Vorname, Nachname, Rolle und Standort. Ergänzen, korrigieren, dann «Ausgewählte anlegen».',
     'Jede neue Person bekommt ein Kürzel (aus Vor- und Nachname, eindeutig), ein Startpasswort und einen Wiederherstellungscode. Beides persönlich übergeben; die Datei «Zugänge» nach dem Verteilen löschen.',
     'Erste Anmeldung: Vor- und Nachname und Startpasswort. Danach verlangt die App sofort ein eigenes Passwort; das Startpasswort gilt dann nicht mehr.',
-    'Neues Gerät für eine Person: zuerst das Team aufs Gerät holen, mit «Aus Backup wiederherstellen» oder dem QR-Code (Admin › Abgleich & Geräte › «QR-Code zeigen», dort einmal das Admin-Passwort). Dann bei der Anmeldung «Neuer Mitarbeiter»: Generalschlüssel eingeben, die Person wählt ihr Passwort selbst. Nach dem QR-Code geht es auch direkt im Fenster «Gerät eingerichtet». Danach kurz der erste Abgleich.',
-    'Gerät zurücksetzen (Anmeldeseite) löscht alles auf dem Gerät, auch die Gerätekennung. Nicht abgeglichene Änderungen gehen verloren.',
+    'Neues Gerät für eine Person: Admin › Mitarbeiter › Benutzer › «Einladung». Auf dem Gerät den Code scannen und mit dem eigenen Passwort anmelden.',
+    'Gerät zurücksetzen (Anmeldeseite › «Mehr») löscht alles auf dem Gerät, auch die Gerätekennung. Nicht abgeglichene Änderungen gehen verloren.',
     'Standort pro Person: bestimmt die Auswahl im Kalender und die Auswertung pro Standort.',
     'Rollen: Admin (alles), Benutzer (Alltag), Lehrling (keine Rechnungen versenden, kein E-Mail-Bereich, keine Anrufe, keine Löschungen, keine Einstellungen). Wer geht: Konto sperren, nicht löschen.',
     'Die Bereiche Laden, Service und Büro bestimmen nur die Ansicht, nicht die Rechte.']);

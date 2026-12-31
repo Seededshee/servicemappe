@@ -318,3 +318,12 @@ L['p3_h3']='{{Zuerst einrichten}}'
 L['p3_t3']='En una empresa nueva algunas cosas están bloqueadas hasta que se introducen el oficio, los datos de la empresa y los precios. Al tocar se llega al lugar correcto. En {{Admin › Firma › Das braucht die Firma}} apagas lo que no necesitas; no se borra nada.'
 L['p6_h5']='{{Farben und Hintergrund}}'
 L['p6_p5']='En {{Einstellungen}} cada persona elige {{Hell}}, {{Dunkel}}, {{Regenbogen}} o {{Wie Gerät}}, y un color. Una imagen propia detrás del acceso es posible si el admin lo permite.'
+
+# 2.44 Inhalt
+import zus244 as _y
+_y.neu(L)
+L['p5_steps'][0]=L['p5_steps'][0].rstrip()+' Vale 2 horas.'
+L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Iniciar sesión con la contraseña inicial.'
+L['p5_steps'].insert(2,'La app se abre tras la primera sincronización: por el servidor o con otro dispositivo.')
+L['p6_h6']='{{Gerät sperren}}'
+L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Bloquear dispositivo**: La app se cierra allí y solo el admin puede abrirla. Las demás empresas del dispositivo siguen abiertas.<br>**Ocultar allí la empresa**: Allí ya no se puede elegir en la página de inicio de sesión. Quien conozca su nombre la abre con «Más › Abrir otra empresa».<br>Se aplica en cuanto el dispositivo se sincronice la próxima vez.'

@@ -120,7 +120,7 @@
  "c2Title": "Gayyatar mutane ba tare da manhajar ba",
  "c2Intro": "Wanda ba ya cikin ƙungiya ko yana da iPhone yana amfani da Briefanger a mai bincike. Adireshin shi ne na <code>sync.php</code>, misali <code>https://www.shafinka.ng/sync.php</code>.",
  "ci1H": "Nuna lambar QR",
- "ci1P": "A cikin saƙonnin manhajar: <b>Sabo</b> → <b>Lambar QR ɗina</b>. Kowa a ƙungiya yana iya gayyata (sai dai idan Admin ya zaɓi «Sababbin mutane ta ni kaɗai»).",
+ "ci1P": "A cikin saƙonnin manhajar: <b>Sabo</b> → <b>Lambar QR ɗina</b>. Kowa a ƙungiya yana iya gayyata (sai dai idan Admin ya zaɓi «Sababbin mutane ta ni kaɗai»). Lambar tana aiki na awa 2.",
  "ci2H": "Ɗayan mutum yana dubawa yana sakawa",
  "ci2P": "Yana duba lambar da kyamarar waya. Shafin <code>sync.php</code> yana buɗewa. A iPhone yana sa shafin a allon gida (Sashe B, mataki 2), ya shigar da sunansa ya danna <b>Shiga</b>.",
  "d_app": "Manhaja",

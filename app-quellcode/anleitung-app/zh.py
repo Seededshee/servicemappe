@@ -311,3 +311,12 @@ L['p3_h3']='{{Zuerst einrichten}}'
 L['p3_t3']='在新公司中，填好行業、公司資料和價格之前，部分功能會鎖定。點一下就會帶你到正確的位置。在 {{Admin › Firma › Das braucht die Firma}} 可關閉不需要的項目；不會刪除任何資料。'
 L['p6_h5']='{{Farben und Hintergrund}}'
 L['p6_p5']='在 {{Einstellungen}} 每個人可選擇{{Hell}}、{{Dunkel}}、{{Regenbogen}}或{{Wie Gerät}}，再加上一種顏色。管理員允許時，登入畫面後方可放自己的圖片。'
+
+# 2.44 Inhalt
+import zus244 as _y
+_y.neu(L)
+L['p5_steps'][0]=L['p5_steps'][0].rstrip()+'有效時間為 2 小時。'
+L['p5_steps'][1]=L['p5_steps'][1].rstrip()+'使用初始密碼登入。'
+L['p5_steps'].insert(2,'首次同步後 App 才會開啟：透過伺服器或與其他裝置同步。')
+L['p6_h6']='{{Gerät sperren}}'
+L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**鎖定裝置**: 應用程式會在該裝置上關閉，只有管理員能開啟。裝置上的其他公司仍可使用。<br>**在該裝置隱藏公司**: 在該裝置的登入頁面上不再可供選擇。知道名稱的人可用「更多 › 開啟其他公司」開啟。<br>裝置下次同步時立即生效。'

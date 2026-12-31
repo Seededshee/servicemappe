@@ -317,3 +317,12 @@ L['p3_h3']='{{Zuerst einrichten}}'
 L['p3_t3']='In ’n nuwe firma is sommige dinge gesluit totdat bedryf, firmabesonderhede en pryse ingevul is. ’n Tik bring jou by die regte plek. Onder {{Admin › Firma › Das braucht die Firma}} skakel jy af wat jy nie nodig het nie; niks word uitgevee nie.'
 L['p6_h5']='{{Farben und Hintergrund}}'
 L['p6_p5']='Onder {{Einstellungen}} kies elkeen {{Hell}}, {{Dunkel}}, {{Regenbogen}} of {{Wie Gerät}}, en ’n kleur. ’n Eie prent agter die aanmelding is moontlik as die admin dit toelaat.'
+
+# 2.44 Inhalt
+import zus244 as _y
+_y.neu(L)
+L['p5_steps'][0]=L['p5_steps'][0].rstrip()+' Dit geld 2 uur.'
+L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Meld aan met die beginwagwoord.'
+L['p5_steps'].insert(2,"Die app gaan oop ná die eerste sinkronisering: via die bediener of met 'n ander toestel.")
+L['p6_h6']='{{Gerät sperren}}'
+L['p6_p6']="{{Admin › Abgleich & Geräte › Geräte}}<br>**Sluit toestel**: Die app gaan daar toe en net die admin kan dit oopmaak. Ander firmas op die toestel bly oop.<br>**Versteek firma daar**: Dit kan daar nie meer op die aanmeldbladsy gekies word nie. Wie die naam ken, maak dit oop met “Meer › Maak 'n ander firma oop”.<br>Dit geld sodra die toestel die volgende keer sinkroniseer."

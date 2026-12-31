@@ -33,15 +33,13 @@ Oberfläche, Kundendokumente, E-Mail- und SMS-Vorlagen, Messenger und Anleitunge
 
 Anklicken, der Download startet. Windows und Mac fragen beim ersten Öffnen nach, weil die App ohne gekauftes Zertifikat kommt; der ganze Quellcode liegt hier offen. Die App als HTML-Datei und ältere Stände: [Releases](../../releases).
 
-## 🆕 Neu in 2.43
+## 🆕 Neu in 2.44
 
-- **Aufgeräumt:** Jede Einstellung steht genau an einer Stelle, alles zur Firma liegt im Admin unter «Firma». Was die Firma nicht braucht, erscheint nirgends.
-- **Schritt für Schritt einrichten:** Eine neue Firma wählt zuerst ihre Branche und trägt ihre Angaben ein; was davon abhängt, ist so lange gesperrt und führt mit einem Tippen an die richtige Stelle.
-- **Eigene Nummern:** was vor und hinter der Zahl steht, für Auftrag, Rechnung, Bestellung, Mahnung, Kunden und alle anderen.
-- **Ein Passwort:** Buchhaltung, Löhne und Inhaberprotokoll öffnen mit dem Admin-Konto.
-- **Mit Gesicht:** ein neues Logo, und beim Anmelden sprüht sich ein Graffiti auf eine Backsteinmauer, in jeder Sprache anders (ausschaltbar). Dazu der Bildmodus «Regenbogen».
+- **Neue Startseite:** eine Zeile je Weg, überall dieselbe Form. Ein leeres Gerät fragt einfach, was zutrifft: neu anfangen, zu einem bestehenden Team oder aus einem Backup.
+- **Fernwartung:** Der Admin sieht alle Geräte des Teams, sperrt ein verlorenes aus der Ferne und blendet Firmen auf der Anmeldeseite aus.
+- **Sicherer:** «Gerät zurücksetzen» geht nur noch mit dem Admin-Passwort oder dem Generalschlüssel, und jede Einladung gehört zu einer Person und gilt 2 Stunden.
 
-Davor: 64 Berufe, Ausgaben, Gewinn und Prognose, mehrere Firmen auf einem Gerät (2.42) · Seite «Kontrolle» mit Quartalen (2.41) · ein Betrag, eine Rechenstelle (2.40) · eine Rechnung, zweite Rechnung (2.39). Alles im Einzelnen: [Releases](../../releases).
+Davor: Admin neu geordnet, Schritt für Schritt einrichten, eigene Nummern, neues Logo, Startbild und «Regenbogen» (2.43) · 64 Berufe, Ausgaben, Gewinn und Prognose, mehrere Firmen auf einem Gerät (2.42) · Seite «Kontrolle» mit Quartalen (2.41) · ein Betrag, eine Rechenstelle (2.40) · eine Rechnung, zweite Rechnung (2.39). Alles im Einzelnen: [Releases](../../releases).
 
 ## Was sie kann
 
@@ -56,7 +54,7 @@ Davor: 64 Berufe, Ausgaben, Gewinn und Prognose, mehrere Firmen auf einem Gerät
 - **Geld im Griff:** Seite «Kontrolle» (zuoberst, was nicht stimmt), Quartale, Ausgaben, Gewinn und Prognose, Löhne verschlüsselt beim Mitarbeiter
 - **E-Mail:** eigene Konten direkt in der App, auch ohne Server; Eingang, Vorlagen in der Sprache des Kunden, alles beim Kunden und Auftrag abgelegt
 - **Team:** Rollen, Zeiterfassung, Spesen, Abgleich und Messenger «Briefanger» (Ende-zu-Ende-verschlüsselt) über den eigenen Webspace
-- **Mehrere Firmen** auf einem Gerät, sauber getrennt (höchstens fünf)
+- **Mehrere Firmen** auf einem Gerät, sauber getrennt (höchstens fünf); verlorene Geräte sperrt der Admin aus der Ferne
 - **Umsteigen:** Daten aus Excel, Outlook, bexio, Abacus, Sage, Winbiz, Shopify oder der Kasse übernehmen, mit Vorschau und rückgängig machbar
 
 **Für wen:** Service- und Reparaturbetriebe, Installation und Montage, Fachgeschäfte mit Laden und Service, Handwerk – und neue Firmen, die vom ersten Tag an eine kostenlose Firmensoftware brauchen.
@@ -87,7 +85,7 @@ Business software for small and **new companies**: customers, orders, appointmen
 **Download:** [Android](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP.apk) · [Windows](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP-Setup.exe) · [Mac](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP-Mac.dmg) · [HTML file and older builds](../../releases) · [Guide (English)](anleitungen/sprachen/App-Anleitung_EN_English.pdf) · [guides in 32 languages](#-anleitungen--guides) · [video, 24 s (German)](https://github.com/Seededshee/servicemappe/raw/main/infos/Davids-APP_Video.mp4)
 <br><sub>The first time, Android asks to allow this source, Windows shows a blue warning (“More info” › “Run anyway”) and Mac needs “Open Anyway”: the app comes without a paid certificate, its whole source code is open here.</sub>
 
-**New in 2.43:** every setting has exactly one place, and what your company does not need is nowhere to be seen. A **new company** is set up step by step: trade first, then company details and prices. **Your own numbering** for orders, invoices, purchase orders, reminders and customers. Bookkeeping, wages and the owner’s log open with the **admin account**. When you sign in, a **graffiti** sprays itself onto a brick wall, different in each language (can be switched off), and there is a **rainbow** display mode. **Before that:** 64 trades, expenses, profit and forecast, several companies on one device, the Control page with quarterly figures, moving the company to a new country, the messenger Briefanger on all your devices.
+**New in 2.44:** a **new start page** with the same form everywhere; an empty device simply asks what applies to you. **Remote maintenance:** the admin sees all devices of the team, locks a lost one remotely and hides companies on the sign-in page. Resetting a device now needs the **admin password** or the master key, and the QR code for a new device is valid for 2 hours. **Before that:** tidied-up admin, step-by-step setup, your own numbering, a graffiti on the sign-in page, the rainbow mode, 64 trades, expenses, profit and forecast, several companies on one device, the Control page with quarterly figures, moving the company to a new country, the messenger Briefanger on all your devices.
 
 **First start:** open the app › **Start new** (alone or with staff) › write down the recovery code (with it and a backup file, everything is back on a new device) › enter your company, fastest with **Read an old invoice**.
 

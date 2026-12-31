@@ -316,3 +316,12 @@ L['p3_h3']='{{Zuerst einrichten}}'
 L['p3_t3']='Enkampanini entsha ezinye izinto zikhiyiwe kuze kufakwe umkhakha, imininingwane yenkampani namanani. Ukuthepha kukuyisa endaweni efanele. Ku-{{Admin › Firma › Das braucht die Firma}} ucisha ongakudingi; akukho okususwayo.'
 L['p6_h5']='{{Farben und Hintergrund}}'
 L['p6_p5']='Ku-{{Einstellungen}} umuntu ngamunye ukhetha: {{Hell}}, {{Dunkel}}, {{Regenbogen}} noma {{Wie Gerät}}, kanye nombala. Isithombe sakho ngemuva kokungena singenzeka uma u-admin evuma.'
+
+# 2.44 Inhalt
+import zus244 as _y
+_y.neu(L)
+L['p5_steps'][0]=L['p5_steps'][0].rstrip()+' Sisebenza amahora angu-2.'
+L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Ngena ngephasiwedi yokuqala.'
+L['p5_steps'].insert(2,'I-app ivuleka ngemva kokuvumelanisa kokuqala: ngeseva noma ngenye idivayisi.')
+L['p6_h6']='{{Gerät sperren}}'
+L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Khiya idivayisi**: Uhlelo lokusebenza luyavaleka lapho, u-admin kuphela ongaluvula. Ezinye izinkampani kudivayisi zihlala zivuliwe.<br>**Fihla inkampani lapho**: Ayisakhetheki ekhasini lokungena lapho. Owazi igama layo uyivula ngokuthi “Okwengeziwe › Vula enye inkampani”.<br>Kuqala ukusebenza lapho nje idivayisi ivumelanisa ngokuzayo.'

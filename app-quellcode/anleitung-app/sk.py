@@ -318,3 +318,12 @@ L['p3_h3']='{{Zuerst einrichten}}'
 L['p3_t3']='V novej firme je niečo zamknuté, kým nie sú vyplnené odbor, údaje firmy a ceny. Ťuknutie ťa zavedie na správne miesto. V {{Admin › Firma › Das braucht die Firma}} vypneš, čo nepotrebuješ; nič sa nemaže.'
 L['p6_h5']='{{Farben und Hintergrund}}'
 L['p6_p5']='V {{Einstellungen}} si každý vyberie: {{Hell}}, {{Dunkel}}, {{Regenbogen}} alebo {{Wie Gerät}}, a k tomu farbu. Vlastný obrázok za prihlásením je možný, ak to admin povolí.'
+
+# 2.44 Inhalt
+import zus244 as _y
+_y.neu(L)
+L['p5_steps'][0]=L['p5_steps'][0].rstrip()+' Platí 2 hodiny.'
+L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Prihlásenie počiatočným heslom.'
+L['p5_steps'].insert(2,'Aplikácia sa otvorí po prvej synchronizácii: cez server alebo s iným zariadením.')
+L['p6_h6']='{{Gerät sperren}}'
+L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Zamknúť zariadenie**: Aplikácia sa tam zatvorí a otvoriť ju môže len admin. Ostatné firmy na zariadení zostanú otvorené.<br>**Skryť tam firmu**: Na prihlasovacej stránke tam už nie je na výber. Kto pozná jej názov, otvorí ju cez „Viac › Otvoriť inú firmu“.<br>Platí, hneď ako sa zariadenie nabudúce synchronizuje.'

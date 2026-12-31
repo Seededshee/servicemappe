@@ -316,3 +316,12 @@ L['p3_h3']='{{Zuerst einrichten}}'
 L['p3_t3']='Khampaning e ntjha dintho tse ding di notletswe ho fihlela lekala, dintlha tsa khampani le ditheko di kentswe. Ho tobetsa ho o isa sebakeng se nepahetseng. Ho {{Admin › Firma › Das braucht die Firma}} o tima seo o sa se hlokeng; ha ho letho le hlakolwang.'
 L['p6_h5']='{{Farben und Hintergrund}}'
 L['p6_p5']='Ho {{Einstellungen}} motho ka mong o kgetha: {{Hell}}, {{Dunkel}}, {{Regenbogen}} kapa {{Wie Gerät}}, le mmala. Setshwantsho sa hao ka mora ho kena se ka kgoneha ha admin a dumela.'
+
+# 2.44 Inhalt
+import zus244 as _y
+_y.neu(L)
+L['p5_steps'][0]=L['p5_steps'][0].rstrip()+' E sebetsa dihora tse 2.'
+L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Kena ka phasewete ya ho qala.'
+L['p5_steps'].insert(2,'App e buleha kamora ho lumellanya ha pele: ka seva kapa ka sesebediswa se seng.')
+L['p6_h6']='{{Gerät sperren}}'
+L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Notlela sesebediswa**: App e a kwalwa moo, ke admin feela ya ka e bulang. Dikhampani tse ding sesebedisweng di dula di butswe.<br>**Pata khampani moo**: Ha e sa kgethwa leqepheng la ho kena moo. Ya tsebang lebitso la yona o e bula ka “Tse ding › Bula khampani e nngwe”.<br>E qala ho sebetsa hang ha sesebediswa se lumellanya hape.'

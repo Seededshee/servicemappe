@@ -120,7 +120,7 @@
  "c2Title": "Inviter personer uten appen",
  "c2Intro": "Den som ikke er med i teamet eller har en iPhone, bruker Briefanger i nettleseren. Adressen er den til <code>sync.php</code>, for eksempel <code>https://www.din-side.no/sync.php</code>.",
  "ci1H": "Vis QR-kode",
- "ci1P": "I appens chat: <b>Ny</b> → <b>Min QR-kode</b>. Hver person i teamet kan invitere (unntatt hvis admin har valgt «Nye personer bare via meg»).",
+ "ci1P": "I appens chat: <b>Ny</b> → <b>Min QR-kode</b>. Hver person i teamet kan invitere (unntatt hvis admin har valgt «Nye personer bare via meg»). Koden gjelder i 2 timer.",
  "ci2H": "Den andre personen skanner og installerer",
  "ci2P": "Personen skanner koden med mobilkameraet. Siden til <code>sync.php</code> åpnes. På iPhone legger personen siden på Hjem-skjermen (del B, trinn 2), skriver inn navnet sitt og trykker på <b>Bli med</b>.",
  "d_app": "App",

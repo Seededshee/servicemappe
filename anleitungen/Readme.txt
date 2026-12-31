@@ -1,4 +1,4 @@
-DAVID’S APP 2.43.0 – LIES MICH ZUERST
+DAVID’S APP 2.44.0 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -25,6 +25,40 @@ Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.44.0: NEUE STARTSEITE, EINLADUNG JE PERSON, GERAETE AUS DER
+FERNE SPERREN
+- Neue Startseite: Alle Seiten vor dem Anmelden haben dieselbe
+  Form. Beim Anmelden nur noch Name, Passwort, "Passwort
+  vergessen?" und "Mehr". Auf dem Handy liegen die Menues ueber dem
+  Graffiti; 5 Sekunden Finger auf die Mauer zeigt es ganz.
+- Neues Logo: ein Hochhaus aus Glas mit dem goldenen Stern, darunter
+  "NEW&FREE 2027 - Your Business now".
+- Einladung je Person, ohne Admin-Passwort: Admin > Mitarbeiter >
+  Benutzer > "Einladung", als QR-Code oder Datei, so oft man will.
+  Jede gilt 2 Stunden. Offen ist die App dort erst nach dem ersten
+  Abgleich, sonst wird das Geraet wieder leer. Einladungen aus
+  aelteren Versionen gelten nicht mehr; zuerst das Admin-Geraet
+  aktualisieren.
+- Einladungen in den Messenger gelten auch 2 Stunden. Dafuer einmal
+  die neue sync.php auf den Webspace laden (Admin > Abgleich &
+  Geraete > "sync.php").
+- Geraet zuruecksetzen geht nur noch mit dem Admin-Passwort, dem
+  Generalschluessel oder dem Loeschcode. Danach verschwindet die
+  Firma auch aus der Auswahl.
+- Fernwartung: Admin > Abgleich & Geraete > Geraete zeigt alle
+  Geraete des Teams. Antippen: sperren oder die Firma dort auf der
+  Anmeldeseite ausblenden. Es gilt beim naechsten Abgleich.
+- Firmen ausblenden geht auch auf dem eigenen Geraet: Admin >
+  Firma > Firmen auf diesem Geraet.
+- Sprache wechseln: Es stehen nur noch Sprachen da. Die Waehrung
+  steht unter Admin > Firma > Sprache & Waehrung.
+- Geprueft: 90 Bereiche. Die neuen Pruefungen laufen gegen
+  81 absichtlich falsche Staende, alle erkannt.
+- Einfach darueber installieren, die Daten bleiben. Der Abgleich
+  laeuft auch mit der bisherigen sync.php. Bitte alle Geraete
+  aktualisieren: Sperren und Ausblenden wirken erst ab dieser
+  Version.
 
 NEU IN 2.43.0: AUFGERAEUMT, MIT STARTBILD, NUMMERN UND REGENBOGEN
 - Admin neu geordnet: Alles zur Firma liegt unter "Firma". Eigene

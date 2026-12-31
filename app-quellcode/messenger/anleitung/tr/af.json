@@ -120,7 +120,7 @@
  "c2Title": "Mense sonder die app uitnooi",
  "c2Intro": "Wie nie in die span is nie of 'n iPhone het, gebruik Briefanger in die blaaier. Die adres is dié van die <code>sync.php</code>, byvoorbeeld <code>https://www.jou-webwerf.co.za/sync.php</code>.",
  "ci1H": "Wys die QR-kode",
- "ci1P": "In die app se boodskapper: <b>Nuut</b> → <b>My QR-kode</b>. Almal in die span mag uitnooi (tensy die admin «Nuwe mense net deur my» gekies het).",
+ "ci1P": "In die app se boodskapper: <b>Nuut</b> → <b>My QR-kode</b>. Almal in die span mag uitnooi (tensy die admin «Nuwe mense net deur my» gekies het). Die kode geld 2 uur.",
  "ci2H": "Die ander persoon skandeer en installeer",
  "ci2P": "Hulle skandeer die kode met die foonkamera. Die bladsy van die <code>sync.php</code> maak oop. Op die iPhone sit hulle die bladsy op die tuisskerm (Deel B, stap 2), voer hul naam in en tik op <b>Sluit aan</b>.",
  "d_app": "App",

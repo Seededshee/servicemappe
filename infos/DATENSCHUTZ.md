@@ -1,6 +1,6 @@
 # Datenschutz
 
-[English below](#privacy) · gilt für David’s APP auf Android, Windows, Mac und im Browser · Stand: 26. Dezember 2026
+[English below](#privacy) · gilt für David’s APP auf Android, Windows, Mac und im Browser · Stand: 31. Dezember 2026
 
 **Kurz gesagt:** Kein Konto, keine Cloud des Herausgebers, keine Werbung, keine Statistik. Was du eingibst, liegt verschlüsselt auf deinen eigenen Geräten. Der Herausgeber bekommt nichts und kann nichts davon sehen.
 
@@ -33,6 +33,9 @@ Was du aus einer anderen App teilst oder aus der Zwischenablage einfügst, liest
 ## Fingerabdruck und PIN
 Schaltest du das schnelle Entsperren ein, prüft das Handy Fingerabdruck, Gesicht oder Bildschirmsperre selbst und meldet der App nur «ja» oder «nein». Die App bekommt den Fingerabdruck nie. Der PIN wird nicht gespeichert, nur ein daraus berechneter, verschlüsselter Schlüssel auf deinem Gerät.
 
+## Geräte im Team
+Gleichst du mit anderen Geräten ab, meldet jedes Gerät seinen Namen, die zuletzt angemeldete Person, die Version der App und den Zeitpunkt des Abgleichs, verschlüsselt wie alles andere. Der Admin deiner Firma sieht das unter Admin › Abgleich & Geräte und kann das Gerät dort sperren oder die Firma auf der Anmeldeseite ausblenden. Einen Standort meldet das Gerät nicht, und auch nicht, ob es dort noch andere Firmen gibt.
+
 ## Löschen und mitnehmen
 Einträge löschst du in der App; Kundendaten lassen sich als Liste oder ZIP ausgeben. Fotos und Dateien zu gelöschten Einträgen liegen noch etwa zwei Monate verschlüsselt auf dem Gerät, dann entfernt sie die App ganz. Wird die App entfernt oder das Gerät in der App zurückgesetzt, sind die Daten auf diesem Gerät weg, auch die zweite Kopie. Darum vorher ein Backup machen.
 
@@ -50,7 +53,7 @@ D.F.R.E., Schweiz. Fragen: [github.com/Seededshee/servicemappe/issues](https://g
 <a id="privacy"></a>
 # Privacy
 
-Applies to David’s APP on Android, Windows, Mac and in the browser · as of 26 December 2026
+Applies to David’s APP on Android, Windows, Mac and in the browser · as of 31 December 2026
 
 **In short:** no account, no cloud run by the publisher, no advertising, no statistics. What you enter is stored encrypted on your own devices. The publisher receives nothing and cannot see any of it.
 
@@ -82,6 +85,9 @@ What you share from another app or paste from the clipboard is read only when yo
 
 ## Fingerprint and PIN
 If you switch on quick unlock, the phone itself checks the fingerprint, face or screen lock and only tells the app “yes” or “no”. The app never receives the fingerprint. The PIN is not stored, only an encrypted key derived from it, on your device.
+
+## Devices in the team
+When you sync with other devices, each device reports its name, the person last signed in, the version of the app and the time of the sync, encrypted like everything else. Your company’s admin sees this under Admin › Sync & devices and can lock the device there or hide the company on its sign-in page. The device does not report a location, nor whether other companies are set up on it.
 
 ## Deleting and taking data with you
 You delete entries in the app; customer data can be exported as a list or ZIP file. Photos and files of deleted entries stay on the device, encrypted, for about two more months; then the app removes them completely. If the app is removed, or the device is reset in the app, the data on that device is gone, including the second copy, so make a backup first.

@@ -318,3 +318,12 @@ L['p3_h3']='{{Zuerst einrichten}}'
 L['p3_t3']='A sabon kamfani wasu abubuwa suna kulle har sai an shigar da sana’a, bayanan kamfani da farashi. Taɓawa tana kai ka wurin da ya dace. A {{Admin › Firma › Das braucht die Firma}} kana kashe abin da ba ka buƙata; babu abin da ake sharewa.'
 L['p6_h5']='{{Farben und Hintergrund}}'
 L['p6_p5']='A {{Einstellungen}} kowa yana zaɓa: {{Hell}}, {{Dunkel}}, {{Regenbogen}} ko {{Wie Gerät}}, tare da launi. Hoton kanka a bayan shiga yana yiwuwa idan admin ya yarda.'
+
+# 2.44 Inhalt
+import zus244 as _y
+_y.neu(L)
+L['p5_steps'][0]=L['p5_steps'][0].rstrip()+' Tana aiki na awa 2.'
+L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Shiga da kalmar sirrin farawa.'
+L['p5_steps'].insert(2,"Manhajar tana buɗewa bayan daidaitawa ta farko: ta sabar ko da wata na'ura.")
+L['p6_h6']='{{Gerät sperren}}'
+L['p6_p6']="{{Admin › Abgleich & Geräte › Geräte}}<br>**Kulle na'ura**: Manhajar tana rufewa a can, Admin ne kaɗai zai iya buɗe ta. Sauran kamfanoni a na'urar suna nan a buɗe.<br>**Ɓoye kamfani a can**: Ba za a iya zaɓar sa a shafin shiga na can ba. Wanda ya san sunansa yana buɗe shi da “Ƙari › Buɗe wani kamfani”.<br>Zai fara aiki da zarar na'urar ta sake daidaitawa."

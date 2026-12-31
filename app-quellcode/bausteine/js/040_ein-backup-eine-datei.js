@@ -113,6 +113,7 @@ updGo=async function(){
   try{if(kombi)payload=await nfOeffnen(UPD.rc.data,cc);
     else{var kk=await Sec.kek(cc,UPD.rc.data.salt,310000),p0=JSON.parse(await Sec.dec(kk,UPD.rc.data));if(!p0||p0.rescue!==1)throw new Error('format')}}
   catch(e){fail('Der Wiederherstellungsschlüssel passt nicht zu diesem Backup. Ein älteres Backup braucht den Schlüssel, der beim Erstellen galt.');return}
+  if(payload&&!(await updDarf(payload))){if(btn)btn.disabled=false;return}
   try{['servicemappe.lz','servicemappe.lzSeen','servicemappe.lzWarn'].forEach(function(x){localStorage.removeItem(x)})}catch(e){}
   try{var res=kombi?await nfRestore(payload):await restoreRescueBackup(UPD.rc.data,cc);
     var eigene=lsGet('servicemappe.devId'),fremd=!!(LOCK.fromLogin&&eigene&&res&&res.device&&res.device.id&&res.device.id!==eigene);
@@ -120,7 +121,7 @@ updGo=async function(){
   catch(e){console.error(e);fail('Die Wiederherstellung ist fehlgeschlagen.');return}
   UPD.pending={exp:(!kombi&&UPD.ex)?UPD.ex.data:null};UPD.rc=null;UPD.ex=null;
   LOCK.page=null;
-  LOCK.notice='Backup eingespielt. Jetzt mit dem Admin-Passwort anmelden, das beim Erstellen des Backups galt. Eine neue Person nimmt sich unten mit «Neuer Mitarbeiter» auf.';
+  LOCK.notice='Backup eingespielt. Jetzt mit dem Admin-Passwort anmelden, das beim Erstellen des Backups galt. Eine neue Person nimmt sich unten mit «Mehr» › «Neuer Mitarbeiter» auf.';
   renderLock()};
 /* Gesperrtes Gerät: Rettung mit Backup oder Rettungsdatei */
 rescueUploadGo=async function(){

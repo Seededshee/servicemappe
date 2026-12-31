@@ -120,7 +120,7 @@
  "c2Title": "Kutsu ihmisiä ilman sovellusta",
  "c2Intro": "Kuka ei ole tiimissä tai jolla on iPhone, käyttää Briefangeria selaimessa. Osoite on <code>sync.php</code>:n osoite, esimerkiksi <code>https://www.oma-sivu.fi/sync.php</code>.",
  "ci1H": "Näytä QR-koodi",
- "ci1P": "Sovelluksen viesteissä: <b>Uusi</b> → <b>Oma QR-koodi</b>. Jokainen tiimissä saa kutsua (paitsi jos admin on valinnut «Uudet ihmiset vain minun kauttani»).",
+ "ci1P": "Sovelluksen viesteissä: <b>Uusi</b> → <b>Oma QR-koodi</b>. Jokainen tiimissä saa kutsua (paitsi jos admin on valinnut «Uudet ihmiset vain minun kauttani»). Koodi on voimassa 2 tuntia.",
  "ci2H": "Toinen skannaa ja asentaa",
  "ci2P": "Hän skannaa koodin puhelimen kameralla. <code>sync.php</code>:n sivu avautuu. iPhonessa hän lisää sivun kotinäytölle (osa B, vaihe 2), kirjoittaa nimensä ja napauttaa <b>Liity</b>.",
  "d_app": "Sovellus",

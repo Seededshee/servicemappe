@@ -1,4 +1,4 @@
-DAVID’S APP 2.43.0 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.44.0 – AUSFÜHRLICHE ANLEITUNG
 ========================================
 Stand: 31. Dezember 2026
 
@@ -270,8 +270,8 @@ Zuerst einrichten (ab 2.43)
   Beispieldaten; mit einem Tipp sind sie wieder weg.
 
 Zu einem bestehenden Team kommst du stattdessen über
-«Aus Backup wiederherstellen», «QR-Code vom Admin-Gerät» oder
-«Neuer Mitarbeiter».
+«Zu einem bestehenden Team» (QR-Code oder Einladung vom Admin-Gerät)
+oder «Aus Backup wiederherstellen».
 
 
 8. DIE CODES DES TEAMS
@@ -442,18 +442,25 @@ Daten aus dem bisherigen Programm übernehmen (ab 2.17)
 
 10. MITARBEITENDE UND WEITERE GERÄTE
 ------------------------------------
-Neue Person:
-  1. Auf dem Admin-Gerät: Admin › Mitarbeiter › Mitarbeiter anlegen ›
-     «QR-Code zeigen».
-  2. Auf dem neuen Gerät: Anmeldeseite › «QR-Code vom Admin-Gerät»
-     fotografieren, danach «Neuer Mitarbeiter» und den
-     Generalschlüssel eingeben. Das muss der Admin dort einmal
-     freischalten («Aufnahme mit Generalschlüssel»).
-  3. Die Person wählt ihr Passwort selbst.
-  4. Rolle und Rechte legt der Admin unter Admin › Mitarbeiter ›
+Neue Person (ab 2.44):
+  1. Admin › Mitarbeiter › Mitarbeiter anlegen, dann bei der Person
+     auf «Einladung» tippen. Es erscheint ein QR-Code, auch als
+     Datei. Jede Einladung gilt 2 Stunden; man erzeugt sie neu, so
+     oft man will.
+  2. Auf dem neuen Gerät: «Zu einem bestehenden Team», den Code
+     scannen und mit dem Startpasswort anmelden. Das Admin-Passwort
+     braucht es dort nicht.
+  3. Das Gerät holt die Daten über den Server oder von einem anderen
+     Gerät des Teams. Erst dann ist die App offen. Klappt es nicht
+     innert der 2 Stunden, wird das Gerät wieder leer.
+  4. Die Person wählt ihr Passwort selbst.
+  5. Rolle und Rechte legt der Admin unter Admin › Mitarbeiter ›
      Benutzer fest.
-Weitere Geräte derselben Person, Hauptgerät und Server: Admin ›
-Abgleich & Geräte (Kapitel 15).
+Weiteres Gerät derselben Person: Admin › Mitarbeiter › Benutzer ›
+«Einladung». Angemeldet wird mit dem eigenen Passwort.
+Gemeinsames Gerät: «Mehr» › «Neuer Mitarbeiter» nimmt eine Person mit
+dem Generalschlüssel auf. Der Admin schaltet das dort einmal frei.
+Hauptgerät und Server: Admin › Abgleich & Geräte (Kapitel 15).
 
 
 11. BEDIENUNG: ANMELDEN, SPERREN, STARTSEITE
@@ -462,6 +469,14 @@ Anmelden
   Namen wählen (der Admin heisst «Admin»), Passwort eingeben,
   «Anmelden». Passwort vergessen? Mit dem Wiederherstellungscode
   unter «Passwort vergessen?» selbst ein neues setzen.
+  Alles Weitere liegt unter «Mehr» (ab 2.44): neuer Mitarbeiter,
+  andere Firma öffnen, aus Backup wiederherstellen, Gerät
+  zurücksetzen, Notfall-Hilfe und Sprache.
+  Das Graffiti ganz sehen: 5 Sekunden den Finger auf die Mauer
+  halten. Antippen holt das Menü zurück.
+  Gerät zurücksetzen löscht alles auf dem Gerät. Es braucht das
+  Admin-Passwort, den Generalschlüssel oder den Löschcode. Sind
+  mehrere Firmen auf dem Gerät, betrifft es nur die gewählte.
 
 Sperren
   «Jetzt sperren» schliesst die App sofort (PC: links unten,
@@ -621,7 +636,9 @@ Der Servicegang (digitales Formular)
 Sprache des Geräts und Währung
   Vor dem ersten Startbildschirm wählt jedes Gerät seine Sprache
   (32 Sprachen). Sie schlägt die Währung vor, z. B. Türkçe → TRY.
-  Eine andere Sprache wählt man auf der Anmeldeseite.
+  Wer die Sprache später wechselt, ändert die Währung nicht mehr
+  (ab 2.44).
+  Eine andere Sprache wählt man auf der Anmeldeseite unter «Mehr».
   Die Währung gilt für die ganze Firma; der Admin ändert sie unter
   Admin › Firma › Sprache & Währung. Der Schweizer
   QR-Zahlteil geht nur mit CHF oder EUR; sonst steht die IBAN auf der
@@ -1085,7 +1102,8 @@ Briefanger, der Messenger (ab 2.15, seit 2.34 mit diesem Namen)
   «Messenger einschalten». Nach dem nächsten Abgleich sehen sich
   alle im Team automatisch (Menü Briefanger, am Handy unter Mehr).
   Weitere Leute, z. B. mit iPhone, lädt man in Briefanger per
-  QR-Code ein; sie öffnen die sync.php im Browser und können ihre
+  QR-Code ein (gilt 2 Stunden, ab 2.44 mit der neuen sync.php); sie
+  öffnen die sync.php im Browser und können ihre
   Chats dort mit einem Passwort schützen. Vergisst man dieses
   Passwort, hilft nur ein Neuanfang. Alles ist
   Ende-zu-Ende-verschlüsselt. Unter jeder Nachricht steht, wie weit
@@ -1181,6 +1199,24 @@ Mehrere Firmen auf einem Gerät (ab 2.42)
   eigenes Backup. Offen ist immer eine; nur für sie laufen Abgleich,
   Backup und Erinnerungen. Entfernen löscht die Daten dieser Firma
   auf diesem Gerät, auf dem Server und auf anderen Geräten bleiben sie.
+  Ausblenden (ab 2.44): Firma antippen › «Auf der Anmeldeseite
+  ausblenden». Sie steht dann nicht mehr zur Auswahl. Wer ihren Namen
+  kennt, öffnet sie auf der Anmeldeseite unter «Mehr» › «Andere Firma
+  öffnen».
+
+Geräte aus der Ferne sperren (ab 2.44)
+  Admin › Abgleich & Geräte › Geräte zeigt alle Geräte des Teams mit
+  der Person, die zuletzt angemeldet war, der Version und dem letzten
+  Abgleich. Gerät antippen:
+  • «Gerät sperren»: Beim nächsten Abgleich schickt das Gerät noch,
+    was fehlt, und die App geht zu. Öffnen kann sie nur noch der
+    Admin, aus der Ferne oder am Gerät mit seinem Passwort. Die
+    Daten bleiben dort verschlüsselt liegen.
+  • «Firma dort ausblenden»: Die Firma steht auf der Anmeldeseite
+    dieses Geräts nicht mehr zur Auswahl.
+  Die Liste zeigt, ob die Regel angekommen ist. Ein Gerät, das nie
+  mehr abgleicht, erfährt nichts davon. Es muss mindestens 2.44
+  haben. Das eigene Gerät sperrt man in derselben Karte.
 
 
 16. BACKUP UND WIEDERHERSTELLUNG
@@ -1325,12 +1361,31 @@ A: OK drücken, der Download von Microsoft öffnet sich. Installieren
 F: Passwort vergessen.
 A: Anmeldeseite › «Passwort vergessen?» mit dem
    Wiederherstellungscode. Sonst hilft der Admin. Admin-Passwort
-   weg: «Notfall mit Generalschlüssel».
+   weg: dort «Notfall mit Generalschlüssel». Jede Firma hat ihren
+   eigenen Generalschlüssel; bei mehreren zuerst die Firma wählen.
 
-F: Handy verloren oder kaputt.
-A: Neues Gerät: App installieren, «Aus Backup wiederherstellen»,
-   Backup-Datei und Wiederherstellungscode (Kapitel 16). Gibt es noch
-   ein zweites Gerät im Team, stattdessen «QR-Code vom Admin-Gerät».
+F: Handy verloren oder gestohlen.
+A: Admin › Abgleich & Geräte › Geräte › Gerät antippen › «Gerät
+   sperren». Es gilt, sobald es wieder abgleicht. Erst wenn die Liste
+   «gesperrt» zeigt oder das Handy sich nicht mehr meldet, beim
+   eigenen Webspace einen neuen Zugangscode erzeugen; danach bekommt
+   es nichts mehr, auch keine Sperre.
+
+F: Neues Gerät nach Verlust oder Defekt.
+A: App installieren, «Aus Backup wiederherstellen», Backup-Datei und
+   Wiederherstellungscode (Kapitel 16). Gibt es noch ein zweites Gerät
+   im Team, stattdessen «Zu einem bestehenden Team» › «QR-Code vom
+   Admin-Gerät».
+
+F: «Diese Einladung ist abgelaufen.»
+A: QR-Code und Datei für ein neues Gerät gelten 2 Stunden. Auf dem
+   Admin-Gerät eine neue erzeugen. Ist sie ganz neu, auf beiden
+   Geräten Datum und Uhrzeit prüfen. Stammt sie aus einer älteren
+   Version, zuerst das Admin-Gerät aktualisieren.
+
+F: Auf dem neuen Gerät steht «Erster Abgleich».
+A: Es wartet auf die Daten. Auf dem Admin-Gerät einmal abgleichen,
+   oder «Von einem anderen Gerät» wählen (Datei oder QR-Code).
 
 F: Das automatische Backup per E-Mail kommt nicht an.
 A: Admin › Daten & Archiv zeigt den Grund. Häufig ist es zu gross

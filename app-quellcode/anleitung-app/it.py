@@ -318,3 +318,12 @@ L['p3_h3']='{{Zuerst einrichten}}'
 L['p3_t3']='In una ditta nuova alcune cose restano bloccate finché non sono inseriti settore, dati della ditta e prezzi. Un tocco porta al punto giusto. In {{Admin › Firma › Das braucht die Firma}} disattivi ciò che non ti serve; non viene cancellato nulla.'
 L['p6_h5']='{{Farben und Hintergrund}}'
 L['p6_p5']='In {{Einstellungen}} ognuno sceglie {{Hell}}, {{Dunkel}}, {{Regenbogen}} o {{Wie Gerät}}, più un colore. Un’immagine propria dietro l’accesso è possibile se l’admin lo consente.'
+
+# 2.44 Inhalt
+import zus244 as _y
+_y.neu(L)
+L['p5_steps'][0]=L['p5_steps'][0].rstrip()+' Vale 2 ore.'
+L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Accedi con la password iniziale.'
+L['p5_steps'].insert(2,'L’app si apre dopo la prima sincronizzazione: tramite il server o con un altro dispositivo.')
+L['p6_h6']='{{Gerät sperren}}'
+L['p6_p6']="{{Admin › Abgleich & Geräte › Geräte}}<br>**Blocca dispositivo**: L'app lì si chiude e può aprirla solo l'admin. Le altre ditte sul dispositivo restano aperte.<br>**Nascondi lì la ditta**: Lì non si può più scegliere nella pagina di accesso. Chi conosce il suo nome la apre con «Altro › Apri un'altra ditta».<br>Vale appena il dispositivo si sincronizza la prossima volta."

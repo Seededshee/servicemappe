@@ -317,3 +317,12 @@ L['p3_h3']='{{Zuerst einrichten}}'
 L['p3_t3']='Yeni bir şirkette meslek, şirket bilgileri ve fiyatlar girilene kadar bazı şeyler kilitlidir. Dokunmak doğru yere götürür. {{Admin › Firma › Das braucht die Firma}} altında gerekmeyeni kapatırsın; hiçbir şey silinmez.'
 L['p6_h5']='{{Farben und Hintergrund}}'
 L['p6_p5']='{{Einstellungen}} altında herkes kendisi seçer: {{Hell}}, {{Dunkel}}, {{Regenbogen}} veya {{Wie Gerät}}, ayrıca bir renk. Admin izin verirse oturum açma ekranının arkasına kendi resmin de konabilir.'
+
+# 2.44 Inhalt
+import zus244 as _y
+_y.neu(L)
+L['p5_steps'][0]=L['p5_steps'][0].rstrip()+' 2 saat geçerlidir.'
+L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Başlangıç şifresiyle oturum aç.'
+L['p5_steps'].insert(2,'Uygulama ilk senkronizasyondan sonra açılır: sunucu üzerinden veya başka bir cihazla.')
+L['p6_h6']='{{Gerät sperren}}'
+L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Cihazı kilitle**: Uygulama orada kapanır ve yalnızca admin açabilir. Cihazdaki diğer şirketler açık kalır.<br>**Şirketi orada gizle**: Oradaki oturum açma sayfasında artık seçilemez. Adını bilen, onu «Daha fazla › Başka şirket aç» ile açar.<br>Cihaz bir dahaki sefere senkronize olur olmaz geçerli olur.'

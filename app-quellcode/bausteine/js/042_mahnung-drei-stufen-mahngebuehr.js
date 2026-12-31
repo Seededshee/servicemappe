@@ -245,13 +245,13 @@ ghGo=async function(){var k=($('#ghKey')||{}).value||'';var r=await ghGoV175.app
 
 /* ---------- Admin › Abgleich & Geräte › Neuer Mitarbeiter ---------- */
 function aufnKarteHTML(){var r=aufnRec();
-  return '<p class="hint" style="margin:0 0 10px">Auf dem Gerät der Person: zuerst das Team holen (QR-Code oder Backup), dann bei der Anmeldung «Neuer Mitarbeiter» und den Generalschlüssel. Das Passwort wählt die Person selbst.'+
+  return '<p class="hint" style="margin:0 0 10px">Auf dem Gerät der Person: zuerst das Team holen (QR-Code oder Backup), dann bei der Anmeldung «Mehr» › «Neuer Mitarbeiter» und den Generalschlüssel. Das Passwort wählt die Person selbst.'+
       qh('Mit dem Generalschlüssel bekommt die neue Person ein Konto als Mitarbeiter oder Lehrling, keine Admin-Rechte. Beim nächsten Admin-Login bestätigt die App das Konto von selbst. Wer gehen muss: Admin › Mitarbeiter › Benutzer › Konto sperren.')+'</p>'+
     (r?'<p class="aufnok">'+I.check+'Aufnahme mit Generalschlüssel freigeschaltet ('+esc(fmtDate(isoOf(+r.at||Date.now())))+')</p>':
       '<div class="note gold" style="margin:0 0 10px">Einmal freischalten. Danach genügt auf jedem Gerät des Teams der Generalschlüssel.</div>')+
     '<div class="actions"><button class="btn" data-act="invite">'+I.camera+'QR-Code zeigen</button>'+(r?'':'<button class="btn primary" data-act="an-frei">'+I.key+'Freischalten</button>')+'</div>'}
 function aufnFreiDialog(){if(!(Auth.unlocked&&isAdmin()))return;var r=aufnRec();
-  openDialog('<h2>Aufnahme freischalten</h2><p>Danach nimmt sich eine neue Person auf ihrem Gerät selbst auf: bei der Anmeldung «Neuer Mitarbeiter», Generalschlüssel eingeben, eigenes Passwort wählen. Admin-Rechte gibt der Generalschlüssel dabei nicht.</p>'+
+  openDialog('<h2>Aufnahme freischalten</h2><p>Danach nimmt sich eine neue Person auf ihrem Gerät selbst auf: bei der Anmeldung «Mehr» › «Neuer Mitarbeiter», Generalschlüssel eingeben, eigenes Passwort wählen. Admin-Rechte gibt der Generalschlüssel dabei nicht.</p>'+
     (r?'<div class="note" style="margin:0 0 12px">Schon freigeschaltet. Nochmals freischalten ersetzt den bisherigen Zugang.</div>':'')+
     '<div class="fld"><label class="lab" for="afKey">Generalschlüssel</label><input id="afKey" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX"></div>'+
     '<p class="err" id="afErr" role="alert"></p><p class="hint" style="margin:0">Gilt nach dem Abgleich auf allen Geräten und ist in jedem neuen Backup dabei.</p>'+
@@ -269,7 +269,7 @@ async function aufnFreiGo(){var k=($('#afKey')||{}).value||'',err=$('#afErr'),b=
   finally{if(b&&b.isConnected){b.disabled=false;b.textContent='Freischalten'}}}
 /* QR-Code für ein neues Gerät: nur der Code und «als Datei senden» */
 inviteDialog=async function(){if(!isAdmin())return;var code=await inviteCode();
-  openDialog('<h2>QR-Code für ein neues Gerät</h2><p>Auf dem neuen Gerät «QR-Code vom Admin-Gerät» wählen und diesen Code fotografieren oder einen Screenshot davon als Bild laden (so auch am PC). Danach dort einmal das Admin-Passwort eingeben.</p>'+
+  openDialog('<h2>QR-Code für ein neues Gerät</h2><p>Auf dem neuen Gerät «Zu einem bestehenden Team» › «QR-Code vom Admin-Gerät» wählen und diesen Code fotografieren oder einen Screenshot davon als Bild laden (so auch am PC). Danach dort einmal das Admin-Passwort eingeben.</p>'+
     '<div class="qr" id="qrBox"></div>'+
     '<p class="hint" style="margin:6px 0 0">Ohne Kamera: <button type="button" class="linkbtn inline" data-act="invite-save-file">als Datei senden</button> (Einladung_….txt).'+
       qh('Die Datei mit Quick Share, Bluetooth oder Mail aufs neue Gerät bringen und dort «Einladung als Datei laden» wählen. Code und Datei vertraulich behandeln: Sie enthalten den Zugang des Admins, verschlüsselt mit dem Admin-Passwort.')+'</p>'+
@@ -321,6 +321,7 @@ async function geraetLeeren(){if(RESET_LAEUFT)return;RESET_LAEUFT=true;
   setTimeout(async function(){   /* nochmals, falls inzwischen noch etwas geschrieben wurde; dann neu starten */
     try{await DB.write([{store:'cases',clear:true},{store:'meta',clear:true}])}catch(e){}
     leeren();try{await genMark()}catch(e){}try{sessionStorage.setItem('servicemappe.resetDone','1')}catch(e){}
+    try{fiNachReset()}catch(e){console.warn(e)}
     try{location.reload()}catch(e){RESET_LAEUFT=false;renderLock()}},250)}
 wipeAll=async function(){await geraetLeeren()};
 rescueFreshDialog=function(){resetDialog()};
@@ -330,8 +331,7 @@ wipeAsk=function(){resetDialog()};
 var renderLockV175=renderLock;
 renderLock=async function(){if(LOCK.page==='add')LOCK.page=null;var r=await renderLockV175.apply(this,arguments);
   try{var fl=null;try{fl=sessionStorage.getItem('servicemappe.resetDone')}catch(e){}
-    if(fl==='1'){try{sessionStorage.removeItem('servicemappe.resetDone')}catch(e){}var h1=document.querySelector('#app h1');
-      if(h1&&!document.getElementById('rsDone'))h1.insertAdjacentHTML('beforebegin','<div class="note gold" id="rsDone" style="margin:0 0 14px">Gerät zurückgesetzt. Alles auf diesem Gerät ist gelöscht.</div>')}}catch(e){}
+    if(fl==='1'){try{sessionStorage.removeItem('servicemappe.resetDone')}catch(e){}LOCK.weg='Gerät zurückgesetzt. Alles auf diesem Gerät ist gelöscht.'}}catch(e){}
   return r};
 
 /* ---------- Neuer Mitarbeiter ---------- */
@@ -474,7 +474,7 @@ document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closes
   var act=b.dataset.act,stop=function(){ev.preventDefault();ev.stopPropagation()};
   /* Knöpfe über der Liste (Erste Übersicht): immer neu beginnen, nie mit dem Kunden vom letzten Mal */
   if(act==='nf-kind'&&b.closest('.listhead')&&!b.closest('#scrim')){NF={kind:null,kundeId:null,addTo:null,foto:null};return}
-  if(act==='an-start'){stop();if(Auth.unlocked)return;AN=null;anSchritt1();return}
+  if(act==='an-start'){stop();if(Auth.unlocked)return;if(gerZu()){toast('Dieses Gerät ist gesperrt.');return}AN=null;anSchritt1();return}
   if(act==='an-weiter'){stop();anWeiter();return}
   if(act==='an-zurueck'){stop();AN=null;anSchritt1();return}
   if(act==='an-ok'){stop();anOk();return}
@@ -484,7 +484,7 @@ document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closes
   if(act==='reset-ask'||act==='wipe-ask'){stop();resetDialog();return}
   if(act==='reset-go'){stop();var c=$('#rsOk');if(c&&!c.checked)return;b.disabled=true;b.textContent='Wird gelöscht …';geraetLeeren();return}
   if(act==='ss-go'){stop();ssGo();return}
-  if(act==='add-back'||act==='add-device'){if(Auth.unlocked)return;stop();LOCK.page=null;LOCK.fromLogin=false;renderLock();return}
+  if(act==='add-back'||act==='add-device'){if(Auth.unlocked)return;stop();var vor=LOCK.vor||null;LOCK.vor=null;LOCK.page=vor;LOCK.fromLogin=false;renderLock();return}
 },true);
 document.addEventListener('input',function(ev){var t=ev.target;if(t&&t.id==='anPw')pwRulesLive(t,'anRules')});
 document.addEventListener('keydown',function(ev){if(ev.key!=='Enter'||!ev.target)return;var id=ev.target.id;

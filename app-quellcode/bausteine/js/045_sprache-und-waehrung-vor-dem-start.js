@@ -59,7 +59,7 @@ function sprWahlHTML(){var l=SPRW.lang,li=langInfo(l);
   return '<h1 style="margin-bottom:4px">Sprache · Language · Langue</h1><p class="hint" style="margin:0 0 14px">Sprache dieses Geräts wählen. Choose the language for this device.</p>'+
     '<div class="sprgrid">'+APP_LANGS.map(function(x){return '<button type="button" class="sprbtn" data-spr="'+x[0]+'" aria-pressed="'+(l===x[0])+'"'+(/^(fa|ar)$/.test(x[0])?' dir="rtl"':'')+'><b class="notr">'+esc(x[1])+'</b><span class="notr">'+esc(sprNameIn(x[0],'language',x[2],l))+'</span></button>'}).join('')+'</div>'+
     '<div class="fld" style="margin-top:16px"><label class="lab" for="sprCur">Währung · Currency</label><select id="sprCur">'+APP_CURS.map(function(c){return c[0]==='-'?'<option disabled>──────────</option>':'<option value="'+c[0]+'"'+(SPRW.cur===c[0]?' selected':'')+'>'+c[0]+' · '+esc(sprNameIn(c[0],'currency',c[1]))+'</option>'}).join('')+'</select>'+
-    '<span class="fhint nocur">Vorschlag zur Sprache'+(li?' ('+esc(li[1])+' → '+li[3]+')':'')+'. Gilt für alle Geräte der Firma. Später ändern: Admin › Firma › Sprache & Währung. Der Schweizer QR-Zahlteil geht nur mit CHF oder EUR.</span></div>'+
+    '<span class="fhint nocur">Gilt für alle Geräte der Firma. Später ändern: Admin › Firma › Sprache & Währung. Der Schweizer QR-Zahlteil geht nur mit CHF oder EUR.</span></div>'+
     '<button class="btn primary wide" id="sprOk" style="margin-top:14px"'+(l?'':' disabled')+'>Weiter · Continue</button>'}
 function sprWahl(done){SPRW.lang=uiLang();SPRW.cur=lsGet('davidsapp.waehrung')||(SPRW.lang&&langInfo(SPRW.lang)?langInfo(SPRW.lang)[3]:'CHF');
   try{closeDialog()}catch(e){}
@@ -72,13 +72,7 @@ function sprWahl(done){SPRW.lang=uiLang();SPRW.cur=lsGet('davidsapp.waehrung')||
 var renderLockV24=renderLock;
 renderLock=async function(){if(!uiLang()){var self=this,args=arguments;sprWahl(function(){renderLockV24.apply(self,args)});return}
   var r=await renderLockV24.apply(this,arguments);
-  try{var li=langInfo(uiLang());var oldL=document.getElementById('sprLink');if(oldL)oldL.remove();if(li){var box=document.querySelector('#app .lockl:last-of-type')||document.querySelector('#app');
-    var d=document.createElement('div');d.className='lockl';d.id='sprLink';d.innerHTML='<button class="linkbtn" type="button">🌐 '+esc(li[1])+' · '+esc(CUR())+'</button>';
-    box.parentNode?box.parentNode.insertBefore(d,box.nextSibling):box.appendChild(d);
-    d.querySelector('button').addEventListener('click',function(){sprWahl(function(){renderLock()})})}}catch(e){}
   return r};
-/* Der Sprachlink gehört nur auf die Anmeldeseite */
-setInterval(function(){try{var s=document.getElementById('sprLink');if(s&&typeof Auth!=='undefined'&&Auth.unlocked)s.remove()}catch(e){}},700);
 /* Karte «Sprache und Währung»: in den Einstellungen und im Admin unter Bilanz & Firma */
 /* Namen von Sprache und Währung in der eingestellten Sprache des Geräts (Deutsch: bisherige Liste) */
 function sprNameIn(code,typ,fallback,inLang){var l=inLang||uiLang()||'de';if(l==='de'&&fallback)return fallback;

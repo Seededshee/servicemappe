@@ -318,3 +318,12 @@ L['p3_h3']='{{Zuerst einrichten}}'
 L['p3_t3']='Ninu ile-iṣẹ tuntun, awọn nkan kan wa ni titiipa titi a o fi kọ iṣẹ-ọwọ, alaye ile-iṣẹ ati idiyele sii. Titẹ ẹ yoo mu ọ de ibi to tọ. Ni {{Admin › Firma › Das braucht die Firma}} ni o ti n pa ohun ti o ko nilo; a ko pa nkankan rẹ.'
 L['p6_h5']='{{Farben und Hintergrund}}'
 L['p6_p5']='Ni {{Einstellungen}} ẹni kọọkan n yan: {{Hell}}, {{Dunkel}}, {{Regenbogen}} tabi {{Wie Gerät}}, pẹlu awọ kan. Aworan tirẹ lẹyin iwọle ṣee ṣe bi admin ba gba a laaye.'
+
+# 2.44 Inhalt
+import zus244 as _y
+_y.neu(L)
+L['p5_steps'][0]=L['p5_steps'][0].rstrip()+' O wulo fun wakati 2.'
+L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Wọle pẹlu ọrọ igbaniwọle ibẹrẹ.'
+L['p5_steps'].insert(2,'App naa yoo ṣii lẹhin imuṣiṣẹpọ akọkọ: nipasẹ olupin tabi pẹlu ẹrọ miiran.')
+L['p6_h6']='{{Gerät sperren}}'
+L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Ti ẹrọ pa**: App yoo tipa nibẹ, Admin nikan lo le ṣii i. Awọn ile-iṣẹ miiran lori ẹrọ naa yoo wa ni ṣiṣi.<br>**Fi ile-iṣẹ pamọ nibẹ**: Ko si ninu yiyan mọ ni oju-iwe iwọle nibẹ. Ẹni to mọ orukọ rẹ yoo ṣii i pẹlu “Siwaju sii › Ṣii ile-iṣẹ miiran”.<br>Yoo ṣiṣẹ ni kete ti ẹrọ naa ba muṣiṣẹpọ nigba miiran.'

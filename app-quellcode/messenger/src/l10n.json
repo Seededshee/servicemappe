@@ -382,7 +382,9 @@
 "Nein": "No",
 "dieses Gerät": "this device",
 "Gerät entfernen?": "Remove device?",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "An older sync.php is still running on the server. Please download «sync.php» under Admin › Sync & devices and replace it on the web space."
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "An older sync.php is still running on the server. Please download «sync.php» under Admin › Sync & devices and replace it on the web space.",
+"Gültig bis {0}": "Valid until {0}",
+"Neue Leute lädt nur noch der Admin ein.": "Only the admin can invite new people now."
 },
 "fr": {
 "Text {0}": "Texte {0}",
@@ -767,7 +769,9 @@
 "Nein": "Non",
 "dieses Gerät": "cet appareil",
 "Gerät entfernen?": "Retirer l'appareil ?",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Un ancien sync.php tourne encore sur le serveur. Veuillez télécharger «sync.php» sous Admin › Synchronisation et appareils et le remplacer sur l'espace web."
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Un ancien sync.php tourne encore sur le serveur. Veuillez télécharger «sync.php» sous Admin › Synchronisation et appareils et le remplacer sur l'espace web.",
+"Gültig bis {0}": "Valable jusqu’à {0}",
+"Neue Leute lädt nur noch der Admin ein.": "Seul l’admin invite encore de nouvelles personnes."
 },
 "it": {
 "Text {0}": "Testo {0}",
@@ -1152,7 +1156,9 @@
 "Nein": "No",
 "dieses Gerät": "questo dispositivo",
 "Gerät entfernen?": "Rimuovere il dispositivo?",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Sul server gira ancora un sync.php più vecchio. Scaricate «sync.php» in Admin › Sincronizzazione e dispositivi e sostituitelo nello spazio web."
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Sul server gira ancora un sync.php più vecchio. Scaricate «sync.php» in Admin › Sincronizzazione e dispositivi e sostituitelo nello spazio web.",
+"Gültig bis {0}": "Valido fino alle {0}",
+"Neue Leute lädt nur noch der Admin ein.": "Ormai solo l’admin invita nuove persone."
 },
 "es": {
 "Text {0}": "Texto {0}",
@@ -1537,7 +1543,9 @@
 "Nein": "No",
 "dieses Gerät": "este dispositivo",
 "Gerät entfernen?": "¿Eliminar dispositivo?",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "En el servidor aún funciona un sync.php antiguo. Descargue «sync.php» en Admin › Sincronización y dispositivos y sustitúyalo en el espacio web."
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "En el servidor aún funciona un sync.php antiguo. Descargue «sync.php» en Admin › Sincronización y dispositivos y sustitúyalo en el espacio web.",
+"Gültig bis {0}": "Válido hasta las {0}",
+"Neue Leute lädt nur noch der Admin ein.": "Ahora solo el admin invita a gente nueva."
 },
 "nl": {
 "Text {0}": "Tekst {0}",
@@ -1922,7 +1930,9 @@
 "Nein": "Nee",
 "dieses Gerät": "dit apparaat",
 "Gerät entfernen?": "Apparaat verwijderen?",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Op de server draait nog een oudere sync.php. Download «sync.php» onder Admin › Synchronisatie & apparaten en vervang hem op de webruimte."
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Op de server draait nog een oudere sync.php. Download «sync.php» onder Admin › Synchronisatie & apparaten en vervang hem op de webruimte.",
+"Gültig bis {0}": "Geldig tot {0}",
+"Neue Leute lädt nur noch der Admin ein.": "Alleen de admin nodigt nog nieuwe mensen uit."
 },
 "fi": {
 "Text {0}": "Teksti {0}",
@@ -2307,7 +2317,9 @@
 "Nein": "Ei",
 "dieses Gerät": "tämä laite",
 "Gerät entfernen?": "Poistetaanko laite?",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Palvelimella toimii vielä vanhempi sync.php. Lataa «sync.php» kohdasta Admin › Synkronointi ja laitteet ja korvaa se verkkotilassa."
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Palvelimella toimii vielä vanhempi sync.php. Lataa «sync.php» kohdasta Admin › Synkronointi ja laitteet ja korvaa se verkkotilassa.",
+"Gültig bis {0}": "Voimassa klo {0} asti",
+"Neue Leute lädt nur noch der Admin ein.": "Vain admin kutsuu enää uusia ihmisiä."
 },
 "hr": {
 "Text {0}": "Tekst {0}",
@@ -2692,7 +2704,9 @@
 "Nein": "Ne",
 "dieses Gerät": "ovaj uređaj",
 "Gerät entfernen?": "Ukloniti uređaj?",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Na poslužitelju još radi stariji sync.php. Preuzmi «sync.php» pod Admin › Sinkronizacija i uređaji i zamijeni ga na web-prostoru."
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Na poslužitelju još radi stariji sync.php. Preuzmi «sync.php» pod Admin › Sinkronizacija i uređaji i zamijeni ga na web-prostoru.",
+"Gültig bis {0}": "Vrijedi do {0}",
+"Neue Leute lädt nur noch der Admin ein.": "Nove ljude poziva još samo admin."
 },
 "tr": {
 "Text {0}": "Metin {0}",
@@ -3077,7 +3091,9 @@
 "Nein": "Hayır",
 "dieses Gerät": "bu cihaz",
 "Gerät entfernen?": "Cihaz kaldırılsın mı?",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Sunucuda hâlâ eski bir sync.php çalışıyor. Lütfen Admin › Senkronizasyon ve cihazlar bölümünden «sync.php» dosyasını indirin ve web alanında değiştirin."
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Sunucuda hâlâ eski bir sync.php çalışıyor. Lütfen Admin › Senkronizasyon ve cihazlar bölümünden «sync.php» dosyasını indirin ve web alanında değiştirin.",
+"Gültig bis {0}": "Geçerlilik bitişi: {0}",
+"Neue Leute lädt nur noch der Admin ein.": "Yeni kişileri artık yalnızca admin davet eder."
 },
 "ru": {
 "Text {0}": "Текст {0}",
@@ -3462,7 +3478,9 @@
 "Nein": "Нет",
 "dieses Gerät": "это устройство",
 "Gerät entfernen?": "Удалить устройство?",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "На сервере ещё работает старый sync.php. Скачай «sync.php» в разделе Админ › Синхронизация и устройства и замени его в веб-пространстве."
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "На сервере ещё работает старый sync.php. Скачай «sync.php» в разделе Админ › Синхронизация и устройства и замени его в веб-пространстве.",
+"Gültig bis {0}": "Действует до {0}",
+"Neue Leute lädt nur noch der Admin ein.": "Новых людей приглашает теперь только админ."
 },
 "ar": {
 "Text {0}": "نص {0}",
@@ -3847,7 +3865,9 @@
 "Nein": "لا",
 "dieses Gerät": "هذا الجهاز",
 "Gerät entfernen?": "إزالة الجهاز؟",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "ما زال على الخادم sync.php أقدم. نزّل «sync.php» من المسؤول › المزامنة والأجهزة واستبدله في مساحة الويب."
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "ما زال على الخادم sync.php أقدم. نزّل «sync.php» من المسؤول › المزامنة والأجهزة واستبدله في مساحة الويب.",
+"Gültig bis {0}": "صالح حتى {0}",
+"Neue Leute lädt nur noch der Admin ein.": "لم يعد يدعو أشخاصًا جددًا إلا المسؤول."
 },
 "hi": {
 "Text {0}": "टेक्स्ट {0}",
@@ -4232,7 +4252,9 @@
 "Nein": "नहीं",
 "dieses Gerät": "यह उपकरण",
 "Gerät entfernen?": "उपकरण हटाएँ?",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "सर्वर पर अभी भी पुरानी sync.php चल रही है। कृपया एडमिन › सिंक और उपकरण में «sync.php» डाउनलोड करें और वेब स्पेस पर बदलें।"
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "सर्वर पर अभी भी पुरानी sync.php चल रही है। कृपया एडमिन › सिंक और उपकरण में «sync.php» डाउनलोड करें और वेब स्पेस पर बदलें।",
+"Gültig bis {0}": "{0} तक मान्य",
+"Neue Leute lädt nur noch der Admin ein.": "अब केवल एडमिन नए लोगों को आमंत्रित करता है।"
 },
 "ha": {
 "Text {0}": "Rubutu {0}",
@@ -4617,7 +4639,9 @@
 "Nein": "A'a",
 "dieses Gerät": "wannan na'ura",
 "Gerät entfernen?": "A cire na'ura?",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Tsohuwar sync.php tana aiki a sabar har yanzu. Sauke «sync.php» a Admin › Daidaitawa & na'urori ka maye gurbinta a sararin yanar gizo."
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Tsohuwar sync.php tana aiki a sabar har yanzu. Sauke «sync.php» a Admin › Daidaitawa & na'urori ka maye gurbinta a sararin yanar gizo.",
+"Gültig bis {0}": "Yana aiki har {0}",
+"Neue Leute lädt nur noch der Admin ein.": "Admin ne kaɗai yake gayyatar sababbin mutane yanzu."
 },
 "yo": {
 "Text {0}": "Ọ̀rọ̀ {0}",
@@ -5002,7 +5026,9 @@
 "Nein": "Rara",
 "dieses Gerät": "ẹrọ yii",
 "Gerät entfernen?": "Yọ ẹrọ kuro?",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "sync.php atijọ ṣi n ṣiṣẹ lori olupin. Gba «sync.php» lati ayelujara ni Admin › Imuṣiṣẹpọ & awọn ẹrọ ki o rọpo rẹ lori aaye wẹẹbu."
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "sync.php atijọ ṣi n ṣiṣẹ lori olupin. Gba «sync.php» lati ayelujara ni Admin › Imuṣiṣẹpọ & awọn ẹrọ ki o rọpo rẹ lori aaye wẹẹbu.",
+"Gültig bis {0}": "Ó wúlò títí di {0}",
+"Neue Leute lädt nur noch der Admin ein.": "Admin nìkan ló ń pe àwọn ènìyàn tuntun báyìí."
 },
 "ig": {
 "Text {0}": "Ederede {0}",
@@ -5387,7 +5413,9 @@
 "Nein": "Mba",
 "dieses Gerät": "ngwaọrụ a",
 "Gerät entfernen?": "Wepụ ngwaọrụ?",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "sync.php ochie ka na-arụ ọrụ na sava. Budata «sync.php» na Admin › Nhazi ọnụ na ngwaọrụ ma dochie ya na oghere weebụ."
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "sync.php ochie ka na-arụ ọrụ na sava. Budata «sync.php» na Admin › Nhazi ọnụ na ngwaọrụ ma dochie ya na oghere weebụ.",
+"Gültig bis {0}": "Ọ dị irè ruo {0}",
+"Neue Leute lädt nur noch der Admin ein.": "Naanị admin na-akpọ ndị ọhụrụ òkù ugbu a."
 },
 "pl": {
 "Text {0}": "Tekst {0}",
@@ -5772,7 +5800,9 @@
 "Nein": "Nie",
 "dieses Gerät": "to urządzenie",
 "Gerät entfernen?": "Usunąć urządzenie?",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Na serwerze działa jeszcze starszy sync.php. Pobierz «sync.php» w Admin › Synchronizacja i urządzenia i podmień go w przestrzeni WWW."
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Na serwerze działa jeszcze starszy sync.php. Pobierz «sync.php» w Admin › Synchronizacja i urządzenia i podmień go w przestrzeni WWW.",
+"Gültig bis {0}": "Ważne do {0}",
+"Neue Leute lädt nur noch der Admin ein.": "Nowe osoby zaprasza już tylko admin."
 },
 "tl": {
 "Text {0}": "Teksto {0}",
@@ -6157,7 +6187,9 @@
 "Nein": "Hindi",
 "dieses Gerät": "ang device na ito",
 "Gerät entfernen?": "Alisin ang device?",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "May mas lumang sync.php pang tumatakbo sa server. I-download ang «sync.php» sa Admin › Sync at mga device at palitan ito sa web space."
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "May mas lumang sync.php pang tumatakbo sa server. I-download ang «sync.php» sa Admin › Sync at mga device at palitan ito sa web space.",
+"Gültig bis {0}": "May bisa hanggang {0}",
+"Neue Leute lädt nur noch der Admin ein.": "Admin na lamang ang nag-iimbita ng mga bagong tao."
 },
 "fa": {
 "Text {0}": "متن {0}",
@@ -6542,7 +6574,9 @@
 "Nein": "خیر",
 "dieses Gerät": "این دستگاه",
 "Gerät entfernen?": "دستگاه حذف شود؟",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "روی سرور هنوز sync.php قدیمی‌تری اجرا می‌شود. لطفاً در مدیر › همگام‌سازی و دستگاه‌ها «sync.php» را دانلود و در فضای وب جایگزین کنید."
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "روی سرور هنوز sync.php قدیمی‌تری اجرا می‌شود. لطفاً در مدیر › همگام‌سازی و دستگاه‌ها «sync.php» را دانلود و در فضای وب جایگزین کنید.",
+"Gültig bis {0}": "معتبر تا {0}",
+"Neue Leute lädt nur noch der Admin ein.": "اکنون فقط مدیر افراد جدید را دعوت می‌کند."
 },
 "zh": {
 "Text {0}": "文字 {0}",
@@ -6927,7 +6961,9 @@
 "Nein": "否",
 "dieses Gerät": "此裝置",
 "Gerät entfernen?": "移除裝置？",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "伺服器上仍在執行較舊的 sync.php。請在 管理 › 同步與裝置 下載「sync.php」並在網站空間上替換。"
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "伺服器上仍在執行較舊的 sync.php。請在 管理 › 同步與裝置 下載「sync.php」並在網站空間上替換。",
+"Gültig bis {0}": "有效至 {0}",
+"Neue Leute lädt nur noch der Admin ein.": "現在只有管理員能邀請新成員。"
 },
 "sv": {
 "Text {0}": "Text {0}",
@@ -7312,7 +7348,9 @@
 "Nein": "Nej",
 "dieses Gerät": "den här enheten",
 "Gerät entfernen?": "Ta bort enheten?",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "På servern körs fortfarande en äldre sync.php. Ladda ner «sync.php» under Admin › Synkronisering & enheter och ersätt den på webbhotellet."
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "På servern körs fortfarande en äldre sync.php. Ladda ner «sync.php» under Admin › Synkronisering & enheter och ersätt den på webbhotellet.",
+"Gültig bis {0}": "Gäller till {0}",
+"Neue Leute lädt nur noch der Admin ein.": "Nya personer bjuds nu bara in av admin."
 },
 "nb": {
 "Text {0}": "Tekst {0}",
@@ -7697,7 +7735,9 @@
 "Nein": "Nei",
 "dieses Gerät": "denne enheten",
 "Gerät entfernen?": "Fjerne enheten?",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "På serveren kjører fortsatt en eldre sync.php. Last ned «sync.php» under Admin › Synkronisering og enheter og erstatt den på webhotellet."
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "På serveren kjører fortsatt en eldre sync.php. Last ned «sync.php» under Admin › Synkronisering og enheter og erstatt den på webhotellet.",
+"Gültig bis {0}": "Gjelder til {0}",
+"Neue Leute lädt nur noch der Admin ein.": "Nye personer inviteres nå bare av admin."
 },
 "is": {
 "Text {0}": "Texti {0}",
@@ -8082,7 +8122,9 @@
 "Nein": "Nei",
 "dieses Gerät": "þetta tæki",
 "Gerät entfernen?": "Fjarlægja tækið?",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Á þjóninum keyrir enn eldri sync.php. Sæktu «sync.php» undir Admin › Samstilling og tæki og skiptu henni út á vefsvæðinu."
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Á þjóninum keyrir enn eldri sync.php. Sæktu «sync.php» undir Admin › Samstilling og tæki og skiptu henni út á vefsvæðinu.",
+"Gültig bis {0}": "Gildir til {0}",
+"Neue Leute lädt nur noch der Admin ein.": "Nú býður aðeins stjórnandinn nýju fólki."
 },
 "cs": {
 "Text {0}": "Text {0}",
@@ -8467,7 +8509,9 @@
 "Nein": "Ne",
 "dieses Gerät": "toto zařízení",
 "Gerät entfernen?": "Odebrat zařízení?",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Na serveru ještě běží starší sync.php. Stáhni prosím v Admin › Synchronizace a zařízení «sync.php» a nahraď ho na webovém prostoru."
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Na serveru ještě běží starší sync.php. Stáhni prosím v Admin › Synchronizace a zařízení «sync.php» a nahraď ho na webovém prostoru.",
+"Gültig bis {0}": "Platí do {0}",
+"Neue Leute lädt nur noch der Admin ein.": "Nové lidi už zve jen admin."
 },
 "sk": {
 "Text {0}": "Text {0}",
@@ -8852,7 +8896,9 @@
 "Nein": "Nie",
 "dieses Gerät": "toto zariadenie",
 "Gerät entfernen?": "Odstrániť zariadenie?",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Na serveri ešte beží starší sync.php. Stiahni, prosím, v Admin › Synchronizácia a zariadenia «sync.php» a nahraď ho na webovom priestore."
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Na serveri ešte beží starší sync.php. Stiahni, prosím, v Admin › Synchronizácia a zariadenia «sync.php» a nahraď ho na webovom priestore.",
+"Gültig bis {0}": "Platí do {0}",
+"Neue Leute lädt nur noch der Admin ein.": "Nových ľudí už pozýva len admin."
 },
 "sl": {
 "Text {0}": "Besedilo {0}",
@@ -9237,7 +9283,9 @@
 "Nein": "Ne",
 "dieses Gerät": "to napravo",
 "Gerät entfernen?": "Odstranim napravo?",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Na strežniku še teče starejši sync.php. Prosim, pod Admin › Sinhronizacija in naprave prenesi «sync.php» in ga zamenjaj na spletnem prostoru."
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Na strežniku še teče starejši sync.php. Prosim, pod Admin › Sinhronizacija in naprave prenesi «sync.php» in ga zamenjaj na spletnem prostoru.",
+"Gültig bis {0}": "Velja do {0}",
+"Neue Leute lädt nur noch der Admin ein.": "Nove ljudi vabi samo še admin."
 },
 "mk": {
 "Text {0}": "Текст {0}",
@@ -9622,7 +9670,9 @@
 "Nein": "Не",
 "dieses Gerät": "овој уред",
 "Gerät entfernen?": "Да се отстрани уредот?",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "На серверот сè уште работи постар sync.php. Те молам, под Admin › Синхронизација и уреди преземи «sync.php» и замени го на веб-просторот."
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "На серверот сè уште работи постар sync.php. Те молам, под Admin › Синхронизација и уреди преземи «sync.php» и замени го на веб-просторот.",
+"Gültig bis {0}": "Важи до {0}",
+"Neue Leute lädt nur noch der Admin ein.": "Нови луѓе кани уште само админот."
 },
 "ja": {
 "Text {0}": "テキスト {0}",
@@ -10007,7 +10057,9 @@
 "Nein": "いいえ",
 "dieses Gerät": "この端末",
 "Gerät entfernen?": "端末を削除しますか？",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "サーバーではまだ古い sync.php が動いています。管理 › 同期と端末 で「sync.php」をダウンロードし、ウェブスペースで置き換えてください。"
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "サーバーではまだ古い sync.php が動いています。管理 › 同期と端末 で「sync.php」をダウンロードし、ウェブスペースで置き換えてください。",
+"Gültig bis {0}": "有効期限 {0}",
+"Neue Leute lädt nur noch der Admin ein.": "新しい人を招待できるのは管理者だけです。"
 },
 "th": {
 "Text {0}": "ข้อความ {0}",
@@ -10392,7 +10444,9 @@
 "Nein": "ไม่",
 "dieses Gerät": "อุปกรณ์นี้",
 "Gerät entfernen?": "นำอุปกรณ์ออกหรือไม่?",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "เซิร์ฟเวอร์ยังใช้ sync.php รุ่นเก่า กรุณาดาวน์โหลด “sync.php” ที่ แอดมิน › ซิงค์และอุปกรณ์ แล้วแทนที่บนเว็บสเปซ"
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "เซิร์ฟเวอร์ยังใช้ sync.php รุ่นเก่า กรุณาดาวน์โหลด “sync.php” ที่ แอดมิน › ซิงค์และอุปกรณ์ แล้วแทนที่บนเว็บสเปซ",
+"Gültig bis {0}": "ใช้ได้ถึง {0}",
+"Neue Leute lädt nur noch der Admin ein.": "ตอนนี้มีเพียงแอดมินที่เชิญคนใหม่ได้"
 },
 "af": {
 "Text {0}": "Teks {0}",
@@ -10777,7 +10831,9 @@
 "Nein": "Nee",
 "dieses Gerät": "hierdie toestel",
 "Gerät entfernen?": "Verwyder toestel?",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Op die bediener loop nog 'n ouer sync.php. Laai asseblief onder Admin › Sinkronisering en toestelle «sync.php» af en vervang dit op die webspasie."
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Op die bediener loop nog 'n ouer sync.php. Laai asseblief onder Admin › Sinkronisering en toestelle «sync.php» af en vervang dit op die webspasie.",
+"Gültig bis {0}": "Geldig tot {0}",
+"Neue Leute lädt nur noch der Admin ein.": "Net die admin nooi nou nuwe mense uit."
 },
 "zu": {
 "Text {0}": "Umbhalo {0}",
@@ -11162,7 +11218,9 @@
 "Nein": "Cha",
 "dieses Gerät": "le divayisi",
 "Gerät entfernen?": "Susa idivayisi?",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Iseva isasebenzisa i-sync.php endala. Sicela ulande «sync.php» ngaphansi kokuthi Admin › Ukuvumelanisa namadivayisi bese uyishintsha esikhaleni sewebhu."
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Iseva isasebenzisa i-sync.php endala. Sicela ulande «sync.php» ngaphansi kokuthi Admin › Ukuvumelanisa namadivayisi bese uyishintsha esikhaleni sewebhu.",
+"Gültig bis {0}": "Isebenza kuze kube {0}",
+"Neue Leute lädt nur noch der Admin ein.": "Manje ngu-admin kuphela omema abantu abasha."
 },
 "st": {
 "Text {0}": "Mongolo {0}",
@@ -11547,7 +11605,9 @@
 "Nein": "Tjhe",
 "dieses Gerät": "sesebediswa sena",
 "Gerät entfernen?": "Tlosa sesebediswa?",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Seva e ntse e sebedisa sync.php ya kgale. Ka kopo jarolla «sync.php» tlasa Admin › Ho lumellanya le disebediswa mme o e nkele sebaka sebakeng sa websaete."
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "Seva e ntse e sebedisa sync.php ya kgale. Ka kopo jarolla «sync.php» tlasa Admin › Ho lumellanya le disebediswa mme o e nkele sebaka sebakeng sa websaete.",
+"Gültig bis {0}": "E sebetsa ho fihlela ka {0}",
+"Neue Leute lädt nur noch der Admin ein.": "Jwale ke admin feela a memang batho ba batjha."
 },
 "xh": {
 "Text {0}": "Umbhalo {0}",
@@ -11932,6 +11992,8 @@
 "Nein": "Hayi",
 "dieses Gerät": "le divayisi",
 "Gerät entfernen?": "Susa idivayisi?",
-"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "I-sync.php endala isasebenza kwiseva. Nceda ukhuphele «sync.php» phantsi kwe-Admin › Ukuvumelanisa needivayisi uze uyithathele indawo kwindawo ye-web."
+"Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.": "I-sync.php endala isasebenza kwiseva. Nceda ukhuphele «sync.php» phantsi kwe-Admin › Ukuvumelanisa needivayisi uze uyithathele indawo kwindawo ye-web.",
+"Gültig bis {0}": "Isebenza kude kube {0}",
+"Neue Leute lädt nur noch der Admin ein.": "Ngoku ngu-admin kuphela omema abantu abatsha."
 }
 }

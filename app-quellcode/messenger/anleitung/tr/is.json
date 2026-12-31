@@ -120,7 +120,7 @@
  "c2Title": "Bjóða fólki án forritsins",
  "c2Intro": "Sá sem er ekki í teyminu eða er með iPhone notar Briefanger í vafranum. Vistfangið er vistfang <code>sync.php</code>, til dæmis <code>https://www.vefurinn-thinn.is/sync.php</code>.",
  "ci1H": "Sýna QR-kóða",
- "ci1P": "Í spjalli forritsins: <b>Nýtt</b> → <b>QR-kóðinn minn</b>. Allir í teyminu mega bjóða (nema stjórnandinn hafi valið «Nýir aðeins í gegnum mig»).",
+ "ci1P": "Í spjalli forritsins: <b>Nýtt</b> → <b>QR-kóðinn minn</b>. Allir í teyminu mega bjóða (nema stjórnandinn hafi valið «Nýir aðeins í gegnum mig»). Kóðinn gildir í 2 klukkustundir.",
  "ci2H": "Hinn aðilinn skannar og setur upp",
  "ci2P": "Viðkomandi skannar kóðann með símamyndavélinni. Síða <code>sync.php</code> opnast. Á iPhone setur viðkomandi síðuna á heimaskjáinn (hluti B, skref 2), slær inn nafnið sitt og ýtir á <b>Taka þátt</b>.",
  "d_app": "Forrit",

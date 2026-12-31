@@ -120,7 +120,7 @@
  "c2Title": "Mensen zonder de app uitnodigen",
  "c2Intro": "Wie niet in het team zit of een iPhone heeft, gebruikt Briefanger in de browser. Het adres is dat van de <code>sync.php</code>, bijvoorbeeld <code>https://www.jouw-site.nl/sync.php</code>.",
  "ci1H": "QR-code tonen",
- "ci1P": "In de messenger van de app: <b>Nieuw</b> → <b>Mijn QR-code</b>. Iedereen in het team mag uitnodigen (behalve als de admin «Nieuwe mensen alleen via mij» heeft gekozen).",
+ "ci1P": "In de messenger van de app: <b>Nieuw</b> → <b>Mijn QR-code</b>. Iedereen in het team mag uitnodigen (behalve als de admin «Nieuwe mensen alleen via mij» heeft gekozen). De code is 2 uur geldig.",
  "ci2H": "De ander scant en installeert",
  "ci2P": "Die scant de code met de telefooncamera. De pagina van de <code>sync.php</code> gaat open. Op de iPhone zet die de pagina op het beginscherm (deel B, stap 2), vult zijn naam in en tikt op <b>Lid worden</b>.",
  "d_app": "App",

@@ -320,3 +320,12 @@ L['p3_h3']='{{Zuerst einrichten}}'
 L['p3_t3']='In a new company some things stay locked until trade, company details and prices are entered. Tapping takes you to the right place. Under {{Admin › Firma › Das braucht die Firma}} you switch off what you do not need; nothing is deleted.'
 L['p6_h5']='{{Farben und Hintergrund}}'
 L['p6_p5']='Under {{Einstellungen}} everyone chooses {{Hell}}, {{Dunkel}}, {{Regenbogen}} or {{Wie Gerät}}, plus a colour. A picture of your own behind the sign-in is possible if the admin allows it.'
+
+# 2.44 Inhalt
+import zus244 as _y
+_y.neu(L)
+L['p5_steps'][0]=L['p5_steps'][0].rstrip()+' It is valid for 2 hours.'
+L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Sign in with the start password.'
+L['p5_steps'].insert(2,'The app opens after the first sync: via the server or with another device.')
+L['p6_h6']='{{Gerät sperren}}'
+L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Lock device**: The app closes there and only the admin can open it. Other companies on the device stay open.<br>**Hide company there**: It is no longer offered on the sign-in page there. Anyone who knows its name opens it with “More › Open another company”.<br>It applies as soon as the device syncs the next time.'

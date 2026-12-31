@@ -316,3 +316,12 @@ L['p3_h3']='{{Zuerst einrichten}}'
 L['p3_t3']='Sa bagong kompanya, may mga naka-lock hanggang mailagay ang hanapbuhay, detalye ng kompanya at mga presyo. Dadalhin ka ng pagpindot sa tamang lugar. Sa {{Admin › Firma › Das braucht die Firma}} mo pinapatay ang hindi mo kailangan; walang binubura.'
 L['p6_h5']='{{Farben und Hintergrund}}'
 L['p6_p5']='Sa {{Einstellungen}} pumipili ang bawat isa: {{Hell}}, {{Dunkel}}, {{Regenbogen}} o {{Wie Gerät}}, at isang kulay. Puwede ang sariling larawan sa likod ng pag-login kung papayagan ng admin.'
+
+# 2.44 Inhalt
+import zus244 as _y
+_y.neu(L)
+L['p5_steps'][0]=L['p5_steps'][0].rstrip()+' May bisa ito nang 2 oras.'
+L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Mag-sign in gamit ang panimulang password.'
+L['p5_steps'].insert(2,'Bubukas ang app pagkatapos ng unang sync: sa pamamagitan ng server o kasama ang ibang device.')
+L['p6_h6']='{{Gerät sperren}}'
+L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**I-lock ang device**: Magsasara ang app doon at ang admin lang ang makakapagbukas nito. Mananatiling bukas ang ibang kompanya sa device.<br>**Itago ang kompanya roon**: Hindi na ito mapipili sa login page doon. Ang nakakaalam ng pangalan nito ay magbubukas gamit ang “Higit pa › Buksan ang ibang kompanya”.<br>Magkakabisa ito sa sandaling mag-sync muli ang device.'

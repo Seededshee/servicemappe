@@ -317,3 +317,12 @@ L['p3_h3']='{{Zuerst einrichten}}'
 L['p3_t3']='W nowej firmie część funkcji jest zablokowana, dopóki nie wpiszesz branży, danych firmy i cen. Dotknięcie prowadzi we właściwe miejsce. W {{Admin › Firma › Das braucht die Firma}} wyłączasz to, czego nie potrzebujesz; nic nie jest usuwane.'
 L['p6_h5']='{{Farben und Hintergrund}}'
 L['p6_p5']='W {{Einstellungen}} każdy wybiera: {{Hell}}, {{Dunkel}}, {{Regenbogen}} lub {{Wie Gerät}}, a do tego kolor. Własny obraz za logowaniem jest możliwy, jeśli admin na to pozwoli.'
+
+# 2.44 Inhalt
+import zus244 as _y
+_y.neu(L)
+L['p5_steps'][0]=L['p5_steps'][0].rstrip()+' Jest ważne 2 godziny.'
+L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Logowanie hasłem startowym.'
+L['p5_steps'].insert(2,'Aplikacja otwiera się po pierwszej synchronizacji: przez serwer lub z innym urządzeniem.')
+L['p6_h6']='{{Gerät sperren}}'
+L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Zablokuj urządzenie**: Aplikacja zamyka się tam i może ją otworzyć tylko admin. Inne firmy na urządzeniu pozostają otwarte.<br>**Ukryj tam firmę**: Nie można jej tam już wybrać na stronie logowania. Kto zna jej nazwę, otworzy ją przez „Więcej › Otwórz inną firmę”.<br>Obowiązuje, gdy tylko urządzenie następnym razem się zsynchronizuje.'

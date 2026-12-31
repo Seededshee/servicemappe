@@ -15,6 +15,9 @@
   var P=W.IDBFactory&&W.IDBFactory.prototype;if(P)F.db={open:P.open,deleteDatabase:P.deleteDatabase};
   if(!LS)return;var o=F.lesen();if(!o||(o.L.length<2&&o.L[0].i===1))return;
   var n=+o.akt||1;if(!o.L.some(function(x){return x.i===n}))n=o.L[0].i;
+  /* 2.44: Eine ausgeblendete Firma bleibt nur offen, wenn sie in diesem Fenster mit ihrem Namen geöffnet wurde. Sonst kommt die erste sichtbare; sind alle ausgeblendet, die zuletzt geöffnete */
+  if(o.L.some(function(x){return x.i===n&&x.aus})){var gast='';try{gast=SS.getItem(K+'.gast')}catch(e){}var offen=o.L.filter(function(x){return !x.aus})[0];
+    if(+gast!==n&&offen){n=o.akt=offen.i;try{F.schreiben(o)}catch(e){}}}
   var vor=F.vor(n),fremd=/^f[2-5]:/,GEM={};
   [K,'servicemappe.boot','servicemappe.bootHint','servicemappe.bootAgain','servicemappe.bootHeal','servicemappe.noBoot','servicemappe.fremdStart','servicemappe.appPend','servicemappe.appNein','servicemappe.updJust'].forEach(function(k){GEM[k]=1});
   function aus(k){k=String(k);return GEM[k]===1?k:vor+k}

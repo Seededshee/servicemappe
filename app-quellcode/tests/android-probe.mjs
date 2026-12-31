@@ -35,7 +35,8 @@ async function seite() {                      // die Seite der App im WebView (n
   absturz(); throw new Error('Die App zeigt keine Seite');
 }
 const js = async (f, a, sek) => {
-  const code = typeof f === 'function' ? `(${f})(${a === undefined ? '' : JSON.stringify(a)})` : /^(async\s*)?\([\w\s,]*\)\s*=>/.test(f) ? `(${f})()` : f;
+  // Das Ergebnis bleibt an der Seite hängen: Sonst räumt der Speicher es manchmal weg, bevor es da ist («Promise was collected», Android 16)
+  const code = typeof f === 'function' ? `(window.__probe=(${f})(${a === undefined ? '' : JSON.stringify(a)}))` : /^(async\s*)?\([\w\s,]*\)\s*=>/.test(f) ? `(window.__probe=(${f})())` : f;
   const r = await cdp('Runtime.evaluate', { expression: code, awaitPromise: true, returnByValue: true, userGesture: true }, sek); if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception || {}).description || r.exceptionDetails.text); return r.result.value;
 };
 const bis = async (f, sek = 60, was = '') => { for (let i = 0; i < sek * 2; i++) { try { const r = await js(f); if (r) return r; } catch (e) {} await warte(500); } throw new Error('Wartet vergeblich: ' + (was || f)); };
@@ -103,7 +104,25 @@ async function main() {
     await js("()=>{S.stack=[];navTo('dash');lockApp()}"); await bis("!!document.querySelector('#pw')", 60, 'Anmeldeseite'); const t0 = Date.now();
     const st = await bis("typeof WAND!=='undefined'&&WAND.kaputt?'nicht möglich':(document.querySelector('.stgraf canvas')||{dataset:{}}).dataset.stand==='fertig'&&'fertig'", 90, 'Graffiti fertig'); bild('startbild'); sag(`  ${st} nach ${((Date.now() - t0) / 1000).toFixed(1)} s`);
     if (st === 'fertig') { const n = await js("()=>{var c=document.querySelector('.stgraf canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,n=0;for(var i=3;i<d.length;i+=64)if(d[i]>120)n++;return Math.round(n/(d.length/64)*100)}"); soll(n > 8 && n < 90, 'Das Graffiti steht auf der Mauer (' + n + ' % bemalt)'); }
-    soll(await js("()=>{var b=document.querySelector('#lockBtn').getBoundingClientRect();return b.top<document.documentElement.scrollHeight&&b.height>30}"), '«Anmelden» ist da'); await setz('#pw', PW); await js("document.querySelector('[data-act=\"unlock\"]').click()"); await bis('Auth.unlocked', 90, 'Passwort'); await warte(1500); soll(await js("!document.querySelector('#stBild')&&!document.body.classList.contains('mitwand')"), 'Nach dem Anmelden ist die Mauer weg');
+    await js("document.querySelector('#lockBtn').scrollIntoView({block:'center'})"); await warte(500); soll(await js("()=>{var b=document.querySelector('#lockBtn').getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight+1&&b.height>30}"), '«Anmelden» ist da, auch wenn die Tastatur offen ist'); await setz('#pw', PW); await js("document.querySelector('[data-act=\"unlock\"]').click()"); await bis('Auth.unlocked', 90, 'Passwort'); await warte(1500); soll(await js("!document.querySelector('#stBild')&&!document.body.classList.contains('mitwand')"), 'Nach dem Anmelden ist die Mauer weg');
+  });
+
+  // Ab 2.44 sind die Seiten vor dem Anmelden eigene Seiten: Die Zurück-Taste des Handys führt eine nach der andern zurück, bis zur Anmeldung
+  await abschnitt('Startseite und Zurück', async () => {
+    const titel = () => js("(document.querySelector('.lock h1')||{textContent:''}).textContent.trim()"), zurueck = async () => { sh('input keyevent 4'); await warte(1300); return titel(); };
+    await js("()=>{S.stack=[];navTo('dash');lockApp()}"); await bis("!!document.querySelector('[data-act=\"anm-mehr\"]')", 60, 'Anmeldeseite'); await warte(1800); bild('anmelden');
+    /* Die Tastatur ist offen: Die Karte liegt oben über dem Graffiti, «Anmelden» bleibt darüber. Das zweite Bild zeigt, ob nach kurzer Ruhe die ganze Karte gezeichnet ist */
+    await warte(3500); bild('anmelden_ruhig'); const k = await js("()=>{var c=document.querySelector('.lock-card').getBoundingClientRect(),b=document.querySelector('#lockBtn').getBoundingClientRect();return [Math.round(c.top),Math.round(b.bottom),innerHeight]}"); soll(k[0] < 60 && k[1] <= k[2] + 1, 'Die Karte liegt oben, «Anmelden» ist über der Tastatur zu sehen: ' + k.join(' '));
+    /* Ein echter langer Druck auf die Mauer */
+    await js("()=>{var a=document.activeElement;if(a&&a.blur)a.blur()}"); await warte(1500); if (/mInputShown=true/.test(sh('dumpsys input_method'))) { sh('input keyevent 111'); await warte(1200); }
+    const g = sh('wm size').match(/\d+x\d+/g).pop().split('x').map(Number), ort = `${Math.round(g[0] / 2)} ${Math.round(g[1] * .8)}`; sh(`input swipe ${ort} ${ort} 5900`); await warte(900); const weg = await js("document.body.classList.contains('schau')"); bild('graffiti'); sh(`input tap ${ort}`); await warte(900); const da = await js("()=>!document.body.classList.contains('schau')&&document.querySelector('.lock h1').textContent.trim()"); soll(weg === true && da === 'Anmelden', '5 Sekunden halten zeigt das Graffiti, Antippen holt das Menü zurück: ' + weg + ' · ' + da);
+    await klick('[data-act="anm-mehr"]'); const w = [await titel()]; bild('mehr'); await klick('[data-act="add-used-login"]'); w.push(await titel(), await zurueck(), await zurueck());
+    soll(w.join(' · ') === 'Mehr · Aus Backup wiederherstellen · Mehr · Anmelden', 'Zurück-Taste: ' + w.join(' · '));
+    await klick('[data-act="anm-mehr"]'); await klick('[data-act="anm-spr"]'); await bis("!!document.querySelector('#sprOk')", 30, 'Sprachen'); await warte(600); bild('sprachen'); const o = await js("!document.querySelector('#sprCur')&&!document.querySelector('#sprW')"), z = [await zurueck(), await zurueck()];
+    soll(o && z.join(' · ') === 'Mehr · Anmelden' && /MainActivity/.test(vorne()), 'Sprachen ohne Währung, Zurück ändert nichts: ' + z.join(' · '));
+    await klick('[data-act="anm-mehr"]'); await klick('[data-act="reset-ask"]'); await bis("!!document.querySelector('#scrim .dialog')", 30, 'Gerät zurücksetzen'); await warte(600); await zuSehen('Gerät zurücksetzen'); bild('zuruecksetzen'); soll(await js("!!document.querySelector('#scrim input[type=\"password\"]')"), 'Zurücksetzen verlangt ein Passwort'); await zu(); await zurueck();
+    const rein = async () => { await bis("!!document.querySelector('#pw')", 60, 'Anmeldeseite'); await setz('#pw', PW); await js("document.querySelector('[data-act=\"unlock\"]').click()"); await bis("Auth.unlocked&&!GERF.tor", 90, 'Passwort'); await warte(1500); };
+    await rein(); soll(await js("async()=>await gerSetzen(Dev.id(),{zu:1})") === true, 'Dieses Gerät gesperrt'); await js("()=>lockApp()"); await bis("!!document.querySelector('#gerZu')", 60, 'Hinweis «gesperrt»'); await warte(800); bild('geraet_gesperrt'); await rein(); await js("async()=>await gerSetzen(Dev.id(),{zu:0})"); soll(await js("!gerZu()&&Auth.unlocked"), 'Der Admin kommt hinein und gibt es wieder frei');
   });
 
   await abschnitt('Entsperren mit der Bildschirmsperre', async () => {
@@ -182,7 +201,7 @@ async function main() {
     await js("lockApp('Automatisch gesperrt')"); await schnell('(zweite Firma)'); await ja(); await bis('Auth.unlocked', 60, 'zweite Firma entsperrt'); soll(await js('FIRMA.n===2'), 'Zweite Firma: mit eigenem Schlüssel entsperrt');
     await js("()=>{firmaOeffnen(1)}"); await warte(5000); await bis("typeof FIRMA!=='undefined'&&FIRMA.n===1&&!!document.querySelector('#fingerBtn')", 120, 'Startseite der ersten Firma'); await schnell('(zurück in der ersten Firma)'); await ja(); await bis('Auth.unlocked', 60, 'erste Firma entsperrt'); await warte(1500);
     const danach = await stand(); soll(JSON.stringify(danach) === JSON.stringify(eins), 'Erste Firma: Schlüssel gilt noch, Daten unverändert ' + JSON.stringify([eins, danach]));
-    await js("()=>{admSeite('fa','firmen')}"); await warte(600); await klick('[data-act="fi-wahl"]'); await klick('[data-act="fi-weg"]'); await bis("!!document.querySelector('#fiW')", 20); await setz('#fiW', 'Zweite Probe'); await klick('[data-act="fi-weg-ok"]'); await bis('fiListe().length<2', 60, 'Firma entfernt'); await warte(1500);
+    await js("()=>{admSeite('fa','firmen')}"); await warte(600); await klick('[data-act="fi-wahl"][data-v="2"]'); await klick('[data-act="fi-weg"]'); await bis("!!document.querySelector('#fiW')", 20); await setz('#fiW', 'Zweite Probe'); await klick('[data-act="fi-weg-ok"]'); await bis('fiListe().length<2', 60, 'Firma entfernt'); await warte(1500);
     await js("lockApp('Automatisch gesperrt')"); await schnell('(nach dem Entfernen der zweiten)'); await ja(); await bis('Auth.unlocked', 60, 'erste Firma nach dem Entfernen der zweiten entsperrt'); await zu(); const am = await stand(); soll(JSON.stringify(am) === JSON.stringify(eins), 'Zweite Firma entfernt: Die erste ist unberührt ' + JSON.stringify(am));
   });
 

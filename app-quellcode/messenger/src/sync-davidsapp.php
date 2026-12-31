@@ -1,5 +1,5 @@
 <?php
-/* David’s APP: sync.php, Version 10 – Abgleich der App, Messenger (Briefanger), Eingang von Webseite und Shop,
+/* David’s APP: sync.php, Version 11 – Abgleich der App, Messenger (Briefanger), Eingang von Webseite und Shop,
    Online-Termine, E-Mail-Versand und Backup-Ablage in einer Datei.
    Gemeinfrei (The Unlicense). Diese Datei erzeugt die App (Admin › Abgleich & Geräte › «sync.php»).
 
@@ -24,7 +24,8 @@
    Zugangscode der App: In dieser Datei steht nie der Code selbst, höchstens sein Fingerabdruck (SHA-256).
    Ist unten keiner eingetragen, übernimmt der Server beim ersten Verbinden den Code des Admin-Geräts,
    und zwar nur innert 3 Tagen nach dem Hochladen dieser Datei. Danach gilt nur noch dieser Code.
-   Den Messenger schaltet der Admin in der App ein (mit dem Zugangscode); wer mitmacht, braucht eine Einladung. */
+   Den Messenger schaltet der Admin in der App ein (mit dem Zugangscode); wer mitmacht, braucht eine Einladung.
+   Einladungen (ab Version 11): Der Server stellt sie aus, und nach 2 Stunden nimmt er sie nicht mehr an. */
 
 $ZUGANG = '__ZUGANG__';                   /* Fingerabdruck des Zugangscodes; leer = Einrichtung durch das Admin-Gerät */
 /* Datenordner nach dem Namen dieser Datei. So laufen mehrere Teams auf einem Webhost getrennt:
@@ -49,6 +50,7 @@ $MAX_TEIL = 2 * 1048576;                  /* ein Teil einer Datei */
 $MAX_TEILE = 400;                         /* Teile pro Datei (also gut 400 MB) */
 $MAX_POSTFACH_MB = 300;                   /* höchstens so viel wartet in einem Postfach */
 $MAX_POSTFAECHER = 5000;
+$EINLADUNG_GILT = 7200;                   /* so viele Sekunden gilt eine Einladung (2 Stunden) */
 $GERAET_TAGE = 30;                        /* ein eigenes Gerät, das so lange nicht mehr da war, hält keine Nachrichten mehr zurück */
 $NEU_PRO_TAG_UND_IP = 10;                 /* so viele neue Postfächer pro Tag und Internet-Anschluss */
 
@@ -139,7 +141,7 @@ function aufraeumen($ORDNER, $FRIST_TAGE) {
 aufraeumen($ORDNER, $FRIST_TAGE);
 
 /* ---------- öffentlich ---------- */
-if ($a === 'ping') antwort(['ok' => true, 'version' => 1, 'app' => true, 'geraete' => 1, 'eingerichtet' => $adminSoll !== '' && $joinSoll !== '', 'beitritt' => $joinSoll !== '', 'frist' => $FRIST_TAGE, 'zeit' => time()]);
+if ($a === 'ping') antwort(['ok' => true, 'version' => 1, 'app' => true, 'geraete' => 1, 'einl' => 1, 'eingerichtet' => $adminSoll !== '' && $joinSoll !== '', 'beitritt' => $joinSoll !== '', 'frist' => $FRIST_TAGE, 'zeit' => time()]);
 
 /* ---------- Admin ---------- */
 if ($a === 'setup' && $post) {   /* In David's APP: einrichten nur mit dem Zugangscode der App (keine 3-Tage-Frist) */
@@ -156,7 +158,11 @@ if ($a === 'join' && $post) {   /* neuen Beitritts-Code setzen: ältere Einladun
   if (!istAdmin($adminSoll)) nein();
   $code = (string)file_get_contents('php://input');
   if (!istCode($code)) fehler('anfrage', 400);
-  $s = sperren($ORDNER); $zugang = geheimLesen($zugangDatei); $zugang['join'] = fp($code); $zugang['joinAm'] = time(); geheimSchreiben($zugangDatei, $zugang); entsperren($s);
+  $s = sperren($ORDNER); $zugang = geheimLesen($zugangDatei); $neu = fp($code); $bisher = isset($zugang['join']) ? $zugang['join'] : '';
+  /* «um»: Die App wechselt einmal auf Einladungen, die ablaufen. Wer bisher einladen durfte, darf es weiterhin (mit dem alten Code als Ausweis).
+     Setzt der Admin selber einen neuen Code («Neue Leute nur noch über mich»), dürfen es nur noch die, die ihn haben */
+  if ($bisher !== $neu) { if (isset($_GET['um'])) $zugang['alt'] = $bisher; else unset($zugang['alt']); $zugang['join'] = $neu; $zugang['joinAm'] = time(); geheimSchreiben($zugangDatei, $zugang); }
+  entsperren($s);
   antwort(['ok' => true]);
 }
 if ($a === 'stats') {
@@ -167,10 +173,20 @@ if ($a === 'stats') {
   antwort(['postfaecher' => count($boxen), 'aktiv30' => $aktiv, 'pakete' => $pakete, 'paketBytes' => $bytes, 'dateien' => count($dateien), 'dateiBytes' => $dbytes, 'frist' => $FRIST_TAGE, 'frei' => platzFrei($ORDNER)]);
 }
 
-/* ---------- Postfach anlegen (mit Beitritts-Code) ---------- */
+/* ---------- Einladungen ----------
+   Den Beitritts-Code kennen nur die Geräte des Teams. In QR-Code und Link steht statt ihm ein Schein «2.<Ablauf>.<Prüfwert>»:
+   Nur dieser Server kann ihn ausstellen, und nur bis zum Ablauf nimmt er ihn an. Massgebend ist seine Uhr, nicht die der Handys */
+function einlSchein($bis, $joinSoll) { return '2.' . $bis . '.' . hash_hmac('sha256', 'einladung|' . $bis, $joinSoll); }
+function einlGilt($code, $joinSoll) {
+  global $EINLADUNG_GILT;
+  if (!preg_match('/^2\.(\d{10})\.[0-9a-f]{64}$/', $code, $t) || !hash_equals(einlSchein($t[1], $joinSoll), $code)) return false;
+  return (int)$t[1] > time() && (int)$t[1] <= time() + $EINLADUNG_GILT;
+}
+
+/* ---------- Postfach anlegen (Gerät des Teams mit dem Beitritts-Code, alle anderen mit einer Einladung) ---------- */
 if ($a === 'reg' && $post) {
   $code = kopf('X-Join');
-  if ($joinSoll === '' || !istCode($code) || !hash_equals($joinSoll, fp($code))) nein();
+  if ($joinSoll === '' || !istCode($code) || !(hash_equals($joinSoll, fp($code)) || einlGilt($code, $joinSoll))) nein();
   $j = json_decode((string)file_get_contents('php://input'), true);
   if (!is_array($j) || !isset($j['id'], $j['rh'], $j['wh']) || !istId($j['id']) || !istHash($j['rh']) || !istHash($j['wh'])) fehler('anfrage', 400);
   $s = sperren($ORDNER);
@@ -183,7 +199,7 @@ if ($a === 'reg' && $post) {
   $d = $ORDNER . '/boxen/' . $j['id'];
   if (is_dir($d)) { entsperren($s); fehler('gibts', 409, 'Dieses Postfach gibt es schon.'); }
   @mkdir($d, 0700, true);
-  if (!jsonSchreiben($d . '/meta.json', ['rh' => $j['rh'], 'wh' => $j['wh'], 'n' => 0, 'am' => time(), 'zuletzt' => time()])) { @rmdir($d); entsperren($s); fehler('voll', 507, 'Der Server ist voll.'); }
+  if (!jsonSchreiben($d . '/meta.json', ['rh' => $j['rh'], 'wh' => $j['wh'], 'n' => 0, 'am' => time(), 'zuletzt' => time(), 'jg' => substr($joinSoll, 0, 16)])) { @rmdir($d); entsperren($s); fehler('voll', 507, 'Der Server ist voll.'); }
   $ips[$ip] = ['t' => $tag, 'n' => $n + 1]; jsonSchreiben($ipDatei, $ips);
   entsperren($s);
   antwort(['ok' => true]);
@@ -236,6 +252,17 @@ function gWeg($bd, $meta) {   /* löschen, was alle aktiven Geräte haben */
   return $n;
 }
 $dieses = isset($_GET['g']) && istGeraetId($_GET['g']) ? (string)$_GET['g'] : '';
+
+if ($a === 'einl' && $post) {   /* Einladung ausstellen (nur Besitzer eines Postfachs): Einladen darf, wer mit dem heutigen Beitritts-Code dazukam oder ihn kennt */
+  if (!istBesitzer($meta) || $joinSoll === '') nein();
+  $code = kopf('X-Join'); $h = $code === '' ? '' : fp($code); $altSoll = isset($zugang['alt']) && istHash($zugang['alt']) ? $zugang['alt'] : ''; $jg = substr($joinSoll, 0, 16);
+  if (!(isset($meta['jg']) && $meta['jg'] === $jg)) {
+    $war = $altSoll !== '' && isset($meta['jg']) && $meta['jg'] === substr($altSoll, 0, 16);
+    if (!$war && ($h === '' || !(hash_equals($joinSoll, $h) || ($altSoll !== '' && hash_equals($altSoll, $h))))) nein();
+    $s = sperren($ORDNER); $m2 = jsonLesen($bd . '/meta.json'); if ($m2) { $m2['jg'] = $jg; jsonSchreiben($bd . '/meta.json', $m2); } entsperren($s);
+  }
+  $bis = time() + $EINLADUNG_GILT; antwort(['ok' => true, 'j' => einlSchein((string)$bis, $joinSoll), 'bis' => $bis, 'zeit' => time()]);
+}
 
 if ($a === 'geraet') {   /* eigene Geräte anmelden, abmelden, auflisten (nur Besitzer) */
   if (!istBesitzer($meta)) nein();
@@ -407,7 +434,7 @@ $geraeteDatei = $ORDNER . '/geraete.json';
 
 if ($a === 'ping') {
   geraetMerken($ORDNER, $gerat, []);
-  antwort(['ok' => true, 'version' => 2, 'sync' => 10, 'seq' => letzteSeq(jsonLesen($indexDatei)), 'zeit' => time()]);
+  antwort(['ok' => true, 'version' => 2, 'sync' => 11, 'seq' => letzteSeq(jsonLesen($indexDatei)), 'zeit' => time()]);
 }
 
 /* Webseite, Shop und E-Mail (ab Version 4) */

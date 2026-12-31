@@ -320,3 +320,12 @@ L['p3_h3']='{{Zuerst einrichten}}'
 L['p3_t3']='In einer neuen Firma ist manches gesperrt, bis Branche, Firmenangaben und Preise eingetragen sind. Antippen führt an die richtige Stelle. Unter {{Admin › Firma › Das braucht die Firma}} schaltest du aus, was du nicht brauchst; gelöscht wird nichts.'
 L['p6_h5']='{{Farben und Hintergrund}}'
 L['p6_p5']='Unter {{Einstellungen}} wählt jede Person {{Hell}}, {{Dunkel}}, {{Regenbogen}} oder {{Wie Gerät}}, dazu eine Farbe. Ein eigenes Bild hinter der Anmeldung gibt es, wenn der Admin es erlaubt.'
+
+# 2.44 Inhalt
+import zus244 as _y
+_y.neu(L)
+L['p5_steps'][0]=L['p5_steps'][0].rstrip()+' Sie gilt 2 Stunden.'
+L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Anmelden mit dem Startpasswort.'
+L['p5_steps'].insert(2,'Die App öffnet sich nach dem ersten Abgleich: über den Server oder mit einem anderen Gerät.')
+L['p6_h6']='{{Gerät sperren}}'
+L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Gerät sperren**: Die App geht dort zu, öffnen kann sie nur noch der Admin. Andere Firmen auf dem Gerät bleiben offen.<br>**Firma dort ausblenden**: Sie steht dort auf der Anmeldeseite nicht mehr zur Auswahl. Wer ihren Namen kennt, öffnet sie mit «Mehr › Andere Firma öffnen».<br>Es gilt, sobald das Gerät das nächste Mal abgleicht.'

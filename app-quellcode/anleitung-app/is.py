@@ -318,3 +318,12 @@ L['p3_h3']='{{Zuerst einrichten}}'
 L['p3_t3']='Í nýju fyrirtæki er sumt læst þar til iðngrein, upplýsingar fyrirtækis og verð eru skráð. Með því að ýta kemstu á réttan stað. Undir {{Admin › Firma › Das braucht die Firma}} slekkur þú á því sem þú þarft ekki; engu er eytt.'
 L['p6_h5']='{{Farben und Hintergrund}}'
 L['p6_p5']='Undir {{Einstellungen}} velur hver og einn: {{Hell}}, {{Dunkel}}, {{Regenbogen}} eða {{Wie Gerät}}, og lit. Eigin mynd á bak við innskráninguna er möguleg ef stjórnandinn leyfir það.'
+
+# 2.44 Inhalt
+import zus244 as _y
+_y.neu(L)
+L['p5_steps'][0]=L['p5_steps'][0].rstrip()+' Það gildir í 2 klukkustundir.'
+L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Innskráning með upphafslykilorðinu.'
+L['p5_steps'].insert(2,'Appið opnast eftir fyrstu samstillingu: í gegnum þjóninn eða með öðru tæki.')
+L['p6_h6']='{{Gerät sperren}}'
+L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Læsa tæki**: Appið lokast þar og aðeins stjórnandinn getur opnað það. Önnur fyrirtæki á tækinu haldast opin.<br>**Fela fyrirtækið þar**: Þar er ekki lengur hægt að velja það á innskráningarsíðunni. Sá sem þekkir nafnið opnar það með „Meira › Opna annað fyrirtæki“.<br>Þetta gildir um leið og tækið samstillir næst.'

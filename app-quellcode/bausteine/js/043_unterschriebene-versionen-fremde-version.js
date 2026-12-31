@@ -118,7 +118,7 @@ renderLock=async function(){var g=sperreGrund();
     $('#app').innerHTML=lockShell('<h1>Gerät gesperrt</h1><div class="note warn" style="margin:0 0 14px"><b>'+esc(g.g)+'</b>'+(g.d?'<br>'+esc(g.d):'')+'</div>'+
       '<p>Zum Schutz sind die Zugangsdaten auf diesem Gerät gelöscht. Anmelden geht nicht mehr.</p>'+
       '<p class="hint">Wieder einrichten geht nur ganz neu: «Gerät zurücksetzen», danach «Aus Backup wiederherstellen» oder der QR-Code vom Admin-Gerät.</p>'+
-      '<div class="lockl"><button class="linkbtn" data-act="reset-ask">Gerät zurücksetzen</button></div>');return}
+      zl([{act:'reset-ask',ic:I.trash,t:'Gerät zurücksetzen'}],'anmzl'));return}
   return renderLockV176.apply(this,arguments)};
 
 /* ---------- Anmeldeseite: Version oben ---------- */
@@ -354,7 +354,7 @@ inviteScan=async function(){
   var pc=isPC();
   var txt=await Scan.open(pc?'QR-Code als Bild laden':'QR-Code fotografieren',
     pc?'Ein Bild mit dem QR-Code vom Admin-Gerät wählen, z. B. einen Screenshot (Admin › Abgleich & Geräte › «QR-Code zeigen»).'
-      :'Den QR-Code auf dem Admin-Gerät fotografieren oder ein Bild davon wählen, z. B. einen Screenshot (Admin › Abgleich & Geräte › «QR-Code zeigen»).',['SMPI1']);
+      :'Den QR-Code auf dem Admin-Gerät fotografieren oder ein Bild davon wählen, z. B. einen Screenshot (Admin › Abgleich & Geräte › «QR-Code zeigen»).',['SMPI2','SMPI1']);
   if(!txt)return;applyInviteText(txt);
 };
 Scan.vonBild=false;

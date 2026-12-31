@@ -120,7 +120,7 @@
  "c2Title": "Pozvať ľudí bez aplikácie",
  "c2Intro": "Kto nie je v tíme alebo má iPhone, používa Briefanger v prehliadači. Adresa je adresa súboru <code>sync.php</code>, napríklad <code>https://www.tvoja-stranka.sk/sync.php</code>.",
  "ci1H": "Ukáž QR kód",
- "ci1P": "V Messengeri aplikácie: <b>Nové</b> → <b>Môj QR kód</b>. Pozývať môže každý v tíme (ak admin nezvolil «Noví ľudia už len cezo mňa»).",
+ "ci1P": "V Messengeri aplikácie: <b>Nové</b> → <b>Môj QR kód</b>. Pozývať môže každý v tíme (ak admin nezvolil «Noví ľudia už len cezo mňa»). Kód platí 2 hodiny.",
  "ci2H": "Druhá osoba naskenuje a nainštaluje",
  "ci2P": "Naskenuje kód fotoaparátom telefónu. Otvorí sa stránka <code>sync.php</code>. Na iPhone si stránku pridá na plochu (časť B, krok 2), zadá svoje meno a ťukne na <b>Pripojiť sa</b>.",
  "d_app": "Aplikácia",

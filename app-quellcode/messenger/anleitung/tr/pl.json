@@ -120,7 +120,7 @@
  "c2Title": "Zapraszanie osób bez aplikacji",
  "c2Intro": "Kto nie należy do zespołu lub ma iPhone’a, używa Briefanger w przeglądarce. Adres to adres <code>sync.php</code>, na przykład <code>https://www.twoja-strona.pl/sync.php</code>.",
  "ci1H": "Pokaż kod QR",
- "ci1P": "W komunikatorze aplikacji: <b>Nowe</b> → <b>Mój kod QR</b>. Każdy w zespole może zapraszać (chyba że admin wybrał «Nowe osoby tylko przeze mnie»).",
+ "ci1P": "W komunikatorze aplikacji: <b>Nowe</b> → <b>Mój kod QR</b>. Każdy w zespole może zapraszać (chyba że admin wybrał «Nowe osoby tylko przeze mnie»). Kod jest ważny 2 godziny.",
  "ci2H": "Druga osoba skanuje i instaluje",
  "ci2P": "Skanuje kod aparatem telefonu. Otwiera się strona <code>sync.php</code>. Na iPhonie dodaje stronę do ekranu początkowego (część B, krok 2), wpisuje imię i dotyka <b>Dołącz</b>.",
  "d_app": "Aplikacja",

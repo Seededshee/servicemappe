@@ -323,10 +323,25 @@ const reinFrist = e => EXP.some(x => x[0] === Number(e)) ? Number(e) : 0;
 
 /* ---------- Kontakte und Karten ---------- */
 const karteVon = k => ({ n: S.me.name, b: k.box, w: k.wk, p: k.pub, s: k.server });
-const myCard = (withJoin) => { const c = karteVon(S.me); if (withJoin && S.me.join) c.j = S.me.join; return c; };
+const myCard = j => { const c = karteVon(S.me); if (j) c.j = j; return c; };
 const cardOf = c => ({ n: c.name, b: c.id, w: c.w, p: c.p, s: c.s });
 const cName = id => { if (istIch(id)) return T('Du'); const c = haupt(S.contacts.get(id)); return c ? c.alias || c.name : T('Unbekannt'); };
-function inviteUrl() { const u = new URL(EMB ? pageUrl(S.me.server) : location.href); u.hash = 'i=' + b64u.enc(te.encode(JSON.stringify(myCard(true)))); u.search = ''; return u.toString(); }
+/* Einladungen laufen ab: In QR-Code und Link steht nicht der Beitritts-Code, sondern ein Schein «2.<Ablauf>.<Prüfwert>», den der Server für 2 Stunden ausstellt
+   (sync.php ab Version 11). Ob er noch gilt, entscheidet der Server mit seiner Uhr. Läuft dort eine ältere sync.php, bleibt es beim Beitritts-Code ohne Ablauf. */
+const scheinBis = j => { const m = /^2\.(\d{10})\.[0-9a-f]{64}$/.exec(String(j || '')); return m ? Number(m[1]) * 1000 : 0; };
+/* {j, bis}: bis in der Uhr dieses Geräts, 0 = läuft nicht ab. Darf man hier niemanden mehr einladen, bleibt j leer: Der Code dient dann nur noch zum Bestätigen und für Leute, die schon dabei sind */
+async function einladung() {
+  try { const r = await api('einl', { method: 'POST', frist: 15000, h: Object.assign(own(), S.me.join ? { 'X-Join': S.me.join } : {}) }); return { j: r.j, bis: Date.now() + (r.bis - r.zeit) * 1000 }; }
+  catch (e) { if (e.status === 403) { if ((await api('ping', { frist: 15000 })).einl) return { j: '', bis: 0 }; } else if (e.status !== 400 && e.status !== 404) throw e; return { j: S.me.join || '', bis: 0, alt: true }; }
+}
+function karteUrl(j) { const u = new URL(EMB ? pageUrl(S.me.server) : location.href); u.hash = 'i=' + b64u.enc(te.encode(JSON.stringify(myCard(j)))); u.search = ''; return u.toString(); }
+const inviteUrl = async () => karteUrl((await einladung()).j);
+/* Ist diese Einladung abgelaufen? Es zählt die Uhr des Servers, zu dem sie gehört. Antwortet er nicht, entscheidet er beim Beitreten.
+   Neue Leute kommen auf einem Server ab Version 11 nur noch mit einem Schein herein, nicht mehr mit einem Code von früher */
+async function verfallen(card) {
+  try { const p = await api('ping', { server: card.s, frist: 8000 }), b = scheinBis(card.j); return !!p.einl && (b ? b <= p.zeit * 1000 : !S.me); } catch (e) { return false; }
+}
+const VERFALLEN = () => T('Die Einladung gilt nicht mehr. Bitte um einen neuen QR-Code.');
 function parseInvite(text) {
   const t = String(text || '').trim(); const i = t.indexOf('#i='); const raw = i >= 0 ? t.slice(i + 3) : t;
   try { const c = JSON.parse(td.decode(b64u.dec(raw))); if (karteOk(c)) return c; } catch (e) { }
@@ -915,16 +930,25 @@ function qrCanvas(text) {
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect((c + m) * sc, (r + m) * sc, sc, sc); return cv;
 }
 function showMyQr(first) {
-  const url = inviteUrl();
+  let url = '', bis = 0, laeuft = false; const uhr = setInterval(() => { if (!s.isConnected) return clearInterval(uhr); if (!laeuft && (bis ? bis - Date.now() < 6600000 : bis === null)) zeig(); }, 5000);
   const s = sheet(`<h2>${first ? T('✔ Fertig – du bist der Admin') : T('Mein QR-Code')}</h2><p>${first ? T('Jetzt kannst du Leute einladen. Ihr trefft euch, die andere Person installiert Briefanger und scannt diesen Code.') : T('Die andere Person tippt in Briefanger auf <b>Scannen</b> (beim ersten Start auf <b>Einladung scannen</b>) und scannt diesen Code.')}</p><div class="qrbox" id="qrHere"></div>
+  <p class="qrgilt hide" id="qrGilt" role="status"></p>
   <p class="small">${T('Den Code findest du immer wieder unter <b>Neu</b> → <b>Mein QR-Code</b>.')}</p>
-  <button class="btn sec" data-share>${ico('link')} ${T('Als Link schicken')}</button><button class="btn sec" data-x>${T('Schliessen')}</button>`);
-  s.querySelector('#qrHere').appendChild(qrCanvas(url));
+  <button class="btn sec" data-share disabled>${ico('link')} ${T('Als Link schicken')}</button><button class="btn sec" data-x>${T('Schliessen')}</button>`, () => clearInterval(uhr));
+  /* Solange das Fenster offen ist, kommt alle 10 Minuten ein neuer Code: Wer ihn scannt oder als Link bekommt, hat immer fast 2 Stunden Zeit */
+  const zeig = async () => {
+    laeuft = true; let e = null; try { e = await einladung(); } catch (x) { console.warn('Briefanger', x); } laeuft = false; if (!s.isConnected) return;
+    if (!e && url && bis > Date.now()) return;   /* gerade keine Verbindung: Der bisherige Code gilt noch */
+    bis = e ? e.bis : null; url = karteUrl(e ? e.j : ''); s.querySelector('#qrHere').replaceChildren(qrCanvas(url)); s.querySelector('[data-share]').disabled = !e || !e.j;
+    const g = s.querySelector('#qrGilt'); g.textContent = !e ? T('Keine Antwort vom Server.') : bis ? T('Gültig bis {0}', fmtTime(bis)) : !e.j ? T('Neue Leute lädt nur noch der Admin ein.') : EMB && EMB.admin ? T('Auf dem Server läuft noch eine ältere sync.php. Bitte unter Admin › Abgleich & Geräte «sync.php» herunterladen und auf dem Webspace ersetzen.') : '';
+    g.classList.toggle('hide', !g.textContent);
+  };
   s.querySelector('[data-x]').onclick = () => s.close();
   s.querySelector('[data-share]').onclick = async () => {
     if (!await ask(T('Link statt QR-Code?'), T('Einen Link kann unterwegs jemand abfangen und austauschen. Das merkt man nur, wenn ihr später die <b>Sicherheitsnummer</b> vergleicht. Persönlich scannen ist sicherer.'), T('Trotzdem teilen'))) return;
     try { if (navigator.share) await navigator.share({ title: APP_NAME, text: T('Schreib mir sicher über {0}:', APP_NAME), url }); else { await navigator.clipboard.writeText(url); toast(T('Link kopiert')); } } catch (e) { }
   };
+  zeig();
 }
 
 /* QR-Scanner */
@@ -958,8 +982,9 @@ async function scanContact(verifyId) {
   });
 }
 const meldeKontakt = async c => { const am = stempel(c, 'koAm'); await DB.put('contacts', c); await anMich({ k: 'ko', l: [{ am, c: cardOf(c), v: c.verified ? 1 : 0, a: c.alias || '', t: c.team ? 1 : 0, via: c.via || '', kn: c.known !== false, mit: c.mit || S.me.box, jetzt: 1 }] }); };
-async function acceptInvite(card, scanned) {
+async function acceptInvite(card, scanned, dabei) {   /* dabei: gerade eben mit dieser Einladung beigetreten */
   if (istIch(card.b)) return toast(T('Das ist dein eigener Code.'));
+  if (!dabei && scheinBis(card.j) && await verfallen(card)) return toast(VERFALLEN(), 5000);
   const had = S.contacts.get(card.b);
   if (had && had.p !== card.p) { await ask(T('Achtung'), T('Der gescannte Schlüssel passt <b>nicht</b> zum gespeicherten. Jemand könnte sich dazwischengeschaltet haben. Nicht bestätigt.'), 'OK', true); return; }
   const c = await addContact(card, { verified: scanned, direct: true, noChat: !!(had && had.fuer) }); if (scanned) { c.qr = 1; await DB.put('contacts', c); }
@@ -1440,6 +1465,7 @@ function onboarding(invite) {
   document.body.appendChild(d);
   d.addEventListener('change', e => { if (e.target.id === 'onbLang') { try { localStorage.setItem('funkbox-lang', e.target.value); } catch (x) { } location.reload(); } });
   api('ping', { server: SERVER() }).then(p => { if (!p.eingerichtet && !invite) d.querySelector('#deck').innerHTML = appDeck(); }).catch(() => { });
+  if (invite) verfallen(invite).then(v => { if (v && d.isConnected && !S.me) { d.remove(); onboarding(null); toast(VERFALLEN(), 8000); } });   /* gleich sagen, nicht erst nach dem Ausfüllen */
   const name = () => { const n = d.querySelector('#nm').value.trim(); if (!n) { toast(T('Gib zuerst deinen Namen ein.')); d.querySelector('#nm').focus(); } return n; };
   d.onclick = async e => {
     const a = e.target.closest('[data-a],#instBtn'); if (!a) return; e.preventDefault();
@@ -1464,8 +1490,10 @@ async function makeMe(name, server, join, reg) {
 }
 async function join(n, card, btn, scanned = true) {
   btn.disabled = true; btn.textContent = T('Verbinde …');
-  try { const reg = await register(card.s, card.j); await makeMe(n, card.s, card.j, reg); await boot(); await acceptInvite(card, scanned); }
-  catch (e) { btn.disabled = false; btn.textContent = T('Nochmals versuchen'); toast(e.status === 403 ? T('Die Einladung gilt nicht mehr. Bitte um einen neuen QR-Code.') : T('Fehler: {0}', e.message), 5000); }
+  try {
+    if (!scheinBis(card.j) && await verfallen(card)) throw Object.assign(new Error('Einladung'), { status: 403 });
+    const reg = await register(card.s, card.j); await makeMe(n, card.s, scheinBis(card.j) ? '' : card.j, reg); await boot(); await acceptInvite(card, scanned, true);
+  } catch (e) { btn.disabled = false; btn.textContent = T('Nochmals versuchen'); toast(e.status === 403 ? VERFALLEN() : T('Fehler: {0}', e.message), 5000); }
 }
 
 /* ---------- Ereignisse ---------- */

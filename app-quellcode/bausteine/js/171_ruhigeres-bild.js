@@ -88,6 +88,8 @@ function aktAlle(R){R.forEach(function(x){try{if(x.classList.contains('foot'))fu
   '@media (max-height:230px){.bar,.subtabs,.bnav,.lzbar,#vgBar,#alarmBar,.floatnav,.yxkopf,.yxfab,.pager,.delbar,.rail,.mnav{display:none!important}.case{grid-template-columns:minmax(0,1fr)!important}body{padding-top:0!important}.main,.content{padding-top:8px!important}'+
   '.scrim,.scrim.center{padding:0!important;align-items:stretch!important}body .dialog{max-height:100%!important;max-width:none!important;border-radius:0!important;padding-top:10px!important;scroll-padding:4px 0!important}'+
   'body .dialog h2{font-size:18px!important;margin-bottom:6px!important}body .dialog .foot,.grfoot,.grside{position:static!important}.lock{padding-top:8px!important}}';document.head.appendChild(st);
-  var t=0;function hol(){clearTimeout(t);t=setTimeout(function(){var e=document.activeElement,r;if(!e||innerHeight>300||!(/^(INPUT|TEXTAREA)$/.test(e.tagName)||e.isContentEditable))return;r=e.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)e.scrollIntoView({block:r.height>innerHeight-20?'start':'center'})},160)}
-  window.addEventListener('resize',hol)})();
+  var T=[],hand=0;function seh(){var e=document.activeElement,r;if(!e||innerHeight>300||!(/^(INPUT|TEXTAREA)$/.test(e.tagName)||e.isContentEditable))return;r=e.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)e.scrollIntoView({block:r.height>innerHeight-20?'start':'center'})}
+  /* Auf langsamen Handys schiebt das System die Seite nach der Tastatur noch einmal: darum dreimal nachsehen, ausser man schiebt inzwischen selbst (gefunden auf Android 16) */
+  function hol(){var ab=Date.now();T.forEach(clearTimeout);T=[160,700,1600].map(function(ms,i){return setTimeout(function(){if(!i||hand<ab)seh()},ms)})}
+  window.addEventListener('resize',hol);window.addEventListener('touchmove',function(){hand=Date.now()},{passive:true})})();
 

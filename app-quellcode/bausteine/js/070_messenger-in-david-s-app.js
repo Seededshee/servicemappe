@@ -134,7 +134,7 @@ async function fbxSetup(){
     if(!pj||!pj.app)throw new Error('alt');
     var r=await fetch(url+'&a=setup',{method:'POST',cache:'no-store',headers:{'X-Token':c.token,'X-Admin':adm}});if(!r.ok){var j=null;try{j=await r.json()}catch(e){}throw new Error(j&&j.code==='app'?'zugang':'http '+r.status)}
     r=await fetch(url+'&a=join',{method:'POST',cache:'no-store',headers:{'X-Admin':adm},body:join});if(!r.ok)throw new Error('http '+r.status);
-    var st=settings();st.fbx={admin:adm,join:join,am:Date.now()};saveSettings(st);audit('Briefanger eingeschaltet');
+    var st=settings();st.fbx={admin:adm,join:join,am:Date.now()};if(pj.einl)st.fbx.e2=1;saveSettings(st);audit('Briefanger eingeschaltet');
     toast('Messenger eingeschaltet. Die anderen Geräte sind nach dem nächsten Abgleich dabei.');fbxTick();render();
   }catch(e){var m=e&&e.message;console.warn('Messenger',e);toast(m==='alt'?'Auf dem Server läuft noch die alte sync.php. Bitte oben «sync.php» herunterladen und auf dem Webspace ersetzen.':m==='zugang'?'Der Server kennt diesen Zugangscode nicht. sync.php neu herunterladen und hochladen.':'Das hat nicht geklappt. Bitte die Verbindung zum Server prüfen.');render()}
 }

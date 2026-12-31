@@ -318,3 +318,12 @@ L['p3_h3']='{{Zuerst einrichten}}'
 L['p3_t3']='Uudessa yrityksessä osa toiminnoista on lukossa, kunnes ala, yrityksen tiedot ja hinnat on annettu. Napautus vie oikeaan paikkaan. Kohdassa {{Admin › Firma › Das braucht die Firma}} poistat käytöstä sen, mitä et tarvitse; mitään ei poisteta.'
 L['p6_h5']='{{Farben und Hintergrund}}'
 L['p6_p5']='Kohdassa {{Einstellungen}} jokainen valitsee: {{Hell}}, {{Dunkel}}, {{Regenbogen}} tai {{Wie Gerät}}, sekä värin. Oma kuva kirjautumisen taustalla on mahdollinen, jos admin sallii sen.'
+
+# 2.44 Inhalt
+import zus244 as _y
+_y.neu(L)
+L['p5_steps'][0]=L['p5_steps'][0].rstrip()+' Se on voimassa 2 tuntia.'
+L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Kirjaudu aloitussalasanalla.'
+L['p5_steps'].insert(2,'Sovellus avautuu ensimmäisen synkronoinnin jälkeen: palvelimen kautta tai toisen laitteen kanssa.')
+L['p6_h6']='{{Gerät sperren}}'
+L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Lukitse laite**: Sovellus sulkeutuu siellä, ja vain admin voi avata sen. Laitteen muut yritykset pysyvät auki.<br>**Piilota yritys siellä**: Sitä ei enää voi valita siellä kirjautumissivulla. Joka tietää nimen, avaa sen kohdasta ”Lisää › Avaa toinen yritys”.<br>Tämä on voimassa heti, kun laite synkronoi seuraavan kerran.'

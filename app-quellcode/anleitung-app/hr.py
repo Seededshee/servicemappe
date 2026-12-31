@@ -318,3 +318,12 @@ L['p3_h3']='{{Zuerst einrichten}}'
 L['p3_t3']='U novoj tvrtki neke su funkcije zaključane dok se ne upišu struka, podaci tvrtke i cijene. Dodir vodi na pravo mjesto. Pod {{Admin › Firma › Das braucht die Firma}} isključuješ što ne trebaš; ništa se ne briše.'
 L['p6_h5']='{{Farben und Hintergrund}}'
 L['p6_p5']='Pod {{Einstellungen}} svatko bira: {{Hell}}, {{Dunkel}}, {{Regenbogen}} ili {{Wie Gerät}}, i još boju. Vlastita slika iza prijave moguća je ako je admin dopusti.'
+
+# 2.44 Inhalt
+import zus244 as _y
+_y.neu(L)
+L['p5_steps'][0]=L['p5_steps'][0].rstrip()+' Vrijedi 2 sata.'
+L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Prijava s početnom lozinkom.'
+L['p5_steps'].insert(2,'Aplikacija se otvara nakon prve sinkronizacije: preko poslužitelja ili s drugim uređajem.')
+L['p6_h6']='{{Gerät sperren}}'
+L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Zaključaj uređaj**: Aplikacija se ondje zatvara i može je otvoriti samo admin. Druge tvrtke na uređaju ostaju otvorene.<br>**Sakrij tvrtku ondje**: Ondje je više nema u izboru na stranici za prijavu. Tko zna njezin naziv, otvara je s „Više › Otvori drugu tvrtku“.<br>Vrijedi čim se uređaj sljedeći put sinkronizira.'

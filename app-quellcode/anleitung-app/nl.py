@@ -319,3 +319,12 @@ L['p3_h3']='{{Zuerst einrichten}}'
 L['p3_t3']='In een nieuw bedrijf is een deel vergrendeld tot branche, bedrijfsgegevens en prijzen zijn ingevuld. Tikken brengt je naar de juiste plek. Onder {{Admin › Firma › Das braucht die Firma}} schakel je uit wat je niet nodig hebt; er wordt niets verwijderd.'
 L['p6_h5']='{{Farben und Hintergrund}}'
 L['p6_p5']='Onder {{Einstellungen}} kiest iedereen {{Hell}}, {{Dunkel}}, {{Regenbogen}} of {{Wie Gerät}}, en een kleur. Een eigen afbeelding achter het aanmelden kan als de admin het toestaat.'
+
+# 2.44 Inhalt
+import zus244 as _y
+_y.neu(L)
+L['p5_steps'][0]=L['p5_steps'][0].rstrip()+' Ze geldt 2 uur.'
+L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Aanmelden met het startwachtwoord.'
+L['p5_steps'].insert(2,'De app gaat open na de eerste synchronisatie: via de server of met een ander apparaat.')
+L['p6_h6']='{{Gerät sperren}}'
+L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Apparaat vergrendelen**: De app gaat daar dicht en alleen de admin kan hem openen. Andere bedrijven op het apparaat blijven open.<br>**Bedrijf daar verbergen**: Het staat daar op de aanmeldpagina niet meer in de keuze. Wie de naam kent, opent het met “Meer › Ander bedrijf openen”.<br>Het geldt zodra het apparaat de volgende keer synchroniseert.'

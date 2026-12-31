@@ -318,3 +318,12 @@ L['p3_h3']='{{Zuerst einrichten}}'
 L['p3_t3']='I et nytt firma er noe låst til bransje, firmaopplysninger og priser er fylt ut. Et trykk fører til riktig sted. Under {{Admin › Firma › Das braucht die Firma}} slår du av det du ikke trenger; ingenting slettes.'
 L['p6_h5']='{{Farben und Hintergrund}}'
 L['p6_p5']='Under {{Einstellungen}} velger hver enkelt {{Hell}}, {{Dunkel}}, {{Regenbogen}} eller {{Wie Gerät}}, og en farge. Eget bilde bak innloggingen går hvis admin tillater det.'
+
+# 2.44 Inhalt
+import zus244 as _y
+_y.neu(L)
+L['p5_steps'][0]=L['p5_steps'][0].rstrip()+' Den gjelder i 2 timer.'
+L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Logg inn med startpassordet.'
+L['p5_steps'].insert(2,'Appen åpnes etter den første synkroniseringen: via serveren eller med en annen enhet.')
+L['p6_h6']='{{Gerät sperren}}'
+L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Sperr enhet**: Appen lukkes der, og bare admin kan åpne den. Andre firmaer på enheten forblir åpne.<br>**Skjul firmaet der**: Der kan det ikke lenger velges på innloggingssiden. Den som kjenner navnet, åpner det med «Mer › Åpne et annet firma».<br>Det gjelder så snart enheten synkroniserer neste gang.'

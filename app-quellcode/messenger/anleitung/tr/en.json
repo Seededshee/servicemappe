@@ -120,7 +120,7 @@
  "c2Title": "Inviting people without the app",
  "c2Intro": "Anyone who is not in the team or has an iPhone uses Briefanger in the browser. The address is that of the <code>sync.php</code>, for example <code>https://www.your-site.com/sync.php</code>.",
  "ci1H": "Show the QR code",
- "ci1P": "In the app’s messenger: <b>New</b> → <b>My QR code</b>. Everyone in the team may invite (unless the admin has chosen «New people only through me»).",
+ "ci1P": "In the app’s messenger: <b>New</b> → <b>My QR code</b>. Everyone in the team may invite (unless the admin has chosen «New people only through me»). The code is valid for 2 hours.",
  "ci2H": "The other person scans and installs",
  "ci2P": "They scan the code with the phone camera. The page of the <code>sync.php</code> opens. On the iPhone they put the page on the home screen (Part B, step 2), enter their name and tap <b>Join</b>.",
  "d_app": "App",

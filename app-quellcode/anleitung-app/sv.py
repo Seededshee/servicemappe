@@ -319,3 +319,12 @@ L['p3_h3']='{{Zuerst einrichten}}'
 L['p3_t3']='I ett nytt företag är en del låst tills bransch, företagsuppgifter och priser är ifyllda. Ett tryck leder till rätt ställe. Under {{Admin › Firma › Das braucht die Firma}} slår du av det du inte behöver; inget raderas.'
 L['p6_h5']='{{Farben und Hintergrund}}'
 L['p6_p5']='Under {{Einstellungen}} väljer var och en {{Hell}}, {{Dunkel}}, {{Regenbogen}} eller {{Wie Gerät}}, och en färg. En egen bild bakom inloggningen går om admin tillåter det.'
+
+# 2.44 Inhalt
+import zus244 as _y
+_y.neu(L)
+L['p5_steps'][0]=L['p5_steps'][0].rstrip()+' Den gäller i 2 timmar.'
+L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Logga in med startlösenordet.'
+L['p5_steps'].insert(2,'Appen öppnas efter den första synkroniseringen: via servern eller med en annan enhet.')
+L['p6_h6']='{{Gerät sperren}}'
+L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Spärra enhet**: Appen stängs där och bara admin kan öppna den. Andra företag på enheten förblir öppna.<br>**Dölj företaget där**: Där går det inte längre att välja på inloggningssidan. Den som kan namnet öppnar det med ”Mer › Öppna ett annat företag”.<br>Det gäller så snart enheten synkroniserar nästa gång.'

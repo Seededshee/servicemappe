@@ -118,13 +118,13 @@ function renderKillTimer(){
 async function renderLock(){
   closeDialog();if(_thTimer){clearInterval(_thTimer);_thTimer=null}
   if(!RESC_SKIP&&typeof WD!=='undefined'&&WD.lzRescueOpen&&WD.lzRescueOpen()&&!(WD.lzRescued&&WD.lzRescued())){
-    $('#app').innerHTML=lockShell('<h1>Gerät läuft ab</h1><p>Dieses Gerät wurde zu lange nicht abgeglichen und wird in Kürze zurückgesetzt. Zum Behalten: als Admin anmelden und abgleichen – oder den Wiederherstellungsschlüssel eingeben.</p><div class="fld"><label class="lab" for="rescIn">Wiederherstellungsschlüssel bitte eingeben</label><input id="rescIn" inputmode="numeric" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX"></div><p class="err" id="rescErr" role="alert"></p><button class="btn primary wide" id="rescGo" data-act="rescue-go">Gerät behalten</button><div class="lockl"><button class="linkbtn" data-act="resc-login">Stattdessen anmelden</button></div><div class="lockl"><button class="linkbtn" data-act="rescue-data">Datenrückgewinnung</button></div>');
+    $('#app').innerHTML=lockShell('<h1>Gerät läuft ab</h1><p>Dieses Gerät wurde zu lange nicht abgeglichen und wird in Kürze zurückgesetzt. Zum Behalten: als Admin anmelden und abgleichen – oder den Wiederherstellungsschlüssel eingeben.</p><div class="fld"><label class="lab" for="rescIn">Wiederherstellungsschlüssel bitte eingeben</label><input id="rescIn" inputmode="numeric" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX"></div><p class="err" id="rescErr" role="alert"></p><button class="btn primary wide" id="rescGo" data-act="rescue-go">Gerät behalten</button>'+zl([{act:'resc-login',ic:I.key,t:'Stattdessen anmelden'},{act:'rescue-data',ic:I.upload,t:'Datenrückgewinnung'}],'anmzl'));
     return;
   }
   if(!RESC_SKIP&&lsGet('servicemappe.killed')==='1'){
     if(lsGet('servicemappe.killTimer')){renderKillTimer();return}
     var _kdef=lsGet('servicemappe.lastLogin')||ADMIN_LOGIN;
-    $('#app').innerHTML=lockShell('<h1>Anmeldung</h1><p>Bitte anmelden.</p>'+txtField('fkName','Anmeldename',_kdef,'username')+pwField('fkPw','Passwort','current-password')+'<p class="err" id="fkErr" role="alert"></p><button class="btn primary wide" data-act="fake-unlock" id="lockBtn">Anmelden</button><div class="lockl"><button class="linkbtn" data-act="forgot">Passwort vergessen?</button></div>');
+    $('#app').innerHTML=lockShell('<h1>Anmelden</h1>'+txtField('fkName','Anmeldename',_kdef,'username')+pwField('fkPw','Passwort','current-password')+'<p class="err" id="fkErr" role="alert"></p><button class="btn primary wide" data-act="fake-unlock" id="lockBtn">Anmelden</button>'+zl([{act:'forgot',ic:I.key,t:'Passwort vergessen?'}],'anmzl'));
     return;
   }
   if(!(window.crypto&&crypto.subtle)){
@@ -136,28 +136,22 @@ async function renderLock(){
   }
   var a2=await DB.get('meta','auth2'),legacy=a2?null:await DB.get('meta','auth'),inv=LOCK.invite,h,prefill='';
   if(inv){
-    h='<h1>QR-Code gelesen</h1><p>Zum Verbinden mit eurem Team einmal das Admin-Passwort eingeben.</p>'+
-      '<input type="hidden" id="lgName" value="'+esc(ADMIN_LOGIN)+'">'+
-      pwField('pw','Admin-Passwort','current-password')+'<p class="err" id="lockErr" role="alert"></p>'+
-      '<button class="btn primary wide" data-act="unlock" id="lockBtn">Als Admin anmelden</button>'+
-      '<div class="lockl"><button class="linkbtn" data-act="invite-cancel">Abbrechen</button></div>';
+    h=anmZurueck().replace('add-back','invite-cancel')+einlLockHTML(inv);
   }else if(legacy){
     h='<h1>Daten übernehmen</h1><p>Dieses Gerät hat noch Daten aus einer früheren Version. Dein bisheriges Passwort übernimmt sie. Danach meldest du dich mit „Admin“ und demselben Passwort an.</p>'+
       '<input type="hidden" id="lgName" value="'+esc(USER_NAME)+'">'+
       pwField('pw','Bisheriges Passwort','current-password')+
       '<p class="err" id="lockErr" role="alert"></p><button class="btn primary wide" data-act="unlock" id="lockBtn">Übernehmen und anmelden</button>'+
-      '<div class="lockl"><button class="linkbtn" data-act="wipe-ask">Stattdessen neu beginnen (Gerät zurücksetzen)</button></div>';
+      zl([{act:'wipe-ask',ic:I.trash,t:'Stattdessen neu beginnen (Gerät zurücksetzen)'}],'anmzl');
   }else if(!a2){
     var bn=browserName();
     if(LOCK.page==='add')h=lockAddHTML();
     else if(LOCK.page==='new')h=lockNewHTML();
     else if(LOCK.page==='update')h=lockUpdateHTML();
-    else h='<h1>Gerät einrichten</h1>'+
-      (LZSTATE.dataLost?'<div class="note warn" style="margin:0 0 12px"><b>Keine Daten gefunden.</b> Dieses Gerät war schon eingerichtet'+(LZSTATE.dataLost!==bn?' (im Browser „'+esc(LZSTATE.dataLost)+'“)':'')+', hier sind aber keine Daten. '+(LZSTATE.dataLost!==bn?'Bitte die App im Browser „'+esc(LZSTATE.dataLost)+'“ öffnen.':'Dieser Browser hat die Daten möglicherweise nicht behalten.')+' Daten zurückholen: «Aus Backup wiederherstellen» oder per Abgleich mit einem anderen Gerät.</div>':'')+
-      '<p>Dieses Gerät ist noch leer.</p>'+oeffNeuTeamHTML()+'<p style="margin:16px 0 8px">Oder zu einem bestehenden Team:</p>'+lockLeerOptsHTML()+
-      '<p class="err" id="lockErr" role="alert"></p>'+
-      '<div class="lockl leerl">'+(isPC()?'':'<button class="linkbtn" data-act="invite-file">Einladung als Datei laden</button>')+'<button class="linkbtn" data-act="master-recover" id="lockBtn">Notfall mit Generalschlüssel</button></div>'+
-      '<p class="hint" style="margin:14px 0 0">Jeder Browser und Speicherort hat eigene Daten. Aktueller Browser: <b>'+esc(bn)+'</b>.</p>';
+    else if(LOCK.page==='team')h=anmTeamHTML();
+    else h=anmLeerHTML();
+  }else if(LOCK.page==='mehr'){h=anmMehrHTML();
+  }else if(LOCK.page==='weg'){h=anmWegHTML();
   }else if(LOCK.page==='add'||LOCK.page==='update'){
     h=LOCK.page==='add'?lockAddHTML(true):lockUpdateHTML(true);
   }else if(LOCK.lehrling){
@@ -174,16 +168,11 @@ async function renderLock(){
     var pick=users;
     var def=(last&&pick.some(function(u){return normLogin(u.name)===normLogin(last)}))?last:(pick.filter(function(u){return u.role==='admin'})[0]?ADMIN_LOGIN:(pick[0]?pick[0].name:''));
     var nameField=pick.length>1?('<div class="fld"><label class="lab" for="lgName">Anmeldename</label><select id="lgName">'+pick.map(function(u){return '<option value="'+esc(u.name)+'"'+(normLogin(u.name)===normLogin(def)?' selected':'')+'>'+esc(u.role==='admin'&&u.anz?u.anz:u.name)+(u.role==='admin'?' · Admin':(u.kz?' · '+esc(u.kz):''))+'</option>'}).join('')+'</select></div>'):txtField('lgName','Anmeldename',def,'username');
-    h=(LOCK.notice?'<div class="note gold" style="margin:0 0 16px">'+esc(LOCK.notice)+'</div>':'')+'<h1>Anmelden</h1>'+
+    h=(LOCK.notice?'<div class="note gold" style="margin:0 0 16px">'+esc(LOCK.notice)+'</div>':'')+gerZuHTML()+'<h1>Anmelden</h1>'+
       nameField+pwField('pw','Passwort','current-password')+
       '<p class="err" id="lockErr" role="alert"></p>'+
       '<button class="btn primary wide" data-act="unlock" id="lockBtn">Anmelden</button>'+
-      '<div class="lockl"><button class="linkbtn" data-act="forgot">Passwort vergessen?</button></div>'+
-      '<div class="lockopts" style="margin-top:14px">'+
-        '<button class="lockopt slim" data-act="an-start"><span class="lo-ic">'+I.plus+'</span><b>Neuer Mitarbeiter</b></button>'+
-        '<button class="lockopt gold slim" data-act="add-used-login"><span class="lo-ic">'+I.sync+'</span><b>Aus Backup wiederherstellen</b></button>'+
-        '<button class="lockopt slim" data-act="reset-ask"><span class="lo-ic">'+I.trash+'</span><b>Gerät zurücksetzen</b></button>'+
-      '</div>';
+      anmZeilen();
   }
   $('#app').innerHTML=lockShell(h);
   bindUpdFiles();
@@ -202,6 +191,7 @@ async function doUnlock(){
     if(!a2){var legacy=await DB.get('meta','auth');if(legacy)await migrateLogin(name,pw,legacy);else await firstLogin(name,pw);return}
     var u=await metaUserByLogin(name),raw=null;
     if(u){try{raw=await Sec.unwrap(await Sec.kek(pw,u.salt,u.iter),u.wrap)}catch(e){raw=null}}
+    var sp=!raw&&u&&u.mustChange?startPwForm(pw):'';if(sp)try{raw=await Sec.unwrap(await Sec.kek(sp,u.salt,u.iter),u.wrap);pw=sp}catch(e){raw=null}
     if(!raw&&u&&u.role==='lehrling'){var adm=(await metaUsers()).filter(function(x){return x.role==='admin'&&!x.disabled})[0];
       if(adm){try{raw=await Sec.unwrap(await Sec.kek(pw,adm.salt,adm.iter),adm.wrap)}catch(e){raw=null}}}
     if(!raw){Throttle.fail(name);lockBusy(false);if(Throttle.wait(name)){throttleCountdown('#lockErr','#lockBtn',name)}else{lockFail('Benutzername oder Passwort falsch.')}return}
@@ -218,7 +208,7 @@ async function openSession(raw,u,pw,priv){
   await ASig.load(a2&&a2.apub,priv);
   Auth.user={id:u.id,name:u.name,email:u.email||'',role:u.role};
   try{lsSet('servicemappe.hb',browserName())}catch(e){}
-  await afterUnlock();prefApply();await updAfterUnlock();
+  await afterUnlock();if(!Auth.unlocked)return;prefApply();await updAfterUnlock();
   if(LOCK.pending){var pend=LOCK.pending;LOCK.pending=null;for(var i=0;i<pend.length;i++){var r=pend[i];if(!rec(r.id)){Store.cases.set(r.id,r);await signUser(r);touch(r,{now:true})}}
     var st=Store.cases.get('settings');if(st&&!st.deleted&&!st.asig){await signSettings(st);touch(st,{now:true,meta:true})}
     await usersToMeta()}
@@ -285,7 +275,7 @@ function applyInviteText(txt){
   catch(e){toast('Das ist kein gültiger Einladungs-Code dieser Anwendung');return false}
 }
 async function inviteScan(){
-  var txt=await Scan.open('QR-Code fotografieren','Den QR-Code auf dem Admin-Gerät fotografieren (Admin › Abgleich & Geräte › «QR-Code zeigen»).',['SMPI1']);
+  var txt=await Scan.open('QR-Code fotografieren','Den QR-Code auf dem Admin-Gerät fotografieren (Admin › Abgleich & Geräte › «QR-Code zeigen»).',['SMPI2','SMPI1']);
   if(!txt)return;applyInviteText(txt);
 }
 /* Einladung aus Datei laden (funktioniert ohne Kamera, auch bei lokal geöffneter Datei) */
@@ -351,6 +341,8 @@ async function afterUnlock(){
   await selfRecord();await usersToMeta();
   if(isAdmin()&&ASig.priv){try{await WD.issue()}catch(e){}}
   try{if(await WD.check(false)){await lockApp('Dieses Gerät wurde wegen fehlendem Abgleich zurückgesetzt.');return}}catch(e){}
+  if(await einlTor())return;   /* 2.44: erster Abgleich fehlt noch */
+  if(await gerTor())return;   /* 2.44: vom Admin gesperrt */
   S.view='home';S.tab=startReiter();S.stack=[];histInit();render();try{WD.renderWarn()}catch(e){}
   if(mig)toast(mig+(mig===1?' bisheriger Fall wurde':' bisherige Fälle wurden')+' in Kunden, Aufträge und Servicegänge übernommen.');
   if(bad.length)kaputtHinweis(bad.length);

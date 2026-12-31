@@ -172,14 +172,14 @@ def build(L, v):
     b = title(L, 'p5') + two_shots(5, L['p5_cap'])
     b += '<div class="abs" id="r5" style="left:373pt;top:155pt;width:179pt"><h3>%s</h3><p style="margin-bottom:6pt">%s</p>%s%s</div>' % (
         md(L['p5_h']), md(L['p5_p']), ul(L['p5_li']), box(L, 'MERKE', L['p5_merke']))
-    b += '<div class="abs" style="left:43pt;top:486pt;width:308pt"><h3>%s</h3>%s<h3 style="margin-top:14pt">%s</h3><p>%s</p>%s</div>' % (
+    b += '<div class="abs" style="left:43pt;top:440pt;width:308pt"><h3>%s</h3>%s<h3 style="margin-top:14pt">%s</h3><p>%s</p>%s</div>' % (
         md(L['p5_h2']), ol(L['p5_steps']), md(L['p5_h3']), md(L['p5_p3']), box(L, 'TIPP', L['p5_tipp']))
     P.append(page(L, v, 5, 'sec_grund', b))
     # 6
     b = title(L, 'p6') + two_shots(6, L['p6_cap'], top=143)
     b += '<div class="abs" style="left:373pt;top:140pt;width:179pt"><h3>%s</h3>%s<h3 style="margin-top:10pt">%s</h3><p>%s</p><h3 style="margin-top:10pt">%s</h3><p>%s</p><h3 style="margin-top:10pt">%s</h3>%s</div>' % (
         md(L['p6_h1']), ol(L['p6_steps']), md(L['p6_h2']), md(L['p6_p2']), md(L['p6_h3']), md(L['p6_p3']), md(L['p6_h4']), ul(L['p6_li']))
-    b += '<div class="abs" style="left:43pt;top:492pt;width:308pt">%s%s</div>' % (box(L, 'ACHTUNG', L['p6_achtung']), ('<h3 style="margin-top:14pt">%s</h3><p>%s</p>' % (md(L['p6_h5']), md(L['p6_p5']))) if L.get('p6_h5') else '')
+    b += '<div class="abs" style="left:43pt;top:492pt;width:308pt">%s%s</div>' % (box(L, 'ACHTUNG', L['p6_achtung']), ''.join('<h3 style="margin-top:14pt">%s</h3><p>%s</p>' % (md(L['p6_h' + z]), md(L['p6_p' + z])) for z in '56' if L.get('p6_h' + z)))
     P.append(page(L, v, 6, 'sec_grund', b))
     # 7
     rows = ''.join('<tr><td>%s</td><td><b>%s</b></td></tr>' % (md(a), md(c)) for a, c in L['p7_rows'])

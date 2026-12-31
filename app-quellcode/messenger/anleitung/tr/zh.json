@@ -120,7 +120,7 @@
  "c2Title": "邀請沒有 App 的人",
  "c2Intro": "不在團隊中或使用 iPhone 的人，可在瀏覽器中使用 Briefanger。網址就是 <code>sync.php</code> 的網址，例如 <code>https://www.your-site.com/sync.php</code>。",
  "ci1H": "出示 QR 碼",
- "ci1P": "在 App 的即時通訊中：<b>新增</b> → <b>我的 QR 碼</b>。團隊中人人都可邀請（除非管理員選了「新成員只能透過我加入」）。",
+ "ci1P": "在 App 的即時通訊中：<b>新增</b> → <b>我的 QR 碼</b>。團隊中人人都可邀請（除非管理員選了「新成員只能透過我加入」）。代碼有效 2 小時。",
  "ci2H": "對方掃描並安裝",
  "ci2P": "對方用手機相機掃描此碼，<code>sync.php</code> 的頁面就會開啟。在 iPhone 上把頁面加入主畫面（B 部分，步驟 2），輸入名字並點選 <b>加入</b>。",
  "d_app": "App",
