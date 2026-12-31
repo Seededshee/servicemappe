@@ -28,7 +28,7 @@ function zettelOeffnen(D,id){var g=D.betrag||r2(D.L.reduce(function(s,l){return 
   if(!D.datum)D.datum=todayISO();ZT=ZT||{reihe:[],n:0};ZT.id=id||null;ZT.D=D;D.summe=g||0;zettelDialog()}
 /* gespeicherter Beleg → Angaben, wie sie auch das Lesen liefert */
 function zettelD(z){var D=bbLeer();['name','nr','datum','fael','iban','ref','cur','bez','vat','gelesen','skonto','art','txt'].forEach(function(k){if(z[k])D[k]=z[k]});
-  D.L=(z.L||[]).map(function(l){return {b:l.b,mw:l.mw}});if(!D.L.length||Math.abs(D.L.reduce(function(s,l){return s+(+l.b||0)},0)-(z.betrag||0))>0.01)D.L=[{b:z.betrag||0,mw:D.L.length===1?D.L[0].mw:null}];
+  D.L=(z.L||[]).map(function(l){return {b:l.b,mw:l.mw}});if(!D.L.length||Math.abs(D.L.reduce(function(s,l){return s+(+l.b||0)},0)-(z.betrag||0))>e5()*2)D.L=[{b:z.betrag||0,mw:D.L.length===1?D.L[0].mw:null}];
   D.betrag=z.betrag||0;D.datei=z.datei?{mime:z.datei.mime,name:z.datei.name,data:z.datei.data}:null;var b=z.bild||(z.datei&&/^image\//.test(z.datei.mime)?z.datei.data:'');if(b)D.bilder=[b];return D}
 
 /* ---------- Fenster «Beleg» ---------- */
@@ -41,19 +41,19 @@ function zettelDialog(err){var D=ZT.D,bild=D.bilder&&D.bilder[0],cur=D.cur||bbCu
   if(ztDoppelt())h+='<div class="note warn" style="margin:0 0 10px">Diesen Beleg gibt es vermutlich schon.</div>';
   if(ZT.reihe.length)h+='<p class="hint" style="margin:0 0 10px">'+(ZT.reihe.length===1?'Danach kommt noch eine Datei.':'Danach kommen noch '+ZT.reihe.length+' Dateien.')+'</p>';
   h+='<div class="grid bilg ztg"><label class="fld wide"><span class="lab">Lieferant oder Geschäft</span><input id="ztName" maxlength="90" value="'+esc(D.name)+'" autocomplete="off"></label>'+
-    '<label class="fld"><span class="lab">Betrag '+esc(cur)+'</span><input id="ztBetrag" inputmode="decimal" value="'+(D.summe?esc(typeof D.summe==='number'?D.summe.toFixed(2):D.summe):'')+'" placeholder="0.00" autocomplete="off"></label>'+
+    '<label class="fld"><span class="lab">Betrag '+esc(cur)+'</span><input id="ztBetrag" inputmode="decimal" value="'+(D.summe?esc(typeof D.summe==='number'?gFest(D.summe):D.summe):'')+'" placeholder="0.00" autocomplete="off"></label>'+
     '<label class="fld"><span class="lab">Datum</span><input type="date" id="ztDat" value="'+esc(D.datum)+'"></label>'+
     '<label class="fld'+(D.bez==='offen'?'':' wide')+'"><span class="lab">Bezahlt?</span><select id="ztBez">'+ztBez().map(function(o){return '<option value="'+o[0]+'"'+(o[0]===D.bez?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'+
     (D.bez==='offen'?'<label class="fld"><span class="lab">Zahlbar bis</span><input type="date" id="ztFael" value="'+esc(D.fael)+'"></label>':'')+
     '<label class="fld wide"><span class="lab">Notiz (optional)</span><input id="ztTxt" maxlength="120" value="'+esc(D.txt||'')+'" placeholder="Wofür? z. B. Ersatzteil, Parkgebühr, Mittagessen" autocomplete="off"></label></div>';
-  if(st.length)h+='<p class="hint" style="margin:0 0 6px"><span>MWST im Betrag enthalten</span>: <span class="notr">'+esc(st.map(function(l){return String(l.mw).replace('.',DZ())+' % · '+(+l.b).toFixed(2)}).join(' / '))+'</span></p>';
+  if(st.length)h+='<p class="hint" style="margin:0 0 6px"><span>MWST im Betrag enthalten</span>: <span class="notr">'+esc(st.map(function(l){return String(l.mw).replace('.',DZ())+' % · '+gFest(l.b)}).join(' / '))+'</span></p>';
   if(ma&&D.bez==='priv')h+='<div class="note" style="margin:0 0 10px">Du bekommst das Geld zurück: Der Beleg kommt zu deinen Spesen.</div>';
   h+='<p class="err" id="ztErr" role="alert">'+esc(err||'')+'</p><div class="foot">'+(ZT.id?'<button class="btn danger" data-act="zt-weg">Löschen</button>':'')+(ZT.id?'<button class="btn" data-act="dlg-close">Abbrechen</button>':'<button class="btn" data-act="zt-skip">'+(ZT.reihe.length?'Überspringen':'Abbrechen')+'</button>')+
     (ztBuchen()&&BILK.k1?'<button class="btn" data-act="zt-jetzt">Jetzt buchen</button>':'')+'<button class="btn primary" data-act="zt-ok">'+(ZT.id?'Speichern':'Ablegen')+'</button></div>';
   openDialog(h,{wide:true})}
 function zettelStand(){var D=ZT&&ZT.D,v=function(id){var e=$('#'+id);return e?e.value:null};if(!D||!$('#ztName'))return D;D.name=v('ztName').trim();D.summe=v('ztBetrag');D.datum=v('ztDat');D.bez=v('ztBez');D.txt=v('ztTxt').trim();if(v('ztFael')!=null)D.fael=v('ztFael');return D}
 /* Betrag von Hand geändert: Die Aufteilung nach MWST-Sätzen gilt nicht mehr */
-function ztBetragSetzen(D){var n=bilNum(typeof D.summe==='number'?D.summe.toFixed(2):D.summe||'0');if(n!==n)return BIL_BETRAG_FEHLER;var b=r2(n);if(Math.abs(D.L.reduce(function(s,l){return s+(+l.b||0)},0)-b)>0.01)D.L=[{b:b,mw:D.L.length===1?D.L[0].mw:null}];D.betrag=b;return ''}
+function ztBetragSetzen(D){var n=bilNum(typeof D.summe==='number'?gFest(D.summe):D.summe||'0');if(n!==n)return bilBetragFehler();var b=r2(n);if(Math.abs(D.L.reduce(function(s,l){return s+(+l.b||0)},0)-b)>e5()*2)D.L=[{b:b,mw:D.L.length===1?D.L[0].mw:null}];D.betrag=b;return ''}
 async function zettelOk(){var D=zettelStand(),f,z,r,neu=!ZT.id;if(!D)return;
   if((f=ztBetragSetzen(D)))return zettelDialog(f);
   if(!D.name&&!D.betrag&&!D.datei)return zettelDialog('Bitte einen Betrag eintragen.');
@@ -91,8 +91,8 @@ mehrHTML=function(){var h=mehrHTMLV231.apply(this,arguments),r='<button class="m
 async function zettelPaket(){var cur=bbCur(),L=zettel().filter(function(z){return !ZT_MONAT||String(z.datum||'').slice(0,7)===ZT_MONAT}).sort(function(a,b){return String(a.datum).localeCompare(String(b.datum))||(a.createdAt-b.createdAt)});if(!L.length)return;
   var z=new ZipW(),rows=[['Datum','Lieferant oder Geschäft','Rechnungs-Nr.','Währung','Betrag','MWST-Satz %','Bezahlt?','Zahlbar bis','Notiz','Datei','Erfasst von']],da={},B={};BB_BEZ.forEach(function(o){B[o[0]]=o[1]});
   for(var i=0;i<L.length;i++){var x=L[i],n='',st=(x.L||[]).filter(function(l){return l.mw>0});
-    if(x.datei&&x.datei.data){var e=(/\.\w{2,4}$/.exec(x.datei.name||'')||[x.datei.mime==='application/pdf'?'.pdf':'.jpg'])[0],k=fnAscii(fnJoin(x.datum,String(x.name||'Beleg').slice(0,40),(x.betrag||0).toFixed(2))).replace(/_+/g,'_');n=k+e;for(var q=2;da[n];q++)n=k+'_'+q+e;da[n]=1;var bd=await datHolen(x.datei.data);if(bd)await z.add('Belege/'+n,b64d(bd))}
-    rows.push([exDate(x.datum),x.name||'',x.nr||'',x.cur||cur,exMoney(x.betrag||0),st.map(function(l){return l.mw+(st.length>1?' ('+(+l.b).toFixed(2)+')':'')}).join(', '),inS(B[x.bez]||''),x.fael?exDate(x.fael):'',x.txt||'',n,x.createdByName||''])}
+    if(x.datei&&x.datei.data){var e=(/\.\w{2,4}$/.exec(x.datei.name||'')||[x.datei.mime==='application/pdf'?'.pdf':'.jpg'])[0],k=fnAscii(fnJoin(x.datum,String(x.name||'Beleg').slice(0,40),gFest(x.betrag))).replace(/_+/g,'_');n=k+e;for(var q=2;da[n];q++)n=k+'_'+q+e;da[n]=1;var bd=await datHolen(x.datei.data);if(bd)await z.add('Belege/'+n,b64d(bd))}
+    rows.push([exDate(x.datum),x.name||'',x.nr||'',x.cur||cur,exMoney(x.betrag||0),st.map(function(l){return l.mw+(st.length>1?' ('+gFest(l.b)+')':'')}).join(', '),inS(B[x.bez]||''),x.fael?exDate(x.fael):'',x.txt||'',n,x.createdByName||''])}
   await z.add(fnJoin('Belegliste',ZT_MONAT||fnD())+'.xlsx',await xlsxBytes([{name:'Belege',rows:rows}]));
   await saveFile(fnJoin('Belege',ZT_MONAT||fnS())+'.zip',z.blob(),'application/zip');audit(L.length+' Belege für den Treuhänder gespeichert')}
 

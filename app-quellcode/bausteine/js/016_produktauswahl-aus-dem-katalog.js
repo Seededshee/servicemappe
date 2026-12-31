@@ -4,7 +4,7 @@ function pkS(ctx){return PK[ctx]||(PK[ctx]={q:'',kat:'alle'})}
 function pkMenge(ctx,id){var rows=ctx==='nf'?(NF.cart||[]):((((A()||{}).bestellung)||{}).rows||[]);return rows.filter(function(r){return r.katId===id}).reduce(function(s,r){return s+(num(r.menge)||1)},0)}
 function pickerHTML(ctx){
   var s=pkS(ctx),kats=[];katalog().forEach(function(it){if(kats.indexOf(it.kat)<0)kats.push(it.kat)});
-  return '<div class="picker" data-ctx="'+ctx+'"><label class="search"><span class="vh">Produkt suchen</span>'+I.search+'<input type="search" data-pkq="'+ctx+'" value="'+esc(s.q)+'" placeholder="Suchen, z. B. Lautsprecher, Kabel" autocomplete="off"></label>'+
+  return '<div class="picker" data-ctx="'+ctx+'"><label class="search"><span class="vh">Produkt suchen</span>'+I.search+'<input type="search" data-pkq="'+ctx+'" value="'+esc(s.q)+'" placeholder="Suchen" autocomplete="off"></label>'+
     '<div class="seg filters pkkats">'+['alle'].concat(kats,['ET']).map(function(k){return '<button type="button" data-act="pk-kat" data-ctx="'+ctx+'" data-v="'+esc(k)+'" aria-pressed="'+(s.kat===k)+'">'+esc(k==='alle'?'Alle':(k==='ET'?'Ersatzteile':k))+'</button>'}).join('')+'</div>'+
     '<div class="pklist" id="pk-'+ctx+'">'+pkListHTML(ctx)+'</div></div>';
 }
@@ -49,7 +49,7 @@ function nfDetails(){
   if(NF.kind==='laden'||NF.kind==='vgx'||(NF.kind==='telefon'&&NF.vg)){vgForm();return}
   var k=rec(NF.kundeId),kind=NF.kind,open=auftraegeOf(k).filter(function(a){return a.status!=='abgeschlossen'&&(kind!=='IA'||auftragArt(a)==='installation')}),old=auftraegeOf(k).slice(0,3);
   var h='<h2>'+NEWKIND[kind].t+'</h2><p><b>'+esc(kName(k))+'</b><br>'+esc(kAddr(k))+(kTel1(k)?' · '+esc(kTelText(k)):'')+'</p>';
-  if(kind==='eu'){h+='<p class="hint">'+esc(EU_ERKL)+'</p><div class="grp" style="margin-top:12px"><span class="lab">Worum geht es?</span><div class="seg">'+EU_ART.map(function(o){return '<button type="button" data-act="nf-art" data-v="'+o[0]+'" aria-pressed="'+((NF.art||'reparatur')===o[0])+'">'+o[1]+'</button>'}).join('')+'</div></div>'+
+  if(kind==='eu'){h+='<p class="hint">'+esc(EU_ERKL)+'</p><div class="grp" style="margin-top:12px"><span class="lab">Worum geht es?</span><div class="seg">'+artWahl(EU_ART).map(function(o){return '<button type="button" data-act="nf-art" data-v="'+o[0]+'" aria-pressed="'+((NF.art||artVorgabe())===o[0])+'">'+o[1]+'</button>'}).join('')+'</div></div>'+
     '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="nf-create">Erste Übersicht erstellen</button></div>';openDialog(h,{modal:true});return}
   if(old.length)h+='<div class="match" style="background:var(--surface-2);border-color:var(--line)"><b>Zuletzt bei diesem Kunden</b>'+old.map(function(a){return esc((a.nr||'Ohne Nr.')+' · '+ART[auftragArt(a)]+' · '+STATUS_LABEL[auftragStatus(a)])+'<br><span class="hint">'+lastWork(a)+'</span>'}).join('<br>')+'</div>';
   if(open.length&&kind!=='telefon')h+='<div class="match"><b>Offene Aufträge dieses Kunden</b>'+(kind==='bestellung'?'Gehört die Bestellung zu einem bestehenden Auftrag?':(kind==='IA'?'Vorerfasste Installation antippen, die Zeit läuft sofort.':'Gehört der neue Servicegang zu einem bestehenden Auftrag?'))+'<div class="actions">'+

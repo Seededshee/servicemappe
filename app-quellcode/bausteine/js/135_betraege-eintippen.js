@@ -4,7 +4,9 @@
    überall gleich, Tausenderzeichen stören nicht mehr, und auch Eingefügtes («CHF 1'234.50», «1.234,50 €») wird richtig gelesen.
    In Geldfeldern ist «1.234» immer tausendzweihundertvierunddreissig: Einen Preis mit drei Stellen nach dem Komma gibt es nicht. */
 function zfRein(s){s=String(s==null?'':s).replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-0x660}).replace(/[\u06F0-\u06F9]/g,function(c){return c.charCodeAt(0)-0x6F0}).replace(/\u066B/g,'.').replace(/\u066C/g,'');
-  var m=/[-\u2212]?\s*\d[\d\s\u00a0\u2009\u202f'\u2019.,]*/.exec(s);if(!m)return null;var t=m[0].replace(/[.,\s]+$/,'');if(/^[1-9]\d{0,2}([.,]\d{3})+$/.test(t.replace(/^[-\u2212]\s*/,'')))t=t.replace(/[.,]/g,'');return num(t)}
+  var m=/[-\u2212]?\s*\d[\d\s\u00a0\u2009\u202f'\u2019.,]*/.exec(s);if(!m)return null;var t=m[0].replace(/[.,\s]+$/,'');var u=t.replace(/^[-\u2212]\s*/,'');if(/^[1-9]\d{0,2}([.,]\d{3})+$/.test(u)&&!g3Nach(u))t=t.replace(/[.,]/g,'');return num(t)}
+/* «1.234» ist beim Dinar 1 Dinar 234 Fils; nur das Tausenderzeichen der eigenen Schreibweise trennt Tausender */
+function g3Nach(u){return g3Ist()&&(u.match(/[.,]/g)||[]).length===1&&!(zahlStil()==='a'&&u.indexOf(',')>0)&&!(zahlStil()==='b'&&u.indexOf('.')>0)}
 (function(){var EIN=false;function feld(t){return t&&t.tagName==='INPUT'&&t.type==='number'&&!t.disabled&&!t.readOnly}
   var ZEI=/^[,.\u066B\u060C\u066C'\u2019\s]$/;
   function trenn(ev,t,d){ev.preventDefault();if(/['\u2019\u066C\s]/.test(d))return;
@@ -26,6 +28,6 @@ function zfRein(s){s=String(s==null?'':s).replace(/[\u0660-\u0669]/g,function(c)
   document.addEventListener('paste',function(ev){var t=ev.target;if(!feld(t))return;var s='';try{s=(ev.clipboardData||window.clipboardData).getData('text')}catch(e){}if(!/\d/.test(s))return;var n=zfRein(s);if(n==null)return;
     ev.preventDefault();t.value=String(n);t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}))},true);
   /* Geldfeld verlassen: «1.234» oder «1,234» ist 1234 */
-  window.addEventListener('change',function(ev){var el=ev.target;if(!el||!el.matches||!el.matches(MONEY_SEL))return;var r=String(el.value||'').trim();if(!/^[1-9]\d{0,2}[.,]\d{3}$/.test(r))return;
+  window.addEventListener('change',function(ev){var el=ev.target;if(!el||!el.matches||!el.matches(MONEY_SEL))return;var r=String(el.value||'').trim();if(!/^[1-9]\d{0,2}[.,]\d{3}$/.test(r)||(g3Ist()&&(el.type==='number'||g3Nach(r))))return;
     el.value=r.replace(/[.,]/,'')+'.00';el.dispatchEvent(new Event('input',{bubbles:true}))},true)})();
 

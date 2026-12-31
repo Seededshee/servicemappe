@@ -275,3 +275,46 @@ L['pl_l']=L['pl_l']+' Ak tvoja krajina chýba, zvoľ «{{Anderes Land}}» a sadz
 L['p10_p4']=L['p10_p4']+' Ak zákazník po upomienke zaplatí aj poplatok za upomienku a úrok z omeškania, aplikácia platbu aj tak rozpozná.'
 import re as _re
 L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)
+# 2.39
+L['p5_li']=L['p5_li']+['**Sťahovanie**: ak sa firma sťahuje alebo mení krajinu a menu, nastav v {{Admin › Bilanz & Firma › Umzug}} rozhodný deň. Skoršie zákazky sa ďalej počítajú a tlačia ako doteraz.']
+L['p10_steps']=list(L['p10_steps'])
+L['p10_steps'][0]=L['p10_steps'][0]+' Práca aj materiál sú na jednej faktúre; oddelené účtovanie sa nastaví v časti «{{Weitere Angaben}}».'
+L['p10_steps'][2]=L['p10_steps'][2]+' Zaplatená faktúra sa už nemení: čo pribudne neskôr, je uvedené ako «{{Noch nicht verrechnet}}» a jedným ťuknutím prejde na druhú faktúru.'
+if L.get('p10_direkt'): L['p10_direkt']=L['p10_direkt']+' Dve zákazky, jedna faktúra: v zákazke [(Auftrag hierher zusammenführen)].'
+L['p5_p3']=L['p5_p3']+' Súbor pre server vytvorí aplikácia sama: [(Server-Datei erzeugen)].'
+import re as _re9
+L['date']=_re9.sub(r'(?<![0-9])28(?![0-9])','29',L['date'],count=1)
+
+# 2.40 Datum
+L['date']=_re9.sub(r'(?<![0-9])29(?![0-9])','30',L['date'],count=1)
+
+# 2.40 Inhalt
+L['p5_li']=L['p5_li'][:-1]+[L['p5_li'][-1]+' '+'Potom každý riadok ukazuje svoju menu; v {{Admin › Bilanz & Firma › Umsatz & Steuern}} zvolíš vzor.']
+L['p10_li']=L['p10_li'][:-1]+[L['p10_li'][-1]+' '+'Drobný materiál dostane pevnú cenu v {{Einstellungen › Preise}}.']
+
+# 2.41 Inhalt
+L['p10_p4']=L['p10_p4']+' {{Admin › Kontrolle}} ukazuje hore, čo nesedí: faktúry po splatnosti, hotovú prácu bez faktúry, peniaze z banky bez faktúry. Pod tým sú priebežné čísla a štvrťroky, aj ako PDF. Na faktúrach sa nadol zaokrúhľuje len celková suma.'
+
+# 2.41.1 Inhalt
+L['p11_h4']='Pravidlá v tíme'
+L['p11_p4']='Čo zamestnanci pri čase zapíšu ručne, platí až po schválení adminom; čo je zaznamenané tlačidlom, platí hneď. Výdavky patria do bežného mesiaca. V {{Frühere Stände}} admin vráti zoznam produktov z niektorého z posledných 14 dní; ak zásoba klesne pod 5 kusov, aplikácia upozorní, že treba doobjednať.'
+
+# 2.42 Inhalt
+L['p10_li']=[L['p10_li'][0].replace('prípravné práce, dodatočné práce','{{Hauptarbeitsaufgaben}}, {{Zusätzliche Arbeiten}}')]+list(L['p10_li'][1:])
+L['p7_p']=L['p7_p']+' {{Endkunden}}, {{Lieferanten}} a {{Partner}} sú oddelene; každý záznam môže mať viac e-mailových adries.'
+L['p9_li']=list(L['p9_li'])+['**{{Branche}}**: svoj odbor vyberieš v {{Einstellungen}} › {{Das braucht die Firma}}. Servisná návšteva sa potom pýta na to, čo sa hodí, v autoservise napríklad na značku a kilometre, a ponúka vlastné šablóny pre Nález a {{Arbeiten}}.']
+L['p5_li']=list(L['p5_li'])+['**{{Firmen auf diesem Gerät}}**: v {{Einstellungen}} vedieš až 5 firiem. Každá má vlastnú pamäť a vlastných používateľov.']
+L['bu_p3']=L['bu_p3']+' V {{Admin › Rechnungswesen}} › {{Ausgaben}} zapisuješ jednorazové a opakované výdavky. {{Auswertung}} ukazuje zisk, {{Kontrolle}} najbližšie týždne.'
+_r=('{{Lohn und Personalangaben}}','Mzda, osobné údaje a zmluvy sú zašifrované pri zamestnancovi; vidí ich len ten, kto pozná kľúčové slovo súvahy.')
+L['p12_rows']=list(L['p12_rows'])+[_r]
+
+# 2.43 Inhalt
+import zus243 as _z
+_z.wege(L)
+L['p4_merke']=_z.saetze(L['p4_merke'],2)+' Nové kódy sú neskôr v {{Admin › Codes}}; stačí na to doterajší generálny kľúč a tvoje heslo.'
+L['bu_steps']=[_z.saetze(L['bu_steps'][0],1)+' Otvorí sa tvojím účtom admina; zamestnanci z nej nič nevidia.']+list(L['bu_steps'][1:])
+L['p12_rows']=[r for r in L['p12_rows'] if r[0]!='{{Lohn und Personalangaben}}']+[('{{Lohn und Personalangaben}}','Mzda, osobné údaje a zmluvy sú zašifrované pri zamestnancovi; vidí ich len admin.'),('{{Nummern}}','V {{Admin › Firma › Nummern}} určíš pre každý druh, čo stojí pred číslom a za ním.')]
+L['p3_h3']='{{Zuerst einrichten}}'
+L['p3_t3']='V novej firme je niečo zamknuté, kým nie sú vyplnené odbor, údaje firmy a ceny. Ťuknutie ťa zavedie na správne miesto. V {{Admin › Firma › Das braucht die Firma}} vypneš, čo nepotrebuješ; nič sa nemaže.'
+L['p6_h5']='{{Farben und Hintergrund}}'
+L['p6_p5']='V {{Einstellungen}} si každý vyberie: {{Hell}}, {{Dunkel}}, {{Regenbogen}} alebo {{Wie Gerät}}, a k tomu farbu. Vlastný obrázok za prihlásením je možný, ak to admin povolí.'

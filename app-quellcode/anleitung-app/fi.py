@@ -275,3 +275,46 @@ L['pl_l']=L['pl_l']+' Jos maasi puuttuu, valitse «{{Anderes Land}}» ja anna ve
 L['p10_p4']=L['p10_p4']+' Jos asiakas maksaa muistutuksen jälkeen myös muistutusmaksun ja viivästyskoron, sovellus tunnistaa maksun silti.'
 import re as _re
 L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)
+# 2.39
+L['p5_li']=L['p5_li']+['**Muutto**: jos yritys muuttaa tai vaihtaa maata ja valuuttaa, aseta voimaantulopäivä kohdassa {{Admin › Bilanz & Firma › Umzug}}. Aiemmat toimeksiannot lasketaan ja tulostetaan kuten ennenkin.']
+L['p10_steps']=list(L['p10_steps'])
+L['p10_steps'][0]=L['p10_steps'][0]+' Työ ja materiaali ovat yhdellä laskulla; erillislaskutus asetetaan kohdassa «{{Weitere Angaben}}».'
+L['p10_steps'][2]=L['p10_steps'][2]+' Maksettu lasku ei enää muutu: myöhemmin lisätty näkyy kohdassa «{{Noch nicht verrechnet}}» ja siirtyy yhdellä napautuksella toiselle laskulle.'
+if L.get('p10_direkt'): L['p10_direkt']=L['p10_direkt']+' Kaksi toimeksiantoa, yksi lasku: toimeksiannossa [(Auftrag hierher zusammenführen)].'
+L['p5_p3']=L['p5_p3']+' Palvelintiedoston sovellus luo itse: [(Server-Datei erzeugen)].'
+import re as _re9
+L['date']=_re9.sub(r'(?<![0-9])28(?![0-9])','29',L['date'],count=1)
+
+# 2.40 Datum
+L['date']=_re9.sub(r'(?<![0-9])29(?![0-9])','30',L['date'],count=1)
+
+# 2.40 Inhalt
+L['p5_li']=L['p5_li'][:-1]+[L['p5_li'][-1]+' '+'Sen jälkeen jokainen rivi näyttää oman valuuttansa; kohdassa {{Admin › Bilanz & Firma › Umsatz & Steuern}} valitset mallin.']
+L['p10_li']=L['p10_li'][:-1]+[L['p10_li'][-1]+' '+'Pienmateriaalille annetaan kiinteä hinta kohdassa {{Einstellungen › Preise}}.']
+
+# 2.41 Inhalt
+L['p10_p4']=L['p10_p4']+' {{Admin › Kontrolle}} näyttää ylimpänä sen, mikä ei täsmää: erääntyneet laskut, valmiit työt ilman laskua, pankista tullut raha ilman laskua. Alla ovat ajankohtaiset luvut ja neljännekset, myös PDF-tiedostona. Laskuissa pyöristetään alaspäin vain loppusumma.'
+
+# 2.41.1 Inhalt
+L['p11_h4']='Tiimin säännöt'
+L['p11_p4']='Se, mitä työntekijät kirjaavat aikaan käsin, on voimassa vasta adminin hyväksyttyä sen; leimattu on voimassa heti. Kulut kirjataan kuluvalle kuukaudelle. Kohdassa {{Frühere Stände}} admin palauttaa tuoteluettelon joltakin viimeisistä 14 päivästä; jos varastosaldo laskee alle 5 kappaleen, sovellus ilmoittaa, että on tilattava lisää.'
+
+# 2.42 Inhalt
+L['p10_li']=[L['p10_li'][0].replace('esityöt, jälkityöt','{{Hauptarbeitsaufgaben}}, {{Zusätzliche Arbeiten}}')]+list(L['p10_li'][1:])
+L['p7_p']=L['p7_p']+' {{Endkunden}}, {{Lieferanten}} ja {{Partner}} ovat erikseen; jokaisella voi olla useita sähköpostiosoitteita.'
+L['p9_li']=list(L['p9_li'])+['**{{Branche}}**: valitse alasi kohdassa {{Einstellungen}} › {{Das braucht die Firma}}. Huoltokäynti kysyy silloin sopivat tiedot, autokorjaamossa esimerkiksi rekisteritunnuksen ja mittarilukeman, ja tarjoaa omat mallit kohtiin Havainnot ja {{Arbeiten}}.']
+L['p5_li']=list(L['p5_li'])+['**{{Firmen auf diesem Gerät}}**: kohdassa {{Einstellungen}} voit pitää enintään 5 yritystä. Jokaisella on oma muisti ja omat käyttäjät.']
+L['bu_p3']=L['bu_p3']+' Kohdassa {{Admin › Rechnungswesen}} › {{Ausgaben}} kirjaat kertaluonteiset ja toistuvat menot. {{Auswertung}} näyttää voiton, {{Kontrolle}} tulevat viikot.'
+_r=('{{Lohn und Personalangaben}}','Palkka, henkilötiedot ja sopimukset ovat salattuina työntekijän kohdalla; ne näkee vain se, joka tietää taseen avainsanan.')
+L['p12_rows']=list(L['p12_rows'])+[_r]
+
+# 2.43 Inhalt
+import zus243 as _z
+_z.wege(L)
+L['p4_merke']=_z.saetze(L['p4_merke'],2)+' Uudet koodit saat myöhemmin kohdassa {{Admin › Codes}}; siihen riittävät nykyinen pääavain ja salasanasi.'
+L['bu_steps']=[_z.saetze(L['bu_steps'][0],1)+' Se avautuu Admin-tililläsi; työntekijät eivät näe siitä mitään.']+list(L['bu_steps'][1:])
+L['p12_rows']=[r for r in L['p12_rows'] if r[0]!='{{Lohn und Personalangaben}}']+[('{{Lohn und Personalangaben}}','Palkka, henkilötiedot ja sopimukset ovat salattuina työntekijän tiedoissa; vain admin näkee ne.'),('{{Nummern}}','Kohdassa {{Admin › Firma › Nummern}} määrität jokaiselle lajille, mitä numeron edessä ja perässä on.')]
+L['p3_h3']='{{Zuerst einrichten}}'
+L['p3_t3']='Uudessa yrityksessä osa toiminnoista on lukossa, kunnes ala, yrityksen tiedot ja hinnat on annettu. Napautus vie oikeaan paikkaan. Kohdassa {{Admin › Firma › Das braucht die Firma}} poistat käytöstä sen, mitä et tarvitse; mitään ei poisteta.'
+L['p6_h5']='{{Farben und Hintergrund}}'
+L['p6_p5']='Kohdassa {{Einstellungen}} jokainen valitsee: {{Hell}}, {{Dunkel}}, {{Regenbogen}} tai {{Wie Gerät}}, sekä värin. Oma kuva kirjautumisen taustalla on mahdollinen, jos admin sallii sen.'

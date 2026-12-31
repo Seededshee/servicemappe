@@ -19,7 +19,7 @@ function bbIso(s){s=String(s||'').trim();var m;
   else if((m=/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4}|\d\d)$/.exec(s)))s=(m[3].length===2?'20'+m[3]:m[3])+'-'+pad2(+m[2])+'-'+pad2(+m[1]);
   else if((m=/^(\d\d)(\d\d)(\d\d)$/.exec(s)))s='20'+m[1]+'-'+m[2]+'-'+m[3];else return '';
   var t=new Date(s+'T12:00:00');return isNaN(t)||isoOf(t.getTime())!==s?'':s}
-function bbZahl(s){if(typeof s==='number')return isFinite(s)?s:0;s=String(s==null?'':s).replace(/[\s'’\u00a0\u202f]/g,'');if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');var n=parseFloat(s);return isFinite(n)?n:0}
+function bbZahl(s){if(typeof s==='number')return isFinite(s)?s:0;if(g3Ist()&&/[.,]\d{3}$/.test(String(s==null?'':s).trim())){s=String(s).replace(/[\s'’\u00a0\u202f]/g,'');var gi=Math.max(s.lastIndexOf('.'),s.lastIndexOf(',')),gn=parseFloat(s.slice(0,gi).replace(/[.,]/g,'')+'.'+s.slice(gi+1));return isFinite(gn)?gn:0}s=String(s==null?'':s).replace(/[\s'’\u00a0\u202f]/g,'');if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');var n=parseFloat(s);return isFinite(n)?n:0}
 function bbNorm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\b(ag|gmbh|sa|sarl|srl|spa|ltd|inc|kg|co|llc|bv|nv|eg|ev|schweiz|suisse|svizzera|switzerland)\b/g,' ').replace(/[^\p{L}\p{N}]+/gu,'').slice(0,40)}
 function bbCur(){try{return sbCur()}catch(e){return 'CHF'}}
 function bbLeer(){return {name:'',nr:'',datum:'',fael:'',iban:'',ref:'',cur:'',L:[],bez:'',art:'',hin:'',datei:null}}
@@ -36,7 +36,7 @@ function qbSchweiz(t){var L=t.replace(/\r\n?/g,'\n').split('\n'),g=function(i){r
   return o}
 function qbEpc(t){var L=t.replace(/\r\n?/g,'\n').split('\n'),g=function(i){return String(L[i]||'').trim()};if(g(0)!=='BCD'||!/^00[12]$/.test(g(1))||!/^(SCT|INST)$/.test(g(3)))return null;
   var m=/^([A-Z]{3})\s*([\d.,]+)$/.exec(g(7)),o=bbLeer();o.art='qr';o.name=g(5);o.iban=g(6).replace(/\s/g,'').toUpperCase();if(m){o.cur=m[1];o.betrag=bbZahl(m[2])}else o.cur='EUR';o.ref=g(9);o.hin=g(10);return o}
-function bbTeile(P){return P.filter(function(x){return Math.abs(x.b)>0.004})}
+function bbTeile(P){return P.filter(function(x){return Math.abs(x.b)>e4()})}
 function qbDe(t){var F=t.split(';');if(F[0]!=='V0'||F.length<8||F[2]!=='Kassenbeleg-V1')return null;var T=F[3].split('^');if(T.length<2||!/^Beleg/.test(T[0]))return null;
   var S=[19,7,10.7,5.5,0],o=bbLeer(),Z=String(T[2]||'');o.art='kasse';o.cur='EUR';o.datum=bbIso(F[6])||bbIso(F[7]);
   o.L=bbTeile(T[1].split('_').map(function(x,i){return {b:bbZahl(x),mw:S[i]||0}}));o.bez=/Unbar/.test(Z)?'karte':'kasse';return o}
@@ -163,7 +163,7 @@ function bbNimmTag(t){t=bbVorn(t);var m=new RegExp('^(?:'+BB_DAT+')(?!\\d)').exe
 /* «RE 2026-12» ja, «Zeile 1» nein: Vor einem Abstand stehen nur Grossbuchstaben */
 function bbNimmNr(t){var m=/^((?:[A-Z]{1,5}[ -]|[A-Za-z]{1,5}-?)?[A-Za-z0-9][A-Za-z0-9\/._-]{0,28})/.exec(bbVorn(t)),x=m?m[1].replace(/[.\-\/_]+$/,''):'';if(!/\d/.test(x)){m=/^([A-Za-z0-9\/._-]*\d[A-Za-z0-9\/._-]*)/.exec(bbVorn(t));x=m?m[1].replace(/[.\-\/_]+$/,''):''}return x&&!bbTag(x)&&!/^\d$|^\d{1,6}[.,]\d\d$/.test(x)?x:''}
 var BB_GANZ=false;   /* Yen, Taiwan-Dollar: Beträge ohne Rappen */
-function bbBetraege(t){t=String(t).replace(/%\s?\d{1,2}(?:[.,]\d)?(?=\s)/g,' ').replace(_rx("(?\x3c![\\d.,])\\d{7,}(?![\\d.,])","g"),' ');var ganz=BB_GANZ||/^(JPY|ISK|KRW|XOF|XAF|CLP|HUF)$/.test(bbCur()),re=ganz?_rx("(?\x3c![\\d.,\\/-])-?\\d{1,3}(?:[.,' ’\\u00a0\\u202f]\\d{3})+(?![\\d%])|(?\x3c![\\d.,\\/-])-?\\d+(?:[.,]\\d\\d)?(?![\\d%.,\\/])","g"):_rx("(?\x3c![\\d.,\\/])-?\\d{1,3}(?:[.,' ’\\u00a0\\u202f]\\d{3})*[.,]\\d\\d(?![\\d%]|\\s?%|[.,\\/]\\d)|(?\x3c![\\d.,\\/])-?\\d+[.,]\\d\\d(?![\\d%]|\\s?%|[.,\\/]\\d)","g"),o=[],m;
+function bbBetraege(t){t=String(t).replace(/%\s?\d{1,2}(?:[.,]\d)?(?=\s)/g,' ').replace(_rx("(?\x3c![\\d.,])\\d{7,}(?![\\d.,])","g"),' ');var ganz=BB_GANZ||/^(JPY|ISK|KRW|XOF|XAF|CLP|HUF)$/.test(bbCur()),re=G3[bbCur()]===1&&!BB_GANZ?_rx("(?\x3c![\\d.,\\/])-?\\d{1,3}(?:[.,' ’\\u00a0\\u202f]\\d{3})*[.,]\\d{3}(?![\\d%]|\\s?%|[.,\\/]\\d)|(?\x3c![\\d.,\\/])-?\\d+[.,]\\d{2,3}(?![\\d%]|\\s?%|[.,\\/]\\d)","g"):ganz?_rx("(?\x3c![\\d.,\\/-])-?\\d{1,3}(?:[.,' ’\\u00a0\\u202f]\\d{3})+(?![\\d%])|(?\x3c![\\d.,\\/-])-?\\d+(?:[.,]\\d\\d)?(?![\\d%.,\\/])","g"):_rx("(?\x3c![\\d.,\\/])-?\\d{1,3}(?:[.,' ’\\u00a0\\u202f]\\d{3})*[.,]\\d\\d(?![\\d%]|\\s?%|[.,\\/]\\d)|(?\x3c![\\d.,\\/])-?\\d+[.,]\\d\\d(?![\\d%]|\\s?%|[.,\\/]\\d)","g"),o=[],m;
   while((m=re.exec(t)))o.push(ganz&&!/[.,]\d\d$/.test(m[0])?+m[0].replace(/[^\d-]/g,''):bbZahl(m[0]));return o}
 function bbSkonto(t){var m=/(\d{1,2}(?:[.,]\d)?)\s?%\s?(?:skonto|escompte|sconto|cash discount|discount|korting|descuento|skonta|kassarabatt)|(?:skonto|escompte|sconto|korting)\s?(?:von\s|de\s)?(\d{1,2}(?:[.,]\d)?)\s?%/.exec(t),d=/(\d{1,3})\s?(?:tage|days|jours|giorni|dagen|dias|dage|dager|dagar)/.exec(t);return m&&d?{p:bbZahl(m[1]||m[2]),t:+d[1]}:null}
 /* Lieferant: ein Feld mit Rechtsform, das nicht die eigene Firma und keine Bank ist */
@@ -354,7 +354,7 @@ function buBelegDialog(err){var D=BU.D,mehr=D.L.length>1,cur=bbCur(),dop=buSchon
   if(bild&&typeof kiAn==='function'&&kiAn()&&D.art!=='xml')h+='<div class="actions" style="margin:0 0 12px"><button type="button" class="btn" data-act="bb-ki">'+(D.art==='ki'?'Nochmals mit KI lesen':'Mit KI lesen')+'</button></div>';
   h+='<div class="grid bilg"><label class="fld wide"><span class="lab">Lieferant oder Geschäft</span><input id="bbName" maxlength="90" value="'+esc(D.name)+'" autocomplete="off"></label>'+
     '<label class="fld"><span class="lab">Datum</span><input type="date" id="bbDat" value="'+esc(D.datum)+'"></label><label class="fld"><span class="lab">Rechnungs-Nr. (optional)</span><input id="bbNr" maxlength="40" value="'+esc(D.nr)+'" autocomplete="off"></label></div>';
-  D.L.forEach(function(l,i){h+='<div class="bbl'+(mehr?'':' einz')+'"><div class="grid bilg"><label class="fld"><span class="lab">Betrag '+esc(cur)+'</span><input data-bb="b" data-i="'+i+'" inputmode="decimal" value="'+(l.b?esc(typeof l.b==='number'?l.b.toFixed(2):l.b):'')+'" placeholder="0.00" autocomplete="off"></label>'+
+  D.L.forEach(function(l,i){h+='<div class="bbl'+(mehr?'':' einz')+'"><div class="grid bilg"><label class="fld"><span class="lab">Betrag '+esc(cur)+'</span><input data-bb="b" data-i="'+i+'" inputmode="decimal" value="'+(l.b?esc(typeof l.b==='number'?gFest(l.b):l.b):'')+'" placeholder="0.00" autocomplete="off"></label>'+
     '<label class="fld"><span class="lab">MWST im Betrag enthalten</span><select data-bb="mw" data-i="'+i+'">'+bbMwOpts(l.mw)+'</select></label>'+
     '<label class="fld wide"><span class="lab">Wofür? (Konto)</span><select data-bb="k" data-i="'+i+'">'+bilKOpts(l.k,['auf','akt','pas'])+'</select></label></div>'+(mehr?'<button type="button" class="linkbtn" data-act="bb-weg" data-i="'+i+'">Zeile entfernen</button>':'')+'</div>'});
   h+='<div class="actions" style="margin:0 0 6px"><button type="button" class="linkbtn" data-act="bb-mehr">Weitere Zeile (anderes Konto oder anderer MWST-Satz)</button></div>'+
@@ -377,11 +377,11 @@ function buAufwand(z,k,c,satz,K){var ko=K[k]||{},vst=satz>0&&!buBrutto()&&(ko.ty
 async function buBelegOk(){if(bilGesperrt())return;var D=buBelegStand(),K=bilKMap(),k=buKonten(K),z=[],mw=0,sum=0,fe='',S={};if(!D)return;
   function halt(t){buBelegDialog(t)}
   if(!D.name)return halt('Bitte den Lieferanten oder das Geschäft eintragen.');if((fe=buDatumFehler(D.datum)))return halt(fe);
-  for(var i=0;i<D.L.length;i++){var l=D.L[i],n=bilNum(typeof l.b==='number'?l.b.toFixed(2):l.b);if(n!==n)return halt(BIL_BETRAG_FEHLER);var c=bc(n);if(!c)return halt('Bitte einen Betrag eintragen.');if(!l.k)return halt('Bitte ein Konto wählen.');
+  for(var i=0;i<D.L.length;i++){var l=D.L[i],n=bilNum(typeof l.b==='number'?gFest(l.b):l.b);if(n!==n)return halt(bilBetragFehler());var c=bc(n);if(!c)return halt('Bitte einen Betrag eintragen.');if(!l.k)return halt('Bitte ein Konto wählen.');
     var m=buAufwand(z,l.k,c,+l.mw||0,K);mw+=m;if(m)S[l.mw]=1;sum+=c}
   if(!sum)return halt('Bitte einen Betrag eintragen.');buZ(z,k[D.bez==='offen'?'kred':D.bez],sum,'h');
   if((fe=bilZPruefen(z)))return halt(fe);
-  var ks=Object.keys(S),d={datum:D.datum,text:D.name+(D.nr?' · '+D.nr:''),beleg:D.nr||'',z:z,mw:ks.length===1?{satz:+ks[0],betrag:mw/100,art:'vst'}:null,bbi:{n:bbNorm(D.name),nr:bbNorm(D.nr),ref:D.ref||'',iban:D.iban||''}};
+  var ks=Object.keys(S),d={datum:D.datum,text:D.name+(D.nr?' · '+D.nr:''),beleg:D.nr||'',z:z,mw:ks.length===1?{satz:+ks[0],betrag:mw/gT(),art:'vst'}:null,bbi:{n:bbNorm(D.name),nr:bbNorm(D.nr),ref:D.ref||'',iban:D.iban||''}};
   if(D.bez==='offen')d.kred={name:D.name,iban:D.iban||'',ref:D.ref||'',nr:D.nr||'',fael:D.fael||''};
   var dat=D.datei&&D.datei.data?D.datei:null,neu=dat&&!dat.bb;if(dat)d.bb=dat.bb||'bb-'+newId();
   var r=bilBuchungErzeugen(d);if(neu)try{await buBelegAblegen(d.bb,r,dat);dat.bb=d.bb}catch(e){console.error(e);toast('Der Beleg selbst konnte nicht gespeichert werden.')}
@@ -413,12 +413,12 @@ buLiefHTML=function(){var L=buOffeneLief(),sum=L.reduce(function(s,x){return s+x
     return '<div class="erow"><span class="t"><b class="notr">'+esc(k.name)+(k.nr?' · '+esc(k.nr):'')+'</b><span>'+(k.fael?'Zahlbar bis '+esc(fmtDate(k.fael)):esc(fmtDate(x.r.datum)))+(ue?' · <span class="pill red">überfällig</span>':'')+'</span></span><b class="notr buz-b">'+bilFmt(x.c)+'</b>'+(buHatBeleg(x.r)?'<button type="button" class="iconbtn" data-act="bb-sehen" data-id="'+esc(x.r.id)+'" aria-label="Beleg ansehen">'+I.doc+'</button>':'')+'<button type="button" class="btn sm" data-act="bb-zahl" data-id="'+esc(x.r.id)+'">Bezahlt</button></div>'}).join('')+'</div>'};
 function buZahlDialog(id){var x=buOffeneLief().filter(function(y){return y.r.id===id})[0];if(!x)return;var k=x.r.kred;
   openDialog('<h2>Rechnung bezahlt</h2><p><b class="notr">'+esc(k.name)+(k.nr?' · '+esc(k.nr):'')+'</b> · CHF '+bilFmt(x.c)+'</p><div class="grid bilg"><label class="fld"><span class="lab">Bezahlt am</span><input type="date" id="bzDat" value="'+esc(todayISO())+'"></label><label class="fld"><span class="lab">Womit?</span><select id="bzK">'+BB_BEZ.slice(1).map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>'}).join('')+'</select></label>'+
-    '<label class="fld"><span class="lab">Bezahlter Betrag CHF</span><input id="bzB" inputmode="decimal" value="'+esc((x.c/100).toFixed(2))+'" autocomplete="off"><span class="fhint">Weniger bezahlt? Die Differenz wird als Skonto gebucht.</span></label></div>'+
+    '<label class="fld"><span class="lab">Bezahlter Betrag CHF</span><input id="bzB" inputmode="decimal" value="'+esc(gFest(x.c/gT()))+'" autocomplete="off"><span class="fhint">Weniger bezahlt? Die Differenz wird als Skonto gebucht.</span></label></div>'+
     '<p class="err" id="bbErr" role="alert"></p><div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="bb-zahl-ok" data-id="'+esc(id)+'">Buchen</button></div>',{center:true})}
 /* Zahlung an einen Lieferanten (Rappen); bei Abzug: Skonto und anteilige Vorsteuer zurück */
 function buZahlZeilen(x,c,konto,C){var z=[],k=C.k,d=x.c-c;buZ(z,k.kred,x.c,'s');buZ(z,konto,c,'h');if(d){var m=0,sz=x.r.mw&&x.r.mw.art==='vst'?+x.r.mw.satz:0,v=(x.r.z||[]).filter(function(l){return /^117[01]$/.test(l.k)&&bc(l.s)})[0];if(sz&&v)m=bilMwSplit(Math.abs(d),sz).mwst*(d<0?-1:1);buZ(z,k.skonto,d-m,'h');if(m)buZ(z,v.k,m,'h')}return z}
 function buZahlOk(id){if(bilGesperrt())return;var x=buOffeneLief().filter(function(y){return y.r.id===id})[0],er=$('#bbErr'),dat=($('#bzDat')||{}).value,b=bilNum(($('#bzB')||{}).value),f=buDatumFehler(dat);if(!x)return;
-  if(f){er.textContent=f;return}if(b!==b||!bc(b)){er.textContent=BIL_BETRAG_FEHLER;return}var c=bc(b),d=x.c-c;if(d<0||d>x.c*0.1){er.textContent='Der Betrag darf höchstens 10 % unter der Rechnung liegen und nicht darüber.';return}
+  if(f){er.textContent=f;return}if(b!==b||!bc(b)){er.textContent=bilBetragFehler();return}var c=bc(b),d=x.c-c;if(d<0||d>x.c*0.1){er.textContent='Der Betrag darf höchstens 10 % unter der Rechnung liegen und nicht darüber.';return}
   var C={k:buKonten(bilKMap())},r=bilBuchungErzeugen({datum:dat,text:uiWort('Zahlung')+' '+x.r.kred.name+(x.r.kred.nr?' · '+x.r.kred.nr:''),beleg:x.r.kred.nr||'',z:buZahlZeilen(x,c,C.k[$('#bzK').value],C),kz:buStamm(x.r)});
   audit('Bilanz: Lieferantenrechnung bezahlt ('+r.nr+')');closeDialog();stay();toast('Gebucht: '+r.nr)}
 
@@ -431,7 +431,7 @@ function buBankLesen(xml,name){var p=zahlParse(xml),doc=bbXmlDoc(xml);if(p.fehle
   E=E.filter(function(q){return !q.e.ccy});var alt=E.filter(function(q){return q.e.dt<ab}).length;E=E.filter(function(q){return q.e.dt>=ab});
   var res=zahlAbgleich(E.map(function(q){return q.e}),zahlRechnungen()),z=zahlAnwenden(res),B=buKontext().B,weg=buSet().weg||{},neu=0,da=0;
   buSetze(function(s){s.bank=s.bank||[];s.bs=s.bs||{};s.bkto=s.bkto||{};var hab={};s.bank.forEach(function(b){hab[b.id]=1});
-    res.forEach(function(r,i){var e=r.e,x=E[i].x,st=r.status;if(st==='passt')return;if(st==='verbucht'||(st==='bezahlt'&&r.x&&Math.abs(e.betrag-r.x.offen)<0.005)||hab[e.id]||B['bk:'+e.id]||weg['bk:'+e.id]){da++;return}
+    res.forEach(function(r,i){var e=r.e,x=E[i].x,st=r.status;if(st==='passt')return;if(st==='verbucht'||(st==='bezahlt'&&r.x&&Math.abs(e.betrag-r.x.offen)<e5())||hab[e.id]||B['bk:'+e.id]||weg['bk:'+e.id]){da++;return}
       s.bank.push({id:e.id,d:e.dt,c:bc(e.betrag),aus:e.cd==='DBIT'?1:0,n:x.name||'',i:x.iban||'',t:(e.text||x.info||'').slice(0,160),r:e.ref||'',ko:x.konto||''});hab[e.id]=1;neu++});
     bbAlle(doc,'Stmt').forEach(function(st){var ib=bbEins(sbKids(st,'Acct')[0],['IBAN']);sbKids(st,'Bal').forEach(function(b){if(bbEins(b,['CdOrPrtry','Cd'])!=='CLBD')return;var am=sbKids(b,'Amt')[0];if(!am||(am.getAttribute('Ccy')||cur)!==cur)return;var c=bc(bbZahl(am.textContent))*(sbTxt(b,['CdtDbtInd'])==='DBIT'?-1:1),d=bbIso(bbEins(b,['Dt']));if(d&&(!s.bs[ib]||s.bs[ib].d<=d))s.bs[ib]={d:d,c:c}})});
     if(s.bank.length>3000)s.bank=s.bank.slice(-3000)});

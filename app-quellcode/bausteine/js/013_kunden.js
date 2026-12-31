@@ -22,20 +22,15 @@ function einstHTML(){
   function inp(k,l,type,step,hint){return '<label class="fld"><span class="lab">'+l+'</span><input data-set="'+k+'" type="'+(type||'text')+'" value="'+esc(s[k])+'"'+(typeof BUERO_SET!=='undefined'&&BUERO_SET.indexOf(k)>=0&&!isAdmin()?' disabled':'')+(step?' step="'+step+'" inputmode="decimal"':'')+(type==='email'?' inputmode="email" autocapitalize="off" spellcheck="false"':'')+'>'+(hint?'<span class="fhint">'+hint+'</span>':'')+'</label>'}
   function seg(k,l,opts){return '<div class="grp"><span class="lab">'+l+'</span><div class="seg">'+opts.map(function(o){return '<button type="button" data-act="set-seg2" data-k="'+k+'" data-v="'+o[0]+'" aria-pressed="'+(String(s[k])===String(o[0]))+'"'+(BUERO_SET.indexOf(k)>=0&&!isAdmin()?' disabled':'')+'>'+o[1]+'</button>'}).join('')+'</div></div>'}
   var h='<p class="hint" style="margin:0 0 16px">Wird sofort gespeichert.'+qh('Änderungen werden sofort gespeichert und beim nächsten Abgleich auf die anderen Geräte übertragen.')+'</p><div class="setgrid">';
-  h+='<div class="card"><h2>Mein Profil</h2>'+profilHTML(isAdmin())+'</div>';
-  if(!isLehrling()){h+='<div class="card"><h2>Preise</h2>'+(isAdmin()?'':'<p class="hint" style="margin:0 0 10px">Vom Admin festgelegt.</p>')+'<div class="grid"><div class="fld" style="grid-column:1/-1"><span class="lab">Stundenansätze (CHF pro Stunde)</span><span class="fhint">A '+s.ansaetze[0]+' · B '+s.ansaetze[1]+'. Eingestellt werden sie im Admin unter Rechnungswesen → Preise.</span></div>'+
-    inp('anfahrtProH','Anfahrt pro Stunde (CHF)','number','1')+inp('kleinmaterial','Kleinmaterial pauschal (CHF)','number','0.05','Leer: Preis jedes Mal von Hand.')+'</div>'+
-    seg('rundungArbeit','Arbeitszeit verrechnen je angebrochene',[[15,'15 Min.'],[30,'30 Min.'],[60,'Stunde']])+seg('rundungAnfahrt','Anfahrt verrechnen je angebrochene',[[5,'5 Min.'],[15,'15 Min.'],[30,'30 Min.'],[60,'Stunde']])+
-    '<p class="hint" style="margin:10px 0 0">Stundenansätze und Anfahrt sind Endpreise inkl. MWST. '+esc(MWST_ERKL)+' MWST-Satz: '+rateTxt(s.mwst)+' % (legt der Admin fest).</p></div>';
-  h+='<div class="card"><h2>Rechnung und Mahnung</h2><div class="grid">'+inp('zahlungsfrist','Zahlungsfrist Rechnung (Tage)','number','1')+inp('mahnFrist','Zahlungsfrist Mahnung (Tage)','number','1')+inp('mahnGebuehr','Mahngebühr ab 2. Mahnung (CHF)','number','1')+
-    inp('tageBisRechnung','Rechnung verschicken spätestens nach (Tagen)','number','1')+inp('versandKosten','Versandkosten pauschal (CHF, inkl. MWST)','number','0.05')+inp('rechnungPrefix','Präfix Rechnungs-Nr.')+'</div>'+seg('reTeilen','Arbeit und Material getrennt verrechnen',[[false,'Nein, eine Rechnung'],[true,'Ja, zwei Rechnungen']])+'<p class="hint" style="margin:8px 0 0">Bei «Ja» gibt es je eine Rechnung mit eigenem Zahlteil für Arbeit und für Material.</p><p class="hint" style="margin:4px 0 0">Für eine einzelne Rechnung lässt sich das in der Rechnung unter «Weitere Angaben» umstellen.</p></div>';}
+  h+='<div class="card" id="kontoKarte"><h2>Mein Profil</h2>'+profilHTML(isAdmin())+'</div>';
+  if(!isLehrling()&&!isAdmin())h+=einstTeil('preise')+einstTeil('fristen');
   h+=standortCardHTML();
   h+='<div class="card"><h2>Darstellung und Sperre</h2>'+bgBlockHTML()+'<div class="grp"><span class="lab">Farben</span><div class="seg">'+[['light','Hellblau'],['dark','Dunkelblau'],['auto','Wie Gerät']].map(function(t){return '<button type="button" data-act="theme" data-v="'+t[0]+'" aria-pressed="'+(themeNow()===t[0])+'">'+t[1]+'</button>'}).join('')+'</div>'+
     '<span class="fhint" style="margin-top:8px">„Wie Gerät“ wechselt nachts auf Dunkelblau, wenn das Handy im dunklen Modus ist.</span></div>'+
     '<div class="grp"><span class="lab">Automatisch sperren nach</span><div class="seg">'+[5,15,30,60].map(function(m){return '<button type="button" data-act="lockmin" data-m="'+m+'" aria-pressed="'+(m===lm)+'">'+m+' Min.</button>'}).join('')+'</div></div></div>';
-  h+='<div class="card"><h2>Abgleich &amp; Backup</h2><p class="hint" style="margin:0 0 10px">Geräte auf denselben Stand bringen und ein Backup erstellen.</p><div class="menu"><button data-act="sync">'+I.sync+'<div>Abgleich &amp; Backup öffnen<span>'+esc(syncSummary())+'</span></div></button>'+'</div>'+exbInfoHTML()+'</div>';
+  if(!isAdmin())h+='<div class="card"><h2>Abgleich &amp; Backup</h2><p class="hint" style="margin:0 0 10px">Geräte auf denselben Stand bringen und ein Backup erstellen.</p><div class="menu"><button data-act="sync">'+I.sync+'<div>Abgleich &amp; Backup öffnen<span>'+esc(syncSummary())+'</span></div></button>'+'</div>'+exbInfoHTML()+'</div>';
   h+=anlCardHTML();
-  h+='<div class="card"><h2>App-Version</h2><div class="menu"><button data-act="app-upd">'+I.upload+'<div>Neue Version installieren<span>Installiert: Version '+esc(APP_VERSION)+(bootFromStore()?' (aus dem Browser-Speicher)':'')+'</span></div></button><button data-act="gw-open">'+I.phone+'<div>App für andere Geräte<span>Android, Windows und Mac, gratis</span></div></button></div>'+bootCardHTML()+'</div>';
+  if(!isAdmin())h+=versionKarteHTML();
   return h+'</div><p class="ver" data-gate>Version '+verLabel()+' · Stand '+APP_STAND+'</p>';
 }
 /* Einstellungen sofort speichern; IBAN und E-Mail nur, wenn sie gültig sind */
@@ -63,10 +58,10 @@ function katalogPageHTML(){
   h+='<div class="seg filters katchips" style="margin:0 0 14px"><span class="fhint" style="align-self:center;margin-right:4px">Plattform:</span>'+[['alle','Alle'],['plattform_analog','Analog'],['plattform_digital','Digital'],['plattform_netz','Netzwerk'],['plattform_smart','Smart']].map(function(p){return '<button type="button" data-act="katp-plat" data-v="'+p[0]+'" aria-pressed="'+((S.kplat||'alle')===p[0])+'">'+esc(p[1])+'</button>'}).join('')+'</div>';
   h+='</details>';
   h+='<div class="katsplit"><div class="card" id="katTab">'+katTableHTML()+'</div><div>'+((isAdmin()&&!katLokalAn())?'<div class="card"><h2>Neues Produkt</h2><div class="grid">'+
-    '<label class="fld wide"><span class="lab">Bezeichnung</span><input id="katNeuName" placeholder="z. B. Lautsprecher XY"></label>'+
+    '<label class="fld wide"><span class="lab">Bezeichnung</span><input id="katNeuName" placeholder="z. B. Modell XY"></label>'+
     '<label class="fld"><span class="lab">Preis CHF inkl. MWST</span><input id="katNeuPreis" inputmode="decimal" placeholder="leer = Preis offen"></label>'+
     '<label class="fld"><span class="lab">Art.-Nr. (optional)</span><input id="katNeuArt" placeholder="leer = ab 5000 automatisch"></label>'+
-    '<label class="fld wide"><span class="lab">Kategorie</span><input id="katNeuKat" list="katKats" placeholder="z. B. Kabel und Kleinteile"><datalist id="katKats">'+kats.map(function(k){return '<option value="'+esc(k)+'">'}).join('')+'</datalist></label></div>'+
+    '<label class="fld wide"><span class="lab">Kategorie</span><input id="katNeuKat" list="katKats" placeholder="z. B. Kleinteile"><datalist id="katKats">'+kats.map(function(k){return '<option value="'+esc(k)+'">'}).join('')+'</datalist></label></div>'+
     '<div class="actions"><button class="btn primary" data-act="kat-add">'+I.plus+'Produkt hinzufügen</button></div></div>':katNurAdminHTML())+
     (isAdmin()?'<div class="actions"><button class="btn ghost danger" data-act="kat-reset">Standardkatalog wiederherstellen</button></div><p class="hint" style="margin:6px 0 0">Gilt nur für dieses Gerät. Die Liste des Teams bleibt.</p>':'')+'</div></div>';
   return h;
@@ -100,7 +95,7 @@ function kundeFormHTML(k,pfx){
     (nrLeer?'<button type="button" class="btn" data-act="knr-next" data-pfx="'+pfx+'">Nr. übernehmen</button>':'')+'</div>'+
     '<span class="fhint">'+(neu?'Leer lassen: Der neue Kunde erhält automatisch die nächste freie Nummer.':'Fortlaufend aus der Kundendatenbank. Eine bestehende Nummer eintippen zeigt den passenden Kunden an.')+'</span></label>';
   return '<div class="grp"><span class="lab">Anrede</span><div class="seg">'+anreden().concat(k.anrede&&anreden().indexOf(k.anrede)<0?[k.anrede]:[]).concat(['Ohne']).map(function(a){var v=a==='Ohne'?'':a;return '<button type="button" data-act="anrede" data-pfx="'+pfx+'" data-v="'+v+'" aria-pressed="'+((k.anrede||'')===v)+'">'+a+'</button>'}).join('')+'</div></div>'+
-    '<div class="grp"><span class="lab">Sprache der Dokumente und E-Mails</span><div class="seg">'+dlShown(kLang(k)).map(function(s){return '<button type="button" data-act="sprache" data-pfx="'+pfx+'" data-v="'+s[0]+'" aria-pressed="'+(kLang(k)===s[0])+'"><span class="notr">'+s[1]+'</span></button>'}).join('')+dlMore(kLang(k),'data-act="sprache" data-pfx="'+pfx+'"')+'</div><span class="fhint">Gilt für alle Dokumente und E-Mails dieses Kunden.'+qh('Gilt für Servicerapport, Installation, Infoblatt, Kostenvoranschlag, Rechnung, Mahnungen und die E-Mail-Texte dieses Kunden.')+'</span></div>'+
+    '<div class="grp"><span class="lab">Sprache der Dokumente und E-Mails</span><div class="seg">'+dlShown(kLang(k)).map(function(s){return '<button type="button" data-act="sprache" data-pfx="'+pfx+'" data-v="'+s[0]+'" aria-pressed="'+(kLang(k)===s[0])+'"><span class="notr">'+s[1]+'</span></button>'}).join('')+dlMore(kLang(k),'data-act="sprache" data-pfx="'+pfx+'"')+'</div><span class="fhint">Gilt für alle Dokumente und E-Mails dieses Kunden.</span></div>'+
     (k.telAlt?'<div class="note warn" id="'+pfx+'TelAlt">Aus der früheren Version liess sich „'+esc(k.telAlt)+'“ keinem Feld zuordnen. Bitte unten bei Handy oder Festnetz eintragen. <button type="button" class="linkbtn inline" data-act="telalt-ok" data-pfx="'+pfx+'">Erledigt, Hinweis entfernen</button></div>':'')+
     '<div class="grid">'+inp('vorname','Vorname')+inp('nachname','Nachname')+inp('firma','Firma (optional)','text',1)+inp('strasse','Strasse und Nr.','text',1)+
     inp('plz','PLZ','text',0,'',' inputmode="numeric" maxlength="4"')+inp('ort','Ort')+telFieldHTML(pfx,k,'mobil')+telFieldHTML(pfx,k,'festnetz')+
@@ -236,7 +231,7 @@ function vgLinkDialog(v,m){
 }
 function vgAuftragDialog(v){
   openDialog('<h2>Auftrag daraus erstellen</h2><p>Anliegen und Kunde werden in den neuen Auftrag übernommen. Der Eintrag bleibt mit dem Auftrag verknüpft.</p><div class="tiles">'+
-    ART_SEL.map(function(o){return '<button class="tile" data-act="vg-auftrag-go" data-v="'+o[0]+'"><b>'+o[1]+'</b></button>'}).join('')+'</div><div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button></div>');
+    artWahl(ART_SEL).map(function(o){return '<button class="tile" data-act="vg-auftrag-go" data-v="'+o[0]+'"><b>'+o[1]+'</b></button>'}).join('')+'</div><div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button></div>');
 }
 function vgAuftragErstellen(v,art){
   var k=kundeOf(v);if(!k){toast('Bitte zuerst einen Kunden zuordnen.');return}
@@ -257,8 +252,8 @@ function nfQuelleRow(){var cur=NF.kanal||'telefon';return '<div class="grp" styl
 function nfArtRows(){
   var cur=NF.vg?NF.vgTyp:(NF.art||'anfrage');
   function row(lab,opts){return '<div class="grp" style="margin-top:12px"><span class="lab">'+lab+'</span><div class="seg">'+opts.map(function(o){return '<button type="button" data-act="nf-art" data-v="'+o[0]+'" aria-pressed="'+(cur===o[0])+'">'+o[1]+'</button>'}).join('')+'</div></div>'}
-  return row('Um was geht es?',[['reparatur','Serviceeinsatz'],['werkstatt','Werkstatt'],['installation','Installation'],['bestellung','Bestellung'],['anfrage','Noch unklar']])+
-    row('Oder als Pendenz festhalten (kein Auftrag)',[['rueckruf','Rückruf'],['support',vgTypLabel('support',NF.kanal||'telefon')],['reklamation','Reklamation']]);
+  return row('Um was geht es?',artWahl([['reparatur','Serviceeinsatz'],['werkstatt','Werkstatt'],['installation','Installation'],['bestellung','Bestellung'],['anfrage','Noch unklar']]))+(!braucht('pend')?'':
+    row('Oder als Pendenz festhalten (kein Auftrag)',[['rueckruf','Rückruf'],['support',vgTypLabel('support',NF.kanal||'telefon')],['reklamation','Reklamation']]));
 }
 function vgForm(){
   var k=rec(NF.kundeId),kind=NF.kind,typ=NF.vgTyp||'reklamation',kanal=NF.kanal||(kind==='laden'?'laden':'telefon');
@@ -277,8 +272,8 @@ function vgForm(){
   if(typ==='reklamation'){
     h+='<div class="grp" style="margin-top:12px"><span class="lab">Art der Reklamation (optional)</span><div class="seg">'+VG_RKAT.slice(1).map(function(o){return '<button type="button" data-act="vg-rkat" data-v="'+o[0]+'" aria-pressed="'+((NF.rkat||'')===o[0])+'">'+o[1]+'</button>'}).join('')+'</div></div>';
     var ol=k?auftraegeOf(k,true).slice(0,6):[];
-    h+='<div class="match" style="background:var(--surface-2);border-color:var(--line)"><b>Betrifft einen bestehenden Auftrag?</b>Optional. Lässt sich später ändern.<div class="actions"><button type="button" class="btn" data-act="vg-bezug" data-id="" aria-pressed="'+(!NF.bezug)+'">Kein bestimmter Auftrag</button>'+
-      ol.map(function(a){return '<button type="button" class="btn" data-act="vg-bezug" data-id="'+esc(a.id)+'" aria-pressed="'+(NF.bezug===a.id)+'">'+esc((a.nr||'Ohne Nr.')+' · '+ART[auftragArt(a)])+'</button>'}).join('')+'</div></div>';
+    h+='<div class="grp" style="margin-top:12px"><span class="lab">Betrifft Auftrag (optional)</span><div class="seg"><button type="button" data-act="vg-bezug" data-id="" aria-pressed="'+(!NF.bezug)+'">Kein bestimmter</button>'+
+      ol.map(function(a){return '<button type="button" data-act="vg-bezug" data-id="'+esc(a.id)+'" aria-pressed="'+(NF.bezug===a.id)+'">'+esc((a.nr||'Ohne Nr.')+' · '+ART[auftragArt(a)])+'</button>'}).join('')+'</div></div>';
   }
   h+='<div class="grid"><label class="fld"><span class="lab">Aufgenommen von</span><input id="nfVon" value="'+esc(NF.von!=null?NF.von:(lsGet('servicemappe.lastStaff')||werIch()))+'"></label><label class="fld"><span class="lab">Zuständig</span><select id="nfZust">'+vgZustOptions(NF.zust||'')+'</select></label></div>'+
     '<div class="grp"><span class="lab">Quelle</span><div class="seg">'+Object.keys(VG_KANAL).map(function(c){return '<button type="button" data-act="vg-kanal" data-v="'+c+'" aria-pressed="'+(kanal===c)+'">'+VG_KANAL[c]+'</button>'}).join('')+'</div></div>'+

@@ -319,43 +319,45 @@ function cdBekannt(){try{var now=Date.now();return SyncLog.list().filter(functio
 function codesHTML(){var r=codesRec(),gh=false;try{gh=gHat()}catch(e){}var off=cdOffen(r),bek=cdBekannt();
   return '<div class="card cdcard"><h2>Generalschlüssel und Wiederherstellungsschlüssel</h2>'+
     '<p class="hint" style="margin:0 0 6px">Die beiden Codes des Inhabers. Hier erzeugst du neue, die nur du kennst.'+
-      qh('Generalschlüssel (20 Zeichen): Notfall-Zugang zum Admin, zusammen mit dem Wiederherstellungsschlüssel. Wiederherstellungsschlüssel (16 Ziffern): Backup einspielen, gesperrtes Gerät wiederherstellen, Inhaberprotokoll, Notfall der Bilanz. Die App speichert nur Prüfwerte, nie die Codes selbst.')+'</p>'+
+      qh('Generalschlüssel: Notfall-Zugang zum Admin. Wiederherstellungsschlüssel: Backup einspielen und gesperrtes Gerät öffnen. Die App speichert nur Prüfwerte, nie die Codes selbst.')+'</p>'+
     '<div class="agstat">'+agRow('Stand',r?'Eigene Codes seit '+esc(fmtStamp(r.at)):'Noch keine eigenen Codes',r?'ok':'warn')+
       (r?agRow('Kennung',esc(r.kennung||'–')):'')+
       agRow('Notfall-Zugang',gh?'hinterlegt':'nicht hinterlegt',gh?'ok':'warn')+
       (r&&bek?agRow('Seither abgeglichen',off.length?'noch nicht: '+esc(off.join(', ')):'alle bekannten Geräte',off.length?'warn':'ok'):'')+'</div>'+
     '<div class="actions"><button class="btn primary" data-act="cd-start">'+I.key+'Neue Codes erzeugen</button>'+(gh?'':'<button class="btn" data-act="gh-open">Generalschlüssel hinterlegen</button>')+'</div>'+
-    '<p class="hint" style="margin:10px 0 0">'+(r?'Dazu braucht es beide bisherigen Codes.':'Beim ersten Mal braucht es keine bisherigen Codes.')+
-      qh('Die App zeigt die neuen Codes ein einziges Mal; von Hand notieren. Sie gelten sofort auf diesem Gerät, auf den anderen nach dem nächsten Abgleich (ab Version 1.59). Notfall-Zugang, Inhaberprotokoll und der Notfall der Bilanz werden gleich mit umgestellt. Neue Backups öffnen mit dem neuen Wiederherstellungsschlüssel, ältere weiterhin mit dem alten. Ein neues, leeres Gerät kennt die neuen Codes erst nach Einladung oder Backup.')+'</p></div>'}
+    '<p class="hint" style="margin:10px 0 0">'+(r?'Dazu braucht es den bisherigen Generalschlüssel und dein Passwort.':'Beim ersten Mal braucht es keine bisherigen Codes.')+
+      qh('Die App zeigt die neuen Codes ein einziges Mal; von Hand notieren. Sie gelten sofort auf diesem Gerät, auf den anderen nach dem nächsten Abgleich (ab Version 1.59). Der Notfall-Zugang wird gleich mit umgestellt. Neue Backups öffnen mit dem neuen Wiederherstellungsschlüssel, ältere weiterhin mit dem alten. Ein neues, leeres Gerät kennt die neuen Codes erst nach Einladung oder Backup.')+'</p></div>'}
 function cdZufall(n,abc){var out='',buf=new Uint8Array(64),i=buf.length,lim=256-(256%abc.length);
   while(out.length<n){if(i>=buf.length){crypto.getRandomValues(buf);i=0}var b=buf[i++];if(b<lim)out+=abc.charAt(b%abc.length)}return out}
 function cdErzeugen(){var kb=crypto.getRandomValues(new Uint8Array(2));
   return {gs:cdZufall(20,'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'),wk:cdZufall(16,'0123456789'),lc:cdZufall(16,'0123456789'),sl:cdZufall(16,'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'),sd:cdZufall(16,'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'),kennung:Array.prototype.map.call(kb,function(x){return (x<16?'0':'')+x.toString(16)}).join('').toUpperCase()}}
 function cdZeigen(x){return esc(cdGrp(x)).replace(/-/g,'-<wbr>')}
+function cdBilWort(){var kr=bilKeyRec();return !!(kr&&kr.rescue&&!BILK.raw&&!kr.adm)}
 function cdSchritt1(){CD=null;
-  openDialog('<h2>Neue Codes erzeugen</h2><p class="mkstep">Schritt 1 von 3 · Bisherige Codes</p><p>'+uiSatz('Zum Bestätigen die beiden *bisherigen* Codes eingeben.')+'</p>'+
+  openDialog('<h2>Neue Codes erzeugen</h2><p class="mkstep">Schritt 1 von 3 · Bestätigen</p>'+
     '<div class="fld"><label class="lab" for="cdGs">Bisheriger Generalschlüssel (20 Zeichen)</label><input id="cdGs" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>'+
-    '<div class="fld"><label class="lab" for="cdWk">Bisheriger Wiederherstellungsschlüssel (16 Ziffern)</label><input id="cdWk" inputmode="numeric" autocomplete="off" spellcheck="false"></div>'+
+    '<div class="fld"><label class="lab" for="cdPw">Admin-Passwort</label><input id="cdPw" type="password" autocomplete="current-password" spellcheck="false"></div>'+
+    (cdBilWort()?'<div class="fld"><label class="lab" for="cdBil">Bilanz-Schlüsselwort (freiwillig)</label><input id="cdBil" type="password" autocomplete="off" spellcheck="false"><span class="fhint">Ohne es braucht der Notfall-Zugang der Bilanz weiterhin den bisherigen Wiederherstellungsschlüssel.</span></div>':'')+
     '<p class="err" id="cdErr" role="alert"></p>'+
     '<div class="foot"><button class="btn" data-act="cd-abbrechen">Abbrechen</button><button class="btn primary" data-act="cd-weiter" id="cdGo">Weiter</button></div>',{center:true});
   setTimeout(function(){var f=$('#cdGs');if(f)f.focus()},50)}
-async function cdWeiter(){var gs=gsNorm(($('#cdGs')||{}).value),wk=wkNorm(($('#cdWk')||{}).value),err=$('#cdErr'),b=$('#cdGo'),t0=b?b.textContent:'';
+async function cdWeiter(){var gs=gsNorm(($('#cdGs')||{}).value),pw=String(($('#cdPw')||{}).value||''),bw=String(($('#cdBil')||{}).value||''),err=$('#cdErr'),b=$('#cdGo'),t0=b?b.textContent:'';
   var fehl=function(t){if(err)err.textContent=t};
   if(Throttle.wait('_master')){throttleCountdown('#cdErr','#cdGo','_master');return}
   if(gs.length<16){fehl('Bitte den bisherigen Generalschlüssel eingeben (20 Zeichen).');return}
-  if(wk.length<16){fehl('Bitte den bisherigen Wiederherstellungsschlüssel eingeben (16 Ziffern).');return}
+  if(!pw){fehl('Bitte das Admin-Passwort eingeben.');return}
   if(!ASig.priv){fehl('Bitte als Admin neu anmelden und nochmals versuchen.');return}
   if(b){b.disabled=true;b.textContent='Wird geprüft …'}fehl('');
   try{
     if(!(await masterKeyOk(gs))){Throttle.fail('_master');fehl('Der bisherige Generalschlüssel stimmt nicht.');return}
-    if(!(await rescueOk(wk))){Throttle.fail('_master');fehl('Der bisherige Wiederherstellungsschlüssel stimmt nicht.');return}
+    if(!(await pwOk(pw))){Throttle.fail('_master');fehl('Das Passwort stimmt nicht.');return}
     Throttle.ok('_master');
     var gh=false;try{gh=gHat()}catch(e){}
     if(gh&&(!Sec.teamRaw||!ASig.privJwk)){fehl('Bitte als Admin neu anmelden und nochmals versuchen.');return}
     var ir=inhKeyRec(),inh=null;
-    if(ir){inh={pk:null};try{inh.pk=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(ir.iv)},await inhKek(wk,b64d(ir.salt)),b64d(ir.ct))}catch(e){inh.pk=null}}
+    if(ir)inh={pk:null};
     var kr=bilKeyRec(),bil=null;
-    if(kr&&kr.rescue){bil={raw:BILK.raw||null};if(!bil.raw){try{bil.raw=await Sec.unwrap(await bilKek(wk,kr.rescue.salt,kr.rescue.iter||BIL_ITER),kr.rescue.wrap)}catch(e){bil.raw=null}}}
+    if(kr&&kr.rescue){bil={raw:BILK.raw||null};if(!bil.raw&&kr.adm){try{bil.raw=await admAuf(kr.adm)}catch(e){bil.raw=null}}if(!bil.raw&&bw){try{bil.raw=await Sec.unwrap(await bilKek(bw,kr.salt,kr.iter||BIL_ITER),kr.wrap)}catch(e){fehl('Das Bilanz-Schlüsselwort stimmt nicht.');return}}}
     CD={inh:inh,bil:bil,dep:gh,neu:cdErzeugen()};
     cdSchritt2()}
   catch(e){console.error(e);fehl('Die Prüfung hat nicht geklappt. Bitte nochmals versuchen.')}
@@ -415,7 +417,6 @@ function cdFertig(o){
     '<ul class="cdlist"><li><b>Jetzt mit allen Geräten abgleichen.</b> Geräte mit einer Version vor 1.59 zuerst aktualisieren.</li>'+
       '<li><b>Gleich ein neues Backup erstellen.</b> Ältere Backups öffnen weiterhin nur mit dem alten Wiederherstellungsschlüssel. Nicht mehr gebrauchte ältere Backups löschen.</li>'+
       '<li>'+(o.dep?'Notfall-Zugang: umgestellt.':'Notfall-Zugang: nicht hinterlegt (Einstellungen › Mein Profil › Generalschlüssel hinterlegen).')+'</li>'+
-      (o.inh==='neu'?'<li>Inhaberprotokoll: neu gestartet. Ältere Einträge liessen sich mit dem bisherigen Schlüssel nicht öffnen.</li>':'')+
       (o.bil==='alt'?'<li>Bilanz: Dein Notfall-Zugang liess sich nicht umstellen und braucht weiterhin den bisherigen Wiederherstellungsschlüssel.</li>':'')+'</ul>'+
     '<div class="foot"><button class="btn" data-act="backup-now">Backup erstellen</button><button class="btn primary" data-act="cd-fertig">Fertig</button></div>',{center:true,modal:true})}
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act^="cd-"]');if(!b||b.disabled)return;var act=b.dataset.act;
@@ -425,8 +426,8 @@ document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closes
   if(act==='cd-fertig'){CD=null;closeDialog();try{render()}catch(e){}return}
   if(!(Auth.unlocked&&isAdmin()))return;
   if(act==='cd-start')cdSchritt1();else if(act==='cd-weiter')cdWeiter();else if(act==='cd-notiert')cdSchritt3();else if(act==='cd-zurueck')cdSchritt2();else if(act==='cd-ok')cdSpeichern()},true);
-document.addEventListener('keydown',function(ev){if(ev.key!=='Enter'||!ev.target)return;var id=ev.target.id;if(['cdGs','cdWk','cdGs2','cdWk2'].indexOf(id)<0)return;ev.preventDefault();
-  if(id==='cdGs'||id==='cdGs2'){var w=$(id==='cdGs'?'#cdWk':'#cdWk2');if(w)w.focus();return}
+document.addEventListener('keydown',function(ev){if(ev.key!=='Enter'||!ev.target)return;var id=ev.target.id;if(['cdGs','cdPw','cdBil','cdGs2','cdWk2'].indexOf(id)<0)return;ev.preventDefault();
+  if(id==='cdGs'||id==='cdGs2'){var w=$(id==='cdGs'?'#cdPw':'#cdWk2');if(w)w.focus();return}
   var g=$('#cdGo');if(g&&!g.disabled)g.click()},true);
 /* ===== ab 1.60: Notfall «neues Team»: alle Personendaten auf diesem Gerät löschen, auch die der Mitarbeiter =====
    Bisher leerte das neue Team nur die Datenbank und nur auf einem Gerät mit Daten. Im Gerätespeicher blieben z. B. der
@@ -547,7 +548,7 @@ buildRechnungPdf=async function(snap){
       var qr=snap.qr?qrDaten(snap.auftrag||{},re,sub.t,st,snap.kunde,lg):null;
       /* eindeutige QR-Referenz je Teil: QRR nimmt nur Ziffern (die Kennung fiele sonst weg); SCOR behält -I/-S/-V (alte: -D/-P) */
       if(qr&&qr.refType==='QRR')qr.ref=qrrFuer(base,kat);
-      var s2={};for(var k in snap)s2[k]=snap[k];s2.rechnung=re;s2.qr=qr;if((+sub.t.total||0)<=0.004&&!sub.t.offen)s2.voll=1;s2.teilrechnungen=[];s2.keinBrief=keinBrief;
+      var s2={};for(var k in snap)s2[k]=snap[k];s2.rechnung=re;s2.qr=qr;if((+sub.t.total||0)<=e4()&&!sub.t.offen)s2.voll=1;s2.teilrechnungen=[];s2.keinBrief=keinBrief;
       return await buildRechnungPdfV164(s2);
     }
     var _suf=(snap.rechnung.teilSuffix&&snap.rechnung.teilSuffix.d)?snap.rechnung.teilSuffix:{d:'-D',p:'-P'};   /* 1.69: neue Kennungen; alte Schnappschüsse behalten -D/-P */

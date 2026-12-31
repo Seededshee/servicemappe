@@ -342,7 +342,7 @@ function abrInnerHTML(a){var b=abrOf(a),vk=a.art==='verkauf'&&!einsaetzeOf(a).le
     '<div class="grp" style="margin:0"><span class="lab">Wer bezahlt?</span><div class="seg" role="group" aria-label="Wer bezahlt?">'+['rechnung','garantie','kulanz'].map(function(x){return '<button type="button" data-act="abr-art" data-v="'+x+'" aria-pressed="'+(b.art===x)+'">'+ABR_ART[x]+'</button>'}).join('')+'</div></div>'+
     abrDetHTML(a)+
     '<div class="menu abrmenu">'+
-      mi({act:'abr-go',v:'arbeit',ic:I.clock||I.pen,t:'Aufwand',sub:svc?'Arbeitszeit, Ansatz, Material und Kosten':'Erst mit einem Servicegang',val:svc?fmtHM(arbSumme(a).t)+' h':'',dis:!svc})+
+      (svc||hatSg()?mi({act:'abr-go',v:'arbeit',ic:I.clock||I.pen,t:'Aufwand',sub:svc?'Arbeitszeit, Ansatz, Material und Kosten':'Erst mit einem Servicegang',val:svc?fmtHM(arbSumme(a).t)+' h':'',dis:!svc}):'')+
       mi({act:'abr-go',v:'kv',ic:I.doc,t:'Kostenvoranschlag',sub:vk?'Nicht bei einem Verkauf':(kvWeg?'Nicht nötig bei '+ABR_ART[b.art]:(b.kva?'Der Kunde will die Kosten vorher kennen':'Kosten vorher schriftlich bestätigen')),val:(vk||kvWeg)?'':kvStandText(a),dis:vk||kvWeg})+
       mi({act:'abr-go',v:'rech',ic:I.invoice,t:'Rechnung',sub:'Positionen, Versand und Zahlung',val:reStandText(a)})+
       mi({act:'abr-status',ic:I.check,t:'Status',sub:STATUS_TIP[st]||'',val:STATUS_LABEL[st]})+
@@ -350,7 +350,7 @@ function abrInnerHTML(a){var b=abrOf(a),vk=a.art==='verkauf'&&!einsaetzeOf(a).le
 function abrMenu(a){if(!a)return;ABR_AID=a.id;openDialog('<div id="abrDlg">'+abrInnerHTML(a)+'</div>')}
 function abrNeu(a){stay();var d=$('#abrDlg');if(d)d.innerHTML=abrInnerHTML(a)}
 function abrStatusDialog(a){var st=auftragStatus(a),closed=a.status==='abgeschlossen';
-  openDialog('<h2>Status: '+esc(STATUS_LABEL[st])+'</h2><p>'+esc(STATUS_TIP[st]||'')+'</p>'+(closed?'<p class="hint">Abgeschlossen am '+esc(fmtStamp(a.closedAt))+'.</p>':'<p class="hint">Normalerweise schliesst die Unterschrift beim letzten Servicegang den Auftrag ab.</p>')+
+  openDialog('<h2>Status: '+esc(STATUS_LABEL[st])+'</h2><p>'+esc(STATUS_TIP[st]||'')+'</p>'+(closed?'<p class="hint">Abgeschlossen am '+esc(fmtStamp(a.closedAt))+'.</p>':(sgIn(a)?'<p class="hint">Normalerweise schliesst die Unterschrift beim letzten Servicegang den Auftrag ab.</p>':''))+
     '<div class="foot"><button class="btn" data-act="abr-menu">Zurück</button>'+(closed?'<button class="btn primary" data-act="abr-reopen">Wieder öffnen</button>':'<button class="btn primary" data-act="a-close">'+I.check+'Auftrag abschliessen</button>')+'</div>',{center:true})}
 document.addEventListener('input',function(ev){var t=ev.target;if(!t||!t.dataset||t.dataset.abrf==null)return;var a=rec(ABR_AID);if(!a)return;
   var p=t.dataset.abrf.split('.'),b=abrFix(a);b[p[0]]=b[p[0]]||{};b[p[0]][p[1]]=t.value;b.at=Date.now();touch(a);

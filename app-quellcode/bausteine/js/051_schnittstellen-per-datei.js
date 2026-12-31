@@ -9,7 +9,7 @@
 var SB={msg:null,ubl:null};
 function sbCur(){var c='';try{c=String(settings().waehrung||'')}catch(e){}return /^[A-Z]{3}$/.test(c)?c:'CHF'}
 function sbX(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]}).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'')}
-function sbA(n){return (Math.round((+n||0)*100)/100).toFixed(2)}
+function sbA(n){return gFest(r2(n))}
 async function sbSha(u){try{var d=await crypto.subtle.digest('SHA-256',typeof u==='string'?new TextEncoder().encode(u):u);return Array.prototype.map.call(new Uint8Array(d),function(b){return ('0'+b.toString(16)).slice(-2)}).join('')}catch(e){return ''}}
 /* Rechnungen der App, neueste zuerst */
 function sbRechnungen(){var out=[];recs('auftrag').forEach(function(a){var re=a.rechnung;if(!re||!re.nr||!Array.isArray(re.positionen)||!re.positionen.length)return;out.push(a)});
@@ -67,7 +67,7 @@ function sbPruefe(xml,soll){var f=[],doc;
   try{doc=new DOMParser().parseFromString(xml,'application/xml')}catch(e){return {ok:false,fehler:['Die Datei liess sich nicht wieder einlesen.']}}
   if(!doc||doc.getElementsByTagName('parsererror').length)return {ok:false,fehler:['Die erzeugte Datei ist kein gültiges XML.']};
   var R=doc.documentElement;if(!R||R.localName!=='Invoice')return {ok:false,fehler:['Die erzeugte Datei ist keine Rechnung.']};
-  var eq=function(a,b){return Math.abs((+a||0)-(+b||0))<0.005};
+  var eq=function(a,b){return Math.abs((+a||0)-(+b||0))<e5()};
   if(sbTxt(R,['ID'])!==soll.nr)f.push('Rechnungsnummer stimmt nicht.');
   if(sbTxt(R,['DocumentCurrencyCode'])!==soll.cur)f.push('Währung stimmt nicht.');
   var bad=Array.prototype.filter.call(R.getElementsByTagNameNS('*','*'),function(e){var c=e.getAttribute&&e.getAttribute('currencyID');return c&&c!==soll.cur});if(bad.length)f.push('Nicht alle Beträge haben dieselbe Währung.');
@@ -220,10 +220,10 @@ function sbCardHTML(){if(!isAdmin())return '';var R=sbRechnungen(),M=SB.msg,U=SB
   if(M&&M.warn&&M.warn.length)h+='<ul class="hint" style="margin:6px 0 0 18px">'+M.warn.map(function(w){return '<li>'+esc(w)+'</li>'}).join('')+'</ul>';
   if(U){var u=U.u;h+='<div class="protlist" style="margin-top:10px"><div><span style="display:block">'+esc(u.typ+' '+u.nr+' · '+(u.datum?fmtDate(u.datum):'')+' · '+u.cur+' '+chf(u.pay))+'</span>'+
       '<span style="display:block;margin-top:3px">'+esc((u.lief||'?')+' → '+(u.kunde||'?'))+(u.uuid?' · '+esc(u.uuid):'')+'</span>'+(u.notiz?'<span style="display:block;margin-top:3px">'+esc(u.notiz)+'</span>':'')+'</div></div>';
-    if(U.own){var abw=U.soll!=null&&Math.abs(U.soll-u.pay)>=0.005;
+    if(U.own){var abw=U.soll!=null&&Math.abs(U.soll-u.pay)>=e5();
       h+='<p class="hint" style="margin:8px 0 0">'+(abw?'<b style="color:var(--warn);display:block">'+esc('Achtung: Der Betrag weicht von der Rechnung in der App ab · '+sbCur()+' '+chf(U.soll))+'</b>':'')+'<span style="display:block">'+esc('Rückmeldung zu deiner Rechnung: '+U.nr)+'</span><span style="display:block">'+esc('Übernommen werden Kennung und Hinweise, die Rechnung selbst bleibt unverändert.')+'</span></p>'+
         '<div class="actions" style="margin-top:8px"><button class="btn primary" data-act="sb-ubl-ok">'+I.check+'Rückmeldung eintragen</button><button class="btn ghost" data-act="sb-ubl-x">Verwerfen</button></div>'}
-    else h+='<p class="hint" style="margin:8px 0 0">'+esc('Eingangsrechnung eines Lieferanten: wird nur angezeigt und nicht automatisch gebucht. Erfassen in der Bilanz (Admin › Bilanz).')+'</p><div class="actions" style="margin-top:8px"><button class="btn ghost" data-act="sb-ubl-x">Schliessen</button></div>'}
+    else h+='<p class="hint" style="margin:8px 0 0">'+esc('Eingangsrechnung eines Lieferanten: wird nur angezeigt und nicht automatisch gebucht. Erfassen in der Bilanz (Admin › Bilanz & Steuern).')+'</p><div class="actions" style="margin-top:8px"><button class="btn ghost" data-act="sb-ubl-x">Schliessen</button></div>'}
   return h+'</div>'}
 var zahlCardHTMLV293=zahlCardHTML;
 zahlCardHTML=function(){var h=zahlCardHTMLV293.apply(this,arguments);try{return h+sbCardHTML()}catch(e){return h}};

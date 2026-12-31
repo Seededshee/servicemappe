@@ -275,3 +275,46 @@ L['pl_l']=L['pl_l']+' Mangler landet ditt, velger du «{{Anderes Land}}» og leg
 L['p10_p4']=L['p10_p4']+' Betaler en kunde etter en purring også purregebyr og forsinkelsesrente, kjenner appen likevel igjen betalingen.'
 import re as _re
 L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)
+# 2.39
+L['p5_li']=L['p5_li']+['**Flytting**: flytter firmaet eller bytter land og valuta, setter du en virkningsdato under {{Admin › Bilanz & Firma › Umzug}}. Tidligere oppdrag beregnes og skrives ut som før.']
+L['p10_steps']=list(L['p10_steps'])
+L['p10_steps'][0]=L['p10_steps'][0]+' Arbeid og materiell står på én faktura; separat fakturering stiller du inn under «{{Weitere Angaben}}».'
+L['p10_steps'][2]=L['p10_steps'][2]+' En betalt faktura endres ikke lenger: det som kommer til senere, står som «{{Noch nicht verrechnet}}» og legges med ett trykk på en andre faktura.'
+if L.get('p10_direkt'): L['p10_direkt']=L['p10_direkt']+' To oppdrag, én faktura: i oppdraget [(Auftrag hierher zusammenführen)].'
+L['p5_p3']=L['p5_p3']+' Filen til serveren lager appen selv: [(Server-Datei erzeugen)].'
+import re as _re9
+L['date']=_re9.sub(r'(?<![0-9])28(?![0-9])','29',L['date'],count=1)
+
+# 2.40 Datum
+L['date']=_re9.sub(r'(?<![0-9])29(?![0-9])','30',L['date'],count=1)
+
+# 2.40 Inhalt
+L['p5_li']=L['p5_li'][:-1]+[L['p5_li'][-1]+' '+'Deretter viser hver linje sin egen valuta; under {{Admin › Bilanz & Firma › Umsatz & Steuern}} velger du mal.']
+L['p10_li']=L['p10_li'][:-1]+[L['p10_li'][-1]+' '+'Smådeler får fast pris under {{Einstellungen › Preise}}.']
+
+# 2.41 Inhalt
+L['p10_p4']=L['p10_p4']+' {{Admin › Kontrolle}} viser øverst det som ikke stemmer: forfalte fakturaer, avsluttet arbeid uten faktura, penger fra banken uten faktura. Under står de løpende tallene og kvartalene, også som PDF. På fakturaer rundes bare totalen ned.'
+
+# 2.41.1 Inhalt
+L['p11_h4']='Regler i teamet'
+L['p11_p4']='Det medarbeidere fører inn for hånd i tiden, gjelder først når admin har godkjent det; det som stemples, gjelder med en gang. Utlegg føres inn i inneværende måned. Under {{Frühere Stände}} henter admin tilbake produktlisten fra en av de siste 14 dagene; faller en lagerbeholdning under 5, melder appen at det bør bestilles flere.'
+
+# 2.42 Inhalt
+L['p10_li']=[L['p10_li'][0].replace('forarbeid, etterarbeid','{{Hauptarbeitsaufgaben}}, {{Zusätzliche Arbeiten}}')]+list(L['p10_li'][1:])
+L['p7_p']=L['p7_p']+' {{Endkunden}}, {{Lieferanten}} og {{Partner}} står hver for seg; hver oppføring kan ha flere e-postadresser.'
+L['p9_li']=list(L['p9_li'])+['**{{Branche}}**: velg bransjen din under {{Einstellungen}} › {{Das braucht die Firma}}. Servicebesøket spør da om det som passer, i et bilverksted for eksempel registreringsnummer og kilometerstand, og har egne maler for Funn og {{Arbeiten}}.']
+L['p5_li']=list(L['p5_li'])+['**{{Firmen auf diesem Gerät}}**: under {{Einstellungen}} kan du ha opptil 5 firmaer. Hvert har sitt eget minne og egne brukere.']
+L['bu_p3']=L['bu_p3']+' Under {{Admin › Rechnungswesen}} › {{Ausgaben}} fører du enkeltutgifter og faste utgifter. {{Auswertung}} viser gevinsten, {{Kontrolle}} de neste ukene.'
+_r=('{{Lohn und Personalangaben}}','Lønn, personopplysninger og avtaler ligger kryptert hos medarbeideren; bare den som kjenner nøkkelordet til balansen, ser dem.')
+L['p12_rows']=list(L['p12_rows'])+[_r]
+
+# 2.43 Inhalt
+import zus243 as _z
+_z.wege(L)
+L['p4_merke']=_z.saetze(L['p4_merke'],2)+' Nye koder finnes senere under {{Admin › Codes}}; den nåværende hovednøkkelen og passordet ditt er nok.'
+L['bu_steps']=[_z.saetze(L['bu_steps'][0],1)+' Den åpnes med admin-kontoen din; ansatte ser ingenting av den.']+list(L['bu_steps'][1:])
+L['p12_rows']=[r for r in L['p12_rows'] if r[0]!='{{Lohn und Personalangaben}}']+[('{{Lohn und Personalangaben}}','Lønn, personopplysninger og kontrakter ligger kryptert hos den ansatte; bare admin ser dem.'),('{{Nummern}}','Under {{Admin › Firma › Nummern}} bestemmer du for hver type hva som står foran og bak nummeret.')]
+L['p3_h3']='{{Zuerst einrichten}}'
+L['p3_t3']='I et nytt firma er noe låst til bransje, firmaopplysninger og priser er fylt ut. Et trykk fører til riktig sted. Under {{Admin › Firma › Das braucht die Firma}} slår du av det du ikke trenger; ingenting slettes.'
+L['p6_h5']='{{Farben und Hintergrund}}'
+L['p6_p5']='Under {{Einstellungen}} velger hver enkelt {{Hell}}, {{Dunkel}}, {{Regenbogen}} eller {{Wie Gerät}}, og en farge. Eget bilde bak innloggingen går hvis admin tillater det.'

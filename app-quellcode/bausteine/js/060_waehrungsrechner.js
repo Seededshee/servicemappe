@@ -22,7 +22,7 @@ function wrRechne(s){s=String(s||'').replace(/\s+/g,'').replace(/[×xX*]/g,'*').
   function produkt(){var v=faktor();while(s[i]==='*'||s[i]==='/'){var o=s[i++],w=faktor();v=o==='*'?v*w:v/w}return v}
   function summe(){var v=produkt();while(s[i]==='+'||s[i]==='-'){var o=s[i++],w=produkt();v=o==='+'?v+w:v-w}return v}
   try{var r=summe();if(i!==s.length||!isFinite(r))return null;return r}catch(e){return null}}
-function wrFmt(n,c){if(n==null||!isFinite(n))return '–';var d=/^(JPY|KRW|ISK|HUF|CLP|VND|IDR|PYG|UGX|XAF|XOF)$/.test(c)?0:2;
+function wrFmt(n,c){if(n==null||!isFinite(n))return '–';var d=/^(JPY|KRW|ISK|HUF|CLP|VND|IDR|PYG|UGX|XAF|XOF)$/.test(c)?0:G3[c]?3:2;
   var s=n.toFixed(d),p=s.split('.');p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,"'");return c+' '+p.join('.')}
 function wrKursTxt(k){if(!(k>0))return '';var s=k>=100?k.toFixed(2):k>=1?k.toFixed(4):k.toPrecision(4);return s}
 function wrHTML(){var v=WR.von,n=WR.nach,kk=wrKursGet(v,n),k=kk&&kk.k,betr=wrRechne(WR.ausdruck),au=+WR.aufschlag||0;
@@ -34,7 +34,7 @@ function wrHTML(){var v=WR.von,n=WR.nach,kk=wrKursGet(v,n),k=kk&&kk.k,betr=wrRec
     '<label class="fld"><span class="lab">Nach</span><select id="wrNach" class="notr">'+wrOpts(n)+'</select></label></div>'+
     '<div class="wrkurs"><label class="fld"><span class="lab">Kurs: 1 <span class="notr">'+v+'</span> = … <span class="notr">'+n+'</span></span><input id="wrKurs" inputmode="decimal" value="'+(k?wrKursTxt(k):'')+'" placeholder="z. B. 1.05"></label>'+
     '<button type="button" class="btn sm" data-act="wr-ezb">Kurs online holen</button></div>'+
-    '<p class="fhint" id="wrQ">'+(kk&&k?(kk.q==='online'||kk.q==='EZB'?'Tageskurs von frankfurter.dev (Zentralbanken) vom '+esc(kk.d||'')+'.':kk.q==='Admin'?'Kurs aus Admin › Preise.':'Von Hand eingetragen'+(kk.d?' am '+esc(kk.d):'')+'.'):'Noch kein Kurs: von Hand eintragen oder online holen.')+'</p>'+
+    '<p class="fhint" id="wrQ">'+(kk&&k?(kk.q==='online'||kk.q==='EZB'?'Tageskurs von frankfurter.dev (Zentralbanken) vom '+esc(kk.d||'')+'.':kk.q==='Admin'?'Kurs aus Admin › Rechnungswesen › Preise.':'Von Hand eingetragen'+(kk.d?' am '+esc(kk.d):'')+'.'):'Noch kein Kurs: von Hand eintragen oder online holen.')+'</p>'+
     '<label class="fld"><span class="lab">Betrag in <span class="notr">'+v+'</span> (rechnen geht auch: 120+35*2)</span><input id="wrAus" inputmode="decimal" value="'+esc(WR.ausdruck)+'" placeholder="0"></label>'+
     '<div class="wrres"><div><span>'+(betr!=null?esc(wrFmt(betr,v)):'')+'</span><b>'+(res!=null?esc(wrFmt(res,n)):'–')+'</b></div>'+(res2!=null?'<div><span>mit '+esc(String(au))+' % Aufschlag</span><b>'+esc(wrFmt(res2,n))+'</b></div>':'')+'</div>'+
     '<div class="wrkeys">'+keys.map(function(x){return '<button type="button" class="wrk" data-act="wr-key" data-k="'+esc(x[1]||x[0])+'">'+x[0]+'</button>'}).join('')+'</div>'+

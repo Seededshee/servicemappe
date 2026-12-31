@@ -275,3 +275,46 @@ L['pl_l']=L['pl_l']+' Idan ƙasarka ba ta cikin jerin, zaɓi «{{Anderes Land}}�
 L['p10_p4']=L['p10_p4']+' Idan abokin ciniki ya biya kuɗin tuni da ribar jinkiri bayan tuni, manhajar za ta gane biyan duk da haka.'
 import re as _re
 L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)
+# 2.39
+L['p5_li']=L['p5_li']+['**Ƙaura**: idan kamfani ya ƙaura ko ya canza ƙasa da kuɗin ƙasa, saita ranar farawa a {{Admin › Bilanz & Firma › Umzug}}. Ayyukan da suka gabata za a ci gaba da lissafa su da buga su kamar da.']
+L['p10_steps']=list(L['p10_steps'])
+L['p10_steps'][0]=L['p10_steps'][0]+' Aiki da kayan aiki suna kan takardar kuɗi ɗaya; ana iya saita caji daban-daban a ƙarƙashin «{{Weitere Angaben}}».'
+L['p10_steps'][2]=L['p10_steps'][2]+' Takardar kuɗi da aka biya ba ta ƙara canjawa: abin da aka ƙara daga baya yana bayyana a matsayin «{{Noch nicht verrechnet}}», kuma da taɓawa ɗaya yana zuwa kan takardar kuɗi ta biyu.'
+if L.get('p10_direkt'): L['p10_direkt']=L['p10_direkt']+' Ayyuka biyu, takardar kuɗi ɗaya: a cikin aikin, [(Auftrag hierher zusammenführen)].'
+L['p5_p3']=L['p5_p3']+' Manhajar ce ke ƙirƙirar fayil na sabar da kanta: [(Server-Datei erzeugen)].'
+import re as _re9
+L['date']=_re9.sub(r'(?<![0-9])28(?![0-9])','29',L['date'],count=1)
+
+# 2.40 Datum
+L['date']=_re9.sub(r'(?<![0-9])29(?![0-9])','30',L['date'],count=1)
+
+# 2.40 Inhalt
+L['p5_li']=L['p5_li'][:-1]+[L['p5_li'][-1]+' '+'Bayan haka kowane layi yana nuna kuɗinsa; a ƙarƙashin {{Admin › Bilanz & Firma › Umsatz & Steuern}} kake zaɓar tsarin.']
+L['p10_li']=L['p10_li'][:-1]+[L['p10_li'][-1]+' '+'Ƙananan kayan aiki suna samun farashi ɗaya a ƙarƙashin {{Einstellungen › Preise}}.']
+
+# 2.41 Inhalt
+L['p10_p4']=L['p10_p4']+' {{Admin › Kontrolle}} yana nuna a sama abin da bai daidaita ba: takardun kuɗi da suka wuce lokaci, aikin da aka gama ba tare da takardar kuɗi ba, kuɗin banki ba tare da takardar kuɗi ba. A ƙasa akwai alkaluman yanzu da kwatoci, har da PDF. A takardun kuɗi, jimilla kaɗai ake rage zuwa ƙasa.'
+
+# 2.41.1 Inhalt
+L['p11_h4']="Ƙa'idojin ƙungiya"
+L['p11_p4']="Abin da ma'aikata suka shigar da hannu a lokaci yana aiki ne kawai bayan Admin ya amince; abin da aka yi wa hatimi yana aiki nan take. Ana shigar da kuɗaɗen kashewa a cikin watan da ake ciki. A ƙarƙashin {{Frühere Stände}} Admin yana dawo da jerin kayayyaki na ɗaya daga cikin kwanaki 14 na ƙarshe; idan abin da ke ma'ajiya ya gaza guda 5, manhajar tana sanar da cewa a sake oda."
+
+# 2.42 Inhalt
+L['p10_li']=[L['p10_li'][0].replace('aikin shiri, aikin bayan haka','{{Hauptarbeitsaufgaben}}, {{Zusätzliche Arbeiten}}')]+list(L['p10_li'][1:])
+L['p7_p']=L['p7_p']+' {{Endkunden}}, {{Lieferanten}} da {{Partner}} suna daban-daban; kowane rikodi yana iya samun adiresoshin imel da yawa.'
+L['p9_li']=list(L['p9_li'])+['**{{Branche}}**: zaɓi sana’arka a {{Einstellungen}} › {{Das braucht die Firma}}. Sa’an nan ziyarar sabis tana tambayar abin da ya dace, a gareji misali lambar mota da kilomita, kuma tana ba da samfuran Abin da aka gano da {{Arbeiten}}.']
+L['p5_li']=list(L['p5_li'])+['**{{Firmen auf diesem Gerät}}**: a {{Einstellungen}} za ka iya riƙe har kamfanoni 5. Kowanne yana da ma’ajiyarsa da masu amfani da shi.']
+L['bu_p3']=L['bu_p3']+' A {{Admin › Rechnungswesen}} › {{Ausgaben}} kana shigar da kuɗin da ake kashewa sau ɗaya da na maimaituwa. {{Auswertung}} yana nuna riba, {{Kontrolle}} makonni masu zuwa.'
+_r=('{{Lohn und Personalangaben}}','Albashi, bayanan ma’aikaci da kwangiloli suna ɓoye a wurin ma’aikaci; sai wanda ya san kalmar sirrin ma’auni ne zai gan su.')
+L['p12_rows']=list(L['p12_rows'])+[_r]
+
+# 2.43 Inhalt
+import zus243 as _z
+_z.wege(L)
+L['p4_merke']=_z.saetze(L['p4_merke'],2)+' Sababbin lambobi suna nan daga baya a {{Admin › Codes}}; babban maɓalli na yanzu da kalmar sirrinka sun isa.'
+L['bu_steps']=[_z.saetze(L['bu_steps'][0],1)+' Yana buɗewa da asusun admin ɗinka; ma’aikata ba sa ganin komai na shi.']+list(L['bu_steps'][1:])
+L['p12_rows']=[r for r in L['p12_rows'] if r[0]!='{{Lohn und Personalangaben}}']+[('{{Lohn und Personalangaben}}','Albashi, bayanan mutum da kwangiloli suna a rufe a wurin ma’aikaci; admin kaɗai ke gani.'),('{{Nummern}}','A {{Admin › Firma › Nummern}} kana saita abin da ke gaba da bayan lamba ga kowane nau’i.')]
+L['p3_h3']='{{Zuerst einrichten}}'
+L['p3_t3']='A sabon kamfani wasu abubuwa suna kulle har sai an shigar da sana’a, bayanan kamfani da farashi. Taɓawa tana kai ka wurin da ya dace. A {{Admin › Firma › Das braucht die Firma}} kana kashe abin da ba ka buƙata; babu abin da ake sharewa.'
+L['p6_h5']='{{Farben und Hintergrund}}'
+L['p6_p5']='A {{Einstellungen}} kowa yana zaɓa: {{Hell}}, {{Dunkel}}, {{Regenbogen}} ko {{Wie Gerät}}, tare da launi. Hoton kanka a bayan shiga yana yiwuwa idan admin ya yarda.'

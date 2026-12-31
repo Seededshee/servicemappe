@@ -43,7 +43,7 @@ var BEREICHE=[['laden','Laden'],['service','Service'],['buero','Büro']];
 var BER_LAB={laden:'Laden',service:'Service',buero:'Büro',alle:'Alle'};
 var BER_HIDE={service:['rech','katalog'],laden:[],buero:[]};
 function userBereiche(uid){var u=uid?rec(uid):null;if(!u||u.role==='admin')return ['laden','service','buero'];var b=Array.isArray(u.bereiche)?u.bereiche.filter(function(x){return !!BER_LAB[x]&&x!=='alle'}):[];return b.length?b:['laden','service','buero']}
-function meineBereiche(){return userBereiche(Auth.user&&Auth.user.id)}
+function meineBereiche(){return userBereiche(Auth.user&&Auth.user.id).filter(berDa)}
 function aktBereich(){if(!Auth.user)return 'alle';var b=meineBereiche();if(b.length===1)return b[0];var v=lsGet('servicemappe.bereich.'+Auth.user.id);if(v&&v!=='alle'&&b.indexOf(v)>=0)return v;return 'alle'}
 function istBereich(x){var a=aktBereich();return a===x}
 function zeigtPreise(){return aktBereich()!=='service'}
@@ -95,7 +95,7 @@ var admUserListRenderV138=admUserListRender;
 admUserListRender=async function(){var r=await admUserListRenderV138.apply(this,arguments);
   try{var el=$('#admUserList');if(!el||!isAdmin())return r;el.querySelectorAll('.urow').forEach(function(row){var b=row.querySelector('[data-id]');var uid=b&&b.dataset.id;var u=uid?rec(uid):null;if(!u||u.role==='admin'||row.querySelector('.berrow'))return;
     var cur=Array.isArray(u.bereiche)&&u.bereiche.length?u.bereiche:['laden','service','buero'];var d=document.createElement('div');d.className='berrow';
-    d.innerHTML='<div class="seg" data-lab="Arbeitet als">'+BEREICHE.map(function(x){return '<button type="button" class="chip" data-act="ber-tog" data-uid="'+esc(uid)+'" data-v="'+x[0]+'" aria-pressed="'+(cur.indexOf(x[0])>=0)+'">'+(x[0]==='service'?'Techniker':x[1])+'</button>'}).join('')+'</div><span class="fhint">Nur Techniker führen Servicegänge aus.</span>';
+    d.innerHTML='<div class="seg" data-lab="Arbeitet als">'+BEREICHE.filter(function(x){return berDa(x[0])}).map(function(x){return '<button type="button" class="chip" data-act="ber-tog" data-uid="'+esc(uid)+'" data-v="'+x[0]+'" aria-pressed="'+(cur.indexOf(x[0])>=0)+'">'+(x[0]==='service'?'Techniker':x[1])+'</button>'}).join('')+'</div>'+(hatSg()?'<span class="fhint">Nur Techniker führen Servicegänge aus.</span>':'');
     var first=row.firstElementChild;if(first)first.appendChild(d)})}catch(err){console.warn(err)}return r};
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="ber-tog"]');if(!b||!Auth.unlocked||!isAdmin())return;var u=rec(b.dataset.uid);if(!u||u.kind!=='benutzer')return;
   var cur=Array.isArray(u.bereiche)&&u.bereiche.length?u.bereiche.slice():['laden','service','buero'],v=b.dataset.v,i=cur.indexOf(v);
@@ -175,7 +175,7 @@ function auftraegeZusammen(src,tgt){var nr=src.nr||'ohne Nr.',cnt={sg:0,ger:0,ar
   return was}
 function amDialog(a){if(!a||a.kind!=='auftrag')return;var k=kundeOf(a);if(!k){toast('Zuerst einen Kunden zuordnen.');return}
   var L=recs('auftrag').filter(function(x){return x.kundeId===k.id&&x.id!==a.id&&!x.mergedInto&&!x.deleted}).sort(function(x,y){return (y.updatedAt||0)-(x.updatedAt||0)});
-  openDialog('<h2>Auftrag hierher zusammenführen</h2><p class="hint" style="margin:0 0 10px">Der gewählte Auftrag kommt in '+esc(a.nr||'diesen Auftrag')+': Servicegänge, Geräte, Bestellung, Dokumente, Notizen, Pakete und Verlauf. Er bleibt leer im Archiv, mit Verweis hierher.</p>'+
+  openDialog('<h2>Auftrag hierher zusammenführen</h2><p class="hint" style="margin:0 0 10px">Der gewählte Auftrag kommt hier dazu, mit allem, was darin steht. Er bleibt leer im Archiv, mit Verweis hierher.</p>'+
     (L.length?L.map(function(x){var g=amGrund(x,a);return '<button type="button" class="pickrow amrow" data-act="am-pick" data-id="'+esc(x.id)+'"'+(g?' disabled':'')+'><b>'+esc((x.nr||'Ohne Nr.')+' · '+(ART[auftragArt(x)]||'Auftrag'))+'</b><span>'+esc(g||(STATUS_LABEL[auftragStatus(x)]+(lastWork(x)?' · '+String(lastWork(x)).replace(/<[^>]+>/g,''):'')))+'</span></button>'}).join(''):'<div class="emptyline">Dieser Kunde hat keinen anderen Auftrag.</div>')+
     '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button></div>')}
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="a-merge"],[data-act="am-pick"],[data-act="am-go"]');if(!b||b.disabled||!Auth.unlocked)return;var act=b.dataset.act,a=A();if(!a)return;
@@ -357,7 +357,7 @@ function kSchemaCardHTML(k){var L=kdDateien(k);
   return '<div class="card kschema" id="kSchemaCard"><h2>Schemas und Pläne <span class="cnt">'+L.length+'</span></h2><p class="hint" style="margin:0 0 8px">Jedes Dateiformat, bis '+Math.round(KD_MAX/1048576)+' MB pro Datei. Grosse Dateien brauchen beim Abgleich länger.</p>'+
     '<input type="file" id="kdFile" multiple hidden>'+
     L.map(function(f){return '<div class="item kdrow"><div class="item-head"><b>'+esc(f.name||'Datei')+'</b><span class="hint">'+esc(kdGroesse(f.size)+' · '+fmtStamp(f.at).split(',')[0]+(f.by?' · '+f.by:''))+'</span></div><div class="grid">'+
-      '<label class="fld"><span class="lab">Adresse</span>'+adrSelHTML(k,f.adr,'data-kd="'+esc(f.id)+'" data-f="adr"')+'</label><label class="fld"><span class="lab">Notiz</span><input data-kd="'+esc(f.id)+'" data-f="notiz" value="'+esc(f.notiz||'')+'" placeholder="z. B. Verkabelung Erdgeschoss"></label></div>'+
+      '<label class="fld"><span class="lab">Adresse</span>'+adrSelHTML(k,f.adr,'data-kd="'+esc(f.id)+'" data-f="adr"')+'</label><label class="fld"><span class="lab">Notiz</span><input data-kd="'+esc(f.id)+'" data-f="notiz" value="'+esc(f.notiz||'')+'" placeholder="z. B. Erdgeschoss"></label></div>'+
       '<div class="actions"><button type="button" class="btn sm" data-act="kd-open" data-id="'+esc(f.id)+'">'+I.doc+'Öffnen</button>'+(pDelete()?'<button type="button" class="btn sm ghost danger" data-act="kd-del" data-id="'+esc(f.id)+'">'+I.trash+'Löschen</button>':'')+'</div></div>'}).join('')+
     '<div class="actions"><button type="button" class="btn primary" data-act="kd-up">'+I.upload+'Dateien hochladen</button></div></div>'}
 function kKartenEinfuegen(){var k=S.view==='kunde'?rec(S.id):null,col=document.querySelector('#app .kpage .c-form');if(!k||!col)return;
@@ -396,7 +396,7 @@ document.addEventListener('input',function(ev){var t=ev.target;if(!t||!t.dataset
   if(t.dataset.kadr!=null&&k){var x=(k.adressen||[])[+t.dataset.kadr];if(x){x[t.dataset.f]=t.value;touch(k)}return}
   if(t.dataset.kg!=null&&k){var d=kGeraete(k).filter(function(y){return y.id===t.dataset.kg})[0];if(d){d[t.dataset.f]=t.value;touch(k)}return}
   if(t.dataset.kd!=null){var f=rec(t.dataset.kd);if(f&&f.kind==='kdatei'){f[t.dataset.f]=t.value;touch(f)}return}
-  if(t.dataset.aadr!=null){var a=A();if(a){a.adr=t.value;logEvent(a,'Einsatzort: '+adrKurz(kundeOf(a),t.value));touch(a);setTimeout(stay,0)}}});
+  if(t.dataset.aadr!=null){var a=A();if(a){a.adr=t.value;logEvent(a,(hatSg()?'Einsatzort: ':'Lieferadresse: ')+adrKurz(kundeOf(a),t.value));touch(a);setTimeout(stay,0)}}});
 /* Kunden zusammenführen: Geräte, Adressen und Schemas ziehen mit */
 var mergeKundeV140=mergeKunde;
 mergeKunde=function(target,src){var r=mergeKundeV140.apply(this,arguments);try{var ids={};kGeraete(target).forEach(function(d){ids[d.id]=1});
@@ -407,7 +407,7 @@ mergeKunde=function(target,src){var r=mergeKundeV140.apply(this,arguments);try{v
 /* ---------- Auftrag: Einsatzort (Adresse) und Schemas des Kunden ---------- */
 var uebersichtHTMLV140=uebersichtHTML;
 uebersichtHTML=function(a){var h=uebersichtHTMLV140.apply(this,arguments),k=kundeOf(a);if(!k||!Array.isArray(k.adressen)||!k.adressen.length)return h;
-  var x=kAdrById(k,a.adr),m='<div class="aadr"><label class="fld"><span class="lab">Einsatzort</span>'+adrSelHTML(k,a.adr,'data-aadr="1"')+'</label>'+(a.adr&&adrZeile(x)?'<a class="tlink" href="'+esc(mapHref(x))+'" target="_blank" rel="noopener" data-stop="1">'+I.pin+'<span><small>Route zum Einsatzort</small>'+esc(adrZeile(x))+'</span></a>':'')+'</div>';
+  var x=kAdrById(k,a.adr),m='<div class="aadr"><label class="fld"><span class="lab">'+(hatSg()?'Einsatzort':'Lieferadresse')+'</span>'+adrSelHTML(k,a.adr,'data-aadr="1"')+'</label>'+(a.adr&&adrZeile(x)?'<a class="tlink" href="'+esc(mapHref(x))+'" target="_blank" rel="noopener" data-stop="1">'+I.pin+'<span><small>'+(hatSg()?'Route zum Einsatzort':'Route')+'</small>'+esc(adrZeile(x))+'</span></a>':'')+'</div>';
   var i=h.indexOf('<div class="actions"><button class="btn" data-act="open-k"');return i>=0?h.slice(0,i)+m+h.slice(i):h};
 function aSchemaCardHTML(a){var k=kundeOf(a);if(!k||k.anon)return '';var L=kdDateien(k);
   var L2=L.slice().sort(function(x,y){return ((x.adr||'')===(a.adr||'')?0:1)-((y.adr||'')===(a.adr||'')?0:1)});

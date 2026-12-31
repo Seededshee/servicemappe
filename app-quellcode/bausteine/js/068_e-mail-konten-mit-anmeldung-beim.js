@@ -141,7 +141,7 @@ function ekKontenHTML(){try{ekImport()}catch(e){}var L=ekAlle(),Z=ekZweck(),srv=
 function ekSignaturHTML(){var r=meRec()||{},adm=isAdmin();
   return '<div class="card"><h2>Meine Signatur</h2><p class="hint" style="margin:0 0 8px">So endet jede E-Mail. Leer lassen: Name, Funktion, Firma, Telefon und E-Mail.</p><div class="grid">'+
     (adm?'<label class="fld"><span class="lab">Name in der Signatur</span><input data-kmprof="anzeige" value="'+esc(r.anzeige||'')+'" placeholder="'+esc(kmSt().unterzeichner||'')+'"></label>':'')+
-    '<label class="fld"><span class="lab">Funktion</span><input data-kmprof="funktion" value="'+esc(r.funktion||'')+'" placeholder="z. B. Servicetechniker"></label>'+
+    '<label class="fld"><span class="lab">Funktion</span><input data-kmprof="funktion" value="'+esc(r.funktion||'')+'" placeholder="z. B. Büroleitung"></label>'+
     '<label class="fld"><span class="lab">Direktnummer</span><input data-kmprof="telDirekt" type="tel" inputmode="tel" value="'+esc(r.telDirekt||'')+'"></label>'+
     '<label class="fld wide"><span class="lab">Eigene Signatur (optional)</span><textarea data-kmprof="signatur" rows="4" placeholder="Leer: Name, Funktion, Firma, Telefon und E-Mail">'+esc(r.signatur||'')+'</textarea></label></div>'+
     '<div class="eksig notr" id="ekSigVor">'+esc(kmSignatur().join('\n')||'–')+'</div></div>'}

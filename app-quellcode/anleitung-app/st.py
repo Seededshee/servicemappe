@@ -274,3 +274,45 @@ L['pl_l']=L['pl_l']+' Haeba naha ya hao e le siyo, kgetha «{{Anderes Land}}» m
 L['p10_p4']=L['p10_p4']+' Haeba moreki a lefa le tefiso ya kgopotso le tswala ya tiehiso kamora kgopotso, app e ntse e lemoha tefo.'
 import re as _re
 L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)
+# 2.39
+L['p5_li']=L['p5_li']+['**Ho falla**: haeba khampani e falla kapa e fetola naha le tjhelete, beha letsatsi la ho qala ho {{Admin › Bilanz & Firma › Umzug}}. Mesebetsi ya pele e tswela pele ho balwa le ho hatiswa jwalo ka pele.']
+L['p10_steps']=list(L['p10_steps'])
+L['p10_steps'][0]=L['p10_steps'][0]+' Mosebetsi le thepa di invoising e le nngwe; ho lefisa ka ho arohana ho ka behwa tlasa «{{Weitere Angaben}}».'
+L['p10_steps'][2]=L['p10_steps'][2]+' Invoisi e lefilweng ha e sa fetoha: se ekeletswang hamorao se hlaha tlasa «{{Noch nicht verrechnet}}», mme ka ho tobetsa hang se ya invoising ya bobedi.'
+if L.get('p10_direkt'): L['p10_direkt']=L['p10_direkt']+' Mesebetsi e mmedi, invoisi e le nngwe: mosebetsing, [(Auftrag hierher zusammenführen)].'
+L['p5_p3']=L['p5_p3']+' Faele ya seva e etswa ke app ka boyona: [(Server-Datei erzeugen)].'
+import re as _re9
+L['date']=_re9.sub(r'(?<![0-9])28(?![0-9])','29',L['date'],count=1)
+
+# 2.40 Datum
+L['date']=_re9.sub(r'(?<![0-9])29(?![0-9])','30',L['date'],count=1)
+
+# 2.40 Inhalt
+L['p10_li']=L['p10_li'][:-1]+[L['p10_li'][-1]+' '+'Thepa e nyane e fumana theko e tsitsitseng tlasa {{Einstellungen › Preise}}.']
+
+# 2.41 Inhalt
+L['p10_p4']=L['p10_p4']+' {{Admin › Kontrolle}} e bontsha hodimo se sa lumellaneng: diinvoisi tse fetileng nako, mosebetsi o phethilweng o se nang invoisi, tjhelete e tswang bankeng e se nang invoisi. Ka tlase ho na le dipalo tsa hajwale le dikotara, le e le PDF. Diinvoising ho atametswa tlase kakaretso feela.'
+
+# 2.41.1 Inhalt
+L['p11_h4']='Melao ya sehlopha'
+L['p11_p4']='Seo bahiruwa ba se kenyang ka letsoho nakong se sebetsa feela ha Admin a se amohetse; se tshwailweng ka konopo se sebetsa hanghang. Ditjeho di kenngwa kgweding ya jwale. Tlasa {{Frühere Stände}} Admin o kgutlisa lenane la dihlahiswa la le leng la matsatsi a 14 a fetileng; ha setoko se theoha ka tlase ho 5, app e re ho odarwe hape.'
+
+# 2.42 Inhalt
+L['p10_li']=[L['p10_li'][0].replace('ho lokisa, mosebetsi o latelang','{{Hauptarbeitsaufgaben}}, {{Zusätzliche Arbeiten}}')]+list(L['p10_li'][1:])
+L['p7_p']=L['p7_p']+' {{Endkunden}}, {{Lieferanten}} le {{Partner}} di arohane; e nngwe le e nngwe e ka ba le diaterese tse ngata tsa imeile.'
+L['p9_li']=list(L['p9_li'])+['**{{Branche}}**: kgetha lekala la hao ho {{Einstellungen}} › {{Das braucht die Firma}}. Ketelo ya tshebeletso e botsa se loketseng, karatjhe mohlala poleiti ya nomoro le dikilomithara, mme e fana ka mehlala ya Diphumano le {{Arbeiten}}.']
+L['p5_li']=list(L['p5_li'])+['**{{Firmen auf diesem Gerät}}**: dikhampani tse 5 ho isa hodimo ho {{Einstellungen}}, e nngwe le e nngwe ka polokelo ya yona.']
+L['bu_p3']=L['bu_p3']+' Ho {{Admin › Rechnungswesen}} › {{Ausgaben}} o kenya ditshenyehelo tsa hang le tse iphetang. {{Auswertung}} e bontsha phaello, {{Kontrolle}} dibeke tse tlang.'
+_r=('{{Lohn und Personalangaben}}','Moputso, dintlha tsa motho le dikonteraka di bolokilwe ka sephiri ho mohiruwa; ke feela ya tsebang lentswe la senotlolo la bilanse ya di bonang.')
+L['p12_rows']=list(L['p12_rows'])+[_r]
+
+# 2.43 Inhalt
+import zus243 as _z
+_z.wege(L)
+L['p4_merke']=_z.saetze(L['p4_merke'],2)+' Dikhoutu tse ntjha di fumaneha hamorao ho {{Admin › Codes}}; senotlolo se seholo sa jwale le phasewete ya hao di lekane.'
+L['bu_steps']=[_z.saetze(L['bu_steps'][0],1)+' E buleha ka akhaonto ya hao ya admin; bahiruwa ha ba bone letho la yona.']+list(L['bu_steps'][1:])
+L['p12_rows']=[r for r in L['p12_rows'] if r[0]!='{{Lohn und Personalangaben}}']+[('{{Lohn und Personalangaben}}','Moputso, dintlha tsa motho le dikonteraka di patilwe ho mohiruwa; ke admin feela ya di bonang.'),('{{Nummern}}','Ho {{Admin › Firma › Nummern}} o beha bakeng sa mofuta ka mong hore ke eng e emang ka pele le ka morao ho nomoro.')]
+L['p3_h3']='{{Zuerst einrichten}}'
+L['p3_t3']='Khampaning e ntjha dintho tse ding di notletswe ho fihlela lekala, dintlha tsa khampani le ditheko di kentswe. Ho tobetsa ho o isa sebakeng se nepahetseng. Ho {{Admin › Firma › Das braucht die Firma}} o tima seo o sa se hlokeng; ha ho letho le hlakolwang.'
+L['p6_h5']='{{Farben und Hintergrund}}'
+L['p6_p5']='Ho {{Einstellungen}} motho ka mong o kgetha: {{Hell}}, {{Dunkel}}, {{Regenbogen}} kapa {{Wie Gerät}}, le mmala. Setshwantsho sa hao ka mora ho kena se ka kgoneha ha admin a dumela.'

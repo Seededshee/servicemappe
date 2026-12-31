@@ -344,7 +344,7 @@ function auftragUhrHTML(a){
   if(!istService(a))return '';   /* ab 1.30: keine Arbeitszeit ohne Servicegang */
   var e=aktivesEinsatz(a);
   if(e)return svcUhrBtnHTML(e);
-  return '<button type="button" class="uhrbtn leer" data-act="svc-neu" data-aid="'+esc(a.id)+'" title="Servicegang anlegen">'+I.plus+'<span class="uhr-txt"><b>Servicegang</b></span></button>';
+  return !hatSg()?'':'<button type="button" class="uhrbtn leer" data-act="svc-neu" data-aid="'+esc(a.id)+'" title="Servicegang anlegen">'+I.plus+'<span class="uhr-txt"><b>Servicegang</b></span></button>';
 }
 function laufBannerHTML(){
   var me=meId();
@@ -423,5 +423,37 @@ function egBez(e){if(!e)return '';if(e.type==='WR')return 'Reparaturaufwand';if(
 /* Servicegang-Nummer: fortlaufend pro Kunde über alle Aufträge (nur Reparatur vor Ort) */
 function nextSgNr(kundeId){var m=0;recs('einsatz').forEach(function(e){if(e.type!=='SR'&&e.type!=='SF')return;var au=rec(e.auftragId);if(au&&au.kundeId===kundeId)m=Math.max(m,e.lauf||0)});return m+1}
 /* Beträge immer abrunden (auf den Rappen) */
-function floor2(x){return Math.floor(x*100+1e-7)/100}
+/* ===== 2.43: Dinar und Rial haben drei Nachkommastellen =====
+   Kuwait, Bahrain, Oman, Jordanien, Tunesien und Libyen teilen ihre Währung in 1000 Teile (KWD 1.250). Bisher rechnete die ganze App
+   mit Hundertsteln. Jetzt weiss nur diese Stelle, wie fein eine Währung ist, und alle anderen fragen hier:
+   gT()        Teile je Einheit (100 oder 1000): die «Rappen» der Buchhaltung und aller Summen in ganzen Zahlen
+   gR()        Teile beim Runden: 100, solange eine Rechnung von früher so gerechnet wird, wie sie auf dem Papier steht (G3ALT)
+   gS()        Nachkommastellen in Anzeige, Feldern und Dateien (2 oder 3)
+   e4(), e5()  «praktisch null» und «gleich gross»
+   h2()        zwei Stellen für alles, was kein Geld ist (Mengen, Stunden, Prozente)
+   In allen anderen Währungen bleibt jede Zahl genau wie bisher. */
+var G3={BHD:1,JOD:1,KWD:1,LYD:1,OMR:1,TND:1},G3ALT=0,G3FIX=0,G3M=null,G3C={at:0,da:false},CURX=null;
+/* Hat diese Firma heute oder hatte sie je eine solche Währung? */
+function g3Da(){var n=Date.now();if(n-G3C.at<800)return G3C.da;var d=false;
+  try{d=G3[(settingsVorMus()||{}).waehrung||lsGet('davidsapp.waehrung')]===1||musterListe().some(function(m){return !!(m&&m.s&&G3[m.s.waehrung]===1)})}catch(e){return false}
+  G3C.at=n;G3C.da=d;return d}
+function g3Ist(){if(CURX)return G3[CURX]===1;return g3Da()&&G3[wCode()]===1}
+function gT(){return g3Ist()?1000:100}
+function gR(){return !G3ALT&&g3Ist()?1000:100}
+function gS(){return G3FIX!==2&&g3Ist()?3:2}
+function e4(){return g3Ist()?0.0004:0.004}
+function e5(){return g3Ist()?0.0005:0.005}
+function gFest(n){return (+n||0).toFixed(gS())}
+function h2(n){n=+n||0;var r=Math.round(parseFloat((Math.abs(n)*100).toPrecision(12)))/100;return n<0&&r>0?-r:r}
+/* Welche Stellen gelten für diesen Auftrag? Ein Auftrag von früher, zu dem schon etwas draussen ist, rechnet weiter mit zwei Stellen:
+   Sonst stünde in der App ein anderer Betrag als auf der Rechnung, die der Kunde hat. Massgebend ist das neuste Dokument mit Beträgen. */
+function g3Auftrag(a){if(!a||typeof a!=='object'||a.kind!=='auftrag')return true;var j=regelDok(a);if(j)return j.snap.g3===1;
+  if(a.g3===1)return true;if(a.g3===0)return false;var x=auftragDraussen(a)?0:1;try{a.g3=x}catch(e){}return x===1}
+function g3Alt(re,p){if(!g3Ist())return 0;if(G3FIX)return G3FIX===2?1:0;var a=null,id;
+  try{if(re&&typeof re==='object'){a=re.nr?reAuftragVon(re):null;if(!a&&Array.isArray(re.positionen))for(var i=0;i<re.positionen.length&&i<6;i++){id=POS_A.get(re.positionen[i]);if(id){a=rec(id);break}}}
+    if(!a&&p&&typeof p==='object'){id=POS_A.get(p);if(id)a=rec(id)}
+    if(!a)a=G3M;if(!a&&typeof S==='object'&&S&&S.view==='auftrag'&&S.id)a=rec(S.id)}catch(e){a=null}
+  return a&&!a.deleted&&a.kind==='auftrag'&&!g3Auftrag(a)?1:0}
+function g3Mit(a,fn,alt){if(!g3Da())return fn();var p=G3M,q=G3ALT;G3M=a;if(alt)G3ALT=g3Alt(null,null);try{return fn()}finally{G3M=p;G3ALT=q}}
+function floor2(x){var g=gR();return Math.floor(x*g+1e-7)/g}
 

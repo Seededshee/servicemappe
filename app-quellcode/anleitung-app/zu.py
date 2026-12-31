@@ -274,3 +274,45 @@ L['pl_l']=L['pl_l']+' Uma izwe lakho lingekho, khetha «{{Anderes Land}}» bese 
 L['p10_p4']=L['p10_p4']+' Uma ikhasimende likhokha nemali yesikhumbuzo nenzalo yokubambezeleka ngemva kwesikhumbuzo, i-app isayibona inkokhelo.'
 import re as _re
 L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)
+# 2.39
+L['p5_li']=L['p5_li']+['**Ukuthutha**: uma inkampani ithutha noma ishintsha izwe nemali, beka usuku lokuqala ku-{{Admin › Bilanz & Firma › Umzug}}. Imisebenzi yangaphambili iyaqhubeka ibalwa futhi iphrintwa njengakuqala.']
+L['p10_steps']=list(L['p10_steps'])
+L['p10_steps'][0]=L['p10_steps'][0]+' Umsebenzi nempahla kuku-invoyisi eyodwa; ukukhokhisa ngokwehlukana kusethwa ngaphansi kokuthi «{{Weitere Angaben}}».'
+L['p10_steps'][2]=L['p10_steps'][2]+' I-invoyisi ekhokhiwe ayisashintshi: okwengezwa kamuva kuvela ngaphansi kokuthi «{{Noch nicht verrechnet}}», futhi ngokuthepha kanye kuya kwi-invoyisi yesibili.'
+if L.get('p10_direkt'): L['p10_direkt']=L['p10_direkt']+' Imisebenzi emibili, i-invoyisi eyodwa: emsebenzini, [(Auftrag hierher zusammenführen)].'
+L['p5_p3']=L['p5_p3']+' Ifayela leseva lidalwa yi-app uqobo: [(Server-Datei erzeugen)].'
+import re as _re9
+L['date']=_re9.sub(r'(?<![0-9])28(?![0-9])','29',L['date'],count=1)
+
+# 2.40 Datum
+L['date']=_re9.sub(r'(?<![0-9])29(?![0-9])','30',L['date'],count=1)
+
+# 2.40 Inhalt
+L['p10_li']=L['p10_li'][:-1]+[L['p10_li'][-1]+' '+'Impahla encane ithola intengo engaguquki ngaphansi kwe-{{Einstellungen › Preise}}.']
+
+# 2.41 Inhalt
+L['p10_p4']=L['p10_p4']+' {{Admin › Kontrolle}} ikhombisa phezulu okungahambisani: ama-invoyisi edlule isikhathi, umsebenzi oqediwe ongenayo i-invoyisi, imali evela ebhange engenayo i-invoyisi. Ngaphansi kunezibalo zamanje namakota, nanjenge-PDF. Kuma-invoyisi kusondezwa phansi isamba kuphela.'
+
+# 2.41.1 Inhalt
+L['p11_h4']='Imithetho yeqembu'
+L['p11_p4']='Lokho izisebenzi ezikufaka ngesandla esikhathini kusebenza kuphela uma u-Admin esekuvumile; okugximfizwe ngenkinobho kusebenza ngaso leso sikhathi. Izindleko zifakwa enyangeni yamanje. Ngaphansi kwe-{{Frühere Stände}} u-Admin ubuyisa uhlu lwemikhiqizo losuku olulodwa ezinsukwini ezingu-14 ezedlule; uma isitoko sehla ngaphansi kuka-5, i-app ithi kumele ku-odwe futhi.'
+
+# 2.42 Inhalt
+L['p10_li']=[L['p10_li'][0].replace('ukulungiselela, umsebenzi wokulandelela','{{Hauptarbeitsaufgaben}}, {{Zusätzliche Arbeiten}}')]+list(L['p10_li'][1:])
+L['p7_p']=L['p7_p']+' {{Endkunden}}, {{Lieferanten}} ne-{{Partner}} kuhlukene; okufakiwe ngakunye kungaba namakheli e-imeyili amaningi.'
+L['p9_li']=list(L['p9_li'])+['**{{Branche}}**: khetha umkhakha wakho ku-{{Einstellungen}} › {{Das braucht die Firma}}. Ukuvakasha kwesevisi kube sekubuza okufanele, egalaji isibonelo ipuleti lenombolo namakhilomitha, futhi kunikeze izifanekiso ze-Okutholakele ne-{{Arbeiten}}.']
+L['p5_li']=list(L['p5_li'])+['**{{Firmen auf diesem Gerät}}**: izinkampani ezingu-5 ubuningi ku-{{Einstellungen}}, ngayinye nendawo yayo yokugcina.']
+L['bu_p3']=L['bu_p3']+' Ku-{{Admin › Rechnungswesen}} › {{Ausgaben}} ufaka izimali eziphuma kanye neziphindaphindayo. I-{{Auswertung}} ikhombisa inzuzo, i-{{Kontrolle}} amasonto azayo.'
+_r=('{{Lohn und Personalangaben}}','Iholo, imininingwane yomuntu nezinkontileka kubethelwe kumsebenzi; owazi igama eliyisihluthulelo lebhalansishidi kuphela ongakubona.')
+L['p12_rows']=list(L['p12_rows'])+[_r]
+
+# 2.43 Inhalt
+import zus243 as _z
+_z.wege(L)
+L['p4_merke']=_z.saetze(L['p4_merke'],2)+' Amakhodi amasha atholakala kamuva ku-{{Admin › Codes}}; ukhiye omkhulu wamanje nephasiwedi yakho kwanele.'
+L['bu_steps']=[_z.saetze(L['bu_steps'][0],1)+' Livuleka nge-akhawunti yakho ka-admin; izisebenzi aziboni lutho kulo.']+list(L['bu_steps'][1:])
+L['p12_rows']=[r for r in L['p12_rows'] if r[0]!='{{Lohn und Personalangaben}}']+[('{{Lohn und Personalangaben}}','Iholo, imininingwane yomuntu nezinkontileka kubethelwe kusisebenzi; u-admin kuphela okubonayo.'),('{{Nummern}}','Ku-{{Admin › Firma › Nummern}} ubeka uhlobo ngalunye ukuthi yini ema ngaphambili nangemuva kwenombolo.')]
+L['p3_h3']='{{Zuerst einrichten}}'
+L['p3_t3']='Enkampanini entsha ezinye izinto zikhiyiwe kuze kufakwe umkhakha, imininingwane yenkampani namanani. Ukuthepha kukuyisa endaweni efanele. Ku-{{Admin › Firma › Das braucht die Firma}} ucisha ongakudingi; akukho okususwayo.'
+L['p6_h5']='{{Farben und Hintergrund}}'
+L['p6_p5']='Ku-{{Einstellungen}} umuntu ngamunye ukhetha: {{Hell}}, {{Dunkel}}, {{Regenbogen}} noma {{Wie Gerät}}, kanye nombala. Isithombe sakho ngemuva kokungena singenzeka uma u-admin evuma.'

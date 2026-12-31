@@ -275,3 +275,46 @@ L['pl_l']=L['pl_l']+' Ef landið þitt vantar velur þú «{{Anderes Land}}» og
 L['p10_p4']=L['p10_p4']+' Greiði viðskiptavinur eftir áminningu einnig innheimtugjald og dráttarvexti þekkir appið greiðsluna samt.'
 import re as _re
 L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)
+# 2.39
+L['p5_li']=L['p5_li']+['**Flutningur**: ef fyrirtækið flytur eða skiptir um land og gjaldmiðil stillir þú gildisdag undir {{Admin › Bilanz & Firma › Umzug}}. Eldri verk eru áfram reiknuð og prentuð eins og áður.']
+L['p10_steps']=list(L['p10_steps'])
+L['p10_steps'][0]=L['p10_steps'][0]+' Vinna og efni eru á einum reikningi; aðskilin reikningsfærsla er stillt undir «{{Weitere Angaben}}».'
+L['p10_steps'][2]=L['p10_steps'][2]+' Greiddur reikningur breytist ekki lengur: það sem bætist við síðar birtist sem «{{Noch nicht verrechnet}}» og fer með einni snertingu á annan reikning.'
+if L.get('p10_direkt'): L['p10_direkt']=L['p10_direkt']+' Tvö verk, einn reikningur: í verkinu [(Auftrag hierher zusammenführen)].'
+L['p5_p3']=L['p5_p3']+' Skrána fyrir netþjóninn býr appið til sjálft: [(Server-Datei erzeugen)].'
+import re as _re9
+L['date']=_re9.sub(r'(?<![0-9])28(?![0-9])','29',L['date'],count=1)
+
+# 2.40 Datum
+L['date']=_re9.sub(r'(?<![0-9])29(?![0-9])','30',L['date'],count=1)
+
+# 2.40 Inhalt
+L['p5_li']=L['p5_li'][:-1]+[L['p5_li'][-1]+' '+'Eftir það sýnir hver lína sinn gjaldmiðil; undir {{Admin › Bilanz & Firma › Umsatz & Steuern}} velur þú sniðmát.']
+L['p10_li']=L['p10_li'][:-1]+[L['p10_li'][-1]+' '+'Smáefni fær fast verð undir {{Einstellungen › Preise}}.']
+
+# 2.41 Inhalt
+L['p10_p4']=L['p10_p4']+' {{Admin › Kontrolle}} sýnir efst það sem stemmir ekki: reikninga í vanskilum, lokin verk án reiknings, peninga frá bankanum án reiknings. Þar fyrir neðan eru nýjustu tölur og ársfjórðungar, líka sem PDF. Á reikningum er aðeins heildarupphæðin námunduð niður.'
+
+# 2.41.1 Inhalt
+L['p11_h4']='Reglur í teyminu'
+L['p11_p4']='Það sem starfsfólk skráir handvirkt í tíma gildir fyrst þegar admin hefur samþykkt það; það sem er stimplað gildir strax. Útlagður kostnaður er skráður í yfirstandandi mánuði. Undir {{Frühere Stände}} sækir admin vörulistann frá einum af síðustu 14 dögum; fari birgðir undir 5 lætur appið vita að panta þurfi meira.'
+
+# 2.42 Inhalt
+L['p10_li']=[L['p10_li'][0].replace('undirbúningur, frágangur','{{Hauptarbeitsaufgaben}}, {{Zusätzliche Arbeiten}}')]+list(L['p10_li'][1:])
+L['p7_p']=L['p7_p']+' {{Endkunden}}, {{Lieferanten}} og {{Partner}} eru aðskilin; hver færsla getur haft mörg netföng.'
+L['p9_li']=list(L['p9_li'])+['**{{Branche}}**: veldu greinina þína undir {{Einstellungen}} › {{Das braucht die Firma}}. Þjónustuheimsóknin spyr þá um það sem á við, á verkstæði til dæmis um bílnúmer og kílómetrastöðu, og býður eigin sniðmát fyrir Greining og {{Arbeiten}}.']
+L['p5_li']=list(L['p5_li'])+['**{{Firmen auf diesem Gerät}}**: undir {{Einstellungen}} geturðu haft allt að 5 fyrirtæki. Hvert hefur eigið minni og eigin notendur.']
+L['bu_p3']=L['bu_p3']+' Undir {{Admin › Rechnungswesen}} › {{Ausgaben}} skráir þú stök og endurtekin útgjöld. {{Auswertung}} sýnir hagnaðinn, {{Kontrolle}} næstu vikur.'
+_r=('{{Lohn und Personalangaben}}','Laun, persónuupplýsingar og samningar eru dulkóðuð hjá starfsmanninum; aðeins sá sem þekkir lykilorð efnahagsreikningsins sér þau.')
+L['p12_rows']=list(L['p12_rows'])+[_r]
+
+# 2.43 Inhalt
+import zus243 as _z
+_z.wege(L)
+L['p4_merke']=_z.saetze(L['p4_merke'],2)+' Nýja kóða færðu síðar undir {{Admin › Codes}}; núverandi aðallykill og lykilorðið þitt nægja.'
+L['bu_steps']=[_z.saetze(L['bu_steps'][0],1)+' Hann opnast með Admin-aðgangi þínum; starfsfólk sér ekkert af honum.']+list(L['bu_steps'][1:])
+L['p12_rows']=[r for r in L['p12_rows'] if r[0]!='{{Lohn und Personalangaben}}']+[('{{Lohn und Personalangaben}}','Laun, persónuupplýsingar og samningar eru dulkóðuð hjá starfsmanninum; aðeins stjórnandinn sér þau.'),('{{Nummern}}','Undir {{Admin › Firma › Nummern}} ákveður þú fyrir hverja tegund hvað stendur fyrir framan og aftan númerið.')]
+L['p3_h3']='{{Zuerst einrichten}}'
+L['p3_t3']='Í nýju fyrirtæki er sumt læst þar til iðngrein, upplýsingar fyrirtækis og verð eru skráð. Með því að ýta kemstu á réttan stað. Undir {{Admin › Firma › Das braucht die Firma}} slekkur þú á því sem þú þarft ekki; engu er eytt.'
+L['p6_h5']='{{Farben und Hintergrund}}'
+L['p6_p5']='Undir {{Einstellungen}} velur hver og einn: {{Hell}}, {{Dunkel}}, {{Regenbogen}} eða {{Wie Gerät}}, og lit. Eigin mynd á bak við innskráninguna er möguleg ef stjórnandinn leyfir það.'

@@ -276,3 +276,46 @@ L['pl_l']=L['pl_l']+' Saknas ditt land väljer du «{{Anderes Land}}» och anger
 L['p10_p4']=L['p10_p4']+' Betalar en kund efter en påminnelse även påminnelseavgift och dröjsmålsränta känner appen ändå igen betalningen.'
 import re as _re
 L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)
+# 2.39
+L['p5_li']=L['p5_li']+['**Flytt**: om företaget flyttar eller byter land och valuta anger du ett startdatum under {{Admin › Bilanz & Firma › Umzug}}. Tidigare uppdrag räknas och skrivs ut som förut.']
+L['p10_steps']=list(L['p10_steps'])
+L['p10_steps'][0]=L['p10_steps'][0]+' Arbete och material står på en faktura; separat fakturering ställer du in under «{{Weitere Angaben}}».'
+L['p10_steps'][2]=L['p10_steps'][2]+' En betald faktura ändras inte längre: det som tillkommer senare visas som «{{Noch nicht verrechnet}}» och läggs med ett tryck på en andra faktura.'
+if L.get('p10_direkt'): L['p10_direkt']=L['p10_direkt']+' Två uppdrag, en faktura: i uppdraget [(Auftrag hierher zusammenführen)].'
+L['p5_p3']=L['p5_p3']+' Filen för servern skapar appen själv: [(Server-Datei erzeugen)].'
+import re as _re9
+L['date']=_re9.sub(r'(?<![0-9])28(?![0-9])','29',L['date'],count=1)
+
+# 2.40 Datum
+L['date']=_re9.sub(r'(?<![0-9])29(?![0-9])','30',L['date'],count=1)
+
+# 2.40 Inhalt
+L['p5_li']=L['p5_li'][:-1]+[L['p5_li'][-1]+' '+'Därefter visar varje rad sin egen valuta; under {{Admin › Bilanz & Firma › Umsatz & Steuern}} väljer du mall.']
+L['p10_li']=L['p10_li'][:-1]+[L['p10_li'][-1]+' '+'Smådelar får ett fast pris under {{Einstellungen › Preise}}.']
+
+# 2.41 Inhalt
+L['p10_p4']=L['p10_p4']+' {{Admin › Kontrolle}} visar överst det som inte stämmer: förfallna fakturor, avslutat arbete utan faktura, pengar från banken utan faktura. Under finns de löpande siffrorna och kvartalen, även som PDF. På fakturor avrundas bara totalen nedåt.'
+
+# 2.41.1 Inhalt
+L['p11_h4']='Regler i teamet'
+L['p11_p4']='Det medarbetare för in för hand i tiden gäller först när admin har godkänt det; det som stämplas gäller direkt. Utlägg förs in under innevarande månad. Under {{Frühere Stände}} hämtar admin tillbaka produktlistan från en av de senaste 14 dagarna; om ett lagersaldo går under 5 meddelar appen att det bör beställas fler.'
+
+# 2.42 Inhalt
+L['p10_li']=[L['p10_li'][0].replace('förarbete, efterarbete','{{Hauptarbeitsaufgaben}}, {{Zusätzliche Arbeiten}}')]+list(L['p10_li'][1:])
+L['p7_p']=L['p7_p']+' {{Endkunden}}, {{Lieferanten}} och {{Partner}} står var för sig; varje post kan ha flera e-postadresser.'
+L['p9_li']=list(L['p9_li'])+['**{{Branche}}**: välj din bransch under {{Einstellungen}} › {{Das braucht die Firma}}. Servicebesöket frågar då efter det som passar, i en verkstad till exempel registreringsnummer och mätarställning, och har egna mallar för Diagnos och {{Arbeiten}}.']
+L['p5_li']=list(L['p5_li'])+['**{{Firmen auf diesem Gerät}}**: under {{Einstellungen}} kan du ha upp till 5 företag. Vart och ett har eget minne och egna användare.']
+L['bu_p3']=L['bu_p3']+' Under {{Admin › Rechnungswesen}} › {{Ausgaben}} lägger du in enstaka och återkommande utgifter. {{Auswertung}} visar vinsten, {{Kontrolle}} de närmaste veckorna.'
+_r=('{{Lohn und Personalangaben}}','Lön, personuppgifter och avtal ligger krypterade hos medarbetaren; bara den som kan balansräkningens nyckelord ser dem.')
+L['p12_rows']=list(L['p12_rows'])+[_r]
+
+# 2.43 Inhalt
+import zus243 as _z
+_z.wege(L)
+L['p4_merke']=_z.saetze(L['p4_merke'],2)+' Nya koder finns senare under {{Admin › Codes}}; den nuvarande huvudnyckeln och ditt lösenord räcker.'
+L['bu_steps']=[_z.saetze(L['bu_steps'][0],1)+' Den öppnas med ditt admin-konto; personalen ser inget av den.']+list(L['bu_steps'][1:])
+L['p12_rows']=[r for r in L['p12_rows'] if r[0]!='{{Lohn und Personalangaben}}']+[('{{Lohn und Personalangaben}}','Lön, personuppgifter och avtal ligger krypterade hos medarbetaren; bara admin ser dem.'),('{{Nummern}}','Under {{Admin › Firma › Nummern}} bestämmer du för varje sort vad som står före och efter numret.')]
+L['p3_h3']='{{Zuerst einrichten}}'
+L['p3_t3']='I ett nytt företag är en del låst tills bransch, företagsuppgifter och priser är ifyllda. Ett tryck leder till rätt ställe. Under {{Admin › Firma › Das braucht die Firma}} slår du av det du inte behöver; inget raderas.'
+L['p6_h5']='{{Farben und Hintergrund}}'
+L['p6_p5']='Under {{Einstellungen}} väljer var och en {{Hell}}, {{Dunkel}}, {{Regenbogen}} eller {{Wie Gerät}}, och en färg. En egen bild bakom inloggningen går om admin tillåter det.'

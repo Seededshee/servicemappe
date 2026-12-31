@@ -287,8 +287,8 @@ function merkblattSpezial(o,abs,p,bullets){function sub(t){o.need(40);o.y-=6;o.t
     'Fällt der Server aus, bleibt der Abgleich per Datei oder QR-Code. Admingeräte 1 und 2 trotzdem regelmässig direkt miteinander abgleichen.']);
   sub('Inhaberprotokoll');
   bullets(['Zeichnet jede Anmeldung, jeden Fehlversuch und alle Änderungen im Admin-Konto auf: Benutzer, Einstellungen, Löschungen.',
-    'Jeder Eintrag ist für den Inhaber verschlüsselt. Lesen kann ihn nur, wer den Wiederherstellungsschlüssel des Inhabers (16 Ziffern) hat, auch der Admin nicht.',
-    'Einrichten und herunterladen: Admin › Inhaberprotokoll, Schlüssel eingeben. Es gibt nur eine CSV-Datei, keine Anzeige in der App. Auch das Herunterladen steht im Protokoll.',
+    'Jeder Eintrag ist für den Inhaber verschlüsselt. Lesen kann ihn nur, wer das Admin-Passwort kennt.',
+    'Einschalten und herunterladen: Admin › Daten & Archiv › Inhaberprotokoll, mit dem Admin-Passwort. Es gibt nur eine CSV-Datei, keine Anzeige in der App. Auch das Herunterladen steht im Protokoll.',
     'Erfasst wird erst ab der Einrichtung. Fehlversuche bei gesperrter App warten verschlüsselt auf dem Gerät, bis sich jemand anmeldet.']);
   sub('Android-App');
   bullets(['Die Android-App enthält dieselbe App wie die HTML-Datei. Die Daten liegen im geschützten Speicher der App, nicht im Browser, und gehen nicht in die Google-Sicherung. Ein neues Handy bekommt die Daten über den Abgleich.',

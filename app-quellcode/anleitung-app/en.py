@@ -277,3 +277,46 @@ L['pl_l']=L['pl_l']+' If your country is missing, choose “{{Anderes Land}}” 
 L['p10_p4']=L['p10_p4']+' If a customer also pays the reminder fee and default interest after a reminder, the app still recognises the payment.'
 import re as _re
 L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)
+# 2.39
+L['p5_li']=L['p5_li']+['**Move**: if the company moves or changes country and currency, set an effective date under {{Admin › Bilanz & Firma › Umzug}}. Orders from before keep being calculated and printed as before.']
+L['p10_steps']=list(L['p10_steps'])
+L['p10_steps'][0]=L['p10_steps'][0]+' Work and material are on one invoice; billing them separately can be set under «{{Weitere Angaben}}».'
+L['p10_steps'][2]=L['p10_steps'][2]+' A paid invoice no longer changes: anything added afterwards appears as «{{Noch nicht verrechnet}}» and goes onto a second invoice with one tap.'
+if L.get('p10_direkt'): L['p10_direkt']=L['p10_direkt']+' Two orders, one invoice: in the order, [(Auftrag hierher zusammenführen)].'
+L['p5_p3']=L['p5_p3']+' The app creates the file for the server itself: [(Server-Datei erzeugen)].'
+import re as _re9
+L['date']=_re9.sub(r'(?<![0-9])28(?![0-9])','29',L['date'],count=1)
+
+# 2.40 Datum
+L['date']=_re9.sub(r'(?<![0-9])29(?![0-9])','30',L['date'],count=1)
+
+# 2.40 Inhalt
+L['p5_li']=L['p5_li'][:-1]+[L['p5_li'][-1]+' '+'After that every line shows its own currency; under {{Admin › Bilanz & Firma › Umsatz & Steuern}} you choose the profile.']
+L['p10_li']=L['p10_li'][:-1]+[L['p10_li'][-1]+' '+'Small parts get a fixed price under {{Einstellungen › Preise}}.']
+
+# 2.41 Inhalt
+L['p10_p4']=L['p10_p4']+' {{Admin › Kontrolle}} shows at the top what is not right: overdue invoices, finished work without an invoice, money from the bank without an invoice. Below are the current figures and the quarters, also as a PDF. On invoices only the total is rounded down.'
+
+# 2.41.1 Inhalt
+L['p11_h4']='Rules in the team'
+L['p11_p4']='Times that employees enter by hand only apply once the admin has approved them; clocked times apply at once. Expenses belong in the current month. Under {{Frühere Stände}} the admin brings back the product list from one of the last 14 days; when stock falls below 5, the app says it should be reordered.'
+
+# 2.42 Inhalt
+L['p10_li']=[L['p10_li'][0].replace('preparation, follow-up work','{{Hauptarbeitsaufgaben}}, {{Zusätzliche Arbeiten}}')]+list(L['p10_li'][1:])
+L['p7_p']=L['p7_p']+' {{Endkunden}}, {{Lieferanten}} and {{Partner}} are listed separately; every entry can have several e-mail addresses.'
+L['p9_li']=list(L['p9_li'])+['**{{Branche}}**: choose your trade under {{Einstellungen}} › {{Das braucht die Firma}}. The service visit then asks what fits, in a garage for example number plate and mileage, and offers its own templates for {{Befund}} and {{Arbeiten}}.']
+L['p5_li']=list(L['p5_li'])+['**{{Firmen auf diesem Gerät}}**: under {{Einstellungen}} you can keep up to 5 companies. Each has its own storage and its own users.']
+L['bu_p3']=L['bu_p3']+' Under {{Admin › Rechnungswesen}} › {{Ausgaben}} you enter one-off and recurring expenses. {{Auswertung}} shows the profit, {{Kontrolle}} the coming weeks.'
+_r=('{{Lohn und Personalangaben}}','Wages, personal details and contracts are kept encrypted with the employee; only those who know the balance sheet keyword can see them.')
+L['p12_rows']=list(L['p12_rows'])+[_r]
+
+# 2.43 Inhalt
+import zus243 as _z
+_z.wege(L)
+L['p4_merke']=_z.saetze(L['p4_merke'],2)+' New codes are available later under {{Admin › Codes}}; the current master key and your password are enough for that.'
+L['bu_steps']=[_z.saetze(L['bu_steps'][0],1)+' It opens with your admin account; employees see nothing of it.']+list(L['bu_steps'][1:])
+L['p12_rows']=[r for r in L['p12_rows'] if r[0]!='{{Lohn und Personalangaben}}']+[('{{Lohn und Personalangaben}}','Wages, personal details and contracts are kept encrypted with the employee; only the admin sees them.'),('{{Nummern}}','Under {{Admin › Firma › Nummern}} you set for each kind what stands before and after the number.')]
+L['p3_h3']='{{Zuerst einrichten}}'
+L['p3_t3']='In a new company some things stay locked until trade, company details and prices are entered. Tapping takes you to the right place. Under {{Admin › Firma › Das braucht die Firma}} you switch off what you do not need; nothing is deleted.'
+L['p6_h5']='{{Farben und Hintergrund}}'
+L['p6_p5']='Under {{Einstellungen}} everyone chooses {{Hell}}, {{Dunkel}}, {{Regenbogen}} or {{Wie Gerät}}, plus a colour. A picture of your own behind the sign-in is possible if the admin allows it.'

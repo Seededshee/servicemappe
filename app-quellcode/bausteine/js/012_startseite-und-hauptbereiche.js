@@ -70,7 +70,7 @@ function dashData(){
   var laufend=es.filter(function(e){return e.status==='laufend'});
   var offen=auftraege().filter(function(a){if(a.status==='abgeschlossen')return false;return !einsaetzeOf(a).some(function(e){return e.status!=='erledigt'})}).sort(function(x,y){return (y.updatedAt||0)-(x.updatedAt||0)});
   var rech=auftraege().filter(function(a){return a.status==='abgeschlossen'&&!reVersandt(a.rechnung)&&!reBezahlt(a.rechnung)&&!keineRechnung(a)}).sort(function(x,y){return (x.closedAt||0)-(y.closedAt||0)});
-  var zahlung=auftraege().filter(function(a){return a.rechnung&&!reBezahlt(a.rechnung)&&((reVersandt(a.rechnung)&&!reGleichBezahlt(a))||trOffen(a)>0.004)});
+  var zahlung=auftraege().filter(function(a){return a.rechnung&&!reBezahlt(a.rechnung)&&((reVersandt(a.rechnung)&&!reGleichBezahlt(a))||trOffen(a)>e4())});
   var ueberfaellig=zahlung.filter(function(a){return reUeberfaelligTage(a.rechnung)>0});
   var erledigt=recs('einsatz').filter(function(e){return e.status==='erledigt'&&auftragOf(e)}).sort(function(x,y){return (y.erledigtAt||0)-(x.erledigtAt||0)}).slice(0,6);
   return {verpasst:verpasst,heute:heute,morgen:morgen,bald:bald,laufend:laufend,offen:offen,rech:rech,zahlung:zahlung,ueberfaellig:ueberfaellig,erledigt:erledigt};
@@ -97,8 +97,8 @@ function dashHTML(){
   var vp=vgSort(vgOffene());
   R+=dsec('Pendenzen',vp.length,vp.slice(0,5).map(vgRow).join('')+(vp.length>5?'<button class="linkbtn" data-act="vg-all">Alle '+vp.length+' Pendenzen</button>':''),vp.some(vgSpaet)?'red':'','Keine offenen Rückrufe oder Reklamationen.',vp.length?'':'');
   R+='<section class="dsec"><h2>Im Büro erledigen</h2><div class="todos">'+
-    todo('Anfragen ohne Termin',d.offen.length,'data-go="alle" data-st="ohne"',false,'Termin planen oder Servicegang starten')+
-    todo('Bestellungen offen',bo.length,'data-go="alle" data-st="bestoffen"',false,'Bestellen und Lieferung prüfen')+
+    (hatSg()?todo('Anfragen ohne Termin',d.offen.length,'data-go="alle" data-st="ohne"',false,'Termin planen oder Servicegang starten'):todo('Offene Aufträge',d.offen.length,'data-go="alle" data-st="offen"',false,'Fertige abschliessen und verrechnen'))+
+    (!braucht('bestell')&&!bo.length?'':todo('Bestellungen offen',bo.length,'data-go="alle" data-st="bestoffen"',false,'Bestellen und Lieferung prüfen'))+
     todo('Rechnungen verschicken',d.rech.length,'data-go="rech"',spaet>0,spaet?spaet+' davon seit mehr als '+st.tageBisRechnung+' Tagen fällig':'Abgeschlossene Aufträge')+
     (function(){try{var L=d.zahlung.filter(function(a){return !(reUeberfaelligTage(a.rechnung)>0)}),sm=0;L.forEach(function(a){try{sm+=reGeld(a).offen||0}catch(e){}});
       return todo('Verschickt, Zahlung offen',L.length,'data-go="rech"',false,geldSummeHTML(L,function(a){return reGeld(a).draussen}))}catch(e){return ''}})()+
@@ -125,7 +125,7 @@ function offeneEU(toks){
   return recs('uebersicht').filter(function(h){
     if(h.convertedTo)return false;
     if(!toks||!toks.length)return true;
-    var k=kundeOf(h),art=(EU_ART.filter(function(x){return x[0]===h.art})[0]||[0,''])[1];
+    var k=kundeOf(h),art=(artWahl(EU_ART,h.art).filter(function(x){return x[0]===h.art})[0]||[0,''])[1];
     var t=[k?kName(k):'',k?kTelText(k):'',k?kAddr(k):'',k&&k.kundenNr?k.kundenNr:'',String((h.kv&&h.kv.befund)||''),art,'Erste Übersicht'].join(' ').toLowerCase();
     return toks.every(function(w){return suchHat(t,w)});
   }).sort(function(x,y){return (y.updatedAt||0)-(x.updatedAt||0)});
@@ -197,8 +197,8 @@ function alleHTML(){
     if(f.art!=='alle'&&auftragArt(a)!==f.art)return false;return true}).sort(function(x,y){return (y.updatedAt||0)-(x.updatedAt||0)});
   function seg(name,opts){return '<div class="seg filters" style="margin-bottom:10px">'+opts.map(function(o){return '<button data-act="flt" data-f="'+name+'" data-v="'+o[0]+'" aria-pressed="'+(f[name]===o[0])+'">'+o[1]+'</button>'}).join('')+'</div>'}
   var n=Object.keys(sel).filter(function(id){return sel[id]&&rec(id)}).length;
-  var h=alleTabsHTML()+seg('status',[['alle','Alle'],['offen','Offen'],['anfrage','Anfrage'],['ohne','Ohne Termin'],['bestoffen','Bestellung offen'],['abgeschlossen','Abgeschlossen'],['verrechnet','Rechnung verschickt'],['bezahlt','Bezahlt']])+
-    seg('art',[['alle','Alle Arten'],['reparatur','Serviceeinsatz'],['werkstatt','Werkstatt'],['installation','Installation'],['bestellung','Bestellung'],['anfrage','Art offen']]);
+  var h=alleTabsHTML()+seg('status',[['alle','Alle'],['offen','Offen'],['anfrage','Anfrage'],['ohne','Ohne Termin'],['bestoffen','Bestellung offen'],['abgeschlossen','Abgeschlossen'],['verrechnet','Rechnung verschickt'],['bezahlt','Bezahlt']].filter(function(o){return f.status===o[0]||!(o[0]==='ohne'&&!hatSg()||o[0]==='bestoffen'&&!braucht('bestell'))}))+
+    seg('art',artWahl([['alle','Alle Arten'],['reparatur','Serviceeinsatz'],['werkstatt','Werkstatt'],['installation','Installation'],['bestellung','Bestellung'],['anfrage','Art offen']],f.art));
   h+='<div class="listhead"><span class="hint">'+list.length+(list.length===1?' Auftrag':' Aufträge')+'</span>'+(!del&&pDelete()&&list.some(archivierbar)?'<button class="btn ghost sm" data-act="del-mode">'+I.box+'Aufträge archivieren</button>':'')+'</div>';
   if(del)h+='<div class="note">Komplett abgeschlossene Aufträge zum Archivieren antippen'+(isAdmin()?'':' (abgeschlossen und bezahlt)')+'. Archivierte Aufträge sind in den Profilen ausgeblendet und bleiben beim Admin im Archiv erhalten. Nichts wird gelöscht.</div>';
   if(!del){var kvOff=offeneKV();if(kvOff.length)h+=dsec('Kostenvoranschläge (noch nicht verschickt)',kvOff.length,kvOff.map(function(a){return orderRow(a,{e:null,extra:'Kostenvoranschlag fertig, noch nicht an den Kunden gesendet',pill:'<span class="pill gold">Noch nicht verschickt</span>'})}).join(''))}

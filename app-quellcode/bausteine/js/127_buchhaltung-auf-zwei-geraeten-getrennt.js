@@ -5,7 +5,7 @@
    geschützt). Beim Entsperren verschlüsselt die App die Buchungen des zweiten mit dem gemeinsamen neu: von selbst, wenn beide dasselbe
    Schlüsselwort haben, sonst nach Eingabe des anderen. Auch ein altes Backup jenes Geräts bringt seinen Schlüssel zurück. */
 var BKALT={};
-function bkKern(r){return {salt:r.salt,iter:r.iter,kdf:r.kdf||'',wrap:r.wrap,kid:r.kid||'',rescue:r.rescue||null}}
+function bkKern(r){var o={salt:r.salt,iter:r.iter,kdf:r.kdf||'',wrap:r.wrap,kid:r.kid||'',rescue:r.rescue||null};if(r.adm)o.adm=r.adm;return o}
 var mergeIncomingV232b=mergeIncoming;
 mergeIncoming=async function(d){if(!d||d.kind!=='bilkey'||d.deleted||d.id!=='bilkey')return mergeIncomingV232b.apply(this,arguments);
   var K={},l=Store.cases.get('bilkey');function add(x){if(x&&x.kid&&x.wrap&&x.salt&&!K[x.kid])K[x.kid]=x}

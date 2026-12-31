@@ -7,7 +7,7 @@ var ZL_KRYPTO=[['BTC','Bitcoin (BTC)','bitcoin'],['ETH','Ethereum (ETH)','ethere
 function zlConf(st){if(!st){try{st=settings()}catch(e){st={}}}var z=st.zahlOnline||{};
   return {link:String(z.link||'').trim(),label:String(z.label||'').trim(),kArt:String(z.kArt||''),kAdr:String(z.kAdr||'').replace(/\s+/g,''),kNetz:String(z.kNetz||'').trim(),kLabel:String(z.kLabel||'').trim()}}
 function zlCcy(){try{return (typeof CURX!=='undefined'&&CURX)||CUR()}catch(e){return 'CHF'}}
-function zlLink(z,betrag,nr,ref){if(!z.link||!/^https:\/\//i.test(z.link))return '';var m={betrag:(Math.round((+betrag||0)*100)/100).toFixed(2),waehrung:zlCcy(),rechnung:String(nr||''),referenz:String(ref||nr||'').replace(/\s+/g,'')};
+function zlLink(z,betrag,nr,ref){if(!z.link||!/^https:\/\//i.test(z.link))return '';var m={betrag:gFest(r2(betrag)),waehrung:zlCcy(),rechnung:String(nr||''),referenz:String(ref||nr||'').replace(/\s+/g,'')};
   return z.link.replace(/\{(betrag|waehrung|rechnung|referenz)\}/g,function(x,k){return encodeURIComponent(m[k])})}
 function zlKr(z){if(!z.kAdr)return null;var a=ZL_KRYPTO.filter(function(x){return x[0]===z.kArt})[0]||ZL_KRYPTO[ZL_KRYPTO.length-1];return {code:a[0],name:a[1],schema:a[2]}}
 function zlKrName(z,EN){var k=zlKr(z);if(!k)return '';return z.kLabel||k.name||(EN?'Cryptocurrency':t_('Kryptowährung'))}
@@ -50,7 +50,7 @@ function zlZeichnen(w,Lo){var F=w.F,L=w.L,R=w.R,hs=Lo.knapp?9:9.5;w.gap(5);var y
       if(l[4])w.link(x0+Lo.tx,yy-2,f.widthOfTextAtSize(t,l[1]),l[1]+3,l[4]);yy-=l[1]*1.3});yy-=1.2})});
   w.y=y0-Lo.hh-4}
 async function zlPdfBlock(w,o){try{
-  var st=w.st||settings(),z=zlConf(st),b=Math.round((+o.betrag||0)*100)/100;if(!(b>0))return;
+  var st=w.st||settings(),z=zlConf(st),b=r2(o.betrag);if(!(b>0))return;
   var link=zlLink(z,b,o.nr,o.ref),kr=zlKr(z);if(!link&&!kr)return;if(typeof qrcode!=='function')return;var mm=w.mm;
   var voll=zlLayout(w,z,o,b,link,kr,22*mm,false);
   if(o.qrBill){var lim=120*mm+4;   /* der QR-Zahlteil braucht unten 105 mm; er soll nicht wegen dieses Blocks auf eine neue Seite rutschen */

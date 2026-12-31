@@ -275,3 +275,46 @@ L['pl_l']=L['pl_l']+' Ti orilẹ-ede rẹ ko ba si ninu atokọ, yan «{{Anderes
 L['p10_p4']=L['p10_p4']+' Ti onibara ba san owo iranti ati ele idaduro pẹlu lẹhin iranti, app yoo tun da isanwo naa mọ.'
 import re as _re
 L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)
+# 2.39
+L['p5_li']=L['p5_li']+['**Iṣipo**: ti ile-iṣẹ ba ṣipo tabi yi orilẹ-ede ati owo pada, ṣeto ọjọ ibẹrẹ ni {{Admin › Bilanz & Firma › Umzug}}. Awọn iṣẹ ti tẹlẹ yoo maa jẹ iṣiro ati titẹ bi ti tẹlẹ.']
+L['p10_steps']=list(L['p10_steps'])
+L['p10_steps'][0]=L['p10_steps'][0]+' Iṣẹ ati ohun elo wa lori iwe owo kan; a le ṣeto gbigba owo lọtọọtọ labẹ «{{Weitere Angaben}}».'
+L['p10_steps'][2]=L['p10_steps'][2]+' Iwe owo ti a ti san ko ni yipada mọ: ohun ti a ba fi kun lẹyin naa yoo han bi «{{Noch nicht verrechnet}}», pẹlu titẹ kan ṣoṣo yoo lọ sori iwe owo keji.'
+if L.get('p10_direkt'): L['p10_direkt']=L['p10_direkt']+' Iṣẹ meji, iwe owo kan: ninu iṣẹ naa, [(Auftrag hierher zusammenführen)].'
+L['p5_p3']=L['p5_p3']+' App funra rẹ ni o n ṣẹda faili fun olupin: [(Server-Datei erzeugen)].'
+import re as _re9
+L['date']=_re9.sub(r'(?<![0-9])28(?![0-9])','29',L['date'],count=1)
+
+# 2.40 Datum
+L['date']=_re9.sub(r'(?<![0-9])29(?![0-9])','30',L['date'],count=1)
+
+# 2.40 Inhalt
+L['p5_li']=L['p5_li'][:-1]+[L['p5_li'][-1]+' '+'Lẹ́yìn náà ìlà kọ̀ọ̀kan ń fi owó tirẹ̀ hàn; lábẹ́ {{Admin › Bilanz & Firma › Umsatz & Steuern}} ni o ti yan àwòṣe.']
+L['p10_li']=L['p10_li'][:-1]+[L['p10_li'][-1]+' '+'Ohun elo kekere gba iye owo kan ṣoṣo lábẹ́ {{Einstellungen › Preise}}.']
+
+# 2.41 Inhalt
+L['p10_p4']=L['p10_p4']+' {{Admin › Kontrolle}} n fi ohun ti ko baamu han ni oke: awọn iwe owo ti o ti kọja akoko, iṣẹ ti o pari laisi iwe owo, owo lati banki laisi iwe owo. Ni isalẹ ni awọn nọmba lọwọlọwọ ati awọn idamẹrin wa, bi PDF pẹlu. Lori awọn iwe owo, apapọ nikan ni a n yi si isalẹ.'
+
+# 2.41.1 Inhalt
+L['p11_h4']='Awọn ofin ẹgbẹ'
+L['p11_p4']='Ohun ti awọn oṣiṣẹ fi ọwọ kọ si akoko n ṣiṣẹ nikan lẹhin ti Admin ba fọwọsi i; ohun ti a fi bọtini samisi n ṣiṣẹ lẹsẹkẹsẹ. Inawo ni a n kọ sinu oṣu lọwọlọwọ. Labẹ {{Frühere Stände}} Admin n mu atokọ ọja ọkan ninu ọjọ 14 to kọja pada; ti ọja ninu ile itaja ba kere ju 5 lọ, app yoo sọ pe ki a tun paṣẹ.'
+
+# 2.42 Inhalt
+L['p10_li']=[L['p10_li'][0].replace('iṣẹ iṣaaju, iṣẹ lẹhin','{{Hauptarbeitsaufgaben}}, {{Zusätzliche Arbeiten}}')]+list(L['p10_li'][1:])
+L['p7_p']=L['p7_p']+' {{Endkunden}}, {{Lieferanten}} ati {{Partner}} wa lọtọọtọ; akọsilẹ kọọkan le ni ọpọlọpọ adirẹsi imeeli.'
+L['p9_li']=list(L['p9_li'])+['**{{Branche}}**: yan iṣẹ rẹ labẹ {{Einstellungen}} › {{Das braucht die Firma}}. Ibẹwo iṣẹ yoo wa beere ohun ti o yẹ, ni gareji fun apẹẹrẹ nọmba ọkọ ati maili, o si pese awoṣe fun Esi ayẹwo ati {{Arbeiten}}.']
+L['p5_li']=list(L['p5_li'])+['**{{Firmen auf diesem Gerät}}**: labẹ {{Einstellungen}} o le ni to ile-iṣẹ 5. Ọkọọkan ni ibi ipamọ ati awọn olumulo tirẹ.']
+L['bu_p3']=L['bu_p3']+' Labẹ {{Admin › Rechnungswesen}} › {{Ausgaben}} o tẹ awọn inawo ẹẹkan ati eyi ti n tun wa. {{Auswertung}} fi ere han, {{Kontrolle}} fi awọn ọsẹ to n bọ han.'
+_r=('{{Lohn und Personalangaben}}','Owo oṣu, alaye oṣiṣẹ ati adehun wa ni titiipa lọdọ oṣiṣẹ; ẹni to mọ ọrọ bọtini iwe iwọntunwọnsi nikan lo le ri wọn.')
+L['p12_rows']=list(L['p12_rows'])+[_r]
+
+# 2.43 Inhalt
+import zus243 as _z
+_z.wege(L)
+L['p4_merke']=_z.saetze(L['p4_merke'],2)+' Koodu tuntun wa nigbamii ni {{Admin › Codes}}; kọkọrọ gbogbogbo ti isinsinyi ati ọrọ igbaniwọle rẹ ti to.'
+L['bu_steps']=[_z.saetze(L['bu_steps'][0],1)+' O n ṣi pẹlu akọọlẹ admin rẹ; awọn oṣiṣẹ ko ri nkankan ninu rẹ.']+list(L['bu_steps'][1:])
+L['p12_rows']=[r for r in L['p12_rows'] if r[0]!='{{Lohn und Personalangaben}}']+[('{{Lohn und Personalangaben}}','Owo oṣu, alaye ara ẹni ati awọn adehun wa ni pípàrokò lọdọ oṣiṣẹ; admin nikan ni o n ri wọn.'),('{{Nummern}}','Ni {{Admin › Firma › Nummern}} ni o ti n pinnu ohun ti o wa niwaju ati lẹyin nọmba fun iru kọọkan.')]
+L['p3_h3']='{{Zuerst einrichten}}'
+L['p3_t3']='Ninu ile-iṣẹ tuntun, awọn nkan kan wa ni titiipa titi a o fi kọ iṣẹ-ọwọ, alaye ile-iṣẹ ati idiyele sii. Titẹ ẹ yoo mu ọ de ibi to tọ. Ni {{Admin › Firma › Das braucht die Firma}} ni o ti n pa ohun ti o ko nilo; a ko pa nkankan rẹ.'
+L['p6_h5']='{{Farben und Hintergrund}}'
+L['p6_p5']='Ni {{Einstellungen}} ẹni kọọkan n yan: {{Hell}}, {{Dunkel}}, {{Regenbogen}} tabi {{Wie Gerät}}, pẹlu awọ kan. Aworan tirẹ lẹyin iwọle ṣee ṣe bi admin ba gba a laaye.'

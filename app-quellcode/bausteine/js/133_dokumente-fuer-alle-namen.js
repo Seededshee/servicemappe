@@ -87,7 +87,7 @@ function zsScheinZeilen(d,font,clean,ref){var mm=72/25.4,plz=function(x){return 
 
 /* ---------- Nichts zu bezahlen: kein Einzahlungsschein und keine Zahlungsfrist ---------- */
 var reVollV233=reVoll;
-reVoll=function(a,re,t){var v=reVollV233.apply(this,arguments);if(v)return v;try{return t&&Array.isArray(re.positionen)&&!t.offen&&!(+re._mahnZuschlag>0)&&(+t.total||0)<=0.004?1:0}catch(e){return 0}};
+reVoll=function(a,re,t){var v=reVollV233.apply(this,arguments);if(v)return v;try{return t&&Array.isArray(re.positionen)&&!t.offen&&!(+re._mahnZuschlag>0)&&(+t.total||0)<=e4()?1:0}catch(e){return 0}};
 var qrDatenV233=qrDaten;
 qrDaten=function(){var d=qrDatenV233.apply(this,arguments);return d&&d.amount==null&&!(arguments[2]&&arguments[2].offen)?null:d};
 /* Brief zu einer Rechnung über 0.– (zum Beispiel Garantie) oder mit einem Guthaben: ein passender Satz statt «CHF 0.00 in Rechnung zu stellen» */
@@ -124,7 +124,7 @@ zu:['Akukho okumele ukukhokhe. Imininingwane isekhasini elilandelayo.','Kunemali
 st:['Ha ho letho leo o tlamehang ho le lefa. Dintlha di leqepheng le latelang.','Ho na le tjhelete ya {0} e leng ya hao. Dintlha di leqepheng le latelang.'],
 xh:['Akukho nto kufuneka uyihlawule. Iinkcukacha zikwiphepha elilandelayo.','Kukho imali eyi-{0} eyeyakho. Iinkcukacha zikwiphepha elilandelayo.']};
 var briefVorschlagV233=briefVorschlag;
-briefVorschlag=function(a,re,t,st){var txt=briefVorschlagV233.apply(this,arguments);try{var T=(t&&+t.total)||0;if(T>0.004||(t&&t.offen)||!(re&&(re.positionen||[]).length))return txt;var lg=aLang(a),en=lg==='en',Z=ZS_NULL[lg]||ZS_NULL.de,L=String(txt).split('\n\n'),A=(en?['For our services','For the goods delivered']:[t_('Für unsere Leistungen'),t_('Für die gelieferte Ware')]).map(function(x){return String(x).trim()});
-    for(var i=1;i<L.length;i++)if(A.some(function(x){return x&&L[i].indexOf(x)===0})||L[i].indexOf('CHF '+chf(T))>=0){L[i]=T<-0.004?Z[1].replace('{0}','CHF '+chf(-T)):Z[0];break}
+briefVorschlag=function(a,re,t,st){var txt=briefVorschlagV233.apply(this,arguments);try{var T=(t&&+t.total)||0;if(T>e4()||(t&&t.offen)||!(re&&(re.positionen||[]).length))return txt;var lg=aLang(a),en=lg==='en',Z=ZS_NULL[lg]||ZS_NULL.de,L=String(txt).split('\n\n'),A=(en?['For our services','For the goods delivered']:[t_('Für unsere Leistungen'),t_('Für die gelieferte Ware')]).map(function(x){return String(x).trim()});
+    for(var i=1;i<L.length;i++)if(A.some(function(x){return x&&L[i].indexOf(x)===0})||L[i].indexOf('CHF '+chf(T))>=0){L[i]=T<-e4()?Z[1].replace('{0}','CHF '+chf(-T)):Z[0];break}
     return L.join('\n\n')}catch(e){return txt}};
 

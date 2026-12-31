@@ -99,7 +99,7 @@ function keDialog(k,iso){var neu=!k,z=k?kalZiel(k):null,d=k?k.datum:(iso||todayI
   openDialog('<h2>'+(neu?'Neuer Kalendereintrag':'Kalendereintrag')+'</h2><p class="hint" style="margin:0 0 10px">Kurz notieren, worum es geht.'+qh('Der Eintrag steht im Kalender und am Tag selbst auf «Heute». Später lässt sich daraus ein Auftrag machen; der Eintrag zeigt dann, in welchen.')+'</p>'+
     '<div class="grid"><label class="fld"><span class="lab">Datum</span><input type="date" id="keDatum" value="'+esc(d)+'"></label><label class="fld"><span class="lab">Zeit (frei lassen = ganzer Tag)</span><input type="time" id="keZeit" value="'+esc(k&&k.zeit||'')+'"></label></div>'+
     '<label class="kechk"><input type="checkbox" id="keCa"'+(k&&k.ca?' checked':'')+'> Zeit nur ungefähr (~)</label>'+
-    '<label class="fld wide"><span class="lab">Worum geht es?</span><textarea id="keText" rows="3" maxlength="300" placeholder="z. B. Herr Meier: TV-Montage besprechen">'+esc(k&&k.text||'')+'</textarea></label>'+
+    '<label class="fld wide"><span class="lab">Worum geht es?</span><textarea id="keText" rows="3" maxlength="300" placeholder="z. B. Herr Meier zurückrufen">'+esc(k&&k.text||'')+'</textarea></label>'+
     '<div class="grid"><label class="fld"><span class="lab">Standort</span><select id="keOrt">'+keOrte(k).map(function(b){var cur=k?(k.ort||''):(kalOrt()||standortOf(Auth.user&&Auth.user.id)||anfBasen()[0]);return '<option'+(cur===b?' selected':'')+'>'+esc(b)+'</option>'}).join('')+'</select></label></div>'+
     '<div class="fld wide"><span class="lab">Für wen? (Kürzel, freiwillig)</span><div class="kefuer">'+benutzer().filter(function(u){return !u.disabled&&!u.deleted}).map(function(u){var on=k&&k.fuer===u.id;return '<button type="button" class="kzbtn'+(on?' on':'')+'" data-act="ke-fuer" data-id="'+esc(u.id)+'" aria-pressed="'+!!on+'">'+kzChipU(u)+'<span>'+esc(userKz(u)||'Admin')+'</span></button>'}).join('')+'</div><input type="hidden" id="keFuer" value="'+esc(k&&k.fuer||'')+'"></div>'+
     (neu?'':'<p class="hint" style="margin:8px 0 0">'+ucChip(k)+'Erfasst'+(k.createdByName?' von <b>'+esc(anzeigeName(k.createdBy,k.createdByName)||k.createdByName)+'</b>':'')+(k.createdAt?' am '+esc(fmtStamp(k.createdAt)):'')+'</p>'+
@@ -153,7 +153,7 @@ auftragMetaHTML=function(a){var h=auftragMetaHTMLV143.apply(this,arguments);if(!
 function vwDialog(a){var cur=a.verantw||'',L=benutzer().filter(function(u){return !u.disabled&&!u.deleted}).sort(function(x,y){return (x.role==='admin')-(y.role==='admin')||String(userKz(x)).localeCompare(String(userKz(y)))});
   openDialog('<h2>Wer ist verantwortlich?</h2><p class="hint" style="margin:0 0 10px">Kürzel antippen.'+qh('Ohne Wahl gilt automatisch, wer den nächsten Servicegang hat. Die verantwortliche Person steht in den Listen und gibt der Zeile ihre Farbe.')+'</p><div class="vwpick">'+
     L.map(function(u){return '<button type="button" class="pickrow'+(cur===u.id?' on':'')+'" data-act="vw-pick" data-id="'+esc(u.id)+'" aria-pressed="'+(cur===u.id)+'">'+kzChipU(u)+'<b>'+esc(anzeigeName(u.id,u.name)||u.name||'')+'</b></button>'}).join('')+
-    '<button type="button" class="pickrow'+(cur?'':' on')+'" data-act="vw-pick" data-id="" aria-pressed="'+!cur+'"><b>Automatisch</b><span>wer den nächsten Servicegang hat</span></button></div>'+
+    '<button type="button" class="pickrow'+(cur?'':' on')+'" data-act="vw-pick" data-id="" aria-pressed="'+!cur+'"><b>Automatisch</b><span>'+(hatSg()?'wer den nächsten Servicegang hat':'wer den Auftrag erfasst hat')+'</span></button></div>'+
     '<div class="foot"><button class="btn" data-act="dlg-close">Schliessen</button></div>')}
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="vw-wahl"],[data-act="vw-pick"]');if(!b||!Auth.unlocked)return;var a=A();if(!a||a.kind!=='auftrag')return;
   if(b.dataset.act==='vw-wahl'){vwDialog(a);return}
@@ -254,8 +254,8 @@ newDialog=function(kundeId){var keepFoto=NF&&NF.foto;NF={kind:null,kundeId:kunde
     '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button></div>');
   var fi=$('#nfFotoFile');if(fi)fi.onchange=function(){var f=this.files&&this.files[0];this.value='';if(f)nfFotoRead(f)}};
 function ladenDialog(){openDialog('<h2>Laden</h2><p>Was ist los im Laden oder am Telefon?</p><div class="tiles nfwege">'+
-  [['telefon','phone','Kundenanfrage','Telefonanfrage, Rückruf, Support oder Reklamation.'],['verkauf','invoice','Verkauf','Geräte, Zahlung, Quittung. Kunde freiwillig.'],
-   ['bestellung','box','Bestellung','Ins Lager bestellen, dann abholen oder per Post. Auf Wunsch mit Montage.'],['WR','wrench','Gerät annehmen','Zur Reparatur in die Werkstatt.']].map(function(o){
+  [['telefon','phone','Kundenanfrage',braucht('pend')?'Telefonanfrage, Rückruf, Support oder Reklamation.':'Anruf oder Anliegen festhalten.'],['verkauf','invoice','Verkauf','Geräte, Zahlung, Quittung. Kunde freiwillig.'],
+   ['bestellung','box','Bestellung',braucht('montage')?'Ins Lager bestellen, dann abholen oder per Post. Auf Wunsch mit Montage.':'Ins Lager bestellen, dann abholen oder per Post.'],['WR','wrench','Gerät annehmen','Zur Reparatur in die Werkstatt.']].map(function(o){
     return '<button class="tile" data-act="nf-kind" data-k="'+o[0]+'">'+(I[o[1]]||'')+'<b>'+o[2]+'</b><span>'+o[3]+'</span></button>'}).join('')+'</div>'+
   (NF.foto?'<p class="hint" style="margin:10px 0 0">'+I.camera+' Das Vorlage-Foto kommt mit.</p>':'')+'<div class="foot"><button class="btn" data-act="nf-zurueck">Zurück</button></div>')}
 /* Servicegang: zuerst jetzt oder später, dann die Art; offene Servicegänge als eigener Punkt */
@@ -353,10 +353,11 @@ delRec=function(r){var x=delRecV146.apply(this,arguments);try{if(r&&isAdmin()&&r
 /* Einrichten und herunterladen: beides nur mit dem Wiederherstellungsschlüssel des Inhabers */
 async function inhKek(code,salt){var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
   return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
-async function inhEinrichten(code){var cc=String(code).replace(/[^0-9]/g,''),kp=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);
+async function inhEinrichten(code){var a0=inhKeyRec(),cc=String(code).replace(/[^0-9]/g,''),kp=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);
   var spki=await crypto.subtle.exportKey('spki',kp.publicKey),pk=await crypto.subtle.exportKey('pkcs8',kp.privateKey),salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
   var ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},await inhKek(cc,salt),pk),fp=b64e(new Uint8Array(await crypto.subtle.digest('SHA-256',spki))).slice(0,12);
   var r={id:'inhlogkey',kind:'inhlogkey',createdAt:Date.now(),pub:b64e(spki),fp:fp,salt:b64e(salt),iv:b64e(iv),ct:b64e(ct),at:Date.now(),by:userName(),dev:(function(){try{return Dev.name()}catch(e){return ''}})()};
+  if(a0&&a0.ct)r.alt=(Array.isArray(a0.alt)?a0.alt:[]).concat([{fp:a0.fp,salt:a0.salt,iv:a0.iv,ct:a0.ct}]).slice(-5);   /* ältere Einträge öffnen weiterhin mit dem alten Schlüssel */
   Store.cases.set('inhlogkey',r);touch(r,{now:true});INH.pub=null;await inhLog('Inhaberprotokoll','Eingerichtet')}
 async function inhLesen(code){var r=inhKeyRec();if(!r)throw new Error('nokey');var cc=String(code).replace(/[^0-9]/g,'');
   var pk=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(r.iv)},await inhKek(cc,b64d(r.salt)),b64d(r.ct));
@@ -375,6 +376,7 @@ function inhDialog(){var r=inhKeyRec();
     '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="inh-go">'+(r?'Herunterladen':'Einrichten')+'</button></div>',{center:true})}
 document.addEventListener('click',async function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="inh-open"],[data-act="inh-go"]');if(!b||b.disabled||!Auth.unlocked)return;
   if(b.dataset.act==='inh-open'){inhDialog();return}
+  if(b.dataset.act==='inh-go')return;
   var code=($('#inhCode')||{}).value||'',err=$('#inhErr');b.disabled=true;
   try{if(!(await rescueOk(code))){if(err)err.textContent='Der Wiederherstellungsschlüssel stimmt nicht.';b.disabled=false;return}
     if(!inhKeyRec()){await inhEinrichten(code);closeDialog();toast('Inhaberprotokoll läuft ab jetzt.');try{render()}catch(e){}return}
@@ -382,7 +384,6 @@ document.addEventListener('click',async function(ev){var b=ev.target&&ev.target.
   catch(e){console.warn(e);if(err)err.textContent='Das Protokoll liess sich mit diesem Schlüssel nicht öffnen.';b.disabled=false}});
 /* Admin, oberste Ebene: Team anlegen (solange jemand aus der Liste fehlt) und Inhaberprotokoll */
 var adminHTMLV146=adminHTML;
-adminHTML=function(){var h=adminHTMLV146.apply(this,arguments);if(!isAdmin()||S.admDir||S.admSub)return h;var F=teamFehlt(),r=inhKeyRec(),top='';
+adminHTML=function(){var h=adminHTMLV146.apply(this,arguments);if(!isAdmin()||S.admDir||S.admSub)return h;var F=teamFehlt(),r=inhAn()?(inhKeyRec()||Store.cases.get('inhlogan')):null,top='';
   if(F.length)top+='<div class="note teamnote"><b>Team anlegen:</b> '+F.length+(F.length===1?' Person':' Personen')+' aus der Liste fehlen noch. <button type="button" class="btn sm" data-act="team-open">Ansehen und anlegen</button></div>';
-  var card='<div class="card inhcard"><h2>Inhaberprotokoll</h2><p class="hint" style="margin:0 0 8px">'+(r?'Läuft seit '+esc(fmtDate(isoOf(r.at||r.createdAt)))+'. Nur mit dem Schlüssel des Inhabers lesbar.':'Noch nicht eingerichtet. Der Inhaber richtet es mit seinem Wiederherstellungsschlüssel ein.')+'</p><div class="actions"><button type="button" class="btn" data-act="inh-open">'+(r?'Herunterladen':'Einrichten')+'</button></div></div>';
-  return top+h+card};
+  return top+h};

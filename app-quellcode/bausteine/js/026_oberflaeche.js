@@ -108,7 +108,7 @@ function zeEditDialog(iso,uid){
     '<div class="grid"><label class="fld"><span class="lab">Code</span><select id="zeCode">'+ZE_CODES.map(function(c){return '<option value="'+c[0]+'"'+((day.code||'')===c[0]?' selected':'')+'>'+(c[0]?c[0]+' · ':'')+c[1]+'</option>'}).join('')+'</select><span class="fhint">Ferien, Krankheit usw. Bei einem Code werden keine Zeiten gerechnet.</span></label></div>'+
     '<div id="zeTimes"><div class="grid"><label class="fld"><span class="lab">Kommen</span><input id="zeBeginn" type="time" value="'+esc(day.beginn||'')+'"></label><label class="fld"><span class="lab">Feierabend</span><input id="zeEnde" type="time" value="'+esc(day.ende||'')+'"></label></div>'+
     '<span class="lab">Pausen</span><div id="zePausen">'+zePausenEditHTML()+'</div><div class="actions"><button class="btn sm" data-act="ze-pause-add">'+I.plus+'Pause</button></div></div>'+
-    '<label class="fld"><span class="lab">Bemerkung (Kunde, Auftrags-Nr., Einsatzort)</span><input id="zeBem" value="'+esc(day.bemerkung||'')+'"></label>'+
+    '<label class="fld"><span class="lab">Bemerkung (Kunde, Auftrags-Nr., Ort)</span><input id="zeBem" value="'+esc(day.bemerkung||'')+'"></label>'+
     '<div class="tot" id="zeCalc" style="margin-top:8px"></div>'+
     '<div class="foot">'+((r&&zeDay(r,iso))?'<button class="btn danger" data-act="ze-day-del" data-d="'+iso+'" data-u="'+esc(uid)+'">Leeren</button>':'')+'<button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="ze-day-save">'+(isAdmin()?'Speichern':'Korrektur beantragen')+'</button></div>'+zkDialogHinweis(uid,iso,zkGilt),{wide:true});
   zeToggleTimes();zeCalc();
@@ -218,13 +218,13 @@ function num(v){
 /* Rappen-Regel: Ein Franken hat 100 Rappen. Beträge mit mehr als zwei Nachkommastellen gibt es nicht:
    zu genaue Eingaben werden beim Verlassen des Feldes auf ganze Rappen gerundet (1.005 wird 1.01). */
 var MONEY_SEL='#katNeuPreis,[data-kf="ek"],[data-kf="preis"],[data-bf="preis"],[data-bp="preis"],#tlBetrag,[data-rf="preis"],[data-rk="anzahlung"],#nfFreiPreis,[data-col="preis"],[data-zf="preis"],#lstKP,#etnPreis,[data-kvf="preis"],[data-kvk="versandPreis"],#spBetrag,[data-anfi],[data-f="liste"],#vkAddP,[data-vkpay],#tgP,[data-anfe="chf"],[data-set="anfahrtProH"],[data-set="versandKosten"],[data-set^="kvGeb"],[data-set="ans0"],[data-set="ans1"]';
-function rappenOk(n){var c=Math.abs(n)*100;return Math.abs(c-Math.round(parseFloat(c.toPrecision(12))))<1e-6}
+function rappenOk(n){var c=Math.abs(n)*gT();return Math.abs(c-Math.round(parseFloat(c.toPrecision(12))))<1e-6}
 function moneyFix(el){
   var raw=String(el.value==null?'':el.value).trim();if(!raw)return false;
   var n=num(raw);if(!isFinite(n)||rappenOk(n))return false;
-  var f=r2(n);el.value=f.toFixed(2);
+  var f=r2(n);el.value=gFest(f);
   try{el.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}
-  toast('Auf ganze Rappen gerundet: CHF '+chf(f));return true}
+  toast((gS()===3?'Gerundet: CHF ':'Auf ganze Rappen gerundet: CHF ')+chf(f));return true}
 document.addEventListener('change',function(ev){var el=ev.target;if(el&&el.matches&&el.matches(MONEY_SEL))moneyFix(el)},true);
 
 /* ---------- Euro-Umrechnung bei der Bezahlung ----------

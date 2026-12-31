@@ -275,3 +275,46 @@ L['pl_l']=L['pl_l']+' 自分の国が一覧にないときは「{{Anderes Land}}
 L['p10_p4']=L['p10_p4']+' 督促のあと、顧客が督促手数料と遅延利息も一緒に支払った場合でも、アプリはその入金を認識します。'
 import re as _re
 L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)
+# 2.39
+L['p5_li']=L['p5_li']+['**移転**：会社が移転したり、国や通貨が変わったりするときは、{{Admin › Bilanz & Firma › Umzug}} で適用開始日を設定します。それ以前の案件は、これまでどおり計算・印刷されます。']
+L['p10_steps']=list(L['p10_steps'])
+L['p10_steps'][0]=L['p10_steps'][0]+'作業と材料は1通の請求書にまとまります。別々に請求する場合は「{{Weitere Angaben}}」で設定します。'
+L['p10_steps'][2]=L['p10_steps'][2]+'支払済みの請求書はもう変わりません。あとから追加された分は「{{Noch nicht verrechnet}}」と表示され、ワンタップで2通目の請求書になります。'
+if L.get('p10_direkt'): L['p10_direkt']=L['p10_direkt']+'案件2件を請求書1通に：案件で [(Auftrag hierher zusammenführen)]。'
+L['p5_p3']=L['p5_p3']+'サーバー用のファイルはアプリが自分で作成します：[(Server-Datei erzeugen)]。'
+import re as _re9
+L['date']=_re9.sub(r'(?<![0-9])28(?![0-9])','29',L['date'],count=1)
+
+# 2.40 Datum
+L['date']=_re9.sub(r'(?<![0-9])29(?![0-9])','30',L['date'],count=1)
+
+# 2.40 Inhalt
+L['p5_li']=L['p5_li'][:-1]+[L['p5_li'][-1]+' '+'その後は各行にそれぞれの通貨が表示されます。パターンは {{Admin › Bilanz & Firma › Umsatz & Steuern}} で選びます。']
+L['p10_li']=L['p10_li'][:-1]+[L['p10_li'][-1]+' '+'小物部材は {{Einstellungen › Preise}} で定額を設定できます。']
+
+# 2.41 Inhalt
+L['p10_p4']=L['p10_p4']+'{{Admin › Kontrolle}} では、合っていないものが一番上に表示されます。期限超過の請求書、請求書のない完了済みの作業、請求書のない銀行入金です。その下に現在の数字と四半期があり、PDF にもできます。請求書では合計だけが切り捨てられます。'
+
+# 2.41.1 Inhalt
+L['p11_h4']='チームのルール'
+L['p11_p4']='手入力した時間は管理者の承認後に有効になり、打刻した時間はすぐに有効です。経費は当月中に入力します。管理者は「{{Frühere Stände}}」で過去 14 日の商品一覧を戻せます。在庫が 5 個未満になると、追加注文を知らせます。'
+
+# 2.42 Inhalt
+L['p10_li']=[L['p10_li'][0].replace('事前作業、事後作業','{{Hauptarbeitsaufgaben}}、{{Zusätzliche Arbeiten}}')]+list(L['p10_li'][1:])
+L['p7_p']=L['p7_p']+'{{Endkunden}}・{{Lieferanten}}・{{Partner}}は別々に表示されます。1件に複数のメールアドレスを登録できます。'
+L['p9_li']=list(L['p9_li'])+['**{{Branche}}**：{{Einstellungen}} › {{Das braucht die Firma}} で業種を選びます。訪問サービスは業種に合った項目（自動車整備ならナンバーと走行距離など）を尋ね、点検結果 と {{Arbeiten}} の専用テンプレートを用意します。']
+L['p5_li']=list(L['p5_li'])+['**{{Firmen auf diesem Gerät}}**：{{Einstellungen}} で最大5社まで管理できます。会社ごとに保存領域とユーザーが分かれています。']
+L['bu_p3']=L['bu_p3']+'{{Admin › Rechnungswesen}} › {{Ausgaben}} に一度だけの支出と定期的な支出を入力します。{{Auswertung}} に利益、{{Kontrolle}} に今後数週間の見込みが表示されます。'
+_r=('{{Lohn und Personalangaben}}','給与、個人情報、契約書は暗号化されてスタッフの欄に保管されます。貸借対照表のキーワードを知っている人だけが見られます。')
+L['p12_rows']=list(L['p12_rows'])+[_r]
+
+# 2.43 Inhalt
+import zus243 as _z
+_z.wege(L)
+L['p4_merke']=_z.saetze(L['p4_merke'],2)+'新しいコードは後で {{Admin › Codes}} で作れます。現在のマスターキーと自分のパスワードだけで足ります。'
+L['bu_steps']=[_z.saetze(L['bu_steps'][0],1)+'管理者アカウントで開きます。スタッフには何も見えません。']+list(L['bu_steps'][1:])
+L['p12_rows']=[r for r in L['p12_rows'] if r[0]!='{{Lohn und Personalangaben}}']+[('{{Lohn und Personalangaben}}','給与、個人情報、契約書はスタッフごとに暗号化して保存され、見られるのは管理者だけです。'),('{{Nummern}}','{{Admin › Firma › Nummern}} で、種類ごとに番号の前後に付くものを決めます。')]
+L['p3_h3']='{{Zuerst einrichten}}'
+L['p3_t3']='新しい会社では、業種、会社情報、価格を入力するまで一部の機能がロックされています。タップすると正しい場所に移動します。{{Admin › Firma › Das braucht die Firma}} で使わないものをオフにできます。何も削除されません。'
+L['p6_h5']='{{Farben und Hintergrund}}'
+L['p6_p5']='{{Einstellungen}} で各自が{{Hell}}、{{Dunkel}}、{{Regenbogen}}、{{Wie Gerät}}から選び、色も選べます。管理者が許可すれば、ログイン画面の背景に自分の画像も使えます。'

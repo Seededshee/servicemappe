@@ -28,7 +28,7 @@ var kvMailTextV231=kvMailText;kvMailText=function(){var r=kvMailTextV231.apply(t
 var totHTMLV231=totHTML;
 totHTML=function(t){var h=totHTMLV231.apply(this,arguments);if(!t||!firmaOhneMw()||!mwNull(t))return h;
   h=h.replace(/<span class="tnote">Im Total enthaltene MWST [^<]*<\/span><b class="tnote">[^<]*<\/b>/g,'').replace(/<span>MWST [\d.,]+ % auf Geräte und Material<\/span><b>[^<]*<\/b>/g,'').replace(' <i>(inkl. MWST)</i>','');
-  if(!(t.aufschlag>0.004))h=h.replace('<span>Nettopreis Geräte und Material</span>','<span>Material</span>');
+  if(!(t.aufschlag>e4()))h=h.replace('<span>Nettopreis Geräte und Material</span>','<span>Material</span>');
   return h};
 var mwSelHTMLV231=mwSelHTML;
 mwSelHTML=function(attrs,p){var h=mwSelHTMLV231.apply(this,arguments);if(!firmaOhneMw())return h;var v=mwOf(p),m=v==='inkl'?'inkl':'exkl';

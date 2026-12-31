@@ -74,14 +74,14 @@ function fpaXml(a,part,prog){var re=ensureRechnung(a),st=settings(),f=fpaSt(),cu
      (offen?X('Causale',offen===1?'1 posizione senza prezzo, non inclusa nel totale':offen+' posizioni senza prezzo, non incluse nel totale'):'')+'</DatiGeneraliDocumento></DatiGenerali>'+
    '<DatiBeniServizi>'+lines.map(function(l,i){return '<DettaglioLinee>'+X('NumeroLinea',i+1)+X('Descrizione',l.txt)+X('Quantita',(+l.q).toFixed(2))+X('PrezzoUnitario',(l.net/l.q).toFixed(Math.abs(l.net/l.q-Math.round(l.net/l.q*100)/100)>1e-9?6:2))+X('PrezzoTotale',fpaA(l.net))+X('AliquotaIVA',fpaA(l.rate))+(l.rate>0?'':X('Natura',natura))+'</DettaglioLinee>'}).join('')+
      grp.map(function(g){var z=!(g.rate>0);return '<DatiRiepilogo>'+X('AliquotaIVA',fpaA(g.rate))+(z?X('Natura',natura):'')+X('ImponibileImporto',fpaA(g.excl))+X('Imposta',fpaA(g.vat))+(z?'':X('EsigibilitaIVA','I'))+(z?X('RiferimentoNormativo',rif.slice(0,100)):'')+'</DatiRiepilogo>'}).join('')+'</DatiBeniServizi>'+
-   (pay>0.004?'<DatiPagamento>'+X('CondizioniPagamento','TP02')+'<DettaglioPagamento>'+X('ModalitaPagamento','MP05')+X('DataScadenzaPagamento',scad)+X('ImportoPagamento',fpaA(pay))+(iban?X('IBAN',iban):'')+'</DettaglioPagamento></DatiPagamento>':'')+
+   (pay>e4()?'<DatiPagamento>'+X('CondizioniPagamento','TP02')+'<DettaglioPagamento>'+X('ModalitaPagamento','MP05')+X('DataScadenzaPagamento',scad)+X('ImportoPagamento',fpaA(pay))+(iban?X('IBAN',iban):'')+'</DettaglioPagamento></DatiPagamento>':'')+
    '</FatturaElettronicaBody></p:FatturaElettronica>';
   if(cur!=='EUR')warn.push('Für das SdI ist EUR üblich · Firmenwährung: '+cur);
   if(offen)warn.push(offen===1?'1 Position ohne Preis ist nicht enthalten.':offen+' Positionen ohne Preis sind nicht enthalten.');
   if(cut)warn.push('Sehr lange Texte wurden auf 1000 Zeichen gekürzt.');
   if(bollo)warn.push('Imposta di bollo: In der Datei steht die virtuelle Stempelsteuer von EUR 2.00 (Rechnung ohne MWST über EUR 77.47). Bezahlt wird sie vierteljährlich mit F24.');
   if(zero&&!forf)warn.push('Rechnung ohne MWST: Natura N2.2 (nicht steuerbar). Bitte mit dem Treuhänder prüfen, ob eine andere Natura gilt.');
-  if(pre>0.004)warn.push('Anzahlung abgezogen · Zu zahlen: '+cur+' '+chf(pay));
+  if(pre>e4())warn.push('Anzahlung abgezogen · Zu zahlen: '+cur+' '+chf(pay));
   if(itK&&cod==='0000000'&&!pec)warn.push('Kein Codice Destinatario und keine PEC: Das SdI legt die Rechnung im Bereich des Kunden ab (Fatture e Corrispettivi). Gib dem Kunden zusätzlich das PDF.');
   return {xml:x,soll:{nr:nr,cur:cur,lines:lines.length,excl:excl,vat:vat,incl:incl,pay:pay,rate:rate,piva:piva,cod:cod},warn:warn,datei:'IT'+piva+'_'+prog+'.xml'}}
 /* ---------- wieder einlesen und nachrechnen ---------- */
@@ -89,7 +89,7 @@ function fpaPruefe(xml,soll){var f=[],doc;
   try{doc=new DOMParser().parseFromString(xml,'application/xml')}catch(e){return {ok:false,fehler:['Die Datei liess sich nicht wieder einlesen.']}}
   if(!doc||doc.getElementsByTagName('parsererror').length)return {ok:false,fehler:['Die erzeugte Datei ist kein gültiges XML.']};
   var R=doc.documentElement;if(!R||R.localName!=='FatturaElettronica'||R.getAttribute('versione')!=='FPR12')return {ok:false,fehler:['Die erzeugte Datei ist keine FatturaPA.']};
-  var eq=function(a,b){return Math.abs((+a||0)-(+b||0))<0.005};
+  var eq=function(a,b){return Math.abs((+a||0)-(+b||0))<e5()};
   var H=sbKids(R,'FatturaElettronicaHeader')[0],B=sbKids(R,'FatturaElettronicaBody')[0];if(!H||!B)return {ok:false,fehler:['Kopf oder Inhalt fehlt.']};
   var dt=sbKids(H,'DatiTrasmissione')[0],ced=sbKids(H,'CedentePrestatore')[0],ces=sbKids(H,'CessionarioCommittente')[0];
   if(!/^[A-Z0-9]{7}$/.test(sbTxt(dt,['CodiceDestinatario'])))f.push('Codice Destinatario fehlt oder ist falsch.');

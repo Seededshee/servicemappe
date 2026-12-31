@@ -48,7 +48,7 @@ saveFile=async function(name,data,mime){
   var r=await ablSchreiben(name,data,mime);
   if(r){var t0=ablZuletzt=Date.now();ablOrdnerTxt=r.ordner;ABL.toast=0;setTimeout(function(){if(ABL.toast<t0)toast('Gespeichert: '+r.name)},900);return true}
   var ok=await saveFileV296.apply(this,arguments);
-  if(ABL.frage&&ablFs()){ABL.frage=false;setTimeout(function(){toast('Gespeichert im Download-Ordner · Ablageordner unter Einstellungen wieder freigeben')},400)}
+  if(ABL.frage&&ablFs()){ABL.frage=false;setTimeout(function(){toast(isAdmin()?'Gespeichert im Download-Ordner · Ordner wählen: Admin › Daten & Archiv › Ablageordner':'Gespeichert im Download-Ordner · Ablageordner unter Einstellungen wieder freigeben')},400)}
   return ok};
 var toastV296=toast;
 toast=function(msg){ABL.toast=Date.now();if(typeof msg==='string'&&ablZuletzt&&Date.now()-ablZuletzt<4000){
@@ -80,14 +80,14 @@ function ablSchritteHTML(){
 function ablDialog(erst){
   if(!ablKann())return;
   openDialog('<h2>Ablageordner einrichten</h2><p>Hier landen alle Dateien der App: PDF-Dokumente, Backups, Abgleich-Dateien und Listen. Leg dafür einmal einen eigenen Ordner an, zum Beispiel «DavidsAPP». So findest du später alles am selben Ort.</p>'+
-    ablSchemaSVG()+ablSchritteHTML()+'<p class="hint">Später ändern: Einstellungen › Ablageordner. Gilt nur für dieses Gerät.</p>'+
+    ablSchemaSVG()+ablSchritteHTML()+'<p class="hint">'+(isAdmin()?'Später ändern: Admin › Daten & Archiv › Ablageordner. Gilt nur für dieses Gerät.':'Später ändern: Einstellungen › Ablageordner. Gilt nur für dieses Gerät.')+'</p>'+
     '<div class="foot"><button type="button" class="btn" data-act="abl-spaeter">'+(erst?'Später':'Abbrechen')+'</button><button type="button" class="btn primary" data-act="abl-waehlen">Ordner wählen</button></div>')}
 function ablKarteHTML(){
   if(!ablKann())return '';var i=ABL.info;
   var txt=i&&i.verloren?'Die Freigabe für den Ordner ist weg. Bitte den Ordner neu wählen.':(i&&i.name?(i.pfad||i.name):'Noch kein eigener Ordner gewählt. Dateien landen im '+(ablAndroid()?'Ordner «Documents › Davids APP»':'Download-Ordner')+'.');
   return '<div class="card" id="ablCard"><h2>Ablageordner</h2><p>'+esc(txt)+'</p><p class="hint">Hier landen PDF-Dokumente, Backups, Abgleich-Dateien und Listen. Gilt nur für dieses Gerät.</p>'+
     '<div class="actions"><button type="button" class="btn'+(i&&i.name?'':' primary')+'" data-act="abl-dialog">'+(i&&i.name?'Anderen Ordner wählen':'Ordner einrichten')+'</button>'+(i&&i.name?'<button type="button" class="btn" data-act="abl-weg">Zurück zum Standard</button>':'')+'</div></div>'}
-if(typeof einstHTML==='function'){var einstHTMLV296=einstHTML;einstHTML=function(){var h=einstHTMLV296.apply(this,arguments);var c=ablKarteHTML();if(!c)return h;
+if(typeof einstHTML==='function'){var einstHTMLV296=einstHTML;einstHTML=function(){var h=einstHTMLV296.apply(this,arguments);var c=isAdmin()?'':ablKarteHTML();if(!c)return h;
   var i=h.lastIndexOf('</div>');return i>0?h.slice(0,i)+c+h.slice(i):h+c}}
 document.addEventListener('click',async function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-act^="abl-"]');if(!b)return;var a=b.dataset.act;e.preventDefault();e.stopPropagation();
   if(a==='abl-spaeter'){ablLs('spaeter',String(Date.now()));closeDialog();return}

@@ -22,13 +22,13 @@ var MEHR_GRP=[['Büro',['rech','belege','docs','kontakte','mail','katalog','spes
 var mehrHTMLV231o=mehrHTML;
 mehrHTML=function(){var h=mehrHTMLV231o.apply(this,arguments);try{var d=document.createElement('div');d.innerHTML=h;var aus=d.querySelector('.mgrp'),G=MEHR_GRP.map(function(g){return {t:g[0],k:g[1],r:[]}}),rows=[].filter.call(d.querySelectorAll('.mrow'),function(b){return !aus||!(aus.compareDocumentPosition(b)&4)});
   if(rows.length<6)return h;var ort=rows[0].closest('.mlist');
-  rows.forEach(function(b){var m=b.dataset.act==='vorlagen-open'&&b.querySelector('small');if(m)m.textContent='Textbausteine für Befund und Arbeiten'});
+  rows.forEach(function(b){var m=b.dataset.act==='vorlagen-open'&&b.querySelector('small');if(m)m.textContent=hatSg()?'Textbausteine für Befund und Arbeiten':'Textbausteine für Kostenvoranschlag und E-Mail'});
   rows.forEach(function(b){var k=b.dataset.act==='nav'?b.dataset.t:b.dataset.act,z=G.filter(function(g){return g.k.indexOf(k)>=0})[0]||G[G.length-1];z.r.push({b:b,i:z.k.indexOf(k)})});
   var neu=document.createElement('div');G.sort(function(a,b){var o=['Büro','Werkzeuge','Hilfe','Einstellungen und Konto'];return o.indexOf(a.t)-o.indexOf(b.t)}).forEach(function(g){if(!g.r.length)return;g.r.sort(function(a,b){return a.i-b.i});var t=document.createElement('h3');t.className='mgrp';t.textContent=g.t;neu.appendChild(t);var l=document.createElement('div');l.className='mlist';g.r.forEach(function(x){l.appendChild(x.b)});neu.appendChild(l)});
   ort.parentNode.insertBefore(neu,ort);[].forEach.call(d.querySelectorAll('.mlist'),function(l){if(!l.children.length)l.remove()});return d.innerHTML}catch(e){console.warn(e);return h}};
 
 /* ---------- Erfassen: Auftragsnummer vorgeschlagen, klare Worte, passende Formulare ---------- */
-function nrAuto(){var L=recs('auftrag').filter(function(a){return !a.probe&&!a.direkt}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0)}).slice(0,5);return !L.length||L.some(function(a){return /^(?:A-)?\d{5}$/.test(a.nr||'')})}
+function nrAuto(){var L=recs('auftrag').filter(function(a){return !a.probe&&!a.direkt}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0)}).slice(0,5);return !L.length||L.some(function(a){return !!nrZiffern(a)})}
 NEWKIND.termin.t='Servicegang planen';
 function sgFormFiltern(){var A=ansicht(),d=document.querySelector('#scrim .dialog');if(!d||!A.gesetzt||!A.arbeit.length)return;var B=[].slice.call(d.querySelectorAll('[data-act="nf-type"]')),weg=B.filter(function(b){return A.arbeit.indexOf(ANS_KIND[b.dataset.v])<0&&b.getAttribute('aria-pressed')!=='true'});if(weg.length<B.length)weg.forEach(function(b){b.hidden=true})}
 var nfDetailsV231o=nfDetails;

@@ -85,7 +85,7 @@ async function vfPruefe(xml,soll,anul){var f=[],doc;
   if(anul)calc=await vfHash(vfStrAnul(o));
   else{o.tipo=sbTxt(G,['TipoFactura']);o.cuota=sbTxt(G,['CuotaTotal']);o.importe=sbTxt(G,['ImporteTotal']);calc=await vfHash(vfStrAlta(o));
     if(o.tipo!==soll.tipo)f.push('Rechnungsart stimmt nicht.');
-    var eq=function(a,b){return Math.abs((+a||0)-(+b||0))<0.005};
+    var eq=function(a,b){return Math.abs((+a||0)-(+b||0))<e5()};
     if(!eq(o.cuota,soll.cuota)||!eq(o.importe,soll.importe))f.push('Die Beträge weichen von der Rechnung in der App ab.');
     var des=sbKids(G,'Desglose')[0],D=des?sbKids(des,'DetalleDesglose'):[],b=0,c=0;
     D.forEach(function(x){var tb=sbNum(x,['BaseImponibleOimporteNoSujeto']),tc=sbNum(x,['CuotaRepercutida']),tr=sbNum(x,['TipoImpositivo']);b+=tb;c+=tc;if(tr>0&&Math.abs(tb*tr/100-tc)>0.05)f.push('MWST zum Satz '+rateTxt(tr)+' % stimmt nicht.')});

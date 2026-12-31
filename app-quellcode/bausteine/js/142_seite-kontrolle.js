@@ -13,7 +13,7 @@ function ktrIsoPlus(iso,n){var d=new Date(iso+'T12:00:00');d.setDate(d.getDate()
 function ktrTage(iso){if(!iso)return 0;return Math.round((new Date(todayISO()+'T12:00:00').getTime()-new Date(iso+'T12:00:00').getTime())/86400000)}
 function ktrWer(a){try{return kShort(kundeOf(a))}catch(e){return ''}}
 function ktrReNr(a){var re=a&&a.rechnung;return String((re&&re.nr)||(a&&a.nr)||'')}
-function ktrTrNr(a,i){var re=a.rechnung||{};return String(re.nr||a.nr||'').replace(/-K\d+$/,'')+'-T'+trNum(a,i)}
+function ktrTrNr(a,i){var re=a.rechnung||{};return String(re.nr||a.nr||'').replace(/-K\d+$/,'')+'-'+trBst(a,i)+trNum(a,i)}
 /* Wie viele Tage ist die Zahlung überfällig? Verschickte Rechnung: wie in der Liste. Davor: die älteste offene Teilrechnung. */
 function ktrUeberTage(a){try{return mitMuster(a,function(){var re=a.rechnung;if(!re||reBezahlt(re))return 0;if(reVersandt(re)>0)return reUeberfaelligTage(re);
   var st=settings(),m=0;teilrechnungen(a).forEach(function(x){if(x.bezahltAm||!(+x.betrag>0))return;var t=ktrTage(faelligISO({datum:x.datum||isoOf(x.at)},st));if(t>m)m=t});return m})}catch(e){return 0}}
@@ -50,19 +50,19 @@ function ktrJahrRoh(jahr){var A=ktrBasis(),i,Q=[],M=[];for(i=0;i<4;i++)Q.push({v
   Object.keys(A).forEach(function(aid){var x=A[aid],a=x.a;if(!a)return;var altOff=0,altUe=0,wer=ktrWer(a);
     x.V.forEach(function(v){var y=+v.d.slice(0,4),m=+v.d.slice(5,7)-1;
       if(y===jahr){var q=Q[quartal(m)-1];q.ver+=v.c;q.netto+=v.n;q.mwst+=v.v;q.offen+=v.off;q.ueber+=v.ue;q._a[aid]=1;M[m].ver+=v.c;
-        o.liste.push({d:v.d,nr:String(v.nr||''),t:v.t,wer:wer,c:v.c/100,off:v.off/100,ue:v.ue/100,tage:x.tage,stufe:x.stufe,faellig:x.faellig,bz:v.bz||'',aid:aid,q:quartal(m)})}
+        o.liste.push({d:v.d,nr:String(v.nr||''),t:v.t,wer:wer,c:v.c/gT(),off:v.off/gT(),ue:v.ue/gT(),tage:x.tage,stufe:x.stufe,faellig:x.faellig,bz:v.bz||'',aid:aid,q:quartal(m)})}
       else if(y===jahr-1)M[m].vj+=v.c;
       if(y<jahr){altOff+=v.off;altUe+=v.ue}});
     if(altOff>0){o.alt.offen+=altOff;o.alt.ueber+=altUe;o.alt.n++}
     x.E.forEach(function(e){if(+e.d.slice(0,4)===jahr){var m=+e.d.slice(5,7)-1;Q[quartal(m)-1].ein+=e.c;M[m].ein+=e.c}});
     try{var re=a.rechnung;if(re&&reVersandt(re)>0&&a.art!=='verkauf'){var dv=reZaehlDatum(re,'vereinbart');
-      if(dv&&+dv.slice(0,4)===jahr){var t=mitMuster(a,function(){return totals(re)}),g=r2((+t.totalRaw||0)-(+t.total||0));if(g>0.004){o.gw+=bc(g);o.gwN++}
+      if(dv&&+dv.slice(0,4)===jahr){var t=mitMuster(a,function(){return totals(re)}),g=r2((+t.totalRaw||0)-(+t.total||0));if(g>e4()){o.gw+=bc(g);o.gwN++}
         if(reBezahlt(re)){var db=re.bezahltAm||isoOf(re.bezahltAt),d=Math.round((new Date(db+'T12:00:00').getTime()-new Date(dv+'T12:00:00').getTime())/86400000);if(d>=0){tg+=d;tgN++}}}}}catch(e){}});
   var J={ver:0,netto:0,mwst:0,ein:0,offen:0,ueber:0,n:0},all={},K=['ver','netto','mwst','ein','offen','ueber'];
-  Q.forEach(function(q){q.n=Object.keys(q._a).length;Object.keys(q._a).forEach(function(k){all[k]=1});delete q._a;K.forEach(function(k){J[k]+=q[k];q[k]=q[k]/100});q.bez=Math.max(0,r2(q.ver-q.offen))});
-  K.forEach(function(k){J[k]=J[k]/100});J.n=Object.keys(all).length;J.bez=Math.max(0,r2(J.ver-J.offen));o.j=J;
-  M.forEach(function(m){m.ver=m.ver/100;m.ein=m.ein/100;m.vj=m.vj/100});
-  o.alt.offen=o.alt.offen/100;o.alt.ueber=o.alt.ueber/100;o.gw=o.gw/100;o.tage=tgN?Math.round(tg/tgN):null;
+  Q.forEach(function(q){q.n=Object.keys(q._a).length;Object.keys(q._a).forEach(function(k){all[k]=1});delete q._a;K.forEach(function(k){J[k]+=q[k];q[k]=q[k]/gT()});q.bez=Math.max(0,r2(q.ver-q.offen))});
+  K.forEach(function(k){J[k]=J[k]/gT()});J.n=Object.keys(all).length;J.bez=Math.max(0,r2(J.ver-J.offen));o.j=J;
+  M.forEach(function(m){m.ver=m.ver/gT();m.ein=m.ein/gT();m.vj=m.vj/gT()});
+  o.alt.offen=o.alt.offen/gT();o.alt.ueber=o.alt.ueber/gT();o.gw=o.gw/gT();o.tage=tgN?Math.round(tg/tgN):null;
   o.liste.sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:(x.nr<y.nr?-1:1)});
   /* MWST wie auf der Seite «Umsatz & Steuern»: nach der Methode der Firma */
   try{var sd=steuerDaten(jahr);o.steuer={meth:sd.meth,q:sd.q.map(function(x){return x.mwst}),mwst:sd.mwst,saetze:sd.saetze||{},teil:ktrTeilAbw(jahr,sd.meth)}}catch(e){o.steuer=null}
@@ -79,7 +79,7 @@ function ktrZahlenRoh(){var A=ktrBasis(),h=todayISO(),y=+h.slice(0,4),m=+h.slice
     x.E.forEach(function(e){var ey=+e.d.slice(0,4),em=+e.d.slice(5,7)-1;
       if(ey===y&&e.d<=h){o.jahr.ein+=e.c;if(quartal(em)===qa)o.quartal.ein+=e.c;if(em===m)o.monat.ein+=e.c}else if(ey===y-1&&e.d<=vj)o.vor.ein+=e.c});
     if(x.off>0){o.offen+=x.off;o.offenN++;if(x.tage>0){o.ueber+=x.off;o.ueberN++;if(x.tage>o.aelt)o.aelt=x.tage}}});
-  ['monat','quartal','jahr','vor'].forEach(function(k){['ver','netto','ein'].forEach(function(f){o[k][f]=o[k][f]/100})});o.offen=o.offen/100;o.ueber=o.ueber/100;
+  ['monat','quartal','jahr','vor'].forEach(function(k){['ver','netto','ein'].forEach(function(f){o[k][f]=o[k][f]/gT()})});o.offen=o.offen/gT();o.ueber=o.ueber/gT();
   try{var sd=steuerDaten(y);o.mwstQ=sd.q[qa-1].mwst;o.meth=sd.meth;o.mwstAn=mwRate()>0||Object.keys(sd.saetze||{}).length>0;o.mwstTeil=o.mwstAn&&ktrTeilAbw(y,sd.meth)}catch(e){o.mwstQ=0;o.mwstAn=false;o.mwstTeil=false}
   return o}
 
@@ -123,7 +123,7 @@ function ktrBankStand(){var o={abw:[],ohne:[],best:{},passt:null},L=recs('bankre
   try{if(typeof bilEntsperrt==='function'&&bilEntsperrt()){var C=buKontext();gebucht=function(id){return !!(C.B['bk:'+id]||(C.set.weg||{})['bk:'+id])}}}catch(e){}
   L.forEach(function(b){if(b.ok){if(b.ok.aid)o.best[b.ok.aid]=1;return}if(Z[b.bid])return;if(gebucht&&gebucht(b.bid))return;
     var a=b.aid?rec(b.aid):null,re=a&&a.kind==='auftrag'?a.rechnung:null;if(a&&a.kind!=='auftrag')a=null;
-    if(b.st==='bezahlt'&&re&&reBezahlt(re)){if(BK[a.id]){o.abw.push({b:b,a:a,art:'doppelt'});return}if(Math.abs(b.c-b.soll)<0.005){o.best[a.id]=1;return}o.abw.push({b:b,a:a,art:'abw'});return}
+    if(b.st==='bezahlt'&&re&&reBezahlt(re)){if(BK[a.id]){o.abw.push({b:b,a:a,art:'doppelt'});return}if(Math.abs(b.c-b.soll)<e5()){o.best[a.id]=1;return}o.abw.push({b:b,a:a,art:'abw'});return}
     if(a&&(b.st==='abweichend'||b.st==='doppelt'||b.st==='storniert'||b.st==='bezahlt')){o.abw.push({b:b,a:a,art:b.st==='doppelt'?'doppelt':b.st==='storniert'?'storno':'abw'});return}
     o.ohne.push({b:b,a:a})});
   return o}
@@ -135,15 +135,15 @@ function ktrHandListe(S,alle){var L=[],ok=ktrOk();if(!alle&&!ktrZeit().length)re
   recs('auftrag').forEach(function(a){try{var re=a.rechnung;if(a.probe||a.inGesamt||a.art==='verkauf'||!re||!reBezahlt(re)||S.best[a.id]||ok['hand:'+a.id])return;
     if((re.zahlungen||[]).some(function(z){return z.quelle&&z.quelle!=='von Hand'&&!z.tr}))return;
     var d=re.bezahltAm||isoOf(re.bezahltAt);if(!d||ktrTage(d)>400)return;if(!alle&&!ktrGedeckt(d))return;
-    var c=mitMuster(a,function(){return r2(reGeld(a).total-(+re.anzahlung||0)-teilSumme(a))});if(!(c>0.004))return;
+    var c=mitMuster(a,function(){return r2(reGeld(a).total-(+re.anzahlung||0)-teilSumme(a))});if(!(c>e4()))return;
     L.push({id:a.id,nr:ktrReNr(a),wer:ktrWer(a),c:c,d:d})}catch(e){}});
   return L}
 /* Passt der Betrag genau zu einer offenen Rechnung (oder zu einer von Hand bezahlten)? Nur ein eindeutiger Treffer ist ein Vorschlag. */
-function ktrVorschlag(b,R,H){var c=b.c,K=R.filter(function(x){return x.a&&!x.storno&&!x.bezahlt&&(Math.abs(c-x.offen)<0.005||!!zrMahnPasst(x,c))}),ids={};
+function ktrVorschlag(b,R,H){var c=b.c,K=R.filter(function(x){return x.a&&!x.storno&&!x.bezahlt&&(Math.abs(c-x.offen)<e5()||!!zrMahnPasst(x,c))}),ids={};
   if(b.aid){var eig=K.filter(function(x){return x.a.id===b.aid});if(eig.length)return {x:eig[0]}}
   K.forEach(function(x){ids[x.a.id]=1});
   if(K.length&&Object.keys(ids).length===1)return {x:K[0]};
-  if(!K.length){var h=(H||[]).filter(function(y){return Math.abs(y.c-c)<0.005});if(h.length===1)return {hand:h[0]}}
+  if(!K.length){var h=(H||[]).filter(function(y){return Math.abs(y.c-c)<e5()});if(h.length===1)return {hand:h[0]}}
   return null}
 function ktrBankZuordnen(id){var b=rec(id);if(!b||b.kind!=='bankrest'||!isAdmin())return;
   var v=ktrVorschlag(b,zahlRechnungen(),ktrHandListe(null,true));if(!v){toast('Dazu passt keine offene Rechnung mehr.');stay();return}

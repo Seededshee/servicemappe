@@ -274,3 +274,46 @@ L['pl_l']=L['pl_l']+' As jou land ontbreek, kies «{{Anderes Land}}» en vul bel
 L['p10_p4']=L['p10_p4']+' As ’n kliënt ná ’n aanmaning ook die aanmaningsfooi en rente op agterstallige bedrae betaal, herken die app die betaling steeds.'
 import re as _re
 L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)
+# 2.39
+L['p5_li']=L['p5_li']+['**Trek**: trek die firma of verander dit van land en geldeenheid, stel dan onder {{Admin › Bilanz & Firma › Umzug}} ’n ingangsdatum. Opdragte van voorheen word verder bereken en gedruk soos tevore.']
+L['p10_steps']=list(L['p10_steps'])
+L['p10_steps'][0]=L['p10_steps'][0]+' Werk en materiaal staan op een faktuur; afsonderlike fakturering stel jy onder «{{Weitere Angaben}}».'
+L['p10_steps'][2]=L['p10_steps'][2]+' ’n Betaalde faktuur verander nie meer nie: wat daarna bykom, verskyn as «{{Noch nicht verrechnet}}» en gaan met een tik na ’n tweede faktuur.'
+if L.get('p10_direkt'): L['p10_direkt']=L['p10_direkt']+' Twee opdragte, een faktuur: in die opdrag [(Auftrag hierher zusammenführen)].'
+L['p5_p3']=L['p5_p3']+' Die lêer vir die bediener skep die app self: [(Server-Datei erzeugen)].'
+import re as _re9
+L['date']=_re9.sub(r'(?<![0-9])28(?![0-9])','29',L['date'],count=1)
+
+# 2.40 Datum
+L['date']=_re9.sub(r'(?<![0-9])29(?![0-9])','30',L['date'],count=1)
+
+# 2.40 Inhalt
+L['p5_li']=L['p5_li'][:-1]+[L['p5_li'][-1]+' '+'Daarna wys elke reël sy eie geldeenheid; onder {{Admin › Bilanz & Firma › Umsatz & Steuern}} kies jy die patroon.']
+L['p10_li']=L['p10_li'][:-1]+[L['p10_li'][-1]+' '+'Klein materiaal kry ’n vaste prys onder {{Einstellungen › Preise}}.']
+
+# 2.41 Inhalt
+L['p10_p4']=L['p10_p4']+' {{Admin › Kontrolle}} wys bo wat nie klop nie: agterstallige fakture, afgehandelde werk sonder faktuur, geld van die bank sonder faktuur. Daaronder staan die lopende syfers en die kwartale, ook as PDF. Op fakture word net die totaal afgerond.'
+
+# 2.41.1 Inhalt
+L['p11_h4']='Reëls in die span'
+L['p11_p4']='Wat werknemers by die tyd met die hand invul, geld eers wanneer die admin dit goedgekeur het; wat ingeklok is, geld dadelik. Uitgawes hoort in die lopende maand. Onder {{Frühere Stände}} haal die admin die produklys van een van die laaste 14 dae terug; as voorraad onder 5 daal, sê die app dat daar weer bestel moet word.'
+
+# 2.42 Inhalt
+L['p10_li']=[L['p10_li'][0].replace('voorbereiding, nawerk','{{Hauptarbeitsaufgaben}}, {{Zusätzliche Arbeiten}}')]+list(L['p10_li'][1:])
+L['p7_p']=L['p7_p']+' {{Endkunden}}, {{Lieferanten}} en {{Partner}} staan apart; elke inskrywing kan verskeie e-posadresse hê.'
+L['p9_li']=list(L['p9_li'])+['**{{Branche}}**: kies jou bedryf onder {{Einstellungen}} › {{Das braucht die Firma}}. Die diensbesoek vra dan wat pas, in ’n motorwerkswinkel byvoorbeeld nommerplaat en kilometerstand, en bied eie sjablone vir Bevinding en {{Arbeiten}}.']
+L['p5_li']=list(L['p5_li'])+['**{{Firmen auf diesem Gerät}}**: onder {{Einstellungen}} kan jy tot 5 firmas hê. Elkeen het sy eie berging en sy eie gebruikers.']
+L['bu_p3']=L['bu_p3']+' Onder {{Admin › Rechnungswesen}} › {{Ausgaben}} vul jy eenmalige en herhalende uitgawes in. {{Auswertung}} wys die wins, {{Kontrolle}} die volgende weke.'
+_r=('{{Lohn und Personalangaben}}','Loon, persoonlike besonderhede en kontrakte is geënkripteer by die werknemer; net wie die balansstaat se sleutelwoord ken, sien dit.')
+L['p12_rows']=list(L['p12_rows'])+[_r]
+
+# 2.43 Inhalt
+import zus243 as _z
+_z.wege(L)
+L['p4_merke']=_z.saetze(L['p4_merke'],2)+' Nuwe kodes is later onder {{Admin › Codes}} beskikbaar; die huidige meestersleutel en jou wagwoord is genoeg.'
+L['bu_steps']=[_z.saetze(L['bu_steps'][0],1)+' Dit gaan met jou admin-rekening oop; werknemers sien niks daarvan nie.']+list(L['bu_steps'][1:])
+L['p12_rows']=[r for r in L['p12_rows'] if r[0]!='{{Lohn und Personalangaben}}']+[('{{Lohn und Personalangaben}}','Loon, persoonlike besonderhede en kontrakte lê geënkripteer by die werknemer; slegs die admin sien dit.'),('{{Nummern}}','Onder {{Admin › Firma › Nummern}} bepaal jy vir elke soort wat voor en agter die nommer staan.')]
+L['p3_h3']='{{Zuerst einrichten}}'
+L['p3_t3']='In ’n nuwe firma is sommige dinge gesluit totdat bedryf, firmabesonderhede en pryse ingevul is. ’n Tik bring jou by die regte plek. Onder {{Admin › Firma › Das braucht die Firma}} skakel jy af wat jy nie nodig het nie; niks word uitgevee nie.'
+L['p6_h5']='{{Farben und Hintergrund}}'
+L['p6_p5']='Onder {{Einstellungen}} kies elkeen {{Hell}}, {{Dunkel}}, {{Regenbogen}} of {{Wie Gerät}}, en ’n kleur. ’n Eie prent agter die aanmelding is moontlik as die admin dit toelaat.'

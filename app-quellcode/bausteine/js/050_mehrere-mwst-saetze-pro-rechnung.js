@@ -36,9 +36,9 @@ function mwNoteTailN(ts,en,sum){var mix=[];ts.forEach(function(t){(t.mix||[{rate
   if(mix.length<2)return rateTxt(mix.length?mix[0].rate:ts[0].rate,en)+(en?' %: CHF ':t_(' %: CHF '))+chf(sum);
   mix.sort(function(a,b){return b.rate-a.rate});return mix.map(function(x){return rateTxt(x.rate,en)+(en?' %: CHF ':t_(' %: CHF '))+chf(x.mwstTotal)}).join('; ')+(en?'; total CHF ':t_('; gesamt CHF '))+chf(sum)}
 function mwTotP(t,en,tot){if(!t.mix){tot((en?'VAT ':t_('MWST '))+rateTxt(t.rate,en)+' %',chf(t.mwst));return}
-  t.mix.forEach(function(x){if(x.hasP||Math.abs(x.mwst)>0.004)tot((en?'VAT ':t_('MWST '))+rateTxt(x.rate,en)+' %',chf(x.mwst))})}
+  t.mix.forEach(function(x){if(x.hasP||Math.abs(x.mwst)>e4())tot((en?'VAT ':t_('MWST '))+rateTxt(x.rate,en)+' %',chf(x.mwst))})}
 function mwHtmlP(t){if(!t.mix)return '<span>MWST '+rateTxt(t.rate)+' % auf Geräte und Material</span><b>'+chf(t.mwst)+'</b>';
-  return t.mix.filter(function(x){return x.hasP||Math.abs(x.mwst)>0.004}).map(function(x){return '<span>MWST '+rateTxt(x.rate)+' % auf Geräte und Material</span><b>'+chf(x.mwst)+'</b>'}).join('')}
+  return t.mix.filter(function(x){return x.hasP||Math.abs(x.mwst)>e4()}).map(function(x){return '<span>MWST '+rateTxt(x.rate)+' % auf Geräte und Material</span><b>'+chf(x.mwst)+'</b>'}).join('')}
 function mwHtmlT(t){if(!t.mix)return '<span class="tnote">Im Total enthaltene MWST '+rateTxt(t.rate)+' %</span><b class="tnote">CHF '+chf(t.mwstTotal)+'</b>';
   return t.mix.map(function(x){return '<span class="tnote">Im Total enthaltene MWST '+rateTxt(x.rate)+' %</span><b class="tnote">CHF '+chf(x.mwstTotal)+'</b>'}).join('')}
 /* MWST-Abrechnung: je Satz */

@@ -59,7 +59,7 @@ function sprWahlHTML(){var l=SPRW.lang,li=langInfo(l);
   return '<h1 style="margin-bottom:4px">Sprache · Language · Langue</h1><p class="hint" style="margin:0 0 14px">Sprache dieses Geräts wählen. Choose the language for this device.</p>'+
     '<div class="sprgrid">'+APP_LANGS.map(function(x){return '<button type="button" class="sprbtn" data-spr="'+x[0]+'" aria-pressed="'+(l===x[0])+'"'+(/^(fa|ar)$/.test(x[0])?' dir="rtl"':'')+'><b class="notr">'+esc(x[1])+'</b><span class="notr">'+esc(sprNameIn(x[0],'language',x[2],l))+'</span></button>'}).join('')+'</div>'+
     '<div class="fld" style="margin-top:16px"><label class="lab" for="sprCur">Währung · Currency</label><select id="sprCur">'+APP_CURS.map(function(c){return c[0]==='-'?'<option disabled>──────────</option>':'<option value="'+c[0]+'"'+(SPRW.cur===c[0]?' selected':'')+'>'+c[0]+' · '+esc(sprNameIn(c[0],'currency',c[1]))+'</option>'}).join('')+'</select>'+
-    '<span class="fhint nocur">Vorschlag zur Sprache'+(li?' ('+esc(li[1])+' → '+li[3]+')':'')+'. Gilt für die Firma und lässt sich später unter Einstellungen ändern. Der Schweizer QR-Zahlteil geht nur mit CHF oder EUR.</span></div>'+
+    '<span class="fhint nocur">Vorschlag zur Sprache'+(li?' ('+esc(li[1])+' → '+li[3]+')':'')+'. Gilt für alle Geräte der Firma. Später ändern: Admin › Firma › Sprache & Währung. Der Schweizer QR-Zahlteil geht nur mit CHF oder EUR.</span></div>'+
     '<button class="btn primary wide" id="sprOk" style="margin-top:14px"'+(l?'':' disabled')+'>Weiter · Continue</button>'}
 function sprWahl(done){SPRW.lang=uiLang();SPRW.cur=lsGet('davidsapp.waehrung')||(SPRW.lang&&langInfo(SPRW.lang)?langInfo(SPRW.lang)[3]:'CHF');
   try{closeDialog()}catch(e){}

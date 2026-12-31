@@ -319,7 +319,7 @@ function txmDeutsch(s,lg){var L=(s.match(/\p{L}/gu)||[]).length,lat=(s.match(/[A
  '.txmF{position:relative;margin:0 0 10px}'+
  '.txmF textarea{width:100%;min-height:0;font-size:16px;line-height:1.4;padding:10px 12px;border-radius:10px;resize:vertical}'+
  '.txmF .txmUe{position:absolute;right:8px;bottom:8px;z-index:1;font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--btn);background:var(--surface);color:var(--btn)}'+
- '.txmF .txmTag{display:none;position:absolute;right:8px;top:-8px;font-size:11px;padding:1px 8px;border-radius:999px;background:var(--accent);color:#fff}'+
+ '.txmF .txmTag{display:none;position:absolute;right:8px;top:-8px;font-size:11px;padding:1px 8px;border-radius:999px;background:var(--accent);color:var(--btn-ink)}'+
  '.txmF.chg textarea{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}.txmF.chg .txmTag{display:inline-block}'+
  '.txmC{display:flex;gap:8px;align-items:center;margin:8px 0 0;font-size:15px}';
  document.head.appendChild(st)})();

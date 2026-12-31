@@ -52,7 +52,7 @@ function arbKarteHTML(){var a=arbSt(),L=arbListe(),dis=(typeof isLehrling==='fun
     (dis?'':'<div class="arbneu"><input id="arbNeu" placeholder="Eigene Arbeit, z. B. Bremsflüssigkeit gewechselt" autocomplete="off" enterkeyhint="done" maxlength="70"><button type="button" class="btn" data-act="arb-neu">'+I.plus+'Hinzufügen</button></div>')+
     (a.eigen&&a.eigen.length&&!dis?'<div class="actions" style="margin-top:10px"><button type="button" class="btn ghost" data-act="arb-reset">Zurück zu den Vorschlägen</button></div>':'')+'</div></div>'}
 var einstHTMLV225a=einstHTML;
-einstHTML=function(){var h=einstHTMLV225a.apply(this,arguments),c='';try{c=arbKarteHTML()}catch(e){console.warn(e)}
+einstHTML=function(){var h=einstHTMLV225a.apply(this,arguments),c='';return h;
   var k='id="ansKarte"',i=h.indexOf(k);if(i>=0){var j=h.indexOf('<div class="card',i+k.length);if(j>0)return h.slice(0,j)+c+h.slice(j)}
   k='<div class="setgrid">';i=h.indexOf(k);return i>=0?h.slice(0,i+k.length)+c+h.slice(i+k.length):c+h};
 function arbNeu(){var inp=document.getElementById('arbNeu');if(!inp)return;var t=arbOhnePunkt(inp.value).slice(0,70);if(!t){inp.focus();return}

@@ -24,7 +24,7 @@ function lohnEreignisse(von,bis,nachK){var E=[];bilRecs('personal').forEach(func
     var a=von.slice(0,7)>erst?von.slice(0,7):erst,h=todayISO();for(var i=0;i<400;i++){var ym=isoMonate(a+'-01',i).slice(0,7);if(ym>bis.slice(0,7))break;var w=lohnAb(p,ym),c=nachK?lohnMonat(p,ym).total:lohnAuszahlung(p,ym);if(!c)continue;var d=isoMonate(ym+'-01',0,+((w||{}).tag)||25);E.push({d:d,k:isoMonate(ym+'-01',0,31),c:c,v:0,art:'lohn',t:'Lohn',lief:nm,bez:d<h,ue:false,id:'lo-'+p.uid+'-'+ym,faellig:d,uid:p.uid,mon:ym})}});return E}
 /* Gibt es Löhne oder gebuchte Belege, die gerade verschlossen sind? */
 function lohnGesperrt(){return !bilEntsperrt()&&!!bilKeyRec()&&Array.from(Store.cases.values()).some(function(r){return (r.kind==='personal'||r.kind==='buchung')&&!r.deleted})}
-function lohnSperrHTML(){return '<p class="hint" data-kurz="0" style="margin:12px 0 0"><span>Löhne und gebuchte Belege sind verschlossen und fehlen in diesen Zahlen.</span> <button type="button" class="linkbtn inline" data-act="per-schl">Mit dem Bilanz-Schlüsselwort öffnen</button></p>'}
+function lohnSperrHTML(){return '<p class="hint" data-kurz="0" style="margin:12px 0 0"><span>Löhne und gebuchte Belege sind verschlossen und fehlen in diesen Zahlen.</span> <button type="button" class="linkbtn inline" data-act="per-schl">Öffnen</button></p>'}
 
 /* ----- Offen für den Admin: Notfallkontakt und Autonummer beim Benutzer ----- */
 var userDialogV242=userDialog;
@@ -36,13 +36,12 @@ userDialog=function(u){var r=userDialogV242.apply(this,arguments);try{var f=docu
 document.addEventListener('change',function(ev){var t=ev.target,f=t&&t.dataset&&t.dataset.nux;if(!f||!isAdmin())return;var b=document.querySelector('#scrim [data-act="nu-save"]'),u=b&&rec(b.dataset.id);if(!u)return;var v=t.value.trim();if(f==='auto')u.auto=v;else{u.notf=Object.assign({},u.notf||{});u.notf[f]=v}touch(u,{now:true});toast('Gespeichert')});
 
 /* ----- Öffnen ----- */
-function perOeffnen(uid){PER.uid=uid;if(!bilKeyRec()){openDialog('<h2>Zuerst ein Schlüsselwort festlegen</h2><p>Lohn und Personalangaben liegen im selben Tresor wie die Bilanz. Lesen kann sie nur, wer das Schlüsselwort kennt.</p><div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="per-bil">Schlüsselwort festlegen</button></div>',{center:true});return}
-  if(!bilEntsperrt()){perSchluessel(function(){perOeffnen(uid)});return}
+function perOeffnen(uid){PER.uid=uid;if(!bilEntsperrt()){bilFuer(function(){perOeffnen(uid)});return}
   if(bilStale()){bilCacheSync().then(function(){perZeigen()});return}perZeigen()}
 var PER_DANN=null;
 /* Ist das Schlüsselwort festgelegt, geht es dort weiter, wo man hinwollte: beim Lohn dieser Person */
 var bilSetupV242=bilSetup;bilSetup=async function(){var r=await bilSetupV242.apply(this,arguments);if(r&&r.ok&&PER.nach){var u=PER.nach;setTimeout(function(){PER.nach=null;S.stack=[];S.view='home';S.tab='admin';S.admDir='ma';S.admSub='benutzer';render();perOeffnen(u)},400)}return r};
-function perSchluessel(dann){PER_DANN=dann||null;openDialog('<h2>Bilanz-Schlüsselwort</h2><div class="fld"><label class="lab" for="perW">Schlüsselwort</label><input id="perW" type="password" autocomplete="off"></div><p class="err" id="perErr" role="alert"></p><p class="hint" data-kurz="0">Es öffnet Bilanz, Löhne und Personalangaben auf diesem Gerät, bis du dich abmeldest oder sperrst.</p><div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="per-schl-ok">Öffnen</button></div>',{center:true});var i=document.getElementById('perW');if(i)i.focus()}
+function perSchluessel(dann){PER_DANN=dann||null;openDialog('<h2>Bilanz-Schlüsselwort</h2><div class="fld"><label class="lab" for="perW">Schlüsselwort</label><input id="perW" type="password" autocomplete="off"></div><p class="err" id="perErr" role="alert"></p><p class="hint" data-kurz="0">Ein letztes Mal: Danach öffnen Bilanz und Löhne mit deinem Admin-Konto.</p><div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="per-schl-ok">Öffnen</button></div>',{center:true});var i=document.getElementById('perW');if(i)i.focus()}
 async function perSchluesselOk(){var i=document.getElementById('perW'),e=document.getElementById('perErr'),b=document.querySelector('[data-act="per-schl-ok"]');if(!i)return;if(b)b.disabled=true;var r=await bilUnlock(i.value);if(!r||!r.ok){if(b)b.disabled=false;if(e)e.textContent=(r&&r.msg)||'Das Schlüsselwort stimmt nicht.';return}
   await bilCacheSync();closeDialog();var d=PER_DANN;PER_DANN=null;if(d)d();else stay()}
 
@@ -92,7 +91,7 @@ async function perDatenblatt(uid){var u=rec(uid),p=perRec(uid)||{P:{},L:[]},P=p.
   o.bar(T('Person'));o.kv([[T('Name'),roh(nm)]].concat(K('person',P)),3);o.bar(T('Anstellung'));o.kv(K('anst',P),3);
   var L=(p.L||[]).slice().sort(function(a,b){return a.ab<b.ab?1:-1});o.bar(T('Lohn'));if(L.length)o.kv(L.slice(0,6).reduce(function(A,w){A.push([T('Gilt ab'),w.ab.slice(5)+'.'+w.ab.slice(0,4)],[T(w.art==='stunde'?'Stundenlohn':'Monatslohn'),'CHF '+chf(+w.betrag||0)],[T('13. Monatslohn'),T(w.d13?'Ja':'Nein')]);return A},[]),3);else o.para('–',10);
   /* Löhne der letzten 12 Monate und Absenzen aus der Zeiterfassung */
-  var h=todayISO().slice(0,7),Z=[];for(var i=12;i>=1;i--){var ym=isoMonate(h+'-01',-i).slice(0,7),m=lohnMonat(p,ym),z=null;try{z=zeMonth(uid,ym)}catch(e){}if(m.brutto||(z&&z.ist))Z.push([AW_MONL[+ym.slice(5)-1]+' '+ym.slice(0,4),m.brutto?'CHF '+chf(m.brutto/100):'–',z?fmtHM(z.ist)+' h':'–',z?String(z.ferien||0):'0',z?String(z.krank||0):'0'])}
+  var h=todayISO().slice(0,7),Z=[];for(var i=12;i>=1;i--){var ym=isoMonate(h+'-01',-i).slice(0,7),m=lohnMonat(p,ym),z=null;try{z=zeMonth(uid,ym)}catch(e){}if(m.brutto||(z&&z.ist))Z.push([AW_MONL[+ym.slice(5)-1]+' '+ym.slice(0,4),m.brutto?'CHF '+chf(m.brutto/gT()):'–',z?fmtHM(z.ist)+' h':'–',z?String(z.ferien||0):'0',z?String(z.krank||0):'0'])}
   if(Z.length){o.bar(T('Letzte 12 Monate'));var X=[o.L,o.L+130,o.L+230,o.L+310,o.L+390];[T('Monat'),T('Bruttolohn'),T('Stunden'),T('Ferientage'),T('Krank, Unfall')].forEach(function(t,j){o.text(t,X[j],7,false,o.grey)});o.y-=12;Z.forEach(function(r){o.need(13);r.forEach(function(t,j){o.text(j?t:T(t.split(' ')[0])+' '+t.split(' ')[1],X[j],9)});o.y-=11.6});o.y-=6}
   if(PER_FELD.ende.some(function(f){return P[f[0]]})){o.bar(T('Austritt'));o.kv(K('ende',P),3)}o.footer('');o.doc.setTitle(T('Datenblatt')+' '+nm);return await o.doc.save()}
 
@@ -104,13 +103,13 @@ function kostenErzieltHTML(){var P=persState(),ym=P.y+'-'+pad2(P.m+1),j=String(P
   function kosten(uid,a,b){var p=auf?perRec(uid):null,l=0,s=0;if(p)for(var i=+a.slice(5,7);i<=+b.slice(5,7);i++)l+=lohnMonat(p,j+'-'+pad2(i)).total;for(var k=+a.slice(5,7);k<=+b.slice(5,7);k++)spesenVon(uid,j+'-'+pad2(k)).forEach(function(x){s+=agCent(x.betrag)});return {l:l,s:s}}
   var L=benutzer().filter(function(u){return !u.disabled||U2[u.id]}),h=L.map(function(u){var a=kosten(u.id,mon[0],mon[1]),b=kosten(u.id,jahr[0],jahr[1]),x=U1[u.id]||{um:0,n:0},y=U2[u.id]||{um:0,n:0};if(!a.l&&!a.s&&!x.n&&!b.l&&!b.s&&!y.n)return '';
     function zl(t,m,q){return '<tr><td>'+t+'</td><td>'+m+'</td><td>'+q+'</td></tr>'}return '<div class="perk"><h3 class="sub3 notr">'+esc(userAnzeige(u)||u.name)+'</h3><table class="ktrtab"><thead><tr><th></th><th>'+AW_MONL[P.m]+'</th><th>Jahr bis dahin</th></tr></thead><tbody>'+
-      zl('Lohn mit Beiträgen',auf?chf(a.l/100):'–',auf?chf(b.l/100):'–')+zl('Spesen',chf(a.s/100),chf(b.s/100))+'<tr class="sum">'+'<td>Umsatz netto</td><td>'+chf(x.um)+'</td><td>'+chf(y.um)+'</td></tr>'+zl('Abgeschlossene Aufträge',String(x.n),String(y.n))+zl('Stunden beim Kunden',fmtHM(perStd(u.id,mon[0],mon[1])),fmtHM(perStd(u.id,jahr[0],jahr[1])))+'</tbody></table></div>'}).join('');
+      zl('Lohn mit Beiträgen',auf?chf(a.l/gT()):'–',auf?chf(b.l/gT()):'–')+(braucht('spesen')||a.s||b.s?zl('Spesen',chf(a.s/gT()),chf(b.s/gT())):'')+'<tr class="sum">'+'<td>Umsatz netto</td><td>'+chf(x.um)+'</td><td>'+chf(y.um)+'</td></tr>'+zl('Abgeschlossene Aufträge',String(x.n),String(y.n))+zl(hatSg()?'Stunden beim Kunden':'Stunden an Aufträgen',fmtHM(perStd(u.id,mon[0],mon[1])),fmtHM(perStd(u.id,jahr[0],jahr[1])))+'</tbody></table></div>'}).join('');
   return '<div class="card" id="perKosten" data-offen="1" style="grid-column:1/-1"><h2>Kosten und Umsatz je Person</h2>'+(h||'<div class="emptyline">In diesem Monat gibt es noch keine Zahlen.</div>')+'<p class="hint" data-kurz="0" style="margin:10px 0 0">Stand Ende Monat, nichts wird verrechnet. Arbeiten mehrere an einem Auftrag, teilt sich der Umsatz nach Stunden.</p>'+(auf?'':(bilKeyRec()?lohnSperrHTML():''))+'</div>'}
 var personenHTMLV242=personenHTML;personenHTML=function(){var h=personenHTMLV242.apply(this,arguments);try{return h+kostenErzieltHTML()}catch(e){console.warn('Kosten je Person',e);return h}};
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act^="per-"]');if(!b||b.disabled||!Auth.unlocked||!isAdmin())return;var act=b.dataset.act;ev.preventDefault();ev.stopPropagation();
-  if(act==='per-auf'){closeDialog();perOeffnen(b.dataset.id);return}if(act==='per-schl'){perSchluessel(null);return}if(act==='per-schl-ok'){perSchluesselOk();return}
+  if(act==='per-auf'){closeDialog();perOeffnen(b.dataset.id);return}if(act==='per-schl'){bilFuer(function(){stay()});return}if(act==='per-schl-ok'){perSchluesselOk();return}
   if(act==='per-bil'){PER.nach=PER.uid;closeDialog();S.stack=[];S.view='home';S.tab='admin';S.admDir='fin';S.admSub='bilanz';render();return}
-  if(!bilEntsperrt()){perSchluessel(function(){perZeigen()});return}
+  if(!bilEntsperrt()){bilFuer(function(){perZeigen()});return}
   if(act==='per-lohn'){perLohnDialog(b.dataset.id);return}if(act==='per-lohn-ok'){perLohnOk();return}if(act==='per-zurueck'){closeDialog();perZeigen();return}
   if(act==='per-lohn-weg'){perSichern(PER.uid,function(p){p.L=p.L.filter(function(x){return x.id!==PER.lid})});closeDialog();perZeigen();return}
   if(act==='per-dat-auf'){perDateiAuf(b.dataset.id);return}

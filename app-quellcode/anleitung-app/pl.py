@@ -274,3 +274,46 @@ L['pl_l']=L['pl_l']+' Jeśli brakuje twojego kraju, wybierz «{{Anderes Land}}»
 L['p10_p4']=L['p10_p4']+' Jeśli klient po upomnieniu zapłaci też opłatę za upomnienie i odsetki za zwłokę, aplikacja i tak rozpozna płatność.'
 import re as _re
 L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)
+# 2.39
+L['p5_li']=L['p5_li']+['**Przeprowadzka**: gdy firma się przenosi albo zmienia kraj i walutę, ustaw datę obowiązywania w {{Admin › Bilanz & Firma › Umzug}}. Wcześniejsze zlecenia są dalej liczone i drukowane jak dotąd.']
+L['p10_steps']=list(L['p10_steps'])
+L['p10_steps'][0]=L['p10_steps'][0]+' Praca i materiał są na jednej fakturze; osobne fakturowanie ustawia się w sekcji «{{Weitere Angaben}}».'
+L['p10_steps'][2]=L['p10_steps'][2]+' Zapłacona faktura już się nie zmienia: to, co dojdzie później, widnieje jako «{{Noch nicht verrechnet}}» i jednym dotknięciem trafia na drugą fakturę.'
+if L.get('p10_direkt'): L['p10_direkt']=L['p10_direkt']+' Dwa zlecenia, jedna faktura: w zleceniu [(Auftrag hierher zusammenführen)].'
+L['p5_p3']=L['p5_p3']+' Plik dla serwera aplikacja tworzy sama: [(Server-Datei erzeugen)].'
+import re as _re9
+L['date']=_re9.sub(r'(?<![0-9])28(?![0-9])','29',L['date'],count=1)
+
+# 2.40 Datum
+L['date']=_re9.sub(r'(?<![0-9])29(?![0-9])','30',L['date'],count=1)
+
+# 2.40 Inhalt
+L['p5_li']=L['p5_li'][:-1]+[L['p5_li'][-1]+' '+'Potem każdy wiersz pokazuje własną walutę; w {{Admin › Bilanz & Firma › Umsatz & Steuern}} wybierasz wzór.']
+L['p10_li']=L['p10_li'][:-1]+[L['p10_li'][-1]+' '+'Drobny materiał dostaje stałą cenę w {{Einstellungen › Preise}}.']
+
+# 2.41 Inhalt
+L['p10_p4']=L['p10_p4']+' {{Admin › Kontrolle}} pokazuje na górze, co się nie zgadza: zaległe faktury, wykonane prace bez faktury, pieniądze z banku bez faktury. Niżej są bieżące liczby i kwartały, także jako PDF. Na fakturach w dół zaokrąglana jest tylko suma.'
+
+# 2.41.1 Inhalt
+L['p11_h4']='Zasady w zespole'
+L['p11_p4']='To, co pracownicy wpisują w czasie ręcznie, obowiązuje dopiero po zatwierdzeniu przez admina; to, co odbito, obowiązuje od razu. Wydatki wpisuje się w bieżącym miesiącu. W {{Frühere Stände}} admin przywraca listę produktów z jednego z ostatnich 14 dni; gdy stan magazynowy spadnie poniżej 5 sztuk, aplikacja przypomina o zamówieniu.'
+
+# 2.42 Inhalt
+L['p10_li']=[L['p10_li'][0].replace('prace przygotowawcze, prace końcowe','{{Hauptarbeitsaufgaben}}, {{Zusätzliche Arbeiten}}')]+list(L['p10_li'][1:])
+L['p7_p']=L['p7_p']+' {{Endkunden}}, {{Lieferanten}} i {{Partner}} są osobno; każdy wpis może mieć kilka adresów e-mail.'
+L['p9_li']=list(L['p9_li'])+['**{{Branche}}**: swoją branżę wybierasz w {{Einstellungen}} › {{Das braucht die Firma}}. Wizyta serwisowa pyta wtedy o to, co potrzebne, w warsztacie np. o numer rejestracyjny i przebieg, i podaje własne szablony dla Diagnoza i {{Arbeiten}}.']
+L['p5_li']=list(L['p5_li'])+['**{{Firmen auf diesem Gerät}}**: w {{Einstellungen}} prowadzisz do 5 firm. Każda ma własną pamięć i własnych użytkowników.']
+L['bu_p3']=L['bu_p3']+' W {{Admin › Rechnungswesen}} › {{Ausgaben}} wpisujesz wydatki jednorazowe i powtarzające się. {{Auswertung}} pokazuje zysk, {{Kontrolle}} najbliższe tygodnie.'
+_r=('{{Lohn und Personalangaben}}','Płaca, dane osobowe i umowy są zaszyfrowane przy pracowniku; widzi je tylko ten, kto zna hasło kluczowe bilansu.')
+L['p12_rows']=list(L['p12_rows'])+[_r]
+
+# 2.43 Inhalt
+import zus243 as _z
+_z.wege(L)
+L['p4_merke']=_z.saetze(L['p4_merke'],2)+' Nowe kody są później dostępne w {{Admin › Codes}}; wystarczą do tego dotychczasowy klucz główny i twoje hasło.'
+L['bu_steps']=[_z.saetze(L['bu_steps'][0],1)+' Otwiera się twoim kontem admina; pracownicy nic z tego nie widzą.']+list(L['bu_steps'][1:])
+L['p12_rows']=[r for r in L['p12_rows'] if r[0]!='{{Lohn und Personalangaben}}']+[('{{Lohn und Personalangaben}}','Płaca, dane osobowe i umowy są zaszyfrowane przy pracowniku; widzi je tylko admin.'),('{{Nummern}}','W {{Admin › Firma › Nummern}} ustalasz dla każdego rodzaju, co stoi przed numerem i za nim.')]
+L['p3_h3']='{{Zuerst einrichten}}'
+L['p3_t3']='W nowej firmie część funkcji jest zablokowana, dopóki nie wpiszesz branży, danych firmy i cen. Dotknięcie prowadzi we właściwe miejsce. W {{Admin › Firma › Das braucht die Firma}} wyłączasz to, czego nie potrzebujesz; nic nie jest usuwane.'
+L['p6_h5']='{{Farben und Hintergrund}}'
+L['p6_p5']='W {{Einstellungen}} każdy wybiera: {{Hell}}, {{Dunkel}}, {{Regenbogen}} lub {{Wie Gerät}}, a do tego kolor. Własny obraz za logowaniem jest możliwy, jeśli admin na to pozwoli.'

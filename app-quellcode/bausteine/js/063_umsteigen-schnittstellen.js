@@ -289,7 +289,7 @@ function umOffenListe(d){var have={},app={},out=[];recs('altop').forEach(functio
   d.R.forEach(function(r){var nr=umWert(r,d.map,'nr'),of=umNum(umWert(r,d.map,'offen')),be=umNum(umWert(r,d.map,'betrag')),st=umWert(r,d.map,'_status');
     var o={nr:nr,kunde:umWert(r,d.map,'kunde'),kundenNr:umWert(r,d.map,'kundenNr'),datum:umIso(umWert(r,d.map,'datum')),faellig:umIso(umWert(r,d.map,'faellig')),betrag:be!=null?be:of,offen:of!=null?of:be,ref:umWert(r,d.map,'ref')};
     var it={o:o,st:'neu'},k=umKundeSuchen(o.kundenNr,o.kunde);if(k){o.kundeId=k.id;it.k=k}
-    if(!nr&&o.offen==null)it.st='leer';else if(!nr)it.st='ohneNr';else if((/bezahlt|paid|beglichen|ausgeglichen|erledigt|storniert|cancel/i.test(st)&&!/teil|partial|offen|open|unpaid|nicht|unbezahlt/i.test(st))||!(o.offen>0.004))it.st='null';
+    if(!nr&&o.offen==null)it.st='leer';else if(!nr)it.st='ohneNr';else if((/bezahlt|paid|beglichen|ausgeglichen|erledigt|storniert|cancel/i.test(st)&&!/teil|partial|offen|open|unpaid|nicht|unbezahlt/i.test(st))||!(o.offen>e4()))it.st='null';
     else if(have[nr.toLowerCase()])it.st='vorhanden';else if(app[nr.toLowerCase()])it.st='app';
     out.push(it)});return out}
 function umEroeffListe(d){var K={},out=[];try{K=bilKMap()}catch(e){}
@@ -325,7 +325,7 @@ function umVorschauDaten(){var d=UM.d,a=d.art,L,z,h='',n=0,sum=[],note='';
     h='<table class="umtab"><thead><tr><th>Nr.</th><th>Kunde</th><th class="umopt">Datum</th><th>Fällig</th><th class="num">Offen</th><th></th></tr></thead><tbody>'+L.slice(0,12).map(function(it){var o=it.o;
       return '<tr class="'+(it.st==='neu'?'':'weg')+'"><td class="notr umnr">'+esc(o.nr)+'</td><td class="notr">'+esc(it.k?kShort(it.k):o.kunde)+'</td><td class="umopt">'+esc(fmtDate(o.datum))+'</td><td>'+esc(fmtDate(o.faellig))+'</td><td class="num">'+(o.offen!=null?chf(o.offen):'–')+'</td><td>'+umPill(it.st)+'</td></tr>'}).join('')+'</tbody></table>'}
   else if(a==='eroeff'){L=umEroeffListe(d);z=umZaehl(L);n=z.ok||0;var A=0,P=0;L.forEach(function(it){if(it.st!=='ok')return;var c=Math.abs(it.o.v);if(it.ko.typ==='akt')A=r2(A+(it.ko.m?-c:c));else P=r2(P+(it.ko.m?-c:c))});
-    sum=[['ok',n+' Konten'],['', 'Aktiven '+chf(A)+' · Passiven '+chf(P)],Math.abs(A-P)>=0.005?['warn','Differenz '+chf(Math.abs(A-P))]:['ok','ausgeglichen'],z.unbekannt?['warn',z.unbekannt+' Konto unbekannt']:null,z.erfolg?['',z.erfolg+' Erfolgskonten weggelassen']:null];
+    sum=[['ok',n+' Konten'],['', 'Aktiven '+chf(A)+' · Passiven '+chf(P)],Math.abs(A-P)>=e5()?['warn','Differenz '+chf(Math.abs(A-P))]:['ok','ausgeglichen'],z.unbekannt?['warn',z.unbekannt+' Konto unbekannt']:null,z.erfolg?['',z.erfolg+' Erfolgskonten weggelassen']:null];
     note='Die Beträge kommen positiv in das Formular «Eröffnungsbilanz» der Bilanz. Dort prüfen und speichern. Unbekannte Konten zuerst im Kontenplan anlegen.';
     h='<table class="umtab"><thead><tr><th>Konto</th><th>Bezeichnung</th><th class="num">Betrag</th><th></th></tr></thead><tbody>'+L.slice(0,14).map(function(it){var o=it.o;
       return '<tr class="'+(it.st==='ok'?'':'weg')+'"><td class="notr">'+esc(o.k)+'</td><td>'+esc(it.ko?it.ko.name:o.name)+'</td><td class="num">'+chf(Math.abs(o.v||0))+'</td><td>'+umPill(it.st)+'</td></tr>'}).join('')+'</tbody></table>'}
@@ -375,7 +375,7 @@ async function umGo(){var d=UM.d,v=UM.v||umVorschauDaten();if(!d||!isAdmin())ret
   }catch(e){console.error(e);toast('Die Übernahme ist fehlgeschlagen: '+((e&&e.message)||e));if(b)b.disabled=false}}
 function umFertig(t){UM.d=null;UM.v=null;closeDialog();UM.msg={ok:t,zu:'Rückgängig unter «Letzte Übernahmen».'};stay()}
 function umEroeffOeffnen(){var E=UM.eroeff;if(!E)return;
-  if(typeof BILK!=='undefined'&&!BILK.k1){toast('Die Bilanz ist gesperrt. Bitte zuerst das Schlüsselwort eingeben, danach erscheint die Eröffnungsbilanz aus der Datei zum Prüfen.');umAdminSeite('bilanz','fin');return}
+  if(typeof BILK!=='undefined'&&!BILK.k1){toast('Zuerst die Bilanz öffnen. Danach erscheint die Eröffnungsbilanz aus der Datei zum Prüfen.');umAdminSeite('bilanz','fin');return}
   if(!BIL.gj)BIL.gj=bilGjOf(todayISO());var rows=E.rows.slice();for(var i=0;i<2;i++)rows.push({k:'',v:''});
   if(S.tab!=='admin'||S.admSub!=='bilanz')umAdminSeite('bilanz','fin');setTimeout(function(){bilEroeffDialog({rows:rows})},120)}
 /* Bilanz: Hinweis, solange eine Eröffnung aus einer Datei bereitliegt */
@@ -404,13 +404,13 @@ function umUndoHTML(){var L=umUndoListe().slice().reverse();if(!L.length)return 
 function umAltBezahlt(r){return r2((r.zahlungen||[]).reduce(function(s,z){return s+(+z.betrag||0)},0))}
 function umAltOffen(r){return r2((+r.offen||0)-umAltBezahlt(r))}
 function umAltopHTML(){var L=recs('altop').sort(function(a,b){return String(a.faellig||a.datum||'')<String(b.faellig||b.datum||'')?-1:1});if(!L.length)return '';
-  var offen=L.filter(function(r){return umAltOffen(r)>0.004}),sum=r2(offen.reduce(function(s,r){return s+umAltOffen(r)},0)),heute=umHeute(),ueber=offen.filter(function(r){return r.faellig&&r.faellig<heute}).length;
+  var offen=L.filter(function(r){return umAltOffen(r)>e4()}),sum=r2(offen.reduce(function(s,r){return s+umAltOffen(r)},0)),heute=umHeute(),ueber=offen.filter(function(r){return r.faellig&&r.faellig<heute}).length;
   var zeig=UM.alleOp?L:offen;
   return '<div class="card" id="umAltop"><h2>Offene Rechnungen aus dem alten Programm <span class="cnt">'+offen.length+'</span></h2>'+
     '<p class="hint" style="margin:0 0 2px"><span>Noch offen: '+sbCur()+' '+chf(sum)+'</span>'+(ueber?' · <span>'+ueber+' überfällig</span>':'')+'</p><p class="hint" style="margin:0 0 8px">Zahlungen aus Bankdateien werden automatisch zugeordnet.</p>'+
-    (zeig.length?'<div class="tblwrap"><table class="umtab"><thead><tr><th>Nr.</th><th>Kunde</th><th>Fällig</th><th class="num">Offen</th><th></th></tr></thead><tbody>'+zeig.slice(0,300).map(function(r){var o=umAltOffen(r),k=r.kundeId?rec(r.kundeId):null,ue=o>0.004&&r.faellig&&r.faellig<heute;
-      return '<tr class="'+(o>0.004?'':'weg')+'"><td class="notr">'+esc(r.nr)+'</td><td class="notr">'+(k?'<button type="button" class="linkbtn inline" data-act="open-k" data-id="'+esc(k.id)+'">'+esc(kShort(k))+'</button>':esc(r.kunde||''))+'</td><td>'+esc(fmtDate(r.faellig||r.datum))+(ue?' <span class="pill red">überfällig</span>':'')+'</td><td class="num">'+chf(o)+'</td>'+
-        '<td>'+(o>0.004?'<button type="button" class="btn sm" data-act="um-op-bez" data-id="'+esc(r.id)+'">Bezahlt</button>':'<span class="pill ok">bezahlt'+(r.bezahltAm?' '+esc(fmtDate(r.bezahltAm)):'')+'</span>')+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="emptyline">Alle bezahlt.</div>')+
+    (zeig.length?'<div class="tblwrap"><table class="umtab"><thead><tr><th>Nr.</th><th>Kunde</th><th>Fällig</th><th class="num">Offen</th><th></th></tr></thead><tbody>'+zeig.slice(0,300).map(function(r){var o=umAltOffen(r),k=r.kundeId?rec(r.kundeId):null,ue=o>e4()&&r.faellig&&r.faellig<heute;
+      return '<tr class="'+(o>e4()?'':'weg')+'"><td class="notr">'+esc(r.nr)+'</td><td class="notr">'+(k?'<button type="button" class="linkbtn inline" data-act="open-k" data-id="'+esc(k.id)+'">'+esc(kShort(k))+'</button>':esc(r.kunde||''))+'</td><td>'+esc(fmtDate(r.faellig||r.datum))+(ue?' <span class="pill red">überfällig</span>':'')+'</td><td class="num">'+chf(o)+'</td>'+
+        '<td>'+(o>e4()?'<button type="button" class="btn sm" data-act="um-op-bez" data-id="'+esc(r.id)+'">Bezahlt</button>':'<span class="pill ok">bezahlt'+(r.bezahltAm?' '+esc(fmtDate(r.bezahltAm)):'')+'</span>')+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="emptyline">Alle bezahlt.</div>')+
     '<div class="actions"><button type="button" class="btn" data-act="um-op-alle">'+(UM.alleOp?'Nur offene zeigen':'Auch bezahlte zeigen')+'</button><button type="button" class="btn" data-act="um-x" data-v="altop">'+(I.download||'')+'Liste als CSV</button></div></div>'}
 function umOpBezahlt(id){var r=rec(id);if(!r)return;var o=umAltOffen(r);
   openDialog('<h2>Als bezahlt markieren</h2><p><span>Rechnung</span> <b class="notr">'+esc(r.nr)+'</b> · <span class="notr">'+esc(r.kunde||'')+'</span></p><div class="grid"><label class="fld"><span class="lab">Bezahlt am</span><input type="date" id="umOpDt" value="'+esc(umHeute())+'"></label>'+
@@ -418,13 +418,13 @@ function umOpBezahlt(id){var r=rec(id);if(!r)return;var o=umAltOffen(r);
     '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="um-op-bez-ok" data-id="'+esc(id)+'">Speichern</button></div>',{center:true})}
 function umOpBezahltOk(id){var r=rec(id);if(!r)return;var dt=(document.getElementById('umOpDt')||{}).value||umHeute(),b=umNum((document.getElementById('umOpB')||{}).value);
   if(!(b>0)){toast('Bitte einen Betrag eingeben.');return}
-  r.zahlungen=(r.zahlungen||[]).concat([{id:'hand-'+newId(),dt:dt,betrag:r2(b),ref:'',quelle:'von Hand',at:Date.now(),by:userName()}]);if(umAltOffen(r)<=0.004)r.bezahltAm=dt;touch(r,{now:true});
-  audit('Alte offene Rechnung '+r.nr+': Zahlung '+sbCur()+' '+chf(b)+' von Hand erfasst');closeDialog();stay();toast(umAltOffen(r)<=0.004?'Als bezahlt markiert':'Teilzahlung erfasst')}
+  r.zahlungen=(r.zahlungen||[]).concat([{id:'hand-'+newId(),dt:dt,betrag:r2(b),ref:'',quelle:'von Hand',at:Date.now(),by:userName()}]);if(umAltOffen(r)<=e4())r.bezahltAm=dt;touch(r,{now:true});
+  audit('Alte offene Rechnung '+r.nr+': Zahlung '+sbCur()+' '+chf(b)+' von Hand erfasst');closeDialog();stay();toast(umAltOffen(r)<=e4()?'Als bezahlt markiert':'Teilzahlung erfasst')}
 
 /* Zahlungsabgleich: alte offene Rechnungen als weitere Kandidaten */
 var zahlRechnungenV217=zahlRechnungen;
 zahlRechnungen=function(){var out=zahlRechnungenV217.apply(this,arguments);
-  try{recs('altop').forEach(function(r){var off=umAltOffen(r);if(!(off>0.004)||!r.nr)return;
+  try{recs('altop').forEach(function(r){var off=umAltOffen(r);if(!(off>e4())||!r.nr)return;
     out.push({id:'altop:'+r.id,altop:r.id,a:null,nr:r.nr,ref:r.ref?zahlNormRef(r.ref):'',rx:zahlNrRegex(r.nr),offen:off,bezahlt:false,zahlIds:(r.zahlungen||[]).map(function(z){return z.id})})})}catch(e){console.warn(e)}
   return out};
 var zahlAnwendenV217=zahlAnwenden;
@@ -433,7 +433,7 @@ zahlAnwenden=function(res){var alt=[],rest=[];(res||[]).forEach(function(r){if(r
   var n=0,summe=0,items=[];
   alt.forEach(function(r){if(r.status!=='passt')return;var a=rec(r.x.altop);if(!a)return;if((a.zahlungen||[]).some(function(z){return z.id===r.e.id}))return;
     a.zahlungen=(a.zahlungen||[]).concat([{id:r.e.id,dt:r.e.dt,betrag:r.e.betrag,ref:r.e.ref||'',quelle:r.e.typ||'Bankdatei',at:Date.now()}]);
-    if(umAltOffen(a)<=0.004)a.bezahltAm=r.e.dt;touch(a,{now:true});n++;summe=r2(summe+r.e.betrag);items.push({id:a.id,zid:r.e.id})});
+    if(umAltOffen(a)<=e4())a.bezahltAm=r.e.dt;touch(a,{now:true});n++;summe=r2(summe+r.e.betrag);items.push({id:a.id,zid:r.e.id})});
   if(n){audit('Zahlungsabgleich: '+n+' alte offene Rechnung(en) bezahlt, '+sbCur()+' '+chf(summe));umUndoAdd({typ:'altzahl',items:items,n:n,datei:(typeof ZAHL!=='undefined'&&ZAHL&&ZAHL.datei)||''})}
   return {n:(out.n||0)+n,summe:r2((out.summe||0)+summe)}};
 
@@ -460,17 +460,17 @@ async function umExport(v){if(!isAdmin()){toast('Nur für den Admin');return}var
     ok=await saveFile((de?'Kunden_':'Customers_')+umDatum()+'.vcf',new TextEncoder().encode(out),'text/vcard')}
   else if(v==='shopify'||v==='woo'||v==='kasse'){var K=katalog().filter(function(it){return it&&it.name});n=K.length;var rr;
     if(v==='shopify'){rr=[['Title','URL handle','Description','Vendor','Type','Tags','Published on online store','Status','SKU','Price','Charge tax','Requires shipping']];var used={};
-      K.forEach(function(it){var h=umSlug(it.name+(it.artnr?' '+it.artnr:''));while(used[h])h+='-2';used[h]=1;rr.push([it.name,h,'',firmaName()||'',it.kat||'','','false','draft',it.artnr||'',it.preis!=null?(+it.preis).toFixed(2):'','true','true'])});
+      K.forEach(function(it){var h=umSlug(it.name+(it.artnr?' '+it.artnr:''));while(used[h])h+='-2';used[h]=1;rr.push([it.name,h,'',firmaName()||'',it.kat||'','','false','draft',it.artnr||'',it.preis!=null?gFest(it.preis):'','true','true'])});
       ok=await saveFile('Shopify_Artikel_'+umDatum()+'.csv',new TextEncoder().encode(umCsv(rr,',',false)),'text/csv')}
     else if(v==='woo'){rr=[['Type','SKU','Name','Published','Visibility in catalog','Tax status','In stock?','Regular price','Categories']];
-      K.forEach(function(it){rr.push(['simple',it.artnr||'',it.name,'-1','visible','taxable','1',it.preis!=null?(+it.preis).toFixed(2):'',it.kat||''])});
+      K.forEach(function(it){rr.push(['simple',it.artnr||'',it.name,'-1','visible','taxable','1',it.preis!=null?gFest(it.preis):'',it.kat||''])});
       ok=await saveFile('WooCommerce_Artikel_'+umDatum()+'.csv',new TextEncoder().encode(umCsv(rr,',',false)),'text/csv')}
     else{var mw='';try{mw=String(settings().mwst||'')}catch(e){}rr=[de?['Bezeichnung','Art.-Nr.','Preis','Kategorie','MWST %']:['Name','SKU','Price','Category','VAT %']];
-      K.forEach(function(it){rr.push([it.name,it.artnr||'',it.preis!=null?(+it.preis).toFixed(2):'',it.kat||'',mw])});
+      K.forEach(function(it){rr.push([it.name,it.artnr||'',it.preis!=null?gFest(it.preis):'',it.kat||'',mw])});
       ok=await saveFile((de?'Kasse_Artikel_':'POS_items_')+umDatum()+'.csv',new TextEncoder().encode(umCsv(rr,';',true)),'text/csv')}}
   else if(v==='ics'){var t=umIcsExport();n=t.n;ok=await saveFile((de?'Termine_':'Appointments_')+umDatum()+'.ics',new TextEncoder().encode(t.txt),'text/calendar')}
   else if(v==='altop'){var A=recs('altop');n=A.length;var ra=[de?['Rechnungs-Nr.','Kunde','Kunden-Nr.','Datum','Fällig','Betrag','Offen','Bezahlt am','Referenz']:['Invoice no.','Customer','Customer no.','Date','Due','Amount','Open','Paid on','Reference']];
-    A.forEach(function(r){ra.push([r.nr,r.kunde||'',r.kundenNr||'',fmtDate(r.datum),fmtDate(r.faellig),r.betrag!=null?(+r.betrag).toFixed(2):'',umAltOffen(r).toFixed(2),fmtDate(r.bezahltAm||''),r.ref||''])});
+    A.forEach(function(r){ra.push([r.nr,r.kunde||'',r.kundenNr||'',fmtDate(r.datum),fmtDate(r.faellig),r.betrag!=null?gFest(r.betrag):'',gFest(umAltOffen(r)),fmtDate(r.bezahltAm||''),r.ref||''])});
     ok=await saveFile((de?'Offene_Rechnungen_alt_':'Open_invoices_old_')+umDatum()+'.csv',new TextEncoder().encode(umCsv(ra,';',true)),'text/csv')}
   else if(v.indexOf('vorlage-')===0){var VL=umVorlage(v.slice(8),de);ok=await saveFile(VL.name,new TextEncoder().encode(umCsv(VL.rows,';',true)),'text/csv')}
   if(ok&&v.indexOf('vorlage-')<0)audit('Umsteigen: Export '+v+' ('+n+')')}
@@ -521,10 +521,10 @@ function umExportHTML(){var nk=recs('kunde').length,na=katalog().length;
   return '<div class="card"><h2>Daten hinausgeben</h2><p class="hint" style="margin:0 0 8px">Für Webshop, Kasse, Kalender und Adressbuch. Die Dateien landen im Ablageordner.</p><div class="umexp">'+
     b('kcsv','Kunden als Tabelle (CSV)',nk+' Kunden · für Excel und andere Programme')+b('vcf','Kunden als Adressbuch (vCard)','für Handy, Outlook, Apple, Thunderbird')+
     b('shopify','Artikel für Shopify (CSV)',na+' Artikel · kommen als Entwurf in den Shop')+b('woo','Artikel für WooCommerce (CSV)','kommen als Entwurf in den Shop')+
-    b('kasse','Artikel für die Kasse (CSV)','Bezeichnung, Art.-Nr., Preis, Kategorie, MWST')+b('ics','Termine als Kalenderdatei (.ics)','Servicegänge und Kalendereinträge, ab vor 30 Tagen')+
+    b('kasse','Artikel für die Kasse (CSV)','Bezeichnung, Art.-Nr., Preis, Kategorie, MWST')+b('ics','Termine als Kalenderdatei (.ics)',hatSg()?'Servicegänge und Kalendereinträge, ab vor 30 Tagen':'Kalendereinträge, ab vor 30 Tagen')+
     '</div><p class="hint" style="margin:8px 0 0">E-Rechnungen (UBL) gibt es unter Rechnungen & Zahlungen › Schnittstellen.</p></div>'}
 function umAutarkHTML(){return '<div class="card"><h2>Unabhängig arbeiten</h2><p class="hint" style="margin:0">Die App läuft auf Android, Windows, Mac und im Browser. Die Daten bleiben verschlüsselt auf euren Geräten; abgeglichen wird direkt von Gerät zu Gerät oder über den eigenen Webspace (sync.php). Kein Abo, keine fremde Cloud, keine Werbung.</p></div>'}
-function umSeiteHTML(){var h='<div class="admsub"><button type="button" class="btn admback" data-act="adm-back">'+I.back+'Admin</button><div class="admcrumb"><h2>Umsteigen & Schnittstellen</h2></div></div><div class="umwrap">'+umFirmaBannerHTML();
+function umSeiteHTML(){var h='<div class="admsub"><button type="button" class="btn admback" data-act="adm-back">'+I.back+(S.admDir?ADM_DIRS[S.admDir].t:'Admin')+'</button><div class="admcrumb"><h2>Umsteigen</h2></div></div><div class="umwrap">'+umFirmaBannerHTML();
   h+='<div class="card umhero"><h2>Von anderen Programmen umsteigen</h2><p class="hint" style="margin:0">Kunden, Artikel, Termine, offene Rechnungen und die Eröffnungsbilanz aus Excel, Outlook, bexio, Abacus, Sage, Winbiz, Shopify, WooCommerce oder der Kasse übernehmen. Als Datei, ohne Cloud und ohne Abo. Danach läuft alles hier: Aufträge, Termine, Rechnungen und Zahlungen.</p>'+
     umFlussSVG()+umDropHTML()+umMeldungHTML()+'<p class="hint" style="margin:8px 0 0">Zuerst kommt eine Vorschau. Übernommen wird erst, wenn du bestätigst; danach lässt sich alles rückgängig machen.</p></div>';
   h+=umZahlBoxHTML()+umAltopHTML()+umArtenHTML()+umExportHTML()+umUndoHTML()+umAutarkHTML();
@@ -533,11 +533,11 @@ function umSeiteHTML(){var h='<div class="admsub"><button type="button" class="b
 /* ---------- Admin: Kachel ganz vorne, eigene Seite ---------- */
 if(typeof ADM_TOP!=='undefined'&&ADM_TOP.indexOf('umstieg')<0)ADM_TOP.unshift('umstieg');
 if(typeof admTilesHTML==='function'){var admTilesHTMLV217=admTilesHTML;admTilesHTML=function(head,T){
-  try{if(isAdmin()&&Array.isArray(T)&&!T.some(function(x){return x.id==='umstieg'})){var na=recs('altop').filter(function(r){return umAltOffen(r)>0.004&&r.faellig&&r.faellig<umHeute()}).length;
-      T=[{id:'umstieg',t:'Umsteigen & Schnittstellen',ic:'umstieg',s:'Daten aus anderen Programmen übernehmen, für Shop, Kasse und Kalender hinausgeben',html:'',n:na||0}].concat(T)}}catch(e){}
-  if(S.admSub==='umstieg'){S.admDir=null;return head+umSeiteHTML()}
+  try{if(isAdmin()&&Array.isArray(T)&&!T.some(function(x){return x.id==='umstieg'})){var na=recs('altop').filter(function(r){return umAltOffen(r)>e4()&&r.faellig&&r.faellig<umHeute()}).length;
+      T=[{id:'umstieg',t:'Umsteigen',ic:'umstieg',s:'Daten aus einem anderen Programm übernehmen',html:'',n:na||0}].concat(T)}}catch(e){}
+  if(S.admSub==='umstieg'){S.admDir=neueFirma()?null:'dat';return head+umSeiteHTML()}
   var h=admTilesHTMLV217.call(this,head,T);
-  try{h=h.replace(/<button type="button" class="admtile" data-act="adm-tile" data-t="umstieg">([\s\S]*?)<\/button>/,function(m,inner){return '<button type="button" class="admtile umtile" data-act="adm-tile" data-t="umstieg">'+inner+umMiniSVG()+'</button>'})}catch(e){}
+  if(neueFirma())try{h=h.replace(/<button type="button" class="admtile" data-act="adm-tile" data-t="umstieg">([\s\S]*?)<\/button>/,function(m,inner){return '<button type="button" class="admtile umtile" data-act="adm-tile" data-t="umstieg">'+inner+umMiniSVG()+'</button>'})}catch(e){}
   return h}}
 
 /* ---------- Firmenangaben: Hinweis, Link, Rückfrage vor Kundendokumenten ---------- */
@@ -546,17 +546,17 @@ function firmaFehlt(){var s={};try{s=settings()}catch(e){return ''}var f=String(
   if(/musterstrasse/i.test(String(s.adresse||''))||(String(s.kStrasse||'')==='Musterstrasse'&&String(s.kPlz||'')==='8000'))return 'adresse';
   return ''}
 function umFirmaBannerHTML(){var w=firmaFehlt();if(!w)return '';var adm=isAdmin();
-  return '<div class="note warn umfirma" role="alert"><span><b>'+(w==='firma'?'Firmenname fehlt.':'Firmenadresse fehlt.')+'</b> Ohne Firmenname und Adresse tragen Rechnungen, Offerten und Rapporte keinen korrekten Absender'+(adm?'.':'; der Admin trägt sie unter Admin › Bilanz & Firma › Firma ein.')+'</span>'+
+  return '<div class="note warn umfirma" role="alert"><span><b>'+(w==='firma'?'Firmenname fehlt.':'Firmenadresse fehlt.')+'</b> <span>Ohne Firmenname und Adresse tragen Rechnungen, Offerten und Rapporte keinen korrekten Absender.</span>'+(adm?'':' <span>Der Admin trägt die Angaben unter Admin › Firma › Firmenangaben ein.</span>')+'</span>'+
     (adm?'<button type="button" class="btn sm primary" data-act="um-firma">Firma eintragen</button>':'')+'</div>'}
 if(typeof ADM_NOTIF!=='undefined'){ADM_NOTIF.push(function(){var w=isAdmin()?firmaFehlt():'';return w?[{lvl:'rot',t:w==='firma'?'Firmenname fehlt: Dokumente haben sonst keinen korrekten Absender':'Firmenadresse fehlt: Dokumente haben sonst keinen korrekten Absender',act:'um-firma',btn:'Firma eintragen'}]:[]});
-  ADM_NOTIF.push(function(){if(!isAdmin())return [];var L=recs('altop').filter(function(r){return umAltOffen(r)>0.004&&r.faellig&&r.faellig<umHeute()});
+  ADM_NOTIF.push(function(){if(!isAdmin())return [];var L=recs('altop').filter(function(r){return umAltOffen(r)>e4()&&r.faellig&&r.faellig<umHeute()});
     return L.length?[{lvl:'info',t:L.length+' überfällige Rechnungen aus dem alten Programm',act:'um-open',btn:'Ansehen'}]:[]})}
 /* Ohne Firmenname: kein «David’s APP» als Absender auf Kundendokumenten */
 firmaName=function(){try{var s=settings(),f=s&&String(s.firma||'').trim();if(f)return f}catch(e){}return ''};
 var UM_KUNDENDOK={kv:1,eu:1,rechnung:1,teilrechnung:1,gutschrift:1,vz:1,gez:1,mahnung:1,servicerapport:1,infoblatt:1,zwischenbericht:1};
 function umFirmaFrage(weiter){var adm=isAdmin(),w=firmaFehlt();
   openDialog('<h2>Firmenangaben fehlen</h2><p>'+(w==='firma'?'Der Firmenname ist noch nicht eingetragen.':'Die Firmenadresse ist noch die Musteradresse.')+' Das Dokument hätte keinen korrekten Absender.</p>'+
-    (adm?'':'<p class="hint">Der Admin trägt die Angaben unter Admin › Bilanz & Firma › Firma ein.</p>')+
+    (adm?'':'<p class="hint">Der Admin trägt die Angaben unter Admin › Firma › Firmenangaben ein.</p>')+
     '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button>'+(adm?'<button class="btn" data-act="um-firma">Firma eintragen</button>':'')+'<button class="btn primary" id="umFirmaTrotz">Trotzdem erstellen</button></div>',{center:true});
   var b=document.getElementById('umFirmaTrotz');if(b)b.addEventListener('click',function(){UM.firmaOk=true;closeDialog();weiter()})}
 if(typeof docCreate==='function'){var docCreateV217=docCreate;docCreate=function(a,typ,e,download,opt){var self=this,args=arguments;
@@ -571,7 +571,7 @@ function umHeuteHTML(){if(!isAdmin()||lsGet(UM_HEUTE_K))return '';if(recs('kunde
     umFlussSVG()+'<div class="actions"><button type="button" class="btn primary" data-act="um-open">'+I.umstieg+'Daten übernehmen</button><button type="button" class="btn ghost" data-act="um-heute-weg">Nicht mehr zeigen</button></div></div>'}
 if(typeof dashHTML==='function'){var dashHTMLV217=dashHTML;dashHTML=function(){var h=dashHTMLV217.apply(this,arguments);try{h=(isAdmin()?umFirmaBannerHTML():'')+umHeuteHTML()+h}catch(e){}return h}}
 /* Erster Start: Hinweis beim Gründen eines Teams */
-if(typeof oeffNeuTeamHTML==='function'){var oeffNeuTeamHTMLV217=oeffNeuTeamHTML;oeffNeuTeamHTML=function(){return oeffNeuTeamHTMLV217.apply(this,arguments)+'<p class="hint" style="margin:6px 0 0">Kommst du von einem anderen Programm? Kunden, Artikel, Termine und offene Rechnungen lassen sich danach unter Admin › Umsteigen & Schnittstellen übernehmen.</p>'}}
+if(typeof oeffNeuTeamHTML==='function'){var oeffNeuTeamHTMLV217=oeffNeuTeamHTML;oeffNeuTeamHTML=function(){return oeffNeuTeamHTMLV217.apply(this,arguments)+'<p class="hint" style="margin:6px 0 0">Kommst du von einem anderen Programm? Kunden, Artikel, Termine und offene Rechnungen lassen sich danach unter Admin › Umsteigen übernehmen.</p>'}}
 
 /* ---------- Klicks, Auswahl, Ziehen und Ablegen ---------- */
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act^="um-"]');if(!b||b.disabled)return;var act=b.getAttribute('data-act');

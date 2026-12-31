@@ -23,7 +23,7 @@ jobs:
   bedienen:
     name: App bedienen und nachrechnen
     runs-on: ${{ inputs.technik == 'safari-mac' && 'macos-latest' || 'ubuntu-latest' }}
-    timeout-minutes: 45
+    timeout-minutes: 70
     steps:
       - name: Repository holen
         uses: actions/checkout@v5

@@ -1,6 +1,6 @@
-DAVID’S APP 2.42.1 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.43.0 – AUSFÜHRLICHE ANLEITUNG
 ========================================
-Stand: 30. Dezember 2026
+Stand: 31. Dezember 2026
 
 Inhalt
   1.  Was ist David’s APP? Für wen ist sie?
@@ -220,7 +220,7 @@ Mac (Vorschau)
 
 
 Update in der App (ohne Neuinstallation):
-  Einstellungen › App-Version › «Neue Version installieren» nimmt
+  Admin › Update › «Neue Version installieren» nimmt
   die neue App-Datei (HTML) oder direkt die Davids-APP-….apk an. Aus der
   APK holt die App die signierte App-Datei heraus und prüft sie wie
   die HTML-Datei. So wird der App-Inhalt aktualisiert, nicht die
@@ -259,6 +259,16 @@ wird Admin, auch wer allein arbeitet.
      «Noch einrichten» (ab 2.31): antippen und erledigen, oder mit
      × weglegen.
 
+Zuerst einrichten (ab 2.43)
+  In einer neuen Firma sind Funktionen gesperrt, bis steht, was sie
+  brauchen: der Servicegang und die Texte, bis die Branche gewählt
+  ist; Rechnung, Kostenvoranschlag und Verkauf, bis Firmenangaben,
+  MWST und Preise eingetragen sind. Antippen führt an die richtige
+  Stelle, danach geht es dort weiter, wo du warst. Mitarbeitende
+  sehen «Der Admin legt das zuerst fest».
+  Zum Ausprobieren gibt es Beispieldaten: Admin › Daten & Archiv ›
+  Beispieldaten; mit einem Tipp sind sie wieder weg.
+
 Zu einem bestehenden Team kommst du stattdessen über
 «Aus Backup wiederherstellen», «QR-Code vom Admin-Gerät» oder
 «Neuer Mitarbeiter».
@@ -288,7 +298,8 @@ So geht’s:
      ändern».
 
 Die Codes erscheinen nur dieses eine Mal. Neue Codes gibt es unter
-Admin › Codes (dafür braucht es die bisherigen).
+Admin › Codes. Dafür genügen seit 2.43 der bisherige
+Generalschlüssel und das Admin-Passwort.
 Zettel sicher aufbewahren (Tresor). Nie fotografieren, nie per
 Mail oder Chat senden.
 
@@ -307,7 +318,16 @@ legen.
 
 9. FIRMA, PREISE UND LOGO EINRICHTEN
 ------------------------------------
-  • Firma: Admin › Bilanz & Firma › Firma › «Bearbeiten»
+Alles, was die Firma betrifft, liegt seit 2.43 an einem Ort: Admin ›
+Firma.
+  • Das braucht die Firma: ein Schalter je Bereich (Werkstatt, Verkauf
+    im Laden, Spesen, Newsletter …). Was aus ist, kommt nirgends mehr
+    vor; gelöscht wird nichts.
+  • Branche und Texte: die Branche wählen (64 Berufe, mehrere
+    möglich). Befunde, Arbeiten und die Arbeiten zum Antippen gehören
+    zu genau einer Branche und lassen sich hier umschreiben. Es gibt
+    keine Voreinstellung mehr.
+  • Firmenangaben: Admin › Firma › Firmenangaben › «Bearbeiten»
     Firmenname, Adresse, Telefon, MWST-Satz, MWST-Nummer.
     Erscheint oben auf allen Formularen, Rechnungen und Briefen.
     Schneller (ab 2.31): «Alte Rechnung einlesen». Eine eigene
@@ -330,18 +350,24 @@ legen.
     0123456789» oder eine Mobile-Money-Nummer. Er steht so auf
     Rechnung, Zahlungseinladung und Brief. Was wie eine IBAN
     aussieht, wird weiterhin geprüft.
-  • Zeile unter dem Firmennamen (ab 2.36): Admin › Bilanz & Firma ›
-    Firma. Sie steht auf allen Dokumenten und in der
+  • Zeile unter dem Firmennamen (ab 2.36): Admin › Firma ›
+    Firmenangaben. Sie steht auf allen Dokumenten und in der
     E-Mail-Signatur. Leer lassen, wenn dort nichts stehen soll.
   • Anderes Land (ab 2.37): Fehlt das eigene Land in der Liste, am
     Ende «Anderes Land» wählen. Dann gelten keine Länderregeln;
     Steuersatz und Währung trägt die Firma selber ein, und
     Telefonnummern bleiben, wie sie getippt sind.
-  • Zahlen schreiben (ab 2.37): Admin › Sprache & Währung. Die App
+  • Zahlen schreiben (ab 2.37): Admin › Firma › Sprache & Währung. Die App
     schreibt Beträge, wie es im Land üblich ist (60,375.53 oder
     60.375,53 oder 60 375,53; Schweiz 60'375.53), in der App und
     auf neuen Dokumenten. Beim Tippen gilt das Tausenderzeichen des
     Landes: «1,500» ist in Nigeria 1500.
+  • Nummern (ab 2.43): Admin › Firma › Nummern. Für Auftrag, Rechnung,
+    Kostenvoranschlag, Bestellung, Gutschrift, Mahnung, Kunden,
+    Buchungen und alle anderen: was vor der Zahl steht, wie die Zahl
+    beginnt und was dahinter kommt, je mit Beispiel. Auch der
+    Buchstabe für den Inhalt (I für Installation usw.) steht hier.
+    Schon vergebene Nummern bleiben.
   • Online bezahlen und Kryptowährung (ab 2.26, freiwillig): gleich
     unter der IBAN. Zahlungslink, z. B. von Stripe, PayPal, SumUp
     oder Payrexx; Platzhalter {betrag}, {waehrung}, {rechnung} und
@@ -357,7 +383,8 @@ legen.
     Rapporte keinen korrekten Absender. Die App weist im Admin und
     auf der Startseite darauf hin und fragt vor dem Erstellen
     eines Kundendokuments nach.
-  • Logo und Erscheinungsbild (ab 2.19): Admin › Grafische Elemente.
+  • Logo und Erscheinungsbild (ab 2.19): Admin › Firma › Grafische
+    Elemente.
     – Zuoberst «Was auf den Dokumenten steht»: der Firmenname (Text
       aus Admin › Firma) und alle hochgeladenen Bilder, jedes einzeln
       oder alle auf einmal löschbar (gilt mit «Speichern»).
@@ -377,12 +404,18 @@ legen.
     Gültig wird alles erst mit «Speichern» (mit der Unterschrift
     des Admins). Ohne gespeicherte Einstellungen bleibt alles wie
     bisher: das Logo steht oben rechts.
+  • Startbild (ab 2.43): Hinter der Anmeldung steht eine Mauer mit
+    einem Graffiti, das sich selbst aufsprüht, in der Sprache des
+    Geräts. Bewegt, still oder aus: Admin › Firma › Grafische
+    Elemente › «Startbild». Es gilt für die ganze Firma. Dort steht
+    auch, ob Mitarbeitende ein eigenes Bild wählen dürfen.
   • Preise: Admin › Rechnungswesen › Preise
     Stundenansätze, Anfahrt je Ort, Pauschalen.
     Neue Preise gelten nur für Neues; fertige Rechnungen bleiben.
 
 Daten aus dem bisherigen Programm übernehmen (ab 2.17)
-  Admin › Umsteigen & Schnittstellen (ganz vorne im Admin).
+  Admin › Daten & Archiv › Umsteigen. Solange die Firma leer ist,
+  steht «Umsteigen» ganz vorne im Admin.
   1. «Datei wählen» oder die Datei ins Feld ziehen: Excel (.xlsx),
      CSV, vCard (.vcf), Kalender (.ics), Bankdatei (camt),
      E-Rechnung (XML) oder Kassenexport (ZIP).
@@ -400,21 +433,27 @@ Daten aus dem bisherigen Programm übernehmen (ab 2.17)
   zugeordnet; sie zählen nicht zu Umsatz und MWST der App.
   Die Eröffnungsbilanz kommt ins Formular «Eröffnungsbilanz» der
   Bilanz und wird dort geprüft und gespeichert.
-  «Daten hinausgeben»: Kunden als CSV oder vCard, Artikel für
-  Shopify, WooCommerce und die Kasse, Termine als Kalenderdatei.
   Für eigene Listen gibt es zu jeder Art eine Vorlage (CSV).
+  Daten hinausgeben: Admin › Shop & Schnittstellen. Dort gibt es
+  Kunden als Adressbuch oder Tabelle, Artikel für Shopify,
+  WooCommerce und die Kasse, Termine als Kalenderdatei und die
+  Buchungen für den Treuhänder.
 
 
 10. MITARBEITENDE UND WEITERE GERÄTE
 ------------------------------------
 Neue Person:
-  1. Auf dem Admin-Gerät: Admin › Abgleich & Geräte ›
-     «Neuer Mitarbeiter einrichten». Die App erstellt eine
-     Einladung (Datei Einladung_….txt oder QR-Code).
-  2. Auf dem neuen Gerät: Anmeldeseite › «Neuer Mitarbeiter» ›
-     Einladung laden oder fotografieren.
+  1. Auf dem Admin-Gerät: Admin › Mitarbeiter › Mitarbeiter anlegen ›
+     «QR-Code zeigen».
+  2. Auf dem neuen Gerät: Anmeldeseite › «QR-Code vom Admin-Gerät»
+     fotografieren, danach «Neuer Mitarbeiter» und den
+     Generalschlüssel eingeben. Das muss der Admin dort einmal
+     freischalten («Aufnahme mit Generalschlüssel»).
   3. Die Person wählt ihr Passwort selbst.
-  4. Rolle und Rechte legt der Admin unter Admin › Mitarbeiter fest.
+  4. Rolle und Rechte legt der Admin unter Admin › Mitarbeiter ›
+     Benutzer fest.
+Weitere Geräte derselben Person, Hauptgerät und Server: Admin ›
+Abgleich & Geräte (Kapitel 15).
 
 
 11. BEDIENUNG: ANMELDEN, SPERREN, STARTSEITE
@@ -430,7 +469,7 @@ Sperren
   Minuten selbst.
 
 Schnell entsperren (ab 2.31)
-  Einstellungen › Schnell entsperren.
+  Einstellungen › Automatisch sperren.
   • Android: Fingerabdruck, Gesicht oder die Bildschirmsperre des
     Handys. Gilt auch nach einem Neustart der App. Wer dein Handy
     entsperren kann, kommt dann auch in die App.
@@ -445,6 +484,16 @@ Schnell entsperren (ab 2.31)
 Speichern
   Es gibt keinen Speichern-Knopf. Jede Eingabe wird sofort
   gespeichert, auch ohne Internet.
+
+Farben und Hintergrund (ab 2.43)
+  Einstellungen › Farben und Hintergrund, jede Person für sich:
+  • Bildmodus: Hell, Dunkel, Regenbogen (alles bunt, immer gleich)
+    oder Wie Gerät.
+  • Farbe: acht Farbwelten.
+  • Hintergrund beim Anmelden, wenn der Admin es erlaubt: wie die
+    Firma, Graffiti, eigenes Bild oder keines. Das eigene Bild lässt
+    sich auch ganz blass hinter alle Seiten legen. Es bleibt auf
+    diesem Gerät.
 
 Aufbau am PC
   Links das Menü (Heute, Kalender, Aufträge, Kunden, Rechnungen …),
@@ -572,15 +621,17 @@ Der Servicegang (digitales Formular)
 Sprache des Geräts und Währung
   Vor dem ersten Startbildschirm wählt jedes Gerät seine Sprache
   (32 Sprachen). Sie schlägt die Währung vor, z. B. Türkçe → TRY.
-  Die Währung gilt für die ganze Firma und lässt sich unter
-  Einstellungen › Sprache und Währung oder unter Admin ›
-  Sprache & Währung (eigene Kachel, ganz oben) ändern. Der Schweizer
+  Eine andere Sprache wählt man auf der Anmeldeseite.
+  Die Währung gilt für die ganze Firma; der Admin ändert sie unter
+  Admin › Firma › Sprache & Währung. Der Schweizer
   QR-Zahlteil geht nur mit CHF oder EUR; sonst steht die IBAN auf der
   Rechnung. Bestehende Dokumente behalten ihre Währung.
   Auf 5 Rappen gerundet wird nur in Franken (ab 2.36). In allen
   anderen Währungen stimmt das Total auf die kleinste Einheit;
   Währungen ohne Kommastellen (Yen, CFA-Franc) rechnen in ganzen
-  Beträgen. Dokumente von früher bleiben, wie sie waren.
+  Beträgen. Dinar und Rial (Kuwait, Bahrain, Oman, Jordanien,
+  Tunesien, Libyen) haben ab 2.43 drei Stellen hinter dem Komma.
+  Dokumente von früher bleiben, wie sie waren.
 
 Sprache der Kundendokumente
   Dokumente und E-Mails gibt es in allen 32 Sprachen der App.
@@ -787,15 +838,17 @@ Eingang von Webseite und Shop (ab 2.18)
   Lehrlinge sehen den Eingang nicht.
 
 Der Servicegang nach Branche (ab 2.42)
-  Einstellungen › «Das braucht die Firma»: Branche wählen, 64 Berufe
-  stehen bereit, mehrere sind möglich. Die erste bestimmt, was der
+  Admin › Firma › Branche und Texte: Branche wählen, 64 Berufe stehen
+  bereit, mehrere sind möglich. Die erste bestimmt, was der
   Servicegang fragt: die Garage nach Kennzeichen, Chassisnummer und
   Kilometerstand, der Maler nach Raum, Fläche und Untergrund, die
   Heizungsfirma nach Anlage und Messwerten. Befunde und Arbeiten zum
-  Antippen passen dazu. Bei Multimedia bleibt alles wie bisher.
-  Darunter ankreuzen, was die Firma braucht (Wartungsverträge,
-  Werkstatt, Verkauf im Laden, Spesen, Newsletter …). Ausgeschaltetes
-  verschwindet aus den Menüs, gelöscht wird nichts.
+  Antippen passen dazu; gezeigt werden nur die der eigenen Branche.
+  Ohne Branche bleibt der Servicegang gesperrt (ab 2.43).
+  Braucht die Firma keine Servicegänge: Admin › Firma › Das braucht
+  die Firma, dort Service, Montage und Werkstatt ausschalten. Dann
+  heisst alles einfach «Auftrag». Ein alter Auftrag mit Servicegang
+  zeigt ihn weiterhin.
   Schritte und Felder ändert der Admin unter Aufträge & Bestellungen ›
   Servicegang einrichten.
   «Arbeitet als» beim Benutzer: Nur Techniker führen Servicegänge aus.
@@ -816,16 +869,17 @@ Verkauf im Laden
 
 Zeiterfassung
   Kommen, Pause und Feierabend auf «Heute» stempeln oder unter
-  Zeiterfassung von Hand eintragen. Die Arbeitstage wählt der Admin
-  unter Admin › Mitarbeiter › Arbeitszeit, für die Firma und für jede
-  Person (Montag bis Sonntag, ab 2.28.1). Das Soll zählt ab dem
-  ersten Eintrag. Feiertage: für Firmen in der Schweiz und in
-  Liechtenstein mit einem Tipp die Liste des Kantons Zürich, sonst
-  eigene eintragen. Schichten bis 12 Stunden zählen auch über
-  Mitternacht (ab 2.32): Wer um 1 Uhr aufhört, tippt auf «Feierabend»,
-  die Zeit gehört zum Vortag. Ab Januar 2027 geht der Saldo von
-  selbst in den nächsten Monat mit; «Übertrag Vormonat setzen»
-  (Admin) geht vor.
+  Zeiterfassung von Hand eintragen. Die Karte zeigt die Zeit von heute
+  gross und in Sekunden; jeder Tag beginnt bei null (ab 2.43). Die
+  Arbeitstage wählt der Admin unter Admin › Mitarbeiter › Arbeitszeit,
+  für die Firma und für jede Person (Montag bis Sonntag, ab 2.28.1).
+  Das Soll zählt ab dem ersten Eintrag. Feiertage: für Firmen in der
+  Schweiz und in Liechtenstein mit einem Tipp die Liste des Kantons
+  Zürich, sonst eigene eintragen. Schichten bis 12 Stunden zählen auch
+  über Mitternacht (ab 2.32): Wer um 1 Uhr aufhört, tippt auf
+  «Feierabend», die Zeit gehört zum Vortag. Ab Januar 2027 geht der
+  Saldo von selbst in den nächsten Monat mit; «Übertrag Vormonat
+  setzen» (Admin) geht vor.
 
 Weitere Funktionen
   Kalender, Pendenzen (Rückruf, Support, Reklamation mit Frist),
@@ -859,8 +913,9 @@ Weitere Funktionen
   • Bezahlt: «Als bezahlt markieren».
     Überfällig: 1. oder 2. Mahnung wählen und senden.
   • Übersicht: Mehr › Rechnungen (zu verschicken, offen, bezahlt).
-  • Zahlungsabgleich: Admin › Rechnungswesen › Bankdatei
-    (camt.053 oder camt.054) einlesen. Zuordnung über die Referenz
+  • Zahlungsabgleich: unter Admin › Rechnungswesen › Rechnungen &
+    Zahlungen die Bankdatei (camt.053 oder camt.054) einlesen.
+    Zuordnung über die Referenz
     oder die Rechnungsnummer, auch bei Teilrechnungen, Vorauszahlung
     und geteilten Rechnungen. Jede Übernahme lässt sich rückgängig
     machen. Zahlt ein Kunde nach der Mahnung auch Mahngebühr und
@@ -897,9 +952,10 @@ Weitere Funktionen
   • Lohn und Personalangaben (ab 2.42): Admin › Mitarbeiter ›
     Benutzer. Lohn, 13. Monatslohn, Beiträge, Anstellung, Austritt,
     Ablage für Verträge und ein Datenblatt als PDF. Alles liegt im
-    Tresor der Bilanz; ohne deren Schlüsselwort sieht es niemand.
+    Tresor der Bilanz; öffnen kann ihn nur der Admin mit seinem
+    Konto.
     «Übersicht pro Person» stellt Kosten und Umsatz nebeneinander.
-  • Umsatz und MWST: Admin › Bilanz & Firma.
+  • Umsatz und MWST: Admin › Bilanz & Steuern › Umsatz & Steuern.
   • MWST-Abrechnung als Datei (ab 2.33, Firmen in der Schweiz): auf
     derselben Seite. Quartal, Halbjahr oder Jahr wählen und
     angeben, wie du abrechnest (effektiv oder mit
@@ -927,8 +983,15 @@ Belege unterwegs (ab 2.31, für alle)
     Liste (Excel). Dafür braucht es die Buchhaltung der App nicht.
 
 Buchhaltung mit Vorschlägen (ab 2.28, nur Admin)
-  Admin › Bilanz & Firma › Bilanz. Beim ersten Mal ein eigenes
-  Schlüsselwort festlegen; es schützt die Bücher zusätzlich.
+  Admin › Bilanz & Steuern › Bilanz. Sie öffnet mit dem Admin-Konto;
+  ein eigenes Schlüsselwort braucht es seit 2.43 nicht mehr. Wer von
+  früher eines hat, gibt es noch einmal ein, danach nie wieder.
+  «Jetzt sperren» bleibt. Die Bücher sind weiterhin zusätzlich
+  verschlüsselt, und Mitarbeitende sehen nichts davon.
+  • Andere Währung (ab 2.43): Wechselt die Firma die Währung, bekommt
+    jede ihre eigene Buchhaltung. Die Bestände übernimmt die App mit
+    dem Kurs, den du einträgst; die Gegenseite steht im Konto
+    «Übertrag».
   • Reiter «Vorschläge»: Aus Rechnungen, Zahlungen und Spesen
     schlägt die App die Buchungen vor, mit Konten und MWST. Prüfen,
     «Ausgewählte buchen». Mit «Anpassen» das Konto ändern, mit
@@ -1046,8 +1109,10 @@ Webseite, Shop und E-Mail anbinden (ab 2.18, E-Mail-Konten ab 2.20)
   Verschlüsseltes; lesen kann es nur die App.
   1. Neue sync.php: Admin › Abgleich & Geräte › «sync.php»
      herunterladen und auf dem Webspace die alte ersetzen.
-  2. Admin › Umsteigen & Schnittstellen › «Webseite, Shop und
-     E-Mail verbinden».
+  2. Admin › Shop & Schnittstellen (ab 2.43 eine eigene Kachel). Jede
+     Verbindung ist eine Zeile, rechts steht, ob sie läuft. Zuoberst
+     stehen die Bestellungen aus dem Shop: neu, in Arbeit, erledigt.
+     Solange nichts verbunden ist, zeigt ein Beispiel, wie es aussieht.
   Kontaktformular
     «Einschalten»: Überschrift, Text nach dem Senden, Link zur
     Datenschutzerklärung, Farbe und Felder (Firma, Adresse,
@@ -1108,9 +1173,10 @@ Webseite, Shop und E-Mail anbinden (ab 2.18, E-Mail-Konten ab 2.20)
   löscht der Server sofort, nicht abgeholte nach 60 Tagen.
 
 Mehrere Firmen auf einem Gerät (ab 2.42)
-  Einstellungen › «Firmen auf diesem Gerät» › «Weitere Firma». Die App
+  Admin › Firma › Firmen auf diesem Gerät › «Weitere Firma». Die App
   startet neu und ist leer: neu gründen, mit einer bestehenden Firma
-  verbinden oder ein Backup einlesen. Höchstens 5. Jede Firma hat
+  verbinden oder ein Backup einlesen. Höchstens 5. Zum Wechseln
+  abmelden und auf der Anmeldeseite die Firma wählen. Jede Firma hat
   ihren eigenen Speicher, eigene Benutzer, eigene Codes und ihr
   eigenes Backup. Offen ist immer eine; nur für sie laufen Abgleich,
   Backup und Erinnerungen. Entfernen löscht die Daten dieser Firma
@@ -1145,8 +1211,9 @@ Backup von Hand
   genügt ein Tipp.
   Die Datei Backup_….json ausser Haus aufbewahren (USB-Stick,
   zweiter Ort). Sie ist verschlüsselt; der Code steht nicht darin.
-  Code verlegt? Solange du angemeldet bist: Einstellungen › «Neuen
-  Wiederherstellungscode erstellen», danach ein neues Backup machen.
+  Code verlegt? Solange du angemeldet bist: Einstellungen › Mein
+  Profil › «Wiederherstellungscode» erneuern, danach ein neues Backup
+  machen.
 
 Wiederherstellen
   Auf einem leeren Gerät: «Aus Backup wiederherstellen», Datei
@@ -1167,14 +1234,15 @@ weg. Es gibt keine Kopie bei einem Anbieter.
   • Neue Versionen gibt es unter «Releases» im GitHub-Repository
     Seededshee/servicemappe. Die Ausgabe «aktuell» enthält immer die
     neueste, unter gleichbleibenden Namen.
-  • App für andere Geräte (ab 2.28): Einstellungen › App-Version ›
-    «App für andere Geräte» zeigt die Downloads für Android, Windows
+  • App für andere Geräte (ab 2.28): Admin › Update (Mitarbeitende:
+    Einstellungen › App-Version) › «App für andere Geräte» zeigt die
+    Downloads für Android, Windows
     und Mac, fürs Handy als QR-Code. Beim Admin erscheint das Fenster
     auch von selbst; «Nicht mehr anzeigen» schaltet es ab.
-  • In der App: Einstellungen › App-Version. Installiert werden nur
-    Versionen, die mit dem Schlüssel des Herausgebers unterschrieben
-    sind. Der Abgleich verteilt sie danach auf alle Geräte
-    («Zulassen?»).
+  • In der App: Admin › Update › «Neue Version installieren».
+    Installiert werden nur Versionen, die mit dem Schlüssel des
+    Herausgebers unterschrieben sind. Der Abgleich verteilt sie danach
+    auf alle Geräte («Zulassen?»).
   • Android/Windows: neue APK bzw. Setup.exe einfach darüber
     installieren – die Daten bleiben.
   • Mac: neue DMG öffnen und die App in «Applications» ersetzen –
@@ -1197,6 +1265,10 @@ weg. Es gibt keine Kopie bei einem Anbieter.
     an Dritte.
   • Keine Hintertür: Auch der Entwickler kann keine Daten öffnen
     oder Passwörter zurücksetzen.
+  • Inhaberprotokoll (ab 2.43 mit dem Admin-Passwort): Admin ›
+    Daten & Archiv › Inhaberprotokoll. Anmeldungen, Fehlversuche und
+    Änderungen im Admin-Konto, als Datei für Excel. Jeder Eintrag ist
+    für den Inhaber verschlüsselt.
   • Löschcode zum Zurücksetzen eines Geräts, Schein-Codes für den
     Fall einer erzwungenen Eingabe, optionale Geräte-Zeitsperre
     (standardmässig aus). Details im Sicherheits-Merkblatt
@@ -1244,7 +1316,7 @@ A: Siehe Kapitel 5, Mac: Systemeinstellungen › Datenschutz &
 
 F: Dokumente zeigen keinen oder einen falschen Absender.
 A: Firmenname und Adresse fehlen oder stehen noch auf dem Muster:
-   Admin › Bilanz & Firma › Firma.
+   Admin › Firma › Firmenangaben.
 
 F: Windows meldet, dass «Microsoft Edge WebView2» fehlt.
 A: OK drücken, der Download von Microsoft öffnet sich. Installieren
@@ -1275,15 +1347,20 @@ A: Das iPhone speichert Fotos so. Auf dem iPhone unter Einstellungen
    als JPG schicken lassen.
 
 F: Ein Menü fehlt.
-A: Das ist für deine Rolle gesperrt. Der Admin kann die Rolle
-   ändern.
+A: Das ist für deine Rolle gesperrt oder in der Firma ausgeschaltet.
+   Der Admin ändert die Rolle unter Admin › Mitarbeiter › Benutzer und
+   die Bereiche unter Admin › Firma › Das braucht die Firma.
+
+F: Eine Funktion ist noch gesperrt.
+A: Zuerst braucht es dafür eine Einstellung der Firma. Als Admin
+   antippen: Die App führt hin und danach wieder zurück (Kapitel 7).
 
 F: Die Geräte zeigen nicht denselben Stand.
 A: Abgleich ausführen (Admin › Abgleich & Geräte).
 
 F: Vom Formular oder vom Shop kommt nichts in den Eingang.
-A: Ist die neue sync.php hochgeladen? Sonst zeigt Admin ›
-   Umsteigen & Schnittstellen einen Hinweis. Beim Shop Zustell-URL
+A: Ist die neue sync.php hochgeladen? Sonst zeigt Admin › Shop &
+   Schnittstellen einen Hinweis. Beim Shop Zustell-URL
    und Geheimnis bzw. Signatur prüfen; der Shop zeigt beim Webhook,
    ob die Zustellung klappt.
 

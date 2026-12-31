@@ -40,10 +40,12 @@ const js = async (f, a, sek) => {
 };
 const bis = async (f, sek = 60, was = '') => { for (let i = 0; i < sek * 2; i++) { try { const r = await js(f); if (r) return r; } catch (e) {} await warte(500); } throw new Error('Wartet vergeblich: ' + (was || f)); };
 // Steht das Gesuchte in einem zugeklappten Kästchen, zuerst dieses aufklappen
-const auf = s => js(s => { const L = [...document.querySelectorAll(s)]; if (L.length && !L.some(x => x.offsetParent) && typeof faltZeigen === 'function') faltZeigen(L[0]); }, s);
+const auf = s => js(s => { const L = [...document.querySelectorAll(s)]; if (!L.length) return; if (!L.some(x => x.offsetParent) && typeof faltZeigen === 'function') faltZeigen(L[0]); for (let d = L[0].closest('details:not([open])'); d; d = d.parentElement && d.parentElement.closest('details:not([open])')) if (!(L[0].closest('summary') && L[0].closest('details') === d)) d.open = true; }, s);
 const klick = async s => { await bis(`document.querySelector(${JSON.stringify(s)})`, 60, s); await auf(s); await bis(`[...document.querySelectorAll(${JSON.stringify(s)})].some(x=>x.offsetParent)`, 60, s); await js(s => { const e = [...document.querySelectorAll(s)].filter(x => x.offsetParent)[0]; e.scrollIntoView({ block: 'center' }); e.click(); }, s); await warte(400); };
 const setz = (s, w) => js(([s, w]) => { const e = document.querySelector(s); e.focus(); e.value = w; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, [s, w]);
 const text = () => js("(document.querySelector('#scrim')||document.body).innerText.replace(/\\s+/g,' ')");
+// Ein Fenster ist erst da, wenn man es sieht: Bei einem veralteten WebView lag es bis 2.42 unter dem Bildschirmrand
+const zuSehen = async wo => { const r = await js(() => { const d = document.querySelector('#scrim .dialog'); if (!d) return null; const q = d.getBoundingClientRect(), x = q.left + q.width / 2, y = Math.max(q.top, 0) + 40, e = document.elementFromPoint(x, y); return [Math.round(q.top), Math.round(q.bottom), innerHeight, !!(e && d.contains(e))]; }); soll(r && r[3] && r[0] >= 0 && r[0] < r[2] * .8, 'Das Fenster ist zu sehen: ' + wo + ' ' + JSON.stringify(r)); };
 const zu = () => js("()=>{if(document.querySelector('#scrim'))closeDialog()}");
 // Die Abfrage des Systems kommt im Emulator manchmal erst nach einigen Sekunden
 async function sperrePin() { await warte(1800); for (let i = 0; i < 24 && /MainActivity/.test(vorne()); i++) await warte(500); await warte(700); bild('systemabfrage'); sag('  Vorne: ' + vorne()); sh(`input text ${PIN}`); await warte(400); sh('input keyevent 66'); await warte(1500); }
@@ -81,9 +83,11 @@ async function main() {
     if (!da && /WebView» zu alt ist/.test(String(await js('document.body.innerText', undefined, 12).catch(() => '')))) { bild('zu_alt'); sag('  ✓ Dieses WebView ist zu alt, und die App sagt, was zu tun ist'); zuAlt = true; return; }
     if (!da) { absturz(); try { sh('dumpsys meminfo ' + PKG).split('\n').filter(x => /TOTAL|Pss|MEMINFO/.test(x)).slice(0, 6).forEach(x => sag('    ' + x)); sag('    ' + sh('ps -A | grep -i "servicemappe\\|webview" || true').trim().replace(/\n/g, ' | ').slice(0, 400)); } catch (e) {} throw new Error('Die erste Seite erscheint nicht'); }
     bild('sprache'); soll(await js("document.querySelector('#sprOk').getBoundingClientRect().bottom<=innerHeight+1"), 'Der Knopf zum Weitergehen ist zu sehen');
-    await js("document.querySelector('[data-spr=\"de\"]').click()"); await warte(300); await js("document.querySelector('#sprOk').click()"); await klick('[data-act="oeff-neu-team"]'); await bis("!!document.querySelector('#mkVor')");
+    await js("document.querySelector('[data-spr=\"de\"]').click()"); await warte(300); await js("document.querySelector('#sprOk').click()"); await klick('[data-act="oeff-neu-team"]'); await bis("!!document.querySelector('#mkVor')"); await warte(500); await zuSehen('Neu anfangen');
     for (const [s, w] of [['#mkVor', 'Petra'], ['#mkNach', 'Muster'], ['#mkPw', PW], ['#mkPw2', PW]]) await setz(s, w);
     await klick('[data-act="mk-ok2"]'); await bis("!!document.querySelector('#rcOk')", 180); await klick('#rcOk'); await bis('Auth.unlocked', 60); await warte(5000); bild('heute'); soll(!(await js("!!document.querySelector('#scrim')")), 'Firma gegründet, kein Fenster steht im Weg'); await zu();
+    // Ab 2.43 ist in einer neuen Firma gesperrt, was noch nicht eingerichtet ist. Hier geht es um das Handy: alles als eingerichtet eintragen
+    await js("()=>{var s=settings();s.firma='Probe AG';s.kStrasse='Testweg';s.kHausnr='1';s.kPlz='8400';s.kOrt='Winterthur';s.adresse='Testweg 1, 8400 Winterthur';s.mwst=8.1;s.preiseOk=1;s.zeitOk=1;s.branchen=['multimedia'];saveSettings(s)}"); await warte(800);
   });
 
   if (zuAlt) { sag('Alles in Ordnung'); return; }
@@ -92,6 +96,14 @@ async function main() {
   await abschnitt('Ohne Bildschirmsperre', async () => {
     const st = await js("async()=>{SCHN.stand=null;return await schnStand()}"); sag('  Stand: ' + JSON.stringify(st)); soll(st.geht === false, 'Ohne Bildschirmsperre bietet die App den PIN an');
     await js("()=>{S.stack=[];navTo('einst')}"); await warte(500); soll(await js("!!document.querySelector('[data-act=\"pin-neu\"]')"), 'Knopf «PIN festlegen» ist da');
+  });
+
+  // Beim Anmelden sprüht sich ein Graffiti auf die Mauer. Kann ein altes WebView es nicht zeichnen, bleibt die Seite wie früher
+  await abschnitt('Startbild', async () => {
+    await js("()=>{S.stack=[];navTo('dash');lockApp()}"); await bis("!!document.querySelector('#pw')", 60, 'Anmeldeseite'); const t0 = Date.now();
+    const st = await bis("typeof WAND!=='undefined'&&WAND.kaputt?'nicht möglich':(document.querySelector('.stgraf canvas')||{dataset:{}}).dataset.stand==='fertig'&&'fertig'", 90, 'Graffiti fertig'); bild('startbild'); sag(`  ${st} nach ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+    if (st === 'fertig') { const n = await js("()=>{var c=document.querySelector('.stgraf canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,n=0;for(var i=3;i<d.length;i+=64)if(d[i]>120)n++;return Math.round(n/(d.length/64)*100)}"); soll(n > 8 && n < 90, 'Das Graffiti steht auf der Mauer (' + n + ' % bemalt)'); }
+    soll(await js("()=>{var b=document.querySelector('#lockBtn').getBoundingClientRect();return b.top<document.documentElement.scrollHeight&&b.height>30}"), '«Anmelden» ist da'); await setz('#pw', PW); await js("document.querySelector('[data-act=\"unlock\"]').click()"); await bis('Auth.unlocked', 90, 'Passwort'); await warte(1500); soll(await js("!document.querySelector('#stBild')&&!document.body.classList.contains('mitwand')"), 'Nach dem Anmelden ist die Mauer weg');
   });
 
   await abschnitt('Entsperren mit der Bildschirmsperre', async () => {
@@ -131,7 +143,7 @@ async function main() {
 
   const teile = (typ, extra) => sh(`am start -a android.intent.action.SEND -t ${typ} ${extra} -n ${AKT}`);
   await abschnitt('Teilen: Nachricht wird Kunde', async () => {
-    await zu(); teile('text/plain', "--es android.intent.extra.TEXT 'Hallo, hier Anna Beispiel. Der Storen klemmt. Dorfstrasse 5, 8400 Winterthur, 079 123 45 67'"); await bis("!!document.querySelector('[data-act=\"ei-kunde\"]')", 30, 'Fenster'); bild('geteilt_text'); await klick('[data-act="ei-kunde"]'); await warte(500);
+    await zu(); teile('text/plain', "--es android.intent.extra.TEXT 'Hallo, hier Anna Beispiel. Der Storen klemmt. Dorfstrasse 5, 8400 Winterthur, 079 123 45 67'"); await bis("!!document.querySelector('[data-act=\"ei-kunde\"]')", 30, 'Fenster'); bild('geteilt_text'); await zuSehen('geteilte Nachricht'); await klick('[data-act="ei-kunde"]'); await warte(500);
     const n = await js("[NF.nk.vorname,NF.nk.nachname,NF.nk.strasse,NF.nk.plz,NF.nk.ort].join('|')"); soll(n === 'Anna|Beispiel|Dorfstrasse 5|8400|Winterthur', 'Kunde ausgefüllt: ' + n); await klick('[data-act="nk-save"]'); await warte(700); await zu();
   });
   await abschnitt('Teilen: Foto wird Beleg', async () => {
@@ -140,7 +152,7 @@ async function main() {
     const b64 = await js(async Z => { const b = new Uint8Array(await (await window.malZettel(Z)).arrayBuffer()); let t = ''; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(t); },
       [['Dorfladen Huber', null, 1], ['Hauptstrasse 12, 8400 Winterthur', null], ['', ''], ['23.12.2026  14:32', ''], ['Kabelbinder 100 Stk.', '26.50'], ['Isolierband schwarz', '4.50'], ['TOTAL CHF', '31.00', 1], ['Karte', '31.00'], ['MWST 8.1%  31.00', '2.32']]);
     writeFileSync(AUS + '/beleg.jpg', Buffer.from(b64, 'base64')); adb('push', AUS + '/beleg.jpg', '/data/local/tmp/beleg.jpg'); sh(`chmod 644 /data/local/tmp/beleg.jpg; run-as ${PKG} cp /data/local/tmp/beleg.jpg cache/Kassenzettel.jpg`);
-    teile('image/jpeg', `--eu android.intent.extra.STREAM content://${PKG}.fileprovider/my_cache_images/Kassenzettel.jpg`); await bis("!!document.querySelector('[data-act=\"ei-beleg\"]')", 40, 'Fenster'); bild('geteilt_foto'); await klick('[data-act="ei-beleg"]'); await bis("!!document.querySelector('#ztName')", 180, 'gelesen');
+    teile('image/jpeg', `--eu android.intent.extra.STREAM content://${PKG}.fileprovider/my_cache_images/Kassenzettel.jpg`); await bis("!!document.querySelector('[data-act=\"ei-beleg\"]')", 40, 'Fenster'); bild('geteilt_foto'); await zuSehen('geteiltes Foto'); await klick('[data-act="ei-beleg"]'); await bis("!!document.querySelector('#ztName')", 180, 'gelesen');
     const f = await js("['ztName','ztBetrag','ztDat'].map(i=>document.getElementById(i).value).join(' | ')"), liest = await js('ocrGeht()'); if (liest) soll(/Dorfladen/.test(f) && /31/.test(f), 'Beleg gelesen: ' + f); else { soll(true, 'Dieses WebView ist zu alt für die Texterkennung: Der Beleg lässt sich von Hand ausfüllen (' + f + ')'); await setz('#ztName', 'Dorfladen Huber'); await setz('#ztBetrag', '31.00'); } bild('beleg'); await klick('[data-act="zt-ok"]'); await bis("recs('zettel').length===1", 30, 'abgelegt'); await zu();
   });
   await abschnitt('Zwischenablage', async () => {
@@ -149,7 +161,7 @@ async function main() {
   });
   await abschnitt('Kurzwege auf dem App-Symbol', async () => {
     const d = sh('dumpsys shortcut ' + PKG); const n = (d.match(/ShortcutInfo \{id=(\w+)/g) || []).map(x => x.split('=')[1]); soll(new Set(n).size >= 3, 'Eingetragen: ' + [...new Set(n)].join(', '));
-    sh(`am start -a ${PKG}.KURZ --es wert rechnung -n ${AKT}`); await warte(1500); soll(/Rechnung/.test(await text()), 'Kurzweg «Rechnung» öffnet das Fenster'); bild('kurzweg'); await zu();
+    sh(`am start -a ${PKG}.KURZ --es wert rechnung -n ${AKT}`); await warte(1500); soll(/Rechnung/.test(await text()), 'Kurzweg «Rechnung» öffnet das Fenster'); bild('kurzweg'); await zuSehen('Kurzweg'); await zu();
   });
   // Grosse Datenmengen: Fotos einzeln abgelegt, Backup stückweise geschrieben und gelesen, Absturz gleich nach einer Eingabe
   const N = +(process.env.FOTOS || 400), PSS = () => { try { return sh('dumpsys meminfo | grep -i "servicemappe\\|sandboxed_process" | head -4').trim().replace(/\s+/g, ' ').slice(0, 200); } catch (e) { return ''; } };
@@ -162,7 +174,7 @@ async function main() {
   if (API >= 30) await abschnitt('Zweite Firma mit eigenem Schlüssel', async () => {
     const finger = /"count":\s*[1-9]|enrolled|count=[1-9]/.test(sh('dumpsys fingerprint')), ja = async () => { if (!finger) return sperrePin(); await warte(1800); adb('emu', 'finger', 'touch', '1'); await warte(300); adb('emu', 'finger', 'remove'); };
     const stand = () => js("({f:FIRMA.n,k:recs('kunde').length,a:recs('auftrag').length,n:settings().firma||''})"); await zu(); const eins = await stand();
-    await js("()=>{S.stack=[];navTo('einst')}"); await warte(600); await klick('[data-act="fi-neu"]'); await bis("!!document.querySelector('#fiN')", 20); await setz('#fiN', 'Zweite Probe'); await klick('[data-act="fi-neu-ok"]'); await warte(5000);
+    await js("()=>{admSeite('fa','firmen')}"); await warte(600); await klick('[data-act="fi-neu"]'); await bis("!!document.querySelector('#fiN')", 20); await setz('#fiN', 'Zweite Probe'); await klick('[data-act="fi-neu-ok"]'); await warte(5000);
     await bis("typeof FIRMA!=='undefined'&&FIRMA.n===2&&!!document.querySelector('[data-act=\"oeff-neu-team\"]')", 120, 'Startseite der zweiten Firma'); bild('zweite_firma');
     await klick('[data-act="oeff-neu-team"]'); await bis("!!document.querySelector('#mkVor')"); for (const [s, w] of [['#mkVor', 'Beat'], ['#mkNach', 'Probe'], ['#mkPw', PW], ['#mkPw2', PW]]) await setz(s, w);
     await klick('[data-act="mk-ok2"]'); await bis("!!document.querySelector('#rcOk')", 180); await klick('#rcOk'); await bis('Auth.unlocked', 60); await warte(4000); await zu(); const zwei = await stand(); soll(zwei.f === 2 && zwei.k === 0 && zwei.a === 0, 'Die zweite Firma ist leer ' + JSON.stringify([eins, zwei]));
@@ -170,7 +182,7 @@ async function main() {
     await js("lockApp('Automatisch gesperrt')"); await schnell('(zweite Firma)'); await ja(); await bis('Auth.unlocked', 60, 'zweite Firma entsperrt'); soll(await js('FIRMA.n===2'), 'Zweite Firma: mit eigenem Schlüssel entsperrt');
     await js("()=>{firmaOeffnen(1)}"); await warte(5000); await bis("typeof FIRMA!=='undefined'&&FIRMA.n===1&&!!document.querySelector('#fingerBtn')", 120, 'Startseite der ersten Firma'); await schnell('(zurück in der ersten Firma)'); await ja(); await bis('Auth.unlocked', 60, 'erste Firma entsperrt'); await warte(1500);
     const danach = await stand(); soll(JSON.stringify(danach) === JSON.stringify(eins), 'Erste Firma: Schlüssel gilt noch, Daten unverändert ' + JSON.stringify([eins, danach]));
-    await js("()=>{S.stack=[];navTo('einst')}"); await warte(600); await klick('[data-act="fi-wahl"]'); await klick('[data-act="fi-weg"]'); await bis("!!document.querySelector('#fiW')", 20); await setz('#fiW', 'Zweite Probe'); await klick('[data-act="fi-weg-ok"]'); await bis('fiListe().length<2', 60, 'Firma entfernt'); await warte(1500);
+    await js("()=>{admSeite('fa','firmen')}"); await warte(600); await klick('[data-act="fi-wahl"]'); await klick('[data-act="fi-weg"]'); await bis("!!document.querySelector('#fiW')", 20); await setz('#fiW', 'Zweite Probe'); await klick('[data-act="fi-weg-ok"]'); await bis('fiListe().length<2', 60, 'Firma entfernt'); await warte(1500);
     await js("lockApp('Automatisch gesperrt')"); await schnell('(nach dem Entfernen der zweiten)'); await ja(); await bis('Auth.unlocked', 60, 'erste Firma nach dem Entfernen der zweiten entsperrt'); await zu(); const am = await stand(); soll(JSON.stringify(am) === JSON.stringify(eins), 'Zweite Firma entfernt: Die erste ist unberührt ' + JSON.stringify(am));
   });
 
@@ -193,6 +205,20 @@ async function main() {
     // Die erste «Zurück»-Taste schliesst je nach Gerät nur die Tastatur, und auf einem langsamen Emulator kommt eine Taste auch einmal zu spät an (Lauf 52197997310).
     // Solange das Fenster offen ist, schliesst «Zurück» nie die App: darum bis zu viermal, aber nur solange das Fenster noch da ist.
     for (let i = 0; i < 4 && await js("!!document.querySelector('#prTxt')"); i++) { sh('input keyevent 4'); await warte(1200); } soll(await js("!document.querySelector('#prTxt')&&Auth.unlocked"), 'Zurück-Taste schliesst das Fenster, die App bleibt offen'); await zu();
+  });
+  // Quer lässt die Tastatur nur einen schmalen Streifen frei: Das Feld, in das man tippt, muss darin zu sehen sein
+  await abschnitt('Quer tippen', async () => {
+    await zu(); if (!(await js('Auth.unlocked'))) await entsperren(); sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 1'); await warte(2500); await bis('innerWidth>innerHeight', 20).catch(() => 0);
+    const feld = async (wo, s) => {
+      await auf(s); await js(s => { document.activeElement && document.activeElement.blur(); document.querySelector(s).scrollIntoView({ block: 'center' }); }, s); await warte(700);
+      const p = await js(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + Math.min(60, r.width / 2), r.top + r.height / 2]; }, s); await cdp('Input.synthesizeTapGesture', { x: p[0], y: p[1], tapCount: 1 }).catch(e => sag('    ' + e.message)); await warte(2600);
+      const l = await js(s => { const e = document.querySelector(s), r = e.getBoundingClientRect(), v = visualViewport, d = document.querySelector('#scrim .dialog'), q = d && d.getBoundingClientRect(), m = Math.max(0, Math.min(r.bottom, v.offsetTop + v.height) - Math.max(r.top, v.offsetTop)), h = document.elementFromPoint(r.left + r.width / 2, Math.max(r.top, v.offsetTop) + m / 2); return { feld: [r.top, r.bottom].map(Math.round), sicht: [v.offsetTop, v.offsetTop + v.height].map(Math.round), innen: innerHeight, fenster: q && [q.top, q.bottom].map(Math.round), fokus: document.activeElement === e, frei: Math.round(m / r.height * 100), oben: h === e }; }, s);
+      bild('quer_' + wo.replace(/\W+/g, '_').toLowerCase()); soll(l.fokus && l.frei >= 60 && l.oben, 'Quer mit Tastatur: Das Feld ist zu sehen (' + wo + ') ' + JSON.stringify(l)); sh('input keyevent 111'); await warte(900);
+    };
+    await js("()=>{S.stack=[];navTo('dash')}"); await warte(500); await feld('Suche', '#q');
+    await js("()=>{NF={kind:'kunde-only',kundeId:null};nfKunde()}"); await warte(700); await feld('Neuer Kunde', '[data-nk="nachname"]'); await zu();
+    await js("lockApp('')"); await bis("!!document.querySelector('#pw')", 60); await warte(1500); await feld('Anmelden', '#pw'); await setz('#pw', PW); await js("document.querySelector('[data-act=\"unlock\"]').click()"); await bis('Auth.unlocked', 90, 'Passwort');
+    sh('settings put system user_rotation 0'); await warte(2000);
   });
   await abschnitt('Backup mit vielen Fotos', async () => {
     if (API < 30) for (const r of ['READ', 'WRITE']) try { sh(`pm grant ${PKG} android.permission.${r}_EXTERNAL_STORAGE`); } catch (e) {}   // sonst wartet Android auf eine Antwort im Fenster

@@ -7,7 +7,7 @@
 (function(){var st=document.createElement('style');st.textContent=
   '.stcard ol{list-style:none;margin:0;padding:0}.stcard li{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line)}.stcard li:first-child{border-top:0;padding-top:4px}'+
   '.stcard .stn{flex:0 0 28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;background:var(--surface-2);border:1px solid var(--line-strong);color:var(--ink-2)}'+
-  '.stcard li.ok .stn{background:var(--ok);border-color:var(--ok);color:#fff}.stcard li.ok .stn svg{width:16px;height:16px}'+
+  '.stcard li.ok .stn{background:var(--ok);border-color:var(--ok);color:var(--btn-ink)}.stcard li.ok .stn svg{width:16px;height:16px}'+
   '.stcard .stt{flex:1;min-width:0}.stcard .stt>b{display:block;line-height:28px}.stcard .stt>span{display:block;color:var(--ink-2)}.stcard li.ok .stt>span{display:none}'+
   '.stcard .actions{margin-top:10px}';
   document.head.appendChild(st)})();

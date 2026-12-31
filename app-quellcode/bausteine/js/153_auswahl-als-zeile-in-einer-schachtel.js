@@ -5,7 +5,7 @@
 var AWZ={auf:null,anz:'',anzAuf:false};
 /* Das Wort vor der Auswahl, wo keines danebensteht (Schlüssel: data-act, bei mehreren Reihen mit data-f) */
 var AWZ_LAB={'vk-za':'Zahlungsart','aview':'Liste','flt:status':'Status','flt:art':'Art','vflt:wer':'Wer','vflt:status':'Status','vflt:typ':'Art','pak-f:stand':'Status','pak-f:art':'Art','dview':'Ansicht','dflt':'Art','dstat':'Status','dmode':'Zeigen',
-  'kal-view':'Ansicht','kal-ort':'Standort','bil-tab':'Ansicht','off-set:f':'Zeigen','off-set:p':'Person','aw-set:mode':'Zeitraum','aw-set:kz':'Zeigen','aw-set:grp':'Aufteilung','my-standort':'Standort','lf-art':'Lieferung','km-rs-ziel':'Empfänger',
+  'kal-view':'Ansicht','kal-ort':'Standort','bil-tab':'Ansicht','off-set:f':'Zeigen','off-set:p':'Person','aw-set:mode':'Zeitraum','aw-set:kz':'Zeigen','aw-set:grp':'Aufteilung','my-standort':'Standort','vz-pct':'Betrag','lf-art':'Lieferung','km-rs-ziel':'Empfänger',
   'mwd-sub':'Abrechnung','sicht':'Firma','anfe-basis':'Anfahrt','anf-adm':'Anfahrt','vg-st':'Status','pk-kat':'Kategorie','katp-kat':'Kategorie','katp-plat':'Plattform','sgo-s':'Reihenfolge','wd-window-set':'Frist','kr-modus':'Formular'};
 /* Hier darf mehr als eines gewählt sein */
 var AWZ_MEHR={'ans-arbeit':1,'ans-br':1,'ans-ber':1,'ze-arbeitstag':1,'ze-schultag':1,'ma-tag':1,'fz-tag':1,'ktr-pq':1};

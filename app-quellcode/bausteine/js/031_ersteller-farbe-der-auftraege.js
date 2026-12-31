@@ -65,7 +65,7 @@ function anfParse(txt){var out=[],bad=[];String(txt||'').split(/\r?\n/).forEach(
   if(!plz&&ort){var zs=ortPlz(ort);if(zs.length===1)plz=zs[0]}
   if(plz&&!ort){var os=plzOrte(plz);if(os.length)ort=os[0]}
   if((!plz&&!ort)||!(chf>=0)){bad.push(s);return}
-  out.push({plz:plz,ort:ort,chf:Math.round(chf*100)/100,best:best})});return {list:out,bad:bad}}
+  out.push({plz:plz,ort:ort,chf:r2(chf),best:best})});return {list:out,bad:bad}}
 function anfSave(list){var ss=settings();ss.anfahrtOrte=list;saveSettings(ss);setTimeout(function(){var c=$('#anfOrteCard');if(c&&c.isConnected)c.outerHTML=anfOrteCardHTML()},0)}
 function anfImport(){if(!isAdmin())return;var ta=$('#anfImp');if(!ta)return;var r=anfParse(ta.value);
   if(!r.list.length){toast(r.bad.length?'Nicht erkannt: '+r.bad.slice(0,3).join(' / '):'Bitte Orte eintragen.');return}
@@ -152,7 +152,7 @@ document.addEventListener('change',function(ev){var t=ev.target;if(!t||!t.isConn
   if((t.id==='maWoche'||t.id==='maFerien')&&isAdmin()){var u=rec(t.dataset.u);if(!u)return;var v=String(t.value||'').trim().replace(',','.'),f=t.id==='maWoche'?'zeitWoche':'zeitFerien';
     if(v!==''&&!(+v>=0)){toast('Bitte eine Zahl eingeben.');return}u[f]=v===''?null:+v;touch(u,{now:true});
     try{audit((f==='zeitWoche'?'Wochenstunden ':'Ferientage ')+u.name+': '+(v===''?'Firmenvorgabe':v))}catch(e){}maRefresh();return}
-  if(t.dataset&&t.dataset.anfi!=null&&isAdmin()){var L=anfOrte().slice(),i=+t.dataset.anfi,n=+String(t.value).replace(',','.');if(L[i]&&n>=0){L[i]=Object.assign({},L[i],{chf:Math.round(n*100)/100});anfSave(L)}return}
+  if(t.dataset&&t.dataset.anfi!=null&&isAdmin()){var L=anfOrte().slice(),i=+t.dataset.anfi,n=+String(t.value).replace(',','.');if(L[i]&&n>=0){L[i]=Object.assign({},L[i],{chf:r2(n)});anfSave(L)}return}
   if(t.dataset&&t.dataset.anfb!=null&&isAdmin()){var L2=anfOrte().slice(),j=+t.dataset.anfb;if(L2[j]){L2[j]=Object.assign({},L2[j],{best:!!t.checked});anfSave(L2)}return}
 });
 /* Anfahrt-Pauschale auch für Bestellungen, wenn der Ort dafür angehakt ist (nicht doppelt zu einem Servicegang mit Anfahrt) */
@@ -229,7 +229,7 @@ function vkMax(){var v=+settings().vkRabattMax;return v>=0&&v<=100?v:15}
 function vkMaxPos(){var v=+settings().vkRabattMaxPos;return v>=0&&v<=100?v:30}
 function vkR05(x){return Math.round((+x||0)*20)/20}
 function vkV(a){a.verkauf=a.verkauf||{};var v=a.verkauf;v.zahlArt=v.zahlArt||[];v.zahlungen=v.zahlungen||[];v.links=v.links||[];return v}
-function vkNr(){var d=new Date();return 'V-'+String(d.getFullYear()).slice(2)+pad2(d.getMonth()+1)+pad2(d.getDate())+'-'+pad2(d.getHours())+pad2(d.getMinutes())}
+function vkNr(){var d=new Date();return nrBau('verkauf',String(d.getFullYear()).slice(2)+pad2(d.getMonth()+1)+pad2(d.getDate())+'-'+pad2(d.getHours())+pad2(d.getMinutes()))}
 function vkAnonKunde(){var k=recs('kunde').filter(function(x){return x.anon&&!x.deleted})[0];return k||newRec('kunde',{anrede:'',vorname:'',nachname:'Laufkunde (anonym)',firma:'',anon:true})}
 function vkCreate(kid){var a=newRec('auftrag',{kundeId:kid,art:'verkauf',status:'offen',nr:vkNr(),docs:[],bestellung:{rows:[]},verkauf:{zahlArt:[],heim:false,teil:false,rabatt:0,zahlungen:[],links:[],notiz:''}});
   try{audit('Verkauf angelegt: '+a.nr)}catch(e){}closeDialog();NF={};S.stack=[];S.view='home';go('auftrag',{id:a.id,asec:'vk'});return a}

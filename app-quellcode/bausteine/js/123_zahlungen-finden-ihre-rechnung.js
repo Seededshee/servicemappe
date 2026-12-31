@@ -7,7 +7,7 @@
    Referenz wie R-00121. Die alten Referenzen kennt die App weiterhin, sie stehen auf verschickten Rechnungen. */
 function qrrFuer(nr,teil){var s=String(nr||'').toUpperCase(),m,z=0,art=0;if((m=/^(.*\d.*)-[A-Z]+$/.exec(s)))s=m[1];
   if((m=/^(.*\d)-K(\d{1,2})$/.exec(s))){s=m[1];z=+m[2];art=1}
-  else if((m=/^(.*\d)-T(\d{1,2})$/.exec(s))){s=m[1];z=+m[2];art=2}
+  else if((m=/^(.*\d)-[A-Z]{1,3}(\d{1,2})$/.exec(s))){s=m[1];z=+m[2];art=2}
   else if((m=/^((?:.*\D)?\d{5})-(\d{1,2})$/.exec(s))){s=m[1];z=+m[2];art=3}
   if(teil)art=(art===1?6:art===3?8:4)+(teil==='d'?0:1);
   var d=s.replace(/\D/g,'');return QRB.qrr(art?'1'+art+('0'+z).slice(-2)+('0'.repeat(16)+d).slice(-16):d)}
@@ -32,9 +32,9 @@ function zrEintraege(a){var o=[],re=a.rechnung,Z=((re&&re.zahlungen)||[]).map(fu
     if(mahnSplit(a,re)){var su=0,off=0;['d','p'].forEach(function(k){var t=zrTotal(re,k);su=r2(su+t);if(!tb[k])off=r2(off+t);
         T.push({id:a.id+':'+k,teil:k,nr:kn+suf[k],refs:[zrRef(kn,suf[k],k)],alt:[zrAlt(re.nr,k)],rx:zahlNrRegex(re.nr+suf[k]),offen:t,bezahlt:bez||!!tb[k]})});ganz=bez?su:off}
     dazu({id:a.id,nr:kn,refs:[zrRef(kn),zrRef(re.nr)].concat(T.length?[]:zrTeilRefs(a,re,kn,suf)).concat(D.filter(function(d){return !weg[d.nr]}).map(function(d){return d.ref})),alt:[zrAlt(re.nr)],rx:zahlNrRegex(re.nr),offen:ganz,bezahlt:bez});T.forEach(dazu)}
-  if(re&&re.nr)teilrechnungen(a).forEach(function(x,i){var nr=String(re.nr).replace(/-K\d+$/,'')+'-T'+trNum(a,i);dazu({id:a.id+':'+x.id,tr:x.id,nr:nr,refs:[zrRef(nr)],alt:[zrAlt(nr)],rx:zahlNrRegex(nr),offen:r2(+x.betrag||0),bezahlt:!!x.bezahltAm})});
+  if(re&&re.nr)teilrechnungen(a).forEach(function(x,i){var nr=String(re.nr).replace(/-K\d+$/,'')+'-'+trBst(a,i)+trNum(a,i);dazu({id:a.id+':'+x.id,tr:x.id,nr:nr,refs:[zrRef(nr)],alt:[zrAlt(nr)],rx:zahlNrRegex(nr),offen:r2(+x.betrag||0),bezahlt:!!x.bezahltAm})});
   St.forEach(function(s,i){var q=s.snap||{},kn2=q.nr?reNrMitKennung(q):s.nr,su2=reSuffixNeu(q);dazu({id:a.id+':s'+i,storno:1,nr:s.nr,refs:[zrRef(kn2),zrRef(s.nr),zrRef(kn2,su2.d,'d'),zrRef(kn2,su2.p,'p')].concat(D.filter(function(d){return d.nr===zrOhne(s.nr)}).map(function(d){return d.ref})),rx:zahlNrRegex(s.nr),offen:r2(+s.total||0),bezahlt:false})});
-  if(a.nr&&vzAktiv(a)){var v=vzOf(a),soll=vzSoll(a),vo=vzOffen(a),vn=vzNr(a,'vz');dazu({id:a.id+':vz',vz:1,nr:vn,refs:[zrRef('9'+String(a.nr).replace(/\D/g,''))].concat(zrDocs(a,'vz').map(function(d){return d.ref})),rx:zahlNrRegex(vn),offen:vo>0.004?vo:soll,bezahlt:!(vo>0.004),zahlIds:(v.zahlungen||[]).map(function(z){return z.bank||z.id})})}
+  if(a.nr&&vzAktiv(a)){var v=vzOf(a),soll=vzSoll(a),vo=vzOffen(a),vn=vzNr(a,'vz');dazu({id:a.id+':vz',vz:1,nr:vn,refs:[zrRef('9'+String(a.nr).replace(/\D/g,''))].concat(zrDocs(a,'vz').map(function(d){return d.ref})),rx:zahlNrRegex(vn),offen:vo>e4()?vo:soll,bezahlt:!(vo>e4()),zahlIds:(v.zahlungen||[]).map(function(z){return z.bank||z.id})})}
   return o}
 function zahlRechnungen(){var out=[];recs('auftrag').forEach(function(a){if(a.probe||(!a.rechnung&&!vzAktiv(a)))return;try{out=out.concat(zrEintraege(a))}catch(e){console.warn('Zahlung',a.nr,e)}});return out}
 ZAHL_STATUS.storniert='Zahlung auf eine stornierte Rechnung, bitte prüfen';
@@ -42,7 +42,7 @@ ZAHL_STATUS.storniert='Zahlung auf eine stornierte Rechnung, bitte prüfen';
 function zahlAbgleich(eintraege,R){var used={};
   function wem(x){return x.altop||x.a.id}
   function auftraege(L){var s={};L.forEach(function(x){s[wem(x)]=1});return Object.keys(s).length}
-  return (eintraege||[]).map(function(e){var r={e:e,status:'',x:null},c=[];function frei(x){return !x.storno&&!x.bezahlt&&!used[x.id]&&(Math.abs(e.betrag-x.offen)<0.005||!!zrMahnPasst(x,e.betrag))}
+  return (eintraege||[]).map(function(e){var r={e:e,status:'',x:null},c=[];function frei(x){return !x.storno&&!x.bezahlt&&!used[x.id]&&(Math.abs(e.betrag-x.offen)<e5()||!!zrMahnPasst(x,e.betrag))}
     if(e.cd!=='CRDT'){r.status='ausgang';return r}
     if(e.ccy&&e.ccy!==CUR()){r.status='waehrung';return r}
     if(e.ref){c=R.filter(function(x){return (x.refs||[x.ref]).indexOf(e.ref)>=0});if(!c.length)c=R.filter(function(x){return (x.alt||[]).indexOf(e.ref)>=0})}
@@ -61,7 +61,7 @@ function zahlAnwenden(res){var n=0,summe=0,U=[];if(!isAdmin())return {n:0,summe:
     var u={aid:a.id,zid:e.id},ref=e.ref?' (Referenz '+e.ref+')':'';
     if(x.vz){if(vzV(a).zahlungen.some(function(z){return z.bank===e.id}))return;
       u.vz=1;vzV(a).zahlungen.push({id:'vz'+folgeKenn('z',a.id+'|'+e.id).slice(2),chf:e.betrag,datum:e.dt,at:Date.now(),von:userName(),bank:e.id});vzSyncRe(a);logEvent(a,'Vorauszahlung eingegangen: CHF '+chf(e.betrag)+ref)}
-    else{if(!re||(re.zahlungen||[]).some(function(z){return z.id===e.id}))return;       var mz=Math.abs(e.betrag-x.offen)<0.005?null:zrMahnPasst(x,e.betrag);   /* vor dem Markieren: Ein bezahlter Teil hat keine Mahnung mehr */
+    else{if(!re||(re.zahlungen||[]).some(function(z){return z.id===e.id}))return;       var mz=Math.abs(e.betrag-x.offen)<e5()?null:zrMahnPasst(x,e.betrag);   /* vor dem Markieren: Ein bezahlter Teil hat keine Mahnung mehr */
       var tr=x.tr?teilrechnungen(a).filter(function(t){return t.id===x.tr})[0]:null;if(x.tr?!tr||tr.bezahltAm:reBezahlt(re)||(x.teil&&(re.teilBezahlt||{})[x.teil]))return;
       u.at=re.bezahltAt||null;u.am=re.bezahltAm||null;u.tb=re.teilBezahlt?clone(re.teilBezahlt):null;u.tr=x.tr||'';
       if(tr)tr.bezahltAm=e.dt;else if(x.teil){re.teilBezahlt=re.teilBezahlt||{};re.teilBezahlt[x.teil]=e.dt}

@@ -9,8 +9,9 @@ function curVon(p){try{var e=p.closest('[data-cur]');if(e)return e.getAttribute(
   e=p.closest('[data-id],[data-aid]');if(!e)return null;var id=e.getAttribute('data-id')||e.getAttribute('data-aid'),r=id?rec(id):null;
   if(r&&r.kind==='einsatz'&&r.auftragId)r=rec(r.auftragId);if(!r||r.kind!=='auftrag')return null;
   var c=auftragCur(r);e.setAttribute('data-cur',c);return c}catch(x){return null}}
+function g3Platz(root){try{if(root&&root.querySelectorAll&&g3Ist())root.querySelectorAll('[placeholder="0.00"]').forEach(function(e){e.placeholder='0.000'})}catch(e){}}
 var uiTextFixV240=uiTextFix;
-uiTextFix=function(root){if(!root)return;var hat=false;try{hat=musterGibt()}catch(e){}
+uiTextFix=function(root){if(!root)return;g3Platz(root);var hat=false;try{hat=musterGibt()}catch(e){}
   if(!hat)return uiTextFixV240.apply(this,arguments);
   var c0=CUR();
   try{var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n;while((n=w.nextNode())){var t=n.nodeValue;if(!t||t.indexOf('CHF')<0||/QR/.test(t))continue;
@@ -28,7 +29,7 @@ orderRow=function(a,o){var h=orderRowV240.apply(this,arguments);try{if(h&&a&&a.i
 
 /* --- 10. Summe je Währung: «EUR 238.00 + CHF 540.35» --- */
 function geldSummeHTML(L,f){var by={},ord=[];
-  (L||[]).forEach(function(a){try{var c=auftragCur(a),v=+f(a)||0;if(!by[c]){by[c]={s:0,a:a};ord.push(c)}by[c].s=r2(by[c].s+v)}catch(e){}});
+  (L||[]).forEach(function(a){try{var c=auftragCur(a),v=+f(a)||0;if(!by[c]){by[c]={s:0,a:a};ord.push(c)}by[c].s=Math.round((by[c].s+v)*1000)/1000}catch(e){}});
   if(!ord.length)return '<span class="notr">CHF '+chf(0)+'</span>';
   var heute=CUR();ord.sort(function(x,y){return x===heute?-1:(y===heute?1:0)});
   if(ord.length===1&&ord[0]===heute)return '<span class="notr">CHF '+chf(by[heute].s)+'</span>';
@@ -51,8 +52,8 @@ recs=function(kind){var l=recsV240.apply(this,arguments);if(SICHT_IN&&kind==='au
 function inSicht(fn,heute){return function(){if(SICHT_IN||!sichtNoetig())return fn.apply(this,arguments);
   var L=sichtListe(),x=heute?L[0]:sichtAkt(),pM=MUSX;SICHT_HEUTE=L[0].key;SICHT_IN=x.key;if(x.m)MUSX=x.m.id;
   try{return fn.apply(this,arguments)}finally{SICHT_IN=null;MUSX=pM}}}
-var touchV240s=touch;touch=function(r){if(r&&(r.kind==='muster'||r.id==='settings'))SICHT_C.L=null;return touchV240s.apply(this,arguments)};
-var saveSettingsV240s=saveSettings;saveSettings=function(){SICHT_C.L=null;return saveSettingsV240s.apply(this,arguments)};
+var touchV240s=touch;touch=function(r){if(r&&(r.kind==='muster'||r.id==='settings')){SICHT_C.L=null;G3C.at=0}return touchV240s.apply(this,arguments)};
+var saveSettingsV240s=saveSettings;saveSettings=function(){SICHT_C.L=null;try{return saveSettingsV240s.apply(this,arguments)}finally{G3C.at=0}};
 /* Summen über alle Rechnungen: nur die Rechnungen der gewählten Sicht */
 if(typeof steuerDaten==='function')steuerDaten=inSicht(steuerDaten);
 if(typeof steuerJahre==='function')steuerJahre=inSicht(steuerJahre);
@@ -63,7 +64,7 @@ if(typeof mwdBasis==='function')mwdBasis=inSicht(mwdBasis);
 if(typeof steuerExport==='function')steuerExport=inSicht(steuerExport);
 if(typeof steuerJahrExport==='function')steuerJahrExport=inSicht(steuerJahrExport);
 /* Die Buchhaltung läuft in der Währung von heute: Rechnungen eines früheren Musters in anderer Währung schlägt sie nicht zum Buchen vor */
-if(typeof buVorschlaege==='function')buVorschlaege=inSicht(buVorschlaege,true);
+/* seit 2.43 hat jede Währung ihre eigene Buchhaltung: siehe Baustein buch243 */
 var steuerHTMLV240=steuerHTML;
 steuerHTML=inSicht(function(){var h=steuerHTMLV240.apply(this,arguments);try{var x=sichtAkt();if(x&&x.m)h=h.split('data-act="steuer-meth"').join('data-act="steuer-meth" disabled')}catch(e){}return h});
 var kennzahlenV240=kennzahlen;

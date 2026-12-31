@@ -197,8 +197,7 @@ renderLock=async function(){var r=await renderLockV151.apply(this,arguments);
     if(!f||f.tagName!=='INPUT'||f.type==='hidden'||LOCK.invite||LOCK.lehrling||!document.querySelector('#lockBtn[data-act="unlock"]'))return r;
     var us=(await metaUsers()).filter(function(u){return !u.disabled}),frei=us.filter(function(u){return u.ok||u.role==='admin'}).length,offen=us.length-frei;
     if(frei<=1&&!document.querySelector('.lockwahl')){var p=document.createElement('p');p.className='hint lockwahl';
-      p.textContent=offen>0?(offen+(offen===1?' weitere Person ist':' weitere Personen sind')+' auf diesem Gerät noch nicht freigegeben. Der Admin meldet sich an und gibt sie unter Admin › Mitarbeiter › Benutzer frei («Alle hier freigeben»). Danach stehen hier alle Namen zur Auswahl. Neu im Team: unten «Neuer Mitarbeiter».')
-        :'Weitere Namen erscheinen, sobald der Admin sie auf diesem Gerät freigibt (Admin › Mitarbeiter › Benutzer). Neu im Team: unten «Neuer Mitarbeiter».';
+      p.innerHTML='<span>Weitere Namen erscheinen, sobald der Admin sie auf diesem Gerät freigibt (Admin › Mitarbeiter › Benutzer).</span> <span>Neu im Team: «Neuer Mitarbeiter» antippen.</span>';
       var fld=f.closest('.fld')||f;fld.parentNode.insertBefore(p,fld.nextSibling)}}catch(e){}
   return r};
 /* Benutzerliste: alle noch nicht freigegebenen Personen mit einem Klick freigeben */

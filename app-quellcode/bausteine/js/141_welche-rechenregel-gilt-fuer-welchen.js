@@ -37,10 +37,11 @@ function auftragDraussen(a){try{var re=a.rechnung;
    steht auf dem Papier die alte Rechnungsart. Ein solches Dokument erkennt man daran, dass ihm der Vermerk der Regel fehlt.
    Massgebend ist das neuste Rechnungs-Dokument; gibt es noch keine Rechnung, das neuste der übrigen Dokumente mit Beträgen.
    Stammt es von einer älteren Version, gilt für den ganzen Auftrag die alte Regel: Bildschirm und Papier nennen wieder dieselben Rappen. */
-function regelAltDok(a){var D=a&&a.docs;if(!Array.isArray(D)||!D.length)return false;var j=null,jr=null;
+function regelAltDok(a){var x=regelDok(a);return !!(x&&x.snap.rg==null)}
+function regelDok(a){var D=a&&a.docs;if(!Array.isArray(D)||!D.length)return null;var j=null,jr=null;
   for(var i=0;i<D.length;i++){var d=D[i];if(!d||REGEL_DOK[d.typ]!==1||!d.snap||typeof d.snap!=='object')continue;var t=+d.createdAt||0;
     if(!j||t>=(+j.createdAt||0))j=d;if(d.typ==='rechnung'&&(!jr||t>=(+jr.createdAt||0)))jr=d}
-  var x=jr||j;return !!(x&&x.snap.rg==null)}
+  return jr||j}
 function auftragRegel(a){if(!a||typeof a!=='object')return 2;if(a.rv===2&&regelAltDok(a)){try{a.rv=1}catch(e){}return 1}if(a.rv===1||a.rv===2)return a.rv;var rg=auftragDraussen(a)?1:2;try{a.rv=rg}catch(e){}return rg}
 function regelVonRe(re){if(!re||typeof re!=='object')return 0;if(re._rg===1||re._rg===2)return re._rg;
   var a=null;try{a=re.nr?reAuftragVon(re):null}catch(e){}
@@ -48,34 +49,38 @@ function regelVonRe(re){if(!re||typeof re!=='object')return 0;if(re._rg===1||re.
   return a&&!a.deleted&&a.kind==='auftrag'?auftragRegel(a):0}
 function seitenRegel(){try{if(typeof S==='object'&&S&&S.view==='auftrag'&&S.id){var a=rec(S.id);if(a&&a.kind==='auftrag')return auftragRegel(a)}}catch(e){}return 0}
 function mitRegel(rg,fn){var p=REGEL;REGEL=rg;try{return fn()}finally{REGEL=p}}
-function mitAuftragRegel(a,fn){if(REGEL||!a||typeof a!=='object'||a.kind!=='auftrag')return fn();return mitRegel(auftragRegel(a),fn)}
+function mitAuftragRegel(a,fn){if(REGEL||!a||typeof a!=='object'||a.kind!=='auftrag')return fn();return g3Mit(a,function(){return mitRegel(auftragRegel(a),fn)})}
 
 /* Jeder neue Auftrag: neue Regel */
 var newRecV241=newRec;
-newRec=function(kind,data){var args=[].slice.call(arguments);if(kind==='auftrag'){if(!data||(data.rv!==1&&data.rv!==2))args[1]=Object.assign({rv:2},data||{})}return newRecV241.apply(this,args)};
+newRec=function(kind,data){var args=[].slice.call(arguments);if(kind==='auftrag'){if(!data||(data.rv!==1&&data.rv!==2))args[1]=Object.assign({rv:2},data||{});if(g3Ist()&&args[1]&&args[1].g3==null)args[1]=Object.assign({g3:1},args[1])}return newRecV241.apply(this,args)};
 
 /* Die Rechnung findet ihren Auftrag und rechnet nach seiner Regel */
 var totalsV241=totals;
-totals=function(re,rateOv){var rg=REGEL||regelVonRe(re)||seitenRegel()||2,p=REGEL,t;REGEL=rg;try{t=totalsV241.apply(this,arguments)}finally{REGEL=p}
+totals=function(re,rateOv){var rg=REGEL||regelVonRe(re)||seitenRegel()||2,p=REGEL,t,g=G3ALT,gn=g||g3Alt(re);REGEL=rg;G3ALT=gn;try{t=totalsV241.apply(this,arguments)}finally{REGEL=p;G3ALT=g}
   try{if(t&&typeof t==='object'){Object.defineProperty(t,'rg',{value:rg,configurable:true,enumerable:false,writable:true});
     var d=Object.getOwnPropertyDescriptor(t,'k');
-    if(d&&d.get)Object.defineProperty(t,'k',{configurable:true,enumerable:false,get:function(){var q=REGEL;REGEL=rg;try{return d.get.call(t)}finally{REGEL=q}}})}}catch(e){}
+    if(d&&d.get)Object.defineProperty(t,'k',{configurable:true,enumerable:false,get:function(){var q=REGEL,h=G3ALT;REGEL=rg;G3ALT=gn;try{return d.get.call(t)}finally{REGEL=q;G3ALT=h}}})}}catch(e){}
   return t};
 var posCalcV241=posCalc;
-posCalc=function(p,rate){if(REGEL)return posCalcV241.apply(this,arguments);
+posCalc=function(p,rate){var g=G3ALT;if(g||!g3Ist())return posCalcR(p,rate);G3ALT=g3Alt(null,p);try{return posCalcR(p,rate)}finally{G3ALT=g}};
+function posCalcR(p,rate){if(REGEL)return posCalcV241.apply(this,arguments);
   var rg=0;try{var id=p&&typeof p==='object'?POS_A.get(p):null;if(id){var a=rec(id);if(a&&!a.deleted)rg=auftragRegel(a)}}catch(e){}
-  REGEL=rg||seitenRegel()||2;try{return posCalcV241.apply(this,arguments)}finally{REGEL=0}};
+  REGEL=rg||seitenRegel()||2;try{return posCalcV241.apply(this,arguments)}finally{REGEL=0}}
 
+/* Diese rechnen selber Beträge aus; die übrigen zählen nur Zahlungen und Fertiges zusammen */
+var G3_RECHNEN={kvTotals:1,vkTotals:1,vkTotal:1,vkZeilen:1,quellZeilen:1,vzBasis:1,vzSoll:1,vzFest:1,sbUbl:1,aufschlagBlockHTML:1,syncPositionen:1,kvCostSplit:1,zrTotal:1};
 /* Alles, was für EINEN Auftrag rechnet, rechnet nach dessen Regel (auch Zeilen, die erst beim Rechnen entstehen: KV, Verkauf, Teile) */
 ['kvTotals','vkTotals','vkTotal','vkZeilen','quellZeilen','mahnTeile','mahnGesamt','vzBasis','vzSoll','sbUbl','fpaXml','vfDaten','aufschlagBlockHTML','buTeile',
  'reGeld','reSummen','zrEintraege','awUmsatz','syncPositionen','vkSyncRe','reOffenBetrag','zrTotal','kvCostSplit','reStornoDialog','vzFest'].forEach(function(n){
   try{var f=window[n];if(typeof f!=='function')return;
-    window[n]=function(a){if(REGEL||!a||typeof a!=='object'||a.kind!=='auftrag')return f.apply(this,arguments);var self=this,args=arguments;return mitRegel(auftragRegel(a),function(){return f.apply(self,args)})}}catch(e){console.warn('regel241',n,e)}});
+    window[n]=function(a){if(REGEL||!a||typeof a!=='object'||a.kind!=='auftrag')return f.apply(this,arguments);var self=this,args=arguments;return g3Mit(a,function(){return mitRegel(auftragRegel(a),function(){return f.apply(self,args)})},G3_RECHNEN[n])}}catch(e){console.warn('regel241',n,e)}});
 
 /* Dokumente: erstellt nach der Regel des Auftrags; die Regel steht im Dokument und gilt bei jedem späteren Druck */
 var makeDocV241=makeDoc;
-makeDoc=function(a,typ,e,opt){var self=this,args=arguments,rg=(a&&typeof a==='object'&&a.kind==='auftrag')?auftragRegel(a):2,d=REGEL?makeDocV241.apply(self,args):mitRegel(rg,function(){return makeDocV241.apply(self,args)});
-  try{if(d&&d.snap)d.snap.rg=REGEL||rg}catch(x){}return d};
+makeDoc=function(a,typ,e,opt){var self=this,args=arguments,rg=(a&&typeof a==='object'&&a.kind==='auftrag')?auftragRegel(a):2,d=g3Mit(a,function(){return REGEL?makeDocV241.apply(self,args):mitRegel(rg,function(){return makeDocV241.apply(self,args)})});
+  try{if(d&&d.snap){d.snap.rg=REGEL||rg;if(G3[d.snap.cur]===1)d.snap.g3=g3Auftrag(a)?1:0}}catch(x){}return d};
 var docBytesV241=docBytes;
-docBytes=async function(d){var p=REGEL;REGEL=(d&&d.snap&&d.snap.rg===2)?2:1;try{return await docBytesV241.apply(this,arguments)}finally{REGEL=p}};
+docBytes=async function(d){var p=REGEL,q=G3FIX,g=G3ALT,n=d&&d.snap&&G3[d.snap.cur]===1;REGEL=(d&&d.snap&&d.snap.rg===2)?2:1;G3FIX=n?(d.snap.g3===1?1:2):0;G3ALT=G3FIX===2?1:0;
+  try{return await docBytesV241.apply(this,arguments)}finally{REGEL=p;G3FIX=q;G3ALT=g}};
 

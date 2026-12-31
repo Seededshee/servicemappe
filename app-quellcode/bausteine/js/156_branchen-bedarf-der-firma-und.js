@@ -22,7 +22,7 @@ function brMulti(){var L=brFirma();return !L.length||L.indexOf('multimedia')>=0}
 var BRD=null;
 function brZeileHTML(L,ziel){return '<button type="button" class="wzeile" data-act="br-auf" data-ziel="'+ziel+'"><span class="lab">Branche</span><span class="ddsum">'+(L.length?L.map(function(k){return '<span>'+esc(brName(k))+'</span>'}).join(', '):'<span class="awz-leer">auswählen …</span>')+'</span>'+I.chevR+'</button>'}
 function brDialog(L,ziel){BRD={L:L.slice(),ziel:ziel};var S0=BR242.map(function(b){return [b[0],b[1],mxText(b[1])]}).sort(function(a,b){if(a[0]==='andere')return 1;if(b[0]==='andere')return -1;return a[2].localeCompare(b[2])});
-  openDialog('<h2>Branche</h2><label class="search" style="margin:0 0 8px"><span class="vh">Branche suchen</span>'+I.search+'<input id="brQ" type="search" placeholder="Branche suchen" autocomplete="off"></label><p class="hint" data-kurz="0" style="margin:0 0 10px">Mehrere möglich. Die erste bestimmt, was der Servicegang fragt.</p>'+
+  openDialog('<h2>Branche</h2><label class="search" style="margin:0 0 8px"><span class="vh">Branche suchen</span>'+I.search+'<input id="brQ" type="search" placeholder="Branche suchen" autocomplete="off"></label><p class="hint" data-kurz="0" style="margin:0 0 10px">'+(hatSg()?'Mehrere möglich. Die erste bestimmt, was der Servicegang fragt.':'Mehrere möglich.')+'</p>'+
     '<div class="ddgrp brl"><div class="ddbody"><div class="seg" data-awz="1">'+S0.map(function(b){return '<button type="button" data-act="br-w" data-v="'+b[0]+'" aria-pressed="'+(L.indexOf(b[0])>=0)+'">'+esc(b[1])+'</button>'}).join('')+'</div></div></div><div class="foot"><button class="btn" data-act="br-zu">Abbrechen</button><button class="btn primary" data-act="br-ok">Übernehmen</button></div>',{modal:true})}
 /* Die Suche kennt auch Wörter, die nicht im Namen der Branche stehen («Garage», «Elektriker», «Pool»), in mehreren Sprachen. «Etwas anderes» bleibt immer stehen. */
 var BR_SUCH={elektro:'Radio Stereo Reparatur Kleingeräte electronics repair électronique elettronica electrónica',haushalt:'Waschmaschine Geschirrspüler Kühlschrank Backofen Weisswaren Tumbler washing machine dishwasher fridge appliances électroménager lave-linge elettrodomestici lavatrice electrodomésticos',
@@ -67,7 +67,7 @@ function bedarfKarteHTML(){var B=brFirma();
 document.addEventListener('change',function(ev){var t=ev.target,k=t&&t.dataset&&t.dataset.bedarf;if(!k||!isAdmin())return;var s=settings(),b=Object.assign({},s.bedarf||{});BEDARF.forEach(function(x){if(b[x[0]]==null)b[x[0]]=braucht(x[0])});b[k]=t.checked;s.bedarf=b;saveSettings(s);
   var c=document.getElementById('bedarfKarte');if(c){var m=document.querySelector('.main'),y=m?m.scrollTop:0;render();m=document.querySelector('.main');if(m)m.scrollTop=y}});
 var einstHTMLV242=einstHTML;
-einstHTML=function(){var h=einstHTMLV242.apply(this,arguments);if(!isAdmin())return h;var k='<div class="setgrid">',i=h.indexOf(k);return i>=0?h.slice(0,i+k.length)+bedarfKarteHTML()+h.slice(i+k.length):bedarfKarteHTML()+h};
+einstHTML=function(){var h=einstHTMLV242.apply(this,arguments);return h;var k='<div class="setgrid">',i=h.indexOf(k);return i>=0?h.slice(0,i+k.length)+bedarfKarteHTML()+h.slice(i+k.length):bedarfKarteHTML()+h};
 /* Wirkung: Menü, Seite «Mehr», Admin, Plus, Listen, Startseite */
 var BD_TAB={zeit:'zeit',spesen:'spesen',katalog:'katalog',msg:'msg'},BD_KACHEL={vertraege:'wartung',mitarbeiter:'zeit',newsletter:'news',bestellliste:'bestell',produkte:'katalog',bilanz:'bil'};
 function brauchtTab(t){return !BD_TAB[t]||braucht(BD_TAB[t])}
@@ -115,8 +115,8 @@ function sgObj(e){return e&&e.pf&&e.pf.b&&/^(SR|WR|SF)$/.test(e.type)?e.pf:null}
 /* Hat die Firma mit Geräten zu tun? Sonst verschwinden Gerätelisten, solange nichts darin steht. */
 function brGeraete(){var B=brFirma();return !B.length||B.some(function(k){return /^(multimedia|geraet)$/.test(brFam(k))})}
 var neuerEinsatzV242=neuerEinsatz;
-neuerEinsatz=function(a,type){var e=neuerEinsatzV242.apply(this,arguments);try{var B=brFirma();if(e&&/^(SR|WR|SF)$/.test(type)&&B.length&&!e.pf){var alt=einsaetzeOf(a).filter(function(x){return x.id!==e.id&&x.pf}).pop();sgPf(e,alt&&B.indexOf(alt.pf.b)>=0?alt.pf.b:B[0]);
-    if(alt&&e.pf&&alt.pf.f===e.pf.f)e.pf.L.forEach(function(x){var v=(alt.f||{})[x.k];if(v)e.f[x.k]=v});if(e.pf)touch(e)}}catch(x){console.warn(x)}return e};
+neuerEinsatz=function(a,type){var e=neuerEinsatzV242.apply(this,arguments);try{var B=brFirma(),nl=!B.length;if(nl)B=['andere'];if(e&&/^(SR|WR|SF)$/.test(type)&&!e.pf){var alt=einsaetzeOf(a).filter(function(x){return x.id!==e.id&&x.pf}).pop();sgPf(e,alt&&B.indexOf(alt.pf.b)>=0?alt.pf.b:B[0]);
+    if(alt&&e.pf&&alt.pf.f===e.pf.f)e.pf.L.forEach(function(x){var v=(alt.f||{})[x.k];if(v)e.f[x.k]=v});if(e.pf&&nl)e.pf.nl=1;if(e.pf)touch(e)}}catch(x){console.warn(x)}return e};
 function objWerte(e){var p=sgObj(e),f=(e&&e.f)||{};return p?p.L.map(function(x){return {l:x.l,t:x.t,v:String(f[x.k]==null?'':f[x.k]).trim()}}).filter(function(x){return x.v}):[]}
 /* Kurz und so, wie man es sagt: «VW Golf Variant, ZH 123 456» */
 var OBJ_KURZ={fahrzeug:[['marke','modell'],['kz']],velo:[['marke','modell']],anlage:[['art','marke','modell']],bau:[['teil']],holz:[['teil']],ort:[['teil']],stueck:[['art','marke']]};
@@ -263,14 +263,14 @@ async function leerProfilPdf(br){var lg=inLg()||'de',f=brFam(br),F=famFelder(f),
   if(F.length){o.bar(T(famTitel(f)));reihe(F.map(function(x){return x.n}),3)}
   zeilen('Anliegen des Kunden',2);zeilen('Befund',2);zeilen('Ausgeführte Arbeiten',F.length>6?5:6);zeilen('Material',3);o.bar(T('Zeit'));reihe(['Von','Bis','Arbeitszeit','Anfahrt'],4);zeilen('Bemerkungen',1);
   o.bar(T('Unterschrift Kunde'));reihe(['Name','Datum','Unterschrift'],3);o.footer('');o.doc.setTitle(T('Arbeitsrapport '));o.doc.setAuthor(firmaName());return await o.doc.save()}
-var saLeerPdfV242=saLeerPdf;saLeerPdf=async function(){if(brMulti())return saLeerPdfV242.apply(this,arguments);var d=DOCLG;try{var b=await leerProfilPdf(brFirma()[0]);if(await saveFile('Arbeitsrapport_leer.pdf',b,'application/pdf'))toast('Gespeichert')}catch(e){console.error(e);toast('Das Formular liess sich nicht erstellen.')}finally{DOCLG=d}};
+var saLeerPdfV242=saLeerPdf;saLeerPdf=async function(){if(brMulti())return saLeerPdfV242.apply(this,arguments);var d=DOCLG;try{var b=await leerProfilPdf(brFirma()[0]||'andere');if(await saveFile('Arbeitsrapport_leer.pdf',b,'application/pdf'))toast('Gespeichert')}catch(e){console.error(e);toast('Das Formular liess sich nicht erstellen.')}finally{DOCLG=d}};
 
 /* ----- «Neu erfassen» und «Servicegang»: nur, was zur Firma passt, in ihren Worten ----- */
 function brWorte(L){return L.filter(Boolean).map(function(x){return '<span>'+esc(x)+'</span>'}).join(' · ')}
 function brKacheln(){var d=document.querySelector('#scrim .dialog');if(!d)return;function k(x){return d.querySelector('.sgwahl [data-k="'+x+'"],.sgwahl [data-type="'+x+'"]')}function weg(t){if(t&&t.parentNode.querySelectorAll('.tile:not([hidden])').length>1)t.remove()}
   var l=d.querySelector('.nfwege [data-act="nf-laden"] span');if(l&&(!brGeraete()||!braucht('laden')||!braucht('bestell')||!braucht('werkstatt')))l.innerHTML=brWorte(['Kundenanfrage',braucht('laden')&&'Verkauf',braucht('bestell')&&'Bestellung',braucht('werkstatt')&&'Werkstattreparatur']);
   if(!k('SF')&&!k('SR')&&!k('WR'))return;if(!braucht('werkstatt'))weg(k('WR'));if(brMulti())return;
-  var B=brFirma(),b0=B[0],f=brFam(b0),ob=f==='ohne'?'':famTitel(f),sf=k('SF'),sr=k('SR'),ia=k('IA');
+  var B=brFirma();if(!B.length)B=['andere'];var b0=B[0],f=brFam(b0),ob=f==='ohne'?'':famTitel(f),sf=k('SF'),sr=k('SR'),ia=k('IA');
   if(sf)sf.querySelector('span').innerHTML=brWorte([ob,'Arbeiten','Material','Unterschrift']);
   if(sr){sr.querySelector('b').textContent='Ausführlich';sr.querySelector('span').innerHTML=brWorte([ob,'Anliegen des Kunden','Befund',!sgSchrittAus('messwerte',b0)&&'Messwerte','Arbeiten'])}
   if(ia&&!B.some(function(b){return /^(it|telko|smarthome|alarm|event)$/.test(b)})&&!recs('einsatz').some(function(e){return e.type==='IA'}))weg(ia)}
@@ -296,12 +296,10 @@ var rechSecHTMLV242=rechSecHTML;rechSecHTML=function(a){var h=rechSecHTMLV242.ap
 
 /* ----- Admin › Servicegang einrichten ----- */
 var SG_SCHRITT=[['geraet','Gerät, Fahrzeug, Anlage …'],['bestand','Bestandsaufnahme'],['messwerte','Messwerte'],['plattform','Plattform und Multiroom'],['netzwerk','Netzwerk'],['material','Material und Ersatzteile']];
-function sgCfgHTML(){var B=brFirma(),m=brMulti(),F=[];B.forEach(function(k){var f=brFam(k);if(f!=='multimedia'&&f!=='geraet'&&f!=='ohne'&&F.indexOf(f)<0)F.push(f)});var br=B.filter(function(k){return k!=='multimedia'})[0]||'multimedia';
-  return '<div class="card"><h2>Branche</h2>'+brZeileHTML(B,'firma')+'<p class="hint" data-kurz="0" style="margin:8px 0 0">Mehrere möglich. Die erste bestimmt, was der Servicegang fragt.</p></div>'+
-  '<div class="card"><h2>Schritte</h2><div class="bdl">'+SG_SCHRITT.filter(function(x){return x[0]!=='plattform'||m}).map(function(x){return '<label class="bdz"><input type="checkbox" data-sgschritt="'+x[0]+'"'+(sgSchrittAus(x[0],br)?'':' checked')+'><span class="bdt"><b>'+x[1]+'</b></span></label>'}).join('')+'</div><p class="hint" data-kurz="0" style="margin:10px 0 0">Kunde, Arbeiten, Zeit und Unterschrift gehören immer dazu. Gilt für neue und offene Servicegänge.</p></div>'+
+function sgCfgHTML(){var B=brFirma(),m=brMulti(),F=[];if(!B.length)return '<div class="card"><h2>Zuerst die Branche wählen</h2><p class="hint" data-kurz="0" style="margin:0 0 12px">Danach richten sich Servicegang und Texte.</p>'+brZeileHTML(B,'firma')+'</div>';B.forEach(function(k){var f=brFam(k);if(f!=='multimedia'&&f!=='geraet'&&f!=='ohne'&&F.indexOf(f)<0)F.push(f)});var br=B.filter(function(k){return k!=='multimedia'})[0]||'multimedia';
+  return '<div class="card"><h2>Schritte</h2><div class="bdl">'+SG_SCHRITT.filter(function(x){return x[0]!=='plattform'||m}).map(function(x){return '<label class="bdz"><input type="checkbox" data-sgschritt="'+x[0]+'"'+(sgSchrittAus(x[0],br)?'':' checked')+'><span class="bdt"><b>'+x[1]+'</b></span></label>'}).join('')+'</div><p class="hint" data-kurz="0" style="margin:10px 0 0">Kunde, Arbeiten, Zeit und Unterschrift gehören immer dazu. Gilt für neue und offene Servicegänge.</p><p class="hint" data-kurz="0" style="margin:6px 0 0"><span>Die Vorgabe richtet sich nach der Branche.</span> <button type="button" class="linkbtn inline" data-act="adm-tile" data-t="branche">Branche ändern</button></p></div>'+
   F.map(function(f){return '<div class="card"><h2><span><span>Felder</span>: <span>'+famTitel(f)+'</span></span></h2><div class="kdl" data-ffam="'+f+'">'+famFelder(f).map(function(x){return '<div class="kdz" data-id="'+esc(x.id)+'"><input data-ffeld="'+f+'" value="'+esc(sgFeldName(x.n))+'" aria-label="Bezeichnung"><button type="button" class="linkbtn" data-act="ff-weg" data-f="'+f+'">Entfernen</button></div>'}).join('')+'<button type="button" class="linkbtn mxneu" data-act="ff-neu" data-f="'+f+'">'+I.plus+'<span>Weiteres Feld</span></button></div>'+
-    '<div class="actions" style="margin:10px 0 0"><button type="button" class="btn sm" data-act="ff-std" data-f="'+f+'">Auf Vorgabe zurücksetzen</button></div><p class="hint" data-kurz="0" style="margin:8px 0 0">Gilt für neue Servicegänge. Bestehende behalten ihre Felder.</p></div>'}).join('')+
-  '<div class="card"><h2>Vorlagen</h2><div class="actions"><button type="button" class="btn" data-act="vorlagen-open">'+I.doc+'Vorlagen verwalten</button></div><p class="hint" data-kurz="0" style="margin:8px 0 0">Kurze Sätze für «Befund» und «Arbeiten». Die Vorgabe richtet sich nach der Branche, eigene Sätze kommen dazu.</p></div>'}
+    '<div class="actions" style="margin:10px 0 0"><button type="button" class="btn sm" data-act="ff-std" data-f="'+f+'">Auf Vorgabe zurücksetzen</button></div><p class="hint" data-kurz="0" style="margin:8px 0 0">Gilt für neue Servicegänge. Bestehende behalten ihre Felder.</p></div>'}).join('')}
 function sgFeldName(n){return mxText(n)}
 function ffSpeichern(f,L){var s=settings(),c=Object.assign({},s.sgCfg||{});c.felder=Object.assign({},c.felder||{});if(L)c.felder[f]=L;else delete c.felder[f];s.sgCfg=c;saveSettings(s)}
 document.addEventListener('change',function(ev){var t=ev.target,d=t&&t.dataset;if(!d||!isAdmin())return;
@@ -313,7 +311,7 @@ document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closes
   if(act==='br-auf'){ev.preventDefault();var z=b.dataset.ziel;brDialog(z==='w'?((ANS_W&&ANS_W.branchen)||[]):brFirma(),z);return}
   if(act==='br-w'){if(!BRD)return;var v=b.dataset.v,i=BRD.L.indexOf(v);if(i>=0)BRD.L.splice(i,1);else{if(BRD.L.length>=5){toast('Höchstens fünf Branchen.');return}BRD.L.push(v)}b.setAttribute('aria-pressed',String(i<0));return}
   if(act==='br-zu'){BRD=null;closeDialog();return}
-  if(act==='br-ok'){if(!BRD)return;var L=BRD.L,ziel=BRD.ziel;BRD=null;closeDialog();if(ziel==='w'){ANS_W=ANS_W||{allein:null,arbeit:[]};ANS_W.branchen=L;stay();return}if(!isAdmin())return;arbSpeichern(L);var m=document.querySelector('.main'),y=m?m.scrollTop:0;render();m=document.querySelector('.main');if(m)m.scrollTop=y;toast('Gespeichert');return}
+  if(act==='br-ok'){if(!BRD)return;var L=BRD.L,ziel=BRD.ziel;BRD=null;closeDialog();if(ziel==='w'){ANS_W=ANS_W||{allein:null,arbeit:[]};ANS_W.branchen=L;stay();return}if(!isAdmin())return;brUebernehmen(L);if(ezWeiter())return;var m=document.querySelector('.main'),y=m?m.scrollTop:0;render();m=document.querySelector('.main');if(m)m.scrollTop=y;toast('Gespeichert');return}
   if(act==='ff-weg'){var f=b.dataset.f,id=b.closest('.kdz').dataset.id;ffSpeichern(f,famFelder(f).filter(function(x){return x.id!==id}));stay();return}
   if(act==='ff-neu'){var box=b.closest('.kdl'),n=newId();b.insertAdjacentHTML('beforebegin','<div class="kdz" data-id="'+n+'"><input data-ffeld="'+esc(b.dataset.f)+'" value="" aria-label="Bezeichnung"></div>');box.querySelector('.kdz[data-id="'+n+'"] input').focus();return}
   if(act==='ff-std'){ffSpeichern(b.dataset.f,null);stay();toast('Gespeichert');return}

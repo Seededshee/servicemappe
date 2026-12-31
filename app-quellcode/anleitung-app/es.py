@@ -275,3 +275,46 @@ L['pl_l']=L['pl_l']+' Si falta tu país, elige «{{Anderes Land}}» e introduce 
 L['p10_p4']=L['p10_p4']+' Si tras un recordatorio el cliente paga también los gastos de reclamación y el interés de demora, la app reconoce el pago igualmente.'
 import re as _re
 L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)
+# 2.39
+L['p5_li']=L['p5_li']+['**Traslado**: si la empresa se traslada o cambia de país y moneda, fija una fecha de efecto en {{Admin › Bilanz & Firma › Umzug}}. Los encargos anteriores se siguen calculando e imprimiendo como antes.']
+L['p10_steps']=list(L['p10_steps'])
+L['p10_steps'][0]=L['p10_steps'][0]+' Trabajo y material van en una sola factura; la facturación por separado se ajusta en «{{Weitere Angaben}}».'
+L['p10_steps'][2]=L['p10_steps'][2]+' Una factura pagada ya no cambia: lo que se añade después aparece como «{{Noch nicht verrechnet}}» y con un toque pasa a una segunda factura.'
+if L.get('p10_direkt'): L['p10_direkt']=L['p10_direkt']+' Dos encargos, una sola factura: en el encargo, [(Auftrag hierher zusammenführen)].'
+L['p5_p3']=L['p5_p3']+' El archivo para el servidor lo crea la propia app: [(Server-Datei erzeugen)].'
+import re as _re9
+L['date']=_re9.sub(r'(?<![0-9])28(?![0-9])','29',L['date'],count=1)
+
+# 2.40 Datum
+L['date']=_re9.sub(r'(?<![0-9])29(?![0-9])','30',L['date'],count=1)
+
+# 2.40 Inhalt
+L['p5_li']=L['p5_li'][:-1]+[L['p5_li'][-1]+' '+'Después cada línea muestra su propia moneda; en {{Admin › Bilanz & Firma › Umsatz & Steuern}} eliges el modelo.']
+L['p10_li']=L['p10_li'][:-1]+[L['p10_li'][-1]+' '+'El material pequeño recibe un precio fijo en {{Einstellungen › Preise}}.']
+
+# 2.41 Inhalt
+L['p10_p4']=L['p10_p4']+' {{Admin › Kontrolle}} muestra arriba lo que no cuadra: facturas vencidas, trabajos terminados sin factura, dinero del banco sin factura. Debajo están las cifras actuales y los trimestres, también en PDF. En las facturas solo se redondea hacia abajo el total.'
+
+# 2.41.1 Inhalt
+L['p11_h4']='Reglas en el equipo'
+L['p11_p4']='Lo que los empleados introducen a mano en el horario solo vale cuando el admin lo aprueba; lo fichado vale al instante. Los gastos se introducen en el mes en curso. En {{Frühere Stände}} el admin recupera la lista de productos de uno de los últimos 14 días; si unas existencias bajan de 5 unidades, la app avisa de que conviene volver a pedir.'
+
+# 2.42 Inhalt
+L['p10_li']=[L['p10_li'][0].replace('trabajo previo, trabajo posterior','{{Hauptarbeitsaufgaben}}, {{Zusätzliche Arbeiten}}')]+list(L['p10_li'][1:])
+L['p7_p']=L['p7_p']+' {{Endkunden}}, {{Lieferanten}} y {{Partner}} aparecen por separado; cada ficha puede tener varias direcciones de correo.'
+L['p9_li']=list(L['p9_li'])+['**{{Branche}}**: elige tu sector en {{Einstellungen}} › {{Das braucht die Firma}}. La visita de servicio pregunta entonces lo adecuado, en un taller por ejemplo matrícula y kilometraje, y ofrece plantillas propias para Diagnóstico y {{Arbeiten}}.']
+L['p5_li']=list(L['p5_li'])+['**{{Firmen auf diesem Gerät}}**: en {{Einstellungen}} puedes llevar hasta 5 empresas. Cada una tiene su propia memoria y sus propios usuarios.']
+L['bu_p3']=L['bu_p3']+' En {{Admin › Rechnungswesen}} › {{Ausgaben}} anotas los gastos únicos y los recurrentes. {{Auswertung}} muestra el beneficio, {{Kontrolle}} las próximas semanas.'
+_r=('{{Lohn und Personalangaben}}','El sueldo, los datos personales y los contratos están cifrados en la ficha del empleado; solo los ve quien conoce la palabra clave del balance.')
+L['p12_rows']=list(L['p12_rows'])+[_r]
+
+# 2.43 Inhalt
+import zus243 as _z
+_z.wege(L)
+L['p4_merke']=_z.saetze(L['p4_merke'],2)+' Códigos nuevos hay más tarde en {{Admin › Codes}}; bastan la llave maestra actual y tu contraseña.'
+L['bu_steps']=[_z.saetze(L['bu_steps'][0],1)+' Se abre con tu cuenta de admin; los empleados no ven nada de ello.']+list(L['bu_steps'][1:])
+L['p12_rows']=[r for r in L['p12_rows'] if r[0]!='{{Lohn und Personalangaben}}']+[('{{Lohn und Personalangaben}}','El salario, los datos personales y los contratos están cifrados en la ficha del empleado; solo los ve el admin.'),('{{Nummern}}','En {{Admin › Firma › Nummern}} fijas para cada tipo qué va delante y detrás del número.')]
+L['p3_h3']='{{Zuerst einrichten}}'
+L['p3_t3']='En una empresa nueva algunas cosas están bloqueadas hasta que se introducen el oficio, los datos de la empresa y los precios. Al tocar se llega al lugar correcto. En {{Admin › Firma › Das braucht die Firma}} apagas lo que no necesitas; no se borra nada.'
+L['p6_h5']='{{Farben und Hintergrund}}'
+L['p6_p5']='En {{Einstellungen}} cada persona elige {{Hell}}, {{Dunkel}}, {{Regenbogen}} o {{Wie Gerät}}, y un color. Una imagen propia detrás del acceso es posible si el admin lo permite.'

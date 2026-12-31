@@ -159,8 +159,8 @@ def build(L, v):
     b = title(L, 'p3') + two_shots(3, L['p3_cap'])
     b += '<div class="abs" id="r3" style="left:373pt;top:159pt;width:179pt">%s%s%s</div>' % (ol(L['p3_steps']), box(L, 'ACHTUNG', L['p3_achtung']), box(L, 'TIPP', L['p3_tipp']))
     # Unter den Bildern ist Platz: beide Erklärungen dort, nicht unter der rechten Spalte
-    b += '<div class="abs" style="left:43pt;top:478pt;width:308pt"><h3>%s</h3><p>%s</p><h3 style="margin-top:14pt">%s</h3><p>%s</p></div>' % (
-        md(L['p3_h1']), md(L['p3_t1']), md(L['p3_h2']), md(L['p3_t2']))
+    b += '<div class="abs" style="left:43pt;top:478pt;width:308pt"><h3>%s</h3><p>%s</p><h3 style="margin-top:14pt">%s</h3><p>%s</p>%s</div>' % (
+        md(L['p3_h1']), md(L['p3_t1']), md(L['p3_h2']), md(L['p3_t2']), ('<h3 style="margin-top:14pt">%s</h3><p>%s</p>' % (md(L['p3_h3']), md(L['p3_t3']))) if L.get('p3_h3') else '')
     P.append(page(L, v, 3, 'sec_grund', b))
     # 4
     rows = ''.join('<tr><td>%s</td><td>%s</td></tr>' % (md(a), md(c)) for a, c in L['p4_rows'])
@@ -179,7 +179,7 @@ def build(L, v):
     b = title(L, 'p6') + two_shots(6, L['p6_cap'], top=143)
     b += '<div class="abs" style="left:373pt;top:140pt;width:179pt"><h3>%s</h3>%s<h3 style="margin-top:10pt">%s</h3><p>%s</p><h3 style="margin-top:10pt">%s</h3><p>%s</p><h3 style="margin-top:10pt">%s</h3>%s</div>' % (
         md(L['p6_h1']), ol(L['p6_steps']), md(L['p6_h2']), md(L['p6_p2']), md(L['p6_h3']), md(L['p6_p3']), md(L['p6_h4']), ul(L['p6_li']))
-    b += '<div class="abs" style="left:43pt;top:492pt;width:308pt">%s</div>' % box(L, 'ACHTUNG', L['p6_achtung'])
+    b += '<div class="abs" style="left:43pt;top:492pt;width:308pt">%s%s</div>' % (box(L, 'ACHTUNG', L['p6_achtung']), ('<h3 style="margin-top:14pt">%s</h3><p>%s</p>' % (md(L['p6_h5']), md(L['p6_p5']))) if L.get('p6_h5') else '')
     P.append(page(L, v, 6, 'sec_grund', b))
     # 7
     rows = ''.join('<tr><td>%s</td><td><b>%s</b></td></tr>' % (md(a), md(c)) for a, c in L['p7_rows'])
@@ -235,7 +235,7 @@ def build(L, v):
     b = title(L, 'p11') + '<div class="abs" style="left:389pt;top:143pt;width:163pt"><img class="shot" src="%s" style="width:163pt"><div class="cap">%s</div></div>' % (img('p11_0.jpg'), md(L['p11_cap']))
     b += '<div class="abs" style="left:43pt;top:143pt;width:325pt"><table class="t"><tr><th>%s</th><th style="text-align:center;width:12%%">%s</th><th style="text-align:center;width:17%%">%s</th><th style="text-align:center;width:14%%">%s</th></tr>%s</table>' % (th[0], th[1], th[2], th[3], rows)
     b += '<h3 style="margin-top:14pt">%s</h3><p>%s</p><h3 style="margin-top:10pt">%s</h3><p>%s</p><h3 style="margin-top:10pt">%s</h3><p>%s</p>%s</div>' % (
-        md(L['p11_h1']), md(L['p11_p1']), md(L['p11_h2']), md(L['p11_p2']), md(L['p11_h3']), md(L['p11_p3']), box(L, 'MERKE', L['p11_merke']))
+        md(L['p11_h1']), md(L['p11_p1']), md(L['p11_h2']), md(L['p11_p2']), md(L['p11_h3']), md(L['p11_p3']) + (('</p><h3 style="margin-top:10pt">%s</h3><p>%s' % (md(L['p11_h4']), md(L['p11_p4']))) if L.get('p11_h4') else ''), box(L, 'MERKE', L['p11_merke']))
     P.append(page(L, v, NR, 'sec_adm', b))
     # 14 (früher 12)
     rows = ''.join('<tr><td style="width:118pt"><b>%s</b></td><td>%s</td></tr>' % (md(a), md(c)) for a, c in L['p12_rows'])

@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 A=android/app
 RES=$A/src/main/res
 MAN=$A/src/main/AndroidManifest.xml
-FARBE='#0E5F69'
+FARBE='#2A1060'
 hinweis(){ echo "  HINWEIS: $*"; }
 [ -f "$MAN" ] || { echo "Fehlt: $MAN – zuerst «npx cap add android» ausführen."; exit 1; }
 

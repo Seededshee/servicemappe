@@ -57,7 +57,7 @@ function reAnderswo(a){var re=a&&a.rechnung,w=(re&&re.anderswo)||{},o={},C={};
 var reVergleichV239=reVergleich;
 reVergleich=function(a){var o=reVergleichV239.apply(this,arguments);try{if(o&&o.fehlt&&o.fehlt.length&&a.rechnung&&a.rechnung.anderswo){var ok=reAnderswo(a);o.fehlt=o.fehlt.filter(function(z){return !ok[z.key]})}}catch(e){console.warn(e)}return o};
 /* Neu im Auftrag und auf keiner Rechnung (nur bei verschickter oder bezahlter Rechnung; Zeilen mit 0 zählen nicht) */
-function reNeues(a){if(!reFest(a))return [];try{return reVergleich(a).fehlt.filter(function(z){var r=rowAmt(z);return r==null||Math.abs(r)>0.004})}catch(e){console.warn(e);return []}}
+function reNeues(a){if(!reFest(a))return [];try{return reVergleich(a).fehlt.filter(function(z){var r=rowAmt(z);return r==null||Math.abs(r)>e4()})}catch(e){console.warn(e);return []}}
 function reNeuTotal(a,L){try{return mitMuster(a,function(){return totals({positionen:L,rabatt:0}).total})||0}catch(e){return 0}}
 /* Eine bezahlte Rechnung bleibt, wie sie ist. Nach dem Versand ändern sich nur noch Zeilen, die schon draufstehen; Neues kommt
    erst mit «Auf diese Rechnung nehmen» dazu. Was auf einer zweiten Rechnung steht, kommt nie zurück. */
@@ -168,5 +168,5 @@ touch=function(r,opts){try{if(r&&r.kind==='einsatz'&&typeof VZ!=='undefined'&&VZ
 var amGrundV239=amGrund;
 amGrund=function(src,tgt){if((src&&src.teilVon)||(tgt&&tgt.teilVon))return 'Bitte einen anderen Auftrag wählen.';return amGrundV239.apply(this,arguments)};
 /* Getrennte Rechnung: neutrale Kennungen wie auf dem PDF (-D Dienstleistungen, -P Produkte). Was es schon gibt, behält seine Kennung. */
-reSuffixNeu=function(re){re=re||{};if(re.teilSuffix&&re.teilSuffix.d)return re.teilSuffix;return {d:'-D',p:'-P'}};
+reSuffixNeu=function(re){re=re||{};if(re.teilSuffix&&re.teilSuffix.d)return re.teilSuffix;return {d:'-'+nrBuchst('d'),p:'-'+nrBuchst('p'),neu:1}};
 

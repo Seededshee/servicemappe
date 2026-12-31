@@ -127,7 +127,7 @@ function kostenAlleHTML(e){
   if(ko.alle===false){
     h+='<div class="fld"><span class="lab">Was ist noch offen und noch nicht verrechnet?</span><div class="seg" style="margin:0 0 8px">'+
       ['KV-Gebühr','effektive Reparaturkosten','Versandkosten','alle Angaben ohne Gewähr'].map(function(x){return '<button type="button" class="chip" data-act="k-notiz" data-eid="'+esc(e.id)+'" data-v="'+esc(x)+'" aria-pressed="'+(nz.indexOf(x)>=0)+'">'+esc(x)+'</button>'}).join('')+
-      '</div><textarea data-kosten-eid="'+esc(e.id)+'" rows="3" placeholder="z. B. Netzteil nachbestellt, Preis folgt">'+esc(nz)+'</textarea></div>';
+      '</div><textarea data-kosten-eid="'+esc(e.id)+'" rows="3" placeholder="z. B. Material, Preis folgt">'+esc(nz)+'</textarea></div>';
   }
   return h;
 }
@@ -294,7 +294,7 @@ var DEFAULT_KATALOG=[];
 var ALT_KAT=[],ALT_ITEMS=[],ALT_N=0;
 /* Bezugspreis plus Marge: Verkaufspreis = Bezug + Marge (Mindestmarge CHF 30) */
 var MIN_MARGE=30,KAT_V=5;
-function katNorm(it){if(it.ek!=null&&it.ek!==''){var m=it.marge==null||it.marge===''?MIN_MARGE:+it.marge;it.preis=Math.round((+it.ek+m)*100)/100}return it}
+function katNorm(it){if(it.ek!=null&&it.ek!==''){var m=it.marge==null||it.marge===''?MIN_MARGE:+it.marge;it.preis=+(+it.ek+m).toFixed(3).replace(/0$/,'')}return it}
 DEFAULT_KATALOG.forEach(katNorm);
 function katalog(){
   var r=Store.cases.get('katalog');
@@ -313,7 +313,7 @@ var KP=null;
 function katalogDialog(target){
   KP={target:target,q:''};
   openDialog('<h2>Aus dem Katalog</h2><p class="hint" style="margin:0 0 10px">Listenpreise mit MWST.'+qh('Preise sind Listenpreise inkl. MWST und werden so übernommen (Gerät/Material inkl. MWST). Anpassen im Katalog.')+'</p>'+
-    '<label class="search" style="display:block;margin-bottom:10px"><span class="vh">Suchen</span>'+I.search+'<input id="katq" type="search" placeholder="Produkt suchen, z. B. Kabel, Lautsprecher" autocomplete="off"></label><div id="katres"></div>'+
+    '<label class="search" style="display:block;margin-bottom:10px"><span class="vh">Suchen</span>'+I.search+'<input id="katq" type="search" placeholder="Produkt suchen" autocomplete="off"></label><div id="katres"></div>'+
     '<div class="foot"><button class="btn" data-act="dlg-close">Schliessen</button></div>');
   renderKatRes();
 }
@@ -493,7 +493,7 @@ function lstAdd(kind){
   if(kind==='et'){etAddDialog(null,'');return}
   openDialog('<h2>Produkt erfassen</h2><p class="hint" style="margin:0 0 10px">Wird dem Katalog hinzugefügt und lässt sich exportieren oder teilen.</p>'+
     '<div class="grid"><label class="fld wide"><span class="lab">Bezeichnung</span><input id="lstKN" autocomplete="off"></label>'+
-    '<label class="fld"><span class="lab">Kategorie</span><input id="lstKK" autocomplete="off" placeholder="z. B. Kabel und Kleinteile"></label>'+
+    '<label class="fld"><span class="lab">Kategorie</span><input id="lstKK" autocomplete="off" placeholder="z. B. Kleinteile"></label>'+
     '<label class="fld"><span class="lab">Art.-Nr.</span><input id="lstKA" autocomplete="off" placeholder="leer = ab 5000 automatisch"></label>'+
     '<label class="fld"><span class="lab">Preis CHF inkl. MWST</span><input id="lstKP" inputmode="decimal" autocomplete="off" placeholder="leer = Preis offen"></label></div>'+
     '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="lst-add-save">Hinzufügen</button></div>',{wide:true});

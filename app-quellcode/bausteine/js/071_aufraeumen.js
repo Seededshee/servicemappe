@@ -37,9 +37,9 @@ if(typeof Cam==='object'&&Cam){
     if(b.dataset.act==='cam-einst'){var _f=function(){toast('Einstellungen liessen sich nicht öffnen.')};try{Promise.resolve(capRufen('Ablage','appEinstellungen',{})).catch(_f)}catch(e){_f()}return}
     b.disabled=true;Cam.ask().then(function(r){CAM_ERG.liveArt=r;CAM_ERG.err=r==='ok'?'':(Cam.err||'');CAM_ERG.live=r==='ok'?{t:'geht',ok:true}:{t:r==='gesperrt'?'gesperrt':'geht hier nicht',ok:false};Cam.diag()},function(){b.disabled=false})},true)}
 if(typeof mehrHTML==='function'){var mehrHTMLV222a=mehrHTML;mehrHTML=function(){var h=mehrHTMLV222a.apply(this,arguments);
-  h=h.replace('<small>Erlaubnis und Fotoapparat testen</small>','<small>Live-Kamera für QR-Codes und Messenger testen</small>');
+  h=h.replace('<small>Erlaubnis und Fotoapparat testen</small>','<small>Live-Kamera für QR-Codes testen</small>');
   /* Anleitungen: eine Zeile führt zu beiden Anleitungen */
-  h=h.replace(/<button class="mrow" data-act="fbxdoc-dlg">[\s\S]*?<\/button>/,'').replace('<b>Anleitung zur App</b><small>Kurz erklärt, mit Bildern (PDF)</small>','<b>Anleitung zur App</b><small>App und Messenger, mit Bildern (PDF)</small>');
+  h=h.replace(/<button class="mrow" data-act="fbxdoc-dlg">[\s\S]*?<\/button>/,'').replace('<b>Anleitung zur App</b><small>Kurz erklärt, mit Bildern (PDF)</small>','<b>Anleitung zur App</b><small>Mit Bildern, als PDF</small>');
   return h}}
 
 /* ---------- Anleitung zur App mit der Anleitung Messenger ---------- */
@@ -54,7 +54,7 @@ anlDialog=function(){openDialog('<h2>Anleitung zur App</h2>'+anlBeideHTML()+'<di
 function e2Inp(k,l,type,step,hint){var s=settings();return '<label class="fld"><span class="lab">'+l+'</span><input data-set="'+k+'" type="'+(type||'text')+'" value="'+esc(s[k])+'"'+(step?' step="'+step+'" inputmode="decimal"':'')+'>'+(hint?'<span class="fhint">'+hint+'</span>':'')+'</label>'}
 function e2ArbeitszeitFirmaHTML(){return ''}   /* 2.22.1: Ferientage nur pro Person (Mitarbeiter › Arbeitszeit) */
 function e2EuroCardHTML(){var c='CHF';try{c=CUR()}catch(e){}if(c!=='CHF')return '';
-  return '<div class="card"><h2>Euro-Umrechnung bei der Bezahlung</h2><p class="hint" style="margin:0 0 8px">Zeigt bei Verkauf und Rechnung, wie viel Euro der Kunde bezahlt. Gilt für alle Geräte (nach dem Abgleich).</p><div class="grid">'+
+  return '<div class="card"><h2>Euro-Umrechnung bei der Bezahlung</h2><p class="hint" style="margin:0 0 8px">Zeigt, wie viel Euro der Kunde bezahlt. Gilt für alle Geräte (nach dem Abgleich).</p><div class="grid">'+
     e2Inp('eurKurs','Umrechnungssatz: Euro für 1 Franken','number','0.0001','Leer: keine Beträge in Euro. Beispiel: 1.05 heisst 1 Franken = 1.05 Euro.')+e2Inp('eurKarteProz','Aufschlag bei Kreditkarte (%)','number','0.1','Standard 1.3 %. Gilt nur für Zahlungen in Euro.')+'</div></div>'}
 
 /* ---------- Schulungsunterlagen: hochladen für alle ---------- */

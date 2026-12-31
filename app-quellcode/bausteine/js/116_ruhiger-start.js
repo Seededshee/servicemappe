@@ -48,7 +48,9 @@ var FEST=[];
   [e].concat([].slice.call(e.querySelectorAll('[title],[aria-label],[placeholder]'))).forEach(function(x){['title','aria-label','placeholder'].forEach(function(a){var v=x.getAttribute(a);if(v)FEST.push({e:x,a:a,v:v})})})});
 function festeTeile(){try{FEST.forEach(function(o){if(o.e)o.e.setAttribute(o.a,o.v);else if(document.contains(o.n)){o.n.__uiDe=null;o.n.__uiOut=null;o.n.nodeValue=o.v}});
   if(uiL())['sigOverlay','scanOverlay'].forEach(function(id){uiApply(document.getElementById(id))})}catch(e){console.warn(e)}}
-var uiRefreshV231=uiRefresh;uiRefresh=function(){festeTeile();return uiRefreshV231.apply(this,arguments)};
+/* Alles, was schon übersetzt dasteht, zuerst zurück auf Deutsch: Die neue Sprache geht immer vom deutschen Text aus */
+function uiZurueck(){try{var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n;while((n=w.nextNode()))if(n.__uiDe!=null){var d=n.__uiDe,o=n.__uiOut;n.__uiDe=n.__uiOut=null;if(n.nodeValue===o)n.nodeValue=d}}catch(e){console.warn(e)}}
+var uiRefreshV231=uiRefresh;uiRefresh=function(){festeTeile();uiZurueck();return uiRefreshV231.apply(this,arguments)};
 
 /* ---------- Erste Seite: einfache Worte ---------- */
 oeffNeuTeamHTML=function(){return '<button class="btn primary wide" data-act="oeff-neu-team">'+I.plus+'Neu anfangen</button>'+

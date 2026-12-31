@@ -466,8 +466,7 @@ async function bootCheck(){
 }
 function bootCardHTML(){
   var b=bootInfo(),o=bootRec(),h='';
-  if(b.from==='store')h+='<p class="hint" style="margin:10px 0 0">Diese Version läuft aus dem Browser-Speicher. Die App-Datei auf diesem Gerät hat Version '+esc(b.fileVer)+' und bleibt unverändert.</p>'+
-    '<div class="auact" style="margin:6px 0 0"><button class="linkbtn inline" data-act="boot-remove" style="margin:0">Gespeicherte Version entfernen</button></div>';
+  if(b.from==='store')h+='<div class="auact" style="margin:6px 0 0"><button class="linkbtn inline" data-act="boot-remove" style="margin:0">Gespeicherte Version entfernen</button></div>';
   else if(o&&o.b>APP_BUILD_NR)h+='<div class="note warn" style="margin:10px 0 0">Im Browser ist Version '+esc(o.ver||o.b)+' gespeichert, sie liess sich aber nicht starten'+(o.why?' ('+esc(o.why)+')':'')+'. Es läuft die Version der App-Datei.<br>'+
     '<button class="linkbtn inline" data-act="boot-retry" style="margin:6px 14px 0 0">Erneut versuchen</button><button class="linkbtn inline" data-act="boot-remove" style="margin:6px 0 0">Gespeicherte Version entfernen</button></div>';
   return h}

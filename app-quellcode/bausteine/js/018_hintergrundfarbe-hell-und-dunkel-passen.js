@@ -1,11 +1,12 @@
 /* ---------- Hintergrundfarbe (je Gerät, für alle Benutzer). Hell und Dunkel passen sich automatisch an ---------- */
-var BG_FAMILIES=[{k:'blue',n:'Blau',c:'#D9E7F5'},{k:'sand',n:'Sand',c:'#EAE1CE'},{k:'alu',n:'Aluminium',c:'#E2E6EA'},{k:'sage',n:'Salbei',c:'#DCE7DA'},{k:'rose',n:'Rosé',c:'#EDDBDC'},{k:'lav',n:'Lavendel',c:'#E1DCEC'},{k:'apricot',n:'Apricot',c:'#F3E1D2'},{k:'petrol',n:'Petrol',c:'#D5E7E8'}];
-function bgNow(){var v=lsGet('servicemappe.bg');return BG_FAMILIES.some(function(f){return f.k===v})?v:'blue'}
+/* Petrol ist die Grundfarbe (ohne data-bg). «blue» steht in alten Daten für diese Grundfarbe und gilt darum als Petrol; das richtige Blau heisst «blau» */
+var BG_FAMILIES=[{k:'petrol',n:'Petrol',c:'#D5E7E8'},{k:'blau',n:'Blau',c:'#D9E7F5'},{k:'sand',n:'Sand',c:'#EAE1CE'},{k:'alu',n:'Aluminium',c:'#E2E6EA'},{k:'sage',n:'Salbei',c:'#DCE7DA'},{k:'rose',n:'Rosé',c:'#EDDBDC'},{k:'lav',n:'Lavendel',c:'#E1DCEC'},{k:'apricot',n:'Apricot',c:'#F3E1D2'}];
+function bgNow(){var v=lsGet('servicemappe.bg');return BG_FAMILIES.some(function(f){return f.k===v})?v:'petrol'}
 function setBg(v){
   if(!BG_FAMILIES.some(function(f){return f.k===v}))return;
   lsSet('servicemappe.bg',v);
   var de=document.documentElement;
-  if(v==='blue')de.removeAttribute('data-bg');else de.setAttribute('data-bg',v);
+  if(v==='petrol')de.removeAttribute('data-bg');else de.setAttribute('data-bg',v);
   var m=document.querySelector('meta[name="theme-color"]');
   if(m)m.setAttribute('content',getComputedStyle(de).getPropertyValue('--plate-a').trim()||'#EEF5FC');
 }
@@ -29,10 +30,11 @@ function prefApply(){
   var uid=Auth.user&&Auth.user.id;if(!uid)return;
   var r=Store.cases.get('praef_'+uid)||{};
   setTheme(r.theme||'light');
-  setBg(BG_FAMILIES.some(function(f){return f.k===r.bg})?r.bg:'blue');
+  setBg(BG_FAMILIES.some(function(f){return f.k===r.bg})?r.bg:'petrol');
 }
 function themeNow(){return lsGet('servicemappe.theme')||'light'}
-function setTheme(v){lsSet('servicemappe.theme',v);var de=document.documentElement;if(v==='auto')de.removeAttribute('data-theme');else de.setAttribute('data-theme',v);
+/* «bunt» (Regenbogen) gilt für alles andere als «hell»; data-bunt bringt die Farben dazu. So sieht es bei jedem Gerät gleich aus */
+function setTheme(v){lsSet('servicemappe.theme',v);var de=document.documentElement,h=v==='bunt'?'light':v;if(v==='bunt')de.setAttribute('data-bunt','1');else de.removeAttribute('data-bunt');if(h==='auto')de.removeAttribute('data-theme');else de.setAttribute('data-theme',h);
   var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',getComputedStyle(de).getPropertyValue('--plate-a').trim()||'#EEF5FC')}
 function canShareFiles(){try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['%PDF-1.4'],'t.pdf',{type:'application/pdf'})]}))}catch(e){return false}}
 async function dbPayload(list){
@@ -203,7 +205,7 @@ async function docMailDialog(a,kind,opt){var fu=!!(opt&&opt.followup);
   if(!pSend()){lehrlingStop('Dokumente senden');return}
   var k=kundeOf(a),share=canShareFiles(),re=kind==='rechnung'?ensureRechnung(a):null,stf=re?reStufe(re):0,g=geraeteText(a);
   var typ=kind==='rechnung'?'rechnung':kind,name=DOC_MAIL_X[kind]?DOC_MAIL_X[kind].name:kind==='vz'?'Zahlungseinladung':kind==='gez'?'Bestätigung «Gezahlt»':fu?'Nachfassen (Kostenvoranschlag)':kind==='kv'?'Kostenvoranschlag':(kind==='eu'?'Erste Übersicht':(stf?STUFE_LABEL[stf]:'Rechnung'));
-  var ENm=aLang(a)==='en',subj=DOC_MAIL_X[kind]?DOC_MAIL_X[kind].subj(a):(kind==='vz'||kind==='gez')?vzMailSubject(a,kind):fu?(ENm?'Quotation follow-up':t_('Rückfrage zum Kostenvoranschlag'))+(a.nr?' '+docNummer('kv',a.nr,kvKennung(a)):'')+(firmaName()?' · '+firmaName():''):kind==='eu'?(ENm?'Initial cost overview':t_('Erste Übersicht'))+(a.nr?' '+docNummer('eu',a.nr,kvKennung(a)):'')+(g?' · '+g:'')+(firmaName()?' · '+firmaName():''):(kind==='kv'?(kvEntfaellt(a)?(ENm?'Confirmation':t_('Bestätigung')):(ENm?'Quotation':t_('Kostenvoranschlag')))+(a.nr?' '+docNummer('kv',a.nr,kvKennung(a)):'')+(g?' · '+g:'')+(firmaName()?' · '+firmaName():''):(stf?stufeLabel(stf,aLang(a))+' '+docNummer('mahnung',re.nr,reKennung(re))+' · ':'')+(ENm?'Invoice ':t_('Rechnung '))+reNrMitKennung(re)+dsBetreff(a)+(firmaName()?' · '+firmaName():''));
+  var ENm=aLang(a)==='en',subj=DOC_MAIL_X[kind]?DOC_MAIL_X[kind].subj(a):(kind==='vz'||kind==='gez')?vzMailSubject(a,kind):fu?(ENm?'Quotation follow-up':t_('Rückfrage zum Kostenvoranschlag'))+(a.nr?' '+docNrVon(a,'kv','docNr',docNummer('kv',a.nr,kvKennung(a))):'')+(firmaName()?' · '+firmaName():''):kind==='eu'?(ENm?'Initial cost overview':t_('Erste Übersicht'))+(a.nr?' '+docNummer('eu',a.nr,kvKennung(a)):'')+(g?' · '+g:'')+(firmaName()?' · '+firmaName():''):(kind==='kv'?(kvEntfaellt(a)?(ENm?'Confirmation':t_('Bestätigung')):(ENm?'Quotation':t_('Kostenvoranschlag')))+(a.nr?' '+docNummer('kv',a.nr,kvKennung(a)):'')+(g?' · '+g:'')+(firmaName()?' · '+firmaName():''):(stf?stufeLabel(stf,aLang(a))+' '+docNummer('mahnung',re.nr,reKennung(re))+' · ':'')+(ENm?'Invoice ':t_('Rechnung '))+reNrMitKennung(re)+dsBetreff(a)+(firmaName()?' · '+firmaName():''));
   var mlRec=(kvHost()&&kind!=='rechnung'&&kind!=='vz'&&kind!=='gez')?kvHost():a;KVM={a:a.id,kind:kind,stufe:stf,file:null,doc:null,ready:null,fu:fu};
   openDialog('<h2><span>'+esc(name)+'</span> <span>per E-Mail</span></h2>'+dsTextHTML(share)+
     '<div class="grp" style="margin:0 0 10px"><span class="lab">Sprache von E-Mail und PDF</span><div class="seg">'+'<button type="button" data-act="mail-lang" data-kind="'+kind+'" data-v="auto" aria-pressed="'+(!/^(de|en|fr|it|ru|fi|hr|tr|es|nl|ha|yo|ig|ar|hi|pl|tl|zh|fa|sv|nb|is|cs|sk|sl|mk|ja|th|af|zu|st|xh)$/.test(mlRec.lang||''))+'">Auto (Kunde: <span class="notr">'+LANGNAME[kLang(kundeOf(mlRec))]+'</span>)</button>'+dlShown(mlRec.lang).map(function(o){return '<button type="button" data-act="mail-lang" data-kind="'+kind+'" data-v="'+o[0]+'" aria-pressed="'+(mlRec.lang===o[0])+'"><span class="notr">'+o[1]+'</span></button>'}).join('')+dlMore(mlRec.lang,'data-act="mail-lang" data-kind="'+kind+'"')+'</div></div>'+
@@ -310,7 +312,7 @@ var MWST_ERKL='So wird gerechnet: Jede Zeile zeigt den Preis, wie er eingegeben 
 function mwLeg(){return settings().preiseInkl?'inkl':'exkl'}
 function mwOf(p){return p&&MW_SHORT[p.mw]?p.mw:mwLeg()}
 function mwRate(){var r=+settings().mwst;return isFinite(r)?r:0}
-function r2(n){n=+n||0;var x=Math.abs(n)*100,f=x-Math.floor(x),r=(x<1e8&&(f<0.499||f>0.501)?Math.round(x):Math.round(parseFloat(x.toPrecision(12))))/100;return n<0&&r>0?-r:r}
+function r2(n){n=+n||0;var g=gR(),x=Math.abs(n)*g,f=x-Math.floor(x),r=(x<1e8&&(f<0.499||f>0.501)?Math.round(x):Math.round(parseFloat(x.toPrecision(12))))/g;return n<0&&r>0?-r:r}
 function rateTxt(r,en){return String(r).replace('.',en?'.':DZ())}
 /* Beträge immer abgerundet: Stückpreis netto auf den Rappen, Betrag = Menge × Stückpreis, MWST = Rest bei Preisen inkl. MWST */
 function posCalc(p,rate){
@@ -341,11 +343,11 @@ function totals(re,rateOv){
 }
 /* Summenblock in der App (KV, Erste Übersicht, Rechnung, Bestellung) */
 function totHTML(t,o){o=o||{};var h=o.pre||'';
-  if(t.rabatt>0.004)h+='<span>Zwischensumme</span><b>'+chf(t.netto)+'</b><span>Rabatt</span><b>– '+chf(t.rabatt)+'</b>';
-  if(t.hasP||!t.hasL){h+='<span>Nettopreis Geräte und Material</span><b>'+chf(t.exkl)+'</b>';if(t.aufschlag>0.004)h+='<span>Materialaufschlag '+String(t.aufschlagPct).replace('.',DZ())+' %</span><b>'+chf(t.aufschlag)+'</b><span>Geräte und Material inkl. Aufschlag</span><b>'+chf(t.matTot)+'</b>';h+='<span>MWST '+rateTxt(t.rate)+' % auf Geräte und Material</span><b>'+chf(t.mwst)+'</b>'}
-  if(t.rabArb>0.004)h+='<span>Rabatt auf Arbeit '+String(t.rabPct).replace('.',DZ())+' %</span><b>– '+chf(t.rabArb)+'</b>';
+  if(t.rabatt>e4())h+='<span>Zwischensumme</span><b>'+chf(t.netto)+'</b><span>Rabatt</span><b>– '+chf(t.rabatt)+'</b>';
+  if(t.hasP||!t.hasL){h+='<span>Nettopreis Geräte und Material</span><b>'+chf(t.exkl)+'</b>';if(t.aufschlag>e4())h+='<span>Materialaufschlag '+String(t.aufschlagPct).replace('.',DZ())+' %</span><b>'+chf(t.aufschlag)+'</b><span>Geräte und Material inkl. Aufschlag</span><b>'+chf(t.matTot)+'</b>';h+='<span>MWST '+rateTxt(t.rate)+' % auf Geräte und Material</span><b>'+chf(t.mwst)+'</b>'}
+  if(t.rabArb>e4())h+='<span>Rabatt auf Arbeit '+String(t.rabPct).replace('.',DZ())+' %</span><b>– '+chf(t.rabArb)+'</b>';
   if(t.hasL)h+='<span>Leistungen <i>(inkl. MWST)</i></span><b>'+chf(t.leist)+'</b>';
-  if(Math.abs(t.rundung||0)>0.001)h+='<span>Rundung</span><b>'+(t.rundung<0?'– ':'')+chf(Math.abs(t.rundung))+'</b>';
+  if(Math.abs(t.rundung||0)>e4()/4)h+='<span>Rundung</span><b>'+(t.rundung<0?'– ':'')+chf(Math.abs(t.rundung))+'</b>';
   h+='<span class="big">'+esc(o.label||'Total')+'</span><b class="big">CHF '+chf(t.total)+'</b>';
   h+='<span class="tnote">Im Total enthaltene MWST '+rateTxt(t.rate)+' %</span><b class="tnote">CHF '+chf(t.mwstTotal)+'</b>';
   if(t.offen)h+='<span style="color:var(--warn)">Positionen mit offenem Preis (nicht im Total)</span><b style="color:var(--warn)">'+t.offen+'</b>';

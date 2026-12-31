@@ -313,7 +313,7 @@ async function joinWithInvite(pw){
   LOCK.invite=null;Throttle.ok();lsSet('servicemappe.lastLogin',mu.name);
   await openSession(raw,mu,pw,priv);
   setTimeout(function(){openDialog('<h2>Gerät eingerichtet</h2><p>'+(srvBereit()?'Die Daten kommen jetzt über den Server hierher: Kunden, Aufträge und Benutzer. ':'Jetzt den Abgleich mit dem Admin-Gerät machen, damit alle Kunden, Aufträge und Benutzer hierher kommen. ')+'Danach unter Admin → Mitarbeiter → Benutzer die Personen für dieses Gerät freigeben («Hier freigeben»).</p>'+
-    '<div class="fld"><label class="lab" for="devNameIn">Name dieses Geräts</label><input id="devNameIn" value="'+esc(Dev.name())+'" placeholder="z. B. Tablet Werkstatt"></div>'+
+    '<div class="fld"><label class="lab" for="devNameIn">Name dieses Geräts</label><input id="devNameIn" value="'+esc(Dev.name())+'" placeholder="z. B. Handy Anna"></div>'+
     (srvBereit()?'<div class="foot"><button class="btn primary" data-act="dev-name-save">Speichern</button></div>':'<div class="foot"><button class="btn" data-act="dev-name-save">Später</button><button class="btn primary" data-act="dev-name-sync">Speichern und abgleichen</button></div>'),{center:true})},400);
 }
 async function inviteCode(){

@@ -25,6 +25,20 @@ Sie stehen unter ihren eigenen, freien Lizenzen. Die Lizenztexte liegen im Ordne
 | Noto Sans Devanagari (Schrift, Teilmenge, geändert als «DavidsDevanagari») | – | Dokumente auf Hindi | SIL Open Font License 1.1, © 2022 The Noto Project Authors | https://github.com/notofonts/devanagari |
 | Noto Sans CJK TC, Noto Sans JP (Schrift, Teilmengen) | – | Dokumente auf Chinesisch und Japanisch | SIL Open Font License 1.1, © 2014–2021 Adobe | https://github.com/notofonts/noto-cjk |
 | Sarabun (Schrift, Teilmenge) | – | Dokumente auf Thai | SIL Open Font License 1.1, © The Sarabun Project Authors | https://github.com/cadsondemak/Sarabun |
+| Freckle Face (Schrift, einzelne Buchstaben als Umrisse) | – | Graffiti auf dem Startbild | SIL Open Font License 1.1, © 2012 Brian J. Bonislawsky (Astigmatic) | https://fonts.google.com/specimen/Freckle+Face |
+| Kaushan Script (Schrift, einzelne Buchstaben als Umrisse) | – | Graffiti auf dem Startbild | SIL Open Font License 1.1, © 2011 Pablo Impallari, Igino Marini | https://fonts.google.com/specimen/Kaushan+Script |
+| Shantell Sans (Schrift, einzelne Buchstaben als Umrisse) | – | Graffiti auf dem Startbild | SIL Open Font License 1.1, © 2022 The Shantell Sans Project Authors | https://github.com/arrowtype/shantell-sans |
+| Pacifico (Schrift, einzelne Buchstaben als Umrisse) | – | Graffiti auf dem Startbild | SIL Open Font License 1.1, © 2018 The Pacifico Project Authors | https://github.com/googlefonts/Pacifico |
+| Lalezar (Schrift, einzelne Buchstaben als Umrisse) | – | Graffiti auf dem Startbild | SIL Open Font License 1.1, © 2015 The Lalezar Project Authors | https://github.com/BornaIz/Lalezar |
+| Rakkas (Schrift, einzelne Buchstaben als Umrisse) | – | Graffiti auf dem Startbild | SIL Open Font License 1.1, © 2016 Zeynep Akay | https://github.com/zeynepakay/Rakkas |
+| Baloo 2 (Schrift, einzelne Buchstaben als Umrisse) | – | Graffiti auf dem Startbild | SIL Open Font License 1.1, © 2019 The Baloo 2 Project Authors | https://github.com/EkType/Baloo2 |
+| Tillana (Schrift, einzelne Buchstaben als Umrisse) | – | Graffiti auf dem Startbild | SIL Open Font License 1.1, © 2014 Indian Type Foundry | https://fonts.google.com/specimen/Tillana |
+| WDXL Lubrifont TC (Schrift, einzelne Buchstaben als Umrisse) | – | Graffiti auf dem Startbild | SIL Open Font License 1.1, © 2025 The WDXL Lubrifont Project Authors | https://github.com/NightFurySL2001/WD-XL-font |
+| Yuji Boku (Schrift, einzelne Buchstaben als Umrisse) | – | Graffiti auf dem Startbild | SIL Open Font License 1.1, © 2021 The Yuji Project Authors | https://github.com/Kinutafontfactory/Yuji |
+| Reggae One (Schrift, einzelne Buchstaben als Umrisse) | – | Graffiti auf dem Startbild | SIL Open Font License 1.1, © 2020 The Reggae Project Authors | https://github.com/fontworks-fonts/Reggae |
+| Yusei Magic (Schrift, einzelne Buchstaben als Umrisse) | – | Graffiti auf dem Startbild | SIL Open Font License 1.1, © 2020 The Yusei Magic Project Authors | https://github.com/tanukifont/YuseiMagic |
+| Kanit (Schrift, einzelne Buchstaben als Umrisse) | – | Graffiti auf dem Startbild | SIL Open Font License 1.1, © 2020 The Kanit Project Authors | https://github.com/cadsondemak/kanit |
+| Pattaya (Schrift, einzelne Buchstaben als Umrisse) | – | Graffiti auf dem Startbild | SIL Open Font License 1.1, © 2015 Cadson Demak, © 2010 Pablo Impallari | https://fonts.google.com/specimen/Pattaya |
 
 Für die Anleitung (`anleitungen/Anleitung.pdf`) wurde die Schrift **Inter** verwendet (SIL Open Font License 1.1, © The Inter Project Authors, https://github.com/rsms/inter).
 

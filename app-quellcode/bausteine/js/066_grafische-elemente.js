@@ -262,8 +262,8 @@ if(typeof makeDoc==='function'){var makeDocV219=makeDoc;makeDoc=function(){var d
   document.head.appendChild(s)}catch(e){}})();
 if(typeof ADM_TOP!=='undefined'&&ADM_TOP.indexOf('grafik')<0){var _grFi=ADM_TOP.indexOf('fin');ADM_TOP.splice(_grFi>=0?_grFi+1:ADM_TOP.length,0,'grafik')}
 if(typeof admTilesHTML==='function'){var admTilesHTMLV219=admTilesHTML;admTilesHTML=function(head,T){
-  try{if(isAdmin()&&Array.isArray(T)&&!T.some(function(x){return x.id==='grafik'}))T=T.concat([{id:'grafik',t:'Grafische Elemente',ic:'grafik',s:'Logo, Farben, Unterschrift, Fusszeile, QR-Code',html:''}])}catch(e){}
-  if(S.admSub==='grafik'&&isAdmin()){S.admDir=null;if(!GR.edit)grEditStart();return head+grSeiteHTML()}
+  try{if(isAdmin()&&Array.isArray(T)&&!T.some(function(x){return x.id==='grafik'}))T=T.concat([{id:'grafik',t:'Grafische Elemente',ic:'grafik',s:'Logo, Farben, Unterschrift, Startbild',html:''}])}catch(e){}
+  if(S.admSub==='grafik'&&isAdmin()){S.admDir='fa';if(!GR.edit)grEditStart();return head+grSeiteHTML()}
   if(GR.edit&&!GR.edit.dirty)GR.edit=null;   /* Ungespeichertes bleibt bis zum nächsten Besuch */
   return admTilesHTMLV219.call(this,head,T)}}
 function grBildMass(src){return new Promise(function(res){if(!src){res(null);return}var im=new Image();im.onload=function(){res({w:im.naturalWidth||im.width,h:im.naturalHeight||im.height})};im.onerror=function(){res(null)};im.src=src})}
@@ -278,7 +278,7 @@ function grEditStart(){var st=settings();
 /* Erste Grösse aus dem Seitenverhältnis: ungefähr wie bisher (Höhe 8 mm, höchstens 40 mm breit) */
 function grLogoStd(E){var a=E.aspekt||3,h=8,b=h*a;if(b>40){b=40;h=b/a}E.cfg.logo.b=Math.round(b*2)/2;E.cfg.logo.h=Math.max(4,Math.round(h*2)/2)}
 function grSeiteHTML(){var E=GR.edit;
-  var h='<div class="admsub"><button type="button" class="btn admback" data-act="adm-back">'+I.back+'Admin</button><div class="admcrumb"><h2>Grafische Elemente</h2></div></div><div class="grwrap">';
+  var h='<div class="admsub"><button type="button" class="btn admback" data-act="adm-back">'+I.back+esc(ADM_DIRS.fa.t)+'</button><div class="admcrumb"><span>'+esc(ADM_DIRS.fa.t)+'</span><h2>Grafische Elemente</h2></div></div><div class="grwrap">';
   h+='<input type="file" id="grFile" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>';
   if(GR.pruef==='ungueltig')h+='<div class="note warn" style="margin:0 0 12px">Die gespeicherten grafischen Elemente wurden ohne gültige Admin-Unterschrift geändert und werden darum nicht verwendet. Bitte prüfen und speichern.</div>';
   else if(E.neu)h+='<p class="hint" style="margin:0 0 12px">Noch nicht eingerichtet: Die Dokumente sehen aus wie bisher. Erst mit «Speichern» gelten die Einstellungen hier.</p>';
@@ -308,7 +308,7 @@ function grUebCard(){var E=GR.edit,g=E.cfg,st=settings(),nm=String(st.firma||'')
   g.fuss.logos.forEach(function(id,i){B.push({t:'<span>Partnerlogo</span> '+(i+1),src:grBildSrc(id),v:'partner',i:i})});
   var h='<div class="card grueb"><h2>Was auf den Dokumenten steht</h2>';
   h+='<div class="grueb-name"><div><span class="lab">Firmenname im Kopf (Text)</span><b class="notr">'+esc(nm||'–')+'</b><small>Aus Admin › Firma</small></div><button type="button" class="btn sm" data-act="gr-firma">'+I.pen+'Ändern</button></div>';
-  if(nm===DEFAULT_SETTINGS.firma)h+='<div class="note warn" style="margin:10px 0 0">Das ist noch der Platzhalter der App. Bitte unter Admin › Firma den eigenen Firmennamen eintragen.</div>';
+  if(nm===DEFAULT_SETTINGS.firma)h+='<div class="note warn" style="margin:10px 0 0">Das ist noch der Platzhalter der App. Bitte unter Admin › Firma › Firmenangaben den eigenen Firmennamen eintragen.</div>';
   h+='<span class="lab" style="display:block;margin:16px 0 8px">Hochgeladene Bilder</span>';
   if(!B.length)return h+'<p class="hint" style="margin:0">Keine. Die Dokumente zeigen nur Text, im Kopf den Firmennamen.</p></div>';
   h+='<div class="grthumbs">'+B.map(function(b){return '<figure class="grthumb"><span class="grthumb-bild"><img src="'+b.src+'" alt=""></span><figcaption>'+b.t+'</figcaption><button type="button" class="btn sm ghost danger" data-act="gr-del" data-v="'+b.v+'"'+(b.i!=null?' data-i="'+b.i+'"':'')+'>'+I.trash+'Löschen</button></figure>'}).join('')+'</div>';
@@ -352,12 +352,12 @@ function grQrCard(){var E=GR.edit,g=E.cfg;
     '<p class="fhint" id="grQrHint" style="margin:0">'+(E.qrRoh&&!g.qr.url?'Der Link muss mit https:// beginnen.':'')+'</p></div>'}
 function grDocsCard(){var g=GR.edit.cfg;
   var h='<div class="card"><h2>Wo erscheint was?</h2><p class="hint" style="margin:0 0 8px">Pro Gruppe ein- und ausschalten. Es gilt für alle Dokumente der Gruppe.</p><div class="grtabw"><table class="grtab"><thead><tr><th>Dokumente</th>'+GR_EL.map(function(e){return '<th>'+e[1]+'</th>'}).join('')+'</tr></thead><tbody>';
-  GR_GRP.forEach(function(x){h+='<tr><td><b>'+x[1]+'</b><small class="grmit">'+x[2].map(function(t){return '<span>'+grDocName(t)+'</span>'}).join('<span aria-hidden="true">, </span>')+'</small></td>'+GR_EL.map(function(e){var T=grGrpTypen(x[0],e[0]);if(!T.length)return '<td><span class="grna" aria-hidden="true">–</span></td>';
+  GR_GRP.map(function(x){return [x[0],x[1],x[2].filter(grDa)]}).filter(function(x){return x[2].length}).forEach(function(x){h+='<tr><td><b>'+x[1]+'</b><small class="grmit">'+x[2].map(function(t){return '<span>'+grDocName(t)+'</span>'}).join('<span aria-hidden="true">, </span>')+'</small></td>'+GR_EL.map(function(e){var T=grGrpTypen(x[0],e[0]);if(!T.length)return '<td><span class="grna" aria-hidden="true">–</span></td>';
       var an=T.filter(function(t){return g.docs[t]&&g.docs[t][e[0]]}).length;
       return '<td><input type="checkbox" data-grgrp="'+x[0]+'.'+e[0]+'" aria-label="'+esc(x[1]+' · '+e[1])+'"'+(an===T.length?' checked':'')+'>'+(an&&an<T.length?'<small class="grteil">teilweise</small>':'')+'</td>'}).join('')+'</tr>'});
-  return h+'</tbody></table></div><p class="hint" style="margin:8px 0 0">Unterschrift nur in Briefen; auf Formularen wie dem Rapport nur das Logo.</p></div>'}
+  return h+'</tbody></table></div>'+(hatSg()?'<p class="hint" style="margin:8px 0 0">Unterschrift nur in Briefen; auf Formularen wie dem Rapport nur das Logo.</p>':'')+'</div>'}
 function grVorschauCard(){var E=GR.edit;
-  return '<div class="card"><h2>Vorschau</h2><label class="fld"><span class="lab">Dokument</span><select data-gr="vorTyp">'+GR_DOCS.map(function(x){return '<option value="'+x[0]+'"'+(E.vorTyp===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></label>'+
+  return '<div class="card"><h2>Vorschau</h2><label class="fld"><span class="lab">Dokument</span><select data-gr="vorTyp">'+GR_DOCS.filter(function(x){return grDa(x[0])||E.vorTyp===x[0]}).map(function(x){return '<option value="'+x[0]+'"'+(E.vorTyp===x[0]?' selected':'')+'>'+grDocName(x[0])+'</option>'}).join('')+'</select></label>'+
     '<div id="grVor" class="grvor notr">'+grVorschauSVG()+'</div><div class="grakt" id="grAkt">'+grAktivHTML()+'</div>'+
     '<button type="button" class="btn" data-act="gr-muster">'+I.eye+'Muster-PDF ansehen</button><p class="hint" style="margin:8px 0 0">Das Muster zeigt die Einstellungen hier, auch wenn sie noch nicht gespeichert sind.</p></div>'}
 function grAktiv(typ){var E=GR.edit,g=E.cfg,d=g.docs[typ]||{},L=[],lo=!!(d.logo&&E.docLogo);

@@ -106,10 +106,10 @@ function inOrdnerText(x){var i=x.info,L=i.lesb,code=i.nf&&nfWomit().indexOf('cod
     '00_PRUEFSUMMEN: '+inS('Prüfsumme jeder Datei. In der App prüfen: Admin › Daten & Archiv › «Backup-Ordner prüfen» (Chrome, Edge).')])+
   inBlock('So kommt alles zurück',[
     inS('Mindestens ein Gerät des Teams ist noch da: dort Admin → Daten & Archiv → «Backup einpflegen» und die Datei Backup_….json wählen.'),
-    i.nf?inS('Alle Geräte sind weg: Die App neu installieren (oder APP_v….html aus diesem Ordner öffnen), auf der Startseite «Aus Backup wiederherstellen» antippen und die Datei Backup_….json wählen. Danach wie gewohnt anmelden und für die Bilanz das Schlüsselwort eingeben.')+' '+inS('Nötig dafür:')+' '+inS(code)+'.':'',
+    i.nf?inS('Alle Geräte sind weg: App neu installieren, auf der Startseite «Aus Backup wiederherstellen» antippen und die Datei Backup_….json wählen.')+' '+inS('Nötig dafür:')+' '+inS(code)+'.':'',
     x.lesbar||i.bil?inS('Nur nachlesen: Die Ordner 02 und 03 enthalten die wichtigsten Daten als PDF und Excel. Sie lassen sich ohne die App öffnen.'):''])+
   inBlock('Wichtig',[x.lesbar||i.bil?inS('Die Ordner 02 und 03 sind NICHT verschlüsselt und enthalten Kundendaten. Den Ordner sicher aufbewahren (z. B. USB-Stick im Tresor).'):'',
-    inS('Schlüssel, Codes und das Schlüsselwort der Bilanz getrennt vom Backup aufbewahren.'),inS('Mindestens einmal pro Woche ein Backup erstellen und eine Kopie an einem anderen Ort aufbewahren (nicht im selben Gebäude).')])+
+    inS('Passwort und Codes getrennt vom Backup aufbewahren.'),inS('Mindestens einmal pro Woche ein Backup erstellen und eine Kopie an einem anderen Ort aufbewahren (nicht im selben Gebäude).')])+
   inBlock('Übersicht',[L?inZahlen({kunden:L.kunden,auftraege:L.auftraege,docs:L.nDocs,anl:L.nAnl,offen:L.nOffen,summe:L.sumOffen}):'',inS(x.dateien+' Dateien')+', '+ordGroesse(x.bytes)])+inFehlt(x.fails)+fnLegendText()}
 function inArchivText(gj,c,m){return inKopf('Archiv Jahresabschluss')+' '+bilGjLabel(gj)+(firmaName()?' · '+firmaName():'')+'\r\n'+
   [[inS('Erstellt am'),fmtStamp(Date.now())],[inS('Zeitraum'),fmtDate(bilVon(gj))+' – '+fmtDate(bilBis(gj))],[inS('Stand'),c?inS('abgeschlossen am',' ',fmtStamp(c.at))+(c.by?' · '+c.by:''):inS('vorläufig, das Geschäftsjahr ist noch offen')]]

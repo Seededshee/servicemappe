@@ -95,7 +95,7 @@ renderLock=async function(){SCHN.ohne=false;
     var f=await DB.get('meta','finger');if(!f)return r;var st=await schnStand(),u=await DB.get('meta','user:'+f.u);if(!st.geht||!u||u.disabled||(u.pwAt||0)!==(f.at||0)||Auth.unlocked||!document.body.contains(pw))return r;
     if($('#fingerBtn'))return r;SCHN.fuer=u.name;
     b.insertAdjacentHTML('afterend','<button type="button" class="btn wide fingerknopf" id="fingerBtn" data-act="finger-auf" style="margin:10px 0 0;display:none">'+I.key+'<span>'+fingerWort()+'</span></button>');
-    var nf=$('#lgName'),zeig=function(){var k=$('#fingerBtn');if(k)k.style.display=schnGewaehlt()?'':'none'};
+    var nf=$('#lgName'),zeig=function(){var k=$('#fingerBtn');if(k){k.style.display=schnGewaehlt()?'':'none';if(typeof wandPlatz==='function')wandPlatz()}};
     if(nf){nf.addEventListener('change',zeig);nf.addEventListener('input',zeig)}zeig();if(ohne&&!schnGewaehlt())pw.focus();
     SCHN.auto=false;   /* 2.41.1: Das Gerät fragt nicht mehr von selbst; es kommt immer zuerst der Startbildschirm */
   }catch(e){console.warn(e)}return r};

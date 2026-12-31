@@ -30,9 +30,9 @@ function mahnDatum(re,stf){return re.mahnAt&&re.mahnAt[stf]?isoOf(re.mahnAt[stf]
 mahnVorschlag=function(a,re,t,st,stf,faellig){
   if(aLang(a)==='en')return mahnVorschlagEn(a,re,t,st,stf,faellig);
   var k=kundeOf(a),p=[anredeZeile(k,DOCLG)+','],rd=fmtDate(re.datum),qr=st.iban&&QRB.ibanValid(st.iban),g=mahnGesamt(a,re,t,st,stf,mahnDatum(re,stf)),mehr=g.nrs.length>1;
-  var rech=(mehr?t_('Rechnungen ','a')+g.nrs.join(t_(' und ')):t_('Rechnung ','a')+g.nrs[0])+t_(' vom ')+rd,betr=(g.abz>0.004?t_('den Restbetrag von CHF '):(mehr?t_('insgesamt CHF '):t_('CHF ')))+chf(g.P);
+  var rech=(mehr?t_('Rechnungen ','a')+g.nrs.join(t_(' und ')):t_('Rechnung ','a')+g.nrs[0])+t_(' vom ')+rd,betr=(g.abz>e4()?t_('den Restbetrag von CHF '):(mehr?t_('insgesamt CHF '):t_('CHF ')))+chf(g.P);
   var beil=mehr?t_('Die Rechnungen mit allen Positionen')+(qr?t_(' und den QR-Zahlteilen'):''):t_('Die Rechnung mit allen Positionen')+(qr?t_(' und dem QR-Zahlteil'):''),tel=st.telefon?t_(' unter ')+st.telefon:'';
-  var BM=function(kk,m,q){return brMahn(kk,{nrs:g.nrs,d:rd,b:g.P,rest:g.abz>0.004,m:m,q:q})},mAm=function(n){return re.mahnAt&&re.mahnAt[n]?fmtDate(isoOf(re.mahnAt[n])):''};
+  var BM=function(kk,m,q){return brMahn(kk,{nrs:g.nrs,d:rd,b:g.P,rest:g.abz>e4(),m:m,q:q})},mAm=function(n){return re.mahnAt&&re.mahnAt[n]?fmtDate(isoOf(re.mahnAt[n])):''};
   if(stf===1){
     p.push(BM('b1')||t_('bei der Durchsicht unserer Zahlungseingänge haben wir festgestellt, dass unsere ')+rech+t_(' über ')+betr+t_(' noch offen ')+(mehr?t_('sind. Vielleicht sind sie'):t_('ist. Vielleicht ist sie'))+t_(' im Alltag untergegangen.'));
     p.push(t_('Wir bitten Sie, den Betrag bis zum ')+fmtDate(faellig)+t_(' zu überweisen. ')+(BM('f','',!qr?'':mehr?t_(' und den QR-Zahlteilen'):t_(' und dem QR-Zahlteil'))||beil+(mehr?t_(' finden Sie auf den folgenden Seiten.'):t_(' finden Sie auf der folgenden Seite.'))));
@@ -52,7 +52,7 @@ mahnVorschlag=function(a,re,t,st,stf,faellig){
   return p.join('\n\n')};
 mahnVorschlagEn=function(a,re,t,st,stf,faellig){
   var k=kundeOf(a),p=[anredeZeile(k,'en')+','],rd=fmtDate(re.datum),qr=st.iban&&QRB.ibanValid(st.iban),g=mahnGesamt(a,re,t,st,stf,mahnDatum(re,stf)),mehr=g.nrs.length>1;
-  var rech=(mehr?'invoices '+g.nrs.join(' and '):'invoice '+g.nrs[0])+' dated '+rd,betr=(g.abz>0.004?'the remaining balance of CHF ':(mehr?'a total of CHF ':'CHF '))+chf(g.P),tel=st.telefon?' on '+st.telefon:'';
+  var rech=(mehr?'invoices '+g.nrs.join(' and '):'invoice '+g.nrs[0])+' dated '+rd,betr=(g.abz>e4()?'the remaining balance of CHF ':(mehr?'a total of CHF ':'CHF '))+chf(g.P),tel=st.telefon?' on '+st.telefon:'';
   if(stf===1){
     p.push('While reviewing our incoming payments we noticed that our '+rech+' for '+betr+(mehr?' are':' is')+' still open. Perhaps '+(mehr?'they':'it')+' got lost in the daily routine.');
     p.push('We kindly ask you to transfer the amount by '+fmtDate(faellig)+'. You will find the invoice'+(mehr?'s':'')+' with all items'+(qr?' and the QR payment part'+(mehr?'s':''):'')+' on the following page'+(mehr?'s':'')+'.');
@@ -80,7 +80,7 @@ mahnRechtEn=function(stf,faellig){var g=chf(mahnGebuehr());
 var rechnungMailTextV173=rechnungMailText;
 rechnungMailText=function(a,stf){if(!(stf>=2))return rechnungMailTextV173.apply(this,arguments);
   var en=aLang(a)==='en',k=kundeOf(a),re=ensureRechnung(a),st=settings(),t=totals(re),g=mahnGesamt(a,re,t,st,stf,mahnDatum(re,stf)),mehr=g.nrs.length>1,faellig=reFaelligISO(re,st),qr=st.iban&&QRB.ibanValid(st.iban),L=[anredeZeile(k,aLang(a))+',',''];
-  var rd=fmtDate(re.datum),betr=(g.abz>0.004?t_('den Restbetrag von CHF '):(mehr?t_('insgesamt CHF '):t_('CHF ')))+chf(g.P),BM=function(kk){return en?'':brMahn(kk,{nrs:g.nrs,d:rd,b:g.P,rest:g.abz>0.004,q:qr?t_(' mit dem QR-Zahlteil'):''})},betrE=(g.abz>0.004?'the remaining balance of CHF ':(mehr?'a total of CHF ':'CHF '))+chf(g.P);
+  var rd=fmtDate(re.datum),betr=(g.abz>e4()?t_('den Restbetrag von CHF '):(mehr?t_('insgesamt CHF '):t_('CHF ')))+chf(g.P),BM=function(kk){return en?'':brMahn(kk,{nrs:g.nrs,d:rd,b:g.P,rest:g.abz>e4(),q:qr?t_(' mit dem QR-Zahlteil'):''})},betrE=(g.abz>e4()?'the remaining balance of CHF ':(mehr?'a total of CHF ':'CHF '))+chf(g.P);
   if(en){if(stf===2)L.push('Despite our payment reminder, '+(mehr?'invoices '+g.nrs.join(' and ')+' dated '+rd+' for '+betrE+' have':'invoice '+g.nrs[0]+' dated '+rd+' for '+betrE+' has')+' unfortunately not yet been settled. Please find attached the 2nd reminder'+(qr?' with the QR payment part':'')+'.','',mahnMitEn(g,true)+' CHF '+chf(g.total)+' is due. Please transfer the amount by '+fmtDate(faellig)+' at the latest. If that is not possible, please call us – together we will find a solution.','');
     else L.push((mehr?'Invoices '+g.nrs.join(' and ')+' dated '+rd+' have':'Invoice '+g.nrs[0]+' dated '+rd+' has')+' been outstanding for more than a year. Please find attached the 3rd reminder'+(qr?' with the QR payment part':'')+'.','','CHF '+chf(g.total)+' is due'+mahnKlammerEn(g)+'. Please transfer the amount by '+fmtDate(faellig)+' at the latest; without payment we will initiate debt collection proceedings.','');
     L.push('Kind regards','')}
@@ -105,11 +105,11 @@ function mahnZeilenPdf(w,m,EN,stf){if(!m||!(m.gebuehr>0||m.zins>0||m.zus>0))retu
       ls.forEach(function(l,i){w.page.drawText(l,{x:w.R-260>w.L+20&&ls.length===1?w.R-260:w.L,y:w.y,size:w.RS,font:f,color:w.ink});
         if(i===ls.length-1){var vv=w.clean('CHF '+chf(m.zus));w.page.drawText(vv,{x:w.R-3-f.widthOfTextAtSize(vv,w.RS),y:w.y,size:w.RS,font:f,color:w.price})}w.y-=13});w.y-=2.5}
     else pl(lab,'CHF '+chf(m.zus))}
-  if(m.rund<-0.004)pl(EN?'Rounding':t_('Rundung'),'– CHF '+chf(-m.rund));
+  if(m.rund<-e4())pl(EN?'Rounding':t_('Rundung'),'– CHF '+chf(-m.rund));
   if(w.FS)w.page.drawLine({start:{x:w.R-260,y:w.y+11},end:{x:w.R,y:w.y+11},thickness:0.6,color:w.steD});
   pl(EN?'Total amount due':t_('Total offen'),'CHF '+chf(m.total),true);w.gap(4)}
 rechTail=function(re,snap){re=re||{};var a=+re.anzahlung||0,tl=((snap&&snap.teilrechnungen)||[]).length,n=(a>0?((Array.isArray(re.zahlZeilen)&&re.zahlZeilen.length)||1):0)+tl,h=n?10+(n+1)*15.5+4+((re.zahlZeilen||[]).filter(function(z){return String(z.t||'').length>40}).length+tl)*12.5:0,m=re._mahn;
-  if(m&&(m.gebuehr>0||m.zins>0||m.zus>0))h+=6+((m.gebuehr>0?1:0)+(m.zins>0?1:0)+(m.rund<-0.004?1:0)+1)*15.5+(m.zus>0?3*13+3:0)+4;return h};
+  if(m&&(m.gebuehr>0||m.zins>0||m.zus>0))h+=6+((m.gebuehr>0?1:0)+(m.zins>0?1:0)+(m.rund<-e4()?1:0)+1)*15.5+(m.zus>0?3*13+3:0)+4;return h};
 /* Oberfläche: bezahlte Teile einer geteilten Rechnung, 3. Mahnung als Erinnerung */
 function teilPaidHTML(a,re){var suf=reSuffixNeu(re),base=reNrMitKennung(re),tb=re.teilBezahlt||{};
   return '<div class="grp" style="margin:16px 0 0"><span class="lab">Geteilte Rechnung: bezahlte Teile</span><span class="fhint">Die Mahnung enthält nur die offenen Teile, je mit eigenem Zahlteil.</span><div class="seg">'+

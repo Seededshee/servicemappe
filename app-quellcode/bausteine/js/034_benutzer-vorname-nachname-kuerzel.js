@@ -61,7 +61,7 @@ var ADM_TOP=['sprache','ma','auf','kun','geraete','rw','fin','produkte','auswert
 function admTileBtn(x){return '<button type="button" class="admtile" data-act="adm-tile" data-t="'+x.id+'"><span class="ati">'+(I[x.ic]||'')+'</span><span class="att"><b>'+esc(x.t)+'</b>'+(x.s?'<span class="ats">'+esc(x.s)+'</span>':'')+'</span>'+(x.n?'<i class="nb atn">'+x.n+'</i>':'')+'</button>'}
 function admDirBtn(id,L){var d=ADM_DIRS[id],n=L.reduce(function(s,x){return s+(+x.n||0)},0);
   return '<button type="button" class="admtile dir" data-act="adm-dir" data-d="'+id+'"><span class="ati">'+(I[d.ic]||'')+'</span><span class="att"><b>'+esc(d.t)+'</b><span class="ats">'+esc(L.map(function(x){return x.t}).join(' · '))+'</span></span>'+(n?'<i class="nb atn">'+n+'</i>':'')+'<span class="atdir">'+L.length+' Bereiche'+I.chevR+'</span></button>'}
-admTilesHTML=function(head,T){if(typeof SU!=='undefined')SU.T=T;
+admTilesHTML=function(head,T){T=admOrdnen(T);if(typeof SU!=='undefined')SU.T=T;
   var sub=S.admSub,t=sub?T.filter(function(x){return x.id===sub})[0]:null;
   if(t){var d=t.dir?ADM_DIRS[t.dir]:null;S.admDir=t.dir||null;
     return head+'<div class="admsub"><button type="button" class="btn admback" data-act="adm-back">'+I.back+esc(d?d.t:'Admin')+'</button><div class="admcrumb">'+(d?'<span>'+esc(d.t)+'</span>':'')+'<h2>'+esc(t.t)+'</h2></div></div>'+
@@ -168,11 +168,11 @@ abrInnerHTML=function(a){var b=abrOf(a),r=abrRoh(a),vk=a.art==='verkauf'&&!einsa
     '<div class="grp" style="margin:0"><span class="lab">Wer bezahlt?'+(svc?' <i class="pfm" title="Pflicht vor dem Abschluss">*</i>':'')+'</span><div class="seg" role="group" aria-label="Wer bezahlt?">'+['rechnung','garantie','kulanz'].map(function(x){return '<button type="button" data-act="abr-art" data-v="'+x+'" aria-pressed="'+((r.gewaehlt||!svc)&&b.art===x)+'">'+ABR_ART[x]+'</button>'}).join('')+'</div></div>'+
     abrDetHTML(a)+
     '<div class="menu abrmenu">'+
-      mi({act:'abr-go',v:'arbeit',ic:I.clock||I.pen,t:'Aufwand',sub:svc?'Arbeitszeit, Ansatz, Material und Kosten':'Erst mit einem Servicegang',val:svc?fmtHM(arbSumme(a).t)+' h':'',dis:!svc})+
+      (svc||hatSg()?mi({act:'abr-go',v:'arbeit',ic:I.clock||I.pen,t:'Aufwand',sub:svc?'Arbeitszeit, Ansatz, Material und Kosten':'Erst mit einem Servicegang',val:svc?fmtHM(arbSumme(a).t)+' h':'',dis:!svc}):'')+
       mi({act:'abr-go',v:'kv',ic:I.doc,t:'Kostenvoranschlag',sub:vk?'Nicht bei einem Verkauf':(kvWeg?'Nicht nötig bei '+ABR_ART[b.art]:(b.kva?'Der Kunde will die Kosten vorher kennen':'Kosten vorher schriftlich bestätigen')),val:(vk||kvWeg)?'':kvStandText(a),dis:vk||kvWeg})+
       mi({act:'abr-go',v:'rech',ic:I.invoice,t:'Rechnung',sub:'Positionen, Versand und Zahlung',val:reStandText(a)})+
       mi({act:'abr-status',ic:I.check,t:'Status',sub:STATUS_TIP[st]||'',val:STATUS_LABEL[st]})+
-      (ABR_ADM?mi({act:'abr-adm',ic:I.folder,t:ADM_DOCS,sub:'Notizen, Kundenanfrage, Erste Übersicht, Dokumente, Kunde, Archiv, Löschen',val:nd?String(nd):''}):'')+
+      (ABR_ADM?mi({act:'abr-adm',ic:I.folder,t:ADM_DOCS,sub:'Notizen, Anfrage, Kunde, Archiv, Löschen',val:nd?String(nd):''}):'')+
     '</div><div class="foot"><button class="btn primary" data-act="abr-fertig">Fertig</button></div>'};
 /* Menü ⋯ oben rechts im Auftrag = dasselbe Blatt */
 auftragMenu=function(){var a=A();if(a)abrMenu(a)};
@@ -237,7 +237,7 @@ function admDocsKarteHTML(a){var arch=!!a.archiviert,k=kundeOf(a);
     mi({act:'eu-new-from',id:a.id,ic:I.doc,t:'Erste Übersicht',sub:'Unverbindliche Kostenschätzung erstellen'})+
     mi({act:'a-kunde-wechseln',ic:I.users,t:'Kunde wechseln',sub:k?'Anderen Kunden zuordnen':'Kunden zuordnen'})+
     mi({act:arch?'a-unarchiv':'a-archiv',ic:I.box,t:'Archiv',sub:archGrund||(arch?'Aus dem Archiv holen':'Archivieren, in den Profilen ausblenden'),val:arch?'archiviert':'aktiv',dis:!!archGrund})+
-    mi({act:isAdmin()?'a-delete':'a-quickdel',cls:'danger',ic:I.trash,t:'Auftrag löschen',sub:isAdmin()?'Mit allen Servicegängen, auf allen Geräten':(canQuickDelete(a)?'Nur in den ersten 10 Minuten':'Nur Admin'),dis:!delOk})+
+    mi({act:isAdmin()?'a-delete':'a-quickdel',cls:'danger',ic:I.trash,t:'Auftrag löschen',sub:isAdmin()?(einsaetzeOf(a).length?'Mit allen Servicegängen, auf allen Geräten':'Auf allen Geräten'):(canQuickDelete(a)?'Nur in den ersten 10 Minuten':'Nur Admin'),dis:!delOk})+
     '</div></div>'}
 var docsHTMLV134=docsHTML;
 docsHTML=function(a){var h=docsHTMLV134.apply(this,arguments);

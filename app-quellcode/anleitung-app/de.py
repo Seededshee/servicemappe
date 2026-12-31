@@ -277,3 +277,46 @@ L['pl_l']=L['pl_l']+' Fehlt dein Land, wähle «{{Anderes Land}}» und trage Ste
 L['p10_p4']=L['p10_p4']+' Bezahlt ein Kunde nach einer Mahnung auch Mahngebühr und Verzugszins, erkennt die App die Zahlung trotzdem.'
 import re as _re
 L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)
+# 2.39
+L['p5_li']=L['p5_li']+['**Umzug**: Zieht die Firma um oder wechselt Land und Währung, setzt du unter {{Admin › Bilanz & Firma › Umzug}} einen Stichtag. Aufträge von vorher rechnen und drucken weiter wie bisher.']
+L['p10_steps']=list(L['p10_steps'])
+L['p10_steps'][0]=L['p10_steps'][0]+' Arbeit und Material stehen auf einer Rechnung; getrennt verrechnen lässt sich unter «{{Weitere Angaben}}» einstellen.'
+L['p10_steps'][2]=L['p10_steps'][2]+' Eine bezahlte Rechnung ändert sich nicht mehr: Was danach dazukommt, steht als «{{Noch nicht verrechnet}}» da und kommt mit einem Tippen auf eine zweite Rechnung.'
+if L.get('p10_direkt'): L['p10_direkt']=L['p10_direkt']+' Zwei Aufträge, eine Rechnung: im Auftrag [(Auftrag hierher zusammenführen)].'
+L['p5_p3']=L['p5_p3']+' Die Datei für den Server erzeugt die App selbst: [(Server-Datei erzeugen)].'
+import re as _re9
+L['date']=_re9.sub(r'(?<![0-9])28(?![0-9])','29',L['date'],count=1)
+
+# 2.40 Datum
+L['date']=_re9.sub(r'(?<![0-9])29(?![0-9])','30',L['date'],count=1)
+
+# 2.40 Inhalt
+L['p5_li']=L['p5_li'][:-1]+[L['p5_li'][-1]+' '+'Danach zeigt jede Zeile ihre eigene Währung; unter {{Admin › Bilanz & Firma › Umsatz & Steuern}} wählst du das Muster.']
+L['p10_li']=L['p10_li'][:-1]+[L['p10_li'][-1]+' '+'Kleinmaterial bekommt unter {{Einstellungen › Preise}} einen festen Preis.']
+
+# 2.41 Inhalt
+L['p10_p4']=L['p10_p4']+' {{Admin › Kontrolle}} zeigt zuoberst, was nicht stimmt: überfällige Rechnungen, Erledigtes ohne Rechnung, Geld von der Bank ohne Rechnung. Darunter stehen die laufenden Zahlen und die Quartale, auch als PDF. Auf Rechnungen wird nur das Total abgerundet.'
+
+# 2.41.1 Inhalt
+L['p11_h4']='Regeln im Team'
+L['p11_p4']='Was Mitarbeitende bei der Zeit von Hand eintragen, gilt erst, wenn der Admin es genehmigt hat; Gestempeltes gilt sofort. Spesen gehören in den laufenden Monat. Unter {{Frühere Stände}} holt der Admin die Produkteliste eines der letzten 14 Tage zurück; sinkt ein Lagerbestand unter 5 Stück, meldet die App, dass nachbestellt werden soll.'
+
+# 2.42 Inhalt
+L['p10_li']=[L['p10_li'][0].replace('Vorarbeit, Nacharbeit','{{Hauptarbeitsaufgaben}}, {{Zusätzliche Arbeiten}}')]+list(L['p10_li'][1:])
+L['p7_p']=L['p7_p']+' {{Endkunden}}, {{Lieferanten}} und {{Partner}} stehen getrennt; jeder Eintrag kann mehrere E-Mail-Adressen haben.'
+L['p9_li']=list(L['p9_li'])+['**{{Branche}}**: Unter {{Einstellungen}} › «{{Das braucht die Firma}}» wählst du deine Branche. Danach fragt der Servicegang nach dem Passenden, in der Garage etwa nach Kennzeichen und Kilometerstand, und bietet eigene Vorlagen für {{Befund}} und {{Arbeiten}}.']
+L['p5_li']=list(L['p5_li'])+['**{{Firmen auf diesem Gerät}}**: Unter {{Einstellungen}} führst du bis zu 5 Firmen. Jede hat ihren eigenen Speicher und eigene Benutzer.']
+L['bu_p3']=L['bu_p3']+' Unter {{Admin › Rechnungswesen}} › {{Ausgaben}} trägst du einmalige und wiederkehrende Ausgaben ein. {{Auswertung}} zeigt den Gewinn, {{Kontrolle}} die nächsten Wochen.'
+_r=('{{Lohn und Personalangaben}}','Lohn, Personalangaben und Verträge liegen verschlüsselt beim Mitarbeiter; nur wer das Schlüsselwort der Bilanz kennt, sieht sie.')
+L['p12_rows']=list(L['p12_rows'])+[_r]
+
+# 2.43 Inhalt
+import zus243 as _z
+_z.wege(L)
+L['p4_merke']=_z.saetze(L['p4_merke'],2)+' Neue Codes gibt es später unter {{Admin › Codes}}; dafür genügen der bisherige Generalschlüssel und dein Passwort.'
+L['bu_steps']=[_z.saetze(L['bu_steps'][0],1)+' Sie öffnet mit deinem Admin-Konto; Mitarbeitende sehen nichts davon.']+list(L['bu_steps'][1:])
+L['p12_rows']=[r for r in L['p12_rows'] if r[0]!='{{Lohn und Personalangaben}}']+[('{{Lohn und Personalangaben}}','Lohn, Personalangaben und Verträge liegen verschlüsselt beim Mitarbeiter; nur der Admin sieht sie.'),('{{Nummern}}','Unter {{Admin › Firma › Nummern}} bestimmst du für jede Art, was vor und hinter der Zahl steht.')]
+L['p3_h3']='{{Zuerst einrichten}}'
+L['p3_t3']='In einer neuen Firma ist manches gesperrt, bis Branche, Firmenangaben und Preise eingetragen sind. Antippen führt an die richtige Stelle. Unter {{Admin › Firma › Das braucht die Firma}} schaltest du aus, was du nicht brauchst; gelöscht wird nichts.'
+L['p6_h5']='{{Farben und Hintergrund}}'
+L['p6_p5']='Unter {{Einstellungen}} wählt jede Person {{Hell}}, {{Dunkel}}, {{Regenbogen}} oder {{Wie Gerät}}, dazu eine Farbe. Ein eigenes Bild hinter der Anmeldung gibt es, wenn der Admin es erlaubt.'

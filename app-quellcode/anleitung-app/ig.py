@@ -275,3 +275,45 @@ L['pl_l']=L['pl_l']+" Ọ bụrụ na mba gị adịghị na ndepụta, họrọ
 L['p10_p4']=L['p10_p4']+' Ọ bụrụ na onye ahịa kwụkwara ụgwọ ncheta na ọmụrụ nwa igbu oge mgbe e chetara ya, ngwa ka ga-amata ịkwụ ụgwọ ahụ.'
 import re as _re
 L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)
+# 2.39
+L['p5_li']=L['p5_li']+["**Nkwaga**: ọ bụrụ na ụlọ ọrụ akwaga ma ọ bụ gbanwee mba na ego, tọọ ụbọchị mmalite na {{Admin › Bilanz & Firma › Umzug}}. A ga-aga n'ihu na-agbakọ ma na-ebipụta ọrụ ndị gara aga dị ka ọ dị na mbụ."]
+L['p10_steps']=list(L['p10_steps'])
+L['p10_steps'][0]=L['p10_steps'][0]+" Ọrụ na ngwa dị n'otu akwụkwọ ụgwọ; a pụrụ ịtọ ịkwụ ụgwọ iche iche n'okpuru «{{Weitere Angaben}}»."
+L['p10_steps'][2]=L['p10_steps'][2]+" Akwụkwọ ụgwọ a kwụrụla anaghị agbanwe ọzọ: ihe a gbakwunyere mgbe e mesịrị na-apụta dị ka «{{Noch nicht verrechnet}}», ma jiri otu mmetụ gaa n'akwụkwọ ụgwọ nke abụọ."
+if L.get('p10_direkt'): L['p10_direkt']=L['p10_direkt']+" Ọrụ abụọ, otu akwụkwọ ụgwọ: n'ime ọrụ ahụ, [(Auftrag hierher zusammenführen)]."
+L['p5_p3']=L['p5_p3']+" App na-emepụta faịlụ maka sava n'onwe ya: [(Server-Datei erzeugen)]."
+import re as _re9
+L['date']=_re9.sub(r'(?<![0-9])28(?![0-9])','29',L['date'],count=1)
+
+# 2.40 Datum
+L['date']=_re9.sub(r'(?<![0-9])29(?![0-9])','30',L['date'],count=1)
+
+# 2.40 Inhalt
+L['p10_li']=L['p10_li'][:-1]+[L['p10_li'][-1]+' '+"Obere ngwa na-enweta ọnụahịa otu n'okpuru {{Einstellungen › Preise}}."]
+
+# 2.41 Inhalt
+L['p10_p4']=L['p10_p4']+" {{Admin › Kontrolle}} na-egosi n'elu ihe na-adabaghị: akwụkwọ ụgwọ gafere oge, ọrụ emechara na-enweghị akwụkwọ ụgwọ, ego si n'ụlọ akụ na-enweghị akwụkwọ ụgwọ. N'okpuru ya bụ ọnụọgụ ugbu a na nkeji afọ, dịkwa ka PDF. N'akwụkwọ ụgwọ, ọ bụ naanị mkpokọta ka a na-agbadata."
+
+# 2.41.1 Inhalt
+L['p11_h4']='Iwu otu'
+L['p11_p4']="Ihe ndị ọrụ ji aka tinye n'oge na-adị irè naanị mgbe Admin kwadoro ya; ihe e ji bọtịnụ kaa akara na-adị irè ozugbo. A na-etinye mmefu n'ime ọnwa a. N'okpuru {{Frühere Stände}} Admin na-eweghachi ndepụta ngwaahịa nke otu n'ime ụbọchị 14 gara aga; ọ bụrụ na ihe dị n'ụlọ nkwakọba erughị 5, ngwa a na-agwa na a ga-atụ ọzọ."
+
+# 2.42 Inhalt
+L['p10_li']=[L['p10_li'][0].replace('ọrụ nkwadebe, ọrụ e mesịrị','{{Hauptarbeitsaufgaben}}, {{Zusätzliche Arbeiten}}')]+list(L['p10_li'][1:])
+L['p7_p']=L['p7_p']+' {{Endkunden}}, {{Lieferanten}} na {{Partner}} dị iche iche; ndekọ ọ bụla nwere ike inwe ọtụtụ adreesị email.'
+L['p9_li']=list(L['p9_li'])+['**{{Branche}}**: họrọ ọrụ gị n’okpuru {{Einstellungen}} › {{Das braucht die Firma}}. Nleta ọrụ ga-ajụzi ihe kwesịrị ekwesị, n’ebe a na-emezi ụgbọala dịka nọmba ụgbọala na kilomita, wee nye ndebiri nke Nsonaazụ nlele na {{Arbeiten}}.']
+L['p5_li']=list(L['p5_li'])+['**{{Firmen auf diesem Gerät}}**: ruo ụlọ ọrụ 5 n’okpuru {{Einstellungen}}, nke ọ bụla na ebe nchekwa nke ya.']
+L['bu_p3']=L['bu_p3']+' {{Admin › Rechnungswesen}} › {{Ausgaben}}: mmefu gị. {{Auswertung}} na-egosi uru, {{Kontrolle}} izu ndị na-abịa.'
+_r=('{{Lohn und Personalangaben}}','Ụgwọ ọnwa, ozi onye ọrụ na nkwekọrịta ka ezoro ezo n’ebe onye ọrụ nọ; naanị onye maara okwu igodo nke balans ga-ahụ ha.')
+L['p12_rows']=list(L['p12_rows'])+[_r]
+
+# 2.43 Inhalt
+import zus243 as _z
+_z.wege(L)
+L['p4_merke']=_z.saetze(L['p4_merke'],2)+' Koodu ọhụrụ dị mgbe e mesịrị na {{Admin › Codes}}; igodo izugbe dị ugbu a na okwuntughe gị ezuola.'
+L['bu_steps']=[_z.saetze(L['bu_steps'][0],1)+' Ọ na-emepe site na akaụntụ admin gị; ndị ọrụ anaghị ahụ ihe ọ bụla na ya.']+list(L['bu_steps'][1:])
+L['p12_rows']=[r for r in L['p12_rows'] if r[0]!='{{Lohn und Personalangaben}}']+[('{{Lohn und Personalangaben}}','Ụgwọ ọnwa, ozi onwe na nkwekọrịta dị ezoro ezo na nke onye ọrụ; naanị admin na-ahụ ha.'),('{{Nummern}}','Na {{Admin › Firma › Nummern}} ị na-ekpebi maka ụdị ọ bụla ihe dị n’ihu na n’azụ nọmba.')]
+L['p3_h3']='{{Zuerst einrichten}}'
+L['p3_t3']='N’ụlọ ọrụ ọhụrụ, a na-akpọchi ihe ụfọdụ ruo mgbe etinyere aka ọrụ, ozi ụlọ ọrụ na ọnụahịa. Ịpị ya na-eduga gị n’ebe ziri ezi. Na {{Admin › Firma › Das braucht die Firma}} ị na-agbanyụ ihe ị na-achọghị; ọ dịghị ihe a na-ehichapụ.'
+L['p6_h5']='{{Farben und Hintergrund}}'
+L['p6_p5']='Na {{Einstellungen}} onye ọ bụla na-ahọrọ: {{Hell}}, {{Dunkel}}, {{Regenbogen}} ma ọ bụ {{Wie Gerät}}, na agba. Foto nke gị n’azụ mbanye ga-ekwe omume ma admin kwe.'

@@ -275,3 +275,46 @@ L['pl_l']=L['pl_l']+' Ako tvoje države nema, odaberi «{{Anderes Land}}» i sam
 L['p10_p4']=L['p10_p4']+' Ako kupac nakon opomene plati i trošak opomene i zateznu kamatu, aplikacija svejedno prepozna uplatu.'
 import re as _re
 L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)
+# 2.39
+L['p5_li']=L['p5_li']+['**Selidba**: ako se tvrtka seli ili mijenja državu i valutu, u {{Admin › Bilanz & Firma › Umzug}} postavi datum početka primjene. Raniji nalozi i dalje se obračunavaju i ispisuju kao dosad.']
+L['p10_steps']=list(L['p10_steps'])
+L['p10_steps'][0]=L['p10_steps'][0]+' Rad i materijal nalaze se na jednom računu; odvojeno fakturiranje postavlja se pod «{{Weitere Angaben}}».'
+L['p10_steps'][2]=L['p10_steps'][2]+' Plaćeni račun više se ne mijenja: što se doda kasnije, stoji kao «{{Noch nicht verrechnet}}» i jednim dodirom ide na drugi račun.'
+if L.get('p10_direkt'): L['p10_direkt']=L['p10_direkt']+' Dva naloga, jedan račun: u nalogu [(Auftrag hierher zusammenführen)].'
+L['p5_p3']=L['p5_p3']+' Datoteku za poslužitelj aplikacija izrađuje sama: [(Server-Datei erzeugen)].'
+import re as _re9
+L['date']=_re9.sub(r'(?<![0-9])28(?![0-9])','29',L['date'],count=1)
+
+# 2.40 Datum
+L['date']=_re9.sub(r'(?<![0-9])29(?![0-9])','30',L['date'],count=1)
+
+# 2.40 Inhalt
+L['p5_li']=L['p5_li'][:-1]+[L['p5_li'][-1]+' '+'Nakon toga svaki redak prikazuje svoju valutu; pod {{Admin › Bilanz & Firma › Umsatz & Steuern}} biraš obrazac.']
+L['p10_li']=L['p10_li'][:-1]+[L['p10_li'][-1]+' '+'Sitni materijal dobiva fiksnu cijenu pod {{Einstellungen › Preise}}.']
+
+# 2.41 Inhalt
+L['p10_p4']=L['p10_p4']+' {{Admin › Kontrolle}} na vrhu pokazuje što ne štima: dospjele račune, dovršene poslove bez računa, novac iz banke bez računa. Ispod su tekuće brojke i tromjesečja, i kao PDF. Na računima se naniže zaokružuje samo ukupan iznos.'
+
+# 2.41.1 Inhalt
+L['p11_h4']='Pravila u timu'
+L['p11_p4']='Ono što zaposlenici kod vremena upišu ručno vrijedi tek kad to odobri admin; ono što je zabilježeno gumbom vrijedi odmah. Izdaci se upisuju u tekućem mjesecu. Pod {{Frühere Stände}} admin vraća popis proizvoda jednog od zadnjih 14 dana; padne li zaliha ispod 5 komada, aplikacija javlja da treba naručiti ponovno.'
+
+# 2.42 Inhalt
+L['p10_li']=[L['p10_li'][0].replace('pripremni rad, naknadni rad','{{Hauptarbeitsaufgaben}}, {{Zusätzliche Arbeiten}}')]+list(L['p10_li'][1:])
+L['p7_p']=L['p7_p']+' {{Endkunden}}, {{Lieferanten}} i {{Partner}} navedeni su odvojeno; svaki unos može imati više e-mail adresa.'
+L['p9_li']=list(L['p9_li'])+['**{{Branche}}**: svoju djelatnost odabereš pod {{Einstellungen}} › {{Das braucht die Firma}}. Servisni posjet tada pita ono što treba, u autoservisu npr. registraciju i kilometražu, i nudi vlastite predloške za Nalaz i {{Arbeiten}}.']
+L['p5_li']=list(L['p5_li'])+['**{{Firmen auf diesem Gerät}}**: pod {{Einstellungen}} vodiš do 5 tvrtki. Svaka ima vlastitu memoriju i vlastite korisnike.']
+L['bu_p3']=L['bu_p3']+' Pod {{Admin › Rechnungswesen}} › {{Ausgaben}} upisuješ jednokratne i ponavljajuće troškove. {{Auswertung}} prikazuje dobit, {{Kontrolle}} sljedeće tjedne.'
+_r=('{{Lohn und Personalangaben}}','Plaća, osobni podaci i ugovori šifrirani su kod djelatnika; vidi ih samo onaj tko zna ključnu riječ bilance.')
+L['p12_rows']=list(L['p12_rows'])+[_r]
+
+# 2.43 Inhalt
+import zus243 as _z
+_z.wege(L)
+L['p4_merke']=_z.saetze(L['p4_merke'],2)+' Nove kodove kasnije izrađuješ pod {{Admin › Codes}}; za to su dovoljni dosadašnji glavni ključ i tvoja lozinka.'
+L['bu_steps']=[_z.saetze(L['bu_steps'][0],1)+' Otvara se tvojim admin-računom; zaposlenici od toga ne vide ništa.']+list(L['bu_steps'][1:])
+L['p12_rows']=[r for r in L['p12_rows'] if r[0]!='{{Lohn und Personalangaben}}']+[('{{Lohn und Personalangaben}}','Plaća, osobni podaci i ugovori šifrirani su kod zaposlenika; vidi ih samo admin.'),('{{Nummern}}','Pod {{Admin › Firma › Nummern}} za svaku vrstu određuješ što stoji ispred i iza broja.')]
+L['p3_h3']='{{Zuerst einrichten}}'
+L['p3_t3']='U novoj tvrtki neke su funkcije zaključane dok se ne upišu struka, podaci tvrtke i cijene. Dodir vodi na pravo mjesto. Pod {{Admin › Firma › Das braucht die Firma}} isključuješ što ne trebaš; ništa se ne briše.'
+L['p6_h5']='{{Farben und Hintergrund}}'
+L['p6_p5']='Pod {{Einstellungen}} svatko bira: {{Hell}}, {{Dunkel}}, {{Regenbogen}} ili {{Wie Gerät}}, i još boju. Vlastita slika iza prijave moguća je ako je admin dopusti.'

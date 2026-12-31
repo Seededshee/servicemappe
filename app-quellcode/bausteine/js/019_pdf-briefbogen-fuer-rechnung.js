@@ -35,7 +35,7 @@ function pdfCalc(w,pos,t,o){
   o=o||{};var EN=w.EN,F=w.F,L=w.L,R=w.R,cx=[L,L+22,R-180,R-118],rate=t.rate;
   var EL=!!w.FS,RS=EL?w.RS:9,RL=EL?13:12,DS=EL?8.6:7.8,DL=EL?10.8:10,PC=EL?w.price:w.ink,UR=R-78;if(EL)cx[1]=L+27;   /* 1.68: Preise gleich gross, Stahlgrau, rechtsbündig */
   var rows=sortCalc(pos.filter(function(p){return String(p.text||'').trim()}));
-  var kvr=rows.filter(isKvRow),kvz=kvr.length>1&&Math.abs(kvr.reduce(function(s2,p){return s2+(+p.menge||0)*(+p.preis||0)},0))<0.005;
+  var kvr=rows.filter(isKvRow),kvz=kvr.length>1&&Math.abs(kvr.reduce(function(s2,p){return s2+(+p.menge||0)*(+p.preis||0)},0))<e5();
   if(kvz)rows=rows.filter(function(p){return !isKvRow(p)});
   var prod=rows.filter(function(p){return mwOf(p)!=='leist'}),leis=rows.filter(function(p){return mwOf(p)==='leist'}),no=0;
   function labourBlock(){
@@ -59,7 +59,7 @@ function pdfCalc(w,pos,t,o){
     w.page.drawText(String(no),{x:cx[0]+3,y:w.y,size:RS,font:F.r,color:w.ink});
     if(!lang)ls.forEach(function(l,k){w.page.drawText(l,{x:cx[1],y:w.y-k*RL,size:RS,font:font,color:w.ink})});
     var yd=w.y-ls.length*RL-1;if(!lang)dl.forEach(function(l,k){w.page.drawText(l,{x:cx[1],y:yd-k*DL,size:DS,font:EL?F.i:F.r,color:w.grey})});
-    (function(){var qt=w.clean(String(r2(+p.menge||0)).replace('.',EN?'.':',')+' '+unitL(p.einheit||'',EN)),qs=RS,ql=(EL?UR-F.r.widthOfTextAtSize(p.unbekannt?'':chf(isL?(+p.preis||0):c.unit),RS):cx[3])-cx[2]-5;while(qs>6&&F.r.widthOfTextAtSize(qt,qs)>ql)qs-=0.25;w.page.drawText(qt,{x:cx[2],y:w.y,size:qs,font:F.r,color:w.ink})})();
+    (function(){var qt=w.clean(String(h2(+p.menge||0)).replace('.',EN?'.':',')+' '+unitL(p.einheit||'',EN)),qs=RS,ql=(EL?UR-F.r.widthOfTextAtSize(p.unbekannt?'':chf(isL?(+p.preis||0):c.unit),RS):cx[3])-cx[2]-5;while(qs>6&&F.r.widthOfTextAtSize(qt,qs)>ql)qs-=0.25;w.page.drawText(qt,{x:cx[2],y:w.y,size:qs,font:F.r,color:w.ink})})();
     var unit=isL?(+p.preis||0):c.unit,amt=isL?c.amt:c.net,at=p.unbekannt?(EN?'Price to follow':t_('Preis folgt')):chf(amt);
     if(!p.unbekannt){var ut=chf(unit);w.page.drawText(ut,{x:EL?UR-F.r.widthOfTextAtSize(ut,RS):cx[3],y:w.y,size:RS,font:F.r,color:PC})}
     w.page.drawText(w.clean(at),{x:R-3-F.r.widthOfTextAtSize(w.clean(at),RS),y:w.y,size:RS,font:F.r,color:p.unbekannt?w.grey:PC});
@@ -68,18 +68,18 @@ function pdfCalc(w,pos,t,o){
     w.page.drawLine({start:{x:L,y:w.y},end:{x:R,y:w.y},thickness:EL?0.3:0.4,color:w.rule});w.y-=11;if(lang&&TAIL.get(p))w.need(Math.min(TAIL.get(p),300))}
   function tot(l,v,b,it){w.need(18);var f=b?F.b:(it?F.i:F.r),vv=w.clean(v),ts=EL?RS:9.5;if(l)w.page.drawText(w.clean(l),{x:R-260,y:w.y,size:ts,font:f,color:w.ink});w.page.drawText(vv,{x:R-3-f.widthOfTextAtSize(vv,ts),y:w.y,size:ts,font:f,color:PC});w.y-=EL?15.5:15}
   function gapIf(need){if(w.y-12-need>=w.bottom)w.y-=12}
-  function labourRabatt(){if(t.rabArb>0.004)tot((EN?'Discount on labour ':t_('Rabatt auf Arbeit '))+String(t.rabPct).replace('.',DZ())+' %','– '+chf(t.rabArb))}
+  function labourRabatt(){if(t.rabArb>e4())tot((EN?'Discount on labour ':t_('Rabatt auf Arbeit '))+String(t.rabPct).replace('.',DZ())+' %','– '+chf(t.rabArb))}
   var note=mwOhneDoc(t)?mwSatzDoc():EN?'The total includes VAT of '+mwNoteTail(t,true)+(t.hasL&&t.hasP?' (devices and material CHF '+chf(t.mwst)+', services CHF '+chf(t.mwstLeist)+')':'')+'. '+(t.hasL?LEIST_NOTE_EN:''):
     t_('Im Total enthaltene MWST ')+mwNoteTail(t)+(t.hasL&&t.hasP?t_(' (Geräte und Material CHF ')+chf(t.mwst)+t_(', Leistungen CHF ')+chf(t.mwstLeist)+')':'')+'. '+(t.hasL?LEIST_NOTE:'');
   /* 1.71: Summenblock bleibt mit der letzten Zeile zusammen – nie eine Total-Zeile allein oben auf einer Seite, nie ein Tabellenkopf ohne Zeilen */
-  var TAIL=new Map(),rab0=t.rabatt>0.004,RH=EL?15.5:15,nAuf=t.aufschlag>0.004?2:0,SFn=w.SF||1;
+  var TAIL=new Map(),rab0=t.rabatt>e4(),RH=EL?15.5:15,nAuf=t.aufschlag>e4()?2:0,SFn=w.SF||1;
   var nH=function(s){return s?pdfWrap(F.r,w.clean(String(s)),7.8*SFn,R-L).length*10.5:0};
   var offTxt=t.offen?(EN?t.offen+(t.offen===1?' item has':' items have')+' no price yet. The amount will follow and is not included in the total.':t.offen+(t.offen===1?t_(' Position hat'):t_(' Positionen haben'))+t_(' noch keinen Preis. Der Betrag folgt und ist im Total nicht enthalten.')):'';
   /* 1.72: nie zwei kleine graue Hinweise hintereinander – alles in einem Absatz; o.noNote: MWST-Hinweis steht erst beim Gesamttotal */
-  var noteAll=[o.noNote?'':note,(t.aufschlag>0.004&&t.aufNote)?t.aufNote:'',offTxt].map(function(s){return String(s||'').trim()}).filter(Boolean).join(' ');
+  var noteAll=[o.noNote?'':note,(t.aufschlag>e4()&&t.aufNote)?t.aufNote:'',offTxt].map(function(s){return String(s||'').trim()}).filter(Boolean).join(' ');
   var noteH=nH(noteAll);
-  var endT=12+(Math.abs(t.rundung||0)>0.001?RH+3:0)+Math.max(58,RH+2+noteH)+(+o.tailPlus||0);
-  var netB=!!(prod.length||!leis.length),netT=2+RH*(2+nAuf)+3,dispL=posDisp(leis).map(function(x){return x.p}),grpT=2+RH+4+(t.rabArb>0.004?RH:0)+3;
+  var endT=12+(Math.abs(t.rundung||0)>e4()/4?RH+3:0)+Math.max(58,RH+2+noteH)+(+o.tailPlus||0);
+  var netB=!!(prod.length||!leis.length),netT=2+RH*(2+nAuf)+3,dispL=posDisp(leis).map(function(x){return x.p}),grpT=2+RH+4+(t.rabArb>e4()?RH:0)+3;
   var addT=function(p,h){if(p)TAIL.set(p,(TAIL.get(p)||0)+h)};
   dispL.forEach(function(p,i){var g=zGrp(p);if(g&&(i===dispL.length-1||zGrp(dispL[i+1])!==g))addT(p,grpT)});
   var firstPart=(kvz?kvr:[]).concat(prod),lastP=firstPart[firstPart.length-1],lastL=dispL[dispL.length-1];
@@ -92,14 +92,14 @@ function pdfCalc(w,pos,t,o){
   var need0=p0?19+infoH+Math.max(lbN,4+rowH(p0)+(TAIL.get(p0)||0)+((!firstPart.length&&zGrp(p0))?20:0)):0;
   w.need(Math.max(EL?((prod.length||kvz||o.info)?104:Math.min(leis.length*28,180)+84):70,Math.min(need0,(w.H-40*w.mm-w.bottom)*0.5))+(+o.preH||0));if(o.pre)o.pre();headRow();var prev=w.onNewPage;w.onNewPage=headRow;
   if(o.info){var il=pdfWrap(F.i,w.clean(o.info),8.5,R-L-30);w.need(il.length*11+10);il.forEach(function(l,k){w.page.drawText(l,{x:cx[1],y:w.y-k*11,size:8.5,font:F.i,color:w.grey})});w.y-=il.length*11+4;w.page.drawLine({start:{x:L,y:w.y},end:{x:R,y:w.y},thickness:0.4,color:w.rule});w.y-=11}
-  var rab=t.rabatt>0.004;
+  var rab=t.rabatt>e4();
   if(kvz)kvr.forEach(row);
   prod.forEach(row);
   if(rab){labourBlock();w.y-=2;tot(EN?'Subtotal':t_('Zwischensumme'),chf(t.netto));tot((EN?'Discount ':t_('Rabatt '))+rateTxt(o.rabatt||0,EN)+' %','– '+chf(t.rabatt))}
-  if((prod.length||!leis.length)&&!(mwOhneDoc(t)&&!(t.aufschlag>0.004))){w.y-=2;tot(EN?'Net price devices and material':t_('Nettopreis Geräte und Material'),chf(t.exkl));if(t.aufschlag>0.004){tot((EN?'Material surcharge ':t_('Materialaufschlag '))+String(t.aufschlagPct).replace('.',DZ())+' %',chf(t.aufschlag));tot(EN?'Devices and material incl. surcharge':t_('Geräte und Material inkl. Aufschlag'),chf(t.matTot))}mwTotP(t,EN,tot)}
+  if((prod.length||!leis.length)&&!(mwOhneDoc(t)&&!(t.aufschlag>e4()))){w.y-=2;tot(EN?'Net price devices and material':t_('Nettopreis Geräte und Material'),chf(t.exkl));if(t.aufschlag>e4()){tot((EN?'Material surcharge ':t_('Materialaufschlag '))+String(t.aufschlagPct).replace('.',DZ())+' %',chf(t.aufschlag));tot(EN?'Devices and material incl. surcharge':t_('Geräte und Material inkl. Aufschlag'),chf(t.matTot))}mwTotP(t,EN,tot)}
   if(leis.length){if(rab)tot(EN?'Services (incl. VAT)':t_('Leistungen (inkl. MWST)'),chf(t.leist),false,true);else{w.y-=4;w.need(Math.min(leis.length*28,180)+60);labourBlock()}}
   w.onNewPage=prev;
-  var _rd=Math.abs(t.rundung||0)>0.001;if(!(_rd&&(!leis.length||t.rabatt>0.004)))gapIf(120);if(_rd){w.need(18);tot('',(t.rundung<0?'– ':'')+chf(Math.abs(t.rundung)))   /* 1.72: Abzug ohne Bezeichnung */}w.need(58);w.page.drawLine({start:{x:R-260,y:w.y+11},end:{x:R,y:w.y+11},thickness:EL?0.6:0.8,color:EL?w.steD:w.ink});
+  var _rd=Math.abs(t.rundung||0)>e4()/4;if(!(_rd&&(!leis.length||t.rabatt>e4())))gapIf(120);if(_rd){w.need(18);tot('',(t.rundung<0?'– ':'')+chf(Math.abs(t.rundung)))   /* 1.72: Abzug ohne Bezeichnung */}w.need(58);w.page.drawLine({start:{x:R-260,y:w.y+11},end:{x:R,y:w.y+11},thickness:EL?0.6:0.8,color:EL?w.steD:w.ink});
   tot(o.totalLabel||(EN?'Total':t_('Total')),'CHF '+chf(t.total),true);
   w.y-=2;
   if(noteAll)w.para(noteAll,7.8,{color:w.grey,lh:10.5});
@@ -140,7 +140,7 @@ async function buildRechnungPdf(snap){
     if(_anz>0){if(Array.isArray(re.zahlZeilen)&&re.zahlZeilen.length)re.zahlZeilen.forEach(function(z){_pl(z.t,'– CHF '+chf(+z.chf||0))});else _pl((EN?'Deposit received':t_('Anzahlung erhalten'))+(re.anzahlungAm?(EN?' (on ':t_(' (am '))+fmtDate(re.anzahlungAm)+')':''),'– CHF '+chf(_anz))}
     _teil.forEach(function(x,i){_pl((EN?'Partial invoice ':t_('Teilrechnung '))+(+x.n||i+1)+(x.grund?' ('+x.grund+')':''),'– CHF '+chf(+x.betrag||0))});
     var _dedu=re._abzugTotal!=null?re._abzugTotal:_anz,_rest=Math.max(0,r2(t.total-_dedu));
-    _pl((EN?(snap.voll===2?'Paid in full, thank you. Due':'Amount due'):(re.zahlZeilen&&re.zahlZeilen.length?(_rest>0?t_('Noch offen'):t_('Vollständig bezahlt, vielen Dank. Offen')):t_('Restbetrag'))),'CHF '+chf(_rest),true);w.gap(4);if(snap.voll===2&&w.page===_s0){var _sb=reStempel(w,re.anzahlungAm?fmtDate(re.anzahlungAm):fmtDate(re.datum),_y0);if(w.y>_sb-15)w.y=_sb-15}if(snap.guthaben>0.004){try{var _gs=reGuthabenSatz(snap.lang,snap.guthaben);if(_gs){w.gap(4);w.para(_gs,10,{font:'b'});w.gap(2)}}catch(e){console.warn(e)}}}
+    _pl((EN?(snap.voll===2?'Paid in full, thank you. Due':'Amount due'):(re.zahlZeilen&&re.zahlZeilen.length?(_rest>0?t_('Noch offen'):t_('Vollständig bezahlt, vielen Dank. Offen')):t_('Restbetrag'))),'CHF '+chf(_rest),true);w.gap(4);if(snap.voll===2&&w.page===_s0){var _sb=reStempel(w,re.anzahlungAm?fmtDate(re.anzahlungAm):fmtDate(re.datum),_y0);if(w.y>_sb-15)w.y=_sb-15}if(snap.guthaben>e4()){try{var _gs=reGuthabenSatz(snap.lang,snap.guthaben);if(_gs){w.gap(4);w.para(_gs,10,{font:'b'});w.gap(2)}}catch(e){console.warn(e)}}}
   if(stf&&re._mahn)mahnZeilenPdf(w,re._mahn,EN,stf);   /* 1.74 */
   if(re.pers&&re.pers.n&&(re.positionen||[]).some(function(p){return posKat(p)==='d'})){w.para(persZeileDoc(re.pers,EN),9.5);w.gap(4)}if(re.bemerkung){w.para(re.bemerkung,9.5);w.gap(4)}
   var zq=snap.qr?'':(ibanIst(st.iban)?QRB.fmtIban(st.iban):'');
@@ -176,7 +176,7 @@ async function buildKvPdf(snap){
   else {var lp=leistPhrase(snap.leist||{art:art,geraet:ger,hasGer:!!ger},EN);
     intro=(EN?'Thank you for your order and for the trust you place in us. ':t_('herzlichen Dank für Ihren Auftrag und das Vertrauen, das Sie uns entgegenbringen. '))+(lp.pruef?lp.pruef+' ':'')+(EN?'We are pleased to submit the following quotation.':t_('Gerne unterbreiten wir Ihnen den folgenden Kostenvoranschlag.'));}
   w.para(intro,10);w.gap(10);
-  if(String(kv.befund||'').trim()){w.bar(EN?(art==='bestellung'?'Scope':'Findings and scope'):(art==='bestellung'?t_('Umfang'):t_('Befund und Umfang')));w.para(kv.befund,10);w.gap(8)}
+  if(String(kv.befund||'').trim()){w.bar(EN?(art==='bestellung'||!hatSg()?'Scope':'Findings and scope'):(art==='bestellung'||!hatSg()?t_('Umfang'):t_('Befund und Umfang')));w.para(kv.befund,10);w.gap(8)}
   if(g||snap.fall){w.bar(EN?(snap.fall?'Costs':'Quotation fee'):(snap.fall?t_('Kosten'):t_('Gebühr für den Kostenvoranschlag')));
     (snap.fall?w.para(kvFallFeeText(snap,EN),9.5):w.para(EN?'For '+(art==='bestellung'?'clarification and':'the inspection and')+' this quotation we charge CHF '+chf(g)+' (incl. VAT). If you have the work carried out by us, the fee is credited in full against the labour costs. If you decide otherwise, it will be invoiced.':
       t_('Für ')+(art==='bestellung'?t_('Abklärung und'):t_('die Prüfung und'))+t_(' diesen Kostenvoranschlag berechnen wir CHF ')+chf(g)+t_(' (inkl. MWST). Lassen Sie die Arbeiten bei uns ausführen, rechnen wir die Gebühr vollständig an den Arbeitsaufwand an. Entscheiden Sie sich anders, stellen wir sie in Rechnung.'),10));w.gap(8)}

@@ -39,10 +39,10 @@ function persZeileDoc(p,EN){var nm=String(p.namen||'').trim();return (EN?'People
 function persDet(d,n){d=String(d||'');var t=' × '+n+' Personen',i=d.search(/ · (Ansatz CHF|Stundenansatz fehlt|Garantie\/Kulanz)/);return i>=0?d.slice(0,i)+t+d.slice(i):d+t}
 var kostenZeilenV225=kostenZeilen;
 kostenZeilen=function(e){var out=kostenZeilenV225.apply(this,arguments),m=persMal(auftragOf(e));
-  if(m>1)out.forEach(function(x){if(x.key==='e:'+e.id+':arbeit'){x.menge=r2(x.menge*m);x.text=x.text+' × '+m+' Personen'}});return out};
+  if(m>1)out.forEach(function(x){if(x.key==='e:'+e.id+':arbeit'){x.menge=h2(x.menge*m);x.text=x.text+' × '+m+' Personen'}});return out};
 var arbeitZeilenV225=arbeitZeilen;
 arbeitZeilen=function(a){var out=arbeitZeilenV225.apply(this,arguments),m=persMal(a);
-  if(m>1)out.forEach(function(x){if(/^e:.+:arbeit$/.test(x.key)){x.menge=r2(x.menge*m);x.det=persDet(x.det,m)}});return out};
+  if(m>1)out.forEach(function(x){if(/^e:.+:arbeit$/.test(x.key)){x.menge=h2(x.menge*m);x.det=persDet(x.det,m)}});return out};
 var arbSummeV225=arbSumme;
 arbSumme=function(a){var r=arbSummeV225.apply(this,arguments),m=persMal(a);if(m<2)return r;
   einsaetzeOf(a).forEach(function(e){var x=(arbeitMin(e)||0)*(m-1);if(egArt(e)==='nachtraeglich')r.n+=x;else r.v+=x});r.t=r.v+r.n;return r};

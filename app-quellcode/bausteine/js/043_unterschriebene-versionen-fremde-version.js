@@ -554,7 +554,7 @@ function abgZeit(o){return o&&o.at?fmtStamp(o.at)+(o.n!=null?' ('+o.n+')':''):'n
 function abgManFallback(dir){var mx=0;abgPeers().forEach(function(e){if((e[dir]||0)>mx)mx=e[dir]});return mx?{at:mx}:null}
 function abgStatusHTML(){var h='<div class="abgstat">';
   h+='<div class="abgbox"><h3>Über Server'+(srvBereit()&&srvConf().auto?'<small>automatisch alle 5 Minuten</small>':'')+'</h3>';
-  if(!srvBereit())h+='<p class="hint" style="margin:0">Nicht eingerichtet (Admin › Abgleich & Geräte).</p>';
+  if(!srvBereit())h+=S.view==='home'&&S.tab==='admin'?agRow('Status','nicht eingerichtet'):'<p class="hint" style="margin:0">Nicht eingerichtet (Admin › Abgleich & Geräte).</p>';
   else{var last=+lsGet('servicemappe.srvLast')||0,f=SRV.fehler,o=abgOffenServer();
     h+=agRow('Zuletzt verbunden',last?esc(fmtStamp(last)):'noch nie',last?'':'warn')+agRow('Zuletzt gesendet',esc(abgZeit(abgJ('servicemappe.srvTx'))))+agRow('Zuletzt empfangen',esc(abgZeit(abgJ('servicemappe.srvRx'))))+
       agRow('Stand',SRV.busy?'läuft …':(f?esc(f):(o?o+(o===1?' Änderung wartet':' Änderungen warten'):'alles gesendet')),f?'warn':(o?'':'ok'))}

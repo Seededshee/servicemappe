@@ -293,7 +293,7 @@ function reNrWort(a,re,en){var l=reNrListe(a,re);return en?(l.length>1?'invoices
 /* ===== 1.72 – Mahnung bei Anzahlung oder Teilrechnungen =====
    Brief und E-Mail der Mahnung nennen den offenen Restbetrag (wie die Mahnung selbst und der QR-Zahlteil), nicht das Total. */
 function mahnBetragText(a,re,t,en){re=re||{};var abz=r2((+re.anzahlung||0)+teilSumme(a)),rest=r2(Math.max(0,(+t.total||0)-abz));
-  if(abz>0.004)return en?'the remaining balance of CHF '+chf(rest):t_('den Restbetrag von CHF ')+chf(rest);
+  if(abz>e4())return en?'the remaining balance of CHF '+chf(rest):t_('den Restbetrag von CHF ')+chf(rest);
   return 'CHF '+chf(t.total)}
 
 /* ===== 1.73 – Vorauszahlung =====
@@ -316,11 +316,11 @@ function vzSoll(a){var p=vzPct(a),b=vzBasisTotal(a);if(!(p>0)||!(b>0))return 0;r
 function vzBezahlt(a){var v=vzOf(a);return v?r2((v.zahlungen||[]).reduce(function(s,z){return s+(+z.chf||0)},0)):0}
 function vzOffen(a){return Math.max(0,r2(vzSoll(a)-vzBezahlt(a)))}
 function vzKennung(a){return vzKvBasis(a)?kvKennung(a):auftragKennung(a)}
-function vzNr(a,typ){return docNummer(typ,a&&a.nr,vzKennung(a))}
+function vzNr(a,typ){return docNrVon(a,typ,'nr',docNummer(typ,a&&a.nr,vzKennung(a)))}
 function vzAufRechnung(a){return !!a&&a.art==='bestellung'&&vzBasisTotal(a)<=VZ_GRENZE}
 function vzRelevant(a){return !!a&&a.kind==='auftrag'&&a.art!=='verkauf'&&(vzAktiv(a)||!!(vzOf(a)&&vzOf(a).zahlungen.length)||a.art==='installation'||a.art==='bestellung'||vzKvBasis(a))}
 function vzPctText(p,en){return p>=100?(en?'of the full amount':t_('des gesamten Betrags')):(en?'of '+p+' %':t_('von ')+p+' %')}
-function vzBasisLabel(a,en){if(vzKvBasis(a))return (en?'Quotation ':t_('Kostenvoranschlag '))+docNummer('kv',a.nr,kvKennung(a));
+function vzBasisLabel(a,en){if(vzKvBasis(a))return (en?'Quotation ':t_('Kostenvoranschlag '))+docNrVon(a,'kv','docNr',docNummer('kv',a.nr,kvKennung(a)));
   return a.art==='bestellung'?(en?'Your order':t_('Ihre Bestellung')):(en?'Order ':t_('Auftrag '))+(a.nr||'')}
 function vzZahlLabel(a,z,en,mehr){var nr=a.nr?vzNr(a,'gez'):'';   /* kurz, damit die Zeile neben dem Betrag Platz hat */
   if(mehr||!nr)return (en?'Prepayment of ':t_('Vorauszahlung vom '))+fmtDate(z.datum);return (en?'Prepayment received (':t_('Vorauszahlung erhalten ('))+nr+')'}
@@ -391,9 +391,9 @@ async function buildGezPdf(s){var st=settings(),EN=s.lang==='en',w=await letterD
   var mw=(s.basis.total>0&&s.basis.mwstTotal>0)?r2(s.bezahlt/s.basis.total*s.basis.mwstTotal):0;
   if(mw>0){w.gap(2);w.para(s.basis.mix?(EN?'VAT included in the amount (several rates): CHF '+chf(mw)+'.':t_('Im Betrag enthaltene MWST (mehrere Sätze): CHF ')+chf(mw)+'.'):EN?'VAT of '+rateTxt(mwRate(),true)+' % included in the amount: CHF '+chf(mw)+'.':t_('Im Betrag enthaltene MWST ')+rateTxt(mwRate())+t_(' %: CHF ')+chf(mw)+'.',7.8,{color:w.grey,lh:10.5})}
   w.gap(10);
-  var rest=s.offen>0.004?(EN?' Still outstanding from the prepayment: CHF '+chf(s.offen)+'.':t_(' Aus der Vorauszahlung noch offen: CHF ')+chf(s.offen)+'.'):'';
-  w.para((ganz&&s.offen<0.004?(EN?'The amount has thus been paid in full. Any additional expenses will be invoiced separately.':t_('Damit ist der Betrag vollständig bezahlt. Allfällige weitere Aufwände stellen wir Ihnen separat in Rechnung.')):(EN?'The amount will be credited on the final invoice.':t_('Der Betrag wird mit der Schlussrechnung verrechnet.')))+rest,10,{lh:14});w.gap(6);
-  if(s.offen<0.004)w.para(best?(EN?'We are now placing your order and will contact you as soon as the goods have arrived.':t_('Wir lösen Ihre Bestellung nun aus und melden uns, sobald die Ware eingetroffen ist.')):(EN?'We will gladly arrange the appointment with you now.':t_('Gerne vereinbaren wir nun den Termin mit Ihnen.')),10,{lh:14,keepNext:smSchlussH(w)});
+  var rest=s.offen>e4()?(EN?' Still outstanding from the prepayment: CHF '+chf(s.offen)+'.':t_(' Aus der Vorauszahlung noch offen: CHF ')+chf(s.offen)+'.'):'';
+  w.para((ganz&&s.offen<e4()?(EN?'The amount has thus been paid in full. Any additional expenses will be invoiced separately.':t_('Damit ist der Betrag vollständig bezahlt. Allfällige weitere Aufwände stellen wir Ihnen separat in Rechnung.')):(EN?'The amount will be credited on the final invoice.':t_('Der Betrag wird mit der Schlussrechnung verrechnet.')))+rest,10,{lh:14});w.gap(6);
+  if(s.offen<e4())w.para(best?(EN?'We are now placing your order and will contact you as soon as the goods have arrived.':t_('Wir lösen Ihre Bestellung nun aus und melden uns, sobald die Ware eingetroffen ist.')):(EN?'We will gladly arrange the appointment with you now.':t_('Gerne vereinbaren wir nun den Termin mit Ihnen.')),10,{lh:14,keepNext:smSchlussH(w)});
   w.gap(14);w.text(EN?'Kind regards':t_('Freundliche Grüsse'),L,10);w.gap(w.sign?26:34);if(w.sign)w.sign();else w.text(st.firma,L,10,'b');
   w.footer();w.doc.setTitle((EN?'Payment confirmation ':t_('Bestätigung '))+s.nr);w.doc.setAuthor(st.firma||firmaName());
   return await w.doc.save()}
@@ -404,12 +404,12 @@ function vzMailText(a,kind){var en=aLang(a)==='en',k=kundeOf(a),st=settings(),qr
     L.push(dank+(en?'Please find attached our payment request '+nr+' for the prepayment '+vzPctText(p,true)+' (CHF '+chf(vzOffen(a))+')'+(qr?'; the payment part with QR code is included in the PDF':'')+'.':t_('Im Anhang finden Sie die Zahlungseinladung ')+nr+t_(' für die Vorauszahlung ')+vzPctText(p,false)+t_(' über CHF ')+chf(vzOffen(a))+(qr?t_(', den Zahlteil mit QR-Code finden Sie im PDF'):'')+'.'),'');
     L.push(en?'As soon as the payment has been received, you will receive our confirmation «Paid»'+(best?' and we will place your order.':' and we will arrange the appointment with you.'):t_('Sobald die Zahlung eingegangen ist, erhalten Sie von uns die Bestätigung «Gezahlt»')+(best?t_(' und wir lösen Ihre Bestellung aus.'):t_(' und wir vereinbaren den Termin mit Ihnen.')),'')}
   else{L.push(en?'thank you very much for your prepayment. Please find attached our confirmation '+nr+' for CHF '+chf(vzBezahlt(a))+'.':t_('herzlichen Dank für Ihre Vorauszahlung. Im Anhang finden Sie die Bestätigung ')+nr+t_(' über CHF ')+chf(vzBezahlt(a))+'.','');
-    L.push(p>=100&&vzOffen(a)<0.004?(en?'The amount has thus been paid in full.':t_('Damit ist der Betrag vollständig bezahlt.')):(en?'The amount will be credited on the final invoice.':t_('Der Betrag wird mit der Schlussrechnung verrechnet.')),'')}
+    L.push(p>=100&&vzOffen(a)<e4()?(en?'The amount has thus been paid in full.':t_('Damit ist der Betrag vollständig bezahlt.')):(en?'The amount will be credited on the final invoice.':t_('Der Betrag wird mit der Schlussrechnung verrechnet.')),'')}
   L.push(en?'Kind regards':t_('Freundliche Grüsse'),'');L.push.apply(L,mailSignatur());return L.join('\n')}
 var mailLogV172=mailLog;mailLog=function(via){var a=mailLogV172.apply(this,arguments);try{if(a&&KVM&&KVM.kind==='vz'){vzV(a).einladungAt=Date.now();logEvent(a,'Zahlungseinladung '+vzNr(a,'vz')+' gesendet');touch(a,{meta:true})}}catch(e){}return a};
 /* Oberfläche: Karte in der Auftrags-Übersicht */
 function vzCardHTML(a){if(!vzRelevant(a))return '';var v=vzOf(a)||{pct:0,zahlungen:[]},p=+v.pct||0,bt=vzBasisTotal(a),soll=vzSoll(a),bez=vzBezahlt(a),off=vzOffen(a),closed=a.status==='abgeschlossen',zs=v.zahlungen||[];
-  var pill=!p?(zs.length?'<span class="pill ok">Bezahlt</span>':(vzAufRechnung(a)?'<span class="pill">Auf Rechnung</span>':'<span class="pill">Keine</span>')):(soll>0&&off<0.004?'<span class="pill ok">Bezahlt</span>':(bez>0?'<span class="pill gold">Teilweise bezahlt</span>':'<span class="pill red">Offen</span>'));
+  var pill=!p?(zs.length?'<span class="pill ok">Bezahlt</span>':(vzAufRechnung(a)?'<span class="pill">Auf Rechnung</span>':'<span class="pill">Keine</span>')):(soll>0&&off<e4()?'<span class="pill ok">Bezahlt</span>':(bez>0?'<span class="pill gold">Teilweise bezahlt</span>':'<span class="pill red">Offen</span>'));
   var h='<div class="card vzcard"><h2>Vorauszahlung '+pill+'</h2><div class="seg">'+[[0,'Keine'],[50,'50 %'],[100,'Ganzer Betrag']].map(function(o){return '<button type="button" data-act="vz-pct" data-v="'+o[0]+'" aria-pressed="'+(p===o[0])+'"'+(closed?' disabled':'')+'>'+o[1]+'</button>'}).join('')+'</div>';
   h+='<p class="fhint" style="margin:6px 0 10px">'+(vzAufRechnung(a)?'Bestellung bis CHF 500: auf Rechnung möglich, keine Vorauszahlung nötig.':'Üblich vor der Ausführung und bei Bestellungen über CHF 500. Keine Genehmigung nötig.')+'</p>';
   if(p>0){h+='<div class="vksum"><div><span>'+esc(vzBasisLabel(a,false))+'</span><b>CHF '+chf(bt)+'</b></div><div class="vktot"><span>Vorauszahlung '+(p>=100?'(ganzer Betrag)':p+' %')+'</span><b>CHF '+chf(soll)+'</b></div>'+
@@ -418,15 +418,15 @@ function vzCardHTML(a){if(!vzRelevant(a))return '';var v=vzOf(a)||{pct:0,zahlung
     if(v.einladungAt)h+='<p class="hint" style="margin:8px 0 0">Zahlungseinladung '+esc(vzNr(a,'vz'))+' gesendet am '+esc(fmtStamp(v.einladungAt).split(',')[0])+'.</p>'}
   if(zs.length)h+='<div class="vkpays" style="margin-top:10px">'+zs.map(function(z){return '<div class="vkpay"><div class="vkpay-t"><b>Eingegangen am '+esc(fmtDate(z.datum))+(z.von?' · '+esc(z.von):'')+'</b><span>CHF '+chf(z.chf)+'</span><button type="button" class="chip" data-act="vz-zdel" data-id="'+esc(z.id)+'" aria-label="Zahlung entfernen"'+(closed?' disabled':'')+'>×</button></div></div>'}).join('')+'</div>';
   var bt2='';
-  if(p>0&&off>0.004&&bt>0)bt2+='<button type="button" class="btn primary" data-act="vz-mail">'+I.mail+'Zahlungseinladung senden</button><button type="button" class="btn" data-act="vz-pdf">'+I.pdf+'PDF</button><button type="button" class="btn" data-act="vz-zahlung">'+I.check+'Zahlung eingegangen</button>';
-  if(zs.length)bt2+='<button type="button" class="btn'+(p>0&&off>0.004?'':' primary')+'" data-act="vz-gez-mail">'+I.mail+'Bestätigung «Gezahlt» senden</button><button type="button" class="btn" data-act="vz-gez">'+I.pdf+'GEZ</button>';
+  if(p>0&&off>e4()&&bt>0)bt2+='<button type="button" class="btn primary" data-act="vz-mail">'+I.mail+'Zahlungseinladung senden</button><button type="button" class="btn" data-act="vz-pdf">'+I.pdf+'PDF</button><button type="button" class="btn" data-act="vz-zahlung">'+I.check+'Zahlung eingegangen</button>';
+  if(zs.length)bt2+='<button type="button" class="btn'+(p>0&&off>e4()?'':' primary')+'" data-act="vz-gez-mail">'+I.mail+'Bestätigung «Gezahlt» senden</button><button type="button" class="btn" data-act="vz-gez">'+I.pdf+'GEZ</button>';
   if(bt2&&!closed)h+='<div class="actions" style="margin-top:12px">'+bt2+'</div>';
-  if(p>=100&&off>0.004)h+='<div class="note warn" style="margin-top:10px">Ohne vollständige Zahlung ist der Auftrag ungültig und nicht ausführbar.</div>';
-  else if(p>0&&off>0.004)h+='<p class="hint" style="margin:10px 0 0">Ausführen bzw. bestellen erst nach Eingang der Vorauszahlung.</p>';
+  if(p>=100&&off>e4())h+='<div class="note warn" style="margin-top:10px">Ohne vollständige Zahlung ist der Auftrag ungültig und nicht ausführbar.</div>';
+  else if(p>0&&off>e4())h+='<p class="hint" style="margin:10px 0 0">Ausführen bzw. bestellen erst nach Eingang der Vorauszahlung.</p>';
   return h+'</div>'}
 function vzZahlDialog(a){var off=vzOffen(a);
   openDialog('<h2>Vorauszahlung eingegangen</h2><p>'+(vzAktiv(a)?'Vereinbart: CHF '+chf(vzSoll(a))+(vzBezahlt(a)>0?', bereits eingegangen: CHF '+chf(vzBezahlt(a)):'')+'.':'Zahlung eintragen.')+' Danach lässt sich die Bestätigung «Gezahlt» senden; die Schlussrechnung zieht den Betrag ab.</p>'+
-    '<div class="grid"><label class="fld"><span class="lab">Eingegangen am</span><input id="vzDat" type="date" value="'+esc(todayISO())+'"></label><label class="fld"><span class="lab">Betrag CHF</span><input id="vzChf" type="number" min="0" step="0.05" inputmode="decimal" value="'+(off>0?off.toFixed(2):'')+'"></label></div>'+
+    '<div class="grid"><label class="fld"><span class="lab">Eingegangen am</span><input id="vzDat" type="date" value="'+esc(todayISO())+'"></label><label class="fld"><span class="lab">Betrag CHF</span><input id="vzChf" type="number" min="0" step="0.05" inputmode="decimal" value="'+(off>0?gFest(off):'')+'"></label></div>'+
     '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="vz-zok">'+I.check+'Eintragen</button></div>',{modal:true})}
 function vzKontrolle(a,b,act){var p=vzPct(a),off=vzOffen(a),ganz=p>=100,was=act==='b-status'?'zu bestellen':'auszuführen';VZ_EL=b;
   openDialog('<h2>'+(ganz?'Wurde der gesamte Betrag bezahlt?':'Wurde die Vorauszahlung bezahlt?')+'</h2><p>'+(ganz?'Für diesen Auftrag ist die Vorauszahlung des gesamten Betrags vereinbart. Noch offen: CHF '+chf(off)+'. Ohne vollständige Zahlung ist der Auftrag <b>ungültig und nicht ausführbar</b>.':'Für diesen Auftrag ist eine Vorauszahlung von '+p+' % vereinbart. Noch offen: CHF '+chf(off)+'. Üblich ist, erst nach dem Zahlungseingang '+was+'.')+'</p>'+
@@ -455,13 +455,13 @@ document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closes
 /* Kontrolle vor dem Bestellen bzw. Ausführen (läuft vor dem allgemeinen Klick) */
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act]');if(!b||b.disabled||typeof Auth==='undefined'||!Auth.unlocked)return;var act=b.dataset.act;
   if(!(act==='sg-wahl'||act==='add-termin'||(act==='b-status'&&b.dataset.v==='bestellt')))return;if(VZ_PASS===b){VZ_PASS=null;return}VZ_PASS=null;
-  var a=(S.view==='auftrag')?A():null;if(!a&&b.dataset.aid)a=rec(b.dataset.aid);if(!a||a.kind!=='auftrag'||!vzAktiv(a)||!(vzSoll(a)>0)||vzOffen(a)<0.004)return;
+  var a=(S.view==='auftrag')?A():null;if(!a&&b.dataset.aid)a=rec(b.dataset.aid);if(!a||a.kind!=='auftrag'||!vzAktiv(a)||!(vzSoll(a)>0)||vzOffen(a)<e4())return;
   ev.preventDefault();ev.stopImmediatePropagation();vzKontrolle(a,b,act)},true);
 /* Nächster Schritt */
 var naechsteSchritteV172=naechsteSchritte;
 naechsteSchritte=function(a){var h=naechsteSchritteV172.apply(this,arguments);try{
   if(!a||a.status==='abgeschlossen'||a.art==='verkauf')return h;var leer='<div class="step2"><p>Im Moment ist nichts offen.</p></div>',v=vzOf(a);
-  if(vzAktiv(a)&&vzSoll(a)>0&&vzOffen(a)>0.004){var p=vzPct(a),off=vzOffen(a),ges=!!v.einladungAt;
+  if(vzAktiv(a)&&vzSoll(a)>0&&vzOffen(a)>e4()){var p=vzPct(a),off=vzOffen(a),ges=!!v.einladungAt;
     h='<div class="step2 '+(p>=100?'red':'gold')+'"><p>'+(p>=100?'Vorauszahlung des gesamten Betrags offen (CHF '+chf(off)+'). Ohne vollständige Zahlung ist der Auftrag ungültig und nicht ausführbar.':'Vorauszahlung '+p+' % offen (CHF '+chf(off)+')'+(ges?', Zahlungseinladung gesendet am '+esc(fmtStamp(v.einladungAt).split(',')[0]):'')+'.')+'</p><div class="actions">'+
       (ges?'':'<button class="btn primary" data-act="vz-mail">'+I.mail+'Zahlungseinladung senden</button>')+'<button class="btn'+(ges?' primary':'')+'" data-act="vz-zahlung">'+I.check+'Zahlung eingegangen</button></div></div>'+h.replace(leer,'')}
   else if(!v&&a.kv&&a.kv.antwort==='ausfuehrung'&&(a.art==='installation'||a.art==='bestellung')&&vzBasisTotal(a)>VZ_GRENZE)

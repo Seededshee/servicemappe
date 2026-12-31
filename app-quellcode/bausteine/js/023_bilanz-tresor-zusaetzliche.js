@@ -173,7 +173,7 @@ function bilSyncAfterMerge(){return BILK.k1?bilCacheSync():Promise.resolve()}
 var _bilSoonT=null;
 function bilCacheSoon(){clearTimeout(_bilSoonT);_bilSoonT=setTimeout(function(){if(BILK.k1)bilCacheSync().then(function(){try{refreshView()}catch(e){}},function(e){console.error(e)})},150)}
 /* Aktion bei gesperrter Bilanz (z. B. wenn sie zwischendurch gesperrt wurde): freundliche Meldung statt Fehler */
-function bilGesperrt(){if(BILK.k1)return false;try{closeDialog()}catch(e){}try{toast('Die Bilanz ist gesperrt. Bitte zuerst das Schlüsselwort eingeben.')}catch(e){}try{stay()}catch(e){}return true}
+function bilGesperrt(){if(BILK.k1)return false;try{closeDialog()}catch(e){}try{toast('Die Bilanz ist gesperrt. Bitte zuerst öffnen.')}catch(e){}try{stay()}catch(e){}return true}
 /* Eingabetaste in den Feldern der Schlüsselabfrage = Bestätigen */
 document.addEventListener('keydown',function(e){if(e.key!=='Enter')return;var t=e.target;if(!t||!/^bil(W1|W2|Rc)$/.test(t.id||''))return;
   var box=t.closest('#scrim')||t.closest('#bilCard')||document,b=box.querySelector('button[data-act$="-go"]');if(b&&!b.disabled){e.preventDefault();b.click()}});

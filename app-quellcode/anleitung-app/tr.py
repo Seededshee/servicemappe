@@ -274,3 +274,46 @@ L['pl_l']=L['pl_l']+' Ülken listede yoksa «{{Anderes Land}}» seç, vergi oran
 L['p10_p4']=L['p10_p4']+' Müşteri ihtardan sonra ihtar ücretini ve gecikme faizini de öderse, uygulama ödemeyi yine tanır.'
 import re as _re
 L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)
+# 2.39
+L['p5_li']=L['p5_li']+['**Taşınma**: firma taşınırsa veya ülke ve para birimi değişirse {{Admin › Bilanz & Firma › Umzug}} altında bir geçerlilik tarihi belirleyin. Önceki iş emirleri eskisi gibi hesaplanır ve yazdırılır.']
+L['p10_steps']=list(L['p10_steps'])
+L['p10_steps'][0]=L['p10_steps'][0]+' İşçilik ve malzeme tek faturada yer alır; ayrı faturalama «{{Weitere Angaben}}» altında ayarlanır.'
+L['p10_steps'][2]=L['p10_steps'][2]+' Ödenmiş fatura artık değişmez: sonradan eklenenler «{{Noch nicht verrechnet}}» olarak görünür ve tek dokunuşla ikinci bir faturaya geçer.'
+if L.get('p10_direkt'): L['p10_direkt']=L['p10_direkt']+' İki iş emri, tek fatura: iş emrinde [(Auftrag hierher zusammenführen)].'
+L['p5_p3']=L['p5_p3']+' Sunucu dosyasını uygulama kendisi oluşturur: [(Server-Datei erzeugen)].'
+import re as _re9
+L['date']=_re9.sub(r'(?<![0-9])28(?![0-9])','29',L['date'],count=1)
+
+# 2.40 Datum
+L['date']=_re9.sub(r'(?<![0-9])29(?![0-9])','30',L['date'],count=1)
+
+# 2.40 Inhalt
+L['p5_li']=L['p5_li'][:-1]+[L['p5_li'][-1]+' '+'Bundan sonra her satır kendi para birimini gösterir; {{Admin › Bilanz & Firma › Umsatz & Steuern}} altında şablonu seçersin.']
+L['p10_li']=L['p10_li'][:-1]+[L['p10_li'][-1]+' '+'Küçük malzemeye {{Einstellungen › Preise}} altında sabit fiyat verilir.']
+
+# 2.41 Inhalt
+L['p10_p4']=L['p10_p4']+' {{Admin › Kontrolle}} en üstte tutmayanları gösterir: vadesi geçmiş faturalar, faturası olmayan tamamlanmış işler, bankadan gelen faturasız para. Altında güncel rakamlar ve çeyrekler yer alır, PDF olarak da. Faturalarda yalnızca toplam aşağı yuvarlanır.'
+
+# 2.41.1 Inhalt
+L['p11_h4']='Ekip kuralları'
+L['p11_p4']='Çalışanların süreye elle girdikleri ancak admin onayladıktan sonra geçerli olur; kart basılarak girilenler hemen geçerlidir. Masraflar içinde bulunulan aya girilir. {{Frühere Stände}} altında admin, son 14 günden birinin ürün listesini geri getirir; bir stok 5 adedin altına düşerse uygulama yeniden sipariş verilmesi gerektiğini bildirir.'
+
+# 2.42 Inhalt
+L['p10_li']=[L['p10_li'][0].replace('hazırlık, sonraki iş','{{Hauptarbeitsaufgaben}}, {{Zusätzliche Arbeiten}}')]+list(L['p10_li'][1:])
+L['p7_p']=L['p7_p']+' {{Endkunden}}, {{Lieferanten}} ve {{Partner}} ayrı listelenir; her kayıtta birden çok e-posta adresi olabilir.'
+L['p9_li']=list(L['p9_li'])+['**{{Branche}}**: iş kolunu {{Einstellungen}} › {{Das braucht die Firma}} altında seç. Servis ziyareti o zaman uygun olanı sorar, oto serviste örneğin plaka ve kilometreyi, ve Bulgu ile {{Arbeiten}} için kendi şablonlarını sunar.']
+L['p5_li']=list(L['p5_li'])+['**{{Firmen auf diesem Gerät}}**: {{Einstellungen}} altında en fazla 5 firma tutabilirsin. Her birinin kendi belleği ve kendi kullanıcıları vardır.']
+L['bu_p3']=L['bu_p3']+' {{Admin › Rechnungswesen}} › {{Ausgaben}} altında tek seferlik ve düzenli giderleri girersin. {{Auswertung}} kârı, {{Kontrolle}} önümüzdeki haftaları gösterir.'
+_r=('{{Lohn und Personalangaben}}','Maaş, kişisel bilgiler ve sözleşmeler çalışanın kaydında şifreli durur; yalnızca bilançonun anahtar kelimesini bilen görür.')
+L['p12_rows']=list(L['p12_rows'])+[_r]
+
+# 2.43 Inhalt
+import zus243 as _z
+_z.wege(L)
+L['p4_merke']=_z.saetze(L['p4_merke'],2)+' Yeni kodlar daha sonra {{Admin › Codes}} altında oluşturulur; bunun için mevcut ana anahtar ve şifren yeterlidir.'
+L['bu_steps']=[_z.saetze(L['bu_steps'][0],1)+' Admin hesabınla açılır; çalışanlar bundan hiçbir şey görmez.']+list(L['bu_steps'][1:])
+L['p12_rows']=[r for r in L['p12_rows'] if r[0]!='{{Lohn und Personalangaben}}']+[('{{Lohn und Personalangaben}}','Maaş, kişisel bilgiler ve sözleşmeler çalışanın kaydında şifreli durur; yalnızca admin görür.'),('{{Nummern}}','{{Admin › Firma › Nummern}} altında her tür için numaranın önünde ve arkasında ne duracağını belirlersin.')]
+L['p3_h3']='{{Zuerst einrichten}}'
+L['p3_t3']='Yeni bir şirkette meslek, şirket bilgileri ve fiyatlar girilene kadar bazı şeyler kilitlidir. Dokunmak doğru yere götürür. {{Admin › Firma › Das braucht die Firma}} altında gerekmeyeni kapatırsın; hiçbir şey silinmez.'
+L['p6_h5']='{{Farben und Hintergrund}}'
+L['p6_p5']='{{Einstellungen}} altında herkes kendisi seçer: {{Hell}}, {{Dunkel}}, {{Regenbogen}} veya {{Wie Gerät}}, ayrıca bir renk. Admin izin verirse oturum açma ekranının arkasına kendi resmin de konabilir.'

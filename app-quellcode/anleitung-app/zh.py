@@ -268,3 +268,46 @@ L['pl_l']=L['pl_l']+' 如果清單裡沒有你的國家，請選「{{Anderes Lan
 L['p10_p4']=L['p10_p4']+' 客戶在催款後連同催款手續費和遲延利息一起付款時，App 仍然認得這筆款項。'
 import re as _re
 L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)
+# 2.39
+L['p5_li']=L['p5_li']+['**搬遷**：公司搬遷或更換國家和貨幣時，在 {{Admin › Bilanz & Firma › Umzug}} 設定生效日。之前的訂單仍照原來的方式計算和列印。']
+L['p10_steps']=list(L['p10_steps'])
+L['p10_steps'][0]=L['p10_steps'][0]+'工資和材料列在同一張發票上；如需分開開立，可在「{{Weitere Angaben}}」中設定。'
+L['p10_steps'][2]=L['p10_steps'][2]+'已付款的發票不會再變更：之後新增的項目會顯示為「{{Noch nicht verrechnet}}」，點一下即可轉到第二張發票。'
+if L.get('p10_direkt'): L['p10_direkt']=L['p10_direkt']+'兩張訂單、一張發票：在訂單中點 [(Auftrag hierher zusammenführen)]。'
+L['p5_p3']=L['p5_p3']+'伺服器用的檔案由 App 自行產生：[(Server-Datei erzeugen)]。'
+import re as _re9
+L['date']=_re9.sub(r'(?<![0-9])28(?![0-9])','29',L['date'],count=1)
+
+# 2.40 Datum
+L['date']=_re9.sub(r'(?<![0-9])29(?![0-9])','30',L['date'],count=1)
+
+# 2.40 Inhalt
+L['p5_li']=L['p5_li'][:-1]+[L['p5_li'][-1]+' '+'之後每一行都顯示自己的貨幣；在 {{Admin › Bilanz & Firma › Umsatz & Steuern}} 選擇範本。']
+L['p10_li']=L['p10_li'][:-1]+[L['p10_li'][-1]+' '+'小材料可在 {{Einstellungen › Preise}} 設定固定價格。']
+
+# 2.41 Inhalt
+L['p10_p4']=L['p10_p4']+'「{{Admin › Kontrolle}}」在最上方列出不對的地方：逾期發票、已完成但未開發票的工作、銀行入帳但沒有發票的款項。下方是即時數字與各季，也可匯出 PDF。發票上只有總額會向下取整。'
+
+# 2.41.1 Inhalt
+L['p11_h4']='團隊規則'
+L['p11_p4']='員工手動輸入的工時須經管理員核准才生效；打卡的時間立即生效。費用須在本月內輸入。管理員可在「{{Frühere Stände}}」取回最近 14 天內某一天的產品清單；庫存少於 5 件時，App 會提醒補貨。'
+
+# 2.42 Inhalt
+L['p10_li']=[L['p10_li'][0].replace('前置作業、後續作業','{{Hauptarbeitsaufgaben}}、{{Zusätzliche Arbeiten}}')]+list(L['p10_li'][1:])
+L['p7_p']=L['p7_p']+'{{Endkunden}}、{{Lieferanten}}與{{Partner}}分開列出；每筆資料可有多個電子郵件地址。'
+L['p9_li']=list(L['p9_li'])+['**{{Branche}}**：在 {{Einstellungen}} › {{Das braucht die Firma}} 選擇您的行業。服務行程便會詢問合適的內容，例如修車廠詢問車牌與里程，並提供 檢查結果 與 {{Arbeiten}} 的專用範本。']
+L['p5_li']=list(L['p5_li'])+['**{{Firmen auf diesem Gerät}}**：在 {{Einstellungen}} 最多可管理 5 家公司，各有獨立的儲存空間與使用者。']
+L['bu_p3']=L['bu_p3']+'在 {{Admin › Rechnungswesen}} › {{Ausgaben}} 輸入單次與定期支出。{{Auswertung}} 顯示利潤，{{Kontrolle}} 顯示未來幾週。'
+_r=('{{Lohn und Personalangaben}}','薪資、個人資料與合約加密存放在員工資料中；只有知道資產負債表關鍵字的人才能查看。')
+L['p12_rows']=list(L['p12_rows'])+[_r]
+
+# 2.43 Inhalt
+import zus243 as _z
+_z.wege(L)
+L['p4_merke']=_z.saetze(L['p4_merke'],2)+'之後可在 {{Admin › Codes}} 產生新代碼；只需目前的主金鑰和你的密碼。'
+L['bu_steps']=[_z.saetze(L['bu_steps'][0],1)+'它用你的管理員帳戶開啟；員工看不到任何內容。']+list(L['bu_steps'][1:])
+L['p12_rows']=[r for r in L['p12_rows'] if r[0]!='{{Lohn und Personalangaben}}']+[('{{Lohn und Personalangaben}}','薪資、個人資料和合約以加密方式存放在員工資料中；只有管理員看得到。'),('{{Nummern}}','在 {{Admin › Firma › Nummern}} 可為每一種類設定編號前後的內容。')]
+L['p3_h3']='{{Zuerst einrichten}}'
+L['p3_t3']='在新公司中，填好行業、公司資料和價格之前，部分功能會鎖定。點一下就會帶你到正確的位置。在 {{Admin › Firma › Das braucht die Firma}} 可關閉不需要的項目；不會刪除任何資料。'
+L['p6_h5']='{{Farben und Hintergrund}}'
+L['p6_p5']='在 {{Einstellungen}} 每個人可選擇{{Hell}}、{{Dunkel}}、{{Regenbogen}}或{{Wie Gerät}}，再加上一種顏色。管理員允許時，登入畫面後方可放自己的圖片。'

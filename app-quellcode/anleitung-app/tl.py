@@ -274,3 +274,45 @@ L['pl_l']=L['pl_l']+' Kung wala ang bansa mo, piliin ang «{{Anderes Land}}» at
 L['p10_p4']=L['p10_p4']+' Kung binayaran din ng customer ang bayad sa paalala at default interest pagkatapos ng paalala, makikilala pa rin ng app ang bayad.'
 import re as _re
 L['date']=_re.sub(r'(?<![0-9])26(?![0-9])','28',L['date'],count=1)
+# 2.39
+L['p5_li']=L['p5_li']+['**Paglipat**: kapag lumipat ang kompanya o nagpalit ng bansa at currency, magtakda ng petsa ng bisa sa {{Admin › Bilanz & Firma › Umzug}}. Ang mga naunang order ay patuloy na kinukuwenta at ini-print gaya ng dati.']
+L['p10_steps']=list(L['p10_steps'])
+L['p10_steps'][0]=L['p10_steps'][0]+' Nasa iisang invoice ang trabaho at materyales; maitatakda ang hiwalay na pagsingil sa ilalim ng «{{Weitere Angaben}}».'
+L['p10_steps'][2]=L['p10_steps'][2]+' Hindi na nagbabago ang invoice na bayad na: ang idinagdag pagkatapos ay lalabas bilang «{{Noch nicht verrechnet}}» at sa isang tap ay mapupunta sa pangalawang invoice.'
+if L.get('p10_direkt'): L['p10_direkt']=L['p10_direkt']+' Dalawang order, isang invoice: sa order, [(Auftrag hierher zusammenführen)].'
+L['p5_p3']=L['p5_p3']+' Ang file para sa server ay ginagawa mismo ng app: [(Server-Datei erzeugen)].'
+import re as _re9
+L['date']=_re9.sub(r'(?<![0-9])28(?![0-9])','29',L['date'],count=1)
+
+# 2.40 Datum
+L['date']=_re9.sub(r'(?<![0-9])29(?![0-9])','30',L['date'],count=1)
+
+# 2.40 Inhalt
+L['p10_li']=L['p10_li'][:-1]+[L['p10_li'][-1]+' '+'Nagkakaroon ng pirmihang presyo ang maliliit na material sa {{Einstellungen › Preise}}.']
+
+# 2.41 Inhalt
+L['p10_p4']=L['p10_p4']+' Ipinapakita ng {{Admin › Kontrolle}} sa itaas ang hindi tumutugma: mga invoice na lampas-taning, tapos na trabahong walang invoice, perang galing sa bangko na walang invoice. Sa ibaba ang mga kasalukuyang numero at mga quarter, bilang PDF din. Sa mga invoice, ang kabuuan lang ang nira-round pababa.'
+
+# 2.41.1 Inhalt
+L['p11_h4']='Mga patakaran sa team'
+L['p11_p4']='Ang inilalagay nang mano-mano ng mga empleyado sa oras ay may bisa lang kapag inaprubahan na ng admin; ang na-time in gamit ang button ay may bisa agad. Ang mga gastos ay inilalagay sa kasalukuyang buwan. Sa {{Frühere Stände}}, ibinabalik ng admin ang listahan ng produkto mula sa isa sa huling 14 na araw; kapag bumaba sa 5 piraso ang stock, sinasabi ng app na dapat umorder muli.'
+
+# 2.42 Inhalt
+L['p10_li']=[L['p10_li'][0].replace('paunang trabaho, kasunod na trabaho','{{Hauptarbeitsaufgaben}}, {{Zusätzliche Arbeiten}}')]+list(L['p10_li'][1:])
+L['p7_p']=L['p7_p']+' Hiwalay ang {{Endkunden}}, {{Lieferanten}} at {{Partner}}; puwedeng may ilang email address ang bawat tala.'
+L['p9_li']=list(L['p9_li'])+['**{{Branche}}**: piliin ang iyong hanapbuhay sa {{Einstellungen}} › {{Das braucht die Firma}}. Itatanong ng service visit ang angkop, sa talyer halimbawa ang plaka at kilometrahe, at may sariling template para sa Natuklasan at {{Arbeiten}}.']
+L['p5_li']=list(L['p5_li'])+['**{{Firmen auf diesem Gerät}}**: hanggang 5 kompanya sa {{Einstellungen}}, may sariling imbakan ang bawat isa.']
+L['bu_p3']=L['bu_p3']+' {{Admin › Rechnungswesen}} › {{Ausgaben}}: ang mga gastos mo. {{Auswertung}}: tubo, {{Kontrolle}}: susunod na mga linggo.'
+_r=('{{Lohn und Personalangaben}}','Naka-encrypt sa empleyado ang sahod, personal na detalye at mga kontrata; makikita lang ng may alam ng keyword ng balance sheet.')
+L['p12_rows']=list(L['p12_rows'])+[_r]
+
+# 2.43 Inhalt
+import zus243 as _z
+_z.wege(L)
+L['p4_merke']=_z.saetze(L['p4_merke'],2)+' Makakakuha ng bagong code mamaya sa {{Admin › Codes}}; sapat na ang kasalukuyang master key at ang password mo.'
+L['bu_steps']=[_z.saetze(L['bu_steps'][0],1)+' Bumubukas ito gamit ang admin account mo; walang nakikita rito ang mga empleyado.']+list(L['bu_steps'][1:])
+L['p12_rows']=[r for r in L['p12_rows'] if r[0]!='{{Lohn und Personalangaben}}']+[('{{Lohn und Personalangaben}}','Naka-encrypt sa rekord ng empleyado ang sahod, personal na detalye at mga kontrata; ang admin lang ang nakakakita.'),('{{Nummern}}','Sa {{Admin › Firma › Nummern}} mo itinatakda para sa bawat uri kung ano ang nasa unahan at hulihan ng numero.')]
+L['p3_h3']='{{Zuerst einrichten}}'
+L['p3_t3']='Sa bagong kompanya, may mga naka-lock hanggang mailagay ang hanapbuhay, detalye ng kompanya at mga presyo. Dadalhin ka ng pagpindot sa tamang lugar. Sa {{Admin › Firma › Das braucht die Firma}} mo pinapatay ang hindi mo kailangan; walang binubura.'
+L['p6_h5']='{{Farben und Hintergrund}}'
+L['p6_p5']='Sa {{Einstellungen}} pumipili ang bawat isa: {{Hell}}, {{Dunkel}}, {{Regenbogen}} o {{Wie Gerät}}, at isang kulay. Puwede ang sariling larawan sa likod ng pag-login kung papayagan ng admin.'

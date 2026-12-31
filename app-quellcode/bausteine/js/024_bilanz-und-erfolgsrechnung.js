@@ -36,6 +36,7 @@ var BIL_STD=[
  '2210|Übrige kurzfristige Verbindlichkeiten|pas|verb_uek',
  '2260|Kontokorrent Aktionäre und Nahestehende (kurzfristig)|pas|verb_uek||Verbindlichkeiten gegenüber Aktionären und Organen sind gesondert auszuweisen (OR 959a).',
  '2261|Beschlossene Ausschüttungen (Dividenden)|pas|verb_uek||Nach dem Beschluss der Generalversammlung bis zur Auszahlung.',
+ '2269|Verrechnung mit der anderen Buchhaltung|pas|verb_uek||Gegenseite der übernommenen Bestände nach einem Währungswechsel.',
  '2270|Verbindlichkeiten Sozialversicherungen und Vorsorge (AHV, ALV, BVG, UVG)|pas|verb_uek',
  '2300|Passive Rechnungsabgrenzung (transitorische Passiven)|pas|pra','2330|Kurzfristige Rückstellungen|pas|pra',
  '2400|Bankverbindlichkeiten (langfristig)|pas|verb_vl','2420|Verbindlichkeiten aus Finanzierungsleasing (langfristig)|pas|verb_vl','2430|Obligationenanleihen|pas|verb_vl',
@@ -75,8 +76,8 @@ var BIL_STD=[
  '6640|Reisespesen und Kundenbetreuung|auf|bauf','6660|Kundenanlässe und Events|auf|bauf',
  '6700|Sonstiger betrieblicher Aufwand|auf|bauf',
  '6800|Abschreibungen auf Sachanlagen|auf|abs','6820|Abschreibungen auf immateriellen Werten|auf|abs',
- '6900|Zinsaufwand|auf|fina','6940|Bank- und Postspesen, Kartengebühren|auf|fina',
- '6950|Zinsertrag|ert|fine','6970|Übriger Finanzertrag|ert|fine',
+ '6900|Zinsaufwand|auf|fina','6940|Bank- und Postspesen, Kartengebühren|auf|fina','6942|Kursverluste|auf|fina',
+ '6950|Zinsertrag|ert|fine','6952|Kursgewinne|ert|fine','6970|Übriger Finanzertrag|ert|fine',
  '7000|Ertrag Nebenbetrieb|ert|neb','7010|Aufwand Nebenbetrieb|auf|neb','7500|Ertrag betriebliche Liegenschaft|ert|neb','7510|Aufwand betriebliche Liegenschaft|auf|neb',
  '8000|Betriebsfremder Aufwand|auf|bfr','8100|Betriebsfremder Ertrag|ert|bfr',
  '8500|Ausserordentlicher, einmaliger oder periodenfremder Aufwand|auf|ao','8510|Ausserordentlicher, einmaliger oder periodenfremder Ertrag|ert|ao',
@@ -107,21 +108,24 @@ var BIL_TEMPL=[
  ['gewinnverw','Gewinnverwendung: Vortrag auf neue Rechnung','2979','2970','Gewinnverwendung gemäss Generalversammlung',''],
  ['dividende','Dividende beschlossen (gemäss Generalversammlung)','2979','2261','Dividende gemäss Generalversammlung','']];
 var BIL={tab:'uebersicht',gj:0,detail:false,m:'',konto:'',q:'',kq:'',n:80,modus:'einfach',draft:null,korr:null,_std:null};
-var BIL_EITHER={'2201':1,'2970':1,'2979':1,'1100':1,'2000':1,'3809':1};   /* Konten, die legitim auf beiden Seiten stehen können */
-function bc(x){x=+x||0;var r=Math.round(parseFloat((Math.abs(x)*100).toPrecision(12)));return (x<0?-r:r)||0}   /* Franken → Rappen: kaufmännisch gerundet, ohne Fliesskomma-Fehler (1.005 → 1.01) */
+var BIL_WK={'2269':1,'6942':1,'6952':1};   /* nur nach einem Währungswechsel im Kontenplan */
+var BIL_EITHER={'2269':1,'2201':1,'2970':1,'2979':1,'1100':1,'2000':1,'3809':1};   /* Konten, die legitim auf beiden Seiten stehen können */
+function bc(x){x=+x||0;var g=gT(),r=Math.round(parseFloat((Math.abs(x)*g).toPrecision(g===1000?14:12)));return (x<0?-r:r)||0}   /* Franken → Rappen: kaufmännisch gerundet, ohne Fliesskomma-Fehler (1.005 → 1.01) */
 /* Strenge Betragseingabe für die Buchhaltung: liefert Franken als Zahl, 0 bei leerem Feld und NaN, wenn die Eingabe kein klarer Betrag ist
    (z. B. «12abc», «1e3», drei Nachkommastellen). Erlaubt sind Tausendertrenner (Apostroph, Leerschlag) und das Komma als Dezimalzeichen.
    Die allgemeine Funktion num() liest «1 234.50» als 1 – für Buchungen wäre das ein stiller Fehler. */
 function bilNum(v){
   var t=String(v==null?'':v).replace(/[\s\u00a0\u2009\u202f]/g,'').replace(/['\u2018\u2019\u00b4\u02bc]/g,'').replace(/\u2212/g,'-');
   if(t==='')return 0;
+  if(g3Ist()){if(/^-?\d+([.,]\d{1,3})?$/.test(t))return parseFloat(t.replace(',','.'));if(/^-?\d{1,3}(\.\d{3})+,\d{1,3}$/.test(t))return parseFloat(t.replace(/\./g,'').replace(',','.'));if(/^-?\d{1,3}(,\d{3})+\.\d{1,3}$/.test(t))return parseFloat(t.replace(/,/g,''));return NaN}
   if(/^-?\d+([.,]\d{1,2})?$/.test(t))return parseFloat(t.replace(',','.'));
   if(/^-?\d{1,3}(\.\d{3})+,\d{1,2}$/.test(t))return parseFloat(t.replace(/\./g,'').replace(',','.'));
   if(/^-?\d{1,3}(,\d{3})+\.\d{1,2}$/.test(t))return parseFloat(t.replace(/,/g,''));
   return NaN}
+function bilBetragFehler(){return gS()===3?'Bitte einen gültigen Betrag eintragen.':bilBetragFehler()}
 var BIL_BETRAG_FEHLER='Bitte einen gültigen Betrag eintragen, z. B. 1\'234.50 (höchstens zwei Nachkommastellen, keine Buchstaben).';
 var BIL_MAXC=99999999999;   /* höchster Betrag pro Zeile in Rappen (CHF 999 Mio.), damit alle Summen exakt bleiben */
-function bilFmt(c){return chf((c||0)/100)}
+function bilFmt(c){return buIn(function(){return chf((c||0)/gT())})}
 function bilTypNr(nr){var c=String(nr).charAt(0);return c==='1'?'akt':c==='2'?'pas':c==='3'?'ert':'auf'}
 function bilGrNr(nr,typ){var n=parseInt(String(nr).slice(0,4),10)||0;
   if(typ==='akt')return n<1100?'fm':n<1140?'ford_ll':n<1200?'ford_ue':n<1300?'vorraete':n<1400?'ara':n<1480?'fin':n<1500?'bet':n<1700?'sach':n<1850?'imm':'ak_ne';
@@ -135,7 +139,7 @@ var BIL_TYPL={akt:'Aktivkonto (Bilanz)',pas:'Passivkonto (Bilanz)',ert:'Ertragsk
 /* ---- Kontenplan: Standardkonten (Code) + Anpassungen (Datensätze «konto») ---- */
 function bilStdMap(){if(BIL._std)return BIL._std;var m={};BIL_STD.forEach(function(s){var p=s.split('|');m[p[0]]={nr:p[0],name:p[1],typ:p[2],gr:p[3],m:p[4]==='m',bem:p[5]||'',std:true}});return (BIL._std=m)}
 function bilKMap(){var o={},std=bilStdMap();
-  Object.keys(std).forEach(function(k){var x=std[k];o[k]={nr:x.nr,name:x.name,typ:x.typ,gr:x.gr,m:x.m,bem:x.bem,std:true,inaktiv:false}});
+  Object.keys(std).forEach(function(k){var x=std[k];if(BIL_WK[k]&&!buGetrennt())return;o[k]={nr:x.nr,name:x.name,typ:x.typ,gr:x.gr,m:x.m,bem:x.bem,std:true,inaktiv:false}});
   bilRecs('konto').forEach(function(r){var x=o[r.nr];
     if(x){if(r.name)x.name=r.name;if(r.bem!=null)x.bem=r.bem;x.inaktiv=!!r.inaktiv;x.rid=r.id}
     else if(r.nr&&r.typ)o[r.nr]={nr:r.nr,name:r.name||r.nr,typ:r.typ,gr:r.gr||'',m:!!r.m,bem:r.bem||'',custom:true,inaktiv:!!r.inaktiv,rid:r.id}});
@@ -146,16 +150,17 @@ function bilKList(){var o=bilKMap();return Object.keys(o).sort(function(a,b){var
 function bilEndM(){var m=parseInt(settings().bilGjEndeM,10);return (m>=1&&m<=12)?m:12}
 function bilGjOf(iso){var y=+String(iso).slice(0,4),m=+String(iso).slice(5,7),e=bilEndM();return m<=e?y:y+1}
 function bilBis(gj){var e=bilEndM(),d=new Date(gj,e,0);return gj+'-'+pad2(e)+'-'+pad2(d.getDate())}
-function bilVon(gj){var e=bilEndM();return e===12?gj+'-01-01':(gj-1)+'-'+pad2(e+1)+'-01'}
+function bilVon(gj){return buVon(gj,bilVon0(gj))}
+function bilVon0(gj){var e=bilEndM();return e===12?gj+'-01-01':(gj-1)+'-'+pad2(e+1)+'-01'}
 function bilGjLabel(gj){var e=bilEndM();return e===12?String(gj):(gj-1)+'-'+String(gj).slice(2)}
-function bilGjRec(gj){return bilRec('gj-'+gj)}
+function bilGjRec(gj){return buGjRec(gj)}
 /* Aufbewahrung: gesetzlich mindestens 10 Jahre ab Ende des Geschäftsjahres (OR 958f), in dieser App 20 Jahre */
 function bilAufbBis(gj,jahre){var b=bilBis(gj);return (+b.slice(0,4)+(jahre||LOESCH_JAHRE))+b.slice(4)}
 function bilGjOffen(gj){var g=bilGjRec(gj);return !(g&&g.closed)}
 function bilGjEnsure(gj){var g=bilGjRec(gj);if(g)return g;var now=Date.now();
-  g={id:'gj-'+gj,kind:'gjahr',createdAt:now,updatedAt:now,dataChangedAt:now,gj:gj,eroeff:null,closed:null,reopened:[],hist:[]};
+  g={id:buGjId(gj),kind:'gjahr',createdAt:now,updatedAt:now,dataChangedAt:now,gj:gj,eroeff:null,closed:null,reopened:[],hist:[]};
   if(Auth.user){g.createdBy=Auth.user.id;g.createdByName=Auth.user.name;g.createdByKz=meKz()}
-  bilSave(g,true);return g}
+  buMarke(g);bilSave(g,true);return g}
 function bilFirstGj(){var f=0;bilRecs('buchung').forEach(function(r){if(r.gj&&(!f||r.gj<f))f=r.gj});bilRecs('gjahr').forEach(function(r){if(r.gj&&(!f||r.gj<f))f=r.gj});return f}
 function bilHatDaten(){return bilRecs('buchung').length>0||bilRecs('gjahr').length>0}
 /* Erstes Geschäftsjahr mit manueller Eröffnungsbilanz = Beginn der Buchhaltung in der App. Davor wird nicht gebucht. */
@@ -165,13 +170,13 @@ function bilStartGj(){var f=0;bilRecs('gjahr').forEach(function(r){if(r.gj&&r.er
 function bilEroeff(gj,depth){
   depth=depth||0;
   var prev=bilGjRec(gj-1);
-  if(prev&&prev.closed&&prev.closed.schluss)return {s:prev.closed.schluss,src:'abschluss',at:prev.closed.at};
+  if(prev&&prev.closed&&prev.closed.schluss)return {s:buZehn(prev.closed.schluss,prev.closed.f),src:'abschluss',at:prev.closed.at};
   var first=bilFirstGj();
   if(first&&gj>first&&depth<40){var pm=bilModellFuer(gj-1,depth+1);return {s:pm.schluss,src:'vorjahr',vorlaeufig:true}}
   var cur=bilGjRec(gj);
-  if(cur&&cur.eroeff)return {s:cur.eroeff,src:'manuell',at:cur.eroeffAt};
+  if(cur&&cur.eroeff)return {s:buZehn(cur.eroeff,cur.f),src:'manuell',at:cur.eroeffAt};
   return {s:{},src:'leer'}}
-function bilModellFuer(gj,depth){var g=bilGjRec(gj);if(g&&g.closed&&g.closed.m)return g.closed.m;return bilModell(gj,depth)}
+function bilModellFuer(gj,depth){var g=bilGjRec(gj);if(g&&g.closed&&g.closed.m)return buZehn(g.closed.m,g.closed.f);return bilModell(gj,depth)}
 function bilModell(gj,depth){
   var K=bilKMap(),op=bilEroeff(gj,depth||0),open=op.s||{},mv={},nb=0;
   bilRecs('buchung').forEach(function(r){if(r.gj!==gj)return;nb++;(r.z||[]).forEach(function(z){mv[z.k]=(mv[z.k]||0)+bc(z.s)-bc(z.h)})});
@@ -202,13 +207,13 @@ function bilKontoblatt(k,gj){
 function bilVal(r){return r.typ==='akt'?r.c:(r.typ==='pas'?-r.c:-r.m)}
 /* ---- Buchungen ---- */
 function bilStornoMap(){var m={};bilRecs('buchung').forEach(function(r){if(r.storno&&r.storno.von)m[r.storno.von]=r.id});return m}
-function bilNextNr(gj){var mx=0,yy=pad2(gj%100);bilRecs('buchung').forEach(function(r){if(r.gj===gj){var m=/-(\d+)$/.exec(r.nr||'');if(m)mx=Math.max(mx,+m[1])}});return 'B'+yy+'-'+String(mx+1).padStart(4,'0')}
+function bilNextNr(gj){var mx=0,yy=pad2(gj%100);bilRecs('buchung').forEach(function(r){if(r.gj===gj){var m=/-(\d+)$/.exec(r.nr||'');if(m)mx=Math.max(mx,+m[1])}});return buNrKopf(gj)+String(mx+1).padStart(4,'0')}
 function bilZPruefen(z){
   if(!z||z.length<2)return 'Eine Buchung braucht mindestens zwei Zeilen (Soll und Haben).';
   var K=bilKMap(),s=0,h=0,hs=false,hh=false;
   for(var i=0;i<z.length;i++){var l=z[i];
     if(!l.k||!K[l.k])return 'Zeile '+(i+1)+': Bitte ein Konto wählen.';
-    if(l.s!==l.s||l.h!==l.h)return 'Zeile '+(i+1)+': '+BIL_BETRAG_FEHLER;
+    if(l.s!==l.s||l.h!==l.h)return 'Zeile '+(i+1)+': '+bilBetragFehler();
     var ls=bc(l.s),lh=bc(l.h);
     if(ls<0||lh<0)return 'Zeile '+(i+1)+': Beträge müssen positiv sein.';
     if(ls>BIL_MAXC||lh>BIL_MAXC)return 'Zeile '+(i+1)+': Der Betrag ist zu gross (höchstens CHF '+bilFmt(BIL_MAXC)+').';
@@ -221,7 +226,7 @@ function bilZPruefen(z){
 function bilBuchungErzeugen(d){
   var gj=bilGjOf(d.datum);
   return bilNew('buchung',buFelder({...buFesteId(d),gj:gj,datum:d.datum,nr:bilNextNr(gj),text:String(d.text||'').slice(0,200),beleg:String(d.beleg||'').slice(0,60),
-    z:d.z.map(function(l){return {k:l.k,s:bc(l.s)/100,h:bc(l.h)/100}}),mw:d.mw||null,storno:d.storno||null,korrektur:d.korrektur||null,by:Auth.user?Auth.user.name:''},d))}
+    z:d.z.map(function(l){return {k:l.k,s:bc(l.s)/gT(),h:bc(l.h)/gT()}}),mw:d.mw||null,storno:d.storno||null,korrektur:d.korrektur||null,by:Auth.user?Auth.user.name:''},d))}
 function bilStornoErzeugen(orig,datum,grund){
   return bilBuchungErzeugen({datum:datum,text:'Storno '+(orig.nr||'')+': '+(orig.text||''),beleg:orig.beleg,
     z:(orig.z||[]).map(function(l){return {k:l.k,s:l.h||0,h:l.s||0}}),storno:{von:orig.id,grund:String(grund||'').slice(0,200)}})}
@@ -234,7 +239,7 @@ function bilHinweise(m,gj){
   if(m.diff)o.push({lvl:'rot',t:'Die Bilanz geht nicht auf: Aktiven und Passiven unterscheiden sich um CHF '+bilFmt(Math.abs(m.diff))+'. Meist ist die Eröffnungsbilanz unvollständig.'});
   if(gr&&gr.closed){var nb=bilRecs('buchung').filter(function(r){return r.gj===gj}).length;
     if(gr.closed.n!=null&&nb!==gr.closed.n)o.push({lvl:'rot',t:'Nach dem Abschluss wurden Buchungen hinzugefügt oder entfernt (Archiv: '+gr.closed.n+', jetzt: '+nb+'). Das Archiv stimmt nicht mehr mit den Buchungen überein.'})}
-  if(m.op.src==='leer'&&m.nb>0)o.push({lvl:'gelb',t:'Für dieses Geschäftsjahr ist keine Eröffnungsbilanz erfasst. Ohne die Anfangssalden stimmen die Bilanzkonten nicht.'});
+  if(m.op.src==='leer'&&m.nb>0&&!(buGetrennt()&&buUebertraege().length))o.push({lvl:'gelb',t:'Für dieses Geschäftsjahr ist keine Eröffnungsbilanz erfasst. Ohne die Anfangssalden stimmen die Bilanzkonten nicht.'});
   if(m.op.vorlaeufig)o.push({lvl:'info',t:'Die Eröffnung stammt aus dem Vorjahr, das noch nicht abgeschlossen ist. Sie kann sich noch ändern.'});
   if(!g('ak')&&(m.nb>0||Object.keys(m.rows).length))o.push({lvl:'gelb',t:'Das Aktienkapital (Konto 2800) ist noch nicht erfasst. Bei einer AG gehört es in die Eröffnungsbilanz.'});
   if(basis>0){
@@ -283,7 +288,7 @@ function bilTab(title,lines,gj,hasVj){
 function bilEk(m){var G=m.G,g=function(x){return G[x]||0};return g('ak')+g('kr')+g('gr')+g('fr')+g('gv')+g('eka')+m.res}
 /* ---- Kopf und Reiter ---- */
 function bilKopfHTML(gj){
-  var cur=bilGjOf(todayISO()),first=bilFirstGj()||cur,last=cur,ys=[],g=bilGjRec(gj),zu=!!(g&&g.closed);
+  var cur=bilGjOf(bilJetzt()),first=bilFirstGj()||cur,last=cur,ys=[],g=bilGjRec(gj),zu=!!(g&&g.closed);
   bilRecs('gjahr').concat(bilRecs('buchung')).forEach(function(r){if(r.gj&&r.gj>last)last=r.gj});
   for(var y=(bilHatDaten()?Math.min(first,cur):cur-2);y<=last;y++)ys.push(y);
   var h=BIL.tab==='vorschlag'?'':'<div class="grid bilg" style="margin:0 0 10px"><label class="fld"><span class="lab">Geschäftsjahr</span><select data-bil="gj">'+ys.map(function(y){return '<option value="'+y+'"'+(y===gj?' selected':'')+'>'+esc(bilGjLabel(y))+'</option>'}).join('')+'</select></label>'+
@@ -294,14 +299,14 @@ function bilKopfHTML(gj){
 function bilUebersichtHTML(gj){
   var z=bilZeilen(gj),m=z.m,g=bilGjRec(gj),zu=!!(g&&g.closed),h='';
   if(!bilHatDaten()){
-    return buHinweisHTML()+'<div class="note" style="margin-bottom:14px"><b>So fängst du an</b><ol class="howto" style="margin:8px 0 0"><li><b>Eröffnungsbilanz erfassen:</b> die Salden am Anfang des Geschäftsjahres (Bank, Forderungen, Lager, Anlagen, Schulden, Aktienkapital …). Sie müssen aufgehen: Aktiven = Passiven.</li><li><b>Vorschläge übernehmen:</b> Rechnungen, Zahlungen, Spesen, Belege und Bankauszüge bereitet die App zum Buchen vor. Alles andere erfasst du von Hand.</li><li><b>Am Jahresende abschliessen:</b> Das Jahr wird gesperrt und mit Prüfsumme archiviert. Die Salden gehen automatisch ins neue Jahr.</li></ol></div>'+
-      '<div class="actions"><button class="btn primary" data-act="bil-eroeff">Eröffnungsbilanz erfassen</button><button class="btn" data-act="bil-neu">Buchung erfassen</button></div>'}
-  h+=buHinweisHTML()+bilHinweise(m,gj).map(function(x){return '<div class="note'+(x.lvl==='info'?'':' warn')+'" style="margin-bottom:10px">'+esc(x.t)+'</div>'}).join('');
+    return buUebHinweis()+buAndereHTML()+buHinweisHTML()+'<div class="note" style="margin-bottom:14px"><b>So fängst du an</b><ol class="howto" style="margin:8px 0 0"><li><b>Eröffnungsbilanz erfassen:</b> die Salden am Anfang des Geschäftsjahres (Bank, Forderungen, Lager, Anlagen, Schulden, Aktienkapital …). Sie müssen aufgehen: Aktiven = Passiven.</li><li><b>Vorschläge übernehmen:</b> Rechnungen, Zahlungen, Ausgaben und Bankauszüge bereitet die App zum Buchen vor. Alles andere erfasst du von Hand.</li><li><b>Am Jahresende abschliessen:</b> Das Jahr wird gesperrt und mit Prüfsumme archiviert. Die Salden gehen automatisch ins neue Jahr.</li></ol></div>'+
+      '<div class="actions"><button class="btn primary" data-act="bil-eroeff">Eröffnungsbilanz erfassen</button><button class="btn" data-act="bil-neu">Buchung erfassen</button>'+buUebKnopf()+'</div>'}
+  h+=buUebHinweis()+buAndereHTML()+buHinweisHTML()+bilHinweise(m,gj).map(function(x){return '<div class="note'+(x.lvl==='info'?'':' warn')+'" style="margin-bottom:10px">'+esc(x.t)+'</div>'}).join('');
   h+='<div class="kzgrid" style="margin:0 0 14px">'+[['Bilanzsumme',m.aktiva],['Flüssige Mittel',m.G.fm||0],['Eigenkapital',bilEk(m)],['Ergebnis '+bilGjLabel(gj),m.res]].map(function(x){return '<div><span>'+esc(x[0])+'</span><b>CHF '+bilFmt(x[1])+'</b></div>'}).join('')+'</div>';
   var ersrc=m.op.src==='abschluss'?'Eröffnung aus dem abgeschlossenen Vorjahr':(m.op.src==='vorjahr'?'Eröffnung aus dem Vorjahr (vorläufig)':(m.op.src==='manuell'?'Eröffnung manuell erfasst':'Keine Eröffnung erfasst'));
   h+='<div class="actions" style="margin:0 0 14px"><button type="button" class="btn" data-act="bil-detail" aria-pressed="'+BIL.detail+'">'+(BIL.detail?'Kontendetails ausblenden':'Kontendetails zeigen')+'</button>'+
     (zu?'':'<button type="button" class="btn" data-act="bil-neu">Buchung erfassen</button>')+
-    ((!zu&&(m.op.src==='leer'||m.op.src==='manuell'))?'<button type="button" class="btn" data-act="bil-eroeff">Eröffnungsbilanz '+(m.op.src==='manuell'?'ändern':'erfassen')+'</button>':'')+
+    ((!zu&&(m.op.src==='leer'||m.op.src==='manuell'))?'<button type="button" class="btn" data-act="bil-eroeff">Eröffnungsbilanz '+(m.op.src==='manuell'?'ändern':'erfassen')+'</button>':'')+buUebKnopf()+
     '<button type="button" class="btn" data-act="bil-x-pdf">'+I.pdf+'Bilanz als PDF</button><button type="button" class="btn" data-act="bil-x-kto">'+I.table+'Salden als Excel</button></div>';
   h+='<p class="hint" style="margin:0 0 8px">'+esc(ersrc)+'. Gegliedert nach OR 959a (Bilanz) und 959b (Erfolgsrechnung, Gesamtkostenverfahren). Vorjahr in der zweiten Spalte.</p>';
   h+='<div class="bilgrid"><div>'+bilTab('Aktiven',z.akt,gj,z.hasVj)+'</div><div>'+bilTab('Passiven',z.pas,gj,z.hasVj)+'</div></div>';
@@ -311,16 +316,16 @@ function bilUebersichtHTML(gj){
 /* Kontrolle: Umsatz laut Rechnungen der App gegenüber den gebuchten Erlösen (nur Information) */
 function bilRgKontrolleHTML(gj,m){
   if(bilEndM()!==12)return '';
-  var d=null;try{d=steuerDaten(gj,'vereinbart')}catch(e){return ''}
+  var d=null;try{d=buSteuer(gj,'vereinbart')}catch(e){return ''}
   if(!d||!d.n)return '';
   var erl=m.G.erl||0,mw=0;Object.keys(m.rows).forEach(function(k){if(k==='2200')mw=-m.rows[k].m});
   return '<details class="qshelp" style="margin-top:14px"><summary>Kontrolle gegen die Rechnungen in der App</summary><p class="hint" style="margin:8px 0">Nur zur Information: Die App kennt '+d.n+' Rechnungen des Jahres '+gj+' (nach Rechnungsdatum).</p>'+
     '<table class="mini"><thead><tr><th></th><th class="num">Rechnungen der App</th><th class="num">Gebucht</th><th class="num">Differenz</th></tr></thead><tbody>'+
-    '<tr><td>Umsatz netto (ohne MWST)</td><td class="num">'+chf(d.netto)+'</td><td class="num">'+bilFmt(erl)+'</td><td class="num">'+chf(d.netto-erl/100)+'</td></tr>'+
-    '<tr><td>Umsatzsteuer (Konto 2200, Habenbuchungen)</td><td class="num">'+chf(d.mwst)+'</td><td class="num">'+bilFmt(mw)+'</td><td class="num">'+chf(d.mwst-mw/100)+'</td></tr></tbody></table>'+
+    '<tr><td>Umsatz netto (ohne MWST)</td><td class="num">'+chf(d.netto)+'</td><td class="num">'+bilFmt(erl)+'</td><td class="num">'+chf(d.netto-erl/gT())+'</td></tr>'+
+    '<tr><td>Umsatzsteuer (Konto 2200, Habenbuchungen)</td><td class="num">'+chf(d.mwst)+'</td><td class="num">'+bilFmt(mw)+'</td><td class="num">'+chf(d.mwst-mw/gT())+'</td></tr></tbody></table>'+
     '<p class="hint" style="margin:8px 0 0">Kleine Unterschiede sind normal.'+qh('Unterschiede sind normal, wenn Erlöse nicht nach Rechnungsdatum gebucht werden oder Gutschriften, Teilrechnungen und Rabatte anders erfasst sind.')+'</p></details>'}
 /* ---- Buchungen ---- */
-function bilMonate(gj){var mn=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],o=[],m0=+bilVon(gj).slice(5,7);
+function bilMonate(gj){var mn=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],o=[],m0=+bilVon0(gj).slice(5,7);
   for(var i=0;i<12;i++){var mm=((m0-1+i)%12)+1;o.push([pad2(mm),mn[mm-1]])}return o}
 function bilJournalHTML(gj){
   var g=bilGjRec(gj),zu=!!(g&&g.closed),K=bilKMap(),used={};
@@ -371,7 +376,7 @@ function bilKontenListHTML(gj){
   return h||'<div class="emptyline">Kein Konto gefunden.</div>'}
 /* ---- Abschluss und Archiv ---- */
 function bilAbschlussHTML(gj){
-  var cur=bilGjOf(todayISO()),first=bilFirstGj()||cur,last=cur,h='';
+  var cur=bilGjOf(bilJetzt()),first=bilFirstGj()||cur,last=cur,h='';
   bilRecs('gjahr').concat(bilRecs('buchung')).forEach(function(r){if(r.gj&&r.gj>last)last=r.gj});
   h+='<p class="hint" style="margin:0 0 10px">Der Abschluss sperrt das Jahr endgültig.'+qh('Der Abschluss sperrt das Jahr und archiviert es mit Prüfsumme. Bilanzsalden gehen ins nächste Jahr, das Ergebnis auf Konto 2979. Aufbewahrung: gesetzlich mindestens 10 Jahre (OR 958f), hier 20 Jahre, nie automatisch gelöscht.')+'</p>';
   h+='<div class="tblwrap"><table class="mini bila"><thead><tr><th>Jahr</th><th>Zeitraum</th><th>Stand</th><th class="num">Ergebnis</th><th class="num">Bilanzsumme</th><th></th></tr></thead><tbody>';
@@ -386,14 +391,14 @@ function bilAbschlussHTML(gj){
   if(!(g2&&g2.closed)){var m=bilModell(gj),sp=bilAbsPruefung(gj,m);
     h+='<h3 class="sub3" style="margin:18px 0 6px">Vor dem Abschluss von '+esc(bilGjLabel(gj))+'</h3><ul class="auchk">'+sp.items.map(function(x){return auLi(x[0],esc(x[1]))}).join('')+'</ul>'}
   var hasD=bilHatDaten();
-  h+='<h3 class="sub3" style="margin:18px 0 6px">Geschäftsjahr</h3><label class="fld"><span class="lab">Das Geschäftsjahr endet am letzten Tag von</span><select data-bil="endm"'+(hasD?' disabled':'')+'>'+['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'].map(function(n,i){return '<option value="'+(i+1)+'"'+(bilEndM()===i+1?' selected':'')+'>'+n+'</option>'}).join('')+'</select><span class="fhint">'+(hasD?'Nach der ersten Buchung oder Eröffnung nicht mehr änderbar.':'Normalerweise Dezember (Kalenderjahr). Vor der ersten Buchung einstellbar.')+'</span></label>';
+  h+='<h3 class="sub3" style="margin:18px 0 6px">Geschäftsjahr</h3><label class="fld"><span class="lab">Das Geschäftsjahr endet am letzten Tag von</span><select data-bil="endm"'+(hasD||BIL.w?' disabled':'')+'>'+['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'].map(function(n,i){return '<option value="'+(i+1)+'"'+(bilEndM()===i+1?' selected':'')+'>'+n+'</option>'}).join('')+'</select><span class="fhint">'+(hasD?'Nach der ersten Buchung oder Eröffnung nicht mehr änderbar.':'Normalerweise Dezember (Kalenderjahr). Vor der ersten Buchung einstellbar.')+'</span></label>';
   return h}
 /* Voraussetzungen für den Abschluss. block = verhindert den Abschluss */
 function bilAbsPruefung(gj,m){
   var it=[],block=false,hn=bilHinweise(m,gj),prev=bilGjRec(gj-1),first=bilFirstGj();
   if(first&&gj>first&&!(prev&&prev.closed)){it.push(['bad','Das Vorjahr ist noch nicht abgeschlossen.']);block=true}
   if(m.diff){it.push(['bad','Die Bilanz geht nicht auf (Differenz CHF '+bilFmt(Math.abs(m.diff))+').']);block=true}else it.push(['ok','Die Bilanz geht auf: Aktiven und Passiven sind gleich.']);
-  if(m.op.src==='leer')it.push(['warn','Keine Eröffnungsbilanz erfasst.']);else it.push(['ok','Eröffnung vorhanden.']);
+  if(m.op.src==='leer'&&!(buGetrennt()&&buUebertraege().length))it.push(['warn','Keine Eröffnungsbilanz erfasst.']);else it.push(['ok','Eröffnung vorhanden.']);
   if(!m.nb)it.push(['warn','In diesem Jahr gibt es noch keine Buchungen.']);else it.push(['ok',m.nb+' Buchungen erfasst.']);
   var ende=todayISO()>bilBis(gj);it.push([ende?'ok':'warn',ende?'Das Geschäftsjahr ist beendet.':'Das Geschäftsjahr läuft noch bis '+fmtDate(bilBis(gj))+'.']);
   var w=hn.filter(function(x){return x.lvl!=='info'&&x.t.indexOf('Die Bilanz geht nicht auf')!==0});
@@ -403,8 +408,8 @@ function bilAbsPruefung(gj,m){
 function bilanzHTML(){
   if(!isAdmin())return '';
   var lk=bilLockHTML();if(lk)return lk;
-  var cur=bilGjOf(todayISO());if(!BIL.gj)BIL.gj=cur;
-  var gj=BIL.gj,h='<div class="card" id="bilCard"><h2>Bilanz und Erfolgsrechnung</h2><p class="hint" style="margin:0 0 12px">Hilfsmittel für die Buchhaltung, keine Beratung.'+qh('Doppelte Buchhaltung für die AG (OR 957 ff.), als Hilfsmittel. Den Abschluss prüfen und verantworten Verwaltungsrat, Treuhänder und Revisionsstelle. Keine Rechts- oder Steuerberatung.')+'</p>'+bilKeyBarHTML()+bilKopfHTML(gj);
+  var cur=bilGjOf(bilJetzt());if(!BIL.gj)BIL.gj=cur;
+  var gj=BIL.gj,h='<div class="card" id="bilCard"><h2>Bilanz und Erfolgsrechnung</h2><p class="hint" style="margin:0 0 12px">Hilfsmittel für die Buchhaltung, keine Beratung.'+qh('Doppelte Buchhaltung für die AG (OR 957 ff.), als Hilfsmittel. Den Abschluss prüfen und verantworten Verwaltungsrat, Treuhänder und Revisionsstelle. Keine Rechts- oder Steuerberatung.')+'</p>'+bilKeyBarHTML()+buWahlHTML()+bilKopfHTML(gj);
   if(BIL.tab==='vorschlag')h+=buSeiteHTML(gj);
   else if(BIL.tab==='buchungen')h+=bilJournalHTML(gj);
   else if(BIL.tab==='konten')h+=bilKontenHTML(gj);
@@ -450,7 +455,7 @@ function bilDraftLesen(){
 function bilSumLive(){var el=$('#bilSum');if(!el)return;var s=0,h=0,bad=false;
   function add(x){var v=bilNum(x.value);if(v!==v){bad=true;return 0}return bc(v)}
   $$('[data-bl="s"]').forEach(function(x){s+=add(x)});$$('[data-bl="h"]').forEach(function(x){h+=add(x)});
-  el.textContent=bad?'Ungültiger Betrag. Bitte z. B. 1\'234.50 eintragen (höchstens zwei Nachkommastellen).':'Soll CHF '+bilFmt(s)+' · Haben CHF '+bilFmt(h)+(s===h?(s?' · ausgeglichen':''):' · Differenz CHF '+bilFmt(Math.abs(s-h)));el.className='hint'+((bad||s!==h)?' warn':'')}
+  el.textContent=bad?(gS()===3?'Bitte einen gültigen Betrag eintragen.':'Ungültiger Betrag. Bitte z. B. 1\'234.50 eintragen (höchstens zwei Nachkommastellen).'):'Soll CHF '+bilFmt(s)+' · Haben CHF '+bilFmt(h)+(s===h?(s?' · ausgeglichen':''):' · Differenz CHF '+bilFmt(Math.abs(s-h)));el.className='hint'+((bad||s!==h)?' warn':'')}
 function bilVorlage(id){
   var t=BIL_TEMPL.filter(function(x){return x[0]===id})[0];if(!t)return;
   var K=bilKMap(),s=$('#bilS'),h=$('#bilH'),tx=$('#bilTxt'),mw=$('#bilMw');
@@ -470,17 +475,17 @@ function bilBuchSpeichern(){
   var K=bilKMap(),z=[],mw=null;
   if(d.modus==='sammel'){z=(d.lines||[]).filter(function(l){return l.k||l.s||l.h}).map(function(l){return {k:l.k,s:bilNum(l.s),h:bilNum(l.h)}})}
   else{
-    var bn=bilNum(d.bet);if(bn!==bn)return fail(BIL_BETRAG_FEHLER);
+    var bn=bilNum(d.bet);if(bn!==bn)return fail(bilBetragFehler());
     var b=bc(bn);
     if(!d.s||!d.h)return fail('Bitte Soll- und Haben-Konto wählen.');
     if(d.s===d.h)return fail('Soll- und Haben-Konto dürfen nicht gleich sein.');
     if(b<=0)return fail('Bitte einen Betrag grösser als 0 eintragen.');
     var rate=parseFloat(d.mw)||0;
     if(rate>0){var ks=K[d.s],kh=K[d.h];
-      if(kh&&kh.typ==='ert'){var sp=bilMwSplit(b,rate);z=[{k:d.s,s:b/100,h:0},{k:d.h,s:0,h:sp.netto/100},{k:'2200',s:0,h:sp.mwst/100}];mw={satz:rate,betrag:sp.mwst/100,art:'ust'}}
-      else if(ks&&(ks.typ==='auf'||(ks.typ==='akt'&&(bilGr(ks)==='sach'||bilGr(ks)==='imm')))){var sp2=bilMwSplit(b,rate);z=[{k:d.s,s:sp2.netto/100,h:0},{k:(d.s.charAt(0)==='4'?'1170':'1171'),s:sp2.mwst/100,h:0},{k:d.h,s:0,h:b/100}];mw={satz:rate,betrag:sp2.mwst/100,art:'vst'}}
+      if(kh&&kh.typ==='ert'){var sp=bilMwSplit(b,rate);z=[{k:d.s,s:b/gT(),h:0},{k:d.h,s:0,h:sp.netto/gT()},{k:'2200',s:0,h:sp.mwst/gT()}];mw={satz:rate,betrag:sp.mwst/gT(),art:'ust'}}
+      else if(ks&&(ks.typ==='auf'||(ks.typ==='akt'&&(bilGr(ks)==='sach'||bilGr(ks)==='imm')))){var sp2=bilMwSplit(b,rate);z=[{k:d.s,s:sp2.netto/gT(),h:0},{k:(d.s.charAt(0)==='4'?'1170':'1171'),s:sp2.mwst/gT(),h:0},{k:d.h,s:0,h:b/gT()}];mw={satz:rate,betrag:sp2.mwst/gT(),art:'vst'}}
       else return fail('Die MWST lässt sich nur bei Aufwand und Investitionen (Vorsteuer) oder bei Erträgen (Umsatzsteuer) herausrechnen. Bitte «keine» wählen oder eine Sammelbuchung erfassen.')}
-    else z=[{k:d.s,s:b/100,h:0},{k:d.h,s:0,h:b/100}]}
+    else z=[{k:d.s,s:b/gT(),h:0},{k:d.h,s:0,h:b/gT()}]}
   var pe=bilZPruefen(z);if(pe)return fail(pe);
   for(var i=0;i<z.length;i++)if(K[z[i].k]&&K[z[i].k].inaktiv)return fail('Das Konto '+z[i].k+' ist archiviert. Bitte ein anderes Konto wählen oder es unter «Konten» wieder aktivieren.');
   var orig=d.korrVon?bilRec(d.korrVon):null;
@@ -504,7 +509,7 @@ function bilBuchDetail(id){
     (st?'<tr><td>Storniert</td><td><b>Ja</b>, durch '+esc(st.nr)+' am '+esc(fmtDate(st.datum))+'</td></tr>':'')+'</tbody></table>'+
     '<div class="tblwrap" style="margin-top:12px"><table class="mini"><thead><tr><th>Konto</th><th class="num">Soll CHF</th><th class="num">Haben CHF</th></tr></thead><tbody>'+(r.z||[]).map(function(l){tot+=bc(l.s);return '<tr><td>'+esc(l.k+'  '+((K[l.k]||{}).name||''))+'</td><td class="num">'+(bc(l.s)?bilFmt(bc(l.s)):'')+'</td><td class="num">'+(bc(l.h)?bilFmt(bc(l.h)):'')+'</td></tr>'}).join('')+'</tbody></table></div>';
   var kann=!r.storno&&!st;
-  h+=buDetailHTML(r);h+='<div class="foot"><button class="btn" data-act="dlg-close">Schliessen</button>'+(kann?'<button class="btn" data-act="bil-storno" data-id="'+esc(r.id)+'">Stornieren</button><button class="btn primary" data-act="bil-korr" data-id="'+esc(r.id)+'">Korrigieren</button>':'')+'</div>';
+  h+=buDetailHTML(r);h+='<div class="foot"><button class="btn" data-act="dlg-close">Schliessen</button>'+(kann?'<button class="btn" data-act="bil-storno" data-id="'+esc(r.id)+'">Stornieren</button>'+(r.ueb?'':'<button class="btn primary" data-act="bil-korr" data-id="'+esc(r.id)+'">Korrigieren</button>'):'')+'</div>';
   openDialog(h,{wide:true})}
 function bilStornoDialog(id){
   var r=bilRec(id);if(!r)return;
@@ -521,7 +526,7 @@ function bilStornoGo(id){
 function bilKorrDialog(id){
   var r=bilRec(id);if(!r)return;
   bilBuchDialog({korrVon:r.id,modus:'sammel',datum:bilGjOffen(r.gj)?r.datum:todayISO(),text:r.text,beleg:r.beleg,
-    lines:(r.z||[]).map(function(l){return {k:l.k,s:bc(l.s)?String(bc(l.s)/100):'',h:bc(l.h)?String(bc(l.h)/100):''}})})}
+    lines:(r.z||[]).map(function(l){return {k:l.k,s:bc(l.s)?String(bc(l.s)/gT()):'',h:bc(l.h)?String(bc(l.h)/gT()):''}})})}
 /* ---- Konten ---- */
 function bilKontoDialog(nr){
   var K=bilKMap(),k=nr?K[nr]:null,neu=!k,typ=k?k.typ:'auf',gr=k?bilGr(k):'bauf';
@@ -581,7 +586,7 @@ function bilEroeffDialog(d){
   var gj=BIL.gj,g=bilGjRec(gj),op=bilEroeff(gj),K=bilKMap();
   if(!bilGjOffen(gj)){toast('Das Geschäftsjahr ist abgeschlossen.');return}
   if(op.src!=='leer'&&op.src!=='manuell'){toast('Die Eröffnung wird aus dem Vorjahr übernommen und lässt sich nicht von Hand ändern.');return}
-  if(!d){d={rows:[]};var e=(g&&g.eroeff)||{};Object.keys(e).sort(function(a,b){var x=bilKey(a),y=bilKey(b);return x<y?-1:x>y?1:0}).forEach(function(k){if(K[k])d.rows.push({k:k,v:String(bilEroeffAmt(K[k],e[k])/100)})});
+  if(!d){d={rows:[]};var e=buZehn((g&&g.eroeff)||{},g&&g.f);Object.keys(e).sort(function(a,b){var x=bilKey(a),y=bilKey(b);return x<y?-1:x>y?1:0}).forEach(function(k){if(K[k])d.rows.push({k:k,v:String(bilEroeffAmt(K[k],e[k])/gT())})});
     for(var i=0;i<3;i++)d.rows.push({k:'',v:''})}
   var h='<h2>Eröffnungsbilanz '+esc(bilGjLabel(gj))+'</h2><p class="hint">Salden am '+esc(fmtDate(bilVon(gj)))+'. Betrag immer positiv in der üblichen Richtung eintragen (Aktiven: was vorhanden ist, Passiven: was geschuldet bzw. Eigenkapital ist, Minusposten wie Wertberichtigungen ebenfalls positiv). Aktiven und Passiven müssen gleich gross sein.</p>'+
     '<div class="tblwrap"><table class="mini bile"><thead><tr><th>Konto</th><th class="num">Betrag CHF</th><th></th></tr></thead><tbody>'+d.rows.map(function(r,i){
@@ -593,20 +598,20 @@ function bilEroeffLesen(){var rows={};$$('[data-be]').forEach(function(el){var i
   var d={rows:Object.keys(rows).sort(function(a,b){return a-b}).map(function(i){return rows[i]})};BIL.eroeffDraft=d;return d}
 function bilESum(d){var K=bilKMap(),A=0,P=0,bad=false;d.rows.forEach(function(r){var ko=K[r.k];if(!ko||!r.v)return;var v=bilNum(r.v);if(v!==v){bad=true;return}var nd=bilEroeffND(ko,bc(v));if(ko.typ==='akt')A+=nd;else P+=-nd});return {A:A,P:P,bad:bad}}
 function bilESumLive(){var el=$('#bilESum');if(!el)return;var s=bilESum(bilEroeffLesen());
-  el.textContent=s.bad?'Ungültiger Betrag. Bitte z. B. 1\'234.50 eintragen (höchstens zwei Nachkommastellen).':'Aktiven CHF '+bilFmt(s.A)+' · Passiven CHF '+bilFmt(s.P)+(s.A===s.P?(s.A?' · ausgeglichen':''):' · Differenz CHF '+bilFmt(Math.abs(s.A-s.P)));el.className='hint'+((s.bad||s.A!==s.P)?' warn':'')}
+  el.textContent=s.bad?(gS()===3?'Bitte einen gültigen Betrag eintragen.':'Ungültiger Betrag. Bitte z. B. 1\'234.50 eintragen (höchstens zwei Nachkommastellen).'):'Aktiven CHF '+bilFmt(s.A)+' · Passiven CHF '+bilFmt(s.P)+(s.A===s.P?(s.A?' · ausgeglichen':''):' · Differenz CHF '+bilFmt(Math.abs(s.A-s.P)));el.className='hint'+((s.bad||s.A!==s.P)?' warn':'')}
 function bilEroeffSpeichern(){
   if(bilGesperrt())return false;
   var d=bilEroeffLesen(),err=$('#bilErr'),K=bilKMap(),e={},seen={};function fail(t){if(err)err.textContent=t;return false}
   for(var i=0;i<d.rows.length;i++){var r=d.rows[i];if(!r.k&&!String(r.v).trim())continue;
     if(!r.k)return fail('Zeile '+(i+1)+': Bitte ein Konto wählen.');
     if(seen[r.k])return fail('Das Konto '+r.k+' kommt zweimal vor.');seen[r.k]=1;
-    var v=bilNum(r.v);if(v!==v)return fail('Zeile '+(i+1)+': '+BIL_BETRAG_FEHLER);
+    var v=bilNum(r.v);if(v!==v)return fail('Zeile '+(i+1)+': '+bilBetragFehler());
     var c=bc(v);if(!c)continue;
     if(Math.abs(c)>BIL_MAXC)return fail('Zeile '+(i+1)+': Der Betrag ist zu gross (höchstens CHF '+bilFmt(BIL_MAXC)+').');
     e[r.k]=bilEroeffND(K[r.k],c)}
   var A=0,P=0;Object.keys(e).forEach(function(k){if(K[k].typ==='akt')A+=e[k];else P+=-e[k]});
   if(A!==P)return fail('Aktiven (CHF '+bilFmt(A)+') und Passiven (CHF '+bilFmt(P)+') sind nicht gleich. Differenz CHF '+bilFmt(Math.abs(A-P))+'.');
-  var gj=BIL.gj,g=bilGjEnsure(gj);g.eroeff=e;g.eroeffAt=Date.now();g.eroeffBy=Auth.user?Auth.user.name:'';
+  var gj=BIL.gj,g=bilGjEnsure(gj);g.eroeff=e;buFein(g);g.eroeffAt=Date.now();g.eroeffBy=Auth.user?Auth.user.name:'';
   g.hist=(g.hist||[]).concat([{at:g.eroeffAt,by:g.eroeffBy,t:'Eröffnungsbilanz gespeichert',n:Object.keys(e).length,sum:A}]).slice(-30);
   bilSave(g);audit('Bilanz: Eröffnungsbilanz '+bilGjLabel(gj)+' gespeichert (Total CHF '+bilFmt(A)+')');BIL.eroeffDraft=null;closeDialog();toast('Eröffnungsbilanz gespeichert');stay();return true}
 /* ---- Abschluss und Archiv ---- */
@@ -622,7 +627,7 @@ async function bilAbschlussGo(gj){
   try{
     var m=bilModell(gj),bu=bilBuchSnap(gj),buchSha=await bilSha(JSON.stringify(bu)),firma=settings().firma||'';
     var core={v:1,gj:gj,von:bilVon(gj),bis:bilBis(gj),firma:firma,m:m},sha=await bilSha(JSON.stringify(core)+buchSha),g=bilGjEnsure(gj);
-    g.closed={at:Date.now(),by:Auth.user?Auth.user.name:'',sha:sha,buchSha:buchSha,n:bu.length,schluss:m.schluss,m:m,von:core.von,bis:core.bis,firma:firma};
+    g.closed={at:Date.now(),by:Auth.user?Auth.user.name:'',sha:sha,buchSha:buchSha,n:bu.length,schluss:m.schluss,m:m,von:core.von,bis:core.bis,firma:firma};buFein(g.closed);
     bilSave(g);audit('Bilanz: Geschäftsjahr '+bilGjLabel(gj)+' abgeschlossen (Ergebnis CHF '+bilFmt(m.res)+', Prüfsumme '+sha.slice(0,12)+')');
     BIL.gj=gj;BIL.tab='abschluss';toast('Geschäftsjahr '+bilGjLabel(gj)+' abgeschlossen und archiviert');stay()}
   catch(e){console.error(e);toast('Der Abschluss konnte nicht erstellt werden')}}
@@ -682,17 +687,18 @@ async function bilKontenBytes(gj){
   bilRecs('buchung').forEach(function(r){if(r.gj!==gj)return;(r.z||[]).forEach(function(l){S[l.k]=(S[l.k]||0)+bc(l.s);H[l.k]=(H[l.k]||0)+bc(l.h)})});
   var sal=[['Nr.','Bezeichnung','Art','Position','Status','Eröffnung CHF','Soll CHF','Haben CHF','Saldo CHF (Anzeige)']];
   K.forEach(function(k){var r=m.rows[k.nr];if(!r&&!S[k.nr]&&!H[k.nr]&&k.inaktiv)return;
-    sal.push([k.nr,k.custom?roh(k.name):inKonto(k.nr,k.name),inZ(BIL_TYPL[k.typ]),inZ(bilGrLabel(bilGr(k))),k.inaktiv?'archiviert':(k.custom?'eigenes Konto':'Standard'),r?exMoney(r.o/100):'',S[k.nr]?exMoney(S[k.nr]/100):'',H[k.nr]?exMoney(H[k.nr]/100):'',r?exMoney(bilVal(r)/100):''])});
-  function sheet(lines){var rr=[['Position / Konto',bilGjLabel(gj)].concat(z.hasVj?[bilGjLabel(gj-1)]:[])];lines.forEach(function(l){rr.push([l.k==='acc'?inZ(l.nr+'  ',inKonto(l.nr,l.t)):l.t,exMoney(l.v/100)].concat(z.hasVj?[l.vj==null?'':exMoney(l.vj/100)]:[]))});return rr}
+    sal.push([k.nr,k.custom?roh(k.name):inKonto(k.nr,k.name),inZ(BIL_TYPL[k.typ]),inZ(bilGrLabel(bilGr(k))),k.inaktiv?'archiviert':(k.custom?'eigenes Konto':'Standard'),r?exMoney(r.o/gT()):'',S[k.nr]?exMoney(S[k.nr]/gT()):'',H[k.nr]?exMoney(H[k.nr]/gT()):'',r?exMoney(bilVal(r)/gT()):''])});
+  function sheet(lines){var rr=[['Position / Konto',bilGjLabel(gj)].concat(z.hasVj?[bilGjLabel(gj-1)]:[])];lines.forEach(function(l){rr.push([l.k==='acc'?inZ(l.nr+'  ',inKonto(l.nr,l.t)):l.t,exMoney(l.v/gT())].concat(z.hasVj?[l.vj==null?'':exMoney(l.vj/gT())]:[]))});return rr}
   return await xlsxBytes([{name:'Salden',rows:sal},{name:'Aktiven',rows:sheet(z.akt)},{name:'Passiven',rows:sheet(z.pas)},{name:'Erfolgsrechnung',rows:sheet(z.er)}])}
-async function bilExport(art,gj){
+async function bilExport(art,gj){return buFest(function(){return bilExportR(art,gj)})}
+async function bilExportR(art,gj){
   gj=gj||BIL.gj;if(!isAdmin())return;
   try{
-    if(art==='pdf'){await saveFile(fnJoin('BIL',bilGjLabel(gj),fnD())+'.pdf',new Blob([await bilPdfBytes(gj)],{type:'application/pdf'}),'application/pdf');audit('Bilanz '+bilGjLabel(gj)+' als PDF exportiert')}
-    else if(art==='jou'){await saveFile(fnJoin('JOU',bilGjLabel(gj),fnD())+'.xlsx',new Blob([await bilJournalBytes(gj)],{type:bilXlsMime()}),bilXlsMime());audit('Journal '+bilGjLabel(gj)+' exportiert')}
-    else if(art==='kto'){await saveFile(fnJoin('KTO',bilGjLabel(gj),fnD())+'.xlsx',new Blob([await bilKontenBytes(gj)],{type:bilXlsMime()}),bilXlsMime());audit('Kontenplan und Salden '+bilGjLabel(gj)+' exportiert')}
+    if(art==='pdf'){await saveFile(fnJoin('BIL',buLab(gj),fnD())+'.pdf',new Blob([await bilPdfBytes(gj)],{type:'application/pdf'}),'application/pdf');audit('Bilanz '+bilGjLabel(gj)+' als PDF exportiert')}
+    else if(art==='jou'){await saveFile(fnJoin('JOU',buLab(gj),fnD())+'.xlsx',new Blob([await bilJournalBytes(gj)],{type:bilXlsMime()}),bilXlsMime());audit('Journal '+bilGjLabel(gj)+' exportiert')}
+    else if(art==='kto'){await saveFile(fnJoin('KTO',buLab(gj),fnD())+'.xlsx',new Blob([await bilKontenBytes(gj)],{type:bilXlsMime()}),bilXlsMime());audit('Kontenplan und Salden '+bilGjLabel(gj)+' exportiert')}
     else if(art==='abs'){
-      var g=bilGjRec(gj),z=new ZipW(),lb=bilGjLabel(gj),d=fnD();
+      var g=bilGjRec(gj),z=new ZipW(),lb=buLab(gj),d=fnD();
       await z.add(fnJoin('BIL',lb,d)+'.pdf',await bilPdfBytes(gj));await z.add(fnJoin('JOU',lb,d)+'.xlsx',await bilJournalBytes(gj));await z.add(fnJoin('KTO',lb,d)+'.xlsx',await bilKontenBytes(gj));await buBelegeZip(z,gj);
       var c=g&&g.closed,m=bilModellFuer(gj);
       await z.add(inLies('LIESMICH')+'.txt',inArchivText(gj,c,m));
@@ -756,8 +762,9 @@ document.addEventListener('input',function(ev){var t=ev.target;if(!t||!t.dataset
   else if(t.dataset.be)bilESumLive()});
 /* Meldung im Admin: Jahresabschluss des Vorjahres fehlt */
 function bilNotifs(){
+  if(buGetrennt()&&!BUW.fix)return [].concat.apply([],buBuecher().map(function(b){return buIm(b.c,bilNotifs)}));
   var o=[];if(!bilHatDaten())return o;
-  var prev=bilGjOf(todayISO())-1,g=bilGjRec(prev),first=bilFirstGj();
-  if(first&&prev>=first&&!(g&&g.closed))o.push({lvl:'info',t:'Der Jahresabschluss für das Geschäftsjahr '+bilGjLabel(prev)+' ist noch nicht erstellt.',act:'adm-tile',d:{t:'bilanz'},btn:'Zur Bilanz'});
+  var prev=Math.min(bilGjOf(todayISO())-1,bilGjOf(bilJetzt())),g=bilGjRec(prev),first=bilFirstGj();
+  if(first&&prev>=first&&!(g&&g.closed))o.push({lvl:'info',t:'Der Jahresabschluss für das Geschäftsjahr '+buLab(prev)+' ist noch nicht erstellt.',act:'adm-tile',d:{t:'bilanz'},btn:'Zur Bilanz'});
   return o}
 

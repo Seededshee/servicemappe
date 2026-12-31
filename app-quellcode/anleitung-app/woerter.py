@@ -6,7 +6,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__)); Q = sys.argv[1] if len(sys.ar
 if os.path.isdir(Q): d = {os.path.basename(f)[:-5]: json.load(open(f, encoding='utf-8')) for f in glob.glob(Q + '/[a-z]*.json')}
 else: j = json.load(open(Q, encoding='utf-8')); d = j.get('d', j)
 W = set()
-for f in glob.glob(ROOT + '/??.py'):
+for f in glob.glob(ROOT + '/??.py') + glob.glob(ROOT + '/zus*.py'):
     s = open(f, encoding='utf-8').read()
     for a, b, c in re.findall(r'\[\[(.+?)\]\]|\[\((.+?)\)\]|\{\{(.+?)\}\}', s):
         for x in (c.split(' › ') if c else [a or b]): W.add(html.unescape(x).replace("\\'", "'"))

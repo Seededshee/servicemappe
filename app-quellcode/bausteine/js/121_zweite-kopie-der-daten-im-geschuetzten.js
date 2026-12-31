@@ -111,7 +111,7 @@ function kopMerker(){var o={},n=0;try{for(var i=0;i<localStorage.length;i++){var
 var renderLockV232=renderLock;
 renderLock=async function(){if(!DB.bereit)return;return renderLockV232.apply(this,arguments)};
 function kopSeite(an){var d=document.getElementById('kopSeite');if(!an){if(d)d.remove();return}if(d||!document.body)return;d=document.createElement('div');d.id='kopSeite';d.setAttribute('role','status');
-  d.style.cssText='position:fixed;inset:0;z-index:2147482000;background:var(--bg,#fff);color:var(--ink,#111);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:18px';
+  d.style.cssText='position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147482000;background:var(--bg,#fff);color:var(--ink,#111);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:18px';
   d.textContent=uiWort('Daten werden zurückgeholt …');document.body.appendChild(d)}
 
 /* ---------- Fotos und Dateien im Ordner ----------

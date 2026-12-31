@@ -116,22 +116,22 @@ tbHeilen=function(){var n=tbHeilenV240.apply(this,arguments)||0;
     if(reGedecktSetzen(a)){touch(a,{now:true,meta:true});n++}}catch(e){console.warn('gedeckt240',e)}})}catch(e){}
   return n};
 function reOffenPill(a){var g=reGeld(a);
-  try{if(g.hat&&!g.bezahlt&&!(reVersandt(a.rechnung)>0)&&g.draussen>0.004)return '<span class="pill"><span style="margin-right:.35em">Teilrechnung</span><span class="notr">CHF '+chf(g.draussen)+'</span></span>'}catch(e){}
-  if(g.weg>0.004&&g.offen>0.004)return '<span class="pill"><span style="margin-right:.35em">Noch offen</span><span class="notr">CHF '+chf(g.offen)+'</span></span><span class="pill" style="opacity:.72"><span style="margin-right:.35em">Total</span><span class="notr">CHF '+chf(g.total)+'</span></span>';
-  return '<span class="pill">CHF '+chf(g.offen>0.004?g.offen:g.total)+'</span>'}
+  try{if(g.hat&&!g.bezahlt&&!(reVersandt(a.rechnung)>0)&&g.draussen>e4())return '<span class="pill"><span style="margin-right:.35em">Teilrechnung</span><span class="notr">CHF '+chf(g.draussen)+'</span></span>'}catch(e){}
+  if(g.weg>e4()&&g.offen>e4())return '<span class="pill"><span style="margin-right:.35em">Noch offen</span><span class="notr">CHF '+chf(g.offen)+'</span></span><span class="pill" style="opacity:.72"><span style="margin-right:.35em">Total</span><span class="notr">CHF '+chf(g.total)+'</span></span>';
+  return '<span class="pill">CHF '+chf(g.offen>e4()?g.offen:g.total)+'</span>'}
 /* Zeilen unter dem Total: was schon bezahlt ist und was bleibt */
-function reAbzugHTML(a,gross){try{var g=reGeld(a);if(!g.hat||!(g.weg>0.004))return '';var c=gross?' class="big"':'';
+function reAbzugHTML(a,gross){try{var g=reGeld(a);if(!g.hat||!(g.weg>e4()))return '';var c=gross?' class="big"':'';
   return '<span>Eingegangen</span><b>– CHF '+chf(g.weg)+'</b><span'+c+'>Noch offen</span><b'+c+'>CHF '+chf(g.offen)+'</b>'}catch(e){return ''}}
 /* Satz für Brief und E-Mail der Rechnung */
-function reAbzugSatz(a,en){try{var g=reGeld(a);if(!g.hat||g.split||g.bezahlt||!(g.zahlbar>0.004)||!(g.total-g.zahlbar>0.004))return '';
+function reAbzugSatz(a,en){try{var g=reGeld(a);if(!g.hat||g.split||g.bezahlt||!(g.zahlbar>e4())||!(g.total-g.zahlbar>e4()))return '';
   var schon=g.teile?'':(en?'Already paid: CHF ':t_('Bereits bezahlt')+': CHF ')+chf(r2(g.total-g.zahlbar))+'. ';
   return schon+(en?'Balance due: CHF ':t_('Restbetrag')+': CHF ')+chf(g.zahlbar)+'.'}catch(e){return ''}}
 /* Getrennte Rechnung: Das Ganze ist die Summe der zwei Teile (jeder Teil rundet für sich auf 5 Rappen) */
-function reTotAnz(a,t){try{var g=reGeld(a);if(g.split&&Math.abs(g.total-(+t.total||0))>0.004){var q={},k;for(k in t)q[k]=t[k];q.total=g.total;q.rundung=r2(g.total-(+t.totalRaw||0));try{Object.defineProperty(q,'k',{value:t.k,configurable:true,enumerable:false})}catch(e){}return q}}catch(e){}return t}
+function reTotAnz(a,t){try{var g=reGeld(a);if(g.split&&Math.abs(g.total-(+t.total||0))>e4()){var q={},k;for(k in t)q[k]=t[k];q.total=g.total;q.rundung=r2(g.total-(+t.totalRaw||0));try{Object.defineProperty(q,'k',{value:t.k,configurable:true,enumerable:false})}catch(e){}return q}}catch(e){}return t}
 function reEurRest(a,t){try{var g=reGeld(a);if(g.hat&&!g.bezahlt)return g.zahlbar}catch(e){}return Math.max(0,r2((+t.total||0)-(+(a&&a.rechnung&&a.rechnung.anzahlung)||0)))}
 function reBetragImText(txt,a,t,en){   /* Brief oder E-Mail: getrennte Rechnung nennt die Summe der zwei Teile; nach dem Betrag folgt, was schon bezahlt ist */
   try{var g=reGeld(a),alt='CHF '+chf((t&&+t.total)||0),s=String(txt||'');
-    if(g.split){var was=(g.offen>0.004&&!g.bezahlt)?g.offen:g.total;if(Math.abs(was-((t&&+t.total)||0))>0.004){s=s.split(alt).join('CHF '+chf(was));alt='CHF '+chf(was)}}
+    if(g.split){var was=(g.offen>e4()&&!g.bezahlt)?g.offen:g.total;if(Math.abs(was-((t&&+t.total)||0))>e4()){s=s.split(alt).join('CHF '+chf(was));alt='CHF '+chf(was)}}
     var satz=reAbzugSatz(a,en);if(!satz||s.indexOf(satz)>=0)return s;
     var L=s.split('\n'),i=-1;L.forEach(function(z,k){if(i<0&&z.indexOf(alt)>=0)i=k});
     if(i>=0)L[i]=L[i].replace(/\s+$/,'')+' '+satz;else L.splice(Math.max(1,L.length-2),0,satz,'');
@@ -191,9 +191,9 @@ function geldKetteR(re,rateOv,t,rg){var base=t.rate,pos=geldPos((re&&re.position
   var B=0,N=0,A=0,V=[];
   keys.forEach(function(r){var L=G[r],tr=sub(L,r,true),bru=L.filter(function(p){return mwOf(p)!=='exkl'}),net=L.filter(function(p){return mwOf(p)==='exkl'});
     var n=net.length?sub(net,r,false).exkl:0,a=+tr.aufschlag||0,b,v;
-    if(rg===2){v=(n+a)>0.004?totalsV240({positionen:[{text:'·',menge:1,preis:r2(n+a),mw:'exkl'}],rabatt:0},r).mwst:0;b=r2(tr.totalRaw-n-a-v)}   /* 2.41: MWST = Satz vom gezeigten Betrag */
+    if(rg===2){v=(n+a)>e4()?totalsV240({positionen:[{text:'·',menge:1,preis:r2(n+a),mw:'exkl'}],rabatt:0},r).mwst:0;b=r2(tr.totalRaw-n-a-v)}   /* 2.41: MWST = Satz vom gezeigten Betrag */
     else{b=bru.length?sub(bru,r,false).totalRaw:0;v=r2(tr.totalRaw-b-n-a)}
-    B+=b;N+=n;A+=a;if(net.length||a>0.004||Math.abs(v)>0.004)V.push({rate:+r,n:r2(n),a:r2(a),v:v})});
+    B+=b;N+=n;A+=a;if(net.length||a>e4()||Math.abs(v)>e4())V.push({rate:+r,n:r2(n),a:r2(a),v:v})});
   var rabArb=+t.rabArb||0;
   return {S:r2(S),rabArb:r2(rabArb),R:r2(S-rabArb-B-N),B:r2(B),N:r2(N),A:r2(A),V:V,nNet:nNet,nBru:nBru,gemischt:nNet>0&&nBru>0}}
 /* die Kette hängt an jedem Ergebnis von totals(); gerechnet wird sie erst, wenn eine Anzeige sie braucht */
@@ -205,8 +205,8 @@ function pdfCalcNeu(w,pos,t,o){
   o=o||{};var EN=w.EN,F=w.F,L=w.L,R=w.R,cx=[L,L+22,R-180,R-118],rate=t.rate;
   var EL=!!w.FS,RS=EL?w.RS:9,RL=EL?13:12,DS=EL?8.6:7.8,DL=EL?10.8:10,PC=EL?w.price:w.ink,UR=R-78;if(EL)cx[1]=L+27;   /* 1.68: Preise gleich gross, Stahlgrau, rechtsbündig */
   var ohne=mwOhneDoc(t),rabGez=false;
-  var rows=sortCalc(pos.filter(function(p){return String(p.text||'').trim()||(!p.unbekannt&&Math.abs(num(p.preis)*num(p.menge))>0.004)}));
-  var kvr=rows.filter(isKvRow),kvz=kvr.length>1&&Math.abs(kvr.reduce(function(s2,p){return s2+(+p.menge||0)*(+p.preis||0)},0))<0.005;
+  var rows=sortCalc(pos.filter(function(p){return String(p.text||'').trim()||(!p.unbekannt&&Math.abs(num(p.preis)*num(p.menge))>e4())}));
+  var kvr=rows.filter(isKvRow),kvz=kvr.length>1&&Math.abs(kvr.reduce(function(s2,p){return s2+(+p.menge||0)*(+p.preis||0)},0))<e5();
   if(kvz)rows=rows.filter(function(p){return !isKvRow(p)});
   var prod=rows.filter(function(p){return mwOf(p)!=='leist'}),leis=rows.filter(function(p){return mwOf(p)==='leist'}),no=0;
   var K=geldKette({positionen:pos,rabatt:o.rabatt||0,aufschlagAn:t.aufschlagPct>0,aufschlagPct:t.aufschlagPct},rate,t);
@@ -232,7 +232,7 @@ function pdfCalcNeu(w,pos,t,o){
     w.page.drawText(String(no),{x:cx[0]+3,y:w.y,size:RS,font:F.r,color:w.ink});
     if(!lang)ls.forEach(function(l,k){w.page.drawText(l,{x:cx[1],y:w.y-k*RL,size:RS,font:font,color:w.ink})});
     var yd=w.y-ls.length*RL-1;if(!lang)dl.forEach(function(l,k){w.page.drawText(l,{x:cx[1],y:yd-k*DL,size:DS,font:EL?F.i:F.r,color:w.grey})});
-    (function(){var qt=w.clean(String(r2(+p.menge||0)).replace('.',EN?'.':',')+' '+unitL(p.einheit||'',EN)),qs=RS,ql=(EL?UR-F.r.widthOfTextAtSize(p.unbekannt?'':chf(c.unit),RS):cx[3])-cx[2]-5;while(qs>6&&F.r.widthOfTextAtSize(qt,qs)>ql)qs-=0.25;w.page.drawText(qt,{x:cx[2],y:w.y,size:qs,font:F.r,color:w.ink})})();
+    (function(){var qt=w.clean(String(h2(+p.menge||0)).replace('.',EN?'.':',')+' '+unitL(p.einheit||'',EN)),qs=RS,ql=(EL?UR-F.r.widthOfTextAtSize(p.unbekannt?'':chf(c.unit),RS):cx[3])-cx[2]-5;while(qs>6&&F.r.widthOfTextAtSize(qt,qs)>ql)qs-=0.25;w.page.drawText(qt,{x:cx[2],y:w.y,size:qs,font:F.r,color:w.ink})})();
     var unit=c.unit,amt=c.amt,at=p.unbekannt?(EN?'Price to follow':t_('Preis folgt')):chf(amt);
     if(!p.unbekannt){var ut=chf(unit);w.page.drawText(ut,{x:EL?UR-F.r.widthOfTextAtSize(ut,RS):cx[3],y:w.y,size:RS,font:F.r,color:PC})}
     w.page.drawText(w.clean(at),{x:R-3-F.r.widthOfTextAtSize(w.clean(at),RS),y:w.y,size:RS,font:F.r,color:p.unbekannt?w.grey:PC});
@@ -241,27 +241,27 @@ function pdfCalcNeu(w,pos,t,o){
     w.page.drawLine({start:{x:L,y:w.y},end:{x:R,y:w.y},thickness:EL?0.3:0.4,color:w.rule});w.y-=11;if(lang&&TAIL.get(p))w.need(Math.min(TAIL.get(p),300))}
   function tot(l,v,b,it){w.need(18);var f=b?F.b:(it?F.i:F.r),vv=w.clean(v),ts=EL?RS:9.5;if(l)w.page.drawText(w.clean(l),{x:R-260,y:w.y,size:ts,font:f,color:w.ink});w.page.drawText(vv,{x:R-3-f.widthOfTextAtSize(vv,ts),y:w.y,size:ts,font:f,color:PC});w.y-=EL?15.5:15}
   function gapIf(need){if(w.y-12-need>=w.bottom)w.y-=12}
-  function labourRabatt(){if(t.rabArb>0.004){rabGez=true;tot((EN?'Discount on labour ':t_('Rabatt auf Arbeit '))+String(t.rabPct).replace('.',DZ())+' %','– '+chf(t.rabArb))}}
+  function labourRabatt(){if(t.rabArb>e4()){rabGez=true;tot((EN?'Discount on labour ':t_('Rabatt auf Arbeit '))+String(t.rabPct).replace('.',DZ())+' %','– '+chf(t.rabArb))}}
   var note=ohne?mwSatzDoc():(EN?'The total includes VAT of '+mwNoteTail(t,true)+'. Amount excluding VAT: CHF '+chf(t.nettoTotal)+'.':t_('Im Total enthaltene MWST ')+mwNoteTail(t)+'.'+t_(' Betrag ohne MWST: CHF ')+chf(t.nettoTotal)+'.');
   /* Die Kette von den Zeilen zum Total: jede Zahl dazwischen steht da */
   var KL=[];
   /* Zwischensumme: immer, wenn nach mehreren Zeilen noch etwas dazukommt oder weggeht (Rabatt, Aufschlag, MWST, Rundung) */
-  var kMehr=(K.nNet+K.nBru)>1,kFolgt=K.A>0.004||(!ohne&&K.V.some(function(x){return Math.abs(x.v)>0.004}))||Math.abs(t.rundung||0)>0.001;
-  if(K.R>0.004||(kMehr&&kFolgt))KL.push([EN?'Subtotal':t_('Zwischensumme'),chf(r2(K.S-K.rabArb))]);
-  if(K.R>0.004)KL.push([(EN?'Discount ':t_('Rabatt '))+rateTxt(o.rabatt||0,EN)+' %','– '+chf(K.R)]);
-  if(K.A>0.004){var sufA=ohne?'':(EN?' (excl. VAT)':t_(' (exkl. MWST)')),labA=(EN?'Material surcharge ':t_('Materialaufschlag '))+String(t.aufschlagPct).replace('.',DZ())+' %';labA=labA+sufA;KL.push([labA,chf(K.A)])}
+  var kMehr=(K.nNet+K.nBru)>1,kFolgt=K.A>e4()||(!ohne&&K.V.some(function(x){return Math.abs(x.v)>e4()}))||Math.abs(t.rundung||0)>e4()/4;
+  if(K.R>e4()||(kMehr&&kFolgt))KL.push([EN?'Subtotal':t_('Zwischensumme'),chf(r2(K.S-K.rabArb))]);
+  if(K.R>e4())KL.push([(EN?'Discount ':t_('Rabatt '))+rateTxt(o.rabatt||0,EN)+' %','– '+chf(K.R)]);
+  if(K.A>e4()){var sufA=ohne?'':(EN?' (excl. VAT)':t_(' (exkl. MWST)')),labA=(EN?'Material surcharge ':t_('Materialaufschlag '))+String(t.aufschlagPct).replace('.',DZ())+' %';labA=labA+sufA;KL.push([labA,chf(K.A)])}
   if(!ohne)K.V.forEach(function(x){var basis=r2(x.n+x.a);   /* die MWST-Zeile nennt, worauf sie gerechnet ist; jede Zahl im Block ist ein Schritt zum Total */
-    KL.push([(EN?'VAT ':t_('MWST '))+rateTxt(x.rate,EN)+' %'+(basis>0.004?(EN?' on CHF ':t_(' auf CHF '))+chf(basis):''),chf(x.v)])});
-  if(Math.abs(t.rundung||0)>0.001)KL.push([EN?'Rounding':t_('Rundung'),(t.rundung<0?'– ':'')+chf(Math.abs(t.rundung))]);
+    KL.push([(EN?'VAT ':t_('MWST '))+rateTxt(x.rate,EN)+' %'+(basis>e4()?(EN?' on CHF ':t_(' auf CHF '))+chf(basis):''),chf(x.v)])});
+  if(Math.abs(t.rundung||0)>e4()/4)KL.push([EN?'Rounding':t_('Rundung'),(t.rundung<0?'– ':'')+chf(Math.abs(t.rundung))]);
   /* 1.71: Summenblock bleibt mit der letzten Zeile zusammen – nie eine Total-Zeile allein oben auf einer Seite, nie ein Tabellenkopf ohne Zeilen */
   var TAIL=new Map(),RH=EL?15.5:15,SFn=w.SF||1;
   var nH=function(s){return s?pdfWrap(F.r,w.clean(String(s)),7.8*SFn,R-L).length*10.5:0};
   var offTxt=t.offen?(EN?t.offen+(t.offen===1?' item has':' items have')+' no price yet. The amount will follow and is not included in the total.':t.offen+(t.offen===1?t_(' Position hat'):t_(' Positionen haben'))+t_(' noch keinen Preis. Der Betrag folgt und ist im Total nicht enthalten.')):'';
   /* 1.72: nie zwei kleine graue Hinweise hintereinander – alles in einem Absatz; o.noNote: MWST-Hinweis steht erst beim Gesamttotal */
-  var noteAll=[o.noNote?'':note,(t.aufschlag>0.004&&t.aufNote)?t.aufNote:'',offTxt].map(function(s){return String(s||'').trim()}).filter(Boolean).join(' ');
+  var noteAll=[o.noNote?'':note,(t.aufschlag>e4()&&t.aufNote)?t.aufNote:'',offTxt].map(function(s){return String(s||'').trim()}).filter(Boolean).join(' ');
   var noteH=nH(noteAll);
-  var endT=12+Math.max(58,RH+2+noteH)+(+o.tailPlus||0),KH=(KL.length+(t.rabArb>0.004?1:0))*RH+(KL.length?6:0);
-  var dispL=posDisp(leis).map(function(x){return x.p}),grpT=2+RH+4+(t.rabArb>0.004?RH:0)+3;
+  var endT=12+Math.max(58,RH+2+noteH)+(+o.tailPlus||0),KH=(KL.length+(t.rabArb>e4()?1:0))*RH+(KL.length?6:0);
+  var dispL=posDisp(leis).map(function(x){return x.p}),grpT=2+RH+4+(t.rabArb>e4()?RH:0)+3;
   var addT=function(p,h){if(p)TAIL.set(p,(TAIL.get(p)||0)+h)};
   dispL.forEach(function(p,i){var g=zGrp(p);if(g&&(i===dispL.length-1||zGrp(dispL[i+1])!==g))addT(p,grpT)});
   var firstPart=(kvz?kvr:[]).concat(prod),lastP=firstPart[firstPart.length-1],lastL=dispL[dispL.length-1];
@@ -277,7 +277,7 @@ function pdfCalcNeu(w,pos,t,o){
   prod.forEach(row);
   if(leis.length){if(prod.length||kvz){w.y-=4;w.need(Math.min(leis.length*28,180)+60)}labourBlock()}
   w.onNewPage=prev;
-  if(t.rabArb>0.004&&!rabGez)labourRabatt();
+  if(t.rabArb>e4()&&!rabGez)labourRabatt();
   if(KL.length){w.y-=2;KL.forEach(function(z){tot(z[0],z[1])})}else gapIf(120);
   w.need(58);w.page.drawLine({start:{x:R-260,y:w.y+11},end:{x:R,y:w.y+11},thickness:EL?0.6:0.8,color:EL?w.steD:w.ink});
   tot(o.totalLabel||(EN?'Total':t_('Total')),'CHF '+chf(t.total),true);
@@ -294,13 +294,13 @@ docBytes=async function(d){var p=ZLN;ZLN=(d&&d.snap&&d.snap.zl===2)?1:0;try{retu
 var totHTMLV240=totHTML;
 totHTML=function(t,o){var k=null;try{k=ZLN&&t?t.k:null}catch(e){}if(!k)return totHTMLV240.apply(this,arguments);
   o=o||{};var ohne=firmaOhneMw()&&mwNull(t),h=o.pre||'';
-  if(k.rabArb>0.004)h+='<span>Rabatt auf Arbeit '+String(t.rabPct).replace('.',DZ())+' %</span><b>– '+chf(k.rabArb)+'</b>';
-  var kMehr=(k.nNet+k.nBru)>1,kFolgt=k.A>0.004||(!ohne&&k.V.some(function(x){return Math.abs(x.v)>0.004}))||Math.abs(t.rundung||0)>0.001;
-  if(k.R>0.004||(kMehr&&kFolgt))h+='<span>Zwischensumme</span><b>'+chf(r2(k.S-k.rabArb))+'</b>';
-  if(k.R>0.004)h+='<span>Rabatt</span><b>– '+chf(k.R)+'</b>';
-  if(k.A>0.004)h+='<span>Materialaufschlag '+String(t.aufschlagPct).replace('.',DZ())+' %</span><b>'+chf(k.A)+'</b>';
+  if(k.rabArb>e4())h+='<span>Rabatt auf Arbeit '+String(t.rabPct).replace('.',DZ())+' %</span><b>– '+chf(k.rabArb)+'</b>';
+  var kMehr=(k.nNet+k.nBru)>1,kFolgt=k.A>e4()||(!ohne&&k.V.some(function(x){return Math.abs(x.v)>e4()}))||Math.abs(t.rundung||0)>e4()/4;
+  if(k.R>e4()||(kMehr&&kFolgt))h+='<span>Zwischensumme</span><b>'+chf(r2(k.S-k.rabArb))+'</b>';
+  if(k.R>e4())h+='<span>Rabatt</span><b>– '+chf(k.R)+'</b>';
+  if(k.A>e4())h+='<span>Materialaufschlag '+String(t.aufschlagPct).replace('.',DZ())+' %</span><b>'+chf(k.A)+'</b>';
   if(!ohne)k.V.forEach(function(x){h+='<span>MWST '+rateTxt(x.rate)+' % auf Geräte und Material</span><b>'+chf(x.v)+'</b>'});
-  if(Math.abs(t.rundung||0)>0.001)h+='<span>Rundung</span><b>'+(t.rundung<0?'– ':'')+chf(Math.abs(t.rundung))+'</b>';
+  if(Math.abs(t.rundung||0)>e4()/4)h+='<span>Rundung</span><b>'+(t.rundung<0?'– ':'')+chf(Math.abs(t.rundung))+'</b>';
   h+='<span class="big">'+esc(o.label||'Total')+'</span><b class="big">CHF '+chf(t.total)+'</b>';
   if(!ohne)h+=mwHtmlT(t);
   if(t.offen)h+='<span style="color:var(--warn)">Positionen mit offenem Preis (nicht im Total)</span><b style="color:var(--warn)">'+t.offen+'</b>';
@@ -310,7 +310,7 @@ rowAmtHTML=function(p){try{if(ZLN&&p&&!p.unbekannt)return chf(zAnz(p).amt)}catch
 /* Preisfelder: Beträge mit zwei Stellen und dem Dezimalzeichen für Geld (in der Schweiz der Punkt), wie daneben der Betrag */
 function geldFeld(v){if(v==null||v==='')return '';var n=num(v);if(!isFinite(n))return '';
   try{var c=CUR();if(c!=='CHF'&&typeof curFD==='function'&&curFD(c)===0)return String(Math.round(n))}catch(e){}
-  var st='d';try{st=zahlStil()}catch(e){}return n.toFixed(2).replace('.',(st==='d'||st==='a')?'.':',')}
+  var st='d';try{st=zahlStil()}catch(e){}return gFest(n).replace('.',(st==='d'||st==='a')?'.':',')}
 
 /* ===== 2.40: Funde aus dem Alltagstest, Runde 2 ===== */
 /* Bestellung und Verkauf: «Wer bezahlt?» und «Kostenvoranschlag?» sind Fragen aus dem Reparatur-Ablauf. Hier ist es immer «Rechnung». */
@@ -326,7 +326,7 @@ touch=function(r,opts){var x=touchV240c.apply(this,arguments);
 var mahnBetragTextV240=mahnBetragText;
 mahnBetragText=function(a,re,t,en){try{if(a&&re&&a.rechnung===re){var g=reGeld(a);if(g.hat&&!g.bezahlt){
     if(g.split)return 'CHF '+chf(g.offen);
-    if(g.total-g.zahlbar>0.004)return (en?'the remaining balance of CHF ':t_('den Restbetrag von CHF '))+chf(g.zahlbar);
+    if(g.total-g.zahlbar>e4())return (en?'the remaining balance of CHF ':t_('den Restbetrag von CHF '))+chf(g.zahlbar);
     return 'CHF '+chf(g.total)}}}catch(e){}
   return mahnBetragTextV240.apply(this,arguments)};
 
@@ -343,7 +343,7 @@ function werIch(){try{return anzeigeName(Auth.user&&Auth.user.id,userName())||us
 if(typeof arbCardHTML==='function'){var arbCardHTMLV240=arbCardHTML;
   arbCardHTML=function(a){var h=arbCardHTMLV240.apply(this,arguments);
     try{var s=arbSumme(a),hv=0;arbeitZeilen(a).forEach(function(z){if(z.einheit==='h')hv+=(+z.menge||0)});var schritt=+settings().rundungArbeit||15,anker='<div class="actions" style="margin-top:8px"><button class="btn" data-act="asec" data-v="arbeit">';
-      if(s.t>0&&Math.abs(hv*60-s.t)>0.5&&h.indexOf(anker)>=0)h=h.replace(anker,'<p class="hint" style="margin:8px 0 0">'+uiSatz('Verrechnet werden @ h: jeder Servicegang auf @ Minuten aufgerundet.',String(r2(hv)).replace('.',DZ()),schritt)+'</p>'+anker)}catch(e){}
+      if(s.t>0&&Math.abs(hv*60-s.t)>0.5&&h.indexOf(anker)>=0)h=h.replace(anker,'<p class="hint" style="margin:8px 0 0">'+uiSatz('Verrechnet werden @ h: jeder Servicegang auf @ Minuten aufgerundet.',String(h2(hv)).replace('.',DZ()),schritt)+'</p>'+anker)}catch(e){}
     return h}}
 
 /* --- Total und MWST einer Rechnung, wie sie auf dem Papier stehen ---

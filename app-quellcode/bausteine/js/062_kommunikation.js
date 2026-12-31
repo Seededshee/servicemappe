@@ -273,7 +273,7 @@ mailTabHTML=function(){var pf=postfaecher();
   h+='<div class="cols2"><div>'+kmAufgabenHTML(20)+kmAusgangHTML()+'</div><div>';
   h+='<div class="card"><h2>Postfächer</h2>'+(pf.length?pf.map(function(p){return '<div class="mbox"><div><b'+(p.team?' class="notr"':'')+'>'+esc(p.n)+'</b><span class="notr">'+esc(p.a)+'</span></div><div class="actions">'+
       (p.url?'<a class="btn" href="'+esc(p.url)+'" target="_blank" rel="noopener">'+I.mail+'Postfach öffnen</a>':(p.k?'<button class="btn" data-act="mb-url" data-k="'+p.k+'">Webmail-Adresse festlegen</button>':''))+
-      '<button class="btn primary" data-act="mail-new" data-from="'+esc(p.a)+'">'+I.plus+'Neue E-Mail</button></div></div>'}).join(''):'<div class="note">Noch kein Postfach. Im Profil die Geschäfts-E-Mail eintragen'+(isAdmin()?' oder unter Admin › Kunden › E-Mail & Absender Team-Postfächer anlegen':'')+'. <button class="linkbtn inline" data-act="profil">Zum Profil</button></div>')+
+      '<button class="btn primary" data-act="mail-new" data-from="'+esc(p.a)+'">'+I.plus+'Neue E-Mail</button></div></div>'}).join(''):'<div class="note"><span>Noch kein Postfach. Im Profil die Geschäfts-E-Mail eintragen.</span>'+(isAdmin()?' <span>Team-Postfächer: Admin › Firma › E-Mail-Einstellungen.</span>':'')+' <button class="linkbtn inline" data-act="profil">Zum Profil</button></div>')+
     '<div class="kmsig notr">'+esc(kmSignatur().join('\n')||'–')+'</div><p class="hint" style="margin:6px 0 0">So endet deine E-Mail. Ändern: Einstellungen › Mein Profil'+(isAdmin()?' oder Admin › Benutzer':'')+'.</p></div>';
   var ks=kontakte();
   h+='<div class="card"><h2>Kontakte <span class="cnt">'+ks.length+'</span></h2><p class="hint" style="margin:0 0 8px">Geschäftskontakte, keine Endkunden.'+qh('Geschäftskontakte, die keine Endkunden sind. Kunden mit E-Mail-Adresse erscheinen bei der Suche ebenfalls.')+'</p>'+
@@ -334,7 +334,7 @@ if(typeof admTilesHTML==='function'){var admTilesHTMLKM=admTilesHTML;admTilesHTM
 /* Admin › Benutzer: Funktion, Direktnummer, Webmail und Signatur */
 if(typeof userDialog==='function'){var userDialogKM=userDialog;userDialog=function(u){var r=userDialogKM.apply(this,arguments);
   try{var err=document.getElementById('nuErr');if(err&&!document.getElementById('nuFunk')){var d=document.createElement('div');u=u||{};
-      d.innerHTML='<div class="grid" style="margin:6px 0 0"><label class="fld"><span class="lab">Funktion (optional)</span><input id="nuFunk" value="'+esc(u.funktion||'')+'" placeholder="z. B. Servicetechniker"></label>'+
+      d.innerHTML='<div class="grid" style="margin:6px 0 0"><label class="fld"><span class="lab">Funktion (optional)</span><input id="nuFunk" value="'+esc(u.funktion||'')+'" placeholder="z. B. Büroleitung"></label>'+
         '<label class="fld"><span class="lab">Direktnummer (optional)</span><input id="nuTel" type="tel" inputmode="tel" value="'+esc(u.telDirekt||'')+'"></label>'+
         '<label class="fld wide"><span class="lab">Webmail-Adresse (optional)</span><input id="nuWeb" type="url" inputmode="url" autocapitalize="off" value="'+esc(u.web1||'')+'" placeholder="https://…"></label>'+
         '<label class="fld wide"><span class="lab">Eigene Signatur (optional)</span><textarea id="nuSig" rows="4" placeholder="Leer: Name, Funktion, Firma, Telefon und E-Mail">'+esc(u.signatur||'')+'</textarea></label></div>';
@@ -349,7 +349,7 @@ if(typeof userSave==='function'){var userSaveKM=userSave;userSave=async function
 /* Eigenes Profil: Funktion, Direktnummer, Signatur */
 if(typeof profilHTML==='function'){var profilHTMLKM=profilHTML;profilHTML=function(adm){var h=profilHTMLKM.apply(this,arguments),r=meRec()||{};
   var x='<div class="grid" style="margin:8px 0 0">'+(adm?'<label class="fld"><span class="lab">Name in der Signatur</span><input data-kmprof="anzeige" value="'+esc(r.anzeige||'')+'" placeholder="'+esc(kmSt().unterzeichner||'')+'"></label>':'')+
-    '<label class="fld"><span class="lab">Funktion</span><input data-kmprof="funktion" value="'+esc(r.funktion||'')+'" placeholder="z. B. Servicetechniker"></label>'+
+    '<label class="fld"><span class="lab">Funktion</span><input data-kmprof="funktion" value="'+esc(r.funktion||'')+'" placeholder="z. B. Büroleitung"></label>'+
     '<label class="fld"><span class="lab">Direktnummer</span><input data-kmprof="telDirekt" type="tel" inputmode="tel" value="'+esc(r.telDirekt||'')+'"></label>'+
     '<label class="fld wide"><span class="lab">Eigene Signatur (optional)</span><textarea data-kmprof="signatur" rows="4" placeholder="Leer: Name, Funktion, Firma, Telefon und E-Mail">'+esc(r.signatur||'')+'</textarea></label></div>';
   var p=h.indexOf('<p class="hint">');return p>0?h.slice(0,p)+x+h.slice(p):h+x}}

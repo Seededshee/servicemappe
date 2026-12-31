@@ -50,7 +50,7 @@ function nfbOrte(l){var c=aubConf(),L=[],T=function(s){return l?hlfT(s,l):uiWort
 /* Sieht der Text nach einem Code aus? 16 Ziffern oder 20 Zeichen in Vierergruppen */
 function nfbCode(t){return /\b\d{4}([ -]?\d{4}){3}\b/.test(t)||/\b[A-Z0-9]{4}([ -][A-Z0-9]{4}){3,4}\b/.test(t)||/\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{20}\b/.test(t)}
 NFB_TEILE[2][1][0]='Mit der Datei Backup….json (von einem anderen Gerät, aus deiner E-Mail oder vom eigenen Webspace) und deinem Wiederherstellungscode (20 Zeichen) kommt alles zurück: Startseite › «Aus Backup wiederherstellen».';
-NFB_TEILE[2][1][2]='Darum das automatische Backup einschalten: Admin › Backup, Export & Archiv. Den Code getrennt vom Backup aufbewahren.';
+NFB_TEILE[2][1][2]='Darum das automatische Backup einschalten: Admin › Daten & Archiv. Den Code getrennt vom Backup aufbewahren.';
 var nfbHTMLV233=nfbHTML;
 nfbHTML=function(){var h=nfbHTMLV233.apply(this,arguments),i=h.indexOf('<p class="nfbnotiz">');if(i<0)return h;var t=nfbOrt(),A=nfbOrte(),adm=isAdmin();
   return h.slice(0,i)+'<div class="nfbort"><h3>Wo liegen Backup und Code?</h3>'+(A.length?'<p class="hint" style="margin:0 0 4px">Automatisches Backup:</p><ul>'+A.map(function(x){return '<li class="notr">'+esc(x)+'</li>'}).join('')+'</ul>':'')+

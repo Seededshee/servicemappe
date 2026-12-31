@@ -50,7 +50,7 @@ function vertraegeHTML(){var heute=todayISO(),ord={ueberfaellig:0,erinnern:1,ohn
   var optK=kunden.map(function(k){return '<option value="'+esc(k.id)+'">'+esc(kName(k))+'</option>'}).join('');
   var neu='<div class="card"><h2>Neuer Wartungsvertrag</h2><div class="grid">'+
     '<label class="fld"><span class="lab">Kunde</span><select id="vfKunde">'+(optK||'<option value="">Noch kein Kunde</option>')+'</select></label>'+
-    '<label class="fld"><span class="lab">Bezeichnung</span><input id="vfBez" type="text" placeholder="z. B. Jahreswartung Anlage"></label>'+
+    '<label class="fld"><span class="lab">Bezeichnung</span><input id="vfBez" type="text" placeholder="z. B. Jahreswartung"></label>'+
     '<label class="fld"><span class="lab">Gerät oder Anlage (optional)</span><input id="vfGeraet" type="text"></label>'+
     '<label class="fld"><span class="lab">Intervall</span><select id="vfIntervall"><option value="3">alle 3 Monate</option><option value="6">alle 6 Monate</option><option value="12" selected>jährlich</option><option value="24">alle 2 Jahre</option></select></label>'+
     '<label class="fld"><span class="lab">Nächste Wartung</span><input id="vfNaechste" type="date" value="'+vertragPlus(heute,12)+'"></label>'+
@@ -162,7 +162,7 @@ function adminHTML(){
     '<div><span>Bezahlt im '+mn+'</span><b>CHF '+chf(kz.bezM)+'</b></div><div><span>Bezahlt '+new Date().getFullYear()+'</span><b>CHF '+chf(kz.bezJ)+'</b></div>'+
     '<div><span>Verrechnet '+new Date().getFullYear()+'</span><b>CHF '+chf(kz.versJ)+'</b></div><div><span>Offene Forderungen ('+kz.offenN+')</span><b>CHF '+chf(kz.offen)+'</b></div>'+
     '<div class="'+(kz.ueberN?'red':'')+'"><span>Davon überfällig ('+kz.ueberN+')</span><b>CHF '+chf(kz.ueber)+'</b></div><div><span>Offene Aufträge</span><b>'+kz.auf+'</b></div>'+
-    '<div><span>Erste Übersichten offen</span><b>'+kz.eu+'</b></div><div><span>Archiviert</span><b>'+kz.arch+'</b></div></div>'+
+    (braucht('eu')||kz.eu?'<div><span>Erste Übersichten offen</span><b>'+kz.eu+'</b></div>':'')+'<div><span>Archiviert</span><b>'+kz.arch+'</b></div></div>'+
     '<p class="hint" style="margin:10px 0 0">Beträge inkl. MWST. Bezahlt: nach Zahlungsdatum. Verrechnet: nach erstem Versand.</p></div>';
   /* Benutzer */
   var cUms=h.slice(sU);
@@ -196,7 +196,7 @@ function adminHTML(){
   var sD=h.length;
   h+='<div class="card"><h2>Daten</h2><div class="menu">'+
     '<button data-act="export-total">'+I.json+'<div>Totalexport (ZIP)<span>Totalexport_….zip · Alle Kunden, Formulare und Rechnungen als Ordner, Daten als Excel, plus Restposten. Unverschlüsselt.</span></div></button>'+
-    '<button data-act="export-ordner">'+I.json+'<div>Ordner-Backup (komplett)<span>Ordner-Backup_… · Backup, Kunden und Bilanz in einer Ordnerstruktur, damit nach einem Totalverlust weitergearbeitet werden kann</span></div></button>'+
+    '<button data-act="export-ordner">'+I.json+'<div>Ordner-Backup (komplett)<span>Alles in Ordnern, damit man nach einem Totalverlust weiterarbeiten kann</span></div></button>'+
     (ordFsa()?'<button data-act="ord-check">'+I.json+'<div>Backup-Ordner prüfen<span>Prüfsummen aller Dateien nachrechnen</span></div></button>':'')+
     '<button data-act="export-json">'+I.json+'<div>Backup erstellen<span>Backup_….json · '+(typeof nfBereit==='function'&&nfBereit()?'alles in einer Datei, genügt zum Wiederherstellen':nfcBereit()?'alles in einer Datei, öffnet mit deinem Wiederherstellungscode':'alle Daten, verschlüsselt')+'</span></div></button>'+
     '<button data-act="import">'+I.upload+'<div>Backup einpflegen<span>Backup_….json übernehmen</span></div></button>'+
@@ -258,7 +258,6 @@ function adminSettingsHTML(){var s=settings();
     inp('firma','Firma')+inp('firmaZeile','Zeile unter dem Firmennamen (optional)')+inp('kStrasse','Strasse')+inp('kHausnr','Nummer')+inp('kPlz','PLZ')+inp('kOrt','Ort')+inp('telefon','Telefon')+
     inp('antwortMail','Geschäfts-E-Mail (wenn im Profil keine steht)','email','','Wird nur gespeichert, wenn die Adresse gültig ist.')+inp('web','Webseite (optional)')+inp('adresse2','Zweite Adresse (Fusszeile, optional)')+'</div>'+
     '<label class="fld wide" style="margin-top:12px"><span class="lab">'+ibanLab()+'</span><input data-set="iban" id="setIban" value="'+esc(s.iban)+'"'+(landCH()?' autocapitalize="characters"':'')+' spellcheck="false"></label><p class="hint" id="ibanHint">'+ibanHint(s.iban)+'</p>'+
-    nrStartSettingHTML()+
     '</div></details>'}
 
 async function admUserListRender(){var el=$('#admUserList');if(!el)return;var metas=await metaUsers(),mm={};metas.forEach(function(m){mm[m.id]=m});

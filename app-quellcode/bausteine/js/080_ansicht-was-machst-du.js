@@ -45,7 +45,7 @@ function ansKacheln(){var A=ansicht();if(!A.gesetzt||!A.arbeit.length)return;var
     if(weg.length&&weg.length<T.length)weg.forEach(function(t){t.hidden=true})});
   var ar=A.arbeit,lad=d.querySelector('.nfwege [data-act="nf-laden"]');
   if(lad&&!ar.some(function(x){return x==='laden'||x==='bestellung'||x==='werkstatt'})){lad.setAttribute('data-act','nf-kind');lad.setAttribute('data-k','telefon');
-    lad.innerHTML=(I.phone||'')+'<b>Kundenanfrage</b><span>Telefonanfrage, Rückruf, Support oder Reklamation.</span>'}
+    lad.innerHTML=(I.phone||'')+'<b>Kundenanfrage</b><span>'+(braucht('pend')?'Telefonanfrage, Rückruf, Support oder Reklamation.':'Anruf oder Anliegen festhalten.')+'</span>'}
   var sg=d.querySelector('.nfwege [data-act="nf-sg"]');if(sg&&!ar.some(function(x){return x==='service'||x==='werkstatt'||x==='montage'}))sg.hidden=true}
 [['newDialog'],['ladenDialog'],['sgWahlDialog']].forEach(function(n){try{var f=window[n[0]];if(typeof f!=='function')return;
   window[n[0]]=function(){var r=f.apply(this,arguments);try{ansKacheln()}catch(e){console.warn(e)}return r}}catch(e){}});

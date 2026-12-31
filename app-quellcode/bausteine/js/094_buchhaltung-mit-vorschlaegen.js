@@ -12,30 +12,30 @@
 var BU_ROLLEN=[['bank','Bank','1020'],['kasse','Kasse (Bargeld)','1000'],['karte','Karte und TWINT','1045'],['deb','Offene Kundenrechnungen (Debitoren)','1100'],['kred','Offene Lieferantenrechnungen (Kreditoren)','2000'],
   ['anz','Erhaltene Anzahlungen','2030'],['dl','Erlös Dienstleistungen','3400'],['ware','Erlös Geräte und Material','3200'],['ust','Umsatzsteuer','2200'],['sp','Spesen der Mitarbeitenden','5820'],['spg','Spesen, noch nicht ausbezahlt','2210'],['priv','Privat bezahlt','2260'],['skonto','Skonto von Lieferanten','4900']];
 var BU={an:{},weg:false,C:null,msg:null,teile:new Map()};
-function buSet(){var r=bilRec('bil-vorschlag');return (r&&r.bu)||{}}
-function buSetze(fn){var r=bilRec('bil-vorschlag'),now=Date.now();
-  if(!r){r={id:'bil-vorschlag',kind:'konto',createdAt:now,updatedAt:now,dataChangedAt:now,bu:{ab:buAbVorgabe()}};if(Auth.user){r.createdBy=Auth.user.id;r.createdByName=Auth.user.name;r.createdByKz=meKz()}}
-  r.bu=r.bu||{};fn(r.bu);bilSave(r);return r.bu}
+function buSet(){return buSetVon()}
+function buSetze(fn){var id=buSetId(),r=bilRec(id),now=Date.now();
+  if(!r){r={id:id,kind:'konto',createdAt:now,updatedAt:now,dataChangedAt:now,bu:Object.assign({},buSetVon(),{ab:buAbVorgabe()})};if(Auth.user){r.createdBy=Auth.user.id;r.createdByName=Auth.user.name;r.createdByKz=meKz()}}
+  r.bu=buSetFein(r.bu||{});if(gT()===1000)r.bu.f=1000;fn(r.bu);bilSave(r);return r.bu}
 function buKonten(K){var s=buSet().k||{},o={};BU_ROLLEN.forEach(function(r){var k=s[r[0]];o[r[0]]=k&&K[k]&&!K[k].inaktiv?k:r[2]});return o}
 /* MWST trennen? «brutto» für Firmen mit Saldosteuersatz oder ohne MWST-Pflicht */
 function buBrutto(){return buSet().mw==='brutto'}
 function buTagPlus(iso,n){var d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return isoOf(d.getTime())}
 /* Beginn der Vorschläge: erstes offenes Geschäftsjahr. Wer Erlöse oder Debitoren schon von Hand gebucht hat: ab dem Tag danach */
-function buAbVorgabe(){var jetzt=bilGjOf(todayISO()),gj=bilStartGj()||jetzt;while(gj<jetzt&&!bilGjOffen(gj))gj++;
+function buAbVorgabe(){var jetzt=bilGjOf(todayISO()),bb=buGetrennt()?buBuch(buCur()):null,gj=bilStartGj()||(bb&&bb.von?bilGjOf(bb.von):jetzt);while(gj<jetzt&&!bilGjOffen(gj))gj++;
   var ab=bilVon(gj),sm=bilStornoMap(),letzte='';
-  bilRecs('buchung').forEach(function(r){if(r.quelle||r.storno||sm[r.id]||r.datum<ab)return;if((r.z||[]).some(function(l){return l.k==='1100'||/^3[0-7]/.test(l.k)})&&r.datum>letzte)letzte=r.datum});
+  bilRecs('buchung').forEach(function(r){if(r.quelle||r.storno||r.ueb||sm[r.id]||r.datum<ab)return;if((r.z||[]).some(function(l){return l.k==='1100'||/^3[0-7]/.test(l.k)})&&r.datum>letzte)letzte=r.datum});
   if(letzte)ab=letzte<todayISO()?buTagPlus(letzte,1):todayISO();return ab}
 function buAb(){return buSet().ab||buAbVorgabe()}
 /* Zusatzfelder einer Buchung: Quelle, Lieferantenrechnung, Zahlung dazu, Beleg */
-function buFelder(o,d){['quelle','kred','kz','bb','bbi'].forEach(function(f){if(d[f])o[f]=d[f]});return o}
+function buFelder(o,d){['quelle','kred','kz','bb','bbi','ueb'].forEach(function(f){if(d[f])o[f]=d[f]});return o}
 function buAktiv(){var sm=bilStornoMap();return bilRecs('buchung').filter(function(r){return !r.storno&&!sm[r.id]})}
 /* Erste Buchung einer Reihe von Korrekturen: Zahlungen an Lieferanten beziehen sich auf sie */
 function buStamm(r){var n=0;while(r&&r.korrektur&&r.korrektur.von&&n++<60){var v=bilRec(r.korrektur.von);if(!v)break;r=v}return r?r.id:''}
 function buKunde(a){var k=a.kundeId?rec(a.kundeId):null;return k?kShort(k):''}
 /* Zeile in Rappen; negative Beträge wechseln die Seite */
 function buZ(z,k,c,seite){if(!c)return;if(c<0){c=-c;seite=seite==='s'?'h':'s'}
-  var x=z.filter(function(l){return l.k===k&&!!l.s===(seite==='s')})[0];if(x){x[seite]=(bc(x[seite])+c)/100;return}
-  z.push(seite==='s'?{k:k,s:c/100,h:0}:{k:k,s:0,h:c/100})}
+  var x=z.filter(function(l){return l.k===k&&!!l.s===(seite==='s')})[0];if(x){x[seite]=(bc(x[seite])+c)/gT();return}
+  z.push(seite==='s'?{k:k,s:c/gT(),h:0}:{k:k,s:0,h:c/gT()})}
 function buSumme(z){return z.reduce(function(s,l){return s+bc(l.s)},0)}
 function buBetrag(p){return buSumme(p.z)||(p.bank?p.bank.c:0)}
 
@@ -50,7 +50,7 @@ function buTeile(a,re){
     var N=T-V,nd=d?bc(d.nettoTotal):0,np=p?bc(p.nettoTotal):0,ware=nd>0&&np>0?Math.round(N*np/(nd+np)):(np>0||(!d&&p)?N:0);
     o={T:T,V:V,dl:N-ware,ware:ware,saetze:S,teil:split?{d:bc(d.total),p:bc(p.total)}:null}}
   if(re===a.rechnung)BU.teile.set(a.id,{sig:sig,re:re,t:o});return o}
-function buMw(T){var ks=Object.keys(T.saetze);return ks.length===1?{satz:+ks[0],betrag:T.V/100,art:'ust'}:null}
+function buMw(T){var ks=Object.keys(T.saetze);return ks.length===1?{satz:+ks[0],betrag:T.V/gT(),art:'ust'}:null}
 function buErloes(z,T,C){buZ(z,C.k.dl,T.dl,'h');buZ(z,C.k.ware,T.ware,'h');buZ(z,C.k.ust,T.V,'h')}
 /* Womit wurde bezahlt? Aus der Herkunft der Zahlung (Bankdatei, Kassenexport, Kartendienst) */
 function buGeldKonto(q){q=String(q||'');return /kasse|dsfinv|\bbar\b/i.test(q)?'kasse':(/twint|karte|card|stripe|paypal|sumup|payrexx|klarna/i.test(q)?'karte':'bank')}
@@ -101,11 +101,12 @@ function buKontext(){var K=bilKMap(),B={},akt=buAktiv();akt.forEach(function(r){
 function buVorschlaege(){
   var C=buKontext(),D={},E=[],P=[],weg=C.set.weg||{};
   function dazu(e){if(D[e.k])return;D[e.k]=e;E.push(e)}
-  recs('auftrag').forEach(function(a){try{buAuftrag(a,C,dazu)}catch(x){console.warn('Vorschlag',a.nr,x)}});
+  recs('auftrag').forEach(function(a){try{buMitAuftrag(a,function(){buAuftrag(a,C,dazu)})}catch(x){console.warn('Vorschlag',a.nr,x)}});
   recs('spese').forEach(function(s){var c=bc(s.betrag);if(s.probe||c<=0||!s.datum)return;var L=[],k=BU_SPKONTO[s.kategorie];buZ(L,k&&C.K[k]&&!C.K[k].inaktiv?k:C.k.sp,c,'s');buZ(L,C.k.spg,c,'h');
     dazu({k:'sp:'+s.id,art:'sp',d:s.datum,t:uiWort('Spesen')+' '+(s.userName||'')+' · '+uiWort(spKatLabel(s.kategorie))+(s.text?' · '+s.text:''),b:s.auftragNr||'',z:L,s:c+'||'+s.datum})});
   if(!C.ver)recs('altop').forEach(function(r){(r.zahlungen||[]).forEach(function(z){var c=bc(z.betrag);if(!c||!z.dt)return;var L=[];buZ(L,C.k[buGeldKonto(z.quelle)],c,'s');buZ(L,C.k.deb,c,'h');
     dazu({k:'ao:'+r.id+':'+z.id,art:'zahl',d:z.dt,t:uiWort('Zahlung')+' '+(r.nr||'')+(r.kunde?' · '+r.kunde:''),b:r.nr||'',z:L,s:c+'||'+z.dt})})});
+  try{buKursVorschlag(C,dazu)}catch(x){console.warn(x)}
   var offenGj={};function offen(d){var g=bilGjOf(d);if(offenGj[g]===undefined)offenGj[g]=bilGjOffen(g);return offenGj[g]}
   /* von Hand gebucht? Gleicher Betrag und Rechnungsnummer im Text, oder gleicher Betrag, nahes Datum und ein gemeinsames Konto */
   var hand={};C.akt.forEach(function(r){if(r.quelle||r.kred)return;var c=buSumme(r.z||[]);(hand[c]=hand[c]||[]).push(r)});
@@ -114,7 +115,7 @@ function buVorschlaege(){
       return Math.abs(Date.parse(r.datum+'T12:00:00')-t0)<=5*864e5&&(r.z||[]).some(function(l){return p.z.some(function(m){return m.k===l.k&&!!bc(m.s)===!!bc(l.s)})})})[0];return x?x.nr:''}
   E.forEach(function(e){var b=C.B[e.k];
     if(!b){if(e.d<C.ab||!offen(e.d))return;e.typ='neu';e.dop=doppelt(e);P.push(e);return}
-    if(b.quelle.s!==e.s||e.muss){e.typ='aend';e.bid=b.id;e.bnr=b.nr;e.wegk=e.k+'|'+e.s;if(offen(e.d)&&offen(bilStornoDatum(b)))P.push(e)}});
+    if(!buSigGleich(b.quelle.s,e.s)||e.muss){e.typ='aend';e.bid=b.id;e.bnr=b.nr;e.wegk=e.k+'|'+e.s;if(offen(e.d)&&offen(bilStornoDatum(b)))P.push(e)}});
   /* gebucht, aber die Quelle gibt es so nicht mehr */
   Object.keys(C.B).forEach(function(k){if(D[k])return;var b=C.B[k],art=k.slice(0,3),d=todayISO(),g='';
     if(art==='rg:'||art==='za:'||art==='tr:'){var a=rec(k.split(':')[1]);if(!a)return;g='Die Zahlung oder Rechnung wurde zurückgesetzt.';
@@ -124,11 +125,11 @@ function buVorschlaege(){
   buBankVorschlaege(C,offen,doppelt).forEach(function(p){P.push(p)});
   P.forEach(function(p){p.weg=!!weg[p.wegk||p.k];p.c=buBetrag(p)});
   P.sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:(x.art==='rg'?0:1)-(y.art==='rg'?0:1)});
-  BU.C=C;BU.P=P;return P}
+  BU.C=C;BU.P=P;BU.Pw=buKey();return P}
 function buBankVorschlaege(){return []}   /* Bankauszug: siehe weiter unten */
 function buAn(p){if(p.weg)return false;var x=BU.an[p.wegk||p.k];return x===undefined?!p.dop&&!p.fehlt:!!x&&!p.fehlt}
 /* Pro Anzeige der Bilanz genügt eine Berechnung */
-function buListe(){return BU.P||buVorschlaege()}
+function buListe(){return BU.P&&BU.Pw===buKey()?BU.P:buVorschlaege()}
 function buZahlOffen(){if(!BILK.k1)return 0;try{return buListe().filter(function(p){return !p.weg}).length}catch(e){console.warn(e);return 0}}
 function buAnzahlHTML(){var n=buZahlOffen();return n?' <span class="buanz">'+(n>99?'99+':n)+'</span>':''}
 var bilanzHTMLV227=bilanzHTML;bilanzHTML=function(){BU.P=null;return bilanzHTMLV227.apply(this,arguments)};
@@ -145,8 +146,8 @@ function buBuchen(){if(bilGesperrt())return;var L=buVorschlaege().filter(buAn),f
   BU.an={};if(n)audit('Bilanz: Vorschläge gebucht ('+n+': '+erste+(n>1?'–'+letzte:'')+')');stay();toast(n===1?'1 Buchung erfasst':n+' Buchungen erfasst');if(fehl)console.warn('Vorschläge ohne Buchung',fehl)}
 function buFinde(k){return (BU.P||[]).filter(function(p){return (p.wegk||p.k)===k})[0]}
 function buAnpassen(k){var p=buFinde(k);if(!p||p.typ!=='neu')return;var S=p.z.filter(function(l){return bc(l.s)}),H=p.z.filter(function(l){return bc(l.h)}),q={k:p.k,s:p.s||''};if(p.anz)q.anz=p.anz;
-  var d={modus:'sammel',datum:p.d,text:p.t,beleg:p.b,quelle:q,kz:p.kz||'',lern:p.lern||'',lines:p.z.map(function(l){return {k:l.k,s:bc(l.s)?String(bc(l.s)/100):'',h:bc(l.h)?String(bc(l.h)/100):''}})};
-  if(p.fehlt||(S.length===1&&H.length===1)){d.modus='einfach';d.s=S[0]?S[0].k:'';d.h=H[0]?H[0].k:'';d.bet=String(p.c/100);d.lines=null}
+  var d={modus:'sammel',datum:p.d,text:p.t,beleg:p.b,quelle:q,kz:p.kz||'',lern:p.lern||'',lines:p.z.map(function(l){return {k:l.k,s:bc(l.s)?String(bc(l.s)/gT()):'',h:bc(l.h)?String(bc(l.h)/gT()):''}})};
+  if(p.fehlt||(S.length===1&&H.length===1)){d.modus='einfach';d.s=S[0]?S[0].k:'';d.h=H[0]?H[0].k:'';d.bet=String(p.c/gT());d.lines=null}
   bilBuchDialog(d)}
 function buWeg(k,ja){buSetze(function(s){s.weg=s.weg||{};if(ja)s.weg[k]=Date.now();else delete s.weg[k]});stay()}
 
@@ -160,7 +161,7 @@ function buZeileHTML(p){var C=BU.C,k=p.wegk||p.k,S=p.z.filter(function(l){return
   return h}
 function buKontoWahl(){return ''}
 function buSeiteHTML(gj){if(BU.wart&&BU.wart.length&&typeof buDateien==='function'){var wa=BU.wart;BU.wart=null;setTimeout(function(){buDateien(wa)},60)}var P=buListe(),L=P.filter(function(p){return !p.weg}),W=P.filter(function(p){return p.weg}),an=L.filter(buAn),sum=an.reduce(function(s,p){return s+p.c},0),C=BU.C,M=BU.msg;
-  var h=buBelegKopfHTML();
+  var h=buAndereHTML()+buBelegKopfHTML();
   if(M)h+='<div class="note'+(M.warn?' warn':'')+'" style="margin:14px 0">'+M.html+'</div>';
   h+='<div class="bu-titel"><h3 class="sub3">Vorschläge zum Buchen'+(L.length?' <span class="cnt">'+L.length+'</span>':'')+'</h3>'+(L.length>1?'<button type="button" class="linkbtn" data-act="bu-alle" data-v="'+(an.length?'0':'1')+'">'+(an.length?'Keine auswählen':'Alle auswählen')+'</button>':'')+'</div>'+
     '<p class="hint" style="margin:0 0 10px">Aus Rechnungen, Zahlungen und Spesen ab '+esc(fmtDate(C.ab))+'.'+qh('Die Vorschläge entstehen von selbst. Gebucht wird erst, wenn du sie übernimmst. Ändert sich eine Rechnung oder Zahlung später, schlägt die App die Korrektur vor. Beginn, Konten und MWST lassen sich unter «Einstellungen» ändern.')+' <button type="button" class="linkbtn inline" data-act="bu-set">Einstellungen</button></p>';

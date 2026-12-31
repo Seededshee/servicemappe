@@ -102,7 +102,7 @@ function arbSummeChf(a){var v=0,n=0,ohne=0;arbeitZeilen(a).forEach(function(x){v
 /* Vorschau der Positionen vor der Rechnung: vorgängige Arbeit gelb zuerst, dann die übrigen Positionen */
 function rechVorschauHTML(a){
   var z=quellZeilen(a);if(!z.length)return '';
-  var row=function(p){return '<tr><td>'+esc(posZeig(p))+(p.det?'<small class="pdet">'+esc(p.det)+'</small>':'')+'</td><td class="num">'+esc(String(r2(+p.menge||0)).replace('.',DZ()))+' '+esc(uiWort(p.einheit||''))+'</td><td class="num">'+(p.unbekannt?'<span style="color:var(--warn)">Preis folgt</span>':chf(+p.preis||0))+'</td><td class="amt">'+rowAmtHTML(p)+'</td></tr>'};
+  var row=function(p){return '<tr><td>'+esc(posZeig(p))+(p.det?'<small class="pdet">'+esc(p.det)+'</small>':'')+'</td><td class="num">'+esc(String(h2(+p.menge||0)).replace('.',DZ()))+' '+esc(uiWort(p.einheit||''))+'</td><td class="num">'+(p.unbekannt?'<span style="color:var(--warn)">Preis folgt</span>':chf(+p.preis||0))+'</td><td class="amt">'+rowAmtHTML(p)+'</td></tr>'};
   var body='';posDisp(z).forEach(function(d){body+=posHeadHTML(d.arr,d.k,4)+row(d.p)+posSubHTML(d.arr,d.k,4)});
   return '<div class="card"><h2>Positionen der Rechnung</h2><p class="hint" style="margin:0 0 8px">So erscheinen die Positionen in der Schlussrechnung. Angelegt wird die Rechnung unten.</p><div class="tablewrap"><table class="mini pos p4"><thead><tr><th>Beschreibung</th><th>Menge</th><th>Preis CHF</th><th style="text-align:right">Betrag</th></tr></thead><tbody>'+body+'</tbody></table></div></div>';
 }
@@ -134,8 +134,8 @@ function arbeitFormHTML(a){
       '<div class="n"><small>Zusätzliche Arbeiten</small><b>'+fmtHM(s.n)+' h</b><em>CHF '+chf(sc.n)+'</em></div>'+
       '<div class="all"><small>Gesamt</small><b>'+fmtHM(s.t)+' h</b><em>CHF '+chf(sc.t)+'</em></div></div>'+
     (sc.ohne?'<p class="hint warn" style="margin:-8px 0 14px">Positionen ohne Preis: '+sc.ohne+'. Sie zählen noch nicht in die Summe.</p>':'')+
-    sect('vorgaengig','Hauptarbeitsaufgaben','Arbeitszeit aus Servicegang, Werkstatt und Installation. Steht auf der Rechnung zuerst.')+
-    sect('nachtraeglich','Zusätzliche Arbeiten','Von Hand erfasst, z. B. Vorbereitung, Abklärung oder Rückruf. Steht auf der Rechnung danach.')+
+    sect('vorgaengig','Hauptarbeitsaufgaben','Arbeitszeit aus den Servicegängen. Steht auf der Rechnung zuerst.')+
+    sect('nachtraeglich','Zusätzliche Arbeiten','Von Hand erfasst, z. B. Vorbereitung oder Abklärung. Steht auf der Rechnung danach.')+
     '</div>';
 }
 /* Weitere Arbeit von Hand: vorgängig oder nachträglich, Datum, Zeit von–bis oder Dauer */
@@ -181,7 +181,7 @@ function zeIstMin(){} /* (entfernt, nur Platzhalter für alte Aufrufe) */
 
 
 /* Kosten eines Servicegangs (intern) */
-function chf(n){n=+n||0;var r=Math.round(parseFloat((Math.abs(n)*100).toPrecision(12)))/100;return (n<0&&r>0?-r:r).toLocaleString('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function chf(n){n=+n||0;var k=gS(),g=k===3?1000:100,r=Math.round(parseFloat((Math.abs(n)*g).toPrecision(k===3?14:12)))/g;return (n<0&&r>0?-r:r).toLocaleString('de-CH',{minimumFractionDigits:k,maximumFractionDigits:k})}
 function kostenZeilen(e){
   var st=settings(),z=e.zeit||{},out=[],lab=egBez(e);
   if(e.type!=='WR'&&!(e.f&&e.f.ort_werkstatt===true)&&(z.anf?(!z.anf.keine&&(+z.anf.chf>0||z.anfahrtMin>0)):(z.anfahrtMin!=null&&z.anfahrtMin>0))){var h=rundeH(z.anfahrtMin||0,st.rundungAnfahrt);var _pa=z.anf?((+z.anf.chf>0||!(z.anfahrtMin>0))?{ort:z.anf.ort,chf:+z.anf.chf||0,_t:anfText(z.anf)}:null):anfPauschAlt(kundeOf(auftragOf(e)));out.push(_pa?{key:'e:'+e.id+':anfahrt',text:'Anfahrt '+lab+' · '+(_pa._t||'Pauschale '+_pa.ort),menge:1,einheit:'Pauschal',preis:_pa.chf,unbekannt:false,mw:'leist'}:{key:'e:'+e.id+':anfahrt',text:'Anfahrt '+lab+' ('+fmtHM(z.anfahrtMin)+' h)',menge:h,einheit:'h',preis:st.anfahrtProH,unbekannt:false,mw:'leist'})}

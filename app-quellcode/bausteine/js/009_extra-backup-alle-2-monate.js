@@ -45,7 +45,7 @@ function exbDoneDialog(){var x=EXB.last;if(!x)return;
     '<p>Bitte <b>jetzt an einen anderen Ort kopieren</b> (USB-Stick, Netzlaufwerk). Nur dann übersteht sie auch den Ausfall dieses Geräts. Zurückgespielt wird sie wie ein normales Backup mit «Backup einpflegen».</p>'+
     '<p class="hint">Das nächste Extra-Backup erstellt dieses Gerät ab '+esc(fmtDate(isoOf(exbNextAt())))+' selbst. Es ist unabhängig vom Wochen-Backup.</p>'+
     '<div class="foot"><button class="btn" data-act="exb-again">Nochmals speichern</button><button class="btn primary" data-act="dlg-close">OK</button></div>',{center:true})}
-async function exbAgain(){var x=EXB.last;if(!x){toast('Das Extra-Backup ist nicht mehr im Speicher. Bitte unter Einstellungen ein neues erstellen.');return}
+async function exbAgain(){var x=EXB.last;if(!x){toast('Das Extra-Backup ist nicht mehr im Speicher. Jetzt ein Extra-Backup erstellen: Admin › Daten & Archiv.');return}
   var p=x.payload;if(!p){await bilFlush();p=await kombiPayload(allLive())}
   if(await saveFile(x.name,p,'application/json'))toast('Gespeichert: '+x.name)}
 /* Prüfung beim Öffnen (first) und danach alle 5 Minuten */
@@ -313,7 +313,7 @@ var QRS=(function(){
     if(r.bad)Alarm.render();
   }
   function fail(msg){openDialog('<div id="qrsDlg"><h2>Abgleich</h2><p>'+esc(msg)+'</p><div class="foot"><button class="btn" id="qrsOk">Zurück</button></div></div>');$q('qrsOk').onclick=open}
-  function errText(e){var m=e&&e.message;return m==='neu'?'Diese Datei stammt aus einer neueren Version der App und lässt sich mit dieser Version noch nicht lesen. Bitte zuerst die neue Version installieren (Admin → Abgleich & Geräte → Neue Version installieren). Danach die Datei nochmals laden. Es geht nichts verloren.':m==='key'?'Die Daten stammen nicht aus demselben Team oder sind beschädigt. Ein neues Gerät kommt mit der Einladung zum Team: auf dem Admin-Gerät Admin › Abgleich & Geräte › «QR-Code zeigen», hier «QR-Code vom Admin-Gerät» wählen und einmal das Admin-Passwort eingeben. Gehören beide Geräte schon zum selben Team, hat eines vielleicht eine andere App-Version: dann beide auf dieselbe Version bringen (Neue Version installieren).':
+  function errText(e){var m=e&&e.message;return m==='neu'?'Diese Datei stammt aus einer neueren Version der App und lässt sich mit dieser Version noch nicht lesen. Bitte zuerst die neue Version installieren (Admin › Update). Danach die Datei nochmals laden. Es geht nichts verloren.':m==='key'?'Die Daten stammen nicht aus demselben Team oder sind beschädigt. Ein neues Gerät kommt mit der Einladung zum Team: auf dem Admin-Gerät Admin › Abgleich & Geräte › «QR-Code zeigen», hier «QR-Code vom Admin-Gerät» wählen und einmal das Admin-Passwort eingeben. Gehören beide Geräte schon zum selben Team, hat eines vielleicht eine andere App-Version: dann beide auf dieselbe Version bringen (Neue Version installieren).':
     (m==='selbst'?'Diese Datei wurde auf diesem Gerät erstellt. Bitte auf dem anderen Gerät laden. Stammt sie von einem anderen Gerät, haben beide dieselbe Gerätekennung: Admin → Abgleich & Geräte → „Name / Nr. ändern“ → „Neue Gerätekennung vergeben“.':(m==='gross'?'Die Daten sind zu gross.':'Die Datei ist keine Abgleich-Datei dieser App oder unvollständig.'))}
   function onErr(e){if(e&&e.message==='team'&&e.hand){teamDialog(e.hand,e.bytes);return}fail(errText(e))}
   /* Beitritt zum Team des sendenden Geräts: Teamschlüssel mit dem Admin-Passwort entschlüsseln, lokale Daten neu verschlüsseln und behalten */

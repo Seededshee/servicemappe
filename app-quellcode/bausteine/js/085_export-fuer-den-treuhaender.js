@@ -11,7 +11,7 @@ function thEintraege(gj){var sm=bilStornoMap(),L=bilRecs('buchung').filter(funct
   return L.map(function(r){var z=(r.z||[]).map(function(l){return {k:String(l.k||''),s:bc(l.s),h:bc(l.h)}}).filter(function(l){return l.k&&(l.s||l.h)});
     return {datum:r.datum,nr:String(r.nr||''),beleg:String(r.beleg||''),text:String(r.text||''),z:z,st:r.storno?'Storno':(sm[r.id]?'storniert':'')}})}
 function thClean(t){return String(t||'').replace(/[\t\r\n]+/g,' ').replace(/\s{2,}/g,' ').trim()}
-function thAmt(c){return (Math.round(c)/100).toFixed(2)}
+function thAmt(c){return (Math.round(c)/gT()).toFixed(gS())}
 /* Zeilen: einfache Buchung = 1 Zeile Soll/Haben; mehrteilige = je Zeile nur Soll oder Haben, gleiche Beleg-Nr. */
 function thZeilen(gj){var out=[];
   thEintraege(gj).forEach(function(e){var S=e.z.filter(function(l){return l.s>0}),H=e.z.filter(function(l){return l.h>0}),txt=thClean(e.text)+(e.beleg?' ('+thClean(e.beleg)+')':'');
@@ -20,7 +20,7 @@ function thZeilen(gj){var out=[];
   return out}
 function thBanana(gj){return [['Date','Doc','Description','AccountDebit','AccountCredit','Amount']].concat(thZeilen(gj).map(function(x){return [x.d,x.nr,x.t,x.soll,x.haben,thAmt(x.c)]})).map(function(r){return r.join('\t')}).join('\r\n')+'\r\n'}
 function thCsvF(v){v=String(v==null?'':v);return /[;"\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
-function thCsv(gj){return '\ufeff'+[['Datum','Beleg-Nr.','Referenz','Text','Soll','Haben','Betrag','Währung','Status'].map(function(x){return inS(x)})].concat(thZeilen(gj).map(function(x){return [x.d,x.nr,x.ref,x.t,x.soll,x.haben,thAmt(x.c),'CHF',inS(x.st||'')]})).map(function(r){return r.map(thCsvF).join(';')}).join('\r\n')+'\r\n'}
+function thCsv(gj){return '\ufeff'+[['Datum','Beleg-Nr.','Referenz','Text','Soll','Haben','Betrag','Währung','Status'].map(function(x){return inS(x)})].concat(thZeilen(gj).map(function(x){return [x.d,x.nr,x.ref,x.t,x.soll,x.haben,thAmt(x.c),wCode(),inS(x.st||'')]})).map(function(r){return r.map(thCsvF).join(';')}).join('\r\n')+'\r\n'}
 function thBytes(s){return new TextEncoder().encode(s)}
 var TH_INTRO='Dieses Paket enthält alle Buchungen eines Geschäftsjahres aus der Buchhaltung der App. Die Kontennummern folgen dem Kontenrahmen KMU.';
 var TH_TEILE=[['Was im Paket ist',['Banana_….txt: alle Buchungen für Banana Buchhaltung.','Buchungen_….csv: alle Buchungen mit Soll, Haben und Betrag, für Abacus, bexio und andere Programme.','JOU_….xlsx: das Journal mit allen Buchungen, auch Stornos.','KTO_….xlsx: Kontenplan mit Salden, Bilanz und Erfolgsrechnung.','BIL_….pdf: Bilanz und Erfolgsrechnung.','Belege: Rechnungen und Quittungen der Lieferanten, soweit sie in der App erfasst sind.']],
@@ -39,7 +39,8 @@ async function thMerkblattBytes(gj){var l=hlfLg();try{setDocLg(l)}catch(e){}
   o.footer(hlfT('David’s APP · Für den Treuhänder',l)+(firmaName()?' · '+firmaName():'')+' · '+fmtDate(todayISO()));
   o.doc.setTitle(hlfT('Für den Treuhänder',l));o.doc.setAuthor(firmaName());
   return await o.doc.save()}
-async function thExport(art,gj){gj=gj||BIL.gj;if(!isAdmin())return;var lb=bilGjLabel(gj),d=fnD();
+async function thExport(art,gj){return buFest(function(){return thExportR(art,gj)})}
+async function thExportR(art,gj){gj=gj||BIL.gj;if(!isAdmin())return;var lb=buLab(gj),d=fnD();
   try{
     if(art==='banana'){await saveFile(fnJoin('Banana',lb,d)+'.txt',new Blob([thBytes(thBanana(gj))],{type:'text/plain'}),'text/plain');audit('Buchungen '+lb+' für Banana exportiert')}
     else if(art==='csv'){await saveFile(fnJoin('Buchungen',lb,d)+'.csv',new Blob([thBytes(thCsv(gj))],{type:'text/csv'}),'text/csv');audit('Buchungen '+lb+' als CSV exportiert')}

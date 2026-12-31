@@ -14,7 +14,7 @@ abrStatusDialog=function(a){if(!a)return;ST_AID=a.id;var st=auftragStatus(a),clo
   function opt(v,l,d,on){return '<button type="button" class="strow'+(on?' on':'')+'" data-act="st-set" data-v="'+v+'" aria-pressed="'+on+'"><span class="rd" aria-hidden="true"></span><span class="t"><b>'+esc(l)+'</b><span>'+esc(d)+'</span></span></button>'}
   openDialog('<h2>Status: '+esc(STATUS_LABEL[st]||'')+'</h2><p class="hint" style="margin:0 0 12px">Ändert sich nur hier oder mit der Unterschrift.'+qh('Notizen, Kundenanfragen und Dokumente ändern den Status nie. «Automatisch» folgt den Servicegängen: Geplant, Läuft oder Offen.')+'</p>'+
     (closed?'<div class="note">Abgeschlossen am '+esc(fmtStamp(a.closedAt))+'. Zum Ändern zuerst wieder öffnen.</div>':
-      '<div class="stlist" role="group" aria-label="Status">'+STATUS_HAND.map(function(x){return opt(x[0],x[1],x[2],h===x[0])}).join('')+opt('auto','Automatisch','Folgt den Servicegängen, jetzt «'+(STATUS_LABEL[auto]||auto)+'».',!h)+'</div>')+
+      '<div class="stlist" role="group" aria-label="Status">'+STATUS_HAND.map(function(x){return opt(x[0],x[1],x[2],h===x[0])}).join('')+opt('auto','Automatisch',hatSg()?'Folgt den Servicegängen, jetzt «'+(STATUS_LABEL[auto]||auto)+'».':STATUS_LABEL[auto]||auto,!h)+'</div>')+
     '<div class="foot"><button class="btn" data-act="abr-menu">Zurück</button>'+(closed?'<button class="btn primary" data-act="abr-reopen">Wieder öffnen</button>':'<button class="btn primary" data-act="a-close">'+I.check+'Auftrag abschliessen</button>')+'</div>',{center:true})};
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="st-set"]');if(!b||b.disabled||!Auth.unlocked)return;
   var a=rec(ST_AID)||(S.view==='einsatz'?auftragOf(E()):A());if(!a||a.status==='abgeschlossen')return;
@@ -247,7 +247,7 @@ vorbHTML=function(a){var G=vgList(a),rows=gbRows(a),mat=gMaterial(a),pr=gPruef(a
   G.forEach(function(g,i){(gHerk(g)==='kunde'?kunde:neu).push(i)});
   var rowsFrei=[];rows.forEach(function(r,j){if(rowVoll(r)&&!rowLinked(a,r))rowsFrei.push(j)});
   var t=vgTermin(a),n=G.length+rowsFrei.length+mat.length;
-  var h='<div class="card gkopf"><h2>Geräte <span class="cnt">'+n+'</span></h2><p class="hint" style="margin:0 0 10px">Eine Liste für Kundengeräte, Bestelltes und Material.'+qh('Kundengeräte kommen zur Reparatur oder bleiben beim Kunden. «Neu» ist, was der Kunde kauft oder bestellt, mit Stand von «Zu bestellen» bis «Übergeben». Material aus den Servicegängen steht unten, den Preis setzt das Büro im Aufwand.')+'</p>'+
+  var h='<div class="card gkopf"><h2>Geräte <span class="cnt">'+n+'</span></h2><p class="hint" style="margin:0 0 10px">'+(braucht('bestell')?'Eine Liste für Kundengeräte, Bestelltes und Material.':'Eine Liste für Kundengeräte und Material.')+qh('Kundengeräte kommen zur Reparatur oder bleiben beim Kunden. «Neu» ist, was der Kunde kauft oder bestellt, mit Stand von «Zu bestellen» bis «Übergeben». Material aus den Servicegängen steht unten, den Preis setzt das Büro im Aufwand.')+'</p>'+
     (t?'<p style="margin:0 0 10px">Nächster Termin: <b>'+esc(t.lab)+'</b> · '+esc(t.art)+'</p>':'')+gSumHTML(a)+
     '<div class="actions" style="margin-top:10px"><button type="button" class="btn primary" data-act="g-neu">'+I.box+'Neu bestellen oder verkaufen</button><button type="button" class="btn" data-act="g-kat">'+I.table+'Kundengerät aus Katalog</button><button type="button" class="btn" data-act="g-frei">'+I.plus+'Kundengerät frei</button>'+
       '<button type="button" class="btn ghost" data-act="vg-liste"'+(G.length?'':' disabled')+'>'+I.pdf+'Lagerliste</button><button type="button" class="btn ghost" data-act="vg-etik"'+(G.length?'':' disabled')+'>'+I.pdf+'Etiketten</button></div></div>';
@@ -386,7 +386,7 @@ function pakInnerHTML(p){var a=p.auftragId?rec(p.auftragId):null,abr=a?abrOf(a).
     '<div class="grp"><span class="lab">Stand</span><div class="seg">'+PAK_ST.map(function(x){return '<button type="button" data-act="pak-st" data-v="'+x[0]+'" aria-pressed="'+(p.stand===x[0])+'">'+x[1]+'</button>'}).join('')+'</div></div>'+
     '<label class="fld"><span class="lab">Auftrag</span><select data-pak="auftragId">'+pakAuftragOpts(p)+'</select></label>'+
     (v?'<p class="hint" style="margin:0 0 10px">Zur Reklamation: '+esc(String(v.text||'').replace(/\s+/g,' ').slice(0,80))+'</p>':'')+
-    '<div class="grid"><label class="fld wide"><span class="lab">Gerät oder Inhalt</span><input data-pak="geraet" value="'+esc(p.geraet||'')+'" autocomplete="off" placeholder="z. B. Lautsprecher XY">'+pakGeraetOpts(p)+'</label>'+
+    '<div class="grid"><label class="fld wide"><span class="lab">Gerät oder Inhalt</span><input data-pak="geraet" value="'+esc(p.geraet||'')+'" autocomplete="off" placeholder="z. B. Modell XY">'+pakGeraetOpts(p)+'</label>'+
       '<label class="fld"><span class="lab">Seriennummer</span><input data-pak="sn" value="'+esc(p.sn||'')+'" autocomplete="off"></label>'+
       '<label class="fld"><span class="lab">Datum</span><input data-pak="datum" type="date" value="'+esc(p.datum||'')+'"></label>'+
       '<label class="fld"><span class="lab">Gewicht (kg)</span><input data-pak="kg" type="number" step="0.1" min="0" inputmode="decimal" value="'+esc(p.kg==null?'':String(p.kg))+'"></label>'+

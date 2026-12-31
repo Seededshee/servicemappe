@@ -61,8 +61,8 @@ function faltPfeil(tag){var b=document.createElement(tag||'button');b.className=
   b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';return b}
 function faltKarten(){var P=new Map();
   [].forEach.call(document.querySelectorAll('.card>h2'),function(h){var c=h.parentNode,p=c.parentNode;if(h!==c.firstElementChild||c.children.length<2||c.closest('.scrim,.lock,.nofalt')||c.classList.contains('nofalt'))return;var L=P.get(p);if(L)L.push(c);else P.set(p,[c])});
-  P.forEach(function(L,p){if(L.length<2)return;var seite=faltSeite(),still=faltStill(),m=faltMerk(),neu=L.some(function(c){return !c.classList.contains('falt')});if(!neu)return;
-    L.forEach(function(c,i){if(c.classList.contains('falt'))return;var h=c.firstElementChild,k=seite+'|'+faltTitel(h),auf=k in m?!!m[k]:!still||i===0||c.dataset.offen==='1',b=faltPfeil();c.dataset.falt=k;c.classList.add('falt');if(!auf)c.classList.add('zu');
+  P.forEach(function(L,p){if(L.length<2)return;var seite=faltSeite(),still=faltStill(),m=faltMerk(),neu=L.some(function(c){return !c.classList.contains('falt')});if(!neu)return;var wahl=still?faltWahl(L,seite):'';
+    L.forEach(function(c,i){if(c.classList.contains('falt'))return;var h=c.firstElementChild,k=seite+'|'+faltTitel(h),auf=still?k===wahl:k in m?!!m[k]:true,b=faltPfeil();c.dataset.falt=k;c.classList.add('falt');if(!auf)c.classList.add('zu');
       if(c.querySelector('.note.warn,.due,.err:not(:empty)')){var d=document.createElement('i');d.className='faltpunkt';h.appendChild(d)}
       b.setAttribute('aria-expanded',String(auf));h.appendChild(b)})})}
 function faltUm(c,auf,sofort){if(!c||c.classList.contains('zu')!==auf)return;var h=c.getBoundingClientRect().height,b=c.querySelector(':scope>h2>.faltp');c.getAnimations&&c.getAnimations().forEach(function(a){a.cancel()});c.classList.remove('geht');

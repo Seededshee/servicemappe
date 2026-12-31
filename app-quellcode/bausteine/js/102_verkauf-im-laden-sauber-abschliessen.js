@@ -14,8 +14,8 @@ var geraetCheckV2280=geraetCheck;geraetCheck=function(a,fn){if(a&&a.art==='verka
 var offenePunkteV2280=offenePunkte;offenePunkte=function(a){var L=offenePunkteV2280.apply(this,arguments);return a&&a.art==='verkauf'?L.filter(function(x){return !/^(Gerätebezeichnung fehlt|Bestellpauschale)/.test(String(x))}):L};
 
 /* Ganz bezahlt? 2 = ja, 1 = nichts mehr zu zahlen, weil Teilrechnungen alles abdecken, 0 = es bleibt etwas offen */
-function reVoll(a,re,t){try{var T=(t&&t.total)||0,anz=+re.anzahlung||0;if(!(T>0.004)||+re._mahnZuschlag>0)return 0;if(r2(T-anz)<=0.004)return 2;
-  return r2(T-anz-(re._abzugTotal!=null?re._abzugTotal-anz:teilSumme(a)))<=0.004?1:0}catch(e){return 0}}
+function reVoll(a,re,t){try{var T=(t&&t.total)||0,anz=+re.anzahlung||0;if(!(T>e4())||+re._mahnZuschlag>0)return 0;if(r2(T-anz)<=e4())return 2;
+  return r2(T-anz-(re._abzugTotal!=null?re._abzugTotal-anz:teilSumme(a)))<=e4()?1:0}catch(e){return 0}}
 /* «Vollständig bezahlt, vielen Dank.» aus dem übersetzten Satz «Vollständig bezahlt, vielen Dank. Offen» */
 function reVollSatz(en){if(en)return 'Paid in full, thank you.';var s=t_('Vollständig bezahlt, vielen Dank. Offen'),m=/^([\s\S]*[.。।])\s*[^.。।]*$/.exec(s);return m?m[1]:s.replace(/\s+\S+$/,'')}
 
@@ -61,7 +61,7 @@ function vkPosSync(a){var re=a.rechnung;if(!re||!re.positionen||(re.status&&re.s
   src.forEach(function(z){K[z.key]=1});
   re.positionen=re.positionen.filter(function(p){return !p.key||K[p.key]});syncPositionen(a,false);return JSON.stringify(re.positionen)!==vor}
 /* Im Laden ganz bezahlt: Rechnung gilt als bezahlt; kommt ein Artikel dazu oder fällt eine Zahlung weg, ist sie wieder offen */
-function vkBezSync(a){var z=vkV(a).zahlungen,voll=z.length>0&&vkTotal(a)>0.004&&vkOffen(a)<=0.004,re=a.rechnung;
+function vkBezSync(a){var z=vkV(a).zahlungen,voll=z.length>0&&vkTotal(a)>e4()&&vkOffen(a)<=e4(),re=a.rechnung;
   if(voll&&!(re&&re.bezahltAt)){var neu=!re,d=z.reduce(function(m,x){return String(x.datum||'')>m?String(x.datum):m},'')||todayISO();re=ensureRechnung(a);if(neu)re.datum=d;
     re.bezahltAm=d;re.bezahltAt=new Date(d+'T12:00:00').getTime();re.vkBez=true;return true}
   if(!voll&&re&&re.vkBez){delete re.bezahltAt;delete re.bezahltAm;delete re.vkBez;return true}
@@ -87,7 +87,7 @@ naechsteSchritte=function(a){var h=naechsteSchritteV2280.apply(this,arguments);i
   var da=gbRows(a).some(rowVoll),off=vkOffen(a),b,t;
   function zu(ic,l){return '<button class="btn primary" data-act="asec" data-v="vk">'+ic+l+'</button>'}
   if(!da){t='Noch keine Artikel.';b=zu(I.box,'Artikel erfassen')}
-  else if(off>0.004||!vkBezahlt(a)){t='<span>Noch offen</span>: <b class="notr">'+esc(CUR())+' '+chf(off)+'</b>';b=zu(I.check,'Zahlung im Shop erfassen')}
+  else if(off>e4()||!vkBezahlt(a)){t='<span>Noch offen</span>: <b class="notr">'+esc(CUR())+' '+chf(off)+'</b>';b=zu(I.check,'Zahlung im Shop erfassen')}
   else{t='<span>Bezahlt</span>: <b class="notr">'+esc(CUR())+' '+chf(vkBezahlt(a))+'</b>';b=vkFertig(a)?'<button class="btn primary" data-act="a-close">'+I.check+'Auftrag abschliessen</button>':''}
   return '<div class="step2 gold"><p>'+t+'</p>'+(b?'<div class="actions">'+b+'</div>':'')+'</div>'+(h.indexOf('Im Moment ist nichts offen.')>=0?'':h)};
 

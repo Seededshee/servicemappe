@@ -203,7 +203,7 @@ loeschAusfuehren=async function(){var ks=[];try{ks=loeschKandidaten().map(functi
 function qrLand(plz){return /^94(8[5-9]|9[0-8])$/.test(String(plz||'').trim())?'LI':'CH'}
 function teileMitBetrag(re,st){try{var ok=true;['d','p'].forEach(function(k){var pos=((re&&re.positionen)||[]).filter(function(x){return posKat(x)===k});if(!pos.length)return;
   var t=st?snapTotals(pos,re.rabatt,st,{an:re.aufschlagAn,pct:re.aufschlagPct}).t:totals({positionen:pos,rabatt:re.rabatt,aufschlagAn:re.aufschlagAn,aufschlagPct:re.aufschlagPct});
-  if(!(t.total>0.004))ok=false});return ok}catch(e){return true}}
+  if(!(t.total>e4()))ok=false});return ok}catch(e){return true}}
 /* Referenzen der beiden Teile: Eine früher in zwei Teilen verschickte Rechnung wird auch mit der alten Teil-Referenz gefunden */
 function zrTeilRefs(a,re,kn,suf){try{var d=false,p=false;(re.positionen||[]).forEach(function(x){if(posKat(x)==='d')d=true;else p=true});
   return d&&p?[zrRef(kn,suf.d,'d'),zrRef(kn,suf.p,'p')]:[]}catch(e){return []}}
@@ -211,11 +211,11 @@ function zrTeilRefs(a,re,kn,suf){try{var d=false,p=false;(re.positionen||[]).for
 function tbHeilen(){if(typeof isAdmin!=='function'||!isAdmin())return 0;var n=0;
   recs('auftrag').forEach(function(a){try{var re=a.rechnung,tb=re&&re.teilBezahlt;if(!tb||(!tb.d&&!tb.p)||a.probe||reBezahlt(re))return;
     if(!Array.isArray(re.positionen)||!re.positionen.length||(+re.anzahlung||0)>0||teilrechnungen(a).length||mahnSplit(a,re))return;
-    var alle=true,einer=false,tag='';['d','p'].forEach(function(k){if(!(zrTotal(re,k)>0.004))return;if(!tb[k]){alle=false;return}einer=true;var d=String(tb[k]).slice(0,10);if(d>tag)tag=d});
+    var alle=true,einer=false,tag='';['d','p'].forEach(function(k){if(!(zrTotal(re,k)>e4()))return;if(!tb[k]){alle=false;return}einer=true;var d=String(tb[k]).slice(0,10);if(d>tag)tag=d});
     if(!alle||!einer||!/^\d{4}-\d\d-\d\d$/.test(tag))return;
     re.bezahltAm=tag;re.bezahltAt=new Date(tag+'T12:00:00').getTime();logEvent(a,'Rechnung als bezahlt markiert (beide Teile)');touch(a,{now:true,meta:true});n++}catch(e){console.warn('Teile',e)}});
   recs('auftrag').forEach(function(a){try{var re=a.rechnung;if(!re||a.probe||a.art==='verkauf'||re.anzBez||reBezahlt(re)||!(reVersandt(re)>0)||reStufe(re)||!(+re.anzahlung>0))return;
-    var t=totals(re);if(!(t.total>0.004)||reVoll(a,re,t)!==2)return;if(reGedecktSetzen(a)){touch(a,{now:true,meta:true});n++}}catch(e){console.warn('gedeckt',e)}});
+    var t=totals(re);if(!(t.total>e4())||reVoll(a,re,t)!==2)return;if(reGedecktSetzen(a)){touch(a,{now:true,meta:true});n++}}catch(e){console.warn('gedeckt',e)}});
   return n}
 var TB_T=0;
 function tbBald(ms){clearTimeout(TB_T);TB_T=setTimeout(function(){try{if(typeof Auth==='undefined'||!Auth.unlocked)return;if(typeof SRV!=='undefined'&&SRV.busy)return tbBald(1500);
@@ -229,7 +229,7 @@ mergeIncoming=async function(d){var r=await mergeIncomingV2354.apply(this,argume
    Offene Teilrechnungen, «Preis offen» in einer 0.00-Rechnung, Gutschriften (Total negativ), Mahnungen und Verkäufe (eigene Regel) bleiben unberührt.
    Die Marke anzBez sagt: von der App gesetzt oder von Hand zurückgesetzt; solche Rechnungen zieht tbHeilen nicht (nochmals) nach. */
 function reGedeckt(a){try{var re=a&&a.rechnung;if(!re||!Array.isArray(re.positionen)||!re.positionen.length)return false;var t=totals(re);
-  if(t.total<-0.004)return false;if(!(t.total>0.004))return !t.offen;if(!reVoll(a,re,t))return false;
+  if(t.total<-e4())return false;if(!(t.total>e4()))return !t.offen;if(!reVoll(a,re,t))return false;
   return !teilrechnungen(a).some(function(x){return !x.bezahltAm})}catch(e){return false}}
 function reGedecktSetzen(a){try{var re=a&&a.rechnung;if(!re||a.art==='verkauf'||a.probe||reBezahlt(re)||!(reVersandt(re)>0)||reStufe(re)||!reGedeckt(a))return false;
   var d=String(re.anzahlungAm||'').slice(0,10);teilrechnungen(a).forEach(function(x){var q=String(x.bezahltAm||'').slice(0,10);if(q>d)d=q});
@@ -243,15 +243,15 @@ zahlAnwenden=function(res){var out=zahlAnwendenV2354.apply(this,arguments);try{(
 /* ===== 2.35.4: Anzahlung oder Vorauszahlung grösser als die Rechnung: Das Guthaben steht im Brief und auf der Rechnung =====
    Vorauszahlung nach der Schätzung, die Schlussrechnung fällt tiefer aus: Auf der Rechnung stand «Vollständig bezahlt, vielen Dank. Offen CHF 0.00»,
    vom zu viel bezahlten Betrag stand nirgends etwas. Neu steht dort der Satz, den es für Rechnungen mit Guthaben schon in allen Sprachen gibt. */
-function reGuthaben(a,re,t){try{if(!a||!re||a.art==='verkauf')return 0;var T=(t&&+t.total)||0,anz=+re.anzahlung||0;if(!(anz>0)||T<-0.004||+re._mahnZuschlag>0||teilSumme(a)>0)return 0;
+function reGuthaben(a,re,t){try{if(!a||!re||a.art==='verkauf')return 0;var T=(t&&+t.total)||0,anz=+re.anzahlung||0;if(!(anz>0)||T<-e4()||+re._mahnZuschlag>0||teilSumme(a)>0)return 0;
   return Math.max(0,r2(anz-T))}catch(e){return 0}}
 function reGuthabenSatz(lg,g){try{var Z=ZS_NULL[lg]||ZS_NULL.de,x=Z[0],y=Z[1],n=0;while(n<x.length&&n<y.length&&x[x.length-1-n]===y[y.length-1-n])n++;
   var S=y.slice(y.length-n),m=/[.。।!؟]/.exec(S),s1=m?y.slice(0,y.length-n)+S.slice(0,m.index+1):y.slice(0,y.length-n);if(s1.indexOf('{0}')<0)s1=y;
   return s1.replace('{0}','CHF '+chf(g)).trim()}catch(e){return ''}}
 var makeDocV2354=makeDoc;
-makeDoc=function(a,typ){var d=makeDocV2354.apply(this,arguments);try{var s=d&&d.snap;if(typ==='rechnung'&&s&&!d.stufe&&a){var g=reGuthaben(a,s.rechnung||{},s.totals);if(g>0.004)s.guthaben=g}}catch(e){console.warn(e)}return d};
+makeDoc=function(a,typ){var d=makeDocV2354.apply(this,arguments);try{var s=d&&d.snap;if(typ==='rechnung'&&s&&!d.stufe&&a){var g=reGuthaben(a,s.rechnung||{},s.totals);if(g>e4())s.guthaben=g}}catch(e){console.warn(e)}return d};
 var briefVorschlagV2354=briefVorschlag;
-briefVorschlag=function(a,re,t,st){var txt=briefVorschlagV2354.apply(this,arguments);try{var g=reGuthaben(a,re||{},t);if(g>0.004){var L=String(txt).split('\n\n'),sz=reGuthabenSatz(aLang(a),g);if(sz&&L.length>2&&String(txt).indexOf(sz)<0){L[2]+=' '+sz;txt=L.join('\n\n')}}}catch(e){console.warn(e)}return txt};
+briefVorschlag=function(a,re,t,st){var txt=briefVorschlagV2354.apply(this,arguments);try{var g=reGuthaben(a,re||{},t);if(g>e4()){var L=String(txt).split('\n\n'),sz=reGuthabenSatz(aLang(a),g);if(sz&&L.length>2&&String(txt).indexOf(sz)<0){L[2]+=' '+sz;txt=L.join('\n\n')}}}catch(e){console.warn(e)}return txt};
 /* Was von einer verschickten Rechnung wirklich noch offen ist: ohne Anzahlung, ohne über die Bank bezahlte Teilrechnungen, ohne bezahlten Teil */
 function reOffenBetrag(a){try{var re=a&&a.rechnung;if(!re||reBezahlt(re))return 0;
   if(mahnSplit(a,re)){var tb=re.teilBezahlt||{},o=0;['d','p'].forEach(function(k){if(!tb[k])o=r2(o+zrTotal(re,k))});return Math.max(0,o)}
@@ -411,8 +411,8 @@ touch=function(r,opts){try{var e=r&&r.id&&D3.s[r.id];if(e&&e.theirs&&!(opts&&opt
    bezahlt; als Zahlung zählt der Rechnungsbetrag (MWST-Abrechnung), Gebühr und Zins stehen daneben und im Verlauf. */
 function zrMahnBetraege(x){var o=[];try{var a=x&&x.a,re=a&&a.rechnung;if(!re||x.tr||x.storno||x.vz||!re.mahnAt)return o;var st=settings(),t=totals(re);
   [1,2,3].forEach(function(sf){if(!re.mahnAt[sf])return;var g=mahnGesamt(a,re,t,st,sf,mahnDatum(re,sf)),m=x.teil?(g.teile&&g.teile[x.teil]):g;
-    if(m&&m.total>(+x.offen||0)+0.004&&Math.abs(m.P-(+x.offen||0))<0.005){var mehr=r2(m.total-m.P),geb=Math.min(mehr,Math.max(0,r2(+m.gebuehr||0)));o.push({stf:sf,betrag:r2(m.total),mehr:mehr,geb:geb,zins:r2(mehr-geb)})}})}catch(e){console.warn('Mahnbetrag',e)}return o}
-function zrMahnPasst(x,betrag){var L=zrMahnBetraege(x);for(var i=0;i<L.length;i++)if(Math.abs(betrag-L[i].betrag)<0.005)return L[i];return null}
+    if(m&&m.total>(+x.offen||0)+e4()&&Math.abs(m.P-(+x.offen||0))<e5()){var mehr=r2(m.total-m.P),geb=Math.min(mehr,Math.max(0,r2(+m.gebuehr||0)));o.push({stf:sf,betrag:r2(m.total),mehr:mehr,geb:geb,zins:r2(mehr-geb)})}})}catch(e){console.warn('Mahnbetrag',e)}return o}
+function zrMahnPasst(x,betrag){var L=zrMahnBetraege(x);for(var i=0;i<L.length;i++)if(Math.abs(betrag-L[i].betrag)<e5())return L[i];return null}
 /* ===== 2.37: schmale Bildschirme (320 Punkte breit: kleine Handys, grosse «Anzeigegrösse») =====
    Im Kalender stand der Monat («décembre 2026») bei 320 Punkten unter dem Knopf «Heute». Der Titel wird jetzt so weit kleiner, bis er passt,
    und bricht notfalls auf zwei Zeilen um. */
@@ -432,7 +432,7 @@ suchFold=function(s){if(typeof s!=='string'||s.length<24)return suchFoldV237(s);
 var SUCHZ={t:0,dauer:0};
 function suchZeichnen(){clearTimeout(SUCHZ.t);var los=function(){if(S.view!=='home'||!document.getElementById('q'))return;var a=performance.now();renderHomeBody();SUCHZ.dauer=performance.now()-a};
   if(SUCHZ.dauer<70){los();return}SUCHZ.t=setTimeout(los,150)}
-function zahlMahnHinweis(r){try{if(!r||r.status!=='passt'||!r.x||!r.e||Math.abs(r.e.betrag-r.x.offen)<0.005)return '';var m=zrMahnPasst(r.x,r.e.betrag);return m?'<span style="display:block;margin-top:2px">'+esc('Mit Mahngebühr und Verzugszins: CHF '+chf(m.mehr))+'</span>':''}catch(e){return ''}}
+function zahlMahnHinweis(r){try{if(!r||r.status!=='passt'||!r.x||!r.e||Math.abs(r.e.betrag-r.x.offen)<e5())return '';var m=zrMahnPasst(r.x,r.e.betrag);return m?'<span style="display:block;margin-top:2px">'+esc('Mit Mahngebühr und Verzugszins: CHF '+chf(m.mehr))+'</span>':''}catch(e){return ''}}
 function buMahnKonto(C,nr){return C.K[nr]&&!C.K[nr].inaktiv?nr:C.k.dl}
 /* ===== 2.37.1: grosse Beträge in der Rechnung am Handy =====
    Am Handy hat der Betrag einer Zeile nur einen Viertel der Breite. Ab etwa 10'000.00 (bei 320 Punkten schon ab 1'000.00) und erst recht
@@ -875,9 +875,9 @@ function reAltGeteilt(re){return !!(re&&!re.ungeteilt&&re.teilSuffix&&re.teilSuf
 function reGeteilt(re){return !!(re&&!re.direkt&&!re.ungeteilt&&((re.teilSuffix&&re.teilSuffix.d)||reTeilenEin()))}
 var KENN_ALT=false;
 var inhaltKennungV239=inhaltKennung;
-inhaltKennung=function(){return KENN_ALT?inhaltKennungV239.apply(this,arguments):''};
+inhaltKennung=function(){return KENN_ALT?inhaltKennungV239.apply(this,arguments):nrInhaltAn()?nrKennW(inhaltKennungV239.apply(this,arguments)):''};
 var reKennungV239=reKennung;
-reKennung=function(re){if(re&&re.kennung!=null)return re.kennung;if(!reAltGeteilt(re)||re.teilSuffix.d==='-D')return '';var p=KENN_ALT;KENN_ALT=true;try{return reKennungV239.apply(this,arguments)}finally{KENN_ALT=p}};
+reKennung=function(re){if(re&&re.kennung!=null)return re.kennung;if(nrInhaltAn()&&!reAltGeteilt(re))return nrKennW(reKennungV239.apply(this,arguments));if(!reAltGeteilt(re)||re.teilSuffix.d==='-D'||re.teilSuffix.neu)return '';var p=KENN_ALT;KENN_ALT=true;try{return reKennungV239.apply(this,arguments)}finally{KENN_ALT=p}};
 var reSplitNoetigV239=reSplitNoetig;
 reSplitNoetig=function(snap){return reGeteilt(snap&&snap.rechnung)?reSplitNoetigV239.apply(this,arguments):false};
 var reNrListeV239=reNrListe;
@@ -899,7 +899,7 @@ preiseDialog=function(){var s=settings(),A=s.ansaetze||[],ru=+s.rundungArbeit||1
     '<p class="err" id="pdErr" role="alert"></p><div class="foot"><button type="button" class="btn" data-act="dlg-close">Abbrechen</button><button type="button" class="btn primary" data-act="er-preise">Speichern</button></div>',{center:true})};
 preiseSpeichern=function(){var a=num($('#pdA').value),b=num($('#pdB').value),f=num($('#pdF').value),p=num(($('#pdP')||{}).value),rb=document.querySelector('#scrim [data-act="pd-rund"][aria-pressed="true"]');
   if(!(a>0)){$('#pdErr').textContent='Bitte einen Betrag eintragen.';return}
-  var s=settings();s.ansaetze=[a,b>0?b:a];s.anfahrtProH=f>0?f:0;if(rb)s.rundungArbeit=+rb.dataset.v||s.rundungArbeit;anfRestSetzen(s,p>0?Math.round(p*100)/100:0);s.preiseOk=Date.now();saveSettings(s);audit('Preise geändert');closeDialog();stay();toast('Gespeichert')};
+  var s=settings();s.ansaetze=[a,b>0?b:a];s.anfahrtProH=f>0?f:0;if(rb)s.rundungArbeit=+rb.dataset.v||s.rundungArbeit;anfRestSetzen(s,p>0?r2(p):0);s.preiseOk=Date.now();saveSettings(s);audit('Preise geändert');closeDialog();stay();toast('Gespeichert')};
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="pd-rund"]');if(!b)return;ev.preventDefault();
   Array.prototype.forEach.call(document.querySelectorAll('#scrim [data-act="pd-rund"]'),function(y){y.setAttribute('aria-pressed',String(y===b))})},false);
 /* Neue Firma: keine versteckte Anfahrt-Pauschale. Bestehende Firmen behalten ihre Liste (ohne eigene Liste weiter 80). */
@@ -944,7 +944,8 @@ function mitKennung(id,fn){var alt=newRec;newRec=function(kind,data){newRec=alt;
 function egFesteId(e,d){return ('fe'+(d.art==='bestellung'&&d.shop&&d.id?d.shop+'_'+d.id:e.id)).replace(/[^\w-]/g,'').slice(0,60)}
 /* Buchungsnummern: Die ältere Buchung behält ihre Nummer. Abgeschlossene Jahre bleiben, wie sie sind. */
 function bilNrOrdnen(){if(!BILK.k1)return 0;var n=0;
-  nrGruppen(bilRecs('buchung').filter(function(r){return !!r.nr}),function(r){return r.gj+'|'+r.nr}).forEach(function(g){var j=bilGjRec(g[0].gj);if(j&&j.closed)return;g.sort(nrVorher).slice(1).forEach(function(r){r.nr=bilNextNr(r.gj);bilSave(r);n++})});return n}
+  var ein=function(){nrGruppen(bilRecs('buchung').filter(function(r){return !!r.nr}),function(r){return r.gj+'|'+r.nr}).forEach(function(g){var j=bilGjRec(g[0].gj);if(j&&j.closed)return;g.sort(nrVorher).slice(1).forEach(function(r){r.nr=bilNextNr(r.gj);bilSave(r);n++})})};
+  if(buGetrennt())buBuecher().forEach(function(b){buIm(b.c,ein)});else ein();return n}
 var bilCacheSyncV232=bilCacheSync;
 bilCacheSync=async function(){var r=await bilCacheSyncV232.apply(this,arguments);try{if(bilNrOrdnen())await bilFlush()}catch(e){console.warn('Buchungsnummern',e)}return r};
 /* Erst wenn etwas wirklich gespeichert ist, darf es anderswo weg */

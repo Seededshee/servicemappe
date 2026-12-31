@@ -1,4 +1,4 @@
-DAVID’S APP 2.42.1 – LIES MICH ZUERST
+DAVID’S APP 2.43.0 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -8,8 +8,9 @@ Polski, Filipino, 中文（繁體）, فارسی, Svenska, Norsk, Íslenska,
 Čeština, Slovenčina, Slovenščina, Македонски, 日本語, ไทย, Afrikaans,
 isiZulu, Sesotho, isiXhosa
 Beim ersten Start wählt jedes Gerät seine Sprache. Sie schlägt die
-Währung vor (z. B. Türkçe → TRY), änderbar unter Einstellungen ›
-Sprache und Währung. Oberfläche, Kundendokumente, Messenger und
+Währung vor (z. B. Türkçe → TRY). Eine andere Sprache wählt man auf
+der Anmeldeseite, die Währung ändert der Admin unter Admin › Firma ›
+Sprache & Währung. Oberfläche, Kundendokumente, Messenger und
 Anleitungen gibt es in allen 32 Sprachen.
 
 
@@ -24,6 +25,39 @@ Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.43.0: AUFGERAEUMT, MIT STARTBILD, NUMMERN UND REGENBOGEN
+- Admin neu geordnet: Alles zur Firma liegt unter "Firma". Eigene
+  Kacheln haben "Shop & Schnittstellen", "Abgleich & Geraete" und
+  "Update". In den Einstellungen bleibt, was dich und dein Geraet
+  betrifft.
+- "Das braucht die Firma": ein Schalter je Bereich, nichts mehr
+  doppelt. Ausgeschaltetes erscheint nirgends mehr, geloescht wird
+  nichts.
+- Zuerst einrichten: In einer neuen Firma ist gesperrt, was von
+  Branche, Firmenangaben oder Preisen abhaengt. Antippen fuehrt an
+  die richtige Stelle.
+- Eigene Seite "Nummern": davor, Zahl, dahinter fuer jede Art.
+- Listen statt Knoepfe, immer nur ein Fach offen, alles laesst sich
+  mit dem Finger schieben.
+- Arbeitszeit laeuft sichtbar in Sekunden, jeder Tag beginnt bei
+  null.
+- Bilanz und Inhaberprotokoll oeffnen mit dem Admin-Passwort. Das
+  alte Schluesselwort fragt die App ein letztes Mal.
+- Neues Logo: bunt, eine Mappe mit Firma, goldenem Stern und dem
+  Wort "Workapp", ueberall dasselbe.
+- Startbild: Beim Anmelden sprueht sich ein Graffiti auf die Mauer,
+  in jeder Sprache. Im Admin ausschaltbar.
+- Bildmodus "Regenbogen", eigenes Bild als Hintergrund (wenn der
+  Admin es erlaubt).
+- Tippen im Querformat: Das Feld bleibt ueber der Tastatur zu
+  sehen.
+- Aeltere Android-Handys: Die Fenster sind jetzt auch dort zu
+  sehen.
+- Geprueft: 87 Bereiche, in der Gegenprobe 144 absichtlich
+  falsche Staende, alle erkannt.
+- Einfach darueber installieren, die Daten bleiben. Die sync.php von
+  2.35.0 passt weiterhin. Bitte alle Geraete aktualisieren.
 
 NEU IN 2.42.1: KNOPF ZUM SCHNELLEN ENTSPERREN IMMER ZU SEHEN
 - Android: Beim Oeffnen verdeckte die Tastatur den Knopf "Mit
@@ -986,8 +1020,8 @@ IN 5 MINUTEN STARTKLAR
    Generalschlüssel und Wiederherstellungsschlüssel von Hand
    auf Papier notieren und sicher aufbewahren.
 
-5. Firma eintragen: auf «Heute» antippen (oder Admin › Bilanz &
-   Firma › Firma): Name, Adresse, MWST, IBAN für die QR-Rechnung.
+5. Firma eintragen: auf «Heute» antippen (oder Admin › Firma ›
+   Firmenangaben): Name, Adresse, MWST, IBAN für die QR-Rechnung.
    Am schnellsten mit «Alte Rechnung einlesen».
    Ohne Firmenname und Adresse haben Rechnungen, Offerten und
    Rapporte keinen korrekten Absender; die App weist darauf hin.
