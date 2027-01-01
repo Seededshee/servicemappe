@@ -10,12 +10,13 @@ Google nimmt keine APK an, sondern ein **Android App Bundle (.aab)**. Der Ablauf
 
 ## Einmal einrichten (play.google.com/console)
 
-1. **Konto fertig bestätigen:** Identität, Telefonnummer, Android-Gerät.
-2. **App erstellen:** Name «David’s APP», Standardsprache Deutsch, App (kein Spiel), kostenlos.
-3. **Signatur:** Beim ersten Hochladen «Eigenen Schlüssel verwenden» wählen und den bisherigen Signierschlüssel hinterlegen. Nur dann lässt sich die Play-Version über eine schon installierte APK legen, ohne dass Daten verloren gehen.
-4. **App-Inhalte ausfüllen:** Angaben unten.
-5. **Store-Eintrag:** Texte aus `texte/`, Bilder aus `bilder/`.
-6. **Geschlossener Test:** Neue private Konten brauchen mindestens 12 Testpersonen, die 14 Tage am Stück angemeldet bleiben. Erst danach lässt sich die Freigabe für alle beantragen.
+1. **Konto fertig bestätigen:** Identität, Telefonnummer, Android-Gerät (echtes Handy ab Android 10, nicht gerootet, mit demselben Konto in der App «Play Console»).
+2. **Paketname registrieren:** `io.github.seededshee.servicemappe` ist auf Handys schon bekannt, weil es die App als APK gibt. Darum will Google einen Nachweis: Konto verwalten › Identitätsbestätigung für Android-Entwickler › Paketname registrieren, den eigenen Schlüssel wählen (SHA-256 beginnt mit `F2:3F:1E:3E`), die angezeigte Kennung kopieren. Den Ablauf «Datei für Google Play bauen» mit `nachweis` und dieser Kennung starten und die kleine Datei `Nachweis-fuer-Google.apk` hochladen.
+3. **App erstellen:** Name «David’s APP», Standardsprache Deutsch, App (kein Spiel), kostenlos.
+4. **Signatur:** Beim ersten Hochladen «Eigenen Schlüssel verwenden» wählen und den bisherigen Signierschlüssel hinterlegen. Nur dann lässt sich die Play-Version über eine schon installierte APK legen, ohne dass Daten verloren gehen.
+5. **App-Inhalte ausfüllen:** Angaben unten.
+6. **Store-Eintrag:** Texte aus `texte/`, Bilder aus `bilder/`.
+7. **Geschlossener Test:** Neue private Konten brauchen mindestens 12 Testpersonen, die 14 Tage am Stück angemeldet bleiben. Erst danach lässt sich die Freigabe für alle beantragen.
 
 ## Angaben für «App-Inhalte»
 
@@ -26,10 +27,13 @@ Google nimmt keine APK an, sondern ein **Android App Bundle (.aab)**. Der Ablauf
 | Werbung | Nein |
 | Zielgruppe | 18 Jahre und älter |
 | Einstufung des Inhalts | Dienstprogramm, Produktivität; alle Fragen mit Nein |
-| Datensicherheit | Der Herausgeber erhebt und teilt keine Daten: Alles liegt verschlüsselt auf dem Gerät. Abgleich und E-Mail laufen nur über Dienste, die die Firma selber einträgt. |
+| Datensicherheit | Daten werden erhoben: ja, aber nur durch den Übersetzer (Google ML Kit): «App-Informationen und -Leistung: Diagnosedaten» und «Geräte- oder andere IDs». Zweck Analyse, nicht geteilt, beim Übertragen verschlüsselt, freiwillig. Alles andere bleibt verschlüsselt auf dem Gerät oder läuft über Dienste, die die Firma selber einträgt; der Herausgeber bekommt nichts. |
+| Konten | Die App erstellt keine Konten beim Herausgeber. Benutzer gibt es nur in der eigenen Firma auf den eigenen Geräten; der Admin löscht sie dort, «Gerät zurücksetzen» löscht alles. |
+| Nutzer schreiben miteinander | Ja: Messenger im Team, nur mit eigenem Server der Firma. |
+| Händlerstatus | Wer die App privat und gratis anbietet, ist kein Händler. Das bestätigt jeder selber. |
 | Kategorie | Unternehmen (Business) |
 | Berechtigungen | Kamera (QR-Codes, Fotos, Belege), Mikrofon (Sprachnachrichten im Messenger), Fingerabdruck (schnell entsperren) |
 | Gesundheit, Nachrichten, Behörden | Nein |
-| Finanzfunktionen | Keine Bank, keine Kredite, kein Handel. Die App schreibt Rechnungen und führt Buch; sie bewegt kein Geld. |
+| Finanzfunktionen | «Keine Finanzfunktionen». Die App schreibt Rechnungen und führt Buch; sie bewegt kein Geld, hält keine Kryptowährung und vermittelt nichts. (Apps mit Finanzfunktionen sind mit einem privaten Konto nicht erlaubt.) |
 
 Die Antworten sind Vorschläge. Wer die App veröffentlicht, bestätigt sie selber gegenüber Google.
