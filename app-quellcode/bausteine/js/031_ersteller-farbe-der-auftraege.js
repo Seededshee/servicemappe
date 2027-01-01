@@ -224,7 +224,7 @@ NEWKIND.verkauf={t:'Verkauf',d:'Im Laden: Geräte, Zahlung, Quittung. Kunde frei
 var ASEC_VK=[['ueb','Übersicht'],['vk','Verkauf'],['docs','Dokumente'],['verlauf','Verlauf']];
 var ASEC_BE=[['ueb','Übersicht'],['bestell','Bestellung'],['vorb','Geräte'],['docs','Dokumente'],['verlauf','Verlauf']];   /* ab 1.30: Bestellung ohne Servicegang: keine Termine, kein Aufwand */
 function asecFor(a){if(a&&!istService(a))return a.art==='verkauf'?ASEC_VK:ASEC_BE;return ASEC}
-var VK_ZA=[['karte','Karte'],['bar','Bargeld'],['rechnung','Auf Rechnung']];
+var VK_ZA=[['karte','Karte'],['twint','TWINT'],['bar','Bargeld'],['rechnung','Auf Rechnung']];
 function vkMax(){var v=+settings().vkRabattMax;return v>=0&&v<=100?v:15}
 function vkMaxPos(){var v=+settings().vkRabattMaxPos;return v>=0&&v<=100?v:30}
 function vkR05(x){return Math.round((+x||0)*20)/20}
@@ -241,7 +241,7 @@ function vkTotals(a){return totals({positionen:vkZeilen(a),rabatt:vkV(a).rabatt|
 function vkTotal(a){return vkTotals(a).total}
 function vkBezahlt(a){return r2(vkV(a).zahlungen.reduce(function(s,z){return s+(+z.chf||0)},0))}
 function vkOffen(a){return Math.max(0,r2(vkTotal(a)-vkBezahlt(a)))}
-function vkZahlLabel(z){var art=z.art==='bar'?'Bargeld':'Karte',d=z.datum?', '+fmtDate(z.datum):'';
+function vkZahlLabel(z){var art=vkZaWort(z),d=z.datum?', '+fmtDate(z.datum):'';
   return z.typ==='anzahlung'?'Anzahlung für Lieferung à 50 % erhalten ('+art+d+')':(z.typ==='teil'?'Teilzahlung bereits dankend erhalten im Shop ('+art+d+')':'Bereits bezahlt im Shop ('+art+d+')')}
 /* Rechnung (Entwurf) mit Verkauf abgleichen: Rabatt am Schluss, Zahlungen als Anzahlung mit eigenen Zeilen */
 function vkSyncRe(a){if(!a||a.art!=='verkauf')return;var v=vkV(a);if(!a.rechnung)a.rechnung={status:'entwurf',positionen:null,rabatt:0,bemerkung:'',datum:todayISO(),nr:''};var re=a.rechnung;
@@ -291,7 +291,7 @@ function vkHTML(a){var v=vkV(a),k=kundeOf(a)||{},anon=!!k.anon,rows=(a.bestellun
   h+='<div class="card pkcard"><h2>Aus dem Katalog</h2>'+pickerHTML('bestell')+'</div>';
   h+='<div class="card"><h2>Notiz</h2>'+vorlageSelHTML('notiz_verkauf','vkNotiz')+'<textarea id="vkNotiz" rows="3">'+esc(v.notiz||'')+'</textarea></div>';
   h+='</div><div>';
-  h+='<div class="card"><h2>Zahlung</h2><div class="seg vkza">'+VK_ZA.map(function(z){var dis=z[0]==='rechnung'&&!v.heim;return '<button type="button" data-act="vk-za" data-v="'+z[0]+'" aria-pressed="'+(v.zahlArt.indexOf(z[0])>=0)+'"'+(dis?' disabled':'')+'>'+z[1]+'</button>'}).join('')+'</div>'+
+  h+='<div class="card"><h2>Zahlung</h2><div class="seg vkza">'+vkZaListe().map(function(z){var dis=z[0]==='rechnung'&&!v.heim;return '<button type="button" data-act="vk-za" data-v="'+z[0]+'" aria-pressed="'+(v.zahlArt.indexOf(z[0])>=0)+'"'+(dis?' disabled':'')+'>'+z[1]+'</button>'}).join('')+'</div>'+
     '<p class="fhint" style="margin:6px 0 10px">Auf Rechnung: nur bei Hauslieferung.</p>'+
     '<label class="vkchk"><input type="checkbox" data-vkset="heim"'+(v.heim?' checked':'')+(anon?' disabled':'')+'>Heimlieferung</label>'+
     '<label class="vkchk"><input type="checkbox" data-vkset="teil"'+(v.teil?' checked':'')+'>Teilzahlung 50 %</label>'+
@@ -334,10 +334,10 @@ function vkAct(act,b){var a=A();if(!a||a.art!=='verkauf')return;var v=vkV(a),row
   if(act==='vk-add'){var n=($('#vkAddN')||{}).value||'',pr=num(($('#vkAddP')||{}).value||'');n=n.trim();if(!n){toast('Bitte das Gerät eintragen.');return}
     var r={vkName:n,menge:'1',liste:pr>0?pr:0,rab:0,aus:false,mw:'inkl'};vkRowCalc(r);rows.push(r);touch(a);vkSyncRe(a);vkRefresh();return}
   if(act==='vk-rowdel'){rows.splice(+b.dataset.i,1);touch(a);vkSyncRe(a);vkRefresh();return}
-  if(act==='vk-pay'){var art=v.zahlArt.indexOf('karte')>=0?'karte':(v.zahlArt.indexOf('bar')>=0?'bar':null);if(!art){toast(v.zahlArt.indexOf('rechnung')>=0?'Auf Rechnung: keine Zahlung im Shop. Rechnung drucken.':'Zuerst Karte oder Bargeld wählen.');return}
+  if(act==='vk-pay'){var art=['karte','twint','bar'].filter(function(x){return v.zahlArt.indexOf(x)>=0})[0]||null;if(!art){toast(v.zahlArt.indexOf('rechnung')>=0?'Auf Rechnung: keine Zahlung im Shop. Rechnung drucken.':'Zuerst wählen, womit bezahlt wird.');return}
     var tot=vkTotal(a),bez=vkBezahlt(a),betrag=v.teil?Math.max(0,(regelAlt()?vkR05:betragGenau)(vzRund(tot*0.5)-bez)):Math.max(0,r2(tot-bez));if(!(betrag>0)){toast('Es ist nichts mehr offen.');return}
     v.zahlungen.push({id:'z'+Date.now().toString(36),art:art,chf:betrag,datum:todayISO(),typ:v.teil?(v.heim?'anzahlung':'teil'):'voll',belege:[]});touch(a,{now:true});vkSyncRe(a);
-    try{audit('Zahlung im Shop: CHF '+chf(betrag)+' ('+(art==='karte'?'Karte':'bar')+') · '+a.nr)}catch(e){}toast('Zahlung CHF '+chf(betrag)+' erfasst'+(art==='karte'?'. Quittung jetzt fotografieren oder einfügen.':''));vkRefresh();return}
+    try{audit('Zahlung im Shop: CHF '+chf(betrag)+' ('+vkZaWort(art)+') · '+a.nr)}catch(e){}toast('Zahlung CHF '+chf(betrag)+' erfasst'+(art==='karte'?'. Quittung jetzt fotografieren oder einfügen.':''));vkRefresh();return}
   if(act==='vk-paydel'){confirmDialog('Zahlung entfernen?','Die Zahlung und ihre Quittungen werden gelöscht.','Entfernen',function(){v.zahlungen=v.zahlungen.filter(function(z){return z.id!==b.dataset.id});touch(a,{now:true});vkSyncRe(a);vkRefresh()},true);return}
   if(act==='vk-beldel'){var z=v.zahlungen.filter(function(x){return x.id===b.dataset.id})[0];if(z&&z.belege){z.belege.splice(+b.dataset.i,1);touch(a,{now:true});vkRefresh()}return}
   if(act==='vk-belview'){var z2=v.zahlungen.filter(function(x){return x.id===b.dataset.id})[0],bb=z2&&z2.belege&&z2.belege[+b.dataset.i];if(bb)openDialog('<h2>Quittung</h2><img src="'+bb.d+'" alt="Quittung" style="max-width:100%;border-radius:10px"><div class="foot"><a class="btn" href="'+bb.d+'" download="'+esc(bb.n)+'">Herunterladen</a><button class="btn primary" data-act="dlg-close">Schliessen</button></div>',{wide:true});return}

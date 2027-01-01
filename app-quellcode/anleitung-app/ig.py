@@ -326,3 +326,7 @@ L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Jiri okwuntughe mmalite banye.'
 L['p5_steps'].insert(2,'App ahụ na-emeghe mgbe nhazi ọnụ mbụ gasịrị: site na sava ma ọ bụ na ngwaọrụ ọzọ.')
 L['p6_h6']='{{Gerät sperren}}'
 L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Kpọchie ngwaọrụ**: Ngwa a na-emechi ebe ahụ, naanị admin nwere ike imepe ya. Ụlọ ọrụ ndị ọzọ na ngwaọrụ ahụ ka ghere oghe.<br>**Zoo ụlọ ọrụ ebe ahụ**: Enweghịzi ike ịhọrọ ya na peeji mbanye ebe ahụ. Onye maara aha ya na-eji “Ọzọ › Mepee ụlọ ọrụ ọzọ” emepe ya.<br>Ọ ga-amalite ozugbo ngwaọrụ ahụ haziri ọnụ ọzọ.'
+
+# 2.45 Inhalt
+import zus245 as _x
+_x.neu(L,'ig',["Emechala. Site na akara mgbakwunye n'elu aka nri ka ị na-etinye ọrụ, ndị ahịa na akwụkwọ ụgwọ.", 'Dịka faịlụ akpọchiri akpọchi nwere okwuntughe nke ya', 'Debe faịlụ a na okwuntughe ya iche iche. Onye nwere ha abụọ ga-enweta data niile.', 'Ma ọ bụ buru ụzọ mechie, mejupụta ụgwọ ma emechaa.', "Ọrụ ejikọtara nwere ihe niile n'ime, ụgwọ nke ya", 'Họrọ ahịrị, ederede gị, nọmba nke ya', 'Enwere akara na fọm ahụ', "Naanị admin na-agbanwe katalọgụ. Aro gị na-aga n'aka ya."])

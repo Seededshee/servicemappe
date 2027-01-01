@@ -40,10 +40,10 @@ try{
   BT.watch=setTimeout(function(){if(!BT.ok)back('Start dauerte zu lange')},30000);
   var rq=indexedDB.open('servicemappe-update');
   rq.onupgradeneeded=function(){try{rq.transaction.abort()}catch(e){}};
-  rq.onerror=rq.onblocked=function(){back('Browser-Speicher nicht lesbar')};
+  rq.onerror=rq.onblocked=function(){back('Speicher nicht lesbar')};
   rq.onsuccess=function(){var db=rq.result,g;
-    try{g=db.transaction('kv','readonly').objectStore('kv').get('bootApp')}catch(e){try{db.close()}catch(x){}back('Browser-Speicher nicht lesbar');return}
-    g.onerror=function(){try{db.close()}catch(e){}back('Browser-Speicher nicht lesbar')};
+    try{g=db.transaction('kv','readonly').objectStore('kv').get('bootApp')}catch(e){try{db.close()}catch(x){}back('Speicher nicht lesbar');return}
+    g.onerror=function(){try{db.close()}catch(e){}back('Speicher nicht lesbar')};
     g.onsuccess=function(){var u=g.result;try{db.close()}catch(e){}
       if(!u||!(u.length>200000)){back('Gespeicherte Version fehlt');return}
       function go(){var txt;

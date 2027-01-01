@@ -325,3 +325,7 @@ L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Mag-sign in gamit ang panimulang pa
 L['p5_steps'].insert(2,'Bubukas ang app pagkatapos ng unang sync: sa pamamagitan ng server o kasama ang ibang device.')
 L['p6_h6']='{{Gerät sperren}}'
 L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**I-lock ang device**: Magsasara ang app doon at ang admin lang ang makakapagbukas nito. Mananatiling bukas ang ibang kompanya sa device.<br>**Itago ang kompanya roon**: Hindi na ito mapipili sa login page doon. Ang nakakaalam ng pangalan nito ay magbubukas gamit ang “Higit pa › Buksan ang ibang kompanya”.<br>Magkakabisa ito sa sandaling mag-sync muli ang device.'
+
+# 2.45 Inhalt
+import zus245 as _x
+_x.neu(L,'tl',['Tapos na. Gamit ang plus sa kanang itaas, maglalagay ka ng mga order, kustomer at invoice.', 'Bilang naka-lock na file na may sariling password', 'Itago nang magkahiwalay ang file na ito at ang password nito. Ang may hawak ng pareho ay makakapasok sa lahat ng data.', 'O tapusin muna at punan ang singil mamaya.', 'Nakaugnay na order na kumpleto ang laman, hiwalay na singil', 'Pumili ng item, sariling teksto, sariling numero', 'May gitling sa form', 'Ang admin lang ang nagbabago ng catalog. Mapupunta sa kanya ang mungkahi mo.'])

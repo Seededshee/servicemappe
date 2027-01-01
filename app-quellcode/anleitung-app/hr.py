@@ -327,3 +327,7 @@ L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Prijava s početnom lozinkom.'
 L['p5_steps'].insert(2,'Aplikacija se otvara nakon prve sinkronizacije: preko poslužitelja ili s drugim uređajem.')
 L['p6_h6']='{{Gerät sperren}}'
 L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Zaključaj uređaj**: Aplikacija se ondje zatvara i može je otvoriti samo admin. Druge tvrtke na uređaju ostaju otvorene.<br>**Sakrij tvrtku ondje**: Ondje je više nema u izboru na stranici za prijavu. Tko zna njezin naziv, otvara je s „Više › Otvori drugu tvrtku“.<br>Vrijedi čim se uređaj sljedeći put sinkronizira.'
+
+# 2.45 Inhalt
+import zus245 as _x
+_x.neu(L,'hr',['Gotovo. Plusom gore desno unosiš naloge, kupce i račune.', 'Kao zaključana datoteka s vlastitom lozinkom', 'Ovu datoteku i njezinu lozinku čuvaj odvojeno. Tko ima oboje, dolazi do svih podataka.', 'Ili najprije zaključi, a obračun ispuni kasnije.', 'Povezani nalog sa svime, vlastiti obračun', 'Odaberi stavke, vlastiti tekstovi, vlastiti broj', 'Na obrascu stoji crtica', 'Katalog mijenja samo admin. Tvoj prijedlog ide njemu.'])

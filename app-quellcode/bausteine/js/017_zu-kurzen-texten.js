@@ -25,7 +25,7 @@ function qh(t){return t?'<button type="button" class="qh" data-qh="'+esc(t)+'" a
 function ddGroupHTML(e,it,mode){var f=e.f||{};
   var sel=optsOn(it,f).filter(function(o){return f[o[0]]===true}).map(function(o){return o[1]});
   if(it.free&&String(f[it.free.k]||'').trim())sel.push(f[it.free.k]);
-  var na=it.id&&f['na_'+it.id],summ=sel.length?sel.join(', '):(na||sgFrei(it)?'entfällt':'auswählen …');
+  var na=it.id&&f['na_'+it.id],summ=sel.length?sel.join(', '):(na?'Trifft nicht zu':sgFrei(it)?'freiwillig':'auswählen …');
   return '<details class="ddgrp"'+(sel.length?' open':'')+'><summary><span class="lab">'+esc(it.l)+(mode==='multi'?' <span class="hint">· mehrere</span>':'')+'</span><span class="ddsum">'+esc(summ)+'</span>'+I.chev+'</summary><div class="ddbody"><div class="seg">'+optBtns(e,it,mode,mode==='multi'?'chip':'')+'</div>'+(it.free?freeHTML(e,it.free):'')+'</div></details>';}
 function itemHTML(e,it){
   var f=e.f||{};
@@ -119,11 +119,11 @@ function kundeSecHTML(e,sec){
 /* Eine Funktion, zwei Stellen: die Frage „Wurden alle Kostenpunkte erfasst?“ (Eingabeform und Abschluss) */
 function kostenAlleHTML(e){
   var ko=e.kosten||{},nz=String(ko.notiz||'');
-  var h='<span class="lab" style="font-size:16px;color:var(--ink)">Wurden alle Kostenpunkte erfasst?</span>'+
+  var h='<span class="lab" style="font-size:16px;color:var(--ink)">Alle Kosten erfasst?</span>'+
     '<span class="fhint">Nur «Ja», wenn nichts mehr nachkommt.'+qh('Nur „Ja“, wenn nichts mehr nachkommt. Bei „Nein“ erinnert die Rechnung unter „Noch offen“ daran.')+'</span>'+
     '<div class="seg" style="margin-top:8px">'+
-    '<button data-act="k-alle" data-eid="'+esc(e.id)+'" data-v="1" aria-pressed="'+(ko.alle===true)+'">Ja, alles erfasst</button>'+
-    '<button data-act="k-alle" data-eid="'+esc(e.id)+'" data-v="0" aria-pressed="'+(ko.alle===false)+'">Nein, es ist noch etwas offen</button></div>';
+    '<button data-act="k-alle" data-eid="'+esc(e.id)+'" data-v="1" aria-pressed="'+(ko.alle===true)+'">Ja</button>'+
+    '<button data-act="k-alle" data-eid="'+esc(e.id)+'" data-v="0" aria-pressed="'+(ko.alle===false)+'">Nein, folgt noch</button></div>';
   if(ko.alle===false){
     h+='<div class="fld"><span class="lab">Was ist noch offen und noch nicht verrechnet?</span><div class="seg" style="margin:0 0 8px">'+
       ['KV-Gebühr','effektive Reparaturkosten','Versandkosten','alle Angaben ohne Gewähr'].map(function(x){return '<button type="button" class="chip" data-act="k-notiz" data-eid="'+esc(e.id)+'" data-v="'+esc(x)+'" aria-pressed="'+(nz.indexOf(x)>=0)+'">'+esc(x)+'</button>'}).join('')+
@@ -191,7 +191,7 @@ function overviewHTML(e){var a=auftragOf(e);
 }
 /* Unterschrift (nur Kunde) */
 function sigRotNorm(v,d){v=parseInt(v,10);return [0,90,180,-90].indexOf(v)>=0?v:d}
-function sigRot(){var r=lsGet('servicemappe.sigRot');return r==null?-90:sigRotNorm(r,-90)}
+function sigRot(){var r=lsGet('servicemappe.sigRot');return r==null?90:sigRotNorm(r,90)}
 function sigRotL(){var r=lsGet('servicemappe.sigRotL');return r==null?0:sigRotNorm(r,0)}
 function signHTML(e){
   var sc=SCHEMA[e.type],a=auftragOf(e),k=kundeOf(a),s=e.sig&&e.sig.kunde;

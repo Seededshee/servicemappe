@@ -325,3 +325,7 @@ L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Ngena ngephasiwedi yokuqala.'
 L['p5_steps'].insert(2,'I-app ivuleka ngemva kokuvumelanisa kokuqala: ngeseva noma ngenye idivayisi.')
 L['p6_h6']='{{Gerät sperren}}'
 L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Khiya idivayisi**: Uhlelo lokusebenza luyavaleka lapho, u-admin kuphela ongaluvula. Ezinye izinkampani kudivayisi zihlala zivuliwe.<br>**Fihla inkampani lapho**: Ayisakhetheki ekhasini lokungena lapho. Owazi igama layo uyivula ngokuthi “Okwengeziwe › Vula enye inkampani”.<br>Kuqala ukusebenza lapho nje idivayisi ivumelanisa ngokuzayo.'
+
+# 2.45 Inhalt
+import zus245 as _x
+_x.neu(L,'zu',['Kuqediwe. Ngophawu lokuhlanganisa phezulu kwesokudla ufaka imisebenzi, amakhasimende nama-invoyisi.', 'Njengefayela elikhiyiwe elinephasiwedi yalo', 'Gcina leli fayela nephasiwedi yalo ngokwehlukana. Onakho kokubili ufinyelela kuyo yonke idatha.', 'Noma qala uqede bese ugcwalisa ukukhokhiswa kamuva.', 'Umsebenzi oxhunyiwe onakho konke, ukukhokhiswa kwawo', 'Khetha imigqa, imibhalo yakho, inombolo yayo', 'Efomini kukhona udwi', 'Yi-admin kuphela eshintsha ikhathalogi. Isiphakamiso sakho siya kuye.'])

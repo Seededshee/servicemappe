@@ -57,7 +57,7 @@ function orderRow(a,o){
   return '<button class="orow '+(o.cls||'')+(o.check?' pick':'')+ucCls(a)+'"'+ucStyle(a)+' data-act="'+(o.act||(e?'open-e':'open-a'))+'" data-id="'+esc(e?e.id:a.id)+'"'+(o.check?' aria-pressed="'+!!o.sel+'"':'')+'>'+
     '<span class="who">'+ucChip(a)+esc(kShort(k))+'</span>'+
     '<span class="meta">'+esc(kAddr(k)||'Adresse fehlt')+(tel?' · ':'')+tel+'</span>'+
-    '<span class="meta">'+esc(art)+(a.nr?' · '+esc(a.nr):'')+(e?' · '+egBez(e):'')+(bs&&bs!=='geliefert'?' · '+BESTELL_LABEL[bs]:'')+(o.extra?' · '+o.extra:'')+(e?'':auftragZusatz(a))+'</span>'+
+    '<span class="meta">'+esc(art)+(a.nr?' · '+esc(a.nr):'')+(e?' · '+egBez(e):'')+(bs&&bs!=='geliefert'?' · '+BESTELL_LABEL[bs]:'')+(o.extra?' · '+o.extra:'')+(e?vkaZusatz(a):auftragZusatz(a))+'</span>'+
     '<span class="side">'+(when?'<span class="when">'+esc(when)+'</span>':'')+pills+'</span></button>';
 }
 function dashData(){
@@ -98,7 +98,8 @@ function dashHTML(){
   R+=dsec('Pendenzen',vp.length,vp.slice(0,5).map(vgRow).join('')+(vp.length>5?'<button class="linkbtn" data-act="vg-all">Alle '+vp.length+' Pendenzen</button>':''),vp.some(vgSpaet)?'red':'','Keine offenen Rückrufe oder Reklamationen.',vp.length?'':'');
   R+='<section class="dsec"><h2>Im Büro erledigen</h2><div class="todos">'+
     (hatSg()?todo('Anfragen ohne Termin',d.offen.length,'data-go="alle" data-st="ohne"',false,'Termin planen oder Servicegang starten'):todo('Offene Aufträge',d.offen.length,'data-go="alle" data-st="offen"',false,'Fertige abschliessen und verrechnen'))+
-    (!braucht('bestell')&&!bo.length?'':todo('Bestellungen offen',bo.length,'data-go="alle" data-st="bestoffen"',false,'Bestellen und Lieferung prüfen'))+
+    (hatSg()&&laVerkaufOffen().length?todo('Offene Verkäufe',laVerkaufOffen().length,'data-go="alle" data-st="offen" data-art="verkauf"',false,'Zahlung erfassen oder abschliessen'):'')+
+    (!braucht('bestell')&&!bo.length?'':todo('Bestellungen offen',bo.length,'data-go="alle" data-st="bestoffen"',false,'Bestellen, übergeben und abschliessen'))+
     todo('Rechnungen verschicken',d.rech.length,'data-go="rech"',spaet>0,spaet?spaet+' davon seit mehr als '+st.tageBisRechnung+' Tagen fällig':'Abgeschlossene Aufträge')+
     (function(){try{var L=d.zahlung.filter(function(a){return !(reUeberfaelligTage(a.rechnung)>0)}),sm=0;L.forEach(function(a){try{sm+=reGeld(a).offen||0}catch(e){}});
       return todo('Verschickt, Zahlung offen',L.length,'data-go="rech"',false,geldSummeHTML(L,function(a){return reGeld(a).draussen}))}catch(e){return ''}})()+
@@ -189,7 +190,7 @@ function alleHTML(){
   if(S.aview==='pend')return vgListHTML();
   var list=auftraege().filter(function(a){var st=auftragStatus(a);if(del&&!archivierbar(a))return false;
     if(f.status==='offen'&&(st==='abgeschlossen'||st==='verrechnet'||st==='bezahlt'))return false;
-    if(f.status==='ohne'&&(a.status==='abgeschlossen'||einsaetzeOf(a).some(function(e){return e.status!=='erledigt'})))return false;
+    if(f.status==='ohne'&&(!istService(a)||a.status==='abgeschlossen'||einsaetzeOf(a).some(function(e){return e.status!=='erledigt'})))return false;
     if(f.status==='anfrage'&&st!=='anfrage')return false;if(f.status==='bestoffen'&&bo.indexOf(a.id)<0)return false;
     if(f.status==='abgeschlossen'&&st!=='abgeschlossen')return false;
     if(f.status==='verrechnet'&&st!=='verrechnet')return false;
@@ -294,7 +295,7 @@ async function pdfRender(bytes,box){
       var c=document.createElement('canvas');c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);c.className='pvpage';c.setAttribute('role','img');c.setAttribute('aria-label','Seite '+i+' von '+doc.numPages);
       box.appendChild(c);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}
     try{doc.destroy()}catch(e){}
-  }catch(e){console.error(e);if(box.dataset.tok===tok)box.innerHTML='<div class="note warn">Die Vorschau lässt sich hier nicht anzeigen'+(e&&e.message==='alt'?', der Browser ist zu alt':'')+'. Mit „Herunterladen“ öffnest du das PDF in der PDF-App.</div>'}
+  }catch(e){console.error(e);if(box.dataset.tok===tok)box.innerHTML='<div class="note warn">Die Vorschau lässt sich hier nicht anzeigen. Mit „Herunterladen“ öffnest du das PDF in der PDF-App.</div>'}
 }
 var DOC_CAT={servicerapport:'auftrag',infoblatt:'auftrag',zwischenbericht:'auftrag',gutschrift:'rechnung',teilrechnung:'rechnung',telefon:'auftrag',kv:'kv',eu:'kv',rechnung:'rechnung',auftragsinfos:'auftrag'};
 var DOC_FILTER=[['alle','Alle'],['auftrag','Aufträge'],['kv','KV und Erste Übersichten'],['rechnung','Rechnungen'],['mahnung','Mahnungen'],['mail','E-Mails'],['anlage','Unterlagen']];

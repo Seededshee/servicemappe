@@ -291,7 +291,7 @@ function merkblattSpezial(o,abs,p,bullets){function sub(t){o.need(40);o.y-=6;o.t
     'Einschalten und herunterladen: Admin › Daten & Archiv › Inhaberprotokoll, mit dem Admin-Passwort. Es gibt nur eine CSV-Datei, keine Anzeige in der App. Auch das Herunterladen steht im Protokoll.',
     'Erfasst wird erst ab der Einrichtung. Fehlversuche bei gesperrter App warten verschlüsselt auf dem Gerät, bis sich jemand anmeldet.']);
   sub('Android-App');
-  bullets(['Die Android-App enthält dieselbe App wie die HTML-Datei. Die Daten liegen im geschützten Speicher der App, nicht im Browser, und gehen nicht in die Google-Sicherung. Ein neues Handy bekommt die Daten über den Abgleich.',
+  bullets(['Die Android-App enthält dieselbe App wie die HTML-Datei. Die Daten liegen im geschützten Speicher der App und gehen nicht in die Google-Sicherung. Ein neues Handy bekommt die Daten über den Abgleich.',
     'Gespeicherte Dateien (PDF, Backup, Listen) liegen im Ordner «Documents › Davids APP» des Handys. «Teilen» öffnet den Teilen-Dialog von Android, zum Beispiel für eine E-Mail mit Anhang.',
     'Installieren: APK aufs Handy laden und öffnen, einmal «Installation aus dieser Quelle erlauben».',
     'Neue App-Version: kommt mit dem Abgleich (Frage «Installieren?») oder von Hand unter Einstellungen › App-Version (PIN nur, wenn festgelegt). Eine neue APK braucht es nur, wenn sich der Android-Teil ändert. Sie wird über die alte installiert, die Daten bleiben.',

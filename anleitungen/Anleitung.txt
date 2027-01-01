@@ -1,6 +1,6 @@
-DAVID’S APP 2.44.0 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.45.0 – AUSFÜHRLICHE ANLEITUNG
 ========================================
-Stand: 31. Dezember 2026
+Stand: 1. Januar 2027
 
 Inhalt
   1.  Was ist David’s APP? Für wen ist sie?
@@ -35,7 +35,8 @@ Auftragserfassung, Firmenmanagement und Mitarbeitende:
     Kunde  ›  Auftrag  ›  Servicegang  ›  Rechnung
 
 Ein Kunde kann viele Aufträge haben. Ein Auftrag kann mehrere
-Servicegänge haben, aber nur eine Rechnung.
+Servicegänge haben. Alles steht auf einer Rechnung; was später
+dazukommt, geht auf eine Folgerechnung.
 
 Für wen?
 Für alle kleinen und mittleren Firmen mit Kundenservice und Verkauf,
@@ -253,8 +254,9 @@ wird Admin, auch wer allein arbeitet.
      ausdrucken, dann «Ist gesichert». Er setzt ein vergessenes
      Passwort neu und öffnet deine Backups (Kapitel 16).
   5. Fertig: Du bist als Admin angemeldet. Dieses Gerät ist
-     «Gerät 1», das Hauptgerät. Die Seite «Heute» zeigt drei erste
-     Schritte zum Abhaken. Was danach noch fehlt (IBAN, Preise,
+     «Gerät 1», das Hauptgerät. Die Karte «App einrichten» auf
+     «Heute» führt durch Branche, Firma und Preise, danach ist sie
+     weg (ab 2.45). Was dann noch fehlt (IBAN, Preise,
      schnelles Entsperren, Backup), steht in der kleinen Liste
      «Noch einrichten» (ab 2.31): antippen und erledigen, oder mit
      × weglegen.
@@ -293,15 +295,19 @@ So geht’s:
   1. Oben erscheint «Noch keine eigenen Codes» › «Jetzt erzeugen».
   2. Alle Codes von Hand auf Papier notieren, dazu Kennung und
      Datum.
-  3. «Notiert, weiter», dann Generalschlüssel und
+  3. «Gesichert, weiter», dann Generalschlüssel und
      Wiederherstellungsschlüssel zur Kontrolle abtippen und «Codes
      ändern».
 
 Die Codes erscheinen nur dieses eine Mal. Neue Codes gibt es unter
 Admin › Codes. Dafür genügen seit 2.43 der bisherige
 Generalschlüssel und das Admin-Passwort.
-Zettel sicher aufbewahren (Tresor). Nie fotografieren, nie per
-Mail oder Chat senden.
+Zettel sicher aufbewahren (Tresor). Nie fotografieren, nie offen
+per Mail oder Chat senden.
+Per E-Mail geht es nur verschlossen (ab 2.45): «Codes per E-Mail
+sichern» legt sie in eine PDF-Datei, die nur mit dem Passwort
+aufgeht, das du dabei wählst. Dieses Passwort auf Papier notieren;
+in der E-Mail selbst steht kein Code.
 
 Die drei übrigen sind für den Notfall: Der Löschcode löscht nach
 einer Rückfrage alle Daten auf einem Gerät. Der Schein-Löschcode tut
@@ -333,6 +339,11 @@ Firma.
     Schneller (ab 2.31): «Alte Rechnung einlesen». Eine eigene
     Rechnung als PDF oder Foto wählen, die App übernimmt Name,
     Adresse, IBAN und MWST-Nummer; kurz prüfen, speichern.
+  • Postleitzahl und Ort (ab 2.45): Eines eintippen, das andere
+    schlägt die App vor, nach dem amtlichen Verzeichnis der Schweiz
+    und Liechtensteins (swisstopo). Das gilt bei der Firma, bei
+    Kunden, Lieferanten und Partnern. Jede Adresse hat ein Land; im
+    Ausland ist jede Postleitzahl möglich.
   • Ohne MWST (ab 2.31): «Stellst du MWST in Rechnung?» › «Nein».
     Neue Dokumente kommen dann ohne MWST-Zeilen. Verlangt das Land
     einen Satz dafür (Deutschland, Österreich, Frankreich,
@@ -553,15 +564,16 @@ Hilfe in der App
 
 12. GRUNDFUNKTIONEN IM ALLTAG
 ----------------------------
-Neu erfassen – alles Neue beginnt hier. Die App fragt zuerst nach
-dem Kunden, dann «Was ist los?»:
-  • Servicegang  – Arbeit beim Kunden oder in der Werkstatt
-  • Laden        – Anfrage, Verkauf, Bestellung, Reparaturannahme
+Neu erfassen – alles Neue beginnt hier, in Gruppen (ab 2.45). Eine
+ist offen, die anderen öffnet ein Tipp:
+  • Auftrag      – Servicegang, Kundenanfrage, Verkauf im Laden,
+                   Bestellung, Gerät annehmen, Erste Übersicht
+  • Kunde        – Kunde, Lieferant oder Partner
+  • Abrechnung   – Rechnung schreiben, Folgerechnung, Beleg
   • Kalendereintrag – kurz notieren, später ein Auftrag
-  • Erste Übersicht – unverbindliche Kostenschätzung
-  • Aus Foto / Aus Datei – vorhandenes Auftragsblatt übernehmen
-Nur eine Rechnung? + › «Rechnung schreiben» (Kapitel 13).
-Ein Kassenzettel? + › «Beleg» (Kapitel 13).
+  • Auftragsblatt als Vorlage – ein vorhandenes Blatt übernehmen
+Was die Firma nicht braucht, steht nicht da: Admin › Firma › Das
+braucht die Firma.
 
 Aus anderen Apps (Android, ab 2.31)
   • In WhatsApp, E-Mail oder Fotos auf «Teilen» › David’s APP: Aus
@@ -581,9 +593,13 @@ Kunden
   Einfügen statt abtippen (ab 2.31): «Adresse einfügen» liest Name,
   Adresse, Telefon und E-Mail aus einer kopierten Nachricht oder
   Signatur, «Visitenkarte» aus einem Foto. Kurz prüfen, speichern.
+  Kunden-Nr. (ab 2.45): Die App schlägt die nächste vor,
+  «übernehmen» setzt sie fest. Ändern geht nur über «Bearbeiten».
   Die Kundenkarte zeigt Kontakt, E-Mails und alle Aufträge.
-  Mehrere E-Mail-Adressen (ab 2.42): «Weitere E-Mail-Adresse» mit
-  Stichwort, z. B. «Buchhaltung». «Als Hauptadresse» tauscht sie. Eine
+  Mehrere E-Mail-Adressen (neu geordnet ab 2.45): eine Haupt-E-Mail
+  und je weitere Adresse ein Kasten mit «Für»: Rechnungen,
+  Bestellungen, Service oder ein eigenes Stichwort. Beim Senden steht
+  die passende schon da. «Zur Haupt-E-Mail machen» tauscht sie. Eine
   E-Mail von jeder dieser Adressen findet den richtigen Kunden.
   Wartungsvertrag: erfasst und ändert nur der Admin (ab 2.42). Hat
   der Kunde einen, «Hat einen» antippen; das Formular öffnet sich
@@ -615,16 +631,26 @@ Der Servicegang (digitales Formular)
     – Servicerapport       (beim Kunden, ausführlich)
     – Werkstattrapport     (Annahme und Rückgabe in der Werkstatt)
     – Installation und Übergabe (Anlage, Geräte, Netzwerk …)
-  Kurz-Rapport (ab 2.31): Der Service-Auftrag öffnet sich als eine
-  Seite mit Arbeiten, Zeit, Material, Fotos und Unterschrift.
+  Kurzes Formular (neu ab 2.45): Der Service-Auftrag öffnet sich als
+  eine Seite mit Kästen für Gerät, Zeit, Arbeiten, Material, Fotos
+  und Unterschrift. Einer ist offen, «Weiter» führt zum nächsten.
   «Ist die Arbeit fertig?» beantworten, unterschreiben lassen,
-  abschliessen: Danach stehen «Rechnung» und «Rapport dem Kunden
-  senden» bereit. «Ausführlich» zeigt alle Abschnitte wie bisher;
-  die App merkt sich die Wahl.
+  abschliessen: Danach stehen «Rechnung schreiben» und «Rapport dem
+  Kunden senden» bereit. «Kurz» und «Ausführlich» stehen immer
+  zuoberst; die App merkt sich die Wahl, nichts geht verloren.
+  Material: im Katalog suchen, in der Ersatzteilliste suchen oder
+  selber eintippen, mit Menge. Fehlt ein Artikel im Katalog, nimmt
+  ihn der Admin gleich auf; Mitarbeitende tippen auf «Für den
+  Katalog vorschlagen».
+  Kosten noch nicht klar? Bei «Alle Kosten erfasst?» auf «Nein, folgt
+  noch» tippen und trotzdem abschliessen. Auf dem unterschriebenen
+  Rapport steht dann, dass die Kosten nachträglich korrigiert werden,
+  und vor dem Versand der Rechnung fragt die App nochmals nach. Auch
+  die Abrechnung (z. B. bei Garantie) lässt sich später ausfüllen.
   Ablauf der ausführlichen Formulare:
     1. «Start» im Auftrag – die Uhr läuft.
-    2. Abschnitt für Abschnitt ausfüllen. Was nicht nötig ist, steht
-       von Anfang an auf «entfällt» (ab 2.42).
+    2. Abschnitt für Abschnitt ausfüllen. Was nicht nötig ist, heisst
+       «freiwillig» (ab 2.45).
        Lieber wie auf Papier? «Stattdessen mit dem Formular».
     3. Uhr stoppen.
     4. Abschnitt «Unterschrift»: Kunde unterschreibt mit dem Finger.
@@ -871,16 +897,17 @@ Der Servicegang nach Branche (ab 2.42)
   «Arbeitet als» beim Benutzer: Nur Techniker führen Servicegänge aus.
 
 Verkauf im Laden
-  1. + › Laden › Verkauf. Kunden wählen oder «Anonym, ohne Kunde».
+  1. + › Verkauf im Laden. Kunden wählen oder «Anonym, ohne Kunde».
   2. Artikel aus dem Katalog oder von Hand eintragen, bei Bedarf mit
      Rabatt.
-  3. Zahlungsart wählen (Karte oder Bargeld), «Zahlung im Shop
-     erfassen».
+  3. Zahlungsart wählen (z. B. Karte, TWINT oder Bargeld), «Zahlung
+     im Shop erfassen».
   4. «Rechnung / Quittung drucken»: Ist alles bezahlt, trägt der
      Beleg den Stempel «Gezahlt» und keinen Einzahlungsschein; für
      Laufkunden ist er eine einzige Seite (ab 2.28.1).
-  5. «Auftrag abschliessen». Der Verkauf gilt als bezahlt und zählt
-     zum Umsatz und zur MWST.
+  5. Ist alles bezahlt, schliesst sich der Verkauf von selbst ab und
+     die Ware geht vom Lager (ab 2.45). Er zählt zum Umsatz und zur
+     MWST.
   Mit «Heimlieferung» bleibt der Verkauf offen, bis die Ware beim
   Kunden ist; dann geht auch «Auf Rechnung».
 
@@ -921,14 +948,29 @@ Weitere Funktionen
     Material kommt dazu, gelöschtes geht weg, bis das PDF erstellt
     ist. Danach steht unter «Noch offen», was fehlt oder sich
     geändert hat; «Aus Servicegängen übernehmen» holt es.
+  • Seite «Rechnung» (neu ab 2.45): oben das Total und der nächste
+    Schritt, darunter die Positionen. Etwas vergessen? «Position
+    nachtragen» holt es aus dem Katalog, aus der Ersatzteilliste oder
+    von Hand; was am Lager ist, geht dort ab.
   • Rechnung: Auftrag abgeschlossen › Abrechnung › Rechnung prüfen
     › per E-Mail mit PDF senden (mit angemeldetem Konto direkt aus
     der App, ab 2.29) oder Versand vermerken. Steht beim Kunden nur
     eine Telefonnummer, geht das erst, wenn ein Name oder eine Firma
     eingetragen ist («Kunde öffnen»).
     Mit hinterlegter IBAN: QR-Zahlteil.
-  • Bezahlt: «Als bezahlt markieren».
+  • Bezahlt: «Als bezahlt markieren» und wählen, wie (ab 2.45): Bank,
+    Karte, TWINT oder bar. Die Buchhaltung bucht danach.
     Überfällig: 1. oder 2. Mahnung wählen und senden.
+  • Folgerechnung (ab 2.45, Admin und Büro): Die erste Rechnung ist
+    verschickt oder bezahlt, und es kommt etwas dazu. «Folgerechnung
+    erstellen», Positionen wählen, auf Wunsch Einleitung und
+    Bemerkung schreiben. Sie bekommt eine eigene Nummer, die erste
+    Rechnung bleibt, wie sie ist.
+  • Rechnung an Händler (ab 2.45, Admin und Büro): Bezahlt bei einer
+    Garantie der Händler oder Hersteller, entsteht ein zweiter,
+    verknüpfter Auftrag mit Positionen, Fotos, Gerät und Rapport.
+    Kunde ist dort der Händler. Mitarbeitende leiten den Auftrag mit
+    einer Nachricht ans Büro weiter.
   • Übersicht: Mehr › Rechnungen (zu verschicken, offen, bezahlt).
   • Zahlungsabgleich: unter Admin › Rechnungswesen › Rechnungen &
     Zahlungen die Bankdatei (camt.053 oder camt.054) einlesen.

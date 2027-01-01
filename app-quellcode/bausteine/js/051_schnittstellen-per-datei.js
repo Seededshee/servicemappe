@@ -35,7 +35,7 @@ function sbUbl(a,part){var re=ensureRechnung(a),st=settings(),cur=sbCur(),k=kund
   var rabTxt=(+re.rabatt>0||part.pos.some(function(p){return +p.rab>0}))?'Rabatt':'Rundung';
   var cc=sbCC(LAND()),adr=k?kAdrById(k,''):null,uid=String(st.uid||'').replace(/[\s.\-]/g,'').replace(/MWST$|TVA$|IVA$/i,''),iban=ibanIst(st.iban)?String(st.iban||'').replace(/\s/g,'').toUpperCase():'';
   var party=function(o){return '<cac:Party>'+(o.mail?'<cbc:EndpointID schemeID="EM">'+sbX(o.mail)+'</cbc:EndpointID>':'')+'<cac:PartyName><cbc:Name>'+sbX(o.name)+'</cbc:Name></cac:PartyName>'+
-    '<cac:PostalAddress>'+(o.str?'<cbc:StreetName>'+sbX(o.str)+'</cbc:StreetName>':'')+(o.ort?'<cbc:CityName>'+sbX(o.ort)+'</cbc:CityName>':'')+(o.plz?'<cbc:PostalZone>'+sbX(o.plz)+'</cbc:PostalZone>':'')+'<cac:Country><cbc:IdentificationCode>'+cc+'</cbc:IdentificationCode></cac:Country></cac:PostalAddress>'+
+    '<cac:PostalAddress>'+(o.str?'<cbc:StreetName>'+sbX(o.str)+'</cbc:StreetName>':'')+(o.ort?'<cbc:CityName>'+sbX(o.ort)+'</cbc:CityName>':'')+(o.plz?'<cbc:PostalZone>'+sbX(o.plz)+'</cbc:PostalZone>':'')+'<cac:Country><cbc:IdentificationCode>'+(o.land||cc)+'</cbc:IdentificationCode></cac:Country></cac:PostalAddress>'+
     (o.vat?'<cac:PartyTaxScheme><cbc:CompanyID>'+sbX(o.vat)+'</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>':'')+
     '<cac:PartyLegalEntity><cbc:RegistrationName>'+sbX(o.name)+'</cbc:RegistrationName></cac:PartyLegalEntity>'+(o.mail||o.tel?'<cac:Contact>'+(o.tel?'<cbc:Telephone>'+sbX(o.tel)+'</cbc:Telephone>':'')+(o.mail?'<cbc:ElectronicMail>'+sbX(o.mail)+'</cbc:ElectronicMail>':'')+'</cac:Contact>':'')+'</cac:Party>'};
   var kn=k?(k.firma||[k.vorname,k.nachname].filter(Boolean).join(' ')):'',ac=function(n){return ' currencyID="'+cur+'">'+sbA(n)};
@@ -45,7 +45,7 @@ function sbUbl(a,part){var re=ensureRechnung(a),st=settings(),cur=sbCur(),k=kund
     (offen?'<cbc:Note>'+offen+(offen===1?' Position ohne Preis, nicht im Total':' Positionen ohne Preis, nicht im Total')+'</cbc:Note>':'')+
     '<cbc:DocumentCurrencyCode>'+cur+'</cbc:DocumentCurrencyCode><cbc:BuyerReference>'+sbX(a.nr||part.nr)+'</cbc:BuyerReference>'+
     '<cac:AccountingSupplierParty>'+party({name:st.firma||'',str:[st.kStrasse,st.kHausnr].filter(Boolean).join(' '),plz:st.kPlz,ort:st.kOrt,vat:!mixed&&catOf(gm[0])==='O'?'':uid,mail:st.antwortMail||st.email||'',tel:st.telefon})+'</cac:AccountingSupplierParty>'+
-    '<cac:AccountingCustomerParty>'+party({name:kn||'-',str:adr?adr.strasse:'',plz:adr?adr.plz:'',ort:adr?adr.ort:'',mail:k&&k.email||''})+'</cac:AccountingCustomerParty>'+
+    '<cac:AccountingCustomerParty>'+party({name:kn||'-',str:adr?adr.strasse:'',plz:adr?adr.plz:'',ort:adr?adr.ort:'',land:adr&&adr.land&&adr.land!=='XX'?adr.land:'',mail:k&&k.email||''})+'</cac:AccountingCustomerParty>'+
     (iban?'<cac:PaymentMeans><cbc:PaymentMeansCode>'+(cur==='EUR'?'58':'30')+'</cbc:PaymentMeansCode><cbc:PaymentID>'+sbX(zrPart(re,part)||part.nr)+'</cbc:PaymentID><cac:PayeeFinancialAccount><cbc:ID>'+sbX(iban)+'</cbc:ID></cac:PayeeFinancialAccount></cac:PaymentMeans>':'')+
     grp.map(function(g){return (g.diff>0?'<cac:AllowanceCharge><cbc:ChargeIndicator>false</cbc:ChargeIndicator><cbc:AllowanceChargeReason>'+rabTxt+'</cbc:AllowanceChargeReason><cbc:Amount'+ac(g.diff)+'</cbc:Amount>'+catX(g.rate,'TaxCategory')+'</cac:AllowanceCharge>':'')+
       (g.diff<0?'<cac:AllowanceCharge><cbc:ChargeIndicator>true</cbc:ChargeIndicator><cbc:AllowanceChargeReason>'+(t.aufschlag>0?'Materialzuschlag':'Rundung')+'</cbc:AllowanceChargeReason><cbc:Amount'+ac(-g.diff)+'</cbc:Amount>'+catX(g.rate,'TaxCategory')+'</cac:AllowanceCharge>':'')}).join('')+
@@ -106,7 +106,7 @@ async function sbZipEntries(u8){var dv=new DataView(u8.buffer,u8.byteOffset,u8.b
   for(var k=0;k<cnt;k++){if(dv.getUint32(p,true)!==0x02014b50)throw new Error('Das ZIP-Archiv ist beschädigt.');
     var meth=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),name=td.decode(u8.subarray(p+46,p+46+nl));
     (function(meth,csz,lo,name){out.push({name:name,read:async function(){var d0=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=u8.subarray(d0,d0+csz);
-      if(meth===0)return raw.slice();if(meth!==8||typeof DecompressionStream==='undefined')throw new Error('Dieses ZIP lässt sich in diesem Browser nicht entpacken.');
+      if(meth===0)return raw.slice();if(meth!==8||typeof DecompressionStream==='undefined')throw new Error('Dieses ZIP lässt sich hier nicht entpacken.');
       return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}})})(meth,csz,lo,name);
     p+=46+nl+xl+cl}
   return out}

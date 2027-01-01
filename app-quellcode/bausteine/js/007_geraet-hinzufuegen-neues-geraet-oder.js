@@ -130,8 +130,8 @@ async function renderLock(){
   if(!(window.crypto&&crypto.subtle)){
     var apple=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&'ontouchend' in document);
     $('#app').innerHTML=lockShell('<h1>Nicht verfügbar</h1><p>'+(apple?
-      'Auf iPad und iPhone lassen sich lokale HTML-Dateien in keinem Browser ausführen, auch nicht in Firefox, Brave oder Chrome. Bitte die Datei auf dem Android-Gerät öffnen.':
-      'Dieser Browser erlaubt hier keine Verschlüsselung. Die Datei bitte in Brave, Chrome oder Firefox öffnen.')+'</p>');
+      'Auf iPad und iPhone läuft diese Datei nicht. Bitte die App auf Android, Windows oder Mac verwenden.':
+      'Hier ist keine Verschlüsselung möglich. Bitte die App für Android, Windows oder Mac verwenden.')+'</p>');
     return;
   }
   var a2=await DB.get('meta','auth2'),legacy=a2?null:await DB.get('meta','auth'),inv=LOCK.invite,h,prefill='';

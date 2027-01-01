@@ -209,7 +209,7 @@ async function docMailDialog(a,kind,opt){var fu=!!(opt&&opt.followup);
   var mlRec=(kvHost()&&kind!=='rechnung'&&kind!=='vz'&&kind!=='gez')?kvHost():a;KVM={a:a.id,kind:kind,stufe:stf,file:null,doc:null,ready:null,fu:fu};
   openDialog('<h2><span>'+esc(name)+'</span> <span>per E-Mail</span></h2>'+dsTextHTML(share)+
     '<div class="grp" style="margin:0 0 10px"><span class="lab">Sprache von E-Mail und PDF</span><div class="seg">'+'<button type="button" data-act="mail-lang" data-kind="'+kind+'" data-v="auto" aria-pressed="'+(!/^(de|en|fr|it|ru|fi|hr|tr|es|nl|ha|yo|ig|ar|hi|pl|tl|zh|fa|sv|nb|is|cs|sk|sl|mk|ja|th|af|zu|st|xh)$/.test(mlRec.lang||''))+'">Auto (Kunde: <span class="notr">'+LANGNAME[kLang(kundeOf(mlRec))]+'</span>)</button>'+dlShown(mlRec.lang).map(function(o){return '<button type="button" data-act="mail-lang" data-kind="'+kind+'" data-v="'+o[0]+'" aria-pressed="'+(mlRec.lang===o[0])+'"><span class="notr">'+o[1]+'</span></button>'}).join('')+dlMore(mlRec.lang,'data-act="mail-lang" data-kind="'+kind+'"')+'</div></div>'+
-    '<div class="grid">'+dsVonHTML(kind)+'<label class="fld"><span class="lab">An</span><input id="kvmTo" type="email" inputmode="email" autocapitalize="off" value="'+esc(k&&k.email||'')+'" placeholder="E-Mail des Kunden">'+kmAdrHTML(k,k&&k.email,'kvmTo',1)+'</label>'+
+    '<div class="grid">'+dsVonHTML(kind)+'<label class="fld"><span class="lab">An</span><input id="kvmTo" type="email" inputmode="email" autocapitalize="off" value="'+esc(mxAnA(k,mxArtDok(kind)))+'" placeholder="E-Mail des Kunden">'+kmAdrHTML(k,mxAnA(k,mxArtDok(kind)),'kvmTo',1)+mxGrundHTML(k,mxAnA(k,mxArtDok(kind)),'kvmTo')+'</label>'+
     '<label class="fld'+(dsKonten().length?' wide':'')+'"><span class="lab">Betreff</span><input id="kvmSubj" value="'+esc(subj)+'"></label></div>'+
     '<label class="fld" style="margin-top:12px"><span class="lab">Text der E-Mail</span><textarea id="kvmBody" class="mailbox edit" rows="16">'+esc((DOC_MAIL_X[kind]?DOC_MAIL_X[kind].text(a):(kind==='vz'||kind==='gez')?vzMailText(a,kind):fu?kvFollowMailText(a):(kind==='kv'||kind==='eu'?kvMailText(a):rechnungMailText(a,stf))))+'</textarea></label>'+
     '<p class="hint" id="kvmState" style="margin-top:8px">PDF wird vorbereitet …</p>'+
@@ -349,7 +349,7 @@ function totHTML(t,o){o=o||{};var h=o.pre||'';
   if(t.hasL)h+='<span>Leistungen <i>(inkl. MWST)</i></span><b>'+chf(t.leist)+'</b>';
   if(Math.abs(t.rundung||0)>e4()/4)h+='<span>Rundung</span><b>'+(t.rundung<0?'– ':'')+chf(Math.abs(t.rundung))+'</b>';
   h+='<span class="big">'+esc(o.label||'Total')+'</span><b class="big">CHF '+chf(t.total)+'</b>';
-  h+='<span class="tnote">Im Total enthaltene MWST '+rateTxt(t.rate)+' %</span><b class="tnote">CHF '+chf(t.mwstTotal)+'</b>';
+  h+='<span class="tnote">Enthaltene MWST '+rateTxt(t.rate)+' %</span><b class="tnote">CHF '+chf(t.mwstTotal)+'</b>';
   if(t.offen)h+='<span style="color:var(--warn)">Positionen mit offenem Preis (nicht im Total)</span><b style="color:var(--warn)">'+t.offen+'</b>';
   return h+(o.post||'')}
 function mwSelHTML(attrs,p,dis){var v=mwOf(p);return '<select class="mwsel" '+attrs+' aria-label="MWST"'+(dis?' disabled':'')+'>'+MW_OPTS.map(function(o){return '<option value="'+o[0]+'"'+(v===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'}

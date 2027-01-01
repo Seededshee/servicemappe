@@ -132,6 +132,7 @@ async function buildRechnungPdf(snap){
   var _ger=(snap.auftrag&&snap.auftrag.geraete)?(snap.auftrag.wort?prWort(snap.auftrag.wort,snap.lang||'de')+': ':EN?'Device: ':t_('Gerät: '))+snap.auftrag.geraete:'';   /* 1.72: nie zwei graue Zeilen hintereinander */
   w.para((snap.kunde&&snap.kunde.anon?'':adresseZeilen(snap.kunde).join(', '))+(!re.betreff&&_ger?(snap.kunde&&snap.kunde.anon?'':' · ')+_ger:''),8.5,{color:w.grey});w.gap(4);
   if(re.betreff){w.para(re.betreff,10,{font:'b'});w.gap(4);if(_ger){w.para(_ger,8.5,{color:w.grey});w.gap(4)}}
+  if(re.einleitung&&!stf){w.gap(4);w.para(re.einleitung,10,{lh:14});w.gap(8)}
   pdfCalc(w,calc.pos,t,{rabatt:re.rabatt,tailPlus:rechTail(re,snap)});
   w.gap(4);
   var _anz=+re.anzahlung||0,_teil=snap.teilrechnungen||[];

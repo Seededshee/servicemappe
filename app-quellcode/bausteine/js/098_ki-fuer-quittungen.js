@@ -17,7 +17,7 @@ async function kiKopf(c){var h={'content-type':'application/json'},k='';if(c.neu
 /* ---------- Anfrage: eigene Leitung der App, sonst fetch ---------- */
 async function kiHttp(art,url,kopf,text){if(mnDa())return kiLeitung(art,url,kopf,text);var ab=new AbortController(),t=setTimeout(function(){ab.abort()},KI.WARTE);KI.ab=function(){ab.abort()};
   try{var r=await fetch(url,{method:art,headers:kopf,body:text||undefined,signal:ab.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});return {code:r.status,text:await r.text()}}
-  catch(e){throw mnFehler(ab.signal.aborted?'Die KI hat nicht rechtzeitig geantwortet.':'Die KI ist nicht erreichbar. Adresse prüfen; bei Ollama im Browser zusätzlich OLLAMA_ORIGINS setzen.')}finally{clearTimeout(t);KI.ab=null}}
+  catch(e){throw mnFehler(ab.signal.aborted?'Die KI hat nicht rechtzeitig geantwortet.':'Die KI ist nicht erreichbar. Adresse prüfen; bei Ollama zusätzlich OLLAMA_ORIGINS setzen.')}finally{clearTimeout(t);KI.ab=null}}
 async function kiLeitung(art,url,kopf,text){var U=new URL(url),ssl=U.protocol==='https:',L=new MnLeitung('KI'),bis=Date.now()+KI.WARTE,p='',zu=false,stop=false;
   try{await L.oeffnen(U.hostname.replace(/^\[|\]$/g,''),+U.port||(ssl?443:80),ssl?'ssl':'keine',15000)}catch(e){throw mnFehler(/geht nur verschlüsselt/.test(String(e.message))?'Ohne https geht es nur im eigenen Netz, zum Beispiel zu 192.168.1.20. Ist die neueste App installiert?':'Die KI ist nicht erreichbar.'+(/\(.*\)$/.exec(String(e.message))||[''])[0].replace(/^/,' '))}
   KI.ab=function(){stop=true;L.ende()};

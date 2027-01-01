@@ -29,7 +29,7 @@ function awzBauen(seg){
   if(v&&v.classList.contains('lab')&&!v.querySelector('input,select,textarea'))lab=v;else hin=[];
   var d=document.createElement('details'),s=document.createElement('summary'),b=document.createElement('div'),w=document.createElement('span');
   d.className='ddgrp awz'+(mehr?' mehr':'');d.dataset.k=key;b.className='ddbody';w.className='ddsum';
-  w.innerHTML='<span class="notr"></span><span class="awz-leer">'+(seg.closest('#content')&&B[0].dataset.act==='opt'&&!/^(abrechnung|ort)$/.test(B[0].dataset.gid||'')?'entfällt':'auswählen …')+'</span>';
+  w.innerHTML='<span class="notr"></span><span class="awz-leer">'+(seg.closest('#content')&&B[0].dataset.act==='opt'&&!/^(abrechnung|ort)$/.test(B[0].dataset.gid||'')?'freiwillig':'auswählen …')+'</span>';
   par.insertBefore(d,seg);
   if(lab){if(lab.tagName==='LABEL'){var x=document.createElement('span');x.className='lab';while(lab.firstChild)x.appendChild(lab.firstChild);lab.remove();lab=x}s.appendChild(lab)}
   else{var l=seg.dataset.lab||AWZ_LAB[key]||'';if(l){var y=document.createElement('span');y.className='lab';y.textContent=l;s.appendChild(y)}else d.classList.add('ohne')}

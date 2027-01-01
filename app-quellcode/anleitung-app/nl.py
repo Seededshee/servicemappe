@@ -328,3 +328,7 @@ L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Aanmelden met het startwachtwoord.'
 L['p5_steps'].insert(2,'De app gaat open na de eerste synchronisatie: via de server of met een ander apparaat.')
 L['p6_h6']='{{Gerät sperren}}'
 L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Apparaat vergrendelen**: De app gaat daar dicht en alleen de admin kan hem openen. Andere bedrijven op het apparaat blijven open.<br>**Bedrijf daar verbergen**: Het staat daar op de aanmeldpagina niet meer in de keuze. Wie de naam kent, opent het met “Meer › Ander bedrijf openen”.<br>Het geldt zodra het apparaat de volgende keer synchroniseert.'
+
+# 2.45 Inhalt
+import zus245 as _x
+_x.neu(L,'nl',['Klaar. Met het plusje rechtsboven voer je opdrachten, klanten en facturen in.', 'Als vergrendeld bestand met een eigen wachtwoord', 'Bewaar dit bestand en het wachtwoord gescheiden. Wie beide heeft, kan bij alle gegevens.', 'Of sluit eerst af en vul de afrekening later in.', 'Gekoppelde opdracht met alles erin, eigen afrekening', 'Regels kiezen, eigen teksten, eigen nummer', 'Op het formulier staat een streepje', 'Alleen de admin wijzigt de catalogus. Je voorstel gaat naar hem.'])

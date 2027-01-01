@@ -327,3 +327,7 @@ L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Accedi con la password iniziale.'
 L['p5_steps'].insert(2,'L’app si apre dopo la prima sincronizzazione: tramite il server o con un altro dispositivo.')
 L['p6_h6']='{{Gerät sperren}}'
 L['p6_p6']="{{Admin › Abgleich & Geräte › Geräte}}<br>**Blocca dispositivo**: L'app lì si chiude e può aprirla solo l'admin. Le altre ditte sul dispositivo restano aperte.<br>**Nascondi lì la ditta**: Lì non si può più scegliere nella pagina di accesso. Chi conosce il suo nome la apre con «Altro › Apri un'altra ditta».<br>Vale appena il dispositivo si sincronizza la prossima volta."
+
+# 2.45 Inhalt
+import zus245 as _x
+_x.neu(L,'it',['Fatto. Con il più in alto a destra inserisci ordini, clienti e fatture.', 'Come file protetto con una password propria', 'Conserva questo file e la sua password in posti separati. Chi ha entrambi accede a tutti i dati.', 'Oppure concludi prima e compila la fatturazione più tardi.', 'Ordine collegato con tutto dentro, fatturazione propria', 'Scegliere le voci, testi propri, numero proprio', 'Sul modulo compare un trattino', "Solo l'admin modifica il catalogo. La tua proposta va a lui."])

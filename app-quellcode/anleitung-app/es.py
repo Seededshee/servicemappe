@@ -327,3 +327,7 @@ L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Iniciar sesión con la contraseña 
 L['p5_steps'].insert(2,'La app se abre tras la primera sincronización: por el servidor o con otro dispositivo.')
 L['p6_h6']='{{Gerät sperren}}'
 L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Bloquear dispositivo**: La app se cierra allí y solo el admin puede abrirla. Las demás empresas del dispositivo siguen abiertas.<br>**Ocultar allí la empresa**: Allí ya no se puede elegir en la página de inicio de sesión. Quien conozca su nombre la abre con «Más › Abrir otra empresa».<br>Se aplica en cuanto el dispositivo se sincronice la próxima vez.'
+
+# 2.45 Inhalt
+import zus245 as _x
+_x.neu(L,'es',['Listo. Con el más de arriba a la derecha registras encargos, clientes y facturas.', 'Como archivo cerrado con contraseña propia', 'Guarda este archivo y su contraseña por separado. Quien tenga ambos accede a todos los datos.', 'O cierra primero y rellena la liquidación más tarde.', 'Encargo vinculado con todo dentro, liquidación propia', 'Elegir posiciones, textos propios, número propio', 'En el formulario aparece una raya', 'Solo el admin cambia el catálogo. Tu propuesta le llega a él.'])

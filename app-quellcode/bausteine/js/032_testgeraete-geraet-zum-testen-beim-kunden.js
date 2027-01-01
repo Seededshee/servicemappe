@@ -182,7 +182,7 @@ function vgAct(act,b){
   var a=A();if(!a)return;var L=vgList(a),g=L[+b.dataset.i];
   if(act==='vg-st'&&g){vgSetSt(a,g,b.dataset.v);vgRefresh();return}
   if(act==='vg-lager'&&g){var art=vgArt(g);if(!art)return;
-    if(b.dataset.v==='ab'){if(!(lagerZahl(art)>0)){toast('Kein Bestand an Lager.');return}lagerBuchen(art,-1,'für '+(a.nr||kShort(kundeOf(a))));g.abLager=true;g.artnr=art;vgSetSt(a,g,'eingetroffen');toast('Ab Lager genommen.')}
+    if(b.dataset.v==='ab'){if(!(lagerZahl(art)>0)){toast('Kein Bestand an Lager.');return}lagerBuchen(art,-1,'genommen für '+(a.nr||kShort(kundeOf(a))));g.abLager=true;g.artnr=art;vgSetSt(a,g,'eingetroffen');toast('Ab Lager genommen.')}
     else{lagerBuchen(art,1,'zurück von '+(a.nr||kShort(kundeOf(a))));g.abLager=false;g.st='offen';g.eingetroffenAm='';touch(a,{now:true});toast('Zurück ins Lager gebucht.')}
     vgRefresh();return}
   if(act==='vg-liste'){vgListePdf(a);return}

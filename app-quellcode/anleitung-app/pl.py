@@ -326,3 +326,7 @@ L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Logowanie hasłem startowym.'
 L['p5_steps'].insert(2,'Aplikacja otwiera się po pierwszej synchronizacji: przez serwer lub z innym urządzeniem.')
 L['p6_h6']='{{Gerät sperren}}'
 L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Zablokuj urządzenie**: Aplikacja zamyka się tam i może ją otworzyć tylko admin. Inne firmy na urządzeniu pozostają otwarte.<br>**Ukryj tam firmę**: Nie można jej tam już wybrać na stronie logowania. Kto zna jej nazwę, otworzy ją przez „Więcej › Otwórz inną firmę”.<br>Obowiązuje, gdy tylko urządzenie następnym razem się zsynchronizuje.'
+
+# 2.45 Inhalt
+import zus245 as _x
+_x.neu(L,'pl',['Gotowe. Plusem u góry po prawej dodasz zlecenia, klientów i faktury.', 'Jako zamknięty plik z własnym hasłem', 'Przechowuj ten plik i jego hasło osobno. Kto ma oba, ma dostęp do wszystkich danych.', 'Albo najpierw zakończ i wypełnij rozliczenie później.', 'Powiązane zlecenie ze wszystkim, osobne rozliczenie', 'Wybór pozycji, własne teksty, własny numer', 'W formularzu jest kreska', 'Katalog zmienia tylko admin. Twoja propozycja trafi do niego.'])

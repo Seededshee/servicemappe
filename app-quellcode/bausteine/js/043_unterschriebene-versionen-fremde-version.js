@@ -495,7 +495,7 @@ async function docSenden(a,d){
   try{var b=await docBytes(d),name=docFilename(a,d),titel=docTitel(d)||d.title||'Dokument',k=kundeOf(a);
     if(sendenTeilen()){var f=new File([b],name,{type:'application/pdf'});
       try{await navigator.share({files:[f],title:titel});audit('Dokument geteilt: '+titel)}catch(e){if(!(e&&e.name==='AbortError'))toast('Teilen nicht möglich.')}return}
-    if(await outlookMail({to:(k&&k.email)||'',subject:titel+(a.nr&&String(titel).indexOf(a.nr)<0?' · '+a.nr:'')+(firmaName()?' · '+firmaName():''),text:sendenText(a,titel),dateien:[{name:name,bytes:b,mime:'application/pdf'}]},name))
+    if(await outlookMail({to:mxAnA(k,/rechnung|mahnung|quittung/i.test(titel)?'rechnung':/rapport|service/i.test(titel)?'service':''),subject:titel+(a.nr&&String(titel).indexOf(a.nr)<0?' · '+a.nr:'')+(firmaName()?' · '+firmaName():''),text:sendenText(a,titel),dateien:[{name:name,bytes:b,mime:'application/pdf'}]},name))
       audit('Dokument als E-Mail-Datei gespeichert: '+titel)}
   catch(e){console.error(e);toast('Das Dokument liess sich nicht senden.')}}
 /* Dokumente-Seite: «Senden» immer anbieten (am PC für Outlook) */

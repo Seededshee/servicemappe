@@ -327,3 +327,7 @@ L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Kirjaudu aloitussalasanalla.'
 L['p5_steps'].insert(2,'Sovellus avautuu ensimmäisen synkronoinnin jälkeen: palvelimen kautta tai toisen laitteen kanssa.')
 L['p6_h6']='{{Gerät sperren}}'
 L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Lukitse laite**: Sovellus sulkeutuu siellä, ja vain admin voi avata sen. Laitteen muut yritykset pysyvät auki.<br>**Piilota yritys siellä**: Sitä ei enää voi valita siellä kirjautumissivulla. Joka tietää nimen, avaa sen kohdasta ”Lisää › Avaa toinen yritys”.<br>Tämä on voimassa heti, kun laite synkronoi seuraavan kerran.'
+
+# 2.45 Inhalt
+import zus245 as _x
+_x.neu(L,'fi',['Valmis. Oikean yläkulman plusmerkillä kirjaat toimeksiannot, asiakkaat ja laskut.', 'Lukittuna tiedostona, jolla on oma salasana', 'Säilytä tämä tiedosto ja sen salasana erillään. Jolla on molemmat, pääsee kaikkiin tietoihin.', 'Tai päätä ensin ja täytä laskutus myöhemmin.', 'Linkitetty toimeksianto, jossa on kaikki, oma laskutus', 'Valitse rivit, omat tekstit, oma numero', 'Lomakkeessa on viiva', 'Vain admin muuttaa luetteloa. Ehdotuksesi menee hänelle.'])

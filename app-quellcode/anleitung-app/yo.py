@@ -327,3 +327,7 @@ L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Wọle pẹlu ọrọ igbaniwọle 
 L['p5_steps'].insert(2,'App naa yoo ṣii lẹhin imuṣiṣẹpọ akọkọ: nipasẹ olupin tabi pẹlu ẹrọ miiran.')
 L['p6_h6']='{{Gerät sperren}}'
 L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Ti ẹrọ pa**: App yoo tipa nibẹ, Admin nikan lo le ṣii i. Awọn ile-iṣẹ miiran lori ẹrọ naa yoo wa ni ṣiṣi.<br>**Fi ile-iṣẹ pamọ nibẹ**: Ko si ninu yiyan mọ ni oju-iwe iwọle nibẹ. Ẹni to mọ orukọ rẹ yoo ṣii i pẹlu “Siwaju sii › Ṣii ile-iṣẹ miiran”.<br>Yoo ṣiṣẹ ni kete ti ẹrọ naa ba muṣiṣẹpọ nigba miiran.'
+
+# 2.45 Inhalt
+import zus245 as _x
+_x.neu(L,'yo',['Ti pari. Pẹlu ami afikun loke ni apa ọtun ni o ti n tẹ iṣẹ, onibara ati iwe owo sii.', 'Bi faili titii pa pẹlu ọrọ igbaniwọle tirẹ', 'Tọju faili yii ati ọrọ igbaniwọle rẹ lọtọ. Ẹni to ba ni mejeeji le de gbogbo data.', 'Tabi kọkọ pari ki o kun iṣiro nigbamii.', 'Iṣẹ to sopọ pẹlu ohun gbogbo ninu, iṣiro tirẹ', 'Yan ila, ọrọ tirẹ, nọmba tirẹ', 'Ila kan wa lori fọọmu naa', 'Admin nikan lo n yi katalogi pada. Imọran rẹ yoo lọ si ọdọ rẹ.'])

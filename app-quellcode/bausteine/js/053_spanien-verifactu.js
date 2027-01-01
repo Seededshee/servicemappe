@@ -105,7 +105,7 @@ async function vfSpeichern(aid,anul){if(!isAdmin()){toast('Nur für den Admin');
     if(anul&&!(last&&last.typ==='alta')){warn.push('Für '+p.nr+' gibt es keinen Datensatz zum Stornieren.');continue}
     var d=vfDaten(a,p),prev=vfLetzter(),ts=vfTs(),o={nif:d.nif,nr:d.nr,fecha:d.fecha,tipo:d.tipo,cuota:d.cuota,importe:d.importe,prev:prev?prev.huella:'',ts:ts};
     if(anul&&last){o.fecha=last.fecha;d.fecha=last.fecha}
-    var hu=await vfHash(anul?vfStrAnul(o):vfStrAlta(o));if(!hu){SB.msg={err:'SHA-256 ist in diesem Browser nicht verfügbar.'};stay();return}
+    var hu=await vfHash(anul?vfStrAnul(o):vfStrAlta(o));if(!hu){SB.msg={err:'SHA-256 ist hier nicht verfügbar.'};stay();return}
     var xml=anul?vfXmlAnul(d,prev,ts,hu):vfXmlAlta(d,prev,ts,hu);
     var chk=await vfPruefe(xml,{nr:d.nr,fecha:d.fecha,tipo:d.tipo,cuota:d.cuota,importe:d.importe,prev:o.prev},anul);
     if(!chk.ok){SB.msg={err:'Prüfung nach dem Erzeugen fehlgeschlagen, nichts gespeichert · '+chk.fehler.join(' · ')};audit('Verifactu '+p.nr+': Prüfung fehlgeschlagen');stay();return}

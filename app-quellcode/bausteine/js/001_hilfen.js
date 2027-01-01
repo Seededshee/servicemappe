@@ -31,7 +31,7 @@ var Cam={st:'unknown',warned:false,sess:false,err:'',pend:null,pendCancel:null,
   /* löst die Browser-Abfrage aus: Kamera kurz öffnen und sofort wieder freigeben */
   ask:async function(){
     Cam.err='';
-    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){Cam.err='keine Kamera-Schnittstelle (Seite nicht sicher geöffnet?)';lsSet('servicemappe.camNo','1');return 'fehlt'}
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){Cam.err='keine Kamera-Schnittstelle';lsSet('servicemappe.camNo','1');return 'fehlt'}
     try{var stm=await navigator.mediaDevices.getUserMedia({video:true,audio:false});stm.getTracks().forEach(function(t){t.stop()});
       Cam.st='granted';lsSet('servicemappe.camOk','1');lsSet('servicemappe.camNo','0');return 'ok'}
     catch(e){var n=(e&&e.name)||'Fehler';Cam.err=n+(e&&e.message?': '+String(e.message).slice(0,90):'');
@@ -50,10 +50,10 @@ var Cam={st:'unknown',warned:false,sess:false,err:'',pend:null,pendCancel:null,
     var box=$('#camDlg');if(!box)return;
     var diag='<p style="margin:0 0 12px"><button type="button" class="linkbtn inline" data-act="cam-diag">Kamera prüfen</button></p>';
     var T={
-      prompt:['Kamera erlauben','Damit Fotos gemacht werden können, fragt der Browser nach der Erlaubnis für die Kamera. Tippe auf „Kamera erlauben“ und bestätige die Abfrage des Browsers. Das wird nur einmal gefragt.','',[['cam-cancel','Abbrechen'],['cam-go','Ohne Abfrage'],['cam-ask','Kamera erlauben',1]]],
+      prompt:['Kamera erlauben','Damit Fotos gemacht werden können, braucht die App die Erlaubnis für die Kamera. Tippe auf „Kamera erlauben“ und bestätige die Frage des Geräts. Das wird nur einmal gefragt.','',[['cam-cancel','Abbrechen'],['cam-go','Ohne Abfrage'],['cam-ask','Kamera erlauben',1]]],
       granted:['Kamera erlaubt','Jetzt kann das Foto aufgenommen werden.','',[['cam-cancel','Abbrechen'],['cam-go','Foto aufnehmen',1]]],
-      denied:['Kamera gesperrt','Die Kamera ist gesperrt. Erlauben: im Browser unter Einstellungen → Website-Einstellungen → Kamera, und in den Android-Einstellungen unter Apps → Browser → Berechtigungen → Kamera. Danach die Seite neu laden. Der Fotoapparat des Geräts lässt sich manchmal trotzdem öffnen.'+(Cam.err?' ('+esc(Cam.err)+')':''),diag,[['cam-cancel','Abbrechen'],['cam-go','Trotzdem versuchen',1]]],
-      fehlt:['Kamera-Abfrage nicht möglich','Dieser Browser erlaubt hier keine Abfrage'+(Cam.err?' ('+esc(Cam.err)+')':'')+'. Der Fotoapparat des Geräts wird trotzdem geöffnet; diese Meldung kommt dann nicht mehr.',diag,[['cam-cancel','Abbrechen'],['cam-go','Foto aufnehmen',1]]]
+      denied:['Kamera gesperrt','Die Kamera ist hier gesperrt. In den Einstellungen des Geräts erlauben, danach nochmals versuchen.'+(Cam.err?' ('+esc(Cam.err)+')':''),diag,[['cam-cancel','Abbrechen'],['cam-go','Trotzdem versuchen',1]]],
+      fehlt:['Kamera-Abfrage nicht möglich','Die Erlaubnis lässt sich hier nicht abfragen. Der Fotoapparat des Geräts wird trotzdem geöffnet; diese Meldung kommt dann nicht mehr.',diag,[['cam-cancel','Abbrechen'],['cam-go','Foto aufnehmen',1]]]
     }[k];
     box.innerHTML='<h2>'+T[0]+'</h2><p>'+T[1]+'</p>'+T[2]+'<div class="foot" style="flex-wrap:wrap;gap:8px">'+T[3].map(function(b){return '<button class="btn'+(b[2]?' primary':'')+'" data-act="'+b[0]+'">'+b[1]+'</button>'}).join('')+'</div>';
   },
@@ -65,7 +65,7 @@ var Cam={st:'unknown',warned:false,sess:false,err:'',pend:null,pendCancel:null,
     L.push(['Kamera-Schnittstelle',navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?'vorhanden':'fehlt']);
     var ps='nicht abfragbar';
     try{if(navigator.permissions&&navigator.permissions.query){var pm=await navigator.permissions.query({name:'camera'});ps={granted:'erlaubt',denied:'gesperrt',prompt:'noch nicht gefragt'}[pm.state]||pm.state}}catch(e){}
-    L.push(['Erlaubnis laut Browser',ps]);
+    L.push(['Erlaubnis',ps]);
     var n='unbekannt';
     try{if(navigator.mediaDevices&&navigator.mediaDevices.enumerateDevices){var d=await navigator.mediaDevices.enumerateDevices();n=String(d.filter(function(x){return x.kind==='videoinput'}).length)}}catch(e){}
     L.push(['Kameras gefunden',n]);

@@ -326,3 +326,7 @@ L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Başlangıç şifresiyle oturum aç
 L['p5_steps'].insert(2,'Uygulama ilk senkronizasyondan sonra açılır: sunucu üzerinden veya başka bir cihazla.')
 L['p6_h6']='{{Gerät sperren}}'
 L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Cihazı kilitle**: Uygulama orada kapanır ve yalnızca admin açabilir. Cihazdaki diğer şirketler açık kalır.<br>**Şirketi orada gizle**: Oradaki oturum açma sayfasında artık seçilemez. Adını bilen, onu «Daha fazla › Başka şirket aç» ile açar.<br>Cihaz bir dahaki sefere senkronize olur olmaz geçerli olur.'
+
+# 2.45 Inhalt
+import zus245 as _x
+_x.neu(L,'tr',['Hazır. Sağ üstteki artıyla iş emri, müşteri ve fatura girersin.', 'Kendi şifresi olan kilitli dosya olarak', 'Bu dosyayı ve şifresini ayrı yerlerde sakla. İkisine de sahip olan tüm verilere ulaşır.', 'Ya da önce kapat, faturalandırmayı sonra doldur.', 'İçinde her şey olan bağlantılı iş emri, ayrı faturalandırma', 'Kalem seç, kendi metinlerin, kendi numarası', 'Formda bir çizgi yer alır', 'Kataloğu yalnızca admin değiştirir. Önerin ona gider.'])

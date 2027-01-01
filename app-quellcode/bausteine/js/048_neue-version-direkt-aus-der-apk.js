@@ -31,6 +31,6 @@ auPickFile=async function(f){
   try{var html=await apkIndexHtml(f);
     var nf=new File([html],String(f.name||'App.apk').replace(/\.apk$/i,'')+'.html',{type:'text/html'});
     return auPickFileApk.call(this,nf);
-  }catch(e){F.err=e&&e.message==='inflate'?'Diese APK lässt sich in diesem Browser nicht entpacken. Bitte die HTML-Datei wählen.':'In dieser APK wurde keine App-Datei gefunden.';if(AU.file===F)try{auPaint()}catch(e2){}}
+  }catch(e){F.err=e&&e.message==='inflate'?'Diese APK lässt sich hier nicht entpacken. Bitte die HTML-Datei wählen.':'In dieser APK wurde keine App-Datei gefunden.';if(AU.file===F)try{auPaint()}catch(e2){}}
 };
 

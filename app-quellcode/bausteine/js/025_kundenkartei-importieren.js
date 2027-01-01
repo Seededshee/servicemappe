@@ -87,7 +87,7 @@ function vcardParse(txt){
       else if(key==='ORG')o.firma=val.split(';')[0];
       else if(key==='EMAIL')mail.push(val);
       else if(key==='TEL'){if(/CELL|MOBILE/.test(par))o.mobil=val;else tel.push(val)}
-      else if(key==='ADR'){var a=val.split(';');o.strasse=(a[2]||'').trim();o.plz=(a[5]||'').trim();o.ort=(a[3]||'').trim()}});
+      else if(key==='ADR'){var a=val.split(';');o.strasse=(a[2]||'').trim();o.plz=(a[5]||'').trim();o.ort=(a[3]||'').trim();if(String(a[6]||'').trim())o._land=String(a[6]).trim()}});
     o.email=mail[0]||'';if(mail.length>1)o.mails=mxRein(mail.slice(1).map(function(a){return {a:a,w:''}}));if(!o.mobil&&tel.length)o.festnetz=tel[0];else if(tel.length)o.festnetz=tel[0];
     if(o._fn&&!o.vorname&&!o.nachname){var parts=o._fn.split(' ');o.nachname=parts.pop()||'';o.vorname=parts.join(' ')}delete o._fn;
     if(o.vorname||o.nachname||o.firma)out.push(o)});
@@ -187,14 +187,14 @@ async function buildSicherheitsPdf(){
     'Verlorenes Gerät: Die Daten darauf sind verschlüsselt. Wer über den eigenen Webspace abgleicht, erzeugt unter Admin › Abgleich & Geräte einen neuen Zugangscode, lädt die sync.php neu hoch und gleicht die übrigen Geräte ab. Das verlorene Gerät bekommt dann nichts mehr.']);
   abs('App-Update (neue Version installieren)');
   bullets([
-    'Eine neue Version wird in der App installiert: Einstellungen → App-Version → «Neue Version installieren». Am Computer (Chrome, Edge) ersetzt die App dabei ihre eigene Datei. Die Desktop-Verknüpfung bleibt gültig, und weil die Datei am gleichen Ort bleibt, bleiben auch die Daten.',
-    'Auf Handy und Tablet (und in Browsern, die keine Dateien überschreiben dürfen) speichert die App die neue Version im Browser-Speicher und startet beim nächsten Öffnen daraus. Die App-Datei auf dem Gerät bleibt dabei unverändert. Wird sie später von Hand durch eine neuere ersetzt, gilt automatisch die neuere.',
+    'Eine neue Version wird in der App installiert: Einstellungen → App-Version → «Neue Version installieren». Wird die App am Computer als Datei geöffnet, ersetzt sie dabei ihre eigene Datei. Die Desktop-Verknüpfung bleibt gültig, und weil die Datei am gleichen Ort bleibt, bleiben auch die Daten.',
+    'Auf Handy und Tablet speichert die App die neue Version in ihrem eigenen Speicher und startet beim nächsten Öffnen daraus. Die App-Datei auf dem Gerät bleibt dabei unverändert. Wird sie später von Hand durch eine neuere ersetzt, gilt automatisch die neuere.',
     'Vor dem Installieren prüft die App die neue Datei: App-Kennung, Versionsnummer, Vollständigkeit und Prüfsumme (SHA-256). Eine beschädigte oder nachträglich veränderte Datei wird abgelehnt.',
     'Ab 1.77 ist jede Version vom Herausgeber unterschrieben. Installiert wird nur eine Version mit gültiger Unterschrift. Wählt jemand eine fremde Version (vollständig, Prüfsumme stimmt, aber nicht unterschrieben), sperrt die App das Gerät: Zugangsdaten und Daten auf dem Gerät werden gelöscht, anmelden geht nicht mehr. Vorher gehen die eigenen Änderungen, wenn möglich, an den Server. Dasselbe beim Start einer fremden gespeicherten Version. Wieder einrichten nur mit «Gerät zurücksetzen» und Backup oder QR-Code.',
     'Neue Versionen kommen mit dem Abgleich (über den Server oder per Datei). Das empfangende Gerät prüft die Unterschrift und fragt «Installieren?», auch bei Lehrlingen. Eine fremde Version wird dort verworfen und im Protokoll vermerkt.',
     'Der Update-PIN ist freiwillig: Wer einen festgelegt hat (Einstellungen → Mein Profil → «Update-PIN festlegen», dafür braucht es das eigene Passwort), gibt ihn beim Installieren von Hand ein. Der PIN steht nirgends in der App-Datei und wird hier nicht gedruckt. Nach fünf Fehlversuchen wartet die App mit jedem weiteren Versuch länger.',
     'Am Computer legt die App vor dem Update eine Kopie der bisherigen Version in den Download-Ordner, prüft danach die neue Datei und stellt bei einem Fehler die alte wieder her. Startet eine gespeicherte Version nicht, läuft wieder die der App-Datei.',
-    'Direkt ersetzen können Chrome und Edge, Brave nur mit eingeschalteter «File System Access API». In allen anderen Browsern installiert die App im Browser-Speicher oder zeigt, wie die Datei von Hand ersetzt wird: gleicher Ordner, gleicher Name.',
+    'Kann die App ihre Datei nicht direkt ersetzen, speichert sie die neue Version in ihrem eigenen Speicher oder zeigt, wie die Datei von Hand ersetzt wird: gleicher Ordner, gleicher Name.',
     'Grenze: Wer am Computer die App-Datei direkt im Datei-Explorer austauschen kann, umgeht die Prüfung. Auf Handy und Tablet startet eine gespeicherte Version nur mit gültiger Unterschrift. Den Firmenschlüssel (servicemappe-release.p12, auch für die APK) nie weitergeben und nie ohne Übergang wechseln.']);
   abs('Sicherheits-Codes (von Hand eintragen)');
   p('Diese Codes sind in der App nur als Prüfwert (Hash) gespeichert, nie im Klartext – sie lassen sich hier nicht automatisch eindrucken. Trage die notierten Codes von Hand ein und bewahre dieses Blatt vertraulich und getrennt von den Geräten auf.');

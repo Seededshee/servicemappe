@@ -326,3 +326,7 @@ L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Meld aan met die beginwagwoord.'
 L['p5_steps'].insert(2,"Die app gaan oop ná die eerste sinkronisering: via die bediener of met 'n ander toestel.")
 L['p6_h6']='{{Gerät sperren}}'
 L['p6_p6']="{{Admin › Abgleich & Geräte › Geräte}}<br>**Sluit toestel**: Die app gaan daar toe en net die admin kan dit oopmaak. Ander firmas op die toestel bly oop.<br>**Versteek firma daar**: Dit kan daar nie meer op die aanmeldbladsy gekies word nie. Wie die naam ken, maak dit oop met “Meer › Maak 'n ander firma oop”.<br>Dit geld sodra die toestel die volgende keer sinkroniseer."
+
+# 2.45 Inhalt
+import zus245 as _x
+_x.neu(L,'af',['Klaar. Met die plus regs bo voer jy opdragte, kliënte en fakture in.', 'As geslote lêer met sy eie wagwoord', 'Bewaar hierdie lêer en sy wagwoord apart. Wie albei het, kom by al die data.', 'Of handel eers af en vul die fakturering later in.', 'Gekoppelde opdrag met alles daarin, eie fakturering', 'Kies items, eie tekste, eie nommer', "Op die vorm staan 'n strepie", 'Net die admin verander die katalogus. Jou voorstel gaan na hom.'])

@@ -39,8 +39,8 @@ function mwTotP(t,en,tot){if(!t.mix){tot((en?'VAT ':t_('MWST '))+rateTxt(t.rate,
   t.mix.forEach(function(x){if(x.hasP||Math.abs(x.mwst)>e4())tot((en?'VAT ':t_('MWST '))+rateTxt(x.rate,en)+' %',chf(x.mwst))})}
 function mwHtmlP(t){if(!t.mix)return '<span>MWST '+rateTxt(t.rate)+' % auf Geräte und Material</span><b>'+chf(t.mwst)+'</b>';
   return t.mix.filter(function(x){return x.hasP||Math.abs(x.mwst)>e4()}).map(function(x){return '<span>MWST '+rateTxt(x.rate)+' % auf Geräte und Material</span><b>'+chf(x.mwst)+'</b>'}).join('')}
-function mwHtmlT(t){if(!t.mix)return '<span class="tnote">Im Total enthaltene MWST '+rateTxt(t.rate)+' %</span><b class="tnote">CHF '+chf(t.mwstTotal)+'</b>';
-  return t.mix.map(function(x){return '<span class="tnote">Im Total enthaltene MWST '+rateTxt(x.rate)+' %</span><b class="tnote">CHF '+chf(x.mwstTotal)+'</b>'}).join('')}
+function mwHtmlT(t){if(!t.mix)return '<span class="tnote">Enthaltene MWST '+rateTxt(t.rate)+' %</span><b class="tnote">CHF '+chf(t.mwstTotal)+'</b>';
+  return t.mix.map(function(x){return '<span class="tnote">Enthaltene MWST '+rateTxt(x.rate)+' %</span><b class="tnote">CHF '+chf(x.mwstTotal)+'</b>'}).join('')}
 /* MWST-Abrechnung: je Satz */
 var reSteuerV295=reSteuer;
 reSteuer=function(re){var o=reSteuerV295.apply(this,arguments);if(!o)return o;try{var t=totals(re);if(t.mix)o.mix=t.mix.map(function(x){return {rate:x.rate,netto:x.netto,mwst:x.mwstTotal}})}catch(e){}return o};

@@ -6,10 +6,10 @@
    gelöscht hat, bleibt weg (re.weg). Von Hand geänderte Zeilen bleiben stehen; gibt es die Vorlage nicht mehr, steht es unter «Noch offen».
    Entwürfe von früher ändert die App nicht selbst, sie sagt, was fehlt. */
 /* Zeile aus dem Auftrag, deren Vorlage es nicht mehr gibt? Fehlt der ganze Servicegang auf diesem Gerät noch, gilt sie nicht als gelöscht. */
-function reOhneVorlage(p,K){var k=String(p&&p.key||''),m;if(!k||K[k])return false;if((m=/^e:([^:]+):/.exec(k)))return Store.cases.has(m[1]);return /^(b:(?!versand$|pauschale$)|arb:)/.test(k)}
+function reOhneVorlage(p,K){var k=String(p&&p.key||''),m;if(!k||K[k])return false;if((m=/^e:([^:]+):/.exec(k)))return Store.cases.has(m[1]);return /^(b:(?!versand$|pauschale$)|arb:|n:)/.test(k)}
 /* Entwurf gegen Auftrag: was fehlt, was es nicht mehr gibt, was sich geändert hat. Zuerst zählt die Kennung, danach der Inhalt (alte Entwürfe
    hängen noch an der Stelle in der Liste). Von Hand geänderte Zeilen gelten als gewollt. */
-function reVergleich(a){var re=a.rechnung,weg=re.weg||{},o={fehlt:[],alt:[],neu:[]},A=/^(e:|b:(?!versand$|pauschale$)|arb:)/;
+function reVergleich(a){var re=a.rechnung,weg=re.weg||{},o={fehlt:[],alt:[],neu:[]},A=/^(e:|b:(?!versand$|pauschale$)|arb:|n:)/;
   function g(x,y){return x.text===y.text&&(+x.menge||0)===(+y.menge||0)&&(+x.preis||0)===(+y.preis||0)&&!x.unbekannt===!y.unbekannt}
   var Q=quellZeilen(a).filter(function(z){return A.test(z.key)&&!weg[z.key]&&String(z.text||'').trim()}),P=re.positionen.filter(function(p){return A.test(p.key||'')});
   function paar(f){P=P.filter(function(p){for(var i=0;i<Q.length;i++)if(f(p,Q[i])){Q.splice(i,1);return false}return true})}
@@ -20,9 +20,9 @@ var quellZeilenV232=quellZeilen;
 var syncPositionenV232=syncPositionen;
 syncPositionen=function(a,report){var re=a.rechnung,weg=re.weg||{},n,K={},vor;
   if(report){delete re.weg;weg={}}   /* «Aus Servicegängen übernehmen» holt wieder alles */
-  var ohne=Object.keys(weg).length;if(ohne)quellZeilen=function(){return quellZeilenV232.apply(this,arguments).filter(function(z){return !weg[z.key]})};
-  try{n=syncPositionenV232.call(this,a,false)}finally{if(ohne)quellZeilen=quellZeilenV232}
-  quellZeilenV232(a).forEach(function(z){K[z.key]=1});vor=re.positionen.length;re.positionen=re.positionen.filter(function(p){return p.edited||!reOhneVorlage(p,K)});var raus=vor-re.positionen.length;
+  var ohne=Object.keys(weg).length,q0=quellZeilen;if(ohne)quellZeilen=function(){return q0.apply(this,arguments).filter(function(z){return !weg[z.key]})};
+  try{n=syncPositionenV232.call(this,a,false)}finally{if(ohne)quellZeilen=q0}
+  q0(a).forEach(function(z){K[z.key]=1});vor=re.positionen.length;re.positionen=re.positionen.filter(function(p){return p.edited||!reOhneVorlage(p,K)});var raus=vor-re.positionen.length;
   if(report)toast(n||raus?(raus?n+' übernommen, '+raus+' entfernt':n+' übernommen'):'Alles schon übernommen');
   return n+raus};
 /* Ein Entwurf, den diese Version angelegt hat, folgt dem Auftrag, solange nichts draussen ist */

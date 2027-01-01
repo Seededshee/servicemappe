@@ -1,51 +1,3 @@
-/* ---------- Benutzer: Vorname, Nachname, Kürzel ---------- */
-function kzRein(s){return String(s||'').toUpperCase().replace(/[^A-ZÄÖÜ0-9]/g,'').slice(0,4)}
-function nameTeile(n){var w=String(n||'').trim().split(/\s+/).filter(Boolean);return {vor:w.length>1?w.slice(0,-1).join(' '):(w[0]||''),nach:w.length>1?w[w.length-1]:''}}
-function kzAusName(n){var w=String(n||'').trim().split(/\s+/).filter(Boolean);if(!w.length)return '';if(w.length===1)return kzRein(w[0].slice(0,2));return kzRein(w[0].charAt(0)+w[w.length-1].charAt(0))}
-function userKz(u){if(!u||u.role==='admin')return '';return kzRein(u.kuerzel)||kzAusName((u.vorname||u.nachname)?((u.vorname||'')+' '+(u.nachname||'')):u.name)}
-function kzBelegt(kz,id){return benutzer().some(function(x){return x.id!==id&&!x.deleted&&userKz(x)===kz})}
-function kzVorschlag(vor,nach,id){var v=String(vor||'').trim(),n=String(nach||'').trim();if(!v&&!n)return '';
-  var c=[kzRein(v.charAt(0)+n.charAt(0)),kzRein(v.charAt(0)+n.slice(0,2)),kzRein(v.slice(0,2)+n.charAt(0)),kzRein(v.slice(0,2)+n.slice(0,2))];
-  for(var i=0;i<c.length;i++)if(c[i].length>=2&&!kzBelegt(c[i],id))return c[i];
-  for(var j=2;j<10;j++){var k=kzRein(c[0]+j);if(!kzBelegt(k,id))return k}return c[0]}
-function meKz(){var u=meRec();return u?userKz(u):(Auth.user&&Auth.user.role==='admin'?'':kzAusName(userName()))}
-function userIstAdmin(uid,name){var u=uid?rec(uid):null;return !!((u&&u.role==='admin')||/^u-admin-/.test(uid||'')||normLogin(name)==='admin')}
-function kzChipHTML(u){if(!u)return '';if(u.role==='admin')return '<i class="ucchip adm" title="Admin">'+I.shield+'</i>';var i=ucIndex(u.id),kz=userKz(u)||'?';
-  return '<i class="ucchip"'+(i>=0?' style="--ucl:'+UC_PAL[i][0]+';--ucd:'+UC_PAL[i][1]+'"':'')+'>'+esc(kz)+'</i>'}
-userDialog=function(u){var neu=!u;u=u||{};var t=(u.vorname||u.nachname)?{vor:u.vorname||'',nach:u.nachname||''}:nameTeile(u.name),kz=kzRein(u.kuerzel)||(neu?'':userKz(u));
-  openDialog('<h2>'+(neu?'Benutzer hinzufügen':'Benutzer bearbeiten')+'</h2><p>'+(neu?'Angemeldet wird mit Vor- und Nachnamen. Das Startpasswort gibst du der Person; sie muss es beim ersten Anmelden ändern. Der Wiederherstellungscode wird danach einmal angezeigt.':'Name, Kürzel, Absender-E-Mail und Sperre. Das Passwort ändert die Person selbst.')+'</p>'+
-    '<div class="grid">'+txtField('nuVor','Vorname',t.vor,'off','z. B. Anna')+txtField('nuNach','Nachname',t.nach,'off','z. B. Muster')+'</div>'+
-    '<div class="fld"><label class="lab" for="nuKz">Kürzel</label><input id="nuKz" value="'+esc(kz)+'" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" data-auto="'+(kz?'0':'1')+'" placeholder="z. B. AM"><span class="fhint">Kurzzeichen der Person, steht bei ihren Aufträgen.'+qh('Steht bei jedem Auftrag, den die Person erfasst. Entsteht aus Vor- und Nachname, lässt sich ändern. Jedes Kürzel gibt es nur einmal.')+'</span></div>'+
-    '<input type="hidden" id="nuName" value="'+esc(u.name||'')+'">'+
-    '<div class="fld"><span class="lab">Rolle</span><div class="seg">'+[['user','Benutzer'],['lehrling','Lehrling']].map(function(o){return '<button type="button" data-act="nu-role" data-v="'+o[0]+'" aria-pressed="'+((u.role||'user')===o[0])+'">'+o[1]+'</button>'}).join('')+'</div><span class="fhint">Lehrlinge haben weniger Rechte.'+qh('Lehrling: keine Rechnungen versenden, kein E-Mail-Bereich, keine Anrufe, Löschungen oder Einstellungen. Das Konto lässt sich auch mit dem Admin-Passwort öffnen.')+'</span></div>'+
-    '<div class="fld"><label class="lab" for="nuMail">Absender-E-Mail</label><input id="nuMail" type="email" inputmode="email" autocapitalize="off" value="'+esc(u.sendMail||'')+'"><span class="fhint">Die Geschäfts-E-Mail dieser Person.'+qh('Vom Geschäft für die Person bestimmte Adresse. Sie erscheint in den Kunden-E-Mails und als Antwort-Link in den PDFs.')+'</span></div>'+
-    (neu?pwField('nuPw','Startpasswort','new-password')+pwRulesHTML('nuRules'):'<button class="agree" type="button" data-act="nu-sperre" aria-pressed="'+!!u.disabled+'" id="nuSperre"><span class="box">'+I.check+'</span><span>Konto gesperrt<small>Die Person kann sich auf keinem Gerät mehr anmelden (gilt nach dem Abgleich).</small></span></button>')+
-    '<input type="hidden" id="nuRole" value="'+esc(u.role||'user')+'"><p class="err" id="nuErr" role="alert"></p><div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="nu-save" data-id="'+(u.id||'')+'">'+(neu?'Anlegen':'Speichern')+'</button></div>',{center:true});
-  if(neu&&!kz){var kf=$('#nuKz');if(kf)kf.value=''}};
-var userSaveV133=userSave;
-userSave=async function(id){var err=$('#nuErr');if(!$('#nuVor'))return userSaveV133.apply(this,arguments);
-  var vor=String($('#nuVor').value||'').trim().replace(/\s+/g,' '),nach=String($('#nuNach').value||'').trim().replace(/\s+/g,' '),kz=kzRein($('#nuKz').value);
-  if(!vor||!nach){err.textContent='Bitte Vor- und Nachnamen eintragen.';return}
-  var name=vor+' '+nach;
-  if(normLogin(vor)==='admin'||normLogin(name)==='admin'){err.textContent='„Admin“ ist reserviert.';return}
-  if(benutzer().some(function(x){return x.id!==id&&normLogin(x.name)===normLogin(name)})){err.textContent='Diesen Namen gibt es schon. Bitte unterscheidbar machen, z. B. mit zweitem Vornamen.';return}
-  if(!kz)kz=kzVorschlag(vor,nach,id);
-  if(kz.length<2){err.textContent='Das Kürzel braucht mindestens zwei Zeichen.';return}
-  if(kzBelegt(kz,id)){err.textContent='Das Kürzel «'+kz+'» hat schon jemand. Bitte ein anderes wählen.';return}
-  $('#nuName').value=name;var t0=Date.now();
-  await userSaveV133.apply(this,arguments);
-  var r=id?rec(id):benutzer().filter(function(x){return normLogin(x.name)===normLogin(name)&&(x.createdAt||0)>=t0-5000})[0];
-  if(!r||normLogin(r.name)!==normLogin(name))return;
-  r.vorname=vor;r.nachname=nach;r.kuerzel=kz;touch(r,{now:true});await usersToMeta();admUserListRender()};
-var profilHTMLV133=profilHTML;
-profilHTML=function(adm){var h=profilHTMLV133(adm),r=meRec();
-  if(adm)return h.replace('<div class="valbtn" style="cursor:default">','<div class="valbtn" style="cursor:default">'+kzChipHTML({role:'admin'}));
-  var kz=r?userKz(r):'';
-  return h.replace('<div class="valbtn" style="cursor:default">','<div class="valbtn" style="cursor:default">'+(r?kzChipHTML(r):'')).replace('<span class="fhint">Den Namen ändert der Admin.</span>','<span class="fhint">'+(kz?'Kürzel '+esc(kz)+'. ':'')+'Name und Kürzel ändert der Admin.</span>')};
-document.addEventListener('input',function(ev){var t=ev.target;if(!t||!t.id)return;
-  if(t.id==='nuKz'){var p=t.selectionStart,v=kzRein(t.value);if(v!==t.value){t.value=v;try{t.setSelectionRange(p,p)}catch(e){}}t.dataset.auto=v?'0':'1';return}
-  if(t.id==='nuVor'||t.id==='nuNach'){var k=$('#nuKz');if(!k||k.dataset.auto!=='1')return;var b=$('[data-act="nu-save"]');k.value=kzVorschlag(($('#nuVor')||{}).value,($('#nuNach')||{}).value,b&&b.dataset.id||null)}});
-
 /* ---------- Kürzel bei jedem Auftrag: Farbe und Kürzel des Erstellers, beim Admin ein Symbol ---------- */
 var UC_ADM=['#8A6A2F','#E0C27A'];
 ucWer=function(a){return (a&&a.createdBy)||''};
@@ -100,7 +52,7 @@ function admGerHTML(){
       var w='';if(prim&&prim!==Dev.id())w+='<button class="btn sm" data-act="primary-set">Dieses Gerät als Gerät 1 festlegen</button>';if(z2&&p2)w+='<button class="btn sm" data-act="primary-set-2">Dieses Gerät als Gerät 2 festlegen</button>';
       return (k?'<div class="actions" style="margin-top:12px">'+k+'</div>':'')+(w?'<details class="agwechsel"><summary>Gerät 1 oder 2 wechseln</summary><p class="hint">Nur wenn das bisherige Gerät ersetzt wird.</p><div class="actions">'+w+'</div></details>':'')})()+
     '<h3 class="sub3" style="margin-top:20px">Neuer Mitarbeiter</h3>'+aufnKarteHTML()+
-    '<h3 class="sub3" style="margin-top:20px">Neue Version</h3><p class="hint" style="margin:0 0 10px">Neue Versionen immer hier installieren.'+qh('Die Daten liegen in diesem Browser, getrennt nach dem Ort der Datei. Neue Versionen darum hier installieren, nicht als neue Datei öffnen.')+'</p><div class="actions"><button class="btn" data-act="app-upd">'+I.upload+'Neue Version installieren</button></div></div>';
+    '<h3 class="sub3" style="margin-top:20px">Neue Version</h3><p class="hint" style="margin:0 0 10px">Neue Versionen immer hier installieren.'+qh('Die Daten liegen auf diesem Gerät. Neue Versionen darum hier installieren, nicht als neue Datei öffnen.')+'</p><div class="actions"><button class="btn" data-act="app-upd">'+I.upload+'Neue Version installieren</button></div></div>';
   return h}
 /* Jeder Weg, der den Speicher leert, setzt den Marker gleich wieder: was danach entsteht, gehört zu dieser Version */
 var dbWriteV133=DB.write;
@@ -199,12 +151,12 @@ abschlussDialog=function(){var e=E(),a=e?auftragOf(e):null,pf=a?abrPflicht(a):[]
     var ok=document.querySelector('#scrim [data-act="abschluss-ok"]');if(ok){ok.disabled=true;ok.title='Erst die Abrechnung ausfüllen'}}
   return r};
 var abschlussOkV134=abschlussOk;
-abschlussOk=async function(){var e=E(),a=e?auftragOf(e):null;if(a&&abrPflicht(a).length){abschlussDialog();toast('Zuerst die Abrechnung des Auftrags ausfüllen');return}return abschlussOkV134.apply(this,arguments)};
+abschlussOk=async function(){var e=E(),a=e?auftragOf(e):null;kostenMerken(e,a);return abschlussOkV134.apply(this,arguments)};
 /* Pflicht vor dem Abschluss: Auftrag (Knopf, Rechnung «verrechnet», KV abgelehnt) */
 var closeAuftragDialogV134=closeAuftragDialog;
-closeAuftragDialog=function(a){if(a&&abrPflicht(a).length){ABR_DANACH=function(){if(!abrPflicht(a).length)closeAuftragDialogV134(a)};closeDialog();abrMenu(a);toast('Vor dem Abschluss die Abrechnung ausfüllen');return}return closeAuftragDialogV134.apply(this,arguments)};
+closeAuftragDialog=function(a){if(a&&abrPflicht(a).length&&!abrSpaeterAn(a)){abrSpaeterDialog(a,function(){closeAuftragDialogV134(a)});return}return closeAuftragDialogV134.apply(this,arguments)};
 var closeAuftragV134=closeAuftrag;
-closeAuftrag=function(a,via){if(a&&abrPflicht(a).length){
+closeAuftrag=function(a,via){if(a&&abrPflicht(a).length&&!abrSpaeterAn(a)){
     ABR_DANACH=function(){if(!abrPflicht(a).length&&a.status!=='abgeschlossen'){closeAuftragV134(a,via);try{render()}catch(e){}toast('Auftrag abgeschlossen')}};
     setTimeout(function(){closeDialog();abrMenu(a);toast('Vor dem Abschluss die Abrechnung ausfüllen')},0);return false}
   return closeAuftragV134.apply(this,arguments)};
@@ -530,4 +482,80 @@ var katalogV135=katalog;
 katalog=function(){var r=Store.cases.get('katalog');
   if(r&&!r.deleted&&Array.isArray(r.items)&&(r.v||1)<KAT_V&&Auth.unlocked){try{kat136Migr(r)}catch(err){console.warn(err)}}
   return katalogV135.apply(this,arguments)};
+
+/* ---------- Status von Hand ----------
+   Anfrage, Offen, In Arbeit oder «Automatisch» (folgt den Servicegängen wie bisher). Abgeschlossen nur mit dem Abschluss.
+   Der Status ändert sich nur von Hand oder mit der Unterschrift, nie durch Notizen, Kundenanfragen oder Dokumente. */
+STATUS_LABEL.inarbeit='In Arbeit';
+STATUS_TIP.inarbeit='Es wird daran gearbeitet.';
+var STATUS_HAND=[['anfrage','Anfrage','Noch unklar, was zu tun ist.'],['offen','Offen','Erfasst, die Arbeit hat noch nicht begonnen.'],['inarbeit','In Arbeit','Es wird daran gearbeitet.']];
+function statusHand(a){var v=a&&a.statusHand;return STATUS_HAND.some(function(x){return x[0]===v})?v:''}
+var auftragStatusV135=auftragStatus;
+auftragStatus=function(a){if(a&&a.status!=='abgeschlossen'){var h=statusHand(a);if(h)return h}return auftragStatusV135.apply(this,arguments)};
+var pillClsV135=pillCls;
+pillCls=function(st){return st==='inarbeit'?'gold':pillClsV135(st)};
+var ST_AID=null;
+abrStatusDialog=function(a){if(!a)return;ST_AID=a.id;var st=auftragStatus(a),closed=a.status==='abgeschlossen',h=statusHand(a),auto=auftragStatusV135(a);
+  function opt(v,l,d,on){return '<button type="button" class="strow'+(on?' on':'')+'" data-act="st-set" data-v="'+v+'" aria-pressed="'+on+'"><span class="rd" aria-hidden="true"></span><span class="t"><b>'+esc(l)+'</b><span>'+esc(d)+'</span></span></button>'}
+  openDialog('<h2>Status: '+esc(STATUS_LABEL[st]||'')+'</h2><p class="hint" style="margin:0 0 12px">Ändert sich nur hier oder mit der Unterschrift.'+qh('Notizen, Kundenanfragen und Dokumente ändern den Status nie. «Automatisch» folgt den Servicegängen: Geplant, Läuft oder Offen.')+'</p>'+
+    (closed?'<div class="note">Abgeschlossen am '+esc(fmtStamp(a.closedAt))+'. Zum Ändern zuerst wieder öffnen.</div>':
+      '<div class="stlist" role="group" aria-label="Status">'+STATUS_HAND.map(function(x){return opt(x[0],x[1],x[2],h===x[0])}).join('')+opt('auto','Automatisch',hatSg()?'Folgt den Servicegängen, jetzt «'+(STATUS_LABEL[auto]||auto)+'».':STATUS_LABEL[auto]||auto,!h)+'</div>')+
+    '<div class="foot"><button class="btn" data-act="abr-menu">Zurück</button>'+(closed?'<button class="btn primary" data-act="abr-reopen">Wieder öffnen</button>':'<button class="btn primary" data-act="a-close">'+I.check+'Auftrag abschliessen</button>')+'</div>',{center:true})};
+document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="st-set"]');if(!b||b.disabled||!Auth.unlocked)return;
+  var a=rec(ST_AID)||(S.view==='einsatz'?auftragOf(E()):A());if(!a||a.status==='abgeschlossen')return;
+  var v=b.dataset.v==='auto'?null:b.dataset.v,alt=statusHand(a)||null;if(v===alt)return;
+  a.statusHand=v;a.statusHandAt=Date.now();a.statusHandBy=userName();
+  logEvent(a,v?'Status von Hand: '+STATUS_LABEL[v]:'Status wieder automatisch ('+STATUS_LABEL[auftragStatusV135(a)]+')');touch(a);
+  try{stay()}catch(err){}abrStatusDialog(a)});
+
+/* ---------- «Neu erfassen»: vier Wege, «Aus Foto» gilt für jeden Weg ---------- */
+var NF_WEGE=[['telefon','phone','Kundenanfrage oder Pendenz','Rückruf, Support oder Reklamation: per Telefon, im Laden oder per E-Mail.'],
+  ['sg','wrench','Serviceauftrag','Vor Ort, Werkstatt oder Installation. Jetzt starten oder Termin planen.'],
+  ['vb','box','Bestellung oder Verkauf','Lagerbestellung mit Abholen oder Versand, oder Verkauf im Laden.'],
+  ['eu','invoice','Erste Übersicht','Schnelle, unverbindliche Kostenschätzung ohne Auftrag.']];
+function nfFotoZeileHTML(){
+  return NF.foto?'<div class="note nffoto on">'+I.camera+'<span>Foto als Vorlage angehängt. Es kommt zu dem, was du jetzt anlegst.</span><span class="nffl"><button type="button" class="linkbtn" data-act="nf-foto-view">ansehen</button> · <button type="button" class="linkbtn" data-act="nf-foto-del">entfernen</button></span></div>':
+    '<div class="nffoto"><button type="button" class="btn sm" data-act="nf-foto">'+I.camera+'Aus Foto</button><button type="button" class="btn sm" data-act="nf-datei">'+I.upload+'Aus Datei</button><span class="hint">Auftragsblatt fotografieren oder als Bild oder PDF wählen und als Vorlage anhängen, bei jedem Weg.</span></div>'}
+newDialog=function(kundeId){
+  var keepFoto=NF&&NF.foto;
+  NF={kind:null,kundeId:kundeId||null,addTo:null,foto:keepFoto||null};
+  openDialog('<h2>Neu erfassen</h2><p>Was möchtest du anlegen?</p><input type="file" id="nfFotoFile" accept="image/*" hidden><input type="file" id="nfDateiFile" accept="image/*,application/pdf,.pdf" hidden><div class="tiles nfwege">'+
+    NF_WEGE.map(function(o){var at=o[0]==='sg'?'data-act="nf-sg"':(o[0]==='vb'?'data-act="nf-vb"':'data-act="nf-kind" data-k="'+o[0]+'"');
+      return '<button class="tile" '+at+'>'+I[o[1]]+'<b>'+o[2]+'</b><span>'+o[3]+'</span></button>'}).join('')+'</div>'+nfFotoZeileHTML()+
+    '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button></div>');
+  var fi=$('#nfFotoFile');if(fi)fi.onchange=function(){var f=this.files&&this.files[0];this.value='';if(f)nfFotoRead(f)};
+};
+function nfVbDialog(){
+  openDialog('<h2>Bestellung oder Verkauf</h2><p>Bestellt der Kunde, oder nimmt er die Ware gleich mit?</p><div class="tiles nfwege">'+
+    '<button class="tile" data-act="nf-kind" data-k="bestellung">'+I.box+'<b>Bestellung</b><span>Geräte ins Lager bestellen. Danach holt der Kunde ab, oder sie gehen mit der Post an ihn. Auf Wunsch mit Montage.</span></button>'+
+    '<button class="tile" data-act="nf-kind" data-k="verkauf">'+I.invoice+'<b>Verkauf im Laden</b><span>Geräte, Zahlung, Quittung. Kunde freiwillig.</span></button></div>'+
+    (NF.foto?'<p class="hint" style="margin:10px 0 0">'+I.camera+' Das Vorlage-Foto kommt mit.</p>':'')+
+    '<div class="foot"><button class="btn" data-act="nf-zurueck">Zurück</button></div>');
+}
+document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="nf-vb"]');if(!b||!Auth.unlocked)return;nfVbDialog()});
+/* Vorlage-Foto auch bei Verkauf und Erster Übersicht anhängen */
+function fotoAnhaengen(a,data){if(!a||!data)return;a.anlagen=a.anlagen||[];a.anlagen.push({id:newId(),name:(a.nr?fileSafe(a.nr):'Auftrag')+'_Auftragsblatt_Vorlage',type:'image/jpeg',at:Date.now(),data:data});touch(a)}
+var vkCreateV135=vkCreate;
+vkCreate=function(kid){var foto=NF&&NF.foto;var a=vkCreateV135.apply(this,arguments);if(foto&&a){try{fotoAnhaengen(a,foto)}catch(err){console.warn(err)}}return a};
+var euNewV135=euNew;
+euNew=function(kid,art,von){var h=euNewV135.apply(this,arguments);if(!von&&h&&NF&&NF.kind==='eu'&&NF.foto){try{fotoAnhaengen(h,NF.foto);NF.foto=null}catch(err){console.warn(err)}}return h};
+
+/* ---------- Bestellung: auf Wunsch gleich mit einem Servicegang für die Montage ---------- */
+var nfDetailsV135=nfDetails;
+nfDetails=function(){var r=nfDetailsV135.apply(this,arguments);
+  try{if(NF.kind==='bestellung'){var ft=$('#scrim .foot');if(ft&&!$('#nfMont')){var d=document.createElement('div');d.className='nfmont';
+    d.innerHTML='<h3 class="sub3">Lieferung und Montage</h3><p class="hint" style="margin:0 0 8px">Die Ware kommt zuerst ins Lager. Abholen oder Versand legst du im Auftrag fest.</p>'+
+      '<label class="chkrow"><input type="checkbox" id="nfMont"><span>Mit Montage oder Installation: Servicegang planen</span></label>'+
+      '<div class="grid" id="nfMontT" hidden><label class="fld"><span class="lab">Termin (optional)</span><input id="nfMontD" type="date"></label><label class="fld"><span class="lab">Zeit</span><input id="nfMontZ" type="time"></label></div>';
+    ft.parentNode.insertBefore(d,ft);var cb=$('#nfMont');if(cb)cb.addEventListener('change',function(){var t=$('#nfMontT');if(t)t.hidden=!cb.checked})}}}catch(err){console.warn(err)}
+  return r};
+var nfCreateV135=nfCreate;
+nfCreate=function(){var mont=NF.kind==='bestellung'&&$('#nfMont')&&$('#nfMont').checked,md=mont&&$('#nfMontD')?$('#nfMontD').value:'',mz=mont&&$('#nfMontZ')?$('#nfMontZ').value:'';
+  var r=nfCreateV135.apply(this,arguments);
+  if(mont){try{var a=A();if(a&&a.kind==='auftrag'){var e=neuerEinsatz(a,montageForm(),md?{datum:md,zeit:mz}:null,'geplant');montageLieferung(a);logEvent(a,'Servicegang für die Montage geplant'+(md?' am '+fmtDate(md)+(mz?', '+mz:''):', noch ohne Termin'));touch(a);stay();toast('Bestellung angelegt, Montage '+(md?'am '+fmtDate(md):'ohne Termin')+' geplant')}}catch(err){console.warn(err)}}
+  return r};
+
+/* Bestellung und Verkauf behalten ihre Art, auch wenn ein Servicegang für Montage oder Lieferung dazukommt */
+var auftragArtV135=auftragArt;
+auftragArt=function(a){if(a&&a.kind==='auftrag'&&(a.art==='bestellung'||a.art==='verkauf'))return a.art;return auftragArtV135.apply(this,arguments)};
 

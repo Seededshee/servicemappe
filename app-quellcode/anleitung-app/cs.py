@@ -327,3 +327,7 @@ L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Přihlášení počátečním hesle
 L['p5_steps'].insert(2,'Aplikace se otevře po první synchronizaci: přes server nebo s jiným zařízením.')
 L['p6_h6']='{{Gerät sperren}}'
 L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Zamknout zařízení**: Aplikace se tam zavře a otevřít ji může jen admin. Ostatní firmy na zařízení zůstanou otevřené.<br>**Skrýt tam firmu**: Na přihlašovací stránce tam už není na výběr. Kdo zná její název, otevře ji přes „Více › Otevřít jinou firmu“.<br>Platí, jakmile se zařízení příště synchronizuje.'
+
+# 2.45 Inhalt
+import zus245 as _x
+_x.neu(L,'cs',['Hotovo. Plusem vpravo nahoře zadáš zakázky, zákazníky a faktury.', 'Jako zamčený soubor s vlastním heslem', 'Uchovávej tento soubor a jeho heslo odděleně. Kdo má obojí, dostane se ke všem datům.', 'Nebo nejprve uzavři a vyúčtování vyplň později.', 'Propojená zakázka se vším, vlastní vyúčtování', 'Vybrat položky, vlastní texty, vlastní číslo', 'Na formuláři je čárka', 'Katalog mění jen admin. Tvůj návrh půjde k němu.'])

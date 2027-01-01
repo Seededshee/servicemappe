@@ -327,7 +327,7 @@ function codesHTML(){var r=codesRec(),gh=false;try{gh=gHat()}catch(e){}var off=c
       (r&&bek?agRow('Seither abgeglichen',off.length?'noch nicht: '+esc(off.join(', ')):'alle bekannten Geräte',off.length?'warn':'ok'):'')+'</div>'+
     '<div class="actions"><button class="btn primary" data-act="cd-start">'+I.key+'Neue Codes erzeugen</button>'+(gh?'':'<button class="btn" data-act="gh-open">Generalschlüssel hinterlegen</button>')+'</div>'+
     '<p class="hint" style="margin:10px 0 0">'+(r?'Dazu braucht es den bisherigen Generalschlüssel und dein Passwort.':'Beim ersten Mal braucht es keine bisherigen Codes.')+
-      qh('Die App zeigt die neuen Codes ein einziges Mal; von Hand notieren. Sie gelten sofort auf diesem Gerät, auf den anderen nach dem nächsten Abgleich (ab Version 1.59). Der Notfall-Zugang wird gleich mit umgestellt. Neue Backups öffnen mit dem neuen Wiederherstellungsschlüssel, ältere weiterhin mit dem alten. Ein neues, leeres Gerät kennt die neuen Codes erst nach Einladung oder Backup.')+'</p></div>'}
+      qh('Die App zeigt die neuen Codes ein einziges Mal: auf Papier notieren oder als verschlossene Datei per E-Mail sichern. Sie gelten sofort auf diesem Gerät, auf den anderen nach dem nächsten Abgleich (ab Version 1.59). Der Notfall-Zugang wird gleich mit umgestellt. Neue Backups öffnen mit dem neuen Wiederherstellungsschlüssel, ältere weiterhin mit dem alten. Ein neues, leeres Gerät kennt die neuen Codes erst nach Einladung oder Backup.')+'</p></div>'}
 function cdZufall(n,abc){var out='',buf=new Uint8Array(64),i=buf.length,lim=256-(256%abc.length);
   while(out.length<n){if(i>=buf.length){crypto.getRandomValues(buf);i=0}var b=buf[i++];if(b<lim)out+=abc.charAt(b%abc.length)}return out}
 function cdErzeugen(){var kb=crypto.getRandomValues(new Uint8Array(2));
@@ -365,16 +365,16 @@ async function cdWeiter(){var gs=gsNorm(($('#cdGs')||{}).value),pw=String(($('#c
   finally{if(b&&b.isConnected){b.disabled=false;b.textContent=t0}}}
 function cdSchritt2(){var n=CD&&CD.neu;if(!n)return cdSchritt1();
   openDialog('<h2>Neue Codes erzeugen</h2><p class="mkstep">Schritt 2 von 3 · Notieren</p>'+
-    '<div class="note warn" style="margin:0 0 12px"><b>Jetzt von Hand auf Papier notieren.</b> Die Codes erscheinen nur dieses eine Mal. Die App speichert sie nicht.</div>'+
+    '<div class="note warn" style="margin:0 0 12px"><b>Jetzt auf Papier notieren oder unten verschlossen verschicken.</b> Die Codes erscheinen nur dieses eine Mal. Die App speichert sie nicht.</div>'+
     '<div class="cdcodes"><div class="cdcode"><span>Generalschlüssel</span><b>'+cdZeigen(n.gs)+'</b></div><div class="cdcode"><span>Wiederherstellungsschlüssel</span><b>'+cdZeigen(n.wk)+'</b></div>'+
     '<div class="cdcode"><span>Löschcode (Gerät zurücksetzen)</span><b>'+cdZeigen(n.lc)+'</b></div>'+
     '<div class="cdcode"><span>Schein-Löschcode (bei Zwang)</span><b>'+cdZeigen(n.sl)+'</b></div>'+
     '<div class="cdcode"><span>Schein-Geräteschlüssel (bei Zwang)</span><b>'+cdZeigen(n.sd)+'</b></div></div>'+
     '<p class="hint" style="margin:0 0 10px">Löschcode und Schein-Löschcode löschen alle Daten auf diesem Gerät, der Schein-Löschcode sofort und ohne Rückfrage. Backup oder Abgleich bringen sie zurück. Der Schein-Geräteschlüssel macht das Gerät nur zum Schein zu Gerät 1 oder 2. Eingabe: auf der Anmeldeseite 20-mal schnell auf «Version» tippen.</p>'+
     '<p class="hint" style="margin:0">Dazu notieren: Kennung <b>'+esc(n.kennung)+'</b> und das Datum ('+esc(fmtDate(todayISO()))+'). So lässt sich der Zettel später der App zuordnen.</p>'+
-    '<div class="foot"><button class="btn" data-act="cd-abbrechen">Abbrechen</button><button class="btn primary" data-act="cd-notiert">Notiert, weiter</button></div>',{center:true,modal:true})}
+    '<div class="foot"><button class="btn" data-act="cd-abbrechen">Abbrechen</button><button class="btn primary" data-act="cd-notiert">Gesichert, weiter</button></div>',{center:true,modal:true})}
 function cdSchritt3(){if(!(CD&&CD.neu))return cdSchritt1();
-  openDialog('<h2>Neue Codes erzeugen</h2><p class="mkstep">Schritt 3 von 3 · Kontrolle</p><p>'+uiSatz('Zur Kontrolle beide neuen Codes *vom Zettel* abtippen.')+'</p>'+
+  openDialog('<h2>Neue Codes erzeugen</h2><p class="mkstep">Schritt 3 von 3 · Kontrolle</p><p>'+uiSatz('Zur Kontrolle beide neuen Codes *vom Zettel oder aus der Datei* abtippen.')+'</p>'+
     '<div class="fld"><label class="lab" for="cdGs2">Neuer Generalschlüssel</label><input id="cdGs2" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>'+
     '<div class="fld"><label class="lab" for="cdWk2">Neuer Wiederherstellungsschlüssel</label><input id="cdWk2" inputmode="numeric" autocomplete="off" spellcheck="false"></div>'+
     '<p class="err" id="cdErr" role="alert"></p>'+

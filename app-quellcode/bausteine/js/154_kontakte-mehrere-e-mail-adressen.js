@@ -68,17 +68,17 @@ kontaktDialog=function(c,vor,art){var neu=!(c&&c.id),d=Object.assign({},vor||{},
   openDialog('<h2>'+(neu?K_NEU[a]:(a==='lief'?'Lieferant bearbeiten':'Partner bearbeiten'))+'</h2>'+(neu?kArtSegHTML(a):'')+'<div class="grid">'+inp('ktFirma','firma','Firma','text',{wide:1})+inp('ktName','name','Ansprechperson','text',{wide:1})+
     (a==='part'?'<label class="fld wide"><span class="lab">Rolle</span><select id="ktRolle" data-kt="rolle">'+R.map(function(r){return '<option value="'+esc(r)+'"'+(d.rolle===r?' selected':'')+'>'+esc(r)+'</option>'}).join('')+'</select></label>':'')+
     inp('ktMail','email','E-Mail','email',{wide:1,a:' inputmode="email" autocapitalize="off" spellcheck="false"'})+mxHTML('kt')+inp('ktTel','tel','Telefon','tel',{wide:1})+'</div>'+
-    kfFach('kt-adr','Adresse','<div class="grid fdg">'+inp('ktStr','strasse','Strasse und Nr.','text',{wide:1})+inp('ktPlz','plz','PLZ')+inp('ktOrt','ort','Ort')+'</div>',false)+
+    kfFach('kt-adr','Adresse','<div class="grid fdg">'+inp('ktStr','strasse','Strasse und Nr.','text',{wide:1})+inp('ktPlz','plz','PLZ').replace('class="fld','class="fld f2')+inp('ktOrt','ort','Ort').replace('class="fld','class="fld f4')+landFeldHTML('data-kt="land"',d.land,'wide')+'</div>',false)+
     kfFach('kt-mehr','Weitere Angaben','<div class="grid">'+(a==='lief'?inp('ktUnsNr','unsereNr','Unsere Kunden-Nr. dort','text',{wide:1}):'')+'<label class="fld wide"><span class="lab">Notiz</span><textarea id="ktNotiz" data-kt="notiz" rows="3">'+esc(d.notiz||'')+'</textarea></label></div>',false)+
     '<p class="err" id="ktErr"></p><div class="foot">'+(neu?'':'<button class="btn danger" data-act="kt-del" data-id="'+esc(c.id)+'">Löschen</button>')+(!neu&&pMail()&&mailsVon(d).length?'<button class="btn" data-act="mail-new" data-to="'+esc(mailsVon(d)[0].a)+'" data-kt="'+esc(c.id)+'">'+I.mail+'E-Mail</button>':'')+
     '<button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="kt-save" data-id="'+(neu?'':esc(c.id))+'">Speichern</button></div>',{modal:true});kfWerte(document.getElementById('ktFirma'))};
 document.addEventListener('input',function(ev){var t=ev.target,f=t&&t.dataset&&t.dataset.kt;if(!f||!KTD||t.tagName==='BUTTON')return;KTD.d[f]=t.value;kfWerte(t)});
 document.addEventListener('change',function(ev){var t=ev.target,f=t&&t.dataset&&t.dataset.kt;if(f&&KTD&&t.tagName==='SELECT')KTD.d[f]=t.value});
 kontaktSave=function(id){if(!KTD)return;var d=KTD.d,err=$('#ktErr');[].forEach.call(document.querySelectorAll('#scrim input[data-kt],#scrim select[data-kt],#scrim textarea[data-kt]'),function(el){d[el.dataset.kt]=el.value});function nein(t){if(err)err.textContent=t}
-  ['firma','name','email','emailW','tel','strasse','plz','ort','unsereNr','notiz','rolle'].forEach(function(f){d[f]=String(d[f]==null?'':d[f]).trim()});d.mails=mxRein(d.mails);
+  ['firma','name','email','emailW','tel','strasse','plz','ort','land','unsereNr','notiz','rolle'].forEach(function(f){d[f]=String(d[f]==null?'':d[f]).trim()});if(d.land===LAND())d.land='';d.mails=mxRein(d.mails);
   if(!d.firma&&!d.name)return nein('Bitte Firma oder Name eintragen.');if(d.email&&!validEmail(d.email))return nein('Die E-Mail-Adresse ist ungültig.');var x=mxFalsch(d);if(x)return nein('Die E-Mail-Adresse ist ungültig.');
   if(!d.email&&d.mails.length){d.email=d.mails[0].a;d.emailW=d.mails[0].w;d.mails=d.mails.slice(1)}
-  var F=['firma','name','rolle','email','emailW','mails','tel','strasse','plz','ort','unsereNr','notiz'],c=id?rec(id):null;
+  var F=['firma','name','rolle','email','emailW','mails','tel','strasse','plz','ort','land','unsereNr','notiz'],c=id?rec(id):null;
   if(c){F.forEach(function(f){if(JSON.stringify(c[f]==null?'':c[f])!==JSON.stringify(d[f]==null?'':d[f]))c[f]=d[f]});touch(c,{now:true})}else{var o={};F.forEach(function(f){if(d[f]!==''&&!(f==='mails'&&!d.mails.length))o[f]=d[f]});c=newRec('kontakt',o)}
   KTD=null;closeDialog();stay();toast('Kontakt gespeichert');return c};
 

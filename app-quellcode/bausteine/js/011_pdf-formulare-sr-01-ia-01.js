@@ -256,7 +256,7 @@ function verInit(){
   if(!j.at||Date.now()-j.at>3*86400000)return;
   var ok=+j.toBuild===APP_BUILD_NR;
   LOCK.notice=ok?'Update installiert: Jetzt läuft Version '+APP_VERSION+' (vorher '+j.from+'). '+(j.mode==='browser'?'Die App-Datei ist unverändert, die Daten sind geblieben. ':'Verknüpfung und Daten sind geblieben. ')+'Bitte wie gewohnt anmelden.':
-    (j.mode==='browser'?'Achtung: Die neue Version '+j.to+' ist im Browser gespeichert, liess sich aber nicht starten. Es läuft die Version '+APP_VERSION+' der App-Datei. Unter Einstellungen → App-Version steht der Grund.':'Achtung: Das Update auf Version '+j.to+' wurde in die Datei «'+j.file+'» geschrieben, geöffnet ist aber Version '+APP_VERSION+'. Die App über die Desktop-Verknüpfung öffnen oder das Update wiederholen und in Schritt 2 die richtige App-Datei wählen.');
+    (j.mode==='browser'?'Achtung: Die neue Version '+j.to+' liess sich nicht starten. Es läuft die Version '+APP_VERSION+' der App-Datei. Unter Einstellungen → App-Version steht der Grund.':'Achtung: Das Update auf Version '+j.to+' wurde in die Datei «'+j.file+'» geschrieben, geöffnet ist aber Version '+APP_VERSION+'. Die App über die Desktop-Verknüpfung öffnen oder das Update wiederholen und in Schritt 2 die richtige App-Datei wählen.');
   setTimeout(function(){try{toast(ok?'Update installiert: Version '+APP_VERSION:'Update steckt in einer anderen Datei, siehe Hinweis')}catch(e){}},700);
 }
 function verLabel(){return APP_VERSION}

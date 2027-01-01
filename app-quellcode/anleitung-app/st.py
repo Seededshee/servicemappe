@@ -325,3 +325,7 @@ L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Kena ka phasewete ya ho qala.'
 L['p5_steps'].insert(2,'App e buleha kamora ho lumellanya ha pele: ka seva kapa ka sesebediswa se seng.')
 L['p6_h6']='{{Gerät sperren}}'
 L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Notlela sesebediswa**: App e a kwalwa moo, ke admin feela ya ka e bulang. Dikhampani tse ding sesebedisweng di dula di butswe.<br>**Pata khampani moo**: Ha e sa kgethwa leqepheng la ho kena moo. Ya tsebang lebitso la yona o e bula ka “Tse ding › Bula khampani e nngwe”.<br>E qala ho sebetsa hang ha sesebediswa se lumellanya hape.'
+
+# 2.45 Inhalt
+import zus245 as _x
+_x.neu(L,'st',['Ho phethilwe. Ka letshwao la ho eketsa hodimo ka ho le letona o kenya mesebetsi, bareki le diinvoisi.', 'Jwaloka faele e notletsweng e nang le phasewete ya yona', 'Boloka faele ena le phasewete ya yona ka thoko. Ya nang le tsona ka bobedi o fihlella data yohle.', 'Kapa phethela pele mme o tlatse ho lefisa hamorao.', 'Mosebetsi o hokahaneng o nang le tsohle, ho lefisa ka thoko', 'Kgetha mela, mangolo a hao, nomoro ya yona', 'Foromong ho na le mola', 'Ke admin feela ya fetolang khathaloko. Tlhahiso ya hao e ya ho yena.'])

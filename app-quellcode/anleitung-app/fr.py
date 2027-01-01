@@ -328,3 +328,7 @@ L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Se connecter avec le mot de passe i
 L['p5_steps'].insert(2,'L’app s’ouvre après la première synchronisation : via le serveur ou avec un autre appareil.')
 L['p6_h6']='{{Gerät sperren}}'
 L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Bloquer l’appareil**: L’app s’y ferme et seul l’admin peut l’ouvrir. Les autres entreprises sur l’appareil restent ouvertes.<br>**Y masquer l’entreprise**: Elle n’y est plus proposée sur la page de connexion. Qui connaît son nom l’ouvre avec « Plus › Ouvrir une autre entreprise ».<br>Cela s’applique dès la prochaine synchronisation de l’appareil.'
+
+# 2.45 Inhalt
+import zus245 as _x
+_x.neu(L,'fr',['Terminé. Avec le plus en haut à droite, tu saisis mandats, clients et factures.', 'Dans un fichier verrouillé avec son propre mot de passe', 'Garde ce fichier et son mot de passe séparément. Qui a les deux accède à toutes les données.', "Ou termine d'abord et remplis la facturation plus tard.", 'Mandat lié avec tout dedans, facturation séparée', 'Choisir les positions, textes et numéro propres', 'Le formulaire porte un tiret', "Seul l'admin modifie le catalogue. Ta proposition lui est envoyée."])

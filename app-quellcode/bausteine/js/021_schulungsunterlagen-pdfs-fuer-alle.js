@@ -173,12 +173,12 @@ function adminHTML(){
   var cBen=h.slice(sB);
   /* Geräte */
   var sG=h.length;
-  h+='<div class="card"><h2>Geräte und Abgleich</h2><p class="sub">Dieses Gerät: <b>'+esc(Dev.label())+'</b> · Browser: <b>'+esc(browserName())+'</b> <button class="linkbtn inline" data-act="dev-rename">Name / Nr. ändern</button></p>'+
+  h+='<div class="card"><h2>Geräte und Abgleich</h2><p class="sub">Dieses Gerät: <b>'+esc(Dev.label())+'</b> <button class="linkbtn inline" data-act="dev-rename">Name / Nr. ändern</button></p>'+
     (primaryId()?'<div class="note '+(isPrimary()?'':'gold')+'" style="margin:0 0 10px">'+
         (isPrimary()?'<b>Dieses Gerät ist das Hauptgerät (Gerät 1).</b> Letztes Backup: '+(lastExportAt()?'<span>'+esc(fmtStamp(lastExportAt()))+'</span>'+(daysSince(lastExportAt())>1?' ('+daysSince(lastExportAt())+' Tage her)':''):'noch keine')+'.'+(aubAn()?'':' Bitte mindestens 1x pro Woche ein Backup erstellen.'):
           '<b>Dieses Gerät ist '+(isPrimary()?'':(Dev.num()?'Gerät '+Dev.num()+', ':'')+'nicht das Hauptgerät. ')+'</b><b>Hauptgerät (Gerät 1): „'+esc(primaryName())+'“.</b> Letzter Abgleich damit: '+(daysSincePrimarySync()<9999?vorTagen(daysSincePrimarySync()):'noch nie')+'. Bitte mindestens 1x pro Woche damit abgleichen.')+'</div>':'')+
     (primaryId()?exbInfoHTML().replace('style="margin:10px 0 0"','style="margin:0 0 10px"'):'')+'<div class="actions" style="margin:0 0 10px">'+(primaryId()?'':'<button class="btn" data-act="primary-set">Dieses Gerät als Gerät 1 festlegen</button>')+(maxAdminDevices()>=2&&!primaryId2()&&primaryId()!==Dev.id()?'<button class="btn" data-act="primary-set-2">Dieses Gerät als Gerät 2 festlegen</button>':'')+(isPrimary()?'<button class="btn primary" data-act="backup-now">'+I.json+'Backup erstellen</button>':'')+'</div>'+
-    '<p class="hint" style="margin:0 0 8px">Die Daten liegen in diesem Browser.'+qh('Neue Versionen im gleichen Browser und vom gleichen Ort aus öffnen, sonst wirkt die App leer.')+'</p>'+syncLogHTML()+
+    '<p class="hint" style="margin:0 0 8px">Die Daten liegen auf diesem Gerät.</p>'+syncLogHTML()+
     '<div class="actions"><button class="btn primary" data-act="sync">'+I.sync+'Abgleichen</button><button class="btn" data-act="invite">'+I.key+'Neuer Mitarbeiter einrichten</button><button class="btn" data-act="app-upd">'+I.upload+'Neue Version installieren</button></div>'+
     '<p class="hint" style="margin:8px 0 0">Neue Mitarbeiter kommen per Einladung dazu.'+qh('Neue Mitarbeiter kommen per Einladung (Einladung_….txt oder QR-Code) dazu. Danach auf dem neuen Gerät die Benutzer freigeben, die es nutzen dürfen.')+'</p></div>';
   var cGer=admGerHTML();

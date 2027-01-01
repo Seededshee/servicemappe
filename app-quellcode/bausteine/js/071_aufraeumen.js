@@ -21,7 +21,7 @@ function camErgHTML(t,ok){return t?'<span class="camerg '+(ok?'ok':'err')+'">'+(
 function camHilfeHTML(){var a=CAM_ERG.liveArt;if(!a||a==='ok')return '';var nativ=false;try{nativ=typeof capNativ==='function'&&capNativ()}catch(e){}
   if(a==='gesperrt'){if(nativ)return '<div class="note warn camhilfe">Die Live-Kamera ist für die App gesperrt. Erlauben unter: Einstellungen › Apps › David’s APP › Berechtigungen › Kamera.'+
       (typeof capHat==='function'&&capHat('Ablage')?'<div class="actions" style="margin-top:8px"><button type="button" class="btn sm" data-act="cam-einst">Einstellungen der App öffnen</button></div>':'')+'</div>';
-    return '<div class="note warn camhilfe">Der Browser sperrt die Kamera für diese Seite. Erlauben: Schloss-Symbol neben der Adresse › Kamera › Erlauben. Danach nochmals testen.</div>'}
+    return '<div class="note warn camhilfe">Die Kamera ist hier gesperrt. In den Einstellungen des Geräts erlauben, danach nochmals testen.</div>'}
   if(a==='fehlt')return '<div class="note camhilfe">Hier gibt es keine Live-Kamera, zum Beispiel weil die App als Datei geöffnet ist. Fotos gehen trotzdem. Für QR-Codes und den Messenger die App verwenden.</div>';
   return '<div class="note warn camhilfe">Die Kamera liess sich nicht öffnen. Vielleicht nutzt gerade eine andere App die Kamera. Diese schliessen und nochmals testen.</div>'}
 if(typeof Cam==='object'&&Cam){

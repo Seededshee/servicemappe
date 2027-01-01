@@ -216,7 +216,7 @@ function ordnerBackupDialog(){
     '<div class="fld"><label class="lab" for="obCode">Wiederherstellungsschlüssel des Inhabers (16 Ziffern)</label><input id="obCode" inputmode="numeric" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX"><span class="fhint">Nur nötig, solange das Backup noch nicht eingerichtet ist.'+qh('Mit dem Schlüssel bekommt das Backup den Notfall-Teil, der alles enthält. Ohne ihn lässt sich nach einem Totalverlust nicht alles zurückholen.')+'</span></div>'+
     '<label class="chkrow" style="margin:10px 0 0"><input type="checkbox" id="obLesbar" checked><span>Kunden, Aufträge, Rechnungen und Formulare lesbar mitspeichern (PDF und Excel, <b>unverschlüsselt</b>)</span></label>'+
     '<label class="chkrow" style="margin:6px 0 0"><input type="checkbox" id="obBilanz"'+(bilOk?' checked':' disabled')+'><span>Bilanz lesbar mitspeichern (PDF und Excel, <b>unverschlüsselt</b>)'+(bilOk?'':' · nur möglich, wenn die Bilanz entsperrt ist. Die verschlüsselte Bilanz steckt trotzdem im Backup.')+'</span></label>'+
-    '<p class="hint" style="margin:10px 0 0">'+(fsa?'Du wählst gleich den Zielordner. Darin entsteht ein neuer Ordner <b>Ordner-Backup_…</b> mit Datum und Uhrzeit.':'Dieser Browser kann keinen Ordner beschreiben. Es entsteht <b>eine ZIP-Datei</b> mit derselben Ordnerstruktur. Nach dem Entpacken ist es dasselbe.')+'</p>'+
+    '<p class="hint" style="margin:10px 0 0">'+(fsa?'Du wählst gleich den Zielordner. Darin entsteht ein neuer Ordner <b>Ordner-Backup_…</b> mit Datum und Uhrzeit.':'Es entsteht <b>eine ZIP-Datei</b> mit derselben Ordnerstruktur. Nach dem Entpacken ist es dasselbe.')+'</p>'+
     '<p class="err" id="obErr" role="alert"></p>'+
     '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" id="obGo" data-act="ord-go">Backup starten</button></div>',{center:true});
 }
@@ -233,7 +233,7 @@ async function ordnerBackupGo(){
     try{dirH=await window.showDirectoryPicker({mode:'readwrite',id:'servicemappe-backup'})}
     catch(e){
       if(e&&e.name==='AbortError')return fail('');
-      if(e&&e.name==='SecurityError')return fail('Diesen Ordner darf der Browser nicht beschreiben (z. B. «Dokumente» oder «Desktop» selbst). Bitte einen Unterordner oder einen Ordner auf dem USB-Stick wählen.');
+      if(e&&e.name==='SecurityError')return fail('In diesen Ordner darf die App nicht schreiben (z. B. «Dokumente» oder «Desktop» selbst). Bitte einen Unterordner oder einen Ordner auf dem USB-Stick wählen.');
       dirH=null}}
   closeDialog();
   return ordnerBackupRun({dir:dirH,code:cc,lesbar:lesbar,bilanz:bilan});
@@ -295,7 +295,7 @@ async function ordnerBackupRun(o){
 }
 /* Backup-Ordner prüfen: Prüfsummen aller Dateien nachrechnen (nur mit Ordnerzugriff, Chrome/Edge) */
 async function ordnerPruefen(){
-  if(!ordFsa()){toast('Dieser Browser kann Ordner nicht lesen. Bitte Chrome oder Edge am Computer verwenden.');return}
+  if(!ordFsa()){toast('Ordner lassen sich hier nicht lesen. Bitte die App am Windows-Computer verwenden.');return}
   var dir;try{dir=await window.showDirectoryPicker({mode:'read',id:'servicemappe-backup'})}catch(e){if(e&&e.name!=='AbortError')toast('Der Ordner konnte nicht geöffnet werden');return}
   openDialog('<h2>Backup-Ordner prüfen</h2><p id="texP">Prüfsummen werden gelesen …</p>',{modal:true});
   function prog(t){var el=$('#texP');if(el)el.textContent=t}

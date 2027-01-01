@@ -328,3 +328,7 @@ L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Logga in med startlösenordet.'
 L['p5_steps'].insert(2,'Appen öppnas efter den första synkroniseringen: via servern eller med en annan enhet.')
 L['p6_h6']='{{Gerät sperren}}'
 L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Spärra enhet**: Appen stängs där och bara admin kan öppna den. Andra företag på enheten förblir öppna.<br>**Dölj företaget där**: Där går det inte längre att välja på inloggningssidan. Den som kan namnet öppnar det med ”Mer › Öppna ett annat företag”.<br>Det gäller så snart enheten synkroniserar nästa gång.'
+
+# 2.45 Inhalt
+import zus245 as _x
+_x.neu(L,'sv',['Klart. Med plustecknet uppe till höger lägger du in uppdrag, kunder och fakturor.', 'Som låst fil med eget lösenord', 'Förvara filen och dess lösenord åtskilda. Den som har båda kommer åt alla data.', 'Eller avsluta först och fyll i debiteringen senare.', 'Länkat uppdrag med allt i, egen debitering', 'Välj poster, egna texter, eget nummer', 'På formuläret står ett streck', 'Bara admin ändrar katalogen. Ditt förslag går dit.'])

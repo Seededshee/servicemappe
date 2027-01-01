@@ -40,6 +40,12 @@ Sie stehen unter ihren eigenen, freien Lizenzen. Die Lizenztexte liegen im Ordne
 | Kanit (Schrift, einzelne Buchstaben als Umrisse) | – | Graffiti auf dem Startbild | SIL Open Font License 1.1, © 2020 The Kanit Project Authors | https://github.com/cadsondemak/kanit |
 | Pattaya (Schrift, einzelne Buchstaben als Umrisse) | – | Graffiti auf dem Startbild | SIL Open Font License 1.1, © 2015 Cadson Demak, © 2010 Pablo Impallari | https://fonts.google.com/specimen/Pattaya |
 
+Daten:
+
+| Bestandteil | Stand | Zweck | Bedingungen | Quelle |
+|---|---|---|---|---|
+| Amtliches Ortschaftenverzeichnis (Postleitzahlen und Orte der Schweiz und Liechtensteins) | September 2026 | Vorschläge bei Adressen | frei nutzbar, auch gewerblich, mit Quellenangabe: **Bundesamt für Landestopografie swisstopo** | https://www.swisstopo.admin.ch/en/official-directory-of-towns-and-cities, bezogen über das npm-Paket `@jobmate/commute` 0.2.0 (MIT) |
+
 Für die Anleitung (`anleitungen/Anleitung.pdf`) wurde die Schrift **Inter** verwendet (SIL Open Font License 1.1, © The Inter Project Authors, https://github.com/rsms/inter).
 
 Beim Bauen der Apps kommen dazu (ausser acorn nicht im Repository enthalten, werden von npm und Cargo geladen):

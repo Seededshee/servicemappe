@@ -163,7 +163,7 @@ async function tmBestaetigen(r,trotz){var f=egF(r),iso=f.slot.slice(0,10),zeit=f
   r.terminBestaetigt=Date.now();egErledigt(r,{kundeId:k.id,auftragId:a.id,einsatzId:e.id});
   try{audit('Online-Termin bestätigt: '+fmtDate(iso)+', '+zeit+' · '+kShort(k))}catch(x){}
   closeDialog();setTimeout(tmAuto,400);
-  var mail=f.email||k.email||'';
+  var mail=f.email||mxAnA(k,'service')||'';
   if(mail&&pMail()){var lg=kmLg(k,a),tt=kmTplText('termin',lg),ctx={kundeId:k.id,auftragId:a.id,einsatzId:e.id};
     kmCompose({kundeId:k.id,auftragId:a.id,einsatzId:e.id,to:mail,subject:kmFuellen(tt[0],ctx,lg),body:kmMitSig(kmFuellen(tt[1],ctx,lg)),tpl:'termin'});toast('Termin eingetragen. Jetzt die Bestätigung senden.')}
   else{go('auftrag',{id:a.id});toast('Termin eingetragen. Ohne E-Mail: bitte anrufen und bestätigen.')}}

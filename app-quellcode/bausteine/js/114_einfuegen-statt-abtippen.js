@@ -68,7 +68,7 @@ function fdFeld(k,l,cls,ph,extra){return '<label class="fld '+(cls||'')+'"><span
 function firmaDialog(){if(!isAdmin())return;if(!FD)FD=fdNeu();var loc=uiLang()||'de',dn=null;try{dn=typeof dnRegionObj==='function'?dnRegionObj(loc):new Intl.DisplayNames([loc==='de'?'de-CH':loc],{type:'region'})}catch(e){}
   var L=TEL_CC.map(function(x){var n=x[0];try{if(dn)n=dn.of(x[0])}catch(e){}return [x[0],n]}).sort(function(a,b){return a[1].localeCompare(b[1],loc)}).concat([[LAND_X,landXName(loc)]]);
   openDialog('<h2>Deine Firma</h2><p>So steht der Absender auf allen Dokumenten.</p>'+
-    '<div class="efbox" id="fdBox"><div class="actions"><button type="button" class="btn sm" data-act="fd-alt">'+I.upload+'Alte Rechnung einlesen</button>'+(isPC()||!buLesbar()?'':'<button type="button" class="btn sm" data-act="fd-foto">'+I.camera+'Foto machen</button>')+'</div><p class="hint" id="fdMsg">'+(FD.msg||'Eine eigene Rechnung als PDF oder Foto: Die App übernimmt Name, Adresse und IBAN.')+'</p></div>'+
+    (FD.ein?'<div class="efbox" id="fdBox"><div class="actions"><button type="button" class="btn sm" data-act="fd-alt">'+I.upload+'Alte Rechnung einlesen</button>'+(isPC()||!buLesbar()?'':'<button type="button" class="btn sm" data-act="fd-foto">'+I.camera+'Foto machen</button>')+'</div><p class="hint" id="fdMsg">'+(FD.msg||'Eine eigene Rechnung als PDF oder Foto: Die App übernimmt Name, Adresse und IBAN.')+'</p></div>':'')+
     '<div class="fdg"><label class="fld"><span class="lab">Land</span><select data-fd="land" class="notr">'+L.map(function(x){return '<option value="'+x[0]+'"'+(FD.land===x[0]?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')+'</select></label>'+
     fdFeld('firma','Firma oder dein Name')+fdFeld('strasse','Strasse','f4')+fdFeld('nr','Nr.','f2')+fdFeld('plz','PLZ','f2')+fdFeld('ort','Ort','f4')+fdFeld('telefon','Telefon','f3','',' type="tel" inputmode="tel"')+fdFeld('mail','E-Mail','f3','',' type="email" inputmode="email" autocapitalize="off" spellcheck="false"')+
     fdFeld('iban',(FD.land==='CH'||FD.land==='LI')?'IBAN (für Zahlungen)':'IBAN oder Bankverbindung (für Zahlungen)','','',((FD.land==='CH'||FD.land==='LI')?' autocapitalize="characters"':'')+' spellcheck="false"')+'</div>'+
@@ -166,7 +166,7 @@ document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closes
   else if(act==='fd-mw'){fdStand();FD.mw=b.dataset.v==='1';if(FD.mw&&!(num(FD.satz)>0))FD.satz=LAND_SATZ[FD.land]||'';firmaDialog()}
   else if(act==='fd-ok')fdSpeichern();
   else if(act==='fd-zu'){FD=null;closeDialog()}
-  else if(act==='fd-ein'){FD=null;firmaDialog();bildWahl(false,'image/*,application/pdf,.pdf').then(firmaAusRechnung)}
+  else if(act==='fd-ein'){FD=fdNeu();FD.ein=1;firmaDialog();bildWahl(false,'image/*,application/pdf,.pdf').then(firmaAusRechnung)}
   else if(act==='fd-alt'||act==='fd-foto'){bildWahl(act==='fd-foto',act==='fd-foto'?'image/*':'image/*,application/pdf,.pdf').then(firmaAusRechnung)}
   else if(act==='ei-ab'){EIN.D=null;closeDialog()}
   else if(act==='ei-zurueck')eingangDialog();

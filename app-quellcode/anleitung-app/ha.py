@@ -327,3 +327,7 @@ L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Shiga da kalmar sirrin farawa.'
 L['p5_steps'].insert(2,"Manhajar tana buɗewa bayan daidaitawa ta farko: ta sabar ko da wata na'ura.")
 L['p6_h6']='{{Gerät sperren}}'
 L['p6_p6']="{{Admin › Abgleich & Geräte › Geräte}}<br>**Kulle na'ura**: Manhajar tana rufewa a can, Admin ne kaɗai zai iya buɗe ta. Sauran kamfanoni a na'urar suna nan a buɗe.<br>**Ɓoye kamfani a can**: Ba za a iya zaɓar sa a shafin shiga na can ba. Wanda ya san sunansa yana buɗe shi da “Ƙari › Buɗe wani kamfani”.<br>Zai fara aiki da zarar na'urar ta sake daidaitawa."
+
+# 2.45 Inhalt
+import zus245 as _x
+_x.neu(L,'ha',['An gama. Da alamar ƙari a sama dama kake shigar da ayyuka, abokan ciniki da takardun kuɗi.', 'A matsayin fayil mai kulle da kalmar sirrinsa', 'Ajiye wannan fayil da kalmar sirrinsa a wurare dabam. Wanda yake da duka biyun zai isa ga duk bayanai.', 'Ko ka fara kammalawa ka cika lissafi daga baya.', 'Aiki mai haɗi da komai a ciki, lissafi dabam', 'Zaɓi layuka, rubutunka, lambarta', 'Akwai layi a kan fom ɗin', 'Admin kaɗai yake canza kundi. Shawararka za ta je gare shi.'])

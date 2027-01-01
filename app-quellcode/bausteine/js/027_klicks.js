@@ -263,7 +263,7 @@ document.addEventListener('click',function(ev){
     case 'kt-edit':kontaktDialog(rec(b.dataset.id));break;
     case 'kt-save':kontaktSave(b.dataset.id||null);break;
     case 'kt-del':{var kt0=rec(b.dataset.id);closeDialog();if(kt0)confirmDialog('Kontakt löschen?','„'+esc(kt0.firma||kt0.name)+'“ wird auf allen Geräten gelöscht.','Löschen',function(){delRec(kt0);stay()},true);break}
-    case 'mb-url':{var mk=b.dataset.k,mr=meRec();openDialog('<h2>Webmail-Adresse</h2><p>Die Adresse, unter der das Postfach im Browser geöffnet wird, z. B. https://mail.example.ch</p><div class="fld"><label class="lab" for="mbUrl">Adresse</label><input id="mbUrl" type="url" inputmode="url" autocapitalize="off" value="'+esc((mr&&mr[mk])||'')+'"></div><div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" id="mbOk">Speichern</button></div>',{center:true});
+    case 'mb-url':{var mk=b.dataset.k,mr=meRec();openDialog('<h2>Webmail-Adresse</h2><p>Die Webadresse des Postfachs, z. B. https://mail.example.ch</p><div class="fld"><label class="lab" for="mbUrl">Adresse</label><input id="mbUrl" type="url" inputmode="url" autocapitalize="off" value="'+esc((mr&&mr[mk])||'')+'"></div><div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" id="mbOk">Speichern</button></div>',{center:true});
       $('#mbOk').addEventListener('click',function(){var u=$('#mbUrl').value.trim();if(u&&!/^https:\/\//i.test(u)){toast('Bitte mit https:// beginnen');return}if(mr){mr[mk]=u;touch(mr,{now:true})}closeDialog();stay()});break}
     case 'back':closeDialog();back();break;
     case 'menu':navTo('mehr');break;
@@ -278,7 +278,7 @@ document.addEventListener('click',function(ev){
     case 'new-for-k':newDialog(b.dataset.id);break;
     case 'tab':case 'nav':switchTab(b.dataset.t);break;
     case 'asec':closeDialog();if(S.view!=='auftrag'&&a){go('auftrag',{id:a.id,asec:b.dataset.v})}else{S.asec=b.dataset.v;renderAuftrag();scrollTopAll()}break;
-    case 'todo':{var tg2=b.dataset.go;navTo(tg2,tg2==='alle'?{flt:{status:b.dataset.st||'alle',art:'alle'}}:null);break}
+    case 'todo':{var tg2=b.dataset.go;navTo(tg2,tg2==='alle'?{flt:{status:b.dataset.st||'alle',art:b.dataset.art||'alle'}}:null);break}
     case 'pk-kat':{var cx=b.dataset.ctx;pkS(cx).kat=b.dataset.v;$$('[data-act="pk-kat"][data-ctx="'+cx+'"]').forEach(function(y){y.setAttribute('aria-pressed',String(y===b))});var pl=$('#pk-'+cx);if(pl){pl.innerHTML=pkListHTML(cx);pl.scrollTop=0}break}
     case 'pk-add':{var pit=pkItemById(b.dataset.id);if(!pit)break;
       if(b.dataset.ctx==='nf'){nfCartAdd(pit);toast(pit.name+' hinzugefügt')}
@@ -399,7 +399,7 @@ document.addEventListener('click',function(ev){
     case 'r-keine':{if(!pFinanzen()){lehrlingStop('Keine Rechnung nötig');break}var ak=rec(b.dataset.id)||a;keineRechnungDialog(ak);break}
     case 'r-keine-ok':{var ak2=rec(b.dataset.id)||a,grd=($('#krTxt')&&$('#krTxt').value.trim())||'';ak2.keineRechnung={at:Date.now(),by:userName(),grund:grd};logEvent(ak2,'Ohne Rechnung abgeschlossen'+(grd?': '+grd:''));touch(ak2,{now:true,meta:true});closeDialog();stay();toast('Als „ohne Rechnung" vermerkt');break}
     case 'r-keine-undo':{var ak3=rec(b.dataset.id)||a;if(ak3.keineRechnung){delete ak3.keineRechnung;logEvent(ak3,'„Ohne Rechnung" zurückgenommen');touch(ak3,{now:true,meta:true});stay()}break}
-    case 'r-unpaid':if(!pFinanzen()){lehrlingStop('Zahlung zurücksetzen');break}confirmDialog('Zahlung zurücksetzen?','Die Rechnung gilt danach wieder als unbezahlt und lässt sich bearbeiten.','Zurücksetzen',function(){delete a.rechnung.bezahltAt;delete a.rechnung.bezahltAm;a.rechnung.anzBez=true;logEvent(a,'Zahlung zurückgesetzt, Rechnung wieder offen');touch(a,{now:true,meta:true});stay()});break;
+    case 'r-unpaid':if(!pFinanzen()){lehrlingStop('Zahlung zurücksetzen');break}confirmDialog('Zahlung zurücksetzen?','Die Rechnung gilt danach wieder als unbezahlt und lässt sich bearbeiten.','Zurücksetzen',function(){delete a.rechnung.bezahltAt;delete a.rechnung.bezahltAm;delete a.rechnung.bezahltMit;a.rechnung.anzBez=true;logEvent(a,'Zahlung zurückgesetzt, Rechnung wieder offen');touch(a,{now:true,meta:true});stay()});break;
     case 'k-merge':{var src=curKunde(),tgt=rec(b.dataset.id);if(!src||!tgt||!isAdmin())return;
       confirmDialog('Kunden zusammenführen?','Alle Aufträge von „'+esc(kName(src))+'“ gehen zu „'+esc(kName(tgt))+'“. Die Angaben von hier ergänzen den bestehenden Kunden.','Zusammenführen',function(){
         recs('auftrag').concat(recs('uebersicht'),recs('vorgang')).forEach(function(x){if(x.kundeId===src.id){x.kundeId=tgt.id;touch(x,{meta:true})}});mergeKunde(tgt,src);adminDel(src);audit('Kunden zusammengeführt: '+kShort(src)+' → '+kShort(tgt));
@@ -530,7 +530,7 @@ document.addEventListener('click',function(ev){
     case 'svc-neu':{var _na=rec(b.dataset.aid);if(_na)sgWahlDialog(_na);break}
     case 'arb-art':{var _ea=rec(b.dataset.eid);if(_ea){_ea.zeit=_ea.zeit||{};_ea.zeit.art=b.dataset.v;touch(_ea,{now:true});var _pa=auftragOf(_ea);if(_pa&&_pa.rechnung&&_pa.rechnung.positionen&&syncPositionen(_pa,false))rechnungChanged(_pa)}render();break}
     case 'arb-art-m':{var _ma=rec(b.dataset.aid);if(_ma){(_ma.arbeiten||[]).forEach(function(x){if(x.id===b.dataset.id)x.art=((x.art||'nachtraeglich')==='vorgaengig')?'nachtraeglich':'vorgaengig'});touch(_ma,{now:true});if(_ma.rechnung&&_ma.rechnung.positionen&&syncPositionen(_ma,false))rechnungChanged(_ma)}render();break}
-    case 'arb-notiz-add':{var _ne=rec(b.dataset.eid),_nti=String(($('#arbN-'+b.dataset.eid)||{}).value||'').trim();if(_ne&&_nti){_ne.zeit=_ne.zeit||{};_ne.zeit.notizen=(_ne.zeit.notizen||[]).concat([{t:_nti,at:Date.now(),uid:(Auth.user||{}).id||''}]);touch(_ne,{now:true})}render();break}
+    case 'arb-notiz-add':{var _ne=rec(b.dataset.eid),_nti=String(($('#arbN-'+b.dataset.eid)||{}).value||'').trim();if(_ne&&_nti){_ne.zeit=_ne.zeit||{};_ne.zeit.notizen=(_ne.zeit.notizen||[]).concat([{t:_nti,at:Date.now(),uid:(Auth.user||{}).id||''}]);touch(_ne,{now:true})}else if(_ne){toast('Bitte eine Notiz eintragen.');var _nf=$('#arbN-'+b.dataset.eid);if(_nf)_nf.focus();break}render();break}
     case 'pauschale-set':{var pkind=b.dataset.doc,pon=b.dataset.v==='ja';
       if(pkind==='kv'){a.kv=a.kv||{};a.kv.pauschale=pon;logEvent(a,'Bestellpauschale im Kostenvoranschlag: '+(pon?'verrechnen':'weglassen'));touch(a,{now:true});stay();break}
       a.rePauschale=pon;logEvent(a,'Bestellpauschale in der Rechnung: '+(pon?'verrechnen':'weglassen'));touch(a,{now:true});

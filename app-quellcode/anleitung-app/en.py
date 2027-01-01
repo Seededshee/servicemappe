@@ -329,3 +329,7 @@ L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Sign in with the start password.'
 L['p5_steps'].insert(2,'The app opens after the first sync: via the server or with another device.')
 L['p6_h6']='{{Gerät sperren}}'
 L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Lock device**: The app closes there and only the admin can open it. Other companies on the device stay open.<br>**Hide company there**: It is no longer offered on the sign-in page there. Anyone who knows its name opens it with “More › Open another company”.<br>It applies as soon as the device syncs the next time.'
+
+# 2.45 Inhalt
+import zus245 as _x
+_x.neu(L,'en',['Done. With the plus at the top right you enter orders, customers and invoices.', 'As a locked file with its own password', 'Keep this file and its password in separate places. Whoever has both can get at all the data.', 'Or complete it first and fill in the billing later.', 'Linked order with everything in it, separate billing', 'Choose items, your own texts, its own number', 'The form shows a dash', 'Only the admin changes the catalogue. Your suggestion goes to the admin.'])

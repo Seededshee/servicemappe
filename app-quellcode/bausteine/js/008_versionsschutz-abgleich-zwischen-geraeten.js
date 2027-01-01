@@ -338,11 +338,11 @@ var Sig={who:null,strokes:[],curStroke:null,pid:null,r:0,W:0,H:0,px:0,py:0,pw:0,
     var a=b.dataset.sig;
     if(a==='cancel')Sig.close();
     else if(a==='clear'){Sig.strokes=[];Sig.redraw();Sig.update()}
-    else if(a==='rotate'){var nx={'0':90,'90':180,'180':-90,'-90':0}[String(Sig.r)];lsSet(Sig.portrait?'servicemappe.sigRot':'servicemappe.sigRotL',String(nx));
+    else if(a==='rotate'){var nx=(Sig.portrait?{'90':-90,'-90':0,'0':180,'180':90}:{'0':180,'180':90,'90':-90,'-90':0})[String(Sig.r)];lsSet(Sig.portrait?'servicemappe.sigRot':'servicemappe.sigRotL',String(nx));
       if(Sig.strokes.length){Sig.strokes=[];Sig.update();toast('Ansicht gedreht. Bitte neu unterschreiben.')}Sig.layout()}
     else if(a==='ok'&&Sig.strokes.length){
       var c=cur(),png=Sig.exportPng(),now=Date.now();
-      c.sig=c.sig||{};c.sig.kunde={png:png,at:now};c.signer=c.signer||{};if(!c.signer.datumHand)c.signer.datum=todayISO();if(c.type==='SF')c.sig.kunde.satz=sigKv(c)?'kv':'arbeit';c.sig.changedAt=now;if(c.ohneSig)delete c.ohneSig;
+      var ko=false;try{ko=kostenOffen(c)}catch(x){}c.sig=c.sig||{};c.sig.kunde={png:png,at:now};if(ko)c.sig.kunde.kostenOffen=1;c.signer=c.signer||{};if(!c.signer.datumHand)c.signer.datum=todayISO();if(c.type==='SF')c.sig.kunde.satz=sigKv(c)?'kv':'arbeit';c.sig.changedAt=now;if(c.ohneSig)delete c.ohneSig;
       touch(c,{meta:true,now:true});Sig.close();renderRail();renderSection(true);renderCaseBar();
       toast('Unterschrift gespeichert');
     }
@@ -416,7 +416,7 @@ var Scan={resolve:null,pref:['SMPI2','SMPI1'],
       var pa=$('#scanPaste');if(pa)pa.value='';
       self.prev(null);
       var cb=$('#scanCam'),blocked=Cam.needsAsk();if(cb)cb.hidden=!blocked;
-      self.msg(blocked?(Cam.st==='denied'?'Die Kamera ist für diese Seite gesperrt. „Kamera erlauben“ zeigt, was zu tun ist.':'Zuerst „Kamera erlauben“ antippen und die Abfrage des Browsers bestätigen, dann „Fotoapparat öffnen“.'):'Fotoapparat öffnen, den QR-Code formatfüllend und scharf fotografieren.');
+      self.msg(blocked?(Cam.st==='denied'?'Die Kamera ist gesperrt. „Kamera erlauben“ zeigt, was zu tun ist.':'Zuerst „Kamera erlauben“ antippen und die Frage bestätigen, dann „Fotoapparat öffnen“.'):'Fotoapparat öffnen, den QR-Code formatfüllend und scharf fotografieren.');
       $('#scanOverlay').classList.add('open');
       if(!blocked)self.start();
     });
@@ -455,7 +455,7 @@ var Scan={resolve:null,pref:['SMPI2','SMPI1'],
   },
   cam:function(){var self=this;Cam.ask().then(function(r){var b=$('#scanCam');
     if(r==='ok'){if(b)b.hidden=true;self.msg('Kamera ist erlaubt. Jetzt „Fotoapparat öffnen“ antippen.')}
-    else if(r==='gesperrt')self.msg('Die Kamera ist gesperrt. Im Browser unter Website-Einstellungen die Kamera auf „Erlauben“ stellen und die Seite neu laden. „Fotoapparat öffnen“ versucht es trotzdem.');
+    else if(r==='gesperrt')self.msg('Die Kamera ist gesperrt. „Kamera erlauben“ zeigt, was zu tun ist. „Fotoapparat öffnen“ versucht es trotzdem.');
     else{if(b)b.hidden=true;self.msg('Hier ist keine Kamera-Abfrage möglich. „Fotoapparat öffnen“ öffnet den Fotoapparat des Geräts.')}})},
   paste:function(){var pa=$('#scanPaste'),t=String((pa&&pa.value)||'').trim();if(!t){this.msg('Bitte den Code einfügen.');return}if(this.ok(t)){this.done(t);return}this.msg('Das ist nicht der erwartete Code.')},
   /* zeigt das aufgenommene Foto im Quadrat, damit man sieht, was gelesen wird */

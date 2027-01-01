@@ -1,3 +1,24 @@
+## Neu in 2.45.0: Servicegang und Rechnung neu, Folgerechnung, Postleitzahlen
+- **Servicegang, kurzes Formular:** Jede Angabe liegt in einem Kasten, einer ist offen, «Weiter» führt zum nächsten. «Kurz» und «Ausführlich» stehen immer zuoberst. Technikername, Stundenansatz und Abrechnung kommen von selbst.
+- **Material und Ersatzteile:** suchen im Katalog, suchen in der Ersatzteilliste oder selber eintippen. Jeder Artikel hat Menge und Preis. Was im Katalog fehlt, nimmt der Admin gleich auf; Mitarbeitende schlagen es ihm mit einem Tippen vor.
+- **Abschliessen, auch wenn Kosten noch fehlen:** «Alle Kosten erfasst?» mit «Nein, folgt noch» beantworten oder die Abrechnung später ausfüllen. Auf dem unterschriebenen Rapport steht dann: «Die Kosten wurden noch nicht im Total abgerechnet und werden nachträglich korrigiert.» Der Auftrag erinnert daran, und vor dem Versand der Rechnung fragt die App nach.
+- **Seite «Rechnung» neu:** oben das Total und der nächste Schritt, darunter die Positionen als Zeilen. Geräte, Teile, Arbeit und Eigenes lassen sich gleich dort nachtragen; was am Lager ist, geht dort ab.
+- **Rechnung an Händler:** Bei Garantie entsteht ein zweiter, verknüpfter Auftrag mit Positionen, Fotos, Gerät und Rapport. Kunde ist dort der Händler, der erste Auftrag bleibt, wie er ist. Das machen Admin und Büro; alle anderen leiten den Auftrag mit einer Nachricht weiter. Der Kostenvoranschlag ist bei Garantie ausgeblendet, seine Angaben bleiben.
+- **Folgerechnung:** ein eigener Punkt für Admin und Büro. Positionen wählen, eigene dazu, Einleitung und Bemerkung schreiben, eigene Nummer.
+- **«Wie wurde bezahlt?»:** Bank, Karte, TWINT oder bar. Die Buchhaltung bucht danach aufs richtige Konto.
+- **Postleitzahl und Ort** schlagen sich gegenseitig vor, bei Kunden, Lieferanten, Partnern und der eigenen Firma, nach dem amtlichen Verzeichnis der Schweiz und Liechtensteins (Quelle: Bundesamt für Landestopografie swisstopo). Jede Adresse hat ein Land; aus einer Kundenliste, einer Visitenkarte oder einer kopierten Adresse kommt es mit.
+- **Plus in Gruppen:** Auftrag, Kunde, Abrechnung, dazu Kalendereintrag und Auftragsblatt als Vorlage. Die Karte auf «Heute» ist nur noch zum Einrichten da.
+- **E-Mail-Adressen:** eine Haupt-E-Mail und je Adresse ein Kasten mit «Für»: Rechnungen, Bestellungen, Service. Beim Senden steht die passende schon da.
+- **Codes per E-Mail sichern:** als verschlossene Datei, die nur mit einem eigenen Passwort aufgeht. In der E-Mail selbst steht kein Code.
+- **Verkauf, Bestellung, Werkstatt:** Ein bezahlter Verkauf schliesst sich von selbst ab und geht vom Lager. Eine Bestellung nimmt zuerst, was an Lager ist. In der Werkstatt stehen die Schritte in der Reihenfolge der Arbeit.
+- **«Vorgabe zurückholen»** fragt überall zuerst: «Bist du sicher?»
+- **Kunden- und Auftragsnummer** stehen fest; ändern geht nur über «Bearbeiten».
+- **Sprache der Dokumente:** Neue Kunden bekommen die Sprache, die bei den Kunden üblich ist, sonst die der App. Bisher war es immer Deutsch.
+- **Ruhiger:** Lange Texte brechen nicht mehr mitten im Wort um, die Hinweise zum Browser sind weg, das Unterschriftsfeld dreht auf die richtige Seite, und für die Kamera fragt nur noch das Handy. Bei offener Tastatur bleiben die Knöpfe eines Fensters ganz zu sehen.
+- **Andere Sprachen:** 293 neue Texte in allen 31 Übersetzungen, die Anleitungen in allen 32 Sprachen nachgeführt.
+- **Geprüft:** 105 Bereiche, davon 15 neu. In der Gegenprobe laufen die neuen Prüfungen gegen 54 absichtlich falsche Stände der App; alle werden erkannt (mit den früheren sind es 279). Dazu Teams, in denen einzelne Geräte noch 2.44 haben.
+- Einfach darüber installieren, die Daten bleiben. Der Abgleich läuft auch mit der bisherigen sync.php.
+
 ## Neu in 2.44.0: Neue Startseite, Einladung je Person, Geräte aus der Ferne sperren
 - **Neue Startseite:** Alle Seiten vor dem Anmelden haben dieselbe Form: eine Zeile je Weg, darunter steht, was geschieht. Beim Anmelden sind es nur noch Name, Passwort, «Passwort vergessen?» und «Mehr». Ein leeres Gerät zeigt drei Wege: neu anfangen, zu einem bestehenden Team, aus einem Backup. Auf dem Handy ist das Graffiti nur noch Hintergrund, die Menüs liegen darüber. Wer es ganz sehen will, hält 5 Sekunden den Finger auf die Mauer.
 - **Neues Logo:** ein Hochhaus aus Glas mit dem goldenen Stern vor dem Regenbogen, darunter gross «NEW&FREE 2027 – Your Business now».

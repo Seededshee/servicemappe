@@ -327,3 +327,7 @@ L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Prijava z začetnim geslom.'
 L['p5_steps'].insert(2,'Aplikacija se odpre po prvi sinhronizaciji: prek strežnika ali z drugo napravo.')
 L['p6_h6']='{{Gerät sperren}}'
 L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Zakleni napravo**: Aplikacija se tam zapre in odpre jo lahko samo admin. Druga podjetja v napravi ostanejo odprta.<br>**Tam skrij podjetje**: Tam ga na strani za prijavo ni več na izbiro. Kdor pozna njegovo ime, ga odpre z »Več › Odpri drugo podjetje«.<br>Velja, ko se naprava naslednjič sinhronizira.'
+
+# 2.45 Inhalt
+import zus245 as _x
+_x.neu(L,'sl',['Končano. S plusom zgoraj desno vnašaš naloge, stranke in račune.', 'Kot zaklenjena datoteka z lastnim geslom', 'To datoteko in njeno geslo hrani ločeno. Kdor ima oboje, pride do vseh podatkov.', 'Ali pa najprej zaključi in obračun izpolni pozneje.', 'Povezan nalog z vsem, lasten obračun', 'Izberi postavke, lastna besedila, lastna številka', 'Na obrazcu je črtica', 'Katalog spreminja samo admin. Tvoj predlog gre k njemu.'])

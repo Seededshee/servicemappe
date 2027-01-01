@@ -1,40 +1,3 @@
-/* ---------- Auftrag: Karte «Pakete» in der Übersicht ---------- */
-function pakCardHTML(a){var L=paketeOf(a);if(!L.length&&!istService(a))return '';
-  return '<div class="card pakcard"><h2><span>Pakete <span class="cnt">'+L.length+'</span></span></h2>'+
-    (L.length?L.map(function(p){return '<button type="button" class="pakmini" data-act="pak-open" data-id="'+esc(p.id)+'"><span>'+esc(pakTitel(p))+(p.geraet?' · '+esc(p.geraet):'')+'</span><span class="pill '+pakCls(p)+'">'+esc(PAK_SLAB[p.stand]||'')+'</span>'+I.chev+'</button>'}).join(''):'<p class="hint" style="margin:0 0 8px">Geht etwas mit der Post an den Hersteller, an den Kunden oder kommt etwas zurück? Hier erfassen.</p>')+
-    '<div class="actions"><button type="button" class="btn" data-act="pak-neu" data-aid="'+esc(a.id)+'">'+I.box+'Paket erfassen</button></div></div>'}
-var uebBausteineHTMLV137=uebBausteineHTML;
-uebBausteineHTML=function(a){var h=uebBausteineHTMLV137.apply(this,arguments);try{h+=pakCardHTML(a)}catch(err){console.warn(err)}return h};
-
-/* ---------- Reklamation: Art «DOA», Retoure an den Lieferanten und Ersatzgerät ---------- */
-if(!VG_RKAT.some(function(x){return x[0]==='doa'}))VG_RKAT.splice(2,0,['doa','DOA, defekt angekommen']);
-function vgPakCardHTML(v){var L=pakete().filter(function(p){return p.vorgangId===v.id}),bez=v.bezugId?rec(v.bezugId):null,doa=v.rkat==='doa';
-  if(v.typ!=='reklamation')return '';
-  return '<div class="card pakcard"><h2><span>'+(doa?'DOA: Retoure und Ersatz':'Pakete')+' <span class="cnt">'+L.length+'</span></span></h2>'+
-    (doa?'<p class="hint" style="margin:0 0 8px">Defekt angekommen: Gerät an den Lieferanten zurück und, wenn nötig, Ersatz bestellen.</p>':'')+
-    L.map(function(p){return '<button type="button" class="pakmini" data-act="pak-open" data-id="'+esc(p.id)+'"><span>'+esc(pakTitel(p))+(p.geraet?' · '+esc(p.geraet):'')+'</span><span class="pill '+pakCls(p)+'">'+esc(PAK_SLAB[p.stand]||'')+'</span>'+I.chev+'</button>'}).join('')+
-    '<div class="actions"><button type="button" class="btn'+(doa?' primary':'')+'" data-act="pak-neu" data-art="lieferant">'+I.box+'Retoure an Lieferant</button>'+
-      (doa&&bez&&bez.kind==='auftrag'?'<button type="button" class="btn" data-act="vg-ersatz">'+I.plus+'Ersatzgerät in '+esc(bez.nr||'den Auftrag')+'</button>':'')+'</div>'+
-    (doa&&!(bez&&bez.kind==='auftrag')?'<p class="hint" style="margin:8px 0 0">Für das Ersatzgerät die Reklamation mit dem Auftrag verknüpfen.</p>':'')+'</div>'}
-var renderVorgangV137=renderVorgang;
-renderVorgang=function(){var r=renderVorgangV137.apply(this,arguments);try{var v=rec(S.id),col=document.querySelector('#app .cols2 > div');if(v&&col){var d=document.createElement('div');d.innerHTML=vgPakCardHTML(v);if(d.firstChild)col.appendChild(d.firstChild)}}catch(err){console.warn(err)}return r};
-document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="vg-ersatz"]');if(!b||!Auth.unlocked)return;var v=rec(S.id),a=v&&v.bezugId?rec(v.bezugId):null;if(!a||a.kind!=='auftrag')return;
-  var ret=pakete().filter(function(p){return p.vorgangId===v.id&&p.art==='lieferant'})[0],name=(ret&&ret.geraet)||'Ersatzgerät';
-  a.geraete=a.geraete||[];a.geraete.push({id:newId(),name:'Ersatz: '+name,herkunft:'neu',st:'offen',bem:'DOA-Ersatz zur Reklamation',frei:1});logEvent(a,'Ersatzgerät für DOA in die Geräte: '+name);touch(a,{now:true});
-  try{vgLog(v,'Ersatzgerät in '+(a.nr||'Auftrag')+' erfasst')}catch(err){}toast('Ersatzgerät steht in den Geräten von '+(a.nr||'dem Auftrag'));stay()});
-
-/* ---------- Versand-Auswahl im KV und bei der Werkstatt-Rückgabe entfällt: erfasst wird unter Pakete ---------- */
-function kvPaketHinweisHTML(h){var a=h&&h.kind==='auftrag'?h:null,L=a?paketeOf(a):[];
-  return '<div class="grp" style="margin:18px 0 0"><span class="lab">Versand</span><span class="fhint">Versand und Rücksendung stehen unter Pakete.'+qh('Versand und Rücksendung erfasst du unter Pakete. Bei Rechnung kommen die Kosten von selbst auf die Rechnung.')+'</span>'+
-    (L.length?'<p class="hint" style="margin:6px 0 0">'+L.map(function(p){return esc(pakTitel(p)+' · '+(PAK_SLAB[p.stand]||''))}).join(' · ')+'</p>':'')+
-    (a?'<div class="actions" style="margin-top:6px"><button type="button" class="btn sm" data-act="pak-neu" data-aid="'+esc(a.id)+'">'+I.box+'Paket erfassen</button></div>':'')+'</div>'}
-(SCHEMA.WR&&SCHEMA.WR.sections||[]).forEach(function(s){(s.items||[]).forEach(function(it){if(it&&it.id==='rueckgabe'&&Array.isArray(it.opts)){it.opts=it.opts.filter(function(o){return o[0]!=='rueck_versand'});it.hint='Versand an den Kunden: unter Pakete erfassen.'}})});
-
-/* Servicegang (Werkstatt, Rückgabe): Pakete nur anzeigen und verlinken */
-function sgPakHTML(e){var a=auftragOf(e);if(!a)return '';var L=paketeOf(a);
-  return '<div class="card pakcard sgpak"><h2><span>Versand <span class="cnt">'+L.length+'</span></span></h2><p class="hint" style="margin:0 0 8px">Geht das Gerät mit der Post zurück, wird das Paket unter Pakete erfasst.</p>'+
-    L.map(function(p){return '<button type="button" class="pakmini" data-act="pak-open" data-id="'+esc(p.id)+'"><span>'+esc(pakTitel(p))+(p.geraet?' · '+esc(p.geraet):'')+'</span><span class="pill '+pakCls(p)+'">'+esc(PAK_SLAB[p.stand]||'')+'</span>'+I.chev+'</button>'}).join('')+
-    '<div class="actions"><button type="button" class="btn" data-act="pak-neu" data-aid="'+esc(a.id)+'" data-art="kunde">'+I.box+'Paket erfassen</button></div></div>'}
 /* ===== ab 1.39: Etappe 6 – Arbeitsbereiche Laden, Service, Büro und «Termine verteilen» =====
    Der Bereich bestimmt nur, welche Seiten jemand sieht. Die Rechte bleiben (Admin, Mitarbeiter, Lehrling).
    Pro Person im Admin festgelegt (benutzer.bereiche); ohne Angabe gelten alle drei wie bisher.
@@ -278,7 +241,7 @@ ART_SEL.forEach(function(o){if(o[0]==='anfrage')o[1]='Noch offen (Status Anfrage
    Weitere Adressen (k.adressen) für Zweitwohnsitze; Aufträge, Geräte und Schemas zeigen auf eine Adresse ('' = Hauptadresse). */
 KINDS.kdatei=1;
 var KD_MAX=60*1048576,KD_WARN=15*1048576;
-function kAdressen(k){if(!k)return [];return [{id:'',bez:'Hauptadresse',strasse:k.strasse||'',plz:k.plz||'',ort:k.ort||''}].concat((Array.isArray(k.adressen)?k.adressen:[]).filter(Boolean))}
+function kAdressen(k){if(!k)return [];return [{id:'',bez:'Hauptadresse',strasse:k.strasse||'',plz:k.plz||'',ort:k.ort||'',land:k.land||''}].concat((Array.isArray(k.adressen)?k.adressen:[]).filter(Boolean))}
 function kAdrById(k,id){var L=kAdressen(k);return L.filter(function(x){return x.id===(id||'')})[0]||L[0]}
 function adrZeile(x){return x?[x.strasse,[x.plz,x.ort].filter(Boolean).join(' ')].filter(Boolean).join(', '):''}
 function adrKurz(k,id){var x=kAdrById(k,id);return x?(x.bez||'Adresse')+(x.ort?' · '+x.ort:''):''}
@@ -341,7 +304,7 @@ function kAdrCardHTML(k){var L=Array.isArray(k.adressen)?k.adressen:[];
     '<div class="kadrrow haupt"><b>Hauptadresse</b><span>'+esc(adrZeile(kAdrById(k,''))||'noch keine')+'</span></div>'+
     L.map(function(x,i){return '<div class="kadrrow"><div class="grid"><label class="fld"><span class="lab">Bezeichnung</span><input data-kadr="'+i+'" data-f="bez" value="'+esc(x.bez||'')+'" placeholder="z. B. Ferienhaus"></label>'+
       '<label class="fld"><span class="lab">Strasse</span><input data-kadr="'+i+'" data-f="strasse" value="'+esc(x.strasse||'')+'"></label><label class="fld"><span class="lab">PLZ</span><input data-kadr="'+i+'" data-f="plz" inputmode="numeric" value="'+esc(x.plz||'')+'"></label>'+
-      '<label class="fld"><span class="lab">Ort</span><input data-kadr="'+i+'" data-f="ort" value="'+esc(x.ort||'')+'"></label></div><div class="actions"><button type="button" class="btn sm ghost danger" data-act="kadr-del" data-i="'+i+'">'+I.trash+'Entfernen</button>'+(adrZeile(x)?'<a class="btn sm ghost" href="'+esc(mapHref(x))+'" target="_blank" rel="noopener">'+I.pin+'Route</a>':'')+'</div></div>'}).join('')+
+      '<label class="fld"><span class="lab">Ort</span><input data-kadr="'+i+'" data-f="ort" value="'+esc(x.ort||'')+'"></label>'+landFeldHTML('data-kadr="'+i+'" data-f="land"',x.land)+'</div><div class="actions"><button type="button" class="btn sm ghost danger" data-act="kadr-del" data-i="'+i+'">'+I.trash+'Entfernen</button>'+(adrZeile(x)?'<a class="btn sm ghost" href="'+esc(mapHref(x))+'" target="_blank" rel="noopener">'+I.pin+'Route</a>':'')+'</div></div>'}).join('')+
     '<div class="actions"><button type="button" class="btn" data-act="kadr-add">'+I.plus+'Weitere Adresse</button></div></div>'}
 function kGerCardHTML(k){var L=kGeraete(k);
   return '<div class="card kger" id="kGerCard"><h2>Geräte des Kunden <span class="cnt">'+L.length+'</span></h2><p class="hint" style="margin:0 0 8px">Kundengeräte aus den Aufträgen kommen von selbst dazu, gekaufte nach der Übergabe.</p>'+
@@ -416,3 +379,29 @@ function aSchemaCardHTML(a){var k=kundeOf(a);if(!k||k.anon)return '';var L=kdDat
     '<div class="actions"><button type="button" class="btn" data-act="kd-up">'+I.upload+'Schema hochladen</button><button type="button" class="btn ghost" data-act="open-k" data-id="'+esc(k.id)+'">Beim Kunden</button></div></div>'}
 var docsHTMLV140=docsHTML;
 docsHTML=function(a){var h=docsHTMLV140.apply(this,arguments);if(S.view==='auftrag'&&S.asec==='docs'&&a&&a.kind==='auftrag'){h+=aSchemaCardHTML(a);setTimeout(function(){var fi=document.getElementById('kdFileA');if(fi&&!fi.onchange)fi.onchange=function(){var fs=[].slice.call(this.files||[]);this.value='';kdHochladen(kundeOf(a),fs,a.adr||'',a)}},0)}return h};
+/* ===== ab 1.42: Servicegang mit den Geräten des Auftrags, Bereich Laden strenger, Einsatzort auf den Formularen ===== */
+/* Einsatzort: Auftragsblatt und Servicerapport nennen ihn neben der Kundenadresse */
+function kundeZeileEo(k,a,EN){var s=adresseZeilen(k).join(', ');try{if(!a||!a.adr)return s;var f=function(L){return Array.isArray(L)?L.filter(function(y){return y&&y.id===a.adr})[0]:null},x=f(k&&k.adressen);
+  if(!x){var kk=rec(a.kundeId);x=f(kk&&kk.adressen)}var z=x?adrZeile(x):'';return z?s+' · '+(EN?'Service address: ':t_('Einsatzort: '))+z:s}catch(err){return s}}
+/* Servicegang: das Gerät kommt aus den Geräten des Auftrags; bei mehreren lassen sich einzelne abwählen (e.gids) */
+function sgGids(e,a){var ids=vgList(a).map(function(g){if(!g.id)g.id=newId();return g.id}),cur=e&&Array.isArray(e.gids)?e.gids.filter(function(x){return ids.indexOf(x)>=0}):[];return cur.length?cur:ids}
+var geraeteCardHTMLV141=geraeteCardHTML;
+geraeteCardHTML=function(a){var h=geraeteCardHTMLV141.apply(this,arguments);if(S.view!=='einsatz'||!a)return h;var e=E(),G=vgList(a),mehr=G.length>1&&e&&(e.type==='SF'||e.type==='SR');
+  h=h.replace('Aus dem Katalog wählen oder frei erfassen.','Die Geräte des Auftrags. Seriennummer und Foto hier ergänzen.'+(mehr?' Gilt der Servicegang nicht für alle, die anderen abwählen.':''));
+  if(mehr){var on=sgGids(e,a);h=h.replace(/(data-act="g-del" data-i="(\d+)">[\s\S]*?<\/button><\/div>)/g,function(m,x,i){var g=G[+i];return g?x+'<label class="sgchk"><input type="checkbox" data-sggi="'+esc(g.id)+'"'+(on.indexOf(g.id)>=0?' checked':'')+'>In diesem Servicegang</label>':x})}
+  if(G.length)h=h.replace(/<button type="button" class="btn(?: primary)?" data-act="g-kat">[\s\S]*?<\/button>/,'');
+  return h};
+document.addEventListener('change',function(ev){var t=ev.target;if(!t||!t.dataset||t.dataset.sggi==null||!Auth.unlocked)return;var e=E(),a=e?auftragOf(e):null;if(!e||!a)return;
+  var ids=vgList(a).map(function(g){return g.id}),on=sgGids(e,a).slice(),id=t.dataset.sggi,i=on.indexOf(id);
+  if(t.checked){if(i<0)on.push(id)}else if(i>=0)on.splice(i,1);
+  if(!on.length){t.checked=true;toast('Mindestens ein Gerät gehört zum Servicegang.');return}
+  if(on.length>=ids.length)delete e.gids;else e.gids=on;touch(e,{keepStatus:true});syncGeraete(a)});
+var syncGeraeteV141=syncGeraete;
+syncGeraete=function(a){var r=syncGeraeteV141.apply(this,arguments);try{if(!a)return r;var g=vgList(a),alleSn=g.map(function(x){return x.sn}).filter(Boolean).join(', ');
+  einsaetzeOf(a).forEach(function(e){if(!Array.isArray(e.gids)||!e.gids.length||(e.type!=='SF'&&e.type!=='SR')||(e.type==='SF'&&e.status==='erledigt'))return;
+    var G=g.filter(function(x){return e.gids.indexOf(x.id)>=0});if(!G.length)return;e.f=e.f||{};e.f.geraet_modell=G.map(function(x){return x.name}).filter(Boolean).join(', ');
+    var sn=G.map(function(x){return x.sn}).filter(Boolean).join(', ');if(sn||!e.f.geraet_serie||e.f.geraet_serie===alleSn)e.f.geraet_serie=sn;touch(e,{keepStatus:true})})}catch(err){console.warn(err)}return r};
+/* Bereich Laden: Servicegänge öffnen sich nur als Werkstattreparatur, auch bestehende */
+var goV141=go;
+go=function(view,o){if(view==='einsatz'&&istBereich('laden')){var e=o&&o.eid?rec(o.eid):null;if(e&&e.type!=='WR'){toast(meineBereiche().length>1?'Im Bereich Laden öffnen sich nur Werkstattreparaturen. Für diesen Servicegang oben den Bereich wechseln.':'Servicegänge vor Ort bearbeiten Service und Büro.');return}}
+  return goV141.apply(this,arguments)};

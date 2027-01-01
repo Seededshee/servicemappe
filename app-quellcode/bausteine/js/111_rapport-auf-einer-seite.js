@@ -184,7 +184,7 @@ async function buildRapportPdf(inp){var d=inp.kr,EN=inp.lang==='en',o=await repo
   if(d.nicht||off.length){o.bar(T('Noch offen','Still open'));off.forEach(function(x){punkt(x.t,true)});if(d.offen)o.para(roh(d.offen),10);if(inp.ende.folgeDatum)o.para(T('Folgetermin: ','Next appointment: ')+inp.ende.folgeDatum+(inp.ende.folgeZeit?', '+inp.ende.folgeZeit:''),10);o.y-=6}
   if(d.bem){o.bar(T('Bemerkungen','Remarks'));o.para(roh(d.bem),10);o.y-=6}
   /* Unterschrift: bleibt zusammen */
-  o.need(130);o.bar(T('Unterschrift Kunde','Customer signature'));o.para(T('Der Kunde bestätigt die ausgeführten Arbeiten und die angegebene Zeit.','The customer confirms the work carried out and the time stated.'),8.6,{color:o.grey});o.y-=4;
+  if(inp.kostenOffen){o.need(40);o.para(prWort(KOSTEN_SATZ,inp.lang||'de'),10,{bold:true});o.y-=8}o.need(130);o.bar(T('Unterschrift Kunde','Customer signature'));o.para(T('Der Kunde bestätigt die ausgeführten Arbeiten und die angegebene Zeit.','The customer confirms the work carried out and the time stated.'),8.6,{color:o.grey});o.y-=4;
   if(inp.sig.png){try{var im=await o.doc.embedPng(inp.sig.png),bh=56,bw=im.width*(bh/im.height);if(bw>220){bw=220;bh=im.height*(bw/im.width)}o.page.drawImage(im,{x:L,y:o.y-bh,width:bw,height:bh});o.y-=bh+6}catch(x){o.y-=40}}else o.y-=inp.sig.ohne?6:46;
   o.page.drawLine({start:{x:L,y:o.y},end:{x:L+230,y:o.y},thickness:0.6,color:o.grey});o.y-=12;o.para([inp.sig.line,inp.sig.png?inp.sig.datum:''].filter(Boolean).join(', '),9);
   o.footer('');o.doc.setTitle(T('Arbeitsrapport ','Work report ')+(inp.nr||''));o.doc.setAuthor(firmaName());return await o.doc.save()}

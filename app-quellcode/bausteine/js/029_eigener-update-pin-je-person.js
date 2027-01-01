@@ -90,7 +90,7 @@ async function auPerm(h,mode,ask){
 async function auRead(h){return new Uint8Array(await (await h.getFile()).arrayBuffer())}
 async function auWrite(h,u8){var w=await h.createWritable({keepExistingData:false});try{await w.write(u8);await w.close()}catch(e){try{await w.abort()}catch(x){}throw e}}
 function auWriteErr(e){var n=e&&e.name;
-  return (n==='NotAllowedError'||n==='SecurityError'?'Der Browser hat das Schreiben nicht erlaubt.':
+  return (n==='NotAllowedError'||n==='SecurityError'?'Das Schreiben wurde nicht erlaubt.':
     n==='NoModificationAllowedError'?'Die App-Datei ist gesperrt, zum Beispiel schreibgeschützt oder in einem anderen Programm geöffnet.':
     n==='QuotaExceededError'?'Auf dem Laufwerk ist zu wenig Platz.':
     n==='NotFoundError'?'Die App-Datei wurde nicht gefunden (verschoben oder umbenannt).':
@@ -260,9 +260,9 @@ async function auInstallBrowser(){
     if(pMeta)await UpdStore.set('bootMeta',pMeta);else await UpdStore.del('bootMeta');
     try{if(pFlag!=null)localStorage.setItem(BOOT_K,pFlag);else localStorage.removeItem(BOOT_K)}catch(e){}}
   mark('ok','Vorbereitet');
-  step('Im Browser speichern');
+  step('Speichern');
   var ok=await UpdStore.set('bootApp',neu);
-  if(!ok){mark('bad','Speichern nicht möglich');await undo();stop('Der Browser konnte die neue Version nicht speichern, vielleicht ist zu wenig Speicherplatz frei. Die bisherige Version läuft unverändert weiter.');return}
+  if(!ok){mark('bad','Speichern nicht möglich');await undo();stop('Die neue Version liess sich nicht speichern, vielleicht ist zu wenig Speicherplatz frei. Die bisherige Version läuft unverändert weiter.');return}
   mark('ok','Gespeichert');
   step('Prüfen');
   var back=await UpdStore.get('bootApp');
@@ -271,15 +271,15 @@ async function auInstallBrowser(){
   await UpdStore.set('bootMeta',meta);
   lsSet(BOOT_K,JSON.stringify({v:1,b:meta.b,ver:meta.ver,h:want,at:meta.at,n:0}));
   var chk=bootRec();
-  if(!chk||chk.b!==meta.b||chk.h!==want){mark('bad','Merker nicht gespeichert');await undo();stop('Der Browser lässt hier keine Merker zu (privates Fenster?). Die bisherige Version läuft unverändert weiter.');return}
+  if(!chk||chk.b!==meta.b||chk.h!==want){mark('bad','Merker nicht gespeichert');await undo();stop('Die neue Version liess sich nicht speichern, vielleicht ist zu wenig Speicherplatz frei. Die bisherige Version läuft unverändert weiter.');return}
   mark('ok','Geprüft');
   lsSet('servicemappe.updJust',JSON.stringify({from:APP_VERSION,fromBuild:APP_BUILD_NR,to:meta.ver,toBuild:meta.b,file:'',mode:'browser',at:Date.now()}));
-  try{audit('App-Update im Browser installiert: Version '+APP_VERSION+' → '+meta.ver)}catch(e){}
+  try{audit('App-Update installiert: Version '+APP_VERSION+' → '+meta.ver)}catch(e){}
   AU.busy=false;auDone(info);
 }
 function auDone(info){
   var br=AU.mode==='browser';
-  openDialog('<h2>Update installiert</h2><p>Version '+esc(info.version||info.build)+' '+(br?'ist im Browser gespeichert. Beim Neuladen startet die App damit.':'ist installiert.')+'</p>'+
+  openDialog('<h2>Update installiert</h2><p>Version '+esc(info.version||info.build)+' '+(br?'ist gespeichert. Beim nächsten Start läuft sie.':'ist installiert.')+'</p>'+
     (br?'<p class="hint">Deine Daten bleiben.'+qh('App-Datei und Daten bleiben unverändert. Ersetzt man die Datei später durch eine neuere, gilt die neuere.')+'</p>':'')+
     '<div class="foot"><button class="btn primary" data-act="au-reload">App neu laden</button></div>',{center:true,modal:true});
 }
@@ -322,8 +322,8 @@ function auR2HTML(){
     var ok=!!(F&&F.ok);
     return '<p class="auanw">'+(path?'Neue Datei hierhin kopieren und die alte ersetzen:':'Neue Datei am Ort der alten speichern, gleicher Name.')+'</p>'+
       (path?'<div class="aupath">Ordner: '+esc(auFolder())+'<br>Name: <b>'+esc(name)+'</b></div>':'')+
-      '<div class="auact"><button class="btn" data-act="au-save"'+(ok?'':' disabled')+'>'+I.upload+'Geprüfte Datei speichern</button>'+(bootCan()?'<button class="linkbtn inline" data-act="au-mode" data-m="browser" style="margin:0">Lieber im Browser installieren</button>':'')+'</div>'+
-      (auBrave()?'<p class="fhint" style="margin:0 0 12px">Direkt geht es in Brave: brave://flags → «File System Access API» einschalten.</p>':'')}
+      '<div class="auact"><button class="btn" data-act="au-save"'+(ok?'':' disabled')+'>'+I.upload+'Geprüfte Datei speichern</button>'+(bootCan()?'<button class="linkbtn inline" data-act="au-mode" data-m="browser" style="margin:0">Lieber in der App speichern</button>':'')+'</div>'+
+      ''}
   if(AU.loading||AU.connecting)return '<p class="wait" style="margin:0 0 12px">Wird geprüft …</p>';
   var O=AU.orig,pth='<div class="aupath">'+esc(path)+'</div>';
   if(O&&O.ok)return '<ul class="auchk">'+auLi('ok','Verbunden')+(O.warn?auLi('warn','Datei war verändert und wird ersetzt'):'')+'</ul><div class="auact"><button class="linkbtn inline" data-act="au-orig" style="margin:0">Andere Datei wählen</button></div>';

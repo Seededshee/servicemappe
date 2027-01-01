@@ -1,4 +1,4 @@
-DAVID’S APP 2.44.0 – LIES MICH ZUERST
+DAVID’S APP 2.45.0 – LIES MICH ZUERST
 ==================================
 
 32 SPRACHEN
@@ -25,6 +25,40 @@ Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.45.0: SERVICEGANG UND RECHNUNG NEU, FOLGERECHNUNG,
+POSTLEITZAHLEN
+- Servicegang, kurzes Formular: Jede Angabe liegt in einem Kasten,
+  einer ist offen. "Kurz" und "Ausfuehrlich" stehen zuoberst.
+- Material: im Katalog suchen oder selber eintippen, mit Menge und
+  Preis. Was im Katalog fehlt, nimmt der Admin auf; Mitarbeitende
+  schlagen es ihm vor.
+- Abschliessen geht auch, wenn Kosten noch fehlen. Der Satz dazu
+  steht auf dem unterschriebenen Rapport, der Auftrag erinnert
+  daran.
+- Seite "Rechnung": oben das Total und der naechste Schritt,
+  darunter die Positionen. Nachtragen geht gleich dort.
+- Rechnung an Haendler: Bei Garantie entsteht ein zweiter,
+  verknuepfter Auftrag mit allem darin. Kunde ist dort der
+  Haendler. Nur Admin und Buero; alle anderen leiten weiter.
+- Folgerechnung: Positionen waehlen, eigene Texte, eigene Nummer.
+- "Wie wurde bezahlt?": Bank, Karte, TWINT oder bar.
+- Postleitzahl und Ort schlagen sich gegenseitig vor (Schweiz und
+  Liechtenstein, Quelle: swisstopo). Jede Adresse hat ein Land.
+- Plus in Gruppen: Auftrag, Kunde, Abrechnung.
+- Haupt-E-Mail und weitere Adressen fuer Rechnungen, Bestellungen
+  oder Service.
+- Codes per E-Mail sichern: als verschlossene Datei mit eigenem
+  Passwort.
+- Ein bezahlter Verkauf schliesst sich selbst ab und geht vom
+  Lager. Eine Bestellung nimmt zuerst, was an Lager ist.
+- Neue Kunden bekommen die Sprache, die bei den Kunden ueblich ist.
+- Bei offener Tastatur bleiben die Knoepfe eines Fensters ganz zu
+  sehen.
+- Geprueft: 105 Bereiche. Die neuen Pruefungen laufen gegen
+  54 absichtlich falsche Staende, alle erkannt.
+- Einfach darueber installieren, die Daten bleiben. Der Abgleich
+  laeuft auch mit der bisherigen sync.php.
 
 NEU IN 2.44.0: NEUE STARTSEITE, EINLADUNG JE PERSON, GERAETE AUS DER
 FERNE SPERREN

@@ -19,7 +19,7 @@ function pkListHTML(ctx){
   list.forEach(function(it){
     if(s.kat==='alle'&&it.kat!==grp){grp=it.kat;h+='<div class="pkgrp">'+esc(grp)+'</div>'}
     var n=pkMenge(ctx,it.id);
-    h+='<button type="button" class="pkrow'+(n?' has':'')+'" data-act="pk-add" data-ctx="'+ctx+'" data-id="'+it.id+'"><span class="t"><b>'+esc(it.name)+'</b><span>'+(it.preis!=null?'CHF '+chf(+it.preis)+proEinheit(it.einheit):'Preis offen')+(it.hinweis?' · '+esc(it.hinweis):'')+'</span></span>'+
+    h+='<button type="button" class="pkrow'+(n?' has':'')+'" data-act="pk-add" data-ctx="'+ctx+'" data-id="'+it.id+'"><span class="t"><b>'+esc(it.name)+'</b><span>'+(it.preis!=null?'CHF '+chf(+it.preis)+proEinheit(it.einheit):'Preis offen')+(it.hinweis?' · '+esc(it.hinweis):'')+'</span>'+(laStand(it.artnr)?'<span class="notr">'+esc(laStand(it.artnr))+'</span>':'')+'</span>'+
       (n?'<span class="pkn">'+String(n).replace('.',DZ())+' ×</span>':'')+'<span class="pkplus" aria-hidden="true">'+I.plus+'</span><span class="vh">hinzufügen</span></button>';
   });
   return h;
@@ -55,7 +55,7 @@ function nfDetails(){
   if(open.length&&kind!=='telefon')h+='<div class="match"><b>Offene Aufträge dieses Kunden</b>'+(kind==='bestellung'?'Gehört die Bestellung zu einem bestehenden Auftrag?':(kind==='IA'?'Vorerfasste Installation antippen, die Zeit läuft sofort.':'Gehört der neue Servicegang zu einem bestehenden Auftrag?'))+'<div class="actions">'+
     open.slice(0,4).map(function(a){return '<button class="btn" data-act="nf-addto" data-id="'+a.id+'" aria-pressed="'+(NF.addTo===a.id)+'">'+esc((a.nr||'Ohne Nr.')+' · '+ART[auftragArt(a)])+'</button>'}).join('')+
     '<button class="btn" data-act="nf-addto" data-id="" aria-pressed="'+(!NF.addTo)+'">Neuer Auftrag</button></div></div>';
-  if(!NF.addTo){var vn=naechsteNr();h+='<label class="fld"><span class="lab">Auftrags-Nr. (kann auch später ergänzt werden)</span><div class="fldrow"><input id="nfNr" placeholder="'+esc(vn.replace(/[0-9]/g,'x'))+'" autocapitalize="characters" autocomplete="off" value="'+esc(NF.nr||'')+'"><button type="button" class="btn" data-act="nf-nr" data-v="'+esc(vn)+'">'+esc(vn)+' übernehmen</button></div></label>'}
+  if(!NF.addTo){var vn=naechsteNr();h+=nrFeldHTML({attr:'id="nfNr"',val:NF.nr,next:vn,lab:'Auftrags-Nr.',act:'data-act="nf-nr" data-v="'+esc(vn)+'"',hilfe:'Kann auch später ergänzt werden.'})}
   if(kind==='telefon'){
     h+=nfQuelleRow()+'<div class="fld" style="margin-top:12px"><span class="lab">Anliegen</span><textarea id="nfText" rows="5" placeholder="Was wünscht der Kunde? Gerät, Problem, Wunschtermin …">'+esc(NF.text||'')+'</textarea></div>'+
       nfArtRows()+
@@ -220,7 +220,7 @@ function briefDaten(a,re,t,st){
 function qrDaten(a,re,t,st,k,lg){lg=lg||kLang(k);
   if(!st.iban||!QRB.ibanValid(st.iban))return null;
   var cr={name:st.firma,strasse:st.kStrasse,nr:st.kHausnr,plz:st.kPlz,ort:st.kOrt,land:qrLand(st.kPlz)},db=null;
-  if(k&&(k.nachname||k.firma)&&k.plz&&k.ort){var sp=QRB.splitStreet(k.strasse);db={name:(k.anrede==='Firma'||!k.nachname)?(k.firma||k.nachname):[k.vorname,k.nachname].filter(Boolean).join(' '),strasse:sp.strasse,nr:sp.nr,plz:k.plz,ort:k.ort,land:qrLand(k.plz)}}
+  if(k&&(k.nachname||k.firma)&&k.plz&&k.ort){var sp=QRB.splitStreet(k.strasse);db={name:(k.anrede==='Firma'||!k.nachname)?(k.firma||k.nachname):[k.vorname,k.nachname].filter(Boolean).join(' '),strasse:sp.strasse,nr:sp.nr,plz:k.plz,ort:k.ort,land:adrQrLand(k)}}
   var qr=QRB.isQrIban(st.iban),base=String(re.nr||'');
   var _dedu=re._abzugTotal!=null?re._abzugTotal:(+re.anzahlung||0),_rest=r2((t.total||0)-_dedu+(+re._mahnZuschlag||0));
   return {lang:lg,iban:QRB.clean(st.iban),cr:cr,db:db,amount:_rest>0?_rest:null,ccy:(CURX||CUR()),refType:qr?'QRR':'SCOR',ref:qr?qrrFuer(base):QRB.scor(base),
@@ -335,7 +335,7 @@ function renderSection(keep){
   var prev=secs[i-1],next=secs[i+1];
   body+='<div class="pager">'+(prev?'<button class="btn prev" data-act="go" data-sec="'+prev.id+'">'+I.back+'<span>'+esc(prev.short||prev.t)+'</span></button>':'<span></span>')+
     (next?'<button class="btn primary" data-act="go" data-sec="'+next.id+'"><span>Weiter: '+esc(next.short||next.t)+'</span></button>':
-      (S.sgAbr?'<button class="btn primary" data-act="back"><span>Zurück zum Aufwand</span></button>':(e.status==='erledigt'?'<button class="btn primary" data-act="back"><span>Zum Auftrag</span></button>':'<button class="btn primary" data-act="abschluss">'+I.check+'<span>Servicegang abschliessen</span></button>')))+'</div>';
+      (S.sgAbr?'<button class="btn primary" data-act="back"><span>Zurück zum Aufwand</span></button>':(e.status==='erledigt'?'<button class="btn primary" data-act="back"><span>Zum Auftrag</span></button>':'<button class="btn primary" data-act="abschluss">'+I.check+'<span>'+(e.type==='WR'?'Reparatur abschliessen':'Servicegang abschliessen')+'</span></button>')))+'</div>';
   el.innerHTML='<div class="sheet">'+servHead(e,secs)+body+'</div>';el.scrollTop=keep?top:0;
   var fn=$('#floatnav');
   if(fn){
@@ -355,7 +355,7 @@ function updScrollInd(){
   thumb.style.height=hp+'%';thumb.style.top=(tp*range)+'%';
 }
 function introTitle(sec){return '<h1>'+esc(sec.t)+'</h1><p class="lead">'+esc(sec.d||'')+qh(sec.tip)+'</p>'}   /* ab 1.29: ohne Schloss und «intern»; was nicht gedruckt wird, steht hinter dem «?» */
-function dashBtn(k,v){return '<button type="button" class="dashbtn" data-act="dash" data-k="'+k+'" aria-pressed="'+(v==='–')+'" title="Trifft nicht zu: Auf dem Formular steht ein Strich">entfällt</button>'}
+function dashBtn(k,v){return '<button type="button" class="dashbtn" data-act="dash" data-k="'+k+'" aria-pressed="'+(v==='–')+'" title="Auf dem Formular steht ein Strich">Trifft nicht zu</button>'}
 var FIELDSHOW={};
 function fieldHTML(e,f){
   var ef=e.f||{},v=ef[f.k];v=v==null?'':v;
@@ -373,7 +373,7 @@ function fieldHTML(e,f){
 function optBtns(e,it,mode,cls){
   var f=e.f||{},opts=optsOn(it,f),keys=it.opts.map(function(o){return o[0]}).join(',');
   return opts.map(function(o){return '<button type="button" class="'+cls+'" data-act="opt" data-mode="'+mode+'" data-k="'+o[0]+'" data-group="'+keys+'" data-gid="'+(it.id||'')+'" aria-pressed="'+(f[o[0]]===true)+'">'+esc(o[1])+'</button>'}).join('')+
-    (it.id&&it.id!=='plattform'?'<button type="button" class="chip na" data-act="na" data-gid="'+it.id+'" data-group="'+keys+'" aria-pressed="'+!!(f['na_'+it.id]||(sgFrei(it)&&!it.opts.some(function(o){return f[o[0]]===true})))+'" title="Trifft nicht zu">entfällt</button>':'');
+    (it.id&&it.id!=='plattform'?'<button type="button" class="chip na" data-act="na" data-gid="'+it.id+'" data-group="'+keys+'" aria-pressed="'+!!f['na_'+it.id]+'">Trifft nicht zu</button>':'');
 }
 function freeHTML(e,fr){return '<div class="freeline">'+fieldHTML(e,{k:fr.k,l:fr.l+' (Freitext)',hint:fr.hint})+'</div>'}
 function ghint(it){return it.hint?'<span class="fhint">'+esc(it.hint)+'</span>':''}

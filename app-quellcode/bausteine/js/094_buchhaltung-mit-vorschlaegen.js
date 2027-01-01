@@ -70,7 +70,7 @@ function buAuftrag(a,C,dazu){
   (a.rechnungStorniert||[]).forEach(function(s){var q=s.snap;if(!q||!reBezahlt(q))return;var t=buTeile(a,q),c=t?t.T-summe():0;if(c>0)Z.push({id:'rest-'+s.nr,d:q.bezahltAm||isoOf(q.bezahltAt),c:c,k:'bank'})});
   if(T&&T.teil&&!Z.length)['d','p'].forEach(function(k){if(tb[k])Z.push({id:'teil-'+k+'-'+(re.nr||''),d:String(tb[k]).slice(0,10),c:T.teil[k],k:'bank'})});
   var trOffen=bez?buTeilOffen(a,re):0;
-  if(T&&bez&&T.T-summe()-trOffen>0)Z.push({id:'rest-'+(re.nr||''),d:re.bezahltAm||isoOf(re.bezahltAt),c:T.T-summe()-trOffen,k:'bank'});
+  if(T&&bez&&T.T-summe()-trOffen>0)Z.push({id:'rest-'+(re.nr||''),d:re.bezahltAm||isoOf(re.bezahltAt),c:T.T-summe()-trOffen,k:({bar:'kasse',karte:'karte',twint:'karte'})[re.bezahltMit]||'bank'});
   Z=Z.filter(function(z){return z.c&&/^\d{4}-\d\d-\d\d$/.test(z.d||'')});
   var nr=(re&&re.nr?reNrMitKennung(re):'')||a.nr||'',kd=buKunde(a),wer=kd?' · '+kd:'',letzte=Z.reduce(function(m,z){return z.d>m?z.d:m},'');
   var fertig=!!T&&T.T!==0&&(raus||bez||(!!v&&(summe()>=T.T||a.status==='abgeschlossen')));

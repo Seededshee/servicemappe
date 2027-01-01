@@ -78,12 +78,12 @@ var HOST_SCHRITTE=[
  'Beim Hoster einen Ordner «app» anlegen und die Datei sync.php hineinladen (siehe unten).',
  'Innert 3 Tagen in der App «Verbindung testen». Danach die anderen Geräte einmal abgleichen.'];
 var HOSTER=[
- ['infomaniak','Infomaniak',['Im Infomaniak Manager das Hosting öffnen.','«Web FTP» öffnen: ein Dateimanager im Browser, ein FTP-Programm braucht es nicht.','Ordner «app» anlegen und sync.php hineinziehen.']],
+ ['infomaniak','Infomaniak',['Im Infomaniak Manager das Hosting öffnen.','«Web FTP» öffnen: Damit lädst du Dateien direkt hoch, ein FTP-Programm braucht es nicht.','Ordner «app» anlegen und sync.php hineinziehen.']],
  ['ionos','IONOS',['Im IONOS Konto: Menü › Hosting.','In der Kachel «Webspace» auf «Webspace nutzen» tippen. Der Webspace Explorer öffnet sich.','Ordner «app» anlegen und sync.php hochladen.']],
  ['hostpoint','Hostpoint',['Im Control Panel (admin.hostpoint.ch) das Webhosting öffnen, unter FTP den FTP-Zugang einschalten und ein FTP-Konto anlegen.','Mit einem FTP-Programm verbinden, z. B. Cyberduck oder WinSCP.','Im Ordner der Website (steht unter «Websites», z. B. www/deine-firma.ch) den Ordner «app» anlegen und sync.php hochladen.']],
  ['andere','Anderer Hoster',['Im Kundenbereich den Dateimanager suchen (oft auch «Web-FTP» oder «Webspace Explorer» genannt).','Gibt es keinen: mit einem FTP-Programm hochladen, z. B. Cyberduck oder WinSCP.']]];
 var HOST_HILFE=[
- ['Der Server ist nicht erreichbar.','Die Adresse im Browser öffnen. Sie muss mit https:// beginnen und auf sync.php enden.'],
+ ['Der Server ist nicht erreichbar.','Die Adresse prüfen. Sie muss mit https:// beginnen und auf sync.php enden.'],
  ['Auf dem Server fehlt das Schreibrecht.','Im Dateimanager dem Ordner «app» Schreibrechte geben.'],
  ['Die Einrichtung ist nur 3 Tage nach dem Hochladen der sync.php offen: sync.php nochmals hochladen.','sync.php in der App nochmals herunterladen und hochladen.']];
 var HOST_W='infomaniak';

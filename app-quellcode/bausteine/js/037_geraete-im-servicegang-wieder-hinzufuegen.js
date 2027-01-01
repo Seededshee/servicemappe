@@ -1,29 +1,3 @@
-/* ===== ab 1.42: Servicegang mit den Geräten des Auftrags, Bereich Laden strenger, Einsatzort auf den Formularen ===== */
-/* Einsatzort: Auftragsblatt und Servicerapport nennen ihn neben der Kundenadresse */
-function kundeZeileEo(k,a,EN){var s=adresseZeilen(k).join(', ');try{if(!a||!a.adr)return s;var f=function(L){return Array.isArray(L)?L.filter(function(y){return y&&y.id===a.adr})[0]:null},x=f(k&&k.adressen);
-  if(!x){var kk=rec(a.kundeId);x=f(kk&&kk.adressen)}var z=x?adrZeile(x):'';return z?s+' · '+(EN?'Service address: ':t_('Einsatzort: '))+z:s}catch(err){return s}}
-/* Servicegang: das Gerät kommt aus den Geräten des Auftrags; bei mehreren lassen sich einzelne abwählen (e.gids) */
-function sgGids(e,a){var ids=vgList(a).map(function(g){if(!g.id)g.id=newId();return g.id}),cur=e&&Array.isArray(e.gids)?e.gids.filter(function(x){return ids.indexOf(x)>=0}):[];return cur.length?cur:ids}
-var geraeteCardHTMLV141=geraeteCardHTML;
-geraeteCardHTML=function(a){var h=geraeteCardHTMLV141.apply(this,arguments);if(S.view!=='einsatz'||!a)return h;var e=E(),G=vgList(a),mehr=G.length>1&&e&&(e.type==='SF'||e.type==='SR');
-  h=h.replace('Aus dem Katalog wählen oder frei erfassen.','Die Geräte des Auftrags. Seriennummer und Foto hier ergänzen.'+(mehr?' Gilt der Servicegang nicht für alle, die anderen abwählen.':''));
-  if(mehr){var on=sgGids(e,a);h=h.replace(/(data-act="g-del" data-i="(\d+)">[\s\S]*?<\/button><\/div>)/g,function(m,x,i){var g=G[+i];return g?x+'<label class="sgchk"><input type="checkbox" data-sggi="'+esc(g.id)+'"'+(on.indexOf(g.id)>=0?' checked':'')+'>In diesem Servicegang</label>':x})}
-  if(G.length)h=h.replace(/<button type="button" class="btn(?: primary)?" data-act="g-kat">[\s\S]*?<\/button>/,'');
-  return h};
-document.addEventListener('change',function(ev){var t=ev.target;if(!t||!t.dataset||t.dataset.sggi==null||!Auth.unlocked)return;var e=E(),a=e?auftragOf(e):null;if(!e||!a)return;
-  var ids=vgList(a).map(function(g){return g.id}),on=sgGids(e,a).slice(),id=t.dataset.sggi,i=on.indexOf(id);
-  if(t.checked){if(i<0)on.push(id)}else if(i>=0)on.splice(i,1);
-  if(!on.length){t.checked=true;toast('Mindestens ein Gerät gehört zum Servicegang.');return}
-  if(on.length>=ids.length)delete e.gids;else e.gids=on;touch(e,{keepStatus:true});syncGeraete(a)});
-var syncGeraeteV141=syncGeraete;
-syncGeraete=function(a){var r=syncGeraeteV141.apply(this,arguments);try{if(!a)return r;var g=vgList(a),alleSn=g.map(function(x){return x.sn}).filter(Boolean).join(', ');
-  einsaetzeOf(a).forEach(function(e){if(!Array.isArray(e.gids)||!e.gids.length||(e.type!=='SF'&&e.type!=='SR')||(e.type==='SF'&&e.status==='erledigt'))return;
-    var G=g.filter(function(x){return e.gids.indexOf(x.id)>=0});if(!G.length)return;e.f=e.f||{};e.f.geraet_modell=G.map(function(x){return x.name}).filter(Boolean).join(', ');
-    var sn=G.map(function(x){return x.sn}).filter(Boolean).join(', ');if(sn||!e.f.geraet_serie||e.f.geraet_serie===alleSn)e.f.geraet_serie=sn;touch(e,{keepStatus:true})})}catch(err){console.warn(err)}return r};
-/* Bereich Laden: Servicegänge öffnen sich nur als Werkstattreparatur, auch bestehende */
-var goV141=go;
-go=function(view,o){if(view==='einsatz'&&istBereich('laden')){var e=o&&o.eid?rec(o.eid):null;if(e&&e.type!=='WR'){toast(meineBereiche().length>1?'Im Bereich Laden öffnen sich nur Werkstattreparaturen. Für diesen Servicegang oben den Bereich wechseln.':'Servicegänge vor Ort bearbeiten Service und Büro.');return}}
-  return goV141.apply(this,arguments)};
 /* ===== ab 1.43: Geräte im Servicegang wieder hinzufügen, Formular «Service-Auftrag» leichter finden, Hilfetexte in einer Zeile ===== */
 /* Servicegang: abgewählte Geräte stehen in e.gidsAus; neu hinzugefügte gehören automatisch dazu (ersetzt e.gids aus 1.42) */
 function sgAus(e,a){if(!e)return [];var ids=vgList(a).map(function(g){if(!g.id)g.id=newId();return g.id});
@@ -189,7 +163,7 @@ function sgTeamSetzen(e,ids,warum){var a=auftragOf(e);ids=ids.filter(function(id
   if(alt===ids.join(','))return;e.zugewiesenVon=userName();e.zugewiesenAt=Date.now();sgTeamSync(e);touch(e,{keepStatus:true});
   if(a){logEvent(a,egBez(e)+': Techniker '+(ids.length?ids.map(function(id){return userKz(rec(id))||sgTeamName(id)}).join(', '):'entfernt'));touch(a)}}
 function sgTeamWahlHTML(e,attr){var cur=sgTechs(e),L=technikerListe();if(!L.length)return '';
-  return '<div class="sgteam" '+attr+'>'+L.map(function(u){var on=cur.indexOf(u.id)>=0;return '<button type="button" class="kzbtn'+(on?' on':'')+'" data-act="sg-team" data-id="'+esc(u.id)+'" aria-pressed="'+on+'">'+kzChipU(u)+'<span>'+esc(userKz(u)||u.name||'')+'</span></button>'}).join('')+'</div>'}
+  return '<div class="sgteam" '+attr+'>'+L.map(function(u){var on=cur.indexOf(u.id)>=0;return '<button type="button" class="kzbtn'+(on?' on':'')+'" data-act="sg-team" data-id="'+esc(u.id)+'" aria-pressed="'+on+'">'+kzChipU(u)+'<span class="notr">'+esc(teamWort(u,L))+'</span></button>'}).join('')+'</div>'}
 function sgTeamToggle(e,id){var ids=sgTechs(e),i=ids.indexOf(id);if(i>=0)ids.splice(i,1);else{if(ids.length>=SG_MAX){toast('Höchstens '+SG_MAX+' Techniker pro Servicegang.');return false}ids.push(id)}sgTeamSetzen(e,ids);return true}
 /* «Termine verteilen»: neben der Wahl der ersten Person weitere per Kürzel */
 var vtZeileHTMLV144=vtZeileHTML;
@@ -214,7 +188,7 @@ document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closes
 var MIT_NEXT=null;
 var techEinfuegenV144=techEinfuegen;
 techEinfuegen=function(id){var r=techEinfuegenV144.apply(this,arguments);try{var s=document.getElementById(id);if(s&&!document.getElementById(id+'Mit')){var L=technikerListe();if(L.length>1){var box=s.closest('label')||s.parentNode;
-  box.insertAdjacentHTML('afterend','<div class="fld wide sgmitfld"><span class="lab">Mit dabei (freiwillig)</span><div class="sgteam" data-mitfor="'+id+'Mit">'+L.map(function(u){return '<button type="button" class="kzbtn" data-act="sg-team" data-id="'+esc(u.id)+'" aria-pressed="false">'+kzChipU(u)+'<span>'+esc(userKz(u)||u.name||'')+'</span></button>'}).join('')+'</div><input type="hidden" id="'+id+'Mit" value=""></div>')}}}catch(err){console.warn(err)}return r};
+  box.insertAdjacentHTML('afterend','<div class="fld wide sgmitfld"><span class="lab">Mit dabei (freiwillig)</span><div class="sgteam" data-mitfor="'+id+'Mit">'+L.map(function(u){return '<button type="button" class="kzbtn" data-act="sg-team" data-id="'+esc(u.id)+'" aria-pressed="false">'+kzChipU(u)+'<span class="notr">'+esc(teamWort(u,L))+'</span></button>'}).join('')+'</div><input type="hidden" id="'+id+'Mit" value=""></div>')}}}catch(err){console.warn(err)}return r};
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="termin-ok"],[data-act="nf-create"]');if(!b||!Auth.unlocked)return;
   var m=$('#tTechMit')||$('#nfTechMit');MIT_NEXT=m&&m.value?m.value.split(',').filter(Boolean):null;setTimeout(function(){MIT_NEXT=null},0)},true);
 var neuerEinsatzV144=neuerEinsatz;

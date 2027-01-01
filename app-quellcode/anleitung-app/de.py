@@ -329,3 +329,7 @@ L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Anmelden mit dem Startpasswort.'
 L['p5_steps'].insert(2,'Die App öffnet sich nach dem ersten Abgleich: über den Server oder mit einem anderen Gerät.')
 L['p6_h6']='{{Gerät sperren}}'
 L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Gerät sperren**: Die App geht dort zu, öffnen kann sie nur noch der Admin. Andere Firmen auf dem Gerät bleiben offen.<br>**Firma dort ausblenden**: Sie steht dort auf der Anmeldeseite nicht mehr zur Auswahl. Wer ihren Namen kennt, öffnet sie mit «Mehr › Andere Firma öffnen».<br>Es gilt, sobald das Gerät das nächste Mal abgleicht.'
+
+# 2.45 Inhalt
+import zus245 as _x
+_x.neu(L,'de',['Fertig. Mit dem Plus oben rechts erfasst du Aufträge, Kunden und Rechnungen.', 'Als verschlossene Datei mit eigenem Passwort', 'Diese Datei und ihr Passwort getrennt aufbewahren. Wer beides hat, kommt an alle Daten.', 'Oder zuerst abschliessen und die Abrechnung später ausfüllen.', 'Verknüpfter Auftrag mit allem darin, eigene Abrechnung', 'Positionen wählen, eigene Texte, eigene Nummer', 'Auf dem Formular steht ein Strich', 'Den Katalog ändert nur der Admin. Dein Vorschlag geht an ihn.'])

@@ -33,13 +33,13 @@ Oberfläche, Kundendokumente, E-Mail- und SMS-Vorlagen, Messenger und Anleitunge
 
 Anklicken, der Download startet. Windows und Mac fragen beim ersten Öffnen nach, weil die App ohne gekauftes Zertifikat kommt; der ganze Quellcode liegt hier offen. Die App als HTML-Datei und ältere Stände: [Releases](../../releases).
 
-## 🆕 Neu in 2.44
+## 🆕 Neu in 2.45
 
-- **Neue Startseite:** eine Zeile je Weg, überall dieselbe Form. Ein leeres Gerät fragt einfach, was zutrifft: neu anfangen, zu einem bestehenden Team oder aus einem Backup.
-- **Fernwartung:** Der Admin sieht alle Geräte des Teams, sperrt ein verlorenes aus der Ferne und blendet Firmen auf der Anmeldeseite aus.
-- **Sicherer:** «Gerät zurücksetzen» geht nur noch mit dem Admin-Passwort oder dem Generalschlüssel, und jede Einladung gehört zu einer Person und gilt 2 Stunden.
+- **Servicegang und Rechnung neu:** Das kurze Formular liegt in Kästen, einer ist offen. Auf der Rechnung stehen oben das Total und der nächste Schritt; was vergessen ging, trägst du gleich dort nach.
+- **Garantie und Folgerechnung:** Die Rechnung an den Händler entsteht als verknüpfter zweiter Auftrag mit allem darin. Weitere Rechnungen zum selben Auftrag bekommen eine eigene Nummer und eigene Texte.
+- **Postleitzahl und Ort** schlagen sich gegenseitig vor, nach dem amtlichen Verzeichnis der Schweiz und Liechtensteins. Neue Codes lassen sich verschlossen per E-Mail sichern.
 
-Davor: Admin neu geordnet, Schritt für Schritt einrichten, eigene Nummern, neues Logo, Startbild und «Regenbogen» (2.43) · 64 Berufe, Ausgaben, Gewinn und Prognose, mehrere Firmen auf einem Gerät (2.42) · Seite «Kontrolle» mit Quartalen (2.41) · ein Betrag, eine Rechenstelle (2.40) · eine Rechnung, zweite Rechnung (2.39). Alles im Einzelnen: [Releases](../../releases).
+Davor: neue Startseite, Geräte aus der Ferne sperren (2.44) · Admin neu geordnet, Schritt für Schritt einrichten, eigene Nummern, neues Logo, Startbild und «Regenbogen» (2.43) · 64 Berufe, Ausgaben, Gewinn und Prognose, mehrere Firmen auf einem Gerät (2.42) · Seite «Kontrolle» mit Quartalen (2.41) · ein Betrag, eine Rechenstelle (2.40) · eine Rechnung, zweite Rechnung (2.39). Alles im Einzelnen: [Releases](../../releases).
 
 ## Was sie kann
 
@@ -49,7 +49,7 @@ Davor: Admin neu geordnet, Schritt für Schritt einrichten, eigene Nummern, neue
 
 - **Kundenservice:** Kundenkartei, Anfragen, Reparaturannahme, Servicegänge mit Unterschrift, Pendenzen
 - **Verkauf und Aufträge:** Offerten, Bestellungen (auch aus WooCommerce und Shopify), Katalog mit Produkten und Dienstleistungen, Termine, Kalender, Online-Termine über die eigene Webseite (gelten erst mit Bestätigung)
-- **Rechnungen:** direkt schreiben oder aus dem Auftrag, QR-Rechnung, Mahnungen, MWST, E-Rechnung, Zahlungsabgleich, Zahlungslink und Kryptowährung als QR-Code, Rechnungen aus Wartungsverträgen
+- **Rechnungen:** direkt schreiben oder aus dem Auftrag, Folgerechnung, Rechnung an den Händler bei Garantie, QR-Rechnung, Mahnungen, MWST, E-Rechnung, Zahlungsabgleich, Zahlungslink und Kryptowährung als QR-Code, Rechnungen aus Wartungsverträgen
 - **Buchhaltung:** Buchungen zum Bestätigen, Belege vom Foto, Lieferantenrechnungen, Bankauszug, Bilanz und Erfolgsrechnung, MWST-Abrechnung als Datei fürs Steuerportal (Schweiz), Paket für den Treuhänder (Banana, Abacus, bexio)
 - **Geld im Griff:** Seite «Kontrolle» (zuoberst, was nicht stimmt), Quartale, Ausgaben, Gewinn und Prognose, Löhne verschlüsselt beim Mitarbeiter
 - **E-Mail:** eigene Konten direkt in der App, auch ohne Server; Eingang, Vorlagen in der Sprache des Kunden, alles beim Kunden und Auftrag abgelegt
@@ -70,7 +70,7 @@ Davor: Admin neu geordnet, Schritt für Schritt einrichten, eigene Nummern, neue
 
 1. App öffnen › **Neu anfangen** (allein oder mit Mitarbeitenden).
 2. **Wiederherstellungscode** auf Papier notieren. Mit ihm und einer Backup-Datei ist auf einem neuen Gerät alles wieder da; eine Hintertür gibt es nicht. Am besten gleich das **automatische Backup** einschalten.
-3. Firma eintragen, am schnellsten mit **Alte Rechnung einlesen**; Daten aus dem bisherigen Programm unter **Admin › Umsteigen**.
+3. Firma eintragen. Unter **Admin › Firma** liest die App die Angaben auch aus einer alten Rechnung; Daten aus dem bisherigen Programm unter **Admin › Umsteigen**.
 4. Weitere Geräte: **Admin › Abgleich & Geräte**.
 
 ---
@@ -85,8 +85,8 @@ Business software for small and **new companies**: customers, orders, appointmen
 **Download:** [Android](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP.apk) · [Windows](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP-Setup.exe) · [Mac](https://github.com/Seededshee/servicemappe/releases/download/aktuell/Davids-APP-Mac.dmg) · [HTML file and older builds](../../releases) · [Guide (English)](anleitungen/sprachen/App-Anleitung_EN_English.pdf) · [guides in 32 languages](#-anleitungen--guides) · [video, 24 s (German)](https://github.com/Seededshee/servicemappe/raw/main/infos/Davids-APP_Video.mp4)
 <br><sub>The first time, Android asks to allow this source, Windows shows a blue warning (“More info” › “Run anyway”) and Mac needs “Open Anyway”: the app comes without a paid certificate, its whole source code is open here.</sub>
 
-**New in 2.44:** a **new start page** with the same form everywhere; an empty device simply asks what applies to you. **Remote maintenance:** the admin sees all devices of the team, locks a lost one remotely and hides companies on the sign-in page. Resetting a device now needs the **admin password** or the master key, and the QR code for a new device is valid for 2 hours. **Before that:** tidied-up admin, step-by-step setup, your own numbering, a graffiti on the sign-in page, the rainbow mode, 64 trades, expenses, profit and forecast, several companies on one device, the Control page with quarterly figures, moving the company to a new country, the messenger Briefanger on all your devices.
+**New in 2.45:** a **new service form and invoice page**: one box open at a time, total and next step at the top, forgotten items added right there. **Warranty:** the invoice to the dealer becomes a linked second order with everything in it; **follow-up invoices** get their own number and texts. **Postcode and town** suggest each other (Switzerland and Liechtenstein, official directory), and new codes can be backed up by email in a locked file. **Before that:** new start page, locking devices remotely, tidied-up admin, step-by-step setup, your own numbering, a graffiti on the sign-in page, the rainbow mode, 64 trades, expenses, profit and forecast, several companies on one device, the Control page with quarterly figures, moving the company to a new country, the messenger Briefanger on all your devices.
 
-**First start:** open the app › **Start new** (alone or with staff) › write down the recovery code (with it and a backup file, everything is back on a new device) › enter your company, fastest with **Read an old invoice**.
+**First start:** open the app › **Start new** (alone or with staff) › write down the recovery code (with it and a backup file, everything is back on a new device) › enter your company (under **Admin › Company** the app also reads it from an old invoice).
 
 <sub>Gemeinfrei · public domain ([The Unlicense](LICENSE)) · fremde Bibliotheken: [rechtliches](infos/rechtliches/THIRD_PARTY_NOTICES.md) · Firmensoftware · KMU · Auftragsverwaltung · Rechnungsprogramm · QR-Rechnung · CRM · Zeiterfassung · offline · kostenlos · Open Source</sub>

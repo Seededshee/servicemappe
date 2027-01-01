@@ -58,7 +58,7 @@ var docSendenV229=docSenden;docSenden=async function(a,d){
   if(!pSend()||!pMail()||!dsKonten().length)return docSendenV229.apply(this,arguments);
   /* Rechnung, Mahnung, Kostenvoranschlag, Erste Übersicht, Zahlungseinladung und «Gezahlt» haben ihren eigenen Text und gelten danach als verschickt */
   if(d.typ==='rechnung'?a.rechnung&&docAktuell(a,'rechnung',reStufe(a.rechnung))===d:/^(kv|eu|vz|gez)$/.test(d.typ)&&docAktuell(a,d.typ,0)===d)return docMailDialog(a,d.typ);
-  try{var titel=docTitel(d)||d.title||'Dokument',k=kundeOf(a),o={auftragId:a.id,kundeId:a.kundeId||null,to:(k&&k.email)||'',subject:titel+(a.nr&&String(titel).indexOf(a.nr)<0?' · '+a.nr:'')+(firmaName()?' · '+firmaName():''),body:sendenText(a,titel)},v=dsVorschlag(d.typ,dsKonten());
+  try{var titel=docTitel(d)||d.title||'Dokument',k=kundeOf(a),o={auftragId:a.id,kundeId:a.kundeId||null,to:mxAnA(k,mxArtDok(d.typ)),subject:titel+(a.nr&&String(titel).indexOf(a.nr)<0?' · '+a.nr:'')+(firmaName()?' · '+firmaName():''),body:sendenText(a,titel)},v=dsVorschlag(d.typ,dsKonten());
     if(v)o.from=v.adresse;if(kmDocs(a).some(function(x){return x.id===d.id}))o.anh=['doc:'+d.id];else o.dateien=[new File([await docBytes(d)],docFilename(a,d),{type:'application/pdf'})];
     kmCompose(o)}
   catch(e){console.error(e);toast('Das Dokument liess sich nicht senden.')}};

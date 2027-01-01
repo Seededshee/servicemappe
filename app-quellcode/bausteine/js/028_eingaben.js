@@ -125,7 +125,7 @@ var VD=null;
 function versandDialog(a,fromPdf){var re=ensureRechnung(a),k=kundeOf(a),stf=reStufe(re),last=(a.mails||[]).filter(function(m){return m.kind==='rechnung'}).pop();VD={a:a.id,via:'E-Mail'};
   openDialog('<h2>'+(fromPdf?'PDF erstellt. Wie wird es versendet?':'Versand vermerken')+'</h2><p>'+(fromPdf?'Das PDF liegt in Downloads und im Auftrag unter Administrativ/Docs. ':'')+'Hier festhalten, wie die '+uiMitten(stf?STUFE_LABEL[stf]:'Rechnung')+' zum Kunden kommt. Erst damit läuft die Zahlungsfrist. Der Vermerk lässt sich auch später nachtragen.</p>'+
     '<div class="grp"><span class="lab">Versandart</span><div class="seg">'+[['E-Mail','Per E-Mail'],['Post','Per Post'],['Persönlich','Persönlich übergeben'],['Anderes','Anders']].map(function(o,i){return '<button type="button" data-act="vd-via" data-v="'+o[0]+'" aria-pressed="'+(i===0)+'">'+o[1]+'</button>'}).join('')+'</div></div>'+
-    '<div class="grid" style="margin-top:12px"><label class="fld"><span class="lab">Versanddatum</span><input id="vdAt" type="date" value="'+todayISO()+'"></label><label class="fld" id="vdToW"><span class="lab">An (E-Mail-Adresse)</span><input id="vdTo" type="email" inputmode="email" autocapitalize="off" value="'+esc((last&&last.to)||(k&&k.email)||'')+'">'+kmAdrHTML(k,(last&&last.to)||(k&&k.email),'vdTo',1)+'</label></div>'+
+    '<div class="grid" style="margin-top:12px"><label class="fld"><span class="lab">Versanddatum</span><input id="vdAt" type="date" value="'+todayISO()+'"></label><label class="fld" id="vdToW"><span class="lab">An (E-Mail-Adresse)</span><input id="vdTo" type="email" inputmode="email" autocapitalize="off" value="'+esc((last&&last.to)||mxAnA(k,'rechnung'))+'">'+kmAdrHTML(k,(last&&last.to)||mxAnA(k,'rechnung'),'vdTo',1)+mxGrundHTML(k,(last&&last.to)||mxAnA(k,'rechnung'),'vdTo')+'</label></div>'+
     '<div class="foot"><button class="btn" data-act="dlg-close">'+(fromPdf?'Später':'Abbrechen')+'</button><button class="btn primary" data-act="vd-ok">'+I.check+'Versand vermerken</button></div>')}
 function rechnungVersandZeile(a,d){var re=a.rechnung;if(!re||!docAktiv(d))return '';var lg=(re.versandLog||[]).filter(function(v){return (v.stufe||0)===(d.stufe||0)}).pop();
   return lg?'<span class="vers">Verschickt '+esc(fmtDate(isoOf(lg.at)))+(lg.via?' · '+esc(lg.via):'')+(lg.to?' an '+esc(lg.to):'')+'</span>':'<span class="vers off">Noch nicht verschickt</span>'}
@@ -453,7 +453,7 @@ async function bootCheck(){
   var nb='';try{nb=sessionStorage.getItem('servicemappe.noBoot')||''}catch(e){}                /* gesetzt, wenn der Start-Lader die gespeicherte Version in dieser Sitzung schon als nicht startbar erlebt hat */
   if(o&&o.b>APP_BUILD_NR){
     if(o.bad!==o.b){if(nb!=='1')bootAgain();return}                              /* Merker da, nicht als fehlerhaft vermerkt, und doch läuft die Datei: Start (höchstens zweimal) wiederholen */
-    if(!LOCK.notice)LOCK.notice='Die im Browser gespeicherte Version '+(o.ver||o.b)+' liess sich nicht starten'+(o.why?' ('+o.why+')':'')+'. Es läuft die Version der App-Datei ('+APP_VERSION+'). Unter Einstellungen → App-Version lässt sich die gespeicherte Version entfernen oder erneut versuchen.';
+    if(!LOCK.notice)LOCK.notice='Die gespeicherte Version '+(o.ver||o.b)+' liess sich nicht starten'+(o.why?' ('+o.why+')':'')+'. Es läuft die Version der App-Datei ('+APP_VERSION+'). Unter Einstellungen → App-Version lässt sich die gespeicherte Version entfernen oder erneut versuchen.';
     return}
   if(!o&&m&&m.b>APP_BUILD_NR){                                      /* Merker ging verloren (z. B. Browser hat localStorage geleert): wiederherstellen und einmal neu starten */
     if(nb==='1')return;                                              /* nicht nach einem Fehlstart in dieser Sitzung: sonst ginge der Fehlervermerk verloren */
@@ -467,7 +467,7 @@ async function bootCheck(){
 function bootCardHTML(){
   var b=bootInfo(),o=bootRec(),h='';
   if(b.from==='store')h+='<div class="auact" style="margin:6px 0 0"><button class="linkbtn inline" data-act="boot-remove" style="margin:0">Gespeicherte Version entfernen</button></div>';
-  else if(o&&o.b>APP_BUILD_NR)h+='<div class="note warn" style="margin:10px 0 0">Im Browser ist Version '+esc(o.ver||o.b)+' gespeichert, sie liess sich aber nicht starten'+(o.why?' ('+esc(o.why)+')':'')+'. Es läuft die Version der App-Datei.<br>'+
+  else if(o&&o.b>APP_BUILD_NR)h+='<div class="note warn" style="margin:10px 0 0">Die gespeicherte Version '+esc(o.ver||o.b)+' liess sich nicht starten'+(o.why?' ('+esc(o.why)+')':'')+'. Es läuft die Version der App-Datei.<br>'+
     '<button class="linkbtn inline" data-act="boot-retry" style="margin:6px 14px 0 0">Erneut versuchen</button><button class="linkbtn inline" data-act="boot-remove" style="margin:6px 0 0">Gespeicherte Version entfernen</button></div>';
   return h}
 function bootRemoveAsk(){

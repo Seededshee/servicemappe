@@ -233,6 +233,14 @@ public class MainActivity extends BridgeActivity {
             }
         }
 
+        /* Ist die Kamera erlaubt? Die Frage selbst stellt Android, wenn die App die Kamera zum ersten Mal öffnet */
+        @PluginMethod
+        public void kamera(PluginCall call) {
+            JSObject r = new JSObject();
+            r.put("erlaubt", androidx.core.content.ContextCompat.checkSelfPermission(getContext(), android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED);
+            call.resolve(r);
+        }
+
         @PluginMethod
         public void standardSchreiben(PluginCall call) {
             String name = call.getString("name", "Datei");

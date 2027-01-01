@@ -100,10 +100,10 @@ function inOrdnerText(x){var i=x.info,L=i.lesb,code=i.nf&&nfWomit().indexOf('cod
   inS('Eine vollständige Sicherung in Ordnern. Damit lässt sich alles wieder aufbauen, auch wenn alle Geräte weg sind.')+'\r\n\r\n'+
   inBlock('Inhalt',[
     '01_Wiederherstellung\\Backup_….json: '+(i.bak?(i.nf?inS('Alles in einer verschlüsselten Datei.'):inS('Alles in einer verschlüsselten Datei, aber ohne Notfall-Teil: Sie öffnet nur auf einem Gerät des Teams.')):inS('Nicht erstellt')),
-    '01_Wiederherstellung\\APP_v….html: '+(i.app?inS('Die App selbst, in der Version dieses Backups.'):inS('Nicht enthalten, weil dieser Browser die App-Datei nicht herausgibt. Die zuletzt erhaltene App-Datei getrennt aufbewahren.')),
+    '01_Wiederherstellung\\APP_v….html: '+(i.app?inS('Die App selbst, in der Version dieses Backups.'):inS('Nicht enthalten. Die zuletzt erhaltene App-Datei getrennt aufbewahren.')),
     x.lesbar?'02_Kunden_und_Auftraege: '+inS('Pro Kunde ein Ordner mit allen PDF-Dokumenten, dazu Excel-Tabellen. Lesbar, nicht verschlüsselt.'):'',
     i.bil?'03_Bilanz: '+inS('Bilanz, Journal und Kontenplan pro Geschäftsjahr. Lesbar, nicht verschlüsselt.'):'',
-    '00_PRUEFSUMMEN: '+inS('Prüfsumme jeder Datei. In der App prüfen: Admin › Daten & Archiv › «Backup-Ordner prüfen» (Chrome, Edge).')])+
+    '00_PRUEFSUMMEN: '+inS('Prüfsumme jeder Datei. In der App prüfen: Admin › Daten & Archiv › «Backup-Ordner prüfen».')])+
   inBlock('So kommt alles zurück',[
     inS('Mindestens ein Gerät des Teams ist noch da: dort Admin → Daten & Archiv → «Backup einpflegen» und die Datei Backup_….json wählen.'),
     i.nf?inS('Alle Geräte sind weg: App neu installieren, auf der Startseite «Aus Backup wiederherstellen» antippen und die Datei Backup_….json wählen.')+' '+inS('Nötig dafür:')+' '+inS(code)+'.':'',

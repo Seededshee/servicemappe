@@ -327,3 +327,7 @@ L['p5_steps'][1]=L['p5_steps'][1].rstrip()+' Innskráning með upphafslykilorði
 L['p5_steps'].insert(2,'Appið opnast eftir fyrstu samstillingu: í gegnum þjóninn eða með öðru tæki.')
 L['p6_h6']='{{Gerät sperren}}'
 L['p6_p6']='{{Admin › Abgleich & Geräte › Geräte}}<br>**Læsa tæki**: Appið lokast þar og aðeins stjórnandinn getur opnað það. Önnur fyrirtæki á tækinu haldast opin.<br>**Fela fyrirtækið þar**: Þar er ekki lengur hægt að velja það á innskráningarsíðunni. Sá sem þekkir nafnið opnar það með „Meira › Opna annað fyrirtæki“.<br>Þetta gildir um leið og tækið samstillir næst.'
+
+# 2.45 Inhalt
+import zus245 as _x
+_x.neu(L,'is',['Tilbúið. Með plúsnum efst til hægri skráirðu verk, viðskiptavini og reikninga.', 'Sem læst skrá með eigin lykilorði', 'Geymdu þessa skrá og lykilorðið aðskilið. Sá sem hefur bæði kemst í öll gögn.', 'Eða ljúktu fyrst og fylltu innheimtuna út síðar.', 'Tengt verk með öllu í, sér innheimta', 'Velja liði, eigin textar, eigið númer', 'Á eyðublaðinu er strik', 'Aðeins stjórnandi breytir vörulistanum. Tillagan þín fer til hans.'])

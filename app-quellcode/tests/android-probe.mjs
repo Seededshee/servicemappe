@@ -182,6 +182,18 @@ async function main() {
     const d = sh('dumpsys shortcut ' + PKG); const n = (d.match(/ShortcutInfo \{id=(\w+)/g) || []).map(x => x.split('=')[1]); soll(new Set(n).size >= 3, 'Eingetragen: ' + [...new Set(n)].join(', '));
     sh(`am start -a ${PKG}.KURZ --es wert rechnung -n ${AKT}`); await warte(1500); soll(/Rechnung/.test(await text()), 'Kurzweg «Rechnung» öffnet das Fenster'); bild('kurzweg'); await zuSehen('Kurzweg'); await zu();
   });
+  // Seit 2.45 fragt nur noch das Handy nach der Kamera. Abgelehnt: Die App zeigt den Weg zu den Einstellungen. Erlaubt: kein Hinweis, das offene Fenster bleibt
+  await abschnitt('Kamera', async () => {
+    const darf = () => js("capRufen('Ablage','kamera',{}).then(r=>r.erlaubt)"), los = async () => { await js("()=>{if(document.querySelector('#scrim'))closeDialog();S.stack=[];S.view='home';navTo('dash');newDialog()}"); await warte(600); await klick('.nfneu [data-act="nf-foto"]'); for (let i = 0; i < 20 && /MainActivity/.test(vorne()); i++) await warte(500); await warte(900); };
+    await zu(); soll(await darf() === false, 'Beim ersten Mal ist die Kamera noch nicht erlaubt, und die App weiss es');
+    await los(); const f = vorne(); bild('kamera_frage'); soll(/GrantPermission/i.test(f), 'Es fragt das Handy selbst, ohne ein eigenes Fenster der App davor: ' + f);
+    const nein = tippText(['Don.t allow', 'Deny', 'DENY']); await bis("!!document.querySelector('#scrim [data-act=\"cam-einst\"]')", 30, 'Hinweis nach dem Ablehnen'); bild('kamera_abgelehnt'); soll(nein && /Einstellungen › Apps › David’s APP › Berechtigungen › Kamera/.test(await text()), 'Abgelehnt: Die App zeigt den Weg zu den Einstellungen');
+    await js("()=>document.querySelector('#scrim .foot [data-act=\"dlg-close\"]').click()"); await warte(600); soll(await js("!!document.querySelector('#scrim .nfneu')"), 'Danach ist das Fenster «Neu erfassen» noch da');
+    sh(`pm grant ${PKG} android.permission.CAMERA`); for (const x of ['', '--uid ']) try { sh(`appops set ${x}${PKG} CAMERA allow`); } catch (e) {} await warte(600);   /* Android 10: «pm grant» allein hebt das Nein nicht ganz auf */ soll(await darf() === true, 'In den Einstellungen erlaubt: Die App merkt es sofort');
+    await los(); const k = vorne(), fragt = /GrantPermission/i.test(k) ? texte() : ''; bild('kamera_offen'); soll(k && !/MainActivity/.test(k) && !/David/.test(fragt), 'Jetzt geht die Kamera auf: ' + k + (fragt ? ' (die Kamera-App fragt selbst etwas: ' + fragt.slice(0, 80) + ')' : ''));
+    for (let i = 0; i < 9 && !/MainActivity/.test(vorne()); i++) { if (!/GrantPermission/i.test(vorne()) || !tippText(['Don.t allow', 'Deny'])) sh('input keyevent 4'); await warte(1200); }
+    await warte(1500); soll(/MainActivity/.test(vorne()) && !await js("!!document.querySelector('[data-act=\"cam-einst\"]')"), 'Ohne Foto zurück: kein Hinweis, die App läuft weiter ' + vorne()); await zu();
+  });
   // Grosse Datenmengen: Fotos einzeln abgelegt, Backup stückweise geschrieben und gelesen, Absturz gleich nach einer Eingabe
   const N = +(process.env.FOTOS || 400), PSS = () => { try { return sh('dumpsys meminfo | grep -i "servicemappe\\|sandboxed_process" | head -4').trim().replace(/\s+/g, ' ').slice(0, 200); } catch (e) { return ''; } };
   const FOTOS = async ([ab, n]) => { const F = []; for (let f = 0; f < n; f++) { const b = new Uint8Array(150000); for (let o = 0; o < b.length; o += 65536) crypto.getRandomValues(b.subarray(o, Math.min(o + 65536, b.length))); F.push('data:image/jpeg;base64,' + b64e(b)); }

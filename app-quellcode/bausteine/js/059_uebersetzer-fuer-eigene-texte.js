@@ -7,7 +7,7 @@
    Nichts wird an einen Server der App geschickt. Ergebnis immer kurz prüfen. */
 var UEB={busy:false};
 function uebArt(){try{if(capNativ()&&capHat('Uebersetzer'))return 'mlkit'}catch(e){}return (typeof self!=='undefined'&&'Translator' in self)?'browser':null}
-function uebName(){var a=uebArt();return a==='mlkit'?'Google ML Kit (auf dem Gerät)':a==='browser'?'Übersetzung des Browsers (auf dem Gerät)':''}
+function uebName(){var a=uebArt();return a==='mlkit'?'Google ML Kit (auf dem Gerät)':a==='browser'?'Übersetzer des Geräts':''}
 async function uebersetze(texte,von,nach){
   var a=uebArt();if(!a)throw new Error('kein Übersetzer');
   if(a==='mlkit'){var r=await capRufen('Uebersetzer','uebersetzen',{von:von,nach:nach,texte:texte});return (r&&r.texte)||[]}
@@ -17,7 +17,7 @@ async function uebersetze(texte,von,nach){
   var out=[];for(var i=0;i<texte.length;i++){var x=texte[i];out.push(x&&x.trim()?await tr.translate(x):x)}
   try{tr.destroy&&tr.destroy()}catch(e){}return out}
 function uebKeinTool(){
-  openDialog('<h2>Übersetzer nicht verfügbar</h2><p>Auf diesem Gerät gibt es noch keinen eingebauten Übersetzer.</p><ul style="margin:0 0 10px 18px;padding:0;line-height:1.5"><li><b>Android:</b> App ab Version 2.9.8 installieren (APK). Übersetzt auf dem Gerät mit Google ML Kit.</li><li><b>PC:</b> Windows-App oder Chrome/Edge am Computer (aktuelle Version).</li><li>Sonst: Text in einer Übersetzer-App übersetzen und hier einfügen.</li></ul><div class="foot"><button class="btn primary" data-act="dlg-close">OK</button></div>',{center:true})}
+  openDialog('<h2>Übersetzer nicht verfügbar</h2><p>Auf diesem Gerät gibt es noch keinen eingebauten Übersetzer.</p><ul style="margin:0 0 10px 18px;padding:0;line-height:1.5"><li><b>Android:</b> App ab Version 2.9.8 installieren (APK). Übersetzt auf dem Gerät mit Google ML Kit.</li><li><b>PC:</b> Windows-App (aktuelle Version).</li><li>Sonst: Text in einer Übersetzer-App übersetzen und hier einfügen.</li></ul><div class="foot"><button class="btn primary" data-act="dlg-close">OK</button></div>',{center:true})}
 var UEB_ERST='davidsapp.ueb.hinweis';
 async function uebMitHinweis(fn){
   if(!uebArt()){uebKeinTool();return}

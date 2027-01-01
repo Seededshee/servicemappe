@@ -65,7 +65,7 @@ var UM_FELDER={
     ['_hausnr','Hausnummer',/^(hausnummer|hausnr|housenumber|hnr)$/],
     ['plz','PLZ',/^(plz|postleitzahl|zip|zipcode|postalcode|postcode|npa|cap|businesspostalcode|homepostalcode|postleitzahlgeschaeftlich|postleitzahlprivat|defaultaddresszip|address1postalcode|codepostal)$/],
     ['ort','Ort',/^(ort|stadt|city|town|lieu|localite|localita|businesscity|homecity|ortgeschaeftlich|ortprivat|defaultaddresscity|address1city|gemeinde|wohnort|citta)$/],
-    ['_plzort','PLZ und Ort zusammen',/^(plzort|plzundort|ortplz)$/],
+    ['_plzort','PLZ und Ort zusammen',/^(plzort|plzundort|ortplz)$/],['_land','Land',/^(land|country|pays|paese|pais|countryregion|landregion|businesscountry|homecountry|businesscountryregion|countrycode|laendercode|landeskennzeichen|defaultaddresscountrycode|address1country)$/],
     ['mobil','Handy',/^(mobil|mobile|handy|natel|mobiltelefon|mobilephone|cell|cellphone|mobilnummer|telmobil|telefonmobil|mobilenumber|cellulare|portable|telephoneportable)$/],
     ['festnetz','Festnetz',/^(tel|telefon|phone|telephone|telefonnummer|phonenumber|festnetz|businessphone|homephone|telefongeschaeftlich|telefonprivat|primaryphone|defaultaddressphone|phone1value|telefono|telefon1)$/],
     ['email','E-Mail',/^(email|mail|emailadresse|emailaddress|email1value|courriel|emailadresse1|eposta)$/],
@@ -249,7 +249,7 @@ function umKundeAusZeile(r,map){var o={},n1=umWert(r,map,'_name1'),n2=umWert(r,m
   if(nm&&!o.vorname&&!o.nachname){if(umFirmaWort(nm)&&!o.firma)o.firma=nm;else{var p=nm.split(/\s+/);o.nachname=p.pop()||'';o.vorname=p.join(' ')}}
   var hn=umWert(r,map,'_hausnr');if(hn&&o.strasse&&o.strasse.indexOf(hn)<0)o.strasse+=' '+hn;
   var po=umWert(r,map,'_plzort');if(po&&!o.plz&&!o.ort){var m=/^([A-Z]{0,2}-?\d{4,5})\s+(.+)$/.exec(po);if(m){o.plz=m[1];o.ort=m[2]}else o.ort=po}
-  var no=umWerte(r,map,'_notiz');if(no.length)o.notiz=no.join(' · ');
+  var no=umWerte(r,map,'_notiz');if(no.length)o.notiz=no.join(' · ');var ld=landCodeVon(umWert(r,map,'_land'));if(ld&&ld!==LAND())o.land=ld;
   return umKundeNorm(o)}
 function umKundenListe(d){var L=d.fix?d.roh.map(function(o){return umKundeNorm(clone(o))}):d.R.map(function(r){return umKundeAusZeile(r,d.map)});
   var seen={},out=[];L.forEach(function(o){var it={o:o,st:'neu'};
@@ -455,7 +455,7 @@ async function umExport(v){if(!isAdmin()){toast('Nur für den Admin');return}var
   else if(v==='vcf'){var ks2=recs('kunde');n=ks2.length;var V=function(s){return String(s||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;')};
     var out=ks2.map(function(k){var L=['BEGIN:VCARD','VERSION:3.0','N:'+V(k.nachname)+';'+V(k.vorname)+';;;','FN:'+V(kName(k)||k.firma||'Kunde')];
       if(k.firma)L.push('ORG:'+V(k.firma));if(k.mobil)L.push('TEL;TYPE=CELL:'+V(k.mobil));if(k.festnetz)L.push('TEL;TYPE=VOICE:'+V(k.festnetz));mailsVon(k).forEach(function(m){L.push('EMAIL;TYPE=INTERNET:'+V(m.a))});
-      if(k.strasse||k.ort||k.plz)L.push('ADR;TYPE=WORK:;;'+V(k.strasse)+';'+V(k.ort)+';;'+V(k.plz)+';');if(k.kundenNr)L.push('NOTE:'+V((de?'Kunden-Nr. ':'Customer no. ')+k.kundenNr));
+      if(k.strasse||k.ort||k.plz)L.push('ADR;TYPE=WORK:;;'+V(k.strasse)+';'+V(k.ort)+';;'+V(k.plz)+';'+V(k.land?landWort(k.land):''));if(k.kundenNr)L.push('NOTE:'+V((de?'Kunden-Nr. ':'Customer no. ')+k.kundenNr));
       L.push('END:VCARD');return L.map(umFold).join('\r\n')}).join('\r\n')+'\r\n';
     ok=await saveFile((de?'Kunden_':'Customers_')+umDatum()+'.vcf',new TextEncoder().encode(out),'text/vcard')}
   else if(v==='shopify'||v==='woo'||v==='kasse'){var K=katalog().filter(function(it){return it&&it.name});n=K.length;var rr;
@@ -523,7 +523,7 @@ function umExportHTML(){var nk=recs('kunde').length,na=katalog().length;
     b('shopify','Artikel für Shopify (CSV)',na+' Artikel · kommen als Entwurf in den Shop')+b('woo','Artikel für WooCommerce (CSV)','kommen als Entwurf in den Shop')+
     b('kasse','Artikel für die Kasse (CSV)','Bezeichnung, Art.-Nr., Preis, Kategorie, MWST')+b('ics','Termine als Kalenderdatei (.ics)',hatSg()?'Servicegänge und Kalendereinträge, ab vor 30 Tagen':'Kalendereinträge, ab vor 30 Tagen')+
     '</div><p class="hint" style="margin:8px 0 0">E-Rechnungen (UBL) gibt es unter Rechnungen & Zahlungen › Schnittstellen.</p></div>'}
-function umAutarkHTML(){return '<div class="card"><h2>Unabhängig arbeiten</h2><p class="hint" style="margin:0">Die App läuft auf Android, Windows, Mac und im Browser. Die Daten bleiben verschlüsselt auf euren Geräten; abgeglichen wird direkt von Gerät zu Gerät oder über den eigenen Webspace (sync.php). Kein Abo, keine fremde Cloud, keine Werbung.</p></div>'}
+function umAutarkHTML(){return '<div class="card"><h2>Unabhängig arbeiten</h2><p class="hint" style="margin:0">Die App läuft auf Android, Windows und Mac. Die Daten bleiben verschlüsselt auf euren Geräten; abgeglichen wird direkt von Gerät zu Gerät oder über den eigenen Webspace (sync.php). Kein Abo, keine fremde Cloud, keine Werbung.</p></div>'}
 function umSeiteHTML(){var h='<div class="admsub"><button type="button" class="btn admback" data-act="adm-back">'+I.back+(S.admDir?ADM_DIRS[S.admDir].t:'Admin')+'</button><div class="admcrumb"><h2>Umsteigen</h2></div></div><div class="umwrap">'+umFirmaBannerHTML();
   h+='<div class="card umhero"><h2>Von anderen Programmen umsteigen</h2><p class="hint" style="margin:0">Kunden, Artikel, Termine, offene Rechnungen und die Eröffnungsbilanz aus Excel, Outlook, bexio, Abacus, Sage, Winbiz, Shopify, WooCommerce oder der Kasse übernehmen. Als Datei, ohne Cloud und ohne Abo. Danach läuft alles hier: Aufträge, Termine, Rechnungen und Zahlungen.</p>'+
     umFlussSVG()+umDropHTML()+umMeldungHTML()+'<p class="hint" style="margin:8px 0 0">Zuerst kommt eine Vorschau. Übernommen wird erst, wenn du bestätigst; danach lässt sich alles rückgängig machen.</p></div>';
