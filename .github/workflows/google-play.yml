@@ -1,14 +1,18 @@
 # Datei für den Google Play Store (Android App Bundle, .aab). Läuft nur von Hand und veröffentlicht nichts: Die Datei liegt danach als Entwurf unter «Releases», den nur der Besitzer sieht.
 # Hochladen: play.google.com/console, siehe app-quellcode/google-play/LIESMICH.md
 # Mit «apk» entsteht statt dessen die übliche APK zum Ausprobieren auf dem eigenen Handy, gleich signiert wie immer und ebenfalls nur als Entwurf.
+# Mit «nachweis» entsteht eine kleine APK ohne die App, nur mit der Kennung aus der Play Console: Damit zeigt der Herausgeber, dass ihm Paketname und Schlüssel gehören.
 name: Datei für Google Play bauen
 
 on:
   workflow_dispatch:
     inputs:
       art:
-        description: 'play (Datei für den Play Store) oder apk (die übliche APK zum Ausprobieren)'
+        description: 'play (Datei für den Play Store), apk (die übliche APK zum Ausprobieren) oder nachweis (kleine APK mit der Kennung von Google)'
         default: 'play'
+      kennung:
+        description: 'nur für nachweis: die Kennung, die die Play Console beim Paketnamen anzeigt'
+        default: ''
 
 permissions:
   contents: write   # nur für den Entwurf unter «Releases»
@@ -31,9 +35,17 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: App-Datei bauen, für den Play Store mit der Angabe «aus dem Play Store»
+        env:
+          KENNUNG: ${{ inputs.kennung }}
         run: |
           python3 bausteine/bauen.py
           [ "${{ inputs.art }}" != apk ] || exit 0
+          if [ "${{ inputs.art }}" = nachweis ]; then
+            [ -n "$KENNUNG" ] || { echo "::error::Die Kennung aus der Play Console fehlt."; exit 1; }
+            # Build 1: Auf einem Handy mit der echten App lässt sich diese Datei nicht versehentlich darüber installieren
+            V=$(grep -o '<meta name="servicemappe-version" content="[^"]*">' www/index.html | head -1)
+            printf '%s\n' '<!doctype html><meta charset="utf-8">' "$V" '<meta name="servicemappe-build" content="1">' '<title>Nachweis</title>' '<p>Nachweis für Google. Das ist nicht die App.</p>' > www/index.html; cat www/index.html; exit 0
+          fi
           python3 - <<'PY'
           p='www/index.html'; s=open(p,encoding='utf-8').read(); a='<meta name="servicemappe-version"'; assert s.count(a)==1
           open(p,'w',encoding='utf-8').write(s.replace(a,'<meta name="davidsapp-quelle" content="play">\n'+a,1))
@@ -41,19 +53,23 @@ jobs:
           grep -c 'davidsapp-quelle' www/index.html
       - run: npm install --no-audit --no-fund
       - name: App-Datei prüfen (Unterschrift des Herausgebers)
+        if: inputs.art != 'nachweis'
         env:
           KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: bash scripts/app-unterschrift.sh
       - name: Android-Projekt erzeugen und anpassen
+        env:
+          KENNUNG: ${{ inputs.kennung }}
         run: |
           npx cap telemetry off || true
           npx cap add android
           # Google erlaubt im Symbol keine Werbewörter wie «New» oder «Free»: Das Symbol für den Play Store trägt nur «Your Business now»
           [ "${{ inputs.art }}" = apk ] || cp -r google-play/android-res/* android-res/
           bash scripts/android-anpassen.sh
-      - name: Übliche APK bauen und signieren
-        if: inputs.art == 'apk'
+          [ "${{ inputs.art }}" != nachweis ] || printf '%s' "$KENNUNG" > android/app/src/main/assets/adi-registration.properties
+      - name: APK bauen und signieren (übliche App oder Nachweis)
+        if: inputs.art == 'apk' || inputs.art == 'nachweis'
         env:
           KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -61,7 +77,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           [ -n "$KS" ] && [ -n "$KS_PASS" ] || { echo "::error::Kein Signierschlüssel hinterlegt."; exit 1; }
-          V=$(grep -o 'name="servicemappe-version" content="[^"]*"' www/index.html | head -1 | sed 's/.*content="//;s/"$//'); Z="Davids-APP-$V.apk"
+          V=$(grep -o 'name="servicemappe-version" content="[^"]*"' www/index.html | head -1 | sed 's/.*content="//;s/"$//'); Z="Davids-APP-$V.apk"; TAG=apk-entwurf; T="APK zum Ausprobieren: Davids-APP-$V"; N="Nicht veröffentlicht. Gleich signiert wie die APK unter «aktuell»."; V1=""
+          if [ "${{ inputs.art }}" = nachweis ]; then Z="Nachweis-fuer-Google.apk"; TAG=google-nachweis; T="Nachweis für Google"; N="Nur zum Hochladen in der Play Console (Android-Entwicklerbestätigung), nicht zum Installieren."; V1="--v1-signing-enabled true"; fi
           (cd android && chmod +x gradlew && ./gradlew --no-daemon assembleRelease)
           P12="$RUNNER_TEMP/release.p12"
           printf '%s\n' "$KS" | tr -d ' \t\r' | awk '{ if ($0 ~ /^[A-Za-z0-9+\/=]+$/) cur = cur $0; else { if (length(cur) > length(best)) best = cur; cur = "" } } END { if (length(cur) > length(best)) best = cur; printf "%s", best }' | base64 -d > "$P12"
@@ -69,12 +86,13 @@ jobs:
           keytool -list -keystore "$P12" -storetype PKCS12 -storepass "$KS_PASS" -alias "$ALIAS" >/dev/null 2>&1 || ALIAS=$(keytool -list -keystore "$P12" -storetype PKCS12 -storepass "$KS_PASS" 2>/dev/null | grep -i 'PrivateKeyEntry' | head -1 | cut -d, -f1)
           BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
           "$BT/zipalign" -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/ausgerichtet.apk"
-          "$BT/apksigner" sign --ks "$P12" --ks-type PKCS12 --ks-pass env:KS_PASS --key-pass env:KS_PASS --ks-key-alias "$ALIAS" --out "$Z" "$RUNNER_TEMP/ausgerichtet.apk"
+          "$BT/apksigner" sign --ks "$P12" --ks-type PKCS12 --ks-pass env:KS_PASS --key-pass env:KS_PASS --ks-key-alias "$ALIAS" $V1 --out "$Z" "$RUNNER_TEMP/ausgerichtet.apk"
           rm -f "$P12"; "$BT/apksigner" verify --print-certs "$Z" | grep -i "SHA-256" | head -1; ls -la "$Z"
-          gh release delete apk-entwurf --yes 2>/dev/null || true
-          gh release create apk-entwurf --draft --target "$GITHUB_SHA" --title "APK zum Ausprobieren: ${Z%.apk}" --notes "Nicht veröffentlicht. Gleich signiert wie die APK unter «aktuell»." "$Z"
+          [ "${{ inputs.art }}" != nachweis ] || echo "Kennung in der Datei: $(unzip -p "$Z" assets/adi-registration.properties | wc -c) Zeichen"
+          gh release delete "$TAG" --yes 2>/dev/null || true
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "$T" --notes "$N" "$Z"
       - name: Bundle bauen und signieren
-        if: inputs.art != 'apk'
+        if: inputs.art == 'play'
         env:
           KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -91,7 +109,7 @@ jobs:
           rm -f "$P12"; jarsigner -verify "$Z" | grep -i "verified"
           ls -la "$Z"
       - name: Datei prüfen (Zielversion, Rechte, Aufbau)
-        if: inputs.art != 'apk'
+        if: inputs.art == 'play'
         run: |
           curl -sSfL -o "$RUNNER_TEMP/bundletool.jar" https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
           Z=$(ls Davids-APP-*.aab); java -jar "$RUNNER_TEMP/bundletool.jar" validate --bundle="$Z" > /dev/null && echo "Aufbau in Ordnung"
@@ -100,7 +118,7 @@ jobs:
           T=$(grep -o 'targetSdkVersion="[0-9]*"' "$RUNNER_TEMP/manifest.xml" | grep -o '[0-9]*'); [ "$T" -ge 36 ] || { echo "::error::Google Play verlangt seit dem 31. August 2026 mindestens Android 16 (36), hier steht $T."; exit 1; }
           java -jar "$RUNNER_TEMP/bundletool.jar" get-size total --apks <(java -jar "$RUNNER_TEMP/bundletool.jar" build-apks --bundle="$Z" --output=/dev/stdout --mode=universal 2>/dev/null) 2>/dev/null || true
       - name: Als Entwurf ablegen (nur für den Besitzer sichtbar)
-        if: inputs.art != 'apk'
+        if: inputs.art == 'play'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
