@@ -567,7 +567,7 @@ function abgStatusHTML(){var h='<div class="abgstat">';
 function abgStatusNeu(){try{document.querySelectorAll('.abgstat').forEach(function(st){var d=document.createElement('div');d.innerHTML=abgStatusHTML();st.replaceWith(d.firstChild)})}catch(e){}}
 function abgKnoepfeHTML(){var s=abgAuto();
   return (s?'<button class="btn primary" data-act="srv-jetzt"'+(SRV.busy?' disabled':'')+'>'+I.sync+'Jetzt abgleichen</button>':'')+
-    '<button class="btn'+(s?'':' primary')+'" data-act="sync">'+I.share+'Manuell abgleichen</button><button class="btn" data-act="abg-protokoll">'+I.doc+'Protokoll</button>'}
+    '<button class="btn'+(s?'':' primary')+'" data-act="sync">'+I.share+'Von Hand abgleichen: per Datei</button><button class="btn" data-act="abg-protokoll">'+I.doc+'Protokoll</button>'}
 function abgGeraeteHTML(){var P=abgPeers();if(!P.length)return '<p class="emptyline">Noch kein Abgleich mit einem anderen Gerät.</p>';
   return '<div class="abggeraete">'+P.map(function(e){var v=abgSent(e.id);
     return '<div class="agrow"><span><b>'+esc(e.name||'Gerät')+'</b><small>'+(e.rx?'empfangen '+esc(fmtStamp(e.rx)):'nie empfangen')+' · '+(v?'bestätigt '+esc(fmtStamp(v)):'noch keine Bestätigung')+'</small></span>'+
