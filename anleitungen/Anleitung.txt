@@ -673,6 +673,16 @@ Der Servicegang (digitales Formular)
   einrichten. Dort hinterlegt der Admin sie als PDF oder Text und
   ändert den Satz; leer heisst: kein Satz. Sie hängen an jedem
   Rapport. Schon unterschriebene Rapporte behalten ihre Fassung.
+  Annahmeschein für die Werkstatt (ab 2.46): im Auftrag antippen, er
+    geht per E-Mail an den Kunden, auf Wunsch auf Papier.
+  Rücknahme im Laden (ab 2.46): «Neu erfassen» › «Rücknahme». Nur mit
+    gültigem Garantiebeleg und unter Vorbehalt. Es entsteht ein
+    Auftrag. Dort später entscheiden: «Ja, zurückzahlen» (die E-Mail
+    fragt nach Konto und Adresse, der Betrag steht danach bei «Noch zu
+    bezahlen») oder «Nein, geht zurück» (gratis). «An Lager buchen»
+    steht auch dort. Transportschaden: Der Kunde meldet ihn selbst der
+    Post, in der Schweiz bis acht Tage nach der Zustellung; die Frist
+    ändert der Admin beim Erfassen.
   Dauert länger oder Kunde nicht vor Ort (ab 2.46): Bei der
   Unterschrift «Der Kunde anerkennt weiterführende Arbeiten»
   antippen und den Grund wählen.
@@ -952,6 +962,10 @@ Zeiterfassung
   Mitarbeiter sieht es am Tag davor. Extrastunden zählen erst, wenn
   der Admin sie genehmigt. Im Auftrag wählst du je Servicegang die
   Art; der Zuschlag steht als eigene Zeile auf der Rechnung.
+  Teamleitung (ab 2.46, zuerst aus): Admin › Firma › Das braucht die
+    Firma, dann bei der Person «Teamleitung» ankreuzen. Sie teilt
+    Pikett ein und genehmigt Zeiten und Extrastunden der anderen, nie
+    die eigenen. Löhne, Konten, Preise und Codes bleiben beim Admin.
   Lohn (ab 2.46, nur Admin): Admin › Mitarbeiter › Lohn. Je Monat und
   Person ein Lohnblatt: Lohn, Zuschläge, Pikett und Spesen kommen
   aus der App. Die Abzüge rechnet sie für die Schweiz, Tansania,
@@ -1044,6 +1058,11 @@ Weitere Funktionen
     einlesen; weicht er von der App ab, steht der Unterschied da.
     «Geld verschieben» ist für Überträge zwischen eigenen Konten und
     der Kasse; sie zählen nie als Einnahme oder Ausgabe.
+  • Noch zu bezahlen (ab 2.46, Seite Geld): Rechnungen von
+    Lieferanten, Löhne, Spesen und MWST in einem eigenen Kasten; sie
+    zählen nicht zu den Ständen. «Mit der Bank abgleichen» öffnet die
+    Liste: abhaken, was im E-Banking bezahlt ist, Datum prüfen, «Als
+    bezahlt buchen». Die App bucht vom richtigen Konto.
   • Krypto (ab 2.46, nur mit eigenem Server): bei «Wie wurde
     bezahlt?» und beim Verkauf im Laden. Die App holt den Kurs,
     rechnet die Menge aus und hält Kurs, Quelle, Datum und Uhrzeit
@@ -1082,6 +1101,9 @@ Weitere Funktionen
     Ersatzteile, darin die Kategorien. Die Kategorien legt der Admin
     fest. Die Suche versteht «bis 500», «ab 100», «ohne Preis»,
     Nummern und Tippfehler.
+  • Kalendereintrag für jemanden (ab 2.46): unter «Für wen?» das
+    Kürzel antippen. Auf «Heute» steht er dann nur bei dieser Person
+    und beim Admin, ohne Kürzel bei allen. «Erledigt» mit einem Tipp.
   • Im Büro erledigen (ab 2.46): Knopf mit Zahl oben neben der E-Mail,
     nur für Admin und Büro.
   • Produkteliste (ab 2.41.1): Katalog › Liste › «Frühere Stände»

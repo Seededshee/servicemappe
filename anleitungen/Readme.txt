@@ -36,6 +36,12 @@ SUAHELI
   bestaetigt.
 - Bis zu 10 Bankkonten und die Seite "Geld" mit allen Staenden.
   Rechte fuer Kasse und Konten je Mitarbeiter.
+- "Noch zu bezahlen" und "Mit der Bank abgleichen": abhaken, was
+  im E-Banking bezahlt ist, die App bucht es.
+- Ruecknahme im Laden mit Garantiebeleg, unter Vorbehalt.
+  Annahmeschein fuer die Werkstatt per E-Mail.
+- Auf Wunsch eine Stufe "Teamleitung". Kalendereintraege nur fuer
+  eine Person.
 - Krypto als Zahlungsart und Tageskurse fuer alle Waehrungen.
   Krypto braucht den eigenen Server.
 - Arbeitszeit auf "Heute", Extrastunden, Nacht, Sonntag und Pikett
@@ -52,8 +58,8 @@ SUAHELI
 - Gestrichen: Erinnerungen an Termine, SMS, "Firmware nachher".
 - Neue Sprache Suaheli, dazu Tansania, Sansibar, Kenia, Uganda,
   Ruanda, Burundi und DR Kongo mit Steuerquittung.
-- Geprueft: 128 Bereiche. Die neuen Pruefungen laufen gegen
-  83 absichtlich falsche Staende, alle erkannt.
+- Geprueft: 131 Bereiche. Die neuen Pruefungen laufen gegen
+  91 absichtlich falsche Staende, alle erkannt.
 - Einfach darueber installieren, die Daten bleiben. Mit eigenem
   Server: fuer Krypto und die Kurse von Zoll und Zentralbank
   einmal die neue sync.php auf den Webspace laden.

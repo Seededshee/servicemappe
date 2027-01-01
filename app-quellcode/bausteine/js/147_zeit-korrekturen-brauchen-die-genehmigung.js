@@ -45,14 +45,14 @@ function zkAdminSpur(r,iso,day){var alt=r&&r.days&&r.days[iso];if(!alt)return;
 function zkLeeren(r,iso){if(!r||!r.days)return 'Tag geleert';
   if(!isAdmin()){if(uhrSperre())return 'UHR';return zkAntragText(zkAntrag(r,iso,null))}
   var leer={pausen:[]};zkAdminSpur(r,iso,leer);if(leer.ke)r.days[iso]=leer;else delete r.days[iso];touch(r,{now:true});return 'Tag geleert'}
-function zkEntscheid(uid,iso,ok){if(!isAdmin())return false;var r=zeRec(uid,String(iso).slice(0,7)),d=r&&r.days&&r.days[iso];if(!d||!d.kor||!d.kor.v)return false;
+function zkEntscheid(uid,iso,ok){if(!darfTeam(uid))return false;var r=zeRec(uid,String(iso).slice(0,7)),d=r&&r.days&&r.days[iso];if(!d||!d.kor||!d.kor.v)return false;
   var v=d.kor.v,vor={},a=zkNorm(d);Object.keys(v).forEach(function(f){vor[f]=a[f]});
   if(ok)zkAnwenden(d,v);
   d.ke={ok:ok?1:0,at:Date.now(),von:userName(),v:v,vor:vor};delete d.kor;touch(r,{now:true});return true}
 function zkGesehen(uid,iso){var r=zeRec(uid,String(iso).slice(0,7)),d=r&&r.days&&r.days[iso];if(!d||!d.ke)return;
   d.ke={ok:d.ke.ok,at:d.ke.at,von:d.ke.von,ges:1};zkAufraeumen(r,iso);touch(r,{now:true})}
 function zkAlle(fn){recs('zeiterf').forEach(function(r){var D=r.days||{};Object.keys(D).forEach(function(iso){if(D[iso])fn(r,iso,D[iso])})})}
-function zkOffen(){var L=[];zkAlle(function(r,iso,d){if(d.kor&&d.kor.v)L.push({uid:r.userId,name:(rec(r.userId)&&rec(r.userId).name)||r.userName||'',iso:iso,day:d,at:d.kor.at||0})});
+function zkOffen(){var L=[];zkAlle(function(r,iso,d){if(d.kor&&d.kor.v&&(isAdmin()||!isLeit()||darfTeam(r.userId)))L.push({uid:r.userId,name:(rec(r.userId)&&rec(r.userId).name)||r.userName||'',iso:iso,day:d,at:d.kor.at||0})});
   return L.sort(function(a,b){return a.at-b.at||(a.iso<b.iso?-1:1)})}
 function zkAntworten(uid){var L=[];zkAlle(function(r,iso,d){if(r.userId===uid&&d.ke&&!d.ke.ges)L.push({iso:iso,day:d})});return L.sort(function(a,b){return a.iso<b.iso?-1:1})}
 function zkWartend(uid){var L=[];zkAlle(function(r,iso,d){if(r.userId===uid&&d.kor&&d.kor.v)L.push({iso:iso,day:d})});return L.sort(function(a,b){return a.iso<b.iso?-1:1})}
@@ -73,7 +73,7 @@ function zkZeileHTML(x,kn){var d=x.day,v=d.kor.v,a=zkNorm(d),b=zkMit(d,v),dm=zeA
     (kn?'<div class="actions"><button class="btn sm primary" data-act="zk-ok" data-u="'+esc(x.uid)+'" data-d="'+x.iso+'">Genehmigen</button><button class="btn sm" data-act="zk-nein" data-u="'+esc(x.uid)+'" data-d="'+x.iso+'">Ablehnen</button></div>':'')+'</div>'}
 var ZK_M={t:0,adm:0,ich:0};
 /* Admin: alle offenen Anträge, die Erklärung direkt darunter */
-function zkAdminHTML(){if(!Auth.user||!isAdmin())return '';var L=zkOffen();ZK_M.adm=L.length;if(!L.length)return '';
+function zkAdminHTML(){if(!Auth.user||!darfTeam())return '';var L=zkOffen();ZK_M.adm=L.length;if(!L.length)return '';
   return '<div class="card zkcard" id="zkAdmin"><h2>Zeit-Korrekturen zu genehmigen <span class="cnt">'+L.length+'</span></h2>'+L.map(function(x){return zkZeileHTML(x,true)}).join('')+
     (L.length>=3?'<div class="actions" style="margin:10px 0 0"><button class="btn sm" data-act="zk-alle">Alle genehmigen</button></div>':'')+
     '<p class="hint" data-kurz="0" style="margin:10px 0 0">Genehmigt gilt die neue Zeit. Abgelehnt bleibt die alte. Die Person sieht die Antwort nach dem nächsten Abgleich.</p></div>'}

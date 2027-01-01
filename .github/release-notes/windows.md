@@ -8,9 +8,16 @@
 **Geld**
 - **Kasse:** Was bar bezahlt wird, steht von selbst da. Am Abend zählen, die App sagt, ob es stimmt. Jeder Tag wird abgelegt und ändert sich nicht mehr; eine Änderung wird erst wirksam, wenn der Admin sie bestätigt.
 - **Bis zu 10 Bankkonten** mit Zweck (Kundenzahlungen, Lieferanten, Löhne, Steuern) und die Seite «Geld» mit allen Ständen. Die App nimmt das richtige Konto von selbst. Wer nur eines hat, sieht nichts davon.
+- **Noch zu bezahlen:** Rechnungen von Lieferanten, Löhne, Spesen und MWST stehen auf «Geld» in einem eigenen Kasten, getrennt von den Ständen. «Mit der Bank abgleichen»: abhaken, was im E-Banking bezahlt ist, die App bucht es.
 - **Krypto als Zahlungsart und Tageskurse für alle Währungen,** mit gespeichertem Kurs und einer Liste für die Steuererklärung. Krypto braucht den eigenen Server. Lässt sich ein Kurs nicht holen, steht das mit dem Grund da; einen alten nimmt die App nie still.
 - **Rechte je Mitarbeiter:** «Kasse» und jedes Bankkonto einzeln.
 - **Kontenplan** mit einer Zeile je Konto. **Teilzahlung** mit frei wählbarem Prozentsatz.
+
+**Laden, Werkstatt und Team**
+- **Rücknahme:** nur mit gültigem Garantiebeleg und immer unter Vorbehalt. Es entsteht ein Auftrag, der Entscheid kommt später: zurückzahlen oder gratis zurückschicken, mit fertiger E-Mail. Einen Transportschaden meldet der Kunde selbst der Post, die Frist steht dabei.
+- **Annahmeschein:** geht per E-Mail an den Kunden, auf Wunsch auf Papier.
+- **Teamleitung,** nur wenn du sie einschaltest: teilt Pikett ein und genehmigt Zeiten und Extrastunden der anderen.
+- **Kalendereintrag für jemanden:** Mit Kürzel steht er nur bei dieser Person und beim Admin auf «Heute». «Erledigt» mit einem Tipp.
 
 **Arbeitszeit und Lohn**
 - **Arbeitszeit auf «Heute»:** morgens gross und gelb, bei der Arbeit ein schmaler grüner Balken, danach die ganze Übersicht.
@@ -35,8 +42,8 @@
 
 **Neue Sprache: Suaheli,** für die ganze App, Dokumente, Anleitung und Messenger. Dazu Tansania, Sansibar, Kenia, Uganda, Ruanda, Burundi und DR Kongo mit Steuersätzen, Lohnabzügen und Steuerquittung auf der Rechnung. Übersetzt ohne Muttersprachler; Hinweise sind willkommen.
 
-- **Andere Sprachen:** 725 neue Texte in allen 32 Übersetzungen, die Anleitungen in allen 33 Sprachen nachgeführt.
-- **Geprüft:** 128 Bereiche, davon 23 neu. In der Gegenprobe laufen die neuen Prüfungen gegen 83 absichtlich falsche Stände der App; alle werden erkannt (mit den früheren sind es 362). Dazu Teams, in denen einzelne Geräte noch 2.45 haben.
+- **Andere Sprachen:** 760 neue Texte in allen 32 Übersetzungen, die Anleitungen in allen 33 Sprachen nachgeführt.
+- **Geprüft:** 131 Bereiche, davon 26 neu. In der Gegenprobe laufen die neuen Prüfungen gegen 91 absichtlich falsche Stände der App; alle werden erkannt (mit den früheren sind es 370). Dazu Teams, in denen einzelne Geräte noch 2.45 haben.
 - Einfach darüber installieren, die Daten bleiben. **Wer einen eigenen Server hat: für Krypto und die Kurse von Zoll und Zentralbank einmal die neue sync.php auf den Webspace laden** (Admin › Abgleich & Geräte › «sync.php»). Alles andere läuft auch mit der bisherigen.
 
 ## Neu in 2.45.0: Servicegang und Rechnung neu, Folgerechnung, Postleitzahlen
