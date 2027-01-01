@@ -13,7 +13,7 @@ const halten=()=>{localStorage.rec=JSON.stringify(REC);localStorage.pw=PW};
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 async function hm(w,t){const k=await crypto.subtle.importKey('raw',te.encode(w),'PBKDF2',false,['deriveKey']);const h=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:te.encode(TEAM+'/'+uid),iterations:1000},k,{name:'HMAC',hash:'SHA-256',length:256},false,['sign']);return hex(await crypto.subtle.sign('HMAC',h,te.encode(t)))}
 function setz(id,o){const a=REC[id],x=y=>JSON.stringify(Object.assign({},y,{t:0}));o.t=Date.now();if(a&&x(a)===x(o))return;REC[id]=o;halten()}
-const team=()=>Object.values(REC).filter(r=>r.k==='k'&&r.uid!==uid).map(r=>Object.assign({},r.card,{n:r.name},P.get('alt')==='1'?{}:Object.assign({u:r.uid},Object.values(REC).some(x=>x.k==='g'&&x.uid===r.uid)?{v:1}:{}),r.alt?{alt:r.alt}:{}));
+const team=()=>Object.values(REC).filter(r=>r.k==='k'&&r.uid!==uid).map(r=>Object.assign({},r.card,{n:r.name},P.get('chef')===r.uid?{chef:1}:{},P.get('alt')==='1'?{}:Object.assign({u:r.uid},Object.values(REC).some(x=>x.k==='g'&&x.uid===r.uid)?{v:1}:{}),r.alt?{alt:r.alt}:{}));
 const geraete=()=>Object.values(REC).filter(r=>r.k==='g'&&r.uid===uid&&r.st!=='weg').map(r=>r.g);
 const meine=()=>(REC['k_'+uid]||{}).card||null;
 const roh=crypto.subtle.importKey('raw',te.encode('geraeteschluessel-32-zeichen-lang'.slice(0,32)),'HKDF',false,['deriveKey']).then(k=>crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(0),info:te.encode('x/'+uid)},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']));

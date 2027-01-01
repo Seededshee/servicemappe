@@ -198,7 +198,12 @@ var renderHomeBodyV247m=renderHomeBody;renderHomeBody=function(){var r=renderHom
 var PLAY=false;try{PLAY=!!document.querySelector('meta[name="davidsapp-quelle"][content="play"]')}catch(e){}
 if(PLAY){storeAn();
   var bootCardHTMLV247=bootCardHTML;bootCardHTML=function(){return bootCardHTMLV247.apply(this,arguments).replace('Microsoft Store','Google Play Store')};
-  var uiTextV247=uiText;uiText=function(t,l){if(t&&t.indexOf('Google Play Store')>=0){var r=uiTextV247(t.replace('Google Play Store','Microsoft Store'),l);return r==null?r:r.replace('Microsoft Store','Google Play Store')}return uiTextV247.apply(this,arguments)}}
+  var uiTextV247=uiText;uiText=function(t,l){if(t&&t.indexOf('Google Play Store')>=0){var r=uiTextV247(t.replace('Google Play Store','Microsoft Store'),l);return r==null?r:r.replace('Microsoft Store','Google Play Store')}return uiTextV247.apply(this,arguments)};
+  /* Google verlangt es nicht ausdrücklich, aber so führt in dieser Version nichts am Play Store vorbei: keine Seite mit der APK, keine Anleitung zum Installieren von Hand (David, 1.1.2027, 23:45) */
+  var PLAY_T='Neue Versionen kommen von selbst aus dem Google Play Store.';
+  var gwDialogV247=gwDialog;gwDialog=function(){var r=gwDialogV247.apply(this,arguments);document.querySelectorAll('#scrim a[href$="/releases"]').forEach(function(a){a.remove()});return r};
+  NFB_TEILE.forEach(function(x){x[1]=x[1].map(function(t){return /offiziellen Seite github/.test(t)?PLAY_T:t})});
+  var merkblattSpezialV247=merkblattSpezial;merkblattSpezial=function(o,abs,p,bullets){return merkblattSpezialV247.call(this,o,abs,p,function(L){var M=[],n=0;L.forEach(function(t){if(/^(Installieren: APK|Neue App-Version:|Die APK ist mit)/.test(t)){if(!n++)M.push(PLAY_T)}else M.push(t)});return bullets(M)})}}
 /* ===== 2.46: Auf der Anmeldeseite geht nichts Getipptes verloren, auch nicht im dümmsten Moment =====
    Nach dem Start zeichnet die App die Anmeldeseite manchmal ein zweites Mal. Seit 2.45 bleibt dabei stehen, was vorher schon im Feld war. Was jemand tippte, während sie am Zeichnen war
    (langsames Gerät, viele Fotos), ging noch verloren, und «Anmelden» tat nichts. Jetzt kommt es zurück, sobald das neue Feld da ist. Mit dem Antippen, dem Anmelden oder einer anderen Seite ist es vergessen. */

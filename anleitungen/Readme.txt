@@ -55,11 +55,13 @@ SUAHELI
   Suche versteht "bis 500" und Tippfehler.
 - Ueberall Kacheln, nur eine offen. Loeschen fragt immer zuerst.
 - Land, Vorwahl, MWST und Bankkonten stehen bei den Firmenangaben.
+- Messenger: Personen blockieren, Nachrichten an den Admin melden,
+  kurze Regeln vor der ersten Nachricht.
 - Gestrichen: Erinnerungen an Termine, SMS, "Firmware nachher".
 - Neue Sprache Suaheli, dazu Tansania, Sansibar, Kenia, Uganda,
   Ruanda, Burundi und DR Kongo mit Steuerquittung.
-- Geprueft: 132 Bereiche. Die neuen Pruefungen laufen gegen
-  93 absichtlich falsche Staende, alle erkannt.
+- Geprueft: 134 Bereiche. Die neuen Pruefungen laufen gegen
+  98 absichtlich falsche Staende, alle erkannt.
 - Einfach darueber installieren, die Daten bleiben. Mit eigenem
   Server: fuer Krypto und die Kurse von Zoll und Zentralbank
   einmal die neue sync.php auf den Webspace laden.

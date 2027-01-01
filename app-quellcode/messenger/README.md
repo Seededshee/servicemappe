@@ -37,6 +37,10 @@ Bis 2.33 hiess er «Breo», davor «Funkbox». Eine eigene Fassung ohne David’
 
 **Prüfen** (braucht PHP und `pip install playwright pillow`; der Server startet von selbst): `python3 tests/e2e.py` (drei Handys), `tuecken.py` (Entwürfe, zwei Fenster, Unterbrüche, lange Chats), `geraete.py` (Handy und Computer derselben Person, Angriffe, Abbrüche), `schloss.py`, `backup.py`, `angriff.py`. Mit `BROWSER=webkit` in der Technik von iPhone und Mac. `NETZ=0.2 python3 tests/geraete.py zufall` spielt zufällige Handlungen auf vier Geräten durch, während jede fünfte Anfrage unterwegs verloren geht und die App mittendrin zugeht. Für Webseite, Shop und E-Mail: `eingang.py`, `konten.py` (dazu `pip install cryptography aiosmtpd`).
 
+## Regeln, Blockieren, Melden
+
+Vor der ersten Nachricht bestätigt jeder zwei kurze Regeln; sie stehen danach unter Einstellungen. Wer blockiert ist, kommt nicht mehr durch, auch nicht in Gruppen, und erfährt nichts davon; das gilt auf allen eigenen Geräten. Eine Meldung geht als gewöhnliche, verschlüsselte Nachricht an die Admins der Firma, ohne die App an die Person, die eingeladen hat. Prüfung: `tests/regeln.py`.
+
 ## Sicherheit
 
 - **Unterwegs:** ECDH P-256, HKDF-SHA-256, AES-GCM-256. Noch ohne «Forward Secrecy».

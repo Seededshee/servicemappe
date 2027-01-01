@@ -3,6 +3,19 @@ import atexit, hashlib, os, secrets, shutil, socket, subprocess, tempfile, time,
 H = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 TOKEN = 'test-zugangscode-nur-hier-' + secrets.token_hex(8)
 
+# Seit 2.46 bestätigt jeder zuerst die Regeln. In den Prüfungen geschieht das von selbst; nur regeln.py sieht sich die Seite selber an (REGELN['zeigen'] = True)
+REGELN = {'zeigen': False, 'ja': "(()=>{const a=Node.prototype.appendChild;Node.prototype.appendChild=function(n){const r=a.call(this,n);if(n&&n.id==='regeln'){const b=n.querySelector('[data-a=ja]');if(b)b.click()}return r}})()"}
+try:
+    from playwright.async_api import Browser, BrowserType
+    def _mit(f):
+        async def g(*a, **k):
+            c = await f(*a, **k)
+            if not REGELN['zeigen']: await c.add_init_script(REGELN['ja'])
+            return c
+        return g
+    Browser.new_context = _mit(Browser.new_context); BrowserType.launch_persistent_context = _mit(BrowserType.launch_persistent_context)
+except ImportError: pass
+
 class Server:
     def __init__(self, alt=''):   # alt: sync.php einer älteren Version
         self.ordner = tempfile.mkdtemp(prefix='briefanger_'); s = socket.socket(); s.bind(('127.0.0.1', 0)); self.port = s.getsockname()[1]; s.close()

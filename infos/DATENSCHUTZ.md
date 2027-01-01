@@ -11,6 +11,8 @@ Wer ohne die App eingeladen ist, nutzt Briefanger als Seite im Browser. Mit eine
 
 Nutzt du Briefanger auf mehreren eigenen Geräten, tauschen sie den Verlauf verschlüsselt über deinen Webspace aus. Ein neues Gerät kommt nur mit deinem Passwort dazu.
 
+Meldest du in Briefanger eine Nachricht oder eine Person, bekommt der Admin deiner Firma die Meldung mit deinem Namen, verschlüsselt wie jede andere Nachricht. Wer ohne die App dabei ist, meldet an die Person, die ihn eingeladen hat.
+
 ## Wann die App ins Internet geht
 Von sich aus sendet die App nichts an den Herausgeber. Verbindungen entstehen nur für Funktionen, die du einschaltest oder antippst:
 
@@ -69,6 +71,8 @@ What you enter: customers, orders, appointments, invoices, receipts, emails, wor
 People invited without the app use Briefanger as a page in the browser. With a password, the conversations are kept encrypted there too; without one, only the device’s screen lock protects them.
 
 If you use Briefanger on several devices of your own, they exchange the history encrypted through your web space. A new device can only be added with your password.
+
+If you report a message or a person in Briefanger, your company’s admin receives the report with your name, encrypted like any other message. People without the app report to the person who invited them.
 
 ## When the app uses the internet
 The app never sends anything to the publisher on its own. Connections are made only for functions you switch on or tap:

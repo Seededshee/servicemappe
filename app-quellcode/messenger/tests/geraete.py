@@ -548,4 +548,4 @@ async def main():
         if not SAFARI: await br.close()
     for x in dict.fromkeys(KONSOLE): print('  Konsole:', x)
     print(f'{GUT} gut, {len(FEHL)} schlecht'); sys.exit(1 if FEHL else 0)
-asyncio.run(main())
+if __name__ == '__main__': asyncio.run(main())

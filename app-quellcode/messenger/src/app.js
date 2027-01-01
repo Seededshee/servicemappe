@@ -80,7 +80,7 @@ const IC = {
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', reply: '<path d="M10 9 5 14l5 5"/><path d="M5 14h9a6 6 0 0 0 6-6V5"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>', save: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
-  timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>', pin: '<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v8"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', weg: '<circle cx="12" cy="12" r="8.5"/><path d="M6 18 18 6"/>', chat: '<rect x="3.5" y="5" width="17" height="6" rx="3"/><rect x="3.5" y="14" width="12" height="6" rx="3"/>',
+  timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>', pin: '<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v8"/>', flag: '<path d="M6 21V4h12l-2.5 4L18 12H6"/>', ban: '<circle cx="12" cy="12" r="9"/><path d="M5.7 5.7l12.6 12.6"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', weg: '<circle cx="12" cy="12" r="8.5"/><path d="M6 18 18 6"/>', chat: '<rect x="3.5" y="5" width="17" height="6" rx="3"/><rect x="3.5" y="14" width="12" height="6" rx="3"/>',
   play: '<path d="M7 4.5v15l13-7.5z"/>', pause: '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', back: '<path d="M15 18l-6-6 6-6"/>',
   bell: '<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>', key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/>', server: '<rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M8 7.5h.01M8 16.5h.01"/>',
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', plus: '<path d="M12 5v14M5 12h14"/>', out: '<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>', file: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>', refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
@@ -619,6 +619,7 @@ async function handle(r) {
   if (r.c.eigen) return r.o && r.o.t === 'ich' ? eigenes(r.o) : undefined;
   if (r.c.known === false) { r.c.known = true; await DB.put('contacts', r.c); }
   const c = haupt(r.c), o = r.o;   /* zwei alte Einträge derselben Person: Es gilt der heutige */
+  if (c.block && (/^(m|re|set)$/.test(o.t) || (o.t === 'gi' && !(o.g && S.chats.has('g:' + o.g.id))))) return;   /* blockiert: keine Nachrichten, auch nicht in Gruppen, und keine neuen Gruppen */
   if (o.t === 'm' && !o.g && (c.mit || S.me.box) !== r.b) { c.mit = r.b; await DB.put('contacts', c); }   /* antworten unter der Kennung, an die geschrieben wurde */
   switch (o.t) {
     case 'm': return onMsg(c, o, r);
@@ -638,7 +639,7 @@ async function onHello(o, b) {
   const card = o.c; if (!karteOk(card) || istIch(card.b)) return;
   const had = S.contacts.get(card.b);
   if (had && had.p !== card.p) { if (Date.now() - (had.warn || 0) > 86400000) { had.warn = Date.now(); await DB.put('contacts', had); await sysMsg(await ensureChat('c:' + haupt(had).id), T('Achtung: Jemand hat versucht, sich als {0} auszugeben. Briefanger hat das abgewiesen, es wurde nichts geändert.', had.alias || had.name)); renderList(); } return; }
-  if (had && had.fuer) return;   /* früheres Postfach einer bekannten Person */
+  if (had && (had.fuer || had.block)) return;   /* früheres Postfach einer bekannten Person, oder blockiert */
   if (had) { card.w = had.w; card.s = had.s; if (had.name) card.n = had.name; }   /* bekannt: Eine Begrüssung allein ändert nichts */
   const team = o.team && teamCard(card.b); const tv = team && team.p === card.p;   /* Teamkollege aus der App: Karte kommt verschlüsselt über den Abgleich */
   const c = await addContact(card, { direct: true, verified: tv, noChat: false }); if (!had && b && b !== S.me.box) { c.mit = b; await DB.put('contacts', c); }
@@ -791,9 +792,9 @@ async function openChat(id) {
   $('#chatAv').outerHTML = ch.type === 'g' ? `<div class="av s" id="chatAv" style="background:${GRUPPE}">${ico('group', 'style="width:21px;height:21px"')}</div>` : avatar(ch.id, chatTitle(ch), 's" id="chatAv');
   let sub;
   if (ch.type === 'g') sub = ch.left ? T('Du bist nicht mehr Mitglied') : mitglieder(ch).map(cName).join(', ');
-  else if (istIch(id.slice(2))) sub = T('Verschlüsselt und bestätigt'); else { const c = S.contacts.get(id.slice(2)); sub = c && c.verified ? T('Verschlüsselt und bestätigt') : T('Verschlüsselt, noch nicht bestätigt'); }
+  else if (blockiert(ch)) sub = T('Blockiert'); else if (istIch(id.slice(2))) sub = T('Verschlüsselt und bestätigt'); else { const c = S.contacts.get(id.slice(2)); sub = c && c.verified ? T('Verschlüsselt und bestätigt') : T('Verschlüsselt, noch nicht bestätigt'); }
   $('#chatSub').textContent = (ch.exp ? expName(ch.exp) + ' · ' : '') + sub;
-  $('#inputBar').classList.toggle('hide', !!ch.left);
+  $('#inputBar').classList.toggle('hide', !!ch.left || blockiert(ch));
   setReply(null); anhZu();
   if (ch.unread) { ch.unread = 0; ch.zaehl = 1; await saveChat(ch); badge(); }   /* zaehl: noch nicht bei jeder Nachricht vermerkt. Geht die App vorher zu, zählt sie beim nächsten Start genau nach */
   await renderMsgs(true); markRead(ch); renderList(); updSendBtn();
@@ -981,7 +982,7 @@ async function scanContact(verifyId) {
     await acceptInvite(card, true);
   });
 }
-const meldeKontakt = async c => { const am = stempel(c, 'koAm'); await DB.put('contacts', c); await anMich({ k: 'ko', l: [{ am, c: cardOf(c), v: c.verified ? 1 : 0, a: c.alias || '', t: c.team ? 1 : 0, via: c.via || '', kn: c.known !== false, mit: c.mit || S.me.box, jetzt: 1 }] }); };
+const meldeKontakt = async c => { const am = stempel(c, 'koAm'); await DB.put('contacts', c); await anMich({ k: 'ko', l: [{ am, c: cardOf(c), v: c.verified ? 1 : 0, a: c.alias || '', t: c.team ? 1 : 0, via: c.via || '', kn: c.known !== false, mit: c.mit || S.me.box, bl: c.block ? 1 : 0, jetzt: 1 }] }); };
 async function acceptInvite(card, scanned, dabei) {   /* dabei: gerade eben mit dieser Einladung beigetreten */
   if (istIch(card.b)) return toast(T('Das ist dein eigener Code.'));
   if (!dabei && scheinBis(card.j) && await verfallen(card)) return toast(VERFALLEN(), 5000);
@@ -993,6 +994,37 @@ async function acceptInvite(card, scanned, dabei) {   /* dabei: gerade eben mit 
   c.known = false; await sendObj([c], { t: 'hello', c: myCard() }); c.known = true; await DB.put('contacts', c);
   if (!had || had.via) await sysMsg(S.chats.get('c:' + c.id), scanned ? T('Du hast {0} per QR-Code hinzugefügt. Der Schlüssel ist bestätigt.', c.name) : T('Du hast {0} über einen Link hinzugefügt. Vergleicht die Sicherheitsnummer.', c.name));
   toast(had && !had.via ? T('{0} aktualisiert', c.name) : T('{0} hinzugefügt', c.name)); renderList(); openChat('c:' + c.id);
+}
+
+/* ---------- Regeln, Blockieren, Melden ----------
+   Google Play verlangt das von jeder App, in der man sich schreibt, auch im Firmenteam (David, 1.1.2027, 23:57). Die Regeln bestätigt jeder, bevor er schreiben kann.
+   Eine Meldung ist eine gewöhnliche, verschlüsselte Nachricht an den Admin: So kommt sie auch bei einer älteren Version an, und der Server sieht nichts davon. */
+const REGELN = () => [T('Verboten sind Beleidigungen, Drohungen, Hass, Gewalt, sexuelle Inhalte, besonders mit Kindern, und alles, was gegen das Gesetz ist.'), T('Stört dich etwas: Halte die Nachricht gedrückt und melde sie, oder blockiere die Person.')];
+function regelnSeite() {
+  if (S.me.regeln || $('#regeln')) return; const d = document.createElement('div'); d.className = 'onb'; d.id = 'regeln';
+  d.innerHTML = `<div class="hero">${LOGO}<p class="promise">${T('Sicher schreiben, nur unter euch.')}</p>${WELLE}</div><div class="deck"><h2>${T('Regeln')}</h2>${REGELN().map(x => `<p>${x}</p>`).join('')}<button class="btn" data-a="ja">${T('Einverstanden')}</button></div>`;
+  d.querySelector('[data-a=ja]').onclick = () => { d.remove(); S.me.regeln = Date.now(); saveMe().catch(e => console.warn('Briefanger', e)); }; document.body.appendChild(d);
+}
+const blockiert = ch => !!ch && ch.type === 'c' && !!(haupt(S.contacts.get(ch.id.slice(2))) || {}).block;
+const blockierte = () => [...S.contacts.values()].filter(c => c.block && !c.fuer).sort((a, b) => (a.alias || a.name).localeCompare(b.alias || b.name));
+async function blockieren(c, an) { if (an) c.block = 1; else delete c.block; await meldeKontakt(c); renderList(); if (S.cur === 'c:' + c.id) openChat(S.cur); if (an) toast(T('Blockiert')); return true; }
+async function blockFrage(c) { return await ask(T('Blockieren'), T('Du bekommst von {0} keine Nachrichten mehr, auch in Gruppen nicht. {0} erfährt nichts davon.', esc(c.alias || c.name)), T('Blockieren'), true) && blockieren(c, true); }
+/* Wer bekommt die Meldung? In der App die Admins der Firma; für Leute ohne die App die Person, die sie eingeladen hat */
+function meldeAn(c) {
+  const l = EMB ? (EMB.team || []).filter(k => k && k.chef).map(k => k.b) : [S.contacts.has(S.me.gast) ? S.me.gast : ([...S.contacts.values()].filter(x => !x.fuer && !x.via).sort((a, b) => (a.added || 0) - (b.added || 0))[0] || {}).id];
+  return [...new Set(l.map(b => haupt(S.contacts.get(b))))].filter(x => x && x.id !== c.id && !istIch(x.id));
+}
+function melden(c, m) {
+  if (!c) return; const an = meldeAn(c);
+  const s = sheet(`<h2>${T('Melden')}: ${esc(c.alias || c.name)}</h2>${an.length ? `<p>${T('Die Meldung geht an {0}, mit deinem Namen und dem, was du meldest.', an.map(x => esc(x.alias || x.name)).join(', '))}</p><label class="fld"><span>${T('Was ist passiert? (freiwillig)')}</span><input id="mw" maxlength="300"></label><button class="btn" data-ok>${T('Melden')}</button>` : `<p>${T('Hier gibt es sonst keinen Admin. Du kannst die Person blockieren.')}</p>`}${c.block ? '' : `<button class="btn sec" data-bl>${T('Blockieren')}</button>`}`);
+  const ok = s.querySelector('[data-ok]'), bl = s.querySelector('[data-bl]');
+  if (bl) bl.onclick = () => { s.remove(); blockFrage(c); };
+  if (ok) ok.onclick = async () => {
+    const w = s.querySelector('#mw').value.trim(), wo = m && S.chats.get(m.chat); s.remove();
+    const x = '⚑ ' + T('Meldung über {0}', c.name) + (m ? `\n«${preview(m).slice(0, 1500)}» (${wo && wo.type === 'g' ? chatTitle(wo) + ', ' : ''}${new Date(m.ts).toLocaleString(LOC)})` : '') + (w ? '\n' + w : '');
+    for (const z of an) { const n = await newMsg(await ensureChat('c:' + z.id), { x }, { up: true }); await doUpload(n.id); }
+    renderList(); if (S.cur) renderMsgs(true); toast(T('Gemeldet'));
+  };
 }
 
 /* ---------- Seiten ---------- */
@@ -1011,7 +1043,7 @@ function newSheet() {
   };
 }
 function groupPicker(ch) {
-  const cs = [...S.contacts.values()].filter(c => !c.via && !c.fuer && (!ch || !dabei(ch, c))).sort((a, b) => (a.alias || a.name).localeCompare(b.alias || b.name));
+  const cs = [...S.contacts.values()].filter(c => !c.via && !c.fuer && !c.block && (!ch || !dabei(ch, c))).sort((a, b) => (a.alias || a.name).localeCompare(b.alias || b.name));
   if (!cs.length) return toast(ch ? T('Alle Kontakte sind schon drin.') : T('Füge zuerst Kontakte hinzu (QR-Code).'));
   const s = sheet(`<h2>${ch ? T('Mitglieder hinzufügen') : T('Neue Gruppe')}</h2>${ch ? '' : `<label class="fld"><span>${T('Name der Gruppe')}</span><input id="gn" maxlength="60"></label>`}
     ${cs.map(c => `<label class="chk"><input type="checkbox" value="${esc(c.id)}"> ${esc(c.alias || c.name)} ${c.verified ? '' : `<span class="pill warn">${T('nicht bestätigt')}</span>`}</label>`).join('')}
@@ -1023,7 +1055,7 @@ function groupPicker(ch) {
   };
 }
 async function kontaktLoeschen(id) {
-  const c = S.contacts.get(id); await deleteChat('c:' + id); if (!c) return;
+  const c = S.contacts.get(id); await deleteChat('c:' + id); if (!c || c.block) return;   /* blockiert bleibt blockiert */
   if (![...S.chats.values()].some(ch => ch.type === 'g' && dabei(ch, c))) for (const x of [...S.contacts.values()]) { if (x.id === id || x.fuer === id) { hintsWeg(x.id); S.contacts.delete(x.id); await DB.del('contacts', x.id); } } else { c.via = 'gruppe'; await DB.put('contacts', c); }
 }
 async function contactPage(id) {
@@ -1033,6 +1065,7 @@ async function contactPage(id) {
   <p>${c.verified ? `<span class="pill ok">✔ ${T('bestätigt')}</span>` : c.keyChanged ? `<span class="pill warn">${T('Schlüssel hat sich geändert')}</span>` : `<span class="pill warn">${T('noch nicht bestätigt')}</span>`}</p>
   <button class="btn" data-a="scan">${ico('scan')} ${T('Code scannen und bestätigen')}</button>${c.verified ? '' : `<button class="btn sec" data-a="ok">${T('Zahlen stimmen überein')}</button>`}</div>
   <div class="card"><button class="mi" data-a="name">${ico('edit')} ${T('Umbenennen (nur bei dir)')}</button><button class="mi" data-a="exp">${ico('timer')} ${T('Selbstlöschende Nachrichten')}</button>
+  <button class="mi" data-a="melden">${ico('flag')} ${T('Melden')}</button><button class="mi${c.block ? '' : ' dan'}" data-a="block">${ico('ban')} ${c.block ? T('Blockierung aufheben') : T('Blockieren')}</button>
   <button class="mi dan" data-a="del">${ico('trash')} ${T('Kontakt und Chat löschen')}</button></div>
   <p class="small" style="padding:0 16px">${T('Server')}: ${esc(wirt(c.s))}${c.via ? ' · ' + T('bekannt über eine Gruppe') : ''}</p>`);
   p.onclick = async e => {
@@ -1041,13 +1074,15 @@ async function contactPage(id) {
     if (a.dataset.a === 'ok') { c.verified = true; c.qr = 1; c.keyChanged = false; await DB.put('contacts', c); await meldeKontakt(c); p.remove(); contactPage(id); toast('✔ ' + T('Bestätigt')); }
     if (a.dataset.a === 'name') { const n = await prompt2(T('Umbenennen'), T('Name, den nur du siehst'), c.alias || c.name); if (n !== null) { c.alias = n.trim() || null; await DB.put('contacts', c); await meldeKontakt(c); p.remove(); renderList(); if (S.cur) openChat(S.cur); } }
     if (a.dataset.a === 'exp') { p.remove(); expPicker(S.chats.get('c:' + id)); }
+    if (a.dataset.a === 'melden') melden(c);
+    if (a.dataset.a === 'block') { if (c.block ? await blockieren(c, false) : await blockFrage(c)) { p.remove(); contactPage(id); } }
     if (a.dataset.a === 'del') { if (!await ask(T('Kontakt löschen?'), T('Chat, Fotos und Schlüssel dieses Kontakts werden auf diesem Gerät gelöscht.'), T('Löschen'), true)) return; await anMich({ k: 'kw', c: 'c:' + id }); await kontaktLoeschen(id); p.remove(); closeChat(); }
   };
 }
 async function groupPage(id) {
   const ch = S.chats.get(id); const amAdmin = istIch(ch.admin) && !ch.left, wer = mitglieder(ch), chef = istIch(ch.admin) ? S.me.box : person(ch.admin);
   const p = page(ch.name, `<div style="text-align:center;padding:20px"><div class="av" style="width:96px;height:96px;margin:0 auto;background:#5e5e5e">${ico('group', 'style="width:48px;height:48px"')}</div><h2 style="margin:10px 0 2px">${esc(ch.name)}</h2><div class="small">${T('{0} Mitglieder', wer.length)}</div></div>
-  <div class="card"><h3>${T('Mitglieder')}</h3>${wer.map(b => { const c = S.contacts.get(b); return `<div class="row" data-m="${esc(b)}" style="padding:8px 0">${avatar('c:' + b, cName(b), 's')}<div class="mid" style="border:0"><div class="nm">${esc(cName(b))}${b === chef ? ' <span class="pill">Admin</span>' : ''}</div><div class="small">${b === S.me.box ? '' : c && c.verified ? '✔ ' + T('bestätigt') : T('nicht selbst bestätigt')}</div></div>${amAdmin && b !== S.me.box ? `<button class="ib" data-rm="${esc(b)}" style="color:var(--danger)">${ico('x')}</button>` : ''}</div>`; }).join('')}
+  <div class="card"><h3>${T('Mitglieder')}</h3>${wer.map(b => { const c = S.contacts.get(b); return `<div class="row" data-m="${esc(b)}" style="padding:8px 0">${avatar('c:' + b, cName(b), 's')}<div class="mid" style="border:0"><div class="nm">${esc(cName(b))}${b === chef ? ' <span class="pill">Admin</span>' : ''}</div><div class="small">${b === S.me.box ? '' : c && c.block ? T('Blockiert') : c && c.verified ? '✔ ' + T('bestätigt') : T('nicht selbst bestätigt')}</div></div>${amAdmin && b !== S.me.box ? `<button class="ib" data-rm="${esc(b)}" style="color:var(--danger)">${ico('x')}</button>` : ''}</div>`; }).join('')}
   ${amAdmin ? `<button class="mi" data-a="add">${ico('plus')} ${T('Mitglieder hinzufügen')}</button><button class="mi" data-a="name">${ico('edit')} ${T('Gruppe umbenennen')}</button>` : ''}</div>
   <div class="card"><button class="mi" data-a="exp">${ico('timer')} ${T('Selbstlöschende Nachrichten')}</button>${ch.left ? `<button class="mi dan" data-a="del">${ico('trash')} ${T('Gruppe löschen')}</button>` : `<button class="mi dan" data-a="leave">${ico('out')} ${T('Gruppe verlassen')}</button>`}</div>
   <p class="small" style="padding:0 16px">${T('Mitglieder, die du nicht selbst gescannt hast, kennst du über den Admin der Gruppe. Für volle Sicherheit: Sicherheitsnummer vergleichen (auf das Mitglied tippen).')}</p>`);
@@ -1086,6 +1121,7 @@ function msgMenu(el, x, y) {
       (m.del ? '' : `<button class="mi" data-a="reply">${ico('reply')} ${T('Antworten')}</button>`) + (m.x && !m.del ? `<button class="mi" data-a="copy">${ico('copy')} ${T('Kopieren')}</button>` : '') +
       ((m.f || m.v) && !m.del ? `<button class="mi" data-a="save">${ico('save')} ${T('Speichern / Teilen')}</button>` : '') +
       (mine && m.n > 0 ? `<button class="mi" data-a="info">${ico('info')} ${T('Info')}</button>` : '') +
+      (!mine && !m.del && S.contacts.has(m.from) ? `<button class="mi" data-a="melden">${ico('flag')} ${T('Melden')}</button>` : '') +
       `<button class="mi dan" data-a="delme">${ico('trash')} ${T('Für mich löschen')}</button>` + (mine && !m.del ? `<button class="mi dan" data-a="delall">${ico('trash')} ${T('Für alle löschen')}</button>` : '');
     document.body.appendChild(d); const r = d.getBoundingClientRect(); d.style.left = Math.max(8, Math.min(x, innerWidth - r.width - 8)) + 'px'; d.style.top = Math.max(8, Math.min(y, innerHeight - r.height - 8)) + 'px';
     const off = e => { if (!d.contains(e.target)) { d.remove(); document.removeEventListener('pointerdown', off, true); } }; setTimeout(() => document.addEventListener('pointerdown', off, true), 10);
@@ -1096,6 +1132,7 @@ function msgMenu(el, x, y) {
       if (k === 'reply') setReply(m);
       if (k === 'copy') { try { await navigator.clipboard.writeText(m.x); toast(T('Kopiert')); } catch (e) { } }
       if (k === 'save') saveFiles(m);
+      if (k === 'melden') melden(haupt(S.contacts.get(m.from)), m);
       if (k === 'info') { const n = m.n || 1; sheet(`<h2>${T('Nachricht')}</h2><p>${T('Gesendet: {0}', new Date(m.ts).toLocaleString(LOC))}</p><p>${T('Zugestellt: {0} von {1}', m.dl.length, n)}${m.dl.length ? ' (' + m.dl.map(cName).map(esc).join(', ') + ')' : ''}</p><p>${T('Gelesen: {0} von {1}', m.rd.length, n)}${m.rd.length ? ' (' + m.rd.map(cName).map(esc).join(', ') + ')' : ''}</p><p class="small">${T('«Gelesen» erscheint nur, wenn die andere Seite Lesebestätigungen eingeschaltet hat.')}</p>`); }
       if (k === 'delme') { await anMich({ k: 'weg', ids: [m.id] }); await wipeMsg(m, false); await vorschauNeu(m.chat); }
       if (k === 'delall') { if (!await ask(T('Für alle löschen?'), T('Die Nachricht wird bei allen ersetzt durch «gelöscht». Wer sie schon gesehen hat, hat sie gesehen.'), T('Löschen'), true)) return; if (await niemandHat(m.id)) return; const o = { t: 'del', id: m.id }; await anMich({ k: 'del', id: m.id }); await anAlle(ch, o, null, m); await wipeMsg(m, true); await vorschauNeu(m.chat); }
@@ -1265,7 +1302,7 @@ function settings() {
    <label class="chk"><input type="checkbox" data-k="receipts" ${me.receipts !== false ? 'checked' : ''}> ${T('Lesebestätigungen senden')}</label>
    <label class="chk"><input type="checkbox" data-k="noGps" ${me.noGps !== false ? 'checked' : ''}> ${T('Standort (GPS) aus Fotos entfernen')}</label>
    <label class="chk"><input type="checkbox" data-k="notifyText" ${me.notifyText !== false ? 'checked' : ''}> ${T('Text in Benachrichtigungen zeigen')}</label>
-   ${EMB ? '' : `<button class="mi" data-a="notif">${ico('bell')} ${T('Benachrichtigungen erlauben')}</button>`}</div>
+   ${EMB ? '' : `<button class="mi" data-a="notif">${ico('bell')} ${T('Benachrichtigungen erlauben')}</button>`}<button class="mi" data-a="regeln">${ico('info')} ${T('Regeln')}</button>${blockierte().length ? `<button class="mi" data-a="blockierte">${ico('ban')} ${T('Blockierte Personen')} (${blockierte().length})</button>` : ''}</div>
   ${EMB ? '' : `<div class="card"><h3>${T('Passwort')}</h3><p class="small">${T('Damit bleiben deine Chats auf diesem Gerät verschlossen. Briefanger fragt bei jedem Öffnen danach.')}</p>${SCHLOSS.zu ? `<button class="mi" data-a="pwneu">${ico('key')} ${T('Passwort ändern')}</button><button class="mi" data-a="pwaus">${ico('x')} ${T('Passwort ausschalten')}</button>` : `<button class="mi" data-a="pwneu">${ico('lock')} ${T('Mit Passwort sperren')}</button>`}</div>`}
   ${geraeteKarte()}
   <div class="card"><h3>${T('Sicherung')}</h3><p class="small">${T('Wichtig auf dem iPhone: Safari kann Daten löschen. Sichere regelmässig – die Datei ist mit deinem Passwort verschlüsselt.')}</p>
@@ -1280,6 +1317,8 @@ function settings() {
     const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.a;
     if (k === 'name') { const n = await prompt2(T('Dein Name'), T('So sehen dich neue Kontakte'), me.name); if (n && n.trim()) { me.name = n.trim().slice(0, 40); const am = stempel(me, 'nameAm'); await saveMe(); await anMich({ k: 'name', n: me.name, am }); await sendObj([...S.contacts.values()].filter(c => !c.fuer), { t: 'card', n: me.name }); publishCard(); p.remove(); settings(); } }
     if (k === 'qr') showMyQr();
+    if (k === 'regeln') sheet(`<h2>${T('Regeln')}</h2>${REGELN().map(x => `<p>${x}</p>`).join('')}`);
+    if (k === 'blockierte') { const b = sheet(`<h2>${T('Blockierte Personen')}</h2>${blockierte().map(c => `<button class="mi" data-b="${esc(c.id)}">${ico('user')} ${esc(c.alias || c.name)}</button>`).join('')}`); b.onclick = e => { const x = e.target.closest('[data-b]'); if (x) { b.remove(); p.remove(); contactPage(x.dataset.b); } }; }
     if (k === 'guide') EMB.guide.open();
     if (k === 'notif') { if (!('Notification' in window)) return toast(isIOS && !standalone() ? T('Zuerst zum Home-Bildschirm hinzufügen.') : T('Nicht möglich auf diesem Gerät.')); const r = await Notification.requestPermission(); toast(r === 'granted' ? T('Erlaubt. Hinweis: Ohne Push nur, solange die App offen ist.') : T('Nicht erlaubt.')); }
     if (k === 'pwneu' || k === 'pwaus') {
@@ -1492,7 +1531,7 @@ async function join(n, card, btn, scanned = true) {
   btn.disabled = true; btn.textContent = T('Verbinde …');
   try {
     if (!scheinBis(card.j) && await verfallen(card)) throw Object.assign(new Error('Einladung'), { status: 403 });
-    const reg = await register(card.s, card.j); await makeMe(n, card.s, scheinBis(card.j) ? '' : card.j, reg); await boot(); await acceptInvite(card, scanned, true);
+    const reg = await register(card.s, card.j); await makeMe(n, card.s, scheinBis(card.j) ? '' : card.j, reg); S.me.gast = card.b; await saveMe(); await boot(); await acceptInvite(card, scanned, true);
   } catch (e) { btn.disabled = false; btn.textContent = T('Nochmals versuchen'); toast(e.status === 403 ? VERFALLEN() : T('Fehler: {0}', e.message), 5000); }
 }
 
@@ -1557,7 +1596,7 @@ async function boot() {
   if ((S.me.alias || []).length) await schluesselNeu(); else { for (const c of S.contacts.values()) S.byHint.set(c.hint, { c, key: c.key, b: S.me.box }); if (verlinkbar()) await selbstPaar(S.me); }
   for (const ch of await DB.all('chats')) S.chats.set(ch.id, ch);
   S.pendingUp = new Set((await DB.roh('msgs')).filter(m => m.up).map(m => m.id));
-  wireUi(); renderList(); updSendBtn(); badge(); if (S.me.dazu) { const l = S.me.dazu; delete S.me.dazu; await uebernehmen(l.ids, S.me.ger, [], l.an).catch(e => console.warn('Briefanger', e)); }
+  wireUi(); renderList(); updSendBtn(); badge(); regelnSeite(); if (S.me.dazu) { const l = S.me.dazu; delete S.me.dazu; await uebernehmen(l.ids, S.me.ger, [], l.an).catch(e => console.warn('Briefanger', e)); }
   if (EMB) { publishCard(); importTeam(EMB.team || []); window.funkboxServer(); geraeteStart().catch(e => console.warn('Briefanger', e)); }
   setInterval(loop, 1000); setInterval(cleanup, 30000); cleanup(); ersteZahl().then(poll); setTimeout(() => tresorUmzug().catch(e => console.warn('Briefanger', e)), 4000);
 }

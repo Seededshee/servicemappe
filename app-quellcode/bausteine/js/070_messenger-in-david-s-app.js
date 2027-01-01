@@ -20,8 +20,8 @@ function fbxCode(){var a=new Uint8Array(24);crypto.getRandomValues(a);return Arr
 /* Karten der Teamkollegen (nur aktive Benutzer, ohne mich) */
 /* Unter diesem Namen sehen mich die anderen: der Admin mit Vor- und Nachname statt «Admin» */
 function fbxName(){var n=userName();try{return anzeigeName(meId(),n)||n}catch(e){return n}}
-function fbxTeam(){var ids={},v={};recs('fbxgeraet').forEach(function(r){v[r.uid]=1});try{benutzer().forEach(function(u){if(!u.deleted)ids[u.id]=1})}catch(e){}
-  return recs('fbxkarte').filter(function(r){return r.card&&r.uid!==meId()&&(!Object.keys(ids).length||ids[r.uid])}).map(function(r){var c=JSON.parse(JSON.stringify(r.card));c.n=r.name||c.n;c.u=r.uid;if(v[r.uid])c.v=1;if(r.alt)c.alt=r.alt;return c})}
+function fbxTeam(){var ids={},v={};recs('fbxgeraet').forEach(function(r){v[r.uid]=1});try{benutzer().forEach(function(u){if(!u.deleted)ids[u.id]=u.role==='admin'?2:1})}catch(e){}
+  return recs('fbxkarte').filter(function(r){return r.card&&r.uid!==meId()&&(!Object.keys(ids).length||ids[r.uid])}).map(function(r){var c=JSON.parse(JSON.stringify(r.card));c.n=r.name||c.n;c.u=r.uid;if(v[r.uid])c.v=1;if(ids[r.uid]===2)c.chef=1;if(r.alt)c.alt=r.alt;return c})}
 function fbxSaveCard(card,alt){if(!card||!card.b||!Auth.user)return;var id='fbxk_'+meId(),r=Store.cases.get(id),gleich=r&&!r.deleted&&r.card&&r.card.b===card.b,a=(alt&&alt.length?alt:gleich&&r.alt)||null;
   if(gleich&&r.card.p===card.p&&r.card.w===card.w&&r.card.s===card.s&&r.name===fbxName()&&JSON.stringify(r.alt||null)===JSON.stringify(a))return;
   if(!r||r.deleted){var now=Date.now();r={id:id,kind:'fbxkarte',createdAt:now,updatedAt:now,dataChangedAt:now,createdBy:Auth.user.id,createdByName:Auth.user.name};Store.cases.set(id,r)}

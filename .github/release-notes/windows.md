@@ -37,13 +37,14 @@
 **Einfacher**
 - **Überall Kacheln,** nur eine offen. Seiten am Handy bis zu zwei Drittel kürzer, nichts steht doppelt.
 - **Löschen sieht überall gleich aus** und fragt immer zuerst.
+- **Messenger:** Personen blockieren, Nachrichten an den Admin melden, kurze Regeln vor der ersten Nachricht.
 - **«Sprache & Währung» aufgeteilt:** Land, Vorwahl, MWST und Bankkonten stehen bei den Firmenangaben. Steuern anderer Länder sind ausgeblendet.
 - **Gestrichen:** Erinnerungen an Termine, SMS, «Firmware nachher». Mahnungen bleiben. Auf der Startseite steht ein Impressum mit dem Weg zu GitHub.
 
 **Neue Sprache: Suaheli,** für die ganze App, Dokumente, Anleitung und Messenger. Dazu Tansania, Sansibar, Kenia, Uganda, Ruanda, Burundi und DR Kongo mit Steuersätzen, Lohnabzügen und Steuerquittung auf der Rechnung. Übersetzt ohne Muttersprachler; Hinweise sind willkommen.
 
 - **Andere Sprachen:** 760 neue Texte in allen 32 Übersetzungen, die Anleitungen in allen 33 Sprachen nachgeführt.
-- **Geprüft:** 132 Bereiche, davon 27 neu. In der Gegenprobe laufen die neuen Prüfungen gegen 93 absichtlich falsche Stände der App; alle werden erkannt (mit den früheren sind es 372). Dazu Teams, in denen einzelne Geräte noch 2.45 haben.
+- **Geprüft:** 134 Bereiche, davon 29 neu. In der Gegenprobe laufen die neuen Prüfungen gegen 98 absichtlich falsche Stände der App; alle werden erkannt (mit den früheren sind es 377). Dazu Teams, in denen einzelne Geräte noch 2.45 haben.
 - Einfach darüber installieren, die Daten bleiben. **Wer einen eigenen Server hat: für Krypto und die Kurse von Zoll und Zentralbank einmal die neue sync.php auf den Webspace laden** (Admin › Abgleich & Geräte › «sync.php»). Alles andere läuft auch mit der bisherigen.
 
 ## Neu in 2.45.0: Servicegang und Rechnung neu, Folgerechnung, Postleitzahlen

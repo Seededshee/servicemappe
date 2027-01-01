@@ -97,7 +97,7 @@ const EIGEN = {
     const eins = [];
     for (const x of (o.l || []).slice(0, 80)) {
       if (!x || !karteOk(x.c) || istIch(x.c.b)) continue; let c = S.contacts.get(x.c.b); if (c && c.p !== x.c.p) continue; const neu = !c;
-      c = await addContact(x.c, { noChat: true }); if (x.v) c.verified = true; if (x.t) c.team = true; if (x.q) c.qr = 1; if (x.u && !c.u) c.u = String(x.u).slice(0, 80); if (Array.isArray(x.sag) && !c.sag) { c.sag = x.sag.filter(istId).slice(0, 12); c.sagN = 1; c.sagAm = Date.now(); } if (neu || (x.jetzt && spaeter(c, 'koAm', x.am))) c.alias = x.a ? reinText(x.a, 40) : null; if (istId(x.f) && !c.fuer) eins.push([c, x.f, x.o]);
+      c = await addContact(x.c, { noChat: true }); if (x.v) c.verified = true; if (x.t) c.team = true; if (x.q) c.qr = 1; if (x.u && !c.u) c.u = String(x.u).slice(0, 80); if (Array.isArray(x.sag) && !c.sag) { c.sag = x.sag.filter(istId).slice(0, 12); c.sagN = 1; c.sagAm = Date.now(); } if (neu || (x.jetzt && spaeter(c, 'koAm', x.am))) { c.alias = x.a ? reinText(x.a, 40) : null; if ('bl' in x) { if (x.bl) c.block = 1; else delete c.block; } } if (istId(x.f) && !c.fuer) eins.push([c, x.f, x.o]);
       if (neu) { c.via = x.via ? String(x.via).slice(0, 64) : null; c.known = x.kn !== false; } else if (!x.via) c.via = null;
       if (istId(x.mit) && (neu || x.mit === S.me.box)) c.mit = x.mit; await DB.put('contacts', c);
       if (x.ch) await ensureChat('c:' + c.id, x.t ? { team: true } : {});
@@ -160,7 +160,7 @@ const AUFGABE = {
     for (const m of ms) { const o = kopie(m), g = JSON.stringify(o).length; if (l.length && n + g > 1500000) { teile.push(l); l = []; n = 0; } l.push(o); n += g; } if (l.length) teile.push(l);
     a.f = a.f || [];
     for (let i = a.f.length; i < teile.length; i++) { const blob = new Blob([JSON.stringify({ v: 1, l: teile[i] })]), f = { b: rid(18), k: b64u.enc(rnd(32)), s: blob.size, sv: S.me.server }; await upload(blob, f, Math.max(1, andereZahl(), Object.keys(S.me.ger || {}).length - 1)); a.f.push(f); await saveMe(); }   /* lieber eines zu viel gezählt als eines zu wenig */
-    const ko = [...S.contacts.values()].sort((x, y) => (x.fuer ? 1 : 0) - (y.fuer ? 1 : 0)).map(c => ({ c: cardOf(c), v: c.verified ? 1 : 0, a: c.alias || '', t: c.team ? 1 : 0, u: c.u || '', q: c.qr ? 1 : 0, via: c.via || '', kn: c.known !== false, mit: c.mit || S.me.box, f: c.fuer || '', o: c.ohne ? 1 : 0, sag: c.sag, ch: S.chats.has('c:' + c.id) ? 1 : 0 }));
+    const ko = [...S.contacts.values()].sort((x, y) => (x.fuer ? 1 : 0) - (y.fuer ? 1 : 0)).map(c => ({ c: cardOf(c), v: c.verified ? 1 : 0, a: c.alias || '', t: c.team ? 1 : 0, u: c.u || '', q: c.qr ? 1 : 0, via: c.via || '', kn: c.known !== false, mit: c.mit || S.me.box, f: c.fuer || '', o: c.ohne ? 1 : 0, bl: c.block ? 1 : 0, sag: c.sag, ch: S.chats.has('c:' + c.id) ? 1 : 0 }));
     for (let i = 0; i < ko.length; i += 40) await anMich({ k: 'ko', l: ko.slice(i, i + 40) });
     const chs = [...S.chats.values()]; for (const ch of chs) if (ch.type === 'g') await anMich({ k: 'gi', still: 1, left: ch.left ? 1 : 0, ich: ichIn(ch), g: groupWire(ch).g });
     const cs = chs.map(ch => ({ c: ch.id, e: ch.exp || 0, eAm: ch.expAm || 0, p: ch.pinned ? 1 : 0, pAm: ch.pinAm || 0, h: ch.hidden ? 1 : 0 })); for (let i = 0; i < cs.length; i += 200) await anMich({ k: 'cs', l: cs.slice(i, i + 200) });
@@ -418,7 +418,7 @@ async function onIst(c, o) {   /* c: der Eintrag, unter dessen Schlüssel es kam
 async function zusammen(a, n) {
   n = haupt(n); if (!a || !n || a === n || a.fuer) return false; const warTeam = a.team;
   a.fuer = n.id; for (const x of S.contacts.values()) if (x.fuer === a.id) { x.fuer = n.id; await DB.put('contacts', x); }
-  if (a.alias && !n.alias) n.alias = a.alias; if (a.verified) n.verified = true; if (!a.via) n.via = null; await DB.put('contacts', a); await DB.put('contacts', n);
+  if (a.alias && !n.alias) n.alias = a.alias; if (a.verified) n.verified = true; if (a.block) n.block = 1; if (!a.via) n.via = null; await DB.put('contacts', a); await DB.put('contacts', n);
   const ca = S.chats.get('c:' + a.id); if (!ca) return true; const cn = await ensureChat('c:' + n.id, warTeam ? { team: true } : {}), offen = S.cur === ca.id;
   for (const m of await DB.byChat(ca.id)) await aendern(m.id, x => { x.chat = cn.id; if (x.from === a.id) x.from = n.id; for (const l of [x.dl, x.rd]) if (l) l.forEach((y, i) => { if (y === a.id) l[i] = n.id; }); if (x.re && x.re[a.id]) { x.re[n.id] = x.re[a.id]; delete x.re[a.id]; } });
   if (ca.last && (!cn.last || (ca.lastTs || 0) > (cn.lastTs || 0))) { cn.last = ca.last; if (cn.last.from === a.id) cn.last.from = n.id; cn.lastTs = ca.lastTs; } cn.unread = (cn.unread || 0) + (ca.unread || 0); if (ca.entwurf && !cn.entwurf) cn.entwurf = ca.entwurf; if (ca.pinned) cn.pinned = true; if (ca.exp && !cn.exp) cn.exp = ca.exp; if (cn.last) cn.hidden = false; await saveChat(cn);
