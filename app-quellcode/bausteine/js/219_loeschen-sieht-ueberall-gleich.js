@@ -199,3 +199,11 @@ var PLAY=false;try{PLAY=!!document.querySelector('meta[name="davidsapp-quelle"][
 if(PLAY){storeAn();
   var bootCardHTMLV247=bootCardHTML;bootCardHTML=function(){return bootCardHTMLV247.apply(this,arguments).replace('Microsoft Store','Google Play Store')};
   var uiTextV247=uiText;uiText=function(t,l){if(t&&t.indexOf('Google Play Store')>=0){var r=uiTextV247(t.replace('Google Play Store','Microsoft Store'),l);return r==null?r:r.replace('Microsoft Store','Google Play Store')}return uiTextV247.apply(this,arguments)}}
+/* ===== 2.46: Auf der Anmeldeseite geht nichts Getipptes verloren, auch nicht im dümmsten Moment =====
+   Nach dem Start zeichnet die App die Anmeldeseite manchmal ein zweites Mal. Seit 2.45 bleibt dabei stehen, was vorher schon im Feld war. Was jemand tippte, während sie am Zeichnen war
+   (langsames Gerät, viele Fotos), ging noch verloren, und «Anmelden» tat nichts. Jetzt kommt es zurück, sobald das neue Feld da ist. Mit dem Antippen, dem Anmelden oder einer anderen Seite ist es vergessen. */
+var ANMW=null;
+document.addEventListener('input',function(ev){var t=ev.target;if(Auth.unlocked||!t||!t.id||t.tagName!=='INPUT'||/^(file|checkbox|hidden)$/.test(t.type)||!t.closest('#app .lock'))return;if(!ANMW||ANMW.s!==(LOCK.page||''))ANMW={s:LOCK.page||'',w:{}};ANMW.w[t.id]=t.value},true);
+document.addEventListener('click',function(ev){if(ANMW&&ev.target&&ev.target.closest&&ev.target.closest('#app .lock [data-act],#app .lock button'))ANMW=null},true);
+document.addEventListener('keydown',function(ev){if(ev.key==='Enter')ANMW=null},true);
+new MutationObserver(function(){if(!ANMW)return;if(Auth.unlocked||(LOCK.page||'')!==ANMW.s){ANMW=null;return}Object.keys(ANMW.w).forEach(function(id){var x=document.getElementById(id);if(x&&x.tagName==='INPUT'&&!x.value&&!x.dataset.tipp&&ANMW.w[id]){x.value=ANMW.w[id];x.dataset.tipp='1'}})}).observe(document.getElementById('app')||document.body,{childList:true,subtree:true});

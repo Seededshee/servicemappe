@@ -278,7 +278,7 @@ async function main() {
     soll(l && l[1] === r[1] && l[3] === r[2] && l[4] === r[2] && l[5], 'Backup wieder gelesen: vollständig');
   });
   await abschnitt('Absturz gleich nach der Eingabe', async () => {
-    for (const ms of [400, 250]) { await js(m => { const a = recs('auftrag')[0]; a.titel = 'getippt ' + m; touch(a); }, ms); await warte(ms); await neuStart(); await entsperren(); const t = await js("recs('auftrag')[0].titel"); if (ms >= 400) soll(t === 'getippt ' + ms, `App ${ms} ms nach der Eingabe beendet: «${t}» ist da`);
+    for (const ms of [400, 250, 250, 250]) { await js(m => { const a = recs('auftrag')[0]; a.titel = 'getippt ' + m; touch(a); }, ms); await warte(ms); await neuStart(); await entsperren(); const t = await js("recs('auftrag')[0].titel"); if (ms >= 400) soll(t === 'getippt ' + ms, `App ${ms} ms nach der Eingabe beendet: «${t}» ist da`);
       // Die App speichert 0,2 s nach der Eingabe. 250 ms sind auf einem langsamen Testgerät zu knapp für eine harte Prüfung: nur zur Auskunft.
       else sag(`  ${t === 'getippt ' + ms ? '✓' : '·'} App ${ms} ms nach der Eingabe beendet: «${t}» ist da (nur zur Auskunft)`); }
   });
