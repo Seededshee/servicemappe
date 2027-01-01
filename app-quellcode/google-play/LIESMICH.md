@@ -29,7 +29,7 @@ Google nimmt keine APK an, sondern ein **Android App Bundle (.aab)**. Der Ablauf
 | Einstufung des Inhalts | Dienstprogramm, Produktivität; alle Fragen mit Nein |
 | Datensicherheit | Daten werden erhoben: ja, aber nur durch den Übersetzer (Google ML Kit): «App-Informationen und -Leistung: Diagnosedaten» und «Geräte- oder andere IDs». Zweck Analyse, nicht geteilt, beim Übertragen verschlüsselt, freiwillig. Alles andere bleibt verschlüsselt auf dem Gerät oder läuft über Dienste, die die Firma selber einträgt; der Herausgeber bekommt nichts. |
 | Konten | Die App erstellt keine Konten beim Herausgeber. Benutzer gibt es nur in der eigenen Firma auf den eigenen Geräten; der Admin löscht sie dort, «Gerät zurücksetzen» löscht alles. |
-| Nutzer schreiben miteinander | Ja: Messenger im Team, nur mit eigenem Server der Firma. |
+| Nutzer schreiben miteinander | Ja: Messenger im Team, nur mit eigenem Server der Firma. Regeln vor der ersten Nachricht, «Blockieren» und «Melden» sind eingebaut. |
 | Händlerstatus | Wer die App privat und gratis anbietet, ist kein Händler. Das bestätigt jeder selber. |
 | Kategorie | Unternehmen (Business) |
 | Berechtigungen | Kamera (QR-Codes, Fotos, Belege), Mikrofon (Sprachnachrichten im Messenger), Fingerabdruck (schnell entsperren) |
