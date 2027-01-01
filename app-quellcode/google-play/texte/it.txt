@@ -1,0 +1,35 @@
+## Nome dell’app (max 30)
+David’s APP: lavori e ufficio
+
+## Breve descrizione (max 80)
+Clienti, ordini, fatture, contabilità e team. Cifrata, funziona offline.
+
+## Descrizione completa (max 4000)
+David’s APP gestisce la tua piccola azienda in un solo posto: clienti, lavori, appuntamenti, fatture, cassa, contabilità, e-mail e team. Senza abbonamento, senza account e senza pubblicità.
+
+PER CHI?
+Aziende di servizio e riparazione, installazione, artigianato, negozi con assistenza, consulenza e chi sta avviando un’attività. Da una sola persona a un team.
+
+LA TUA GIORNATA
+• Creare un cliente, registrare un lavoro, inserire un appuntamento
+• Far correre il tempo dal cliente e far firmare sullo schermo
+• Trasformare il lavoro in fattura e inviarla in PDF, in Svizzera con sezione di pagamento QR
+• Contare la cassa la sera, confrontare i pagamenti con la banca, inviare un sollecito se serve
+• Controllare le registrazioni proposte dall’app e accettarle
+
+LEGGERE LE RICEVUTE
+Fotografa scontrini e fatture: l’app legge da sola negozio, data, importi e IVA, sul tuo dispositivo e senza internet. Tu controlli e registri.
+
+TEAM
+Orario di lavoro, ore extra, picchetto, spese e foglio paga. Ogni persona ha il proprio accesso e vede solo ciò che riguarda il suo lavoro.
+
+I TUOI DATI RESTANO DA TE
+Tutto è salvato cifrato sul tuo dispositivo. Non c’è nessun cloud dell’editore e nessuna porta nascosta. Più dispositivi si sincronizzano con un file, tramite una casella e-mail o tramite il tuo spazio web, sempre cifrato.
+
+33 LINGUE
+Interfaccia e documenti per i clienti, dal tedesco e dall’inglese al turco, all’arabo, al giapponese, all’isiZulu e allo swahili.
+
+PROVARE
+Se vuoi, l’app carica dati di esempio e poi li cancella.
+
+Tutto il codice sorgente è aperto e di pubblico dominio. L’app è uno strumento e non sostituisce una consulenza fiscale o legale. Fai regolarmente un backup: se l’app viene rimossa, i dati su questo dispositivo vanno persi.

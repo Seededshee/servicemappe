@@ -43,6 +43,8 @@ jobs:
         run: |
           npx cap telemetry off || true
           npx cap add android
+          # Google erlaubt im Symbol keine Werbewörter wie «New» oder «Free»: Das Symbol für den Play Store trägt nur «Your Business now»
+          cp -r google-play/android-res/* android-res/
           bash scripts/android-anpassen.sh
       - name: Bundle bauen und signieren
         env:

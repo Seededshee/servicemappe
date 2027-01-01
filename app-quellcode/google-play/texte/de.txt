@@ -1,0 +1,35 @@
+## Name der App (höchstens 30 Zeichen)
+David’s APP: Aufträge & Büro
+
+## Kurze Beschreibung (höchstens 80)
+Kunden, Aufträge, Rechnungen, Buchhaltung und Team. Verschlüsselt, auch offline.
+
+## Vollständige Beschreibung (höchstens 4000)
+David’s APP führt deine kleine Firma an einem Ort: Kunden, Aufträge, Termine, Rechnungen, Kasse, Buchhaltung, E-Mail und Team. Ohne Abo, ohne Konto und ohne Werbung.
+
+FÜR WEN?
+Service- und Reparaturbetriebe, Installation und Montage, Handwerk, Fachgeschäfte mit Laden und Kundendienst, Beratung und alle, die gerade eine Firma gründen. Vom Einmannbetrieb bis zum Team.
+
+SO LÄUFT DER TAG
+• Kunde anlegen, Auftrag erfassen, Termin eintragen
+• Beim Kunden die Zeit mitlaufen lassen und auf dem Bildschirm unterschreiben lassen
+• Aus dem Aufwand die Rechnung erstellen und als PDF verschicken, in der Schweiz mit QR-Zahlteil
+• Kasse am Abend zählen, Zahlungen mit der Bank abgleichen, bei Bedarf mahnen
+• Die Buchungen prüfen, die die App vorschlägt, und übernehmen
+
+BELEGE LESEN
+Kassenzettel und Rechnungen fotografieren: Die App liest Geschäft, Datum, Beträge und MWST selbst, auf deinem Gerät und ohne Internet. Du prüfst und buchst.
+
+TEAM
+Arbeitszeit, Extrastunden, Pikett, Spesen und Lohnblatt. Jede Person hat ihren eigenen Zugang und sieht nur, was zu ihrer Arbeit gehört.
+
+DEINE DATEN BLEIBEN BEI DIR
+Alles liegt verschlüsselt auf deinem Gerät. Es gibt keine Cloud des Herausgebers und keine Hintertür. Mehrere Geräte gleichen sich ab: mit einer Datei, über ein E-Mail-Postfach oder über deinen eigenen Webspace, immer verschlüsselt.
+
+33 SPRACHEN
+Bedienung und Dokumente für deine Kunden, von Deutsch und Englisch über Türkisch und Arabisch bis Japanisch, isiZulu und Suaheli.
+
+AUSPROBIEREN
+Auf Wunsch lädt die App Beispieldaten und löscht sie wieder.
+
+Der ganze Quellcode ist offen und gemeinfrei. Die App ist ein Hilfsmittel und ersetzt keine Steuer- oder Rechtsberatung. Mache regelmässig ein Backup: Wird die App entfernt, sind die Daten auf diesem Gerät weg.

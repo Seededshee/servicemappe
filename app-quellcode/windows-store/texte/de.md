@@ -45,7 +45,7 @@ Nach einer Pause genügt ein kurzer PIN statt des ganzen Passworts, und es geht 
 - Buchhaltung mit Vorschlägen, Bilanz und Erfolgsrechnung
 - Kassenzettel und Lieferantenrechnungen vom Foto, Scan oder PDF lesen, ohne Internet; für den Treuhänder als Paket mit Liste
 - E-Rechnung (UBL, ZUGFeRD, FatturaPA)
-- Eigenes E-Mail-Konto in der App: Rechnungen direkt senden, Kunden von selbst an Termine erinnern
+- Eigenes E-Mail-Konto in der App: Rechnungen direkt senden
 - Zeiterfassung, Spesen und Rollen für das Team
 - Verschlüsselter Abgleich mit Handy, Tablet und weiteren Computern
 - Verschlüsselter Messenger für das Team über den eigenen Webspace

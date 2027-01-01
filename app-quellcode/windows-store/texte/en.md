@@ -45,7 +45,7 @@ After a break, a short PIN is enough instead of the whole password, and you cont
 - Bookkeeping with suggestions, balance sheet and income statement
 - Reads till receipts and supplier invoices from a photo, scan or PDF, without internet; as a package with a list for your accountant
 - E-invoicing (UBL, ZUGFeRD, FatturaPA)
-- Your own email account in the app: send invoices directly, remind customers of appointments automatically
+- Your own email account in the app: send invoices directly
 - Time tracking, expenses and roles for the team
 - Encrypted sync with phone, tablet and other computers
 - Encrypted team messenger through your own web space

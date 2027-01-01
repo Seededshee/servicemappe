@@ -1,0 +1,35 @@
+## Nom de l’app (max. 30)
+David’s APP : travaux, bureau
+
+## Brève description (max. 80)
+Clients, commandes, factures, comptabilité et équipe. Chiffré, même hors ligne.
+
+## Description complète (max. 4000)
+David’s APP gère ta petite entreprise au même endroit : clients, travaux, rendez-vous, factures, caisse, comptabilité, e-mail et équipe. Sans abonnement, sans compte et sans publicité.
+
+POUR QUI ?
+Entreprises de service et de réparation, installation, artisanat, magasins avec service après-vente, conseil et toutes les personnes qui créent leur entreprise. D’une seule personne à une équipe.
+
+TA JOURNÉE
+• Créer un client, saisir un travail, inscrire un rendez-vous
+• Laisser tourner le temps chez le client et faire signer à l’écran
+• Transformer le travail en facture et l’envoyer en PDF, en Suisse avec section de paiement QR
+• Compter la caisse le soir, comparer les paiements avec la banque, envoyer un rappel si nécessaire
+• Vérifier les écritures proposées par l’app et les accepter
+
+LIRE LES JUSTIFICATIFS
+Photographie tickets et factures : l’app lit elle-même le magasin, la date, les montants et la TVA, sur ton appareil et sans internet. Tu contrôles et tu comptabilises.
+
+ÉQUIPE
+Temps de travail, heures supplémentaires, piquet, frais et fiche de salaire. Chaque personne a son propre accès et ne voit que ce qui concerne son travail.
+
+TES DONNÉES RESTENT CHEZ TOI
+Tout est enregistré chiffré sur ton appareil. Il n’y a ni cloud de l’éditeur ni porte dérobée. Plusieurs appareils se synchronisent avec un fichier, par une boîte e-mail ou par ton propre espace web, toujours chiffré.
+
+33 LANGUES
+Interface et documents pour tes clients, de l’allemand et l’anglais au turc, à l’arabe, au japonais, à l’isiZulu et au swahili.
+
+ESSAYER
+Si tu veux, l’app charge des données d’exemple et les efface ensuite.
+
+Le code source complet est ouvert et dans le domaine public. L’app est un outil et ne remplace pas un conseil fiscal ou juridique. Fais régulièrement une sauvegarde : si l’app est supprimée, les données de cet appareil sont perdues.

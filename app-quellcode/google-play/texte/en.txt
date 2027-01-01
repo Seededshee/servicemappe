@@ -1,0 +1,35 @@
+## App name (max. 30)
+David’s APP: Jobs & Office
+
+## Short description (max. 80)
+Customers, jobs, invoices, accounting and team. Encrypted, works offline.
+
+## Full description (max. 4000)
+David’s APP runs your small business in one place: customers, jobs, appointments, invoices, cash, accounting, e-mail and team. No subscription, no account and no ads.
+
+WHO IS IT FOR?
+Service and repair businesses, installation, trades, shops with customer service, consultants and anyone starting a business. From one person to a team.
+
+HOW YOUR DAY RUNS
+• Add a customer, record a job, enter an appointment
+• Let the timer run at the customer’s and have them sign on the screen
+• Turn the work into an invoice and send it as a PDF
+• Count the cash in the evening, check payments against the bank, send payment reminders if needed
+• Review the bookings the app suggests and accept them
+
+READ RECEIPTS
+Take a photo of receipts and invoices: the app reads shop, date, amounts and VAT itself, on your device and without internet. You check and book.
+
+TEAM
+Working time, extra hours, on-call duty, expenses and payslips. Everyone has their own access and only sees what belongs to their work.
+
+YOUR DATA STAYS WITH YOU
+Everything is stored encrypted on your device. There is no publisher cloud and no back door. Several devices sync with a file, through an e-mail mailbox or through your own web space, always encrypted.
+
+33 LANGUAGES
+Interface and customer documents, from German and English to Turkish, Arabic, Japanese, isiZulu and Swahili.
+
+TRY IT OUT
+If you like, the app loads sample data and deletes it again.
+
+The complete source code is open and in the public domain. The app is a tool and does not replace tax or legal advice. Make regular backups: if the app is removed, the data on this device is gone.
