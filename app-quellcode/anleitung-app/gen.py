@@ -224,6 +224,7 @@ def build(L, v):
              '<div class="abs" style="left:211pt;top:148pt;width:146pt"><img class="shot" src="%s" style="width:146pt"><div class="cap">%s</div></div>') % (
              img('bu_0.jpg'), md(L['bu_cap'][0]), img('bu_1.jpg'), md(L['bu_cap'][1]))
         b += '<div class="abs" id="rb" style="left:373pt;top:148pt;width:179pt">%s%s</div>' % (ol(L['bu_steps']), box(L, 'MERKE', L['bu_merke']))
+        if L.get('bu_h4'): b += '<div class="abs" data-after="rb" style="left:373pt;top:380pt;width:179pt">%s</div>' % ''.join('<h3%s>%s</h3><p>%s</p>' % (' style="margin-top:9pt"' if i > 4 else '', md(L['bu_h%d' % i]), md(L['bu_p%d' % i])) for i in (4, 5, 6))   # 2.46: Kasse, Geld, Krypto
         b += '<div class="abs" style="left:43pt;top:492pt;width:308pt"><h3>%s</h3><p>%s</p><h3 style="margin-top:10pt">%s</h3><p>%s</p><h3 style="margin-top:10pt">%s</h3><p>%s</p>%s</div>' % (
             md(L['bu_h1']), md(L['bu_p1']), md(L['bu_h2']), md(L['bu_p2']), md(L['bu_h3']), md(L['bu_p3']), box(L, 'TIPP', L['bu_tipp']))
         P.append(page(L, v, 12, 'sec_arb', b))

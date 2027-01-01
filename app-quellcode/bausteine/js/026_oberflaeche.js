@@ -17,7 +17,7 @@ function zeitTabHTML(){
     var sch=zeSchultage(uid);
     var perioden=zeSchulPerioden(uid);if(!perioden.length)perioden=[{from:todayISO(),days:[]}];
     h+='<div class="grp" style="margin:12px 0 0"><span class="lab">Schultage (Berufsschule)</span><span class="fhint" style="margin-bottom:6px">Schultage zählen als erfüllt, ohne Stempeln.'+qh('Soll gilt als erfüllt, kein Stempeln. Wechselt der Schultag, mit «Wechsel ab Datum» einen neuen Zeitraum anlegen; Vergangenes bleibt.')+'</span>'+
-      perioden.map(function(pr,i){return '<div class="schulper"><div class="schulper-top">ab <input type="date" data-act="ze-schul-from" data-u="'+esc(uid)+'" data-i="'+i+'" value="'+esc(pr.from)+'"'+dis+'>'+((perioden.length>1&&canCfg)?'<button class="chip" data-act="ze-schul-del" data-u="'+esc(uid)+'" data-i="'+i+'" aria-label="Zeitraum entfernen">×</button>':'')+'</div>'+
+      perioden.map(function(pr,i){return '<div class="schulper"><div class="schulper-top">ab <input type="date" data-act="ze-schul-from" data-u="'+esc(uid)+'" data-i="'+i+'" value="'+esc(pr.from)+'"'+dis+'>'+((perioden.length>1&&canCfg)?'<button class="chip wegb" data-act="ze-schul-del" data-u="'+esc(uid)+'" data-i="'+i+'" aria-label="Zeitraum entfernen">'+I.trash+'</button>':'')+'</div>'+
         '<div class="seg zetage">'+[1,2,3,4,5,6].map(function(d){return '<button type="button" data-act="ze-schultag" data-u="'+esc(uid)+'" data-i="'+i+'" data-v="'+d+'" aria-pressed="'+((pr.days||[]).indexOf(d)>=0)+'"'+dis+'>'+tagN[d]+'</button>'}).join('')+'</div></div>'}).join('')+
       (canCfg?'<div class="actions" style="margin-top:4px"><button class="btn sm" data-act="ze-schul-add" data-u="'+esc(uid)+'">'+I.plus+'Wechsel ab Datum</button></div>':'')+'</div>';}
   var laufend=(ym===curMonat()),sa=laufend?m.saldoBis:m.saldo,ne=laufend?m.neuBis:m.neu;
@@ -106,14 +106,14 @@ function zeEditDialog(iso,uid){
     (ft?(landCH()?'<p class="hint">Feiertag Kanton Zürich: '+esc(ft)+'. Soll 0.</p>':'<p class="hint"><span>Feiertag</span> · <span>'+esc(ft)+'</span></p>'):'')+
     '<div class="grp" style="margin:0 0 10px"><span class="lab">Dieser Tag</span><div class="seg"><button type="button" data-act="ze-o" data-v="arbeit" aria-pressed="'+curWork+'">Arbeitstag</button><button type="button" data-act="ze-o" data-v="frei" aria-pressed="'+(!curWork)+'">Frei</button></div><span class="fhint">Einzeln für diesen Tag. «Arbeitstag» rechnet das Soll '+hm(zeSollMinU(uid))+', «Frei» setzt es auf 0. Normal: '+(natWork?'Arbeitstag':'frei')+'.</span></div>'+
     '<div class="grid"><label class="fld"><span class="lab">Code</span><select id="zeCode">'+ZE_CODES.map(function(c){return '<option value="'+c[0]+'"'+((day.code||'')===c[0]?' selected':'')+'>'+(c[0]?c[0]+' · ':'')+c[1]+'</option>'}).join('')+'</select><span class="fhint">Ferien, Krankheit usw. Bei einem Code werden keine Zeiten gerechnet.</span></label></div>'+
-    '<div id="zeTimes"><div class="grid"><label class="fld"><span class="lab">Kommen</span><input id="zeBeginn" type="time" value="'+esc(day.beginn||'')+'"></label><label class="fld"><span class="lab">Feierabend</span><input id="zeEnde" type="time" value="'+esc(day.ende||'')+'"></label></div>'+
+    '<div id="zeTimes"><div class="grid"><label class="fld"><span class="lab">Beginn</span><input id="zeBeginn" type="time" value="'+esc(day.beginn||'')+'"></label><label class="fld"><span class="lab">Ende</span><input id="zeEnde" type="time" value="'+esc(day.ende||'')+'"></label></div>'+
     '<span class="lab">Pausen</span><div id="zePausen">'+zePausenEditHTML()+'</div><div class="actions"><button class="btn sm" data-act="ze-pause-add">'+I.plus+'Pause</button></div></div>'+
     '<label class="fld"><span class="lab">Bemerkung (Kunde, Auftrags-Nr., Ort)</span><input id="zeBem" value="'+esc(day.bemerkung||'')+'"></label>'+
     '<div class="tot" id="zeCalc" style="margin-top:8px"></div>'+
-    '<div class="foot">'+((r&&zeDay(r,iso))?'<button class="btn danger" data-act="ze-day-del" data-d="'+iso+'" data-u="'+esc(uid)+'">Leeren</button>':'')+'<button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="ze-day-save">'+(isAdmin()?'Speichern':'Korrektur beantragen')+'</button></div>'+zkDialogHinweis(uid,iso,zkGilt),{wide:true});
+    '<div class="foot">'+((r&&zeDay(r,iso))?'<button class="btn danger" data-act="ze-day-del" data-d="'+iso+'" data-u="'+esc(uid)+'">'+I.trash+'Leeren</button>':'')+'<button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="ze-day-save">'+(isAdmin()?'Speichern':'Korrektur beantragen')+'</button></div>'+zkDialogHinweis(uid,iso,zkGilt),{wide:true});
   zeToggleTimes();zeCalc();
 }
-function zePausenEditHTML(){if(!ZED)return '';return (ZED.pausen.length?ZED.pausen.map(function(p,i){return '<div class="grid zepause"><label class="fld"><span class="lab">von</span><input type="time" data-zep="'+i+'" data-zf="von" value="'+esc(p.von)+'"></label><label class="fld"><span class="lab">bis</span><input type="time" data-zep="'+i+'" data-zf="bis" value="'+esc(p.bis)+'"></label><button class="chip" data-act="ze-pause-del" data-i="'+i+'" aria-label="Pause entfernen">×</button></div>'}).join(''):(landCH()?'<span class="hint">Keine Pause erfasst. Ab 7 Std. sind mind. 30 Min. Pause vorgeschrieben.</span>':''))}
+function zePausenEditHTML(){if(!ZED)return '';return (ZED.pausen.length?ZED.pausen.map(function(p,i){return '<div class="grid zepause"><label class="fld"><span class="lab">von</span><input type="time" data-zep="'+i+'" data-zf="von" value="'+esc(p.von)+'"></label><label class="fld"><span class="lab">bis</span><input type="time" data-zep="'+i+'" data-zf="bis" value="'+esc(p.bis)+'"></label><button class="chip wegb" data-act="ze-pause-del" data-i="'+i+'" aria-label="Pause entfernen">'+I.trash+'</button></div>'}).join(''):(landCH()?'<span class="hint">Keine Pause erfasst. Ab 7 Std. sind mind. 30 Min. Pause vorgeschrieben.</span>':''))}
 function zeToggleTimes(){var c=$('#zeCode'),t=$('#zeTimes');if(c&&t)t.style.display=c.value?'none':''}
 function zeCalc(){var el=$('#zeCalc');if(!el)return;var c=$('#zeCode').value,beginn=$('#zeBeginn').value,ende=$('#zeEnde').value;
   var day={beginn:beginn,ende:ende,pausen:ZED.pausen,code:c,o:ZED.o||undefined};var soll=zeDaySoll(ZED.iso,day,ZED.uid),arbeit=zeArbeitMin(day),saldo=(c&&c!=='KO')||ZED.o==='frei'?0:arbeit-soll;
@@ -138,7 +138,7 @@ function zeVormonatSave(uid,ym){var v=parseInt($('#zeVor').value,10)||0,r=zeEnsu
 function feiertageDialog(){
   if(!isAdmin())return;var r=feiertageEnsure(),items=(r.items||[]).slice().sort(function(a,b){return a.date<b.date?-1:1}),jahr=new Date().getFullYear();
   openDialog('<h2>Feiertage</h2><p class="hint" style="margin:0 0 10px">Freie Tage für alle, mit Namen.'+qh('Eigene Liste mit Klartext. An diesen Tagen ist das Soll 0; die Bezeichnung erscheint im Monats-PDF. Gilt für alle Mitarbeiter und wird abgeglichen.')+'</p>'+
-    '<div class="ftlist">'+(items.length?items.map(function(it){return '<div class="erow"><span class="t"><b>'+esc(fmtDate(it.date))+'</b><span>'+esc(it.name||'')+'</span></span><button class="chip" data-act="ft-del" data-d="'+esc(it.date)+'" aria-label="Entfernen">×</button></div>'}).join(''):'<div class="emptyline">Keine Feiertage erfasst.</div>')+'</div>'+
+    '<div class="ftlist">'+(items.length?items.map(function(it){return '<div class="erow"><span class="t"><b>'+esc(fmtDate(it.date))+'</b><span>'+esc(it.name||'')+'</span></span><button class="chip wegb" data-act="ft-del" data-d="'+esc(it.date)+'" aria-label="Entfernen">'+I.trash+'</button></div>'}).join(''):'<div class="emptyline">Keine Feiertage erfasst.</div>')+'</div>'+
     '<div class="grid" style="margin-top:12px"><label class="fld"><span class="lab">Datum</span><input id="ftDate" type="date"></label><label class="fld"><span class="lab">Bezeichnung</span><input id="ftName" placeholder="z. B. Weihnachten"></label></div>'+
     '<div class="foot" style="flex-wrap:wrap;gap:8px">'+(landCH()?'<button class="btn" data-act="ft-fill" data-y="'+jahr+'">Kanton Zürich · '+jahr+' einfügen</button><button class="btn" data-act="ft-fill" data-y="'+(jahr+1)+'">'+(jahr+1)+' einfügen</button>':'')+'<button class="btn primary" data-act="ft-add">Hinzufügen</button><button class="btn" data-act="dlg-close">Schliessen</button></div>',{wide:true});
 }
@@ -154,13 +154,13 @@ async function buildZeitPdf(uid,ym){
   var W=841.89,H=595.28,L=30,R=W-30,clean=pdfCleaner(helv),ink=PDFLib.rgb(0.1,0.1,0.1),grey=PDFLib.rgb(0.42,0.42,0.42),barc=PDFLib.rgb(0.914,0.914,0.902),rule=PDFLib.rgb(0.8,0.8,0.8),gold=PDFLib.rgb(0.055,0.373,0.412);
   var st=settings(),r=zeRec(uid,ym),name=(rec(uid)&&rec(uid).name)||(r&&r.userName)||'',m=zeMonth(uid,ym);
   var page,y;
-  var cols=[['Datum',L,52],['Tag',L+52,26],['Kommen',L+78,46],['Pause von',L+124,52],['bis',L+176,42],['Pause 2 von',L+218,52],['bis',L+270,42],['Feierabend',L+312,52],['Pausen',L+364,40],['Arbeitszeit',L+404,52],['Soll',L+456,42],['Saldo',L+498,46],['Code',L+544,34],['Bemerkung',L+578,R-(L+578)-70],['Woche',R-70,70]];
-  function head(){page=doc.addPage([W,H]);y=H-34;
+  var cols=[['Datum',L,52],['Tag',L+52,26],['Beginn',L+78,46],['Pause von',L+124,52],['bis',L+176,42],['Pause 2 von',L+218,52],['bis',L+270,42],['Ende',L+312,52],['Pausen',L+364,40],['Arbeitszeit',L+404,52],['Soll',L+456,42],['Saldo',L+498,46],['Code',L+544,34],['Bemerkung',L+578,R-(L+578)-70],['Woche',R-70,70]];
+  function head(ohne){page=doc.addPage([W,H]);y=H-34;
     var kt=clean(inZ('ZEITERFASSUNG',' ',monatLabel(ym))),fk=clean(roh(firmaKopf()));page.drawText(kt,{x:L,y:y,size:15,font:helvB,color:ink});
     var kg=13;while(kg>7&&helvB.widthOfTextAtSize(fk,kg)>R-L-helvB.widthOfTextAtSize(kt,15)-20)kg-=0.25;page.drawText(fk,{x:R-helvB.widthOfTextAtSize(fk,kg),y:y,size:kg,font:helvB,color:ink});y-=14;
     page.drawText(clean(inZ(roh(st.firmaZeile),st.firmaZeile?'  ·  ':'','Pensum',': ',inTage(zeTageText(uid)),' · ',hDec(zeArbeitstage(uid).length*zeSollMinU(uid))+' Std./Woche',' · ','Soll '+hm(zeSollMinU(uid))+' ('+hDec(zeSollMinU(uid))+' h)/Tag')),{x:L,y:y,size:8,font:helv,color:grey});y-=14;
     page.drawText(clean(inZ('Name',': ',roh(name||'________________'),'     ','Personal-Nr.',': __________     ','Abteilung / Funktion',': __________')),{x:L,y:y,size:9,font:helv,color:ink});y-=8;
-    page.drawLine({start:{x:L,y:y},end:{x:R,y:y},thickness:0.6,color:gold});y-=14;
+    page.drawLine({start:{x:L,y:y},end:{x:R,y:y},thickness:0.6,color:gold});y-=14;if(ohne)return;
     page.drawRectangle({x:L,y:y-3,width:R-L,height:13,color:barc});
     cols.forEach(function(c){var ct=clean(PDF_UI&&c[0]==='Soll'?'Sollzeit':c[0]);inZwei(page,helvB,ct,c[1]+2,y,6.5,c[2]-4,ink)});y-=16;}
   function need(h){if(y-h<40)head()}
@@ -192,7 +192,7 @@ async function buildZeitPdf(uid,ym){
   function cell(i,lab,val,strong){var x=L+(i%6)*cw,yy=sumY-Math.floor(i/6)*30,lt=clean(lab);page.drawText(lt,{x:x,y:yy,size:inPass(helv,lt,7,cw-6),font:helv,color:grey});page.drawText(clean(val),{x:x,y:yy-12,size:strong?11:10,font:strong?helvB:helv,color:ink})}
   var lfM=(ym===curMonat());cell(0,'Ist Monat',hm(m.ist),true);cell(1,lfM?'Soll bis heute':'Soll Monat',hm(lfM?m.sollBis:m.soll),true);cell(2,lfM?'Saldo bis heute':'Saldo Monat',hmSign(lfM?m.saldoBis:m.saldo),true);
   cell(3,'Saldo Vormonat',hmSign(m.vor));cell(4,'Saldo neu',hmSign(lfM?m.neuBis:m.neu),true);cell(5,m.schule?inZ('Ferien / Krankh.',' / ','Schule'):'Ferien / Krankh.',m.ferien+' / '+m.krank+(m.schule?' / '+m.schule:''));
-  y=sumY-54;
+  y=sumY-54;pxPdf(uid,ym,{n:function(h){if(y-h<40)head(1)},g:function(){return y},s:function(v){y=v},p:function(){return page},L:L,R:R,f:helv,b:helvB,c:clean,ink:ink});
   var cz=clean('Codes: F Ferien · FT Feiertag · S Schule · K Krankheit · U Unfall · KO Kompensation · W Weiterbildung · MZ Militär/Zivilschutz');page.drawText(cz,{x:L,y:y,size:inPass(helv,cz,6.5,R-L),font:helv,color:grey});y-=16;
   page.drawText('________________________________',{x:L,y:y,size:9,font:helv,color:ink});page.drawText('________________________________',{x:L+300,y:y,size:9,font:helv,color:ink});y-=10;
   page.drawText(clean('Unterschrift Mitarbeiter/in, Datum'),{x:L,y:y,size:7,font:helv,color:grey});page.drawText(clean('Visum Vorgesetzte/r, Datum'),{x:L+300,y:y,size:7,font:helv,color:grey});

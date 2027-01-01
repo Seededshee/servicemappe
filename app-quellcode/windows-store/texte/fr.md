@@ -22,7 +22,7 @@ Photographiez ou scannez un ticket de caisse ou une facture papier : l’app lit
 Vos données restent chez vous
 Tout est enregistré chiffré sur votre ordinateur. L’éditeur n’exploite aucun cloud et n’a aucune porte dérobée. Plusieurs appareils se synchronisent par code QR, par fichier ou par votre propre espace web, où tout reste chiffré.
 
-32 langues
+33 langues
 L’app et les documents pour vos clients, du français et de l’allemand au turc, à l’arabe, au japonais et à l’isiZulu.
 
 Changer de programme
@@ -50,7 +50,7 @@ Après une pause, un court code PIN suffit à la place du mot de passe complet, 
 - Synchronisation chiffrée avec téléphone, tablette et autres ordinateurs
 - Messagerie d’équipe chiffrée par votre propre espace web
 - Reprise des données d’Excel, d’Outlook, de la boutique et de la caisse
-- 32 langues pour l’app et les documents
+- 33 langues pour l’app et les documents
 - Fonctionne sans Internet
 
 ## Description courte
@@ -82,4 +82,4 @@ D.F.R.E.
 3. Facture avec section de paiement QR suisse
 4. Comptabilité : contrôler et accepter les propositions
 5. Calendrier avec rendez-vous et interventions
-6. La même app en 32 langues, ici en allemand
+6. La même app en 33 langues, ici en allemand

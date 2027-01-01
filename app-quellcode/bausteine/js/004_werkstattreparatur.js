@@ -48,8 +48,7 @@ SCHEMA.WR={code:'WR-01',name:'Werkstattreparatur',long:'Werkstattrapport Reparat
       {grid:[{k:'zubehoer',l:'Zubehör erhalten',ph:'Fernbedienung, Kabel, Netzteil …',wide:1,noDash:1,big:1}]}]},
     {id:'plattform',t:'Gerätetyp',d:'Art des Geräts — sie bestimmt, welche Diagnoseschritte passen. Beim Gerät aus dem Katalog meist schon vorbelegt.',items:[
       {type:'single',id:'plattform',l:'Gerätetyp',opts:[['plattform_analog','Analog / klassisch'],['plattform_digital','Digital, ohne Netzwerk'],['plattform_netz','Netzwerkfähig'],['plattform_smart','Smart / App-gesteuert']]}]},
-    {id:'geraet',t:'Gerät',d:'Das Gerät aus den Geräten des Auftrags. Seriennummer und Foto sind freiwillig.',items:[
-      {grid:[{k:'fw_nachher',l:'Firmware nachher',noDash:1}]}]},
+    {id:'geraet',t:'Gerät',d:'Das Gerät aus den Geräten des Auftrags. Seriennummer und Foto sind freiwillig.',items:[]},
     {id:'multiroom',t:'Multiroom-Plattform',short:'Multiroom',d:'Steuer- bzw. Multiroom-System des Kunden. Für die Planung der Integration — nicht auf dem Werkstattrapport.',items:[
       {type:'multi',id:'mrp',l:'System beim Kunden',opts:[['mrp_haus','Haussteuerung'],['mrp_multiroom','Multiroom-System'],['mrp_sprache','Sprachsteuerung'],['mrp_app','Hersteller-App']],free:{k:'mrp_frei',l:'Anderes / Version'}}]},
     SCHEMA.SR.sections.filter(function(s){return s.id==='bestand'})[0],

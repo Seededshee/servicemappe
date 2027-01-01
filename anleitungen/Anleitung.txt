@@ -1,4 +1,4 @@
-DAVID’S APP 2.45.0 – AUSFÜHRLICHE ANLEITUNG
+DAVID’S APP 2.46.0 – AUSFÜHRLICHE ANLEITUNG
 ========================================
 Stand: 1. Januar 2027
 
@@ -214,8 +214,7 @@ Mac (Vorschau)
   eingeben und die App erneut öffnen.
   Am Mac speichert die App PDFs, Exporte und Backups im Ordner
   «Downloads» (ein anderer Ablageordner lässt sich am Mac nicht
-  wählen). E-Mail-, Telefon- und SMS-Links öffnen Mail, FaceTime
-  bzw. Nachrichten.
+  wählen). E-Mail- und Telefon-Links öffnen Mail bzw. FaceTime.
   Update: neue DMG öffnen und die App in «Applications» ersetzen;
   die Daten bleiben.
 
@@ -344,6 +343,17 @@ Firma.
     und Liechtensteins (swisstopo). Das gilt bei der Firma, bei
     Kunden, Lieferanten und Partnern. Jede Adresse hat ein Land; im
     Ausland ist jede Postleitzahl möglich.
+  • Öffnungszeiten (ab 2.46): bei den Firmenangaben, auch zwei Zeiten
+    am Tag und über Mitternacht. Der Kassentag endet erst nach dem
+    Schliessen. Die App schickt nichts an Google, sie zeigt dir, wo
+    du es dort von Hand änderst.
+  • Feiertage (ab 2.46): gleich darunter. Einmal eintragen genügt, sie
+    kommen jedes Jahr wieder, auch die mit Ostern, und gelten für
+    alle.
+  • Steuerquittung (ab 2.46): In Tansania, Sansibar, Kenia, Uganda,
+    Ruanda, Burundi und DR Kongo braucht jede Rechnung eine Quittung
+    der Steuerbehörde. Dort ausstellen, Nummer, Prüfcode und QR-Code
+    bei der Rechnung eintragen; sie stehen dann auf dem PDF.
   • Ohne MWST (ab 2.31): «Stellst du MWST in Rechnung?» › «Nein».
     Neue Dokumente kommen dann ohne MWST-Zeilen. Verlangt das Land
     einen Satz dafür (Deutschland, Österreich, Frankreich,
@@ -368,7 +378,7 @@ Firma.
     Ende «Anderes Land» wählen. Dann gelten keine Länderregeln;
     Steuersatz und Währung trägt die Firma selber ein, und
     Telefonnummern bleiben, wie sie getippt sind.
-  • Zahlen schreiben (ab 2.37): Admin › Firma › Sprache & Währung. Die App
+  • Zahlen schreiben (ab 2.37): nach dem Land der Firma. Die App
     schreibt Beträge, wie es im Land üblich ist (60,375.53 oder
     60.375,53 oder 60 375,53; Schweiz 60'375.53), in der App und
     auf neuen Dokumenten. Beim Tippen gilt das Tausenderzeichen des
@@ -387,9 +397,9 @@ Firma.
     Solana oder andere; bei USDC und USDT das Netz angeben).
     Rechnung, Mahnung und Zahlungseinladung zeigen dann über dem
     QR-Zahlteil je einen QR-Code mit kurzem Text, die E-Mail zur
-    Rechnung eine Zeile. Die App kennt keine Tageskurse: Der
-    Krypto-Code enthält nur die Adresse; Kryptozahlungen zum Kurs am
-    Zahltag verbuchen.
+    Rechnung eine Zeile. Der Krypto-Code enthält nur die Adresse;
+    den Kurs hält die App fest, wenn die Zahlung da ist (ab 2.46,
+    siehe 13).
   • Ohne Firmenname und Adresse haben Rechnungen, Offerten und
     Rapporte keinen korrekten Absender. Die App weist im Admin und
     auf der Startseite darauf hin und fragt vor dem Erstellen
@@ -557,7 +567,7 @@ Hilfe in der App
   ⋯ oben rechts öffnet weitere Funktionen.
   Mehr › Anleitung zur App: die bebilderte Anleitung (15 Seiten)
   und die Anleitung zum Messenger, in der Sprache des Geräts (in
-  allen 32 Sprachen), zum Lesen mit Suche oder als PDF.
+  allen 33 Sprachen), zum Lesen mit Suche oder als PDF.
   Was du nicht siehst, ist für deine Rolle gesperrt – Absicht,
   kein Fehler.
 
@@ -591,8 +601,8 @@ Kunden
   Kunden ein Name oder eine Firma eingetragen ist. Bar oder mit
   Karte bezahlt lässt sich immer vermerken.
   Einfügen statt abtippen (ab 2.31): «Adresse einfügen» liest Name,
-  Adresse, Telefon und E-Mail aus einer kopierten Nachricht oder
-  Signatur, «Visitenkarte» aus einem Foto. Kurz prüfen, speichern.
+  Adresse, Telefon und E-Mail aus einer kopierten Nachricht, einer
+  Signatur oder dem Foto einer Visitenkarte. Kurz prüfen, speichern.
   Kunden-Nr. (ab 2.45): Die App schlägt die nächste vor,
   «übernehmen» setzt sie fest. Ändern geht nur über «Bearbeiten».
   Die Kundenkarte zeigt Kontakt, E-Mails und alle Aufträge.
@@ -621,7 +631,7 @@ Der Auftrag
   • Reiter: Übersicht, Termine, Geräte, Verlauf
   • «Nächster Schritt» sagt, was als Nächstes dran ist
   • Abrechnung: Rechnung, Garantie, Garantieverlängerung oder
-    Kulanz; bei Rechnung mit oder ohne Kostenvoranschlag
+    Kulanz; Kostenvoranschlag in der Werkstatt, vor Ort nicht
   • Zu früh abgeschlossen? Auf den Status tippen ›
     «Wieder öffnen».
 
@@ -654,14 +664,35 @@ Der Servicegang (digitales Formular)
        Lieber wie auf Papier? «Stattdessen mit dem Formular».
     3. Uhr stoppen.
     4. Abschnitt «Unterschrift»: Kunde unterschreibt mit dem Finger.
-       (Geht nicht? «Ohne Unterschrift fortfahren» – wird vermerkt.)
+       Darüber steht hervorgehoben: «Der Kunde anerkennt die
+       geltenden AGB.» «AGB ansehen» zeigt sie (ab 2.46).
     5. «Servicegang abschliessen» – PDF wird unter
        Administrativ/Docs abgelegt, in der Sprache des Kunden.
   Unterbrechen ist kein Problem, alles ist gespeichert.
+  AGB (ab 2.46): Admin › Aufträge & Bestellungen › Servicegang
+  einrichten. Dort hinterlegt der Admin sie als PDF oder Text und
+  ändert den Satz; leer heisst: kein Satz. Sie hängen an jedem
+  Rapport. Schon unterschriebene Rapporte behalten ihre Fassung.
+  Dauert länger oder Kunde nicht vor Ort (ab 2.46): Bei der
+  Unterschrift «Der Kunde anerkennt weiterführende Arbeiten»
+  antippen und den Grund wählen.
+    • Dauert länger: Der nächste Arbeitstag steht schon da. Beim
+      Abschliessen entsteht der nächste Servicegang mit den offenen
+      Arbeiten; jeder Tag hat seine eigene Zeit, der Rapport zeigt
+      alle Tage. Hat der Kunde am ersten Tag unterschrieben, steht
+      danach «Vorunterschrieben am …» statt der Unterschrift.
+    • Kunde nicht vor Ort: Abschliessen geht ohne Unterschrift, der
+      Rapport sagt es.
+  Kostenvoranschlag: beim Servicegang vor Ort gibt es keinen (ab
+  2.46); «Kostenvoranschlag doch nötig» bei der Abrechnung holt ihn
+  zurück. In der Werkstatt gehört er dazu: Was im Auftrag steht,
+  steht von selbst darin, alles andere kommt über Katalog,
+  Ersatzteilliste oder «Selber eintippen» dazu. Sagt der Kunde
+  «Ausführung», liegen die Teile danach beim Material.
 
 Sprache des Geräts und Währung
   Vor dem ersten Startbildschirm wählt jedes Gerät seine Sprache
-  (32 Sprachen). Sie schlägt die Währung vor, z. B. Türkçe → TRY.
+  (33 Sprachen). Sie schlägt die Währung vor, z. B. Türkçe → TRY.
   Wer die Sprache später wechselt, ändert die Währung nicht mehr
   (ab 2.44).
   Eine andere Sprache wählt man auf der Anmeldeseite unter «Mehr».
@@ -677,7 +708,7 @@ Sprache des Geräts und Währung
   Dokumente von früher bleiben, wie sie waren.
 
 Sprache der Kundendokumente
-  Dokumente und E-Mails gibt es in allen 32 Sprachen der App.
+  Dokumente und E-Mails gibt es in allen 33 Sprachen der App.
   Gewählt wird:
     – pro Kunde: im Kunden «Sprache der Dokumente und E-Mails»,
     – pro Auftrag: abweichend «Wie Kunde» oder eine feste Sprache,
@@ -697,7 +728,7 @@ Texte vor dem PDF anpassen (Textmaske)
   Ausschalten pro Gerät: im Dialog das Häkchen entfernen oder unter
   Einstellungen «Texte vor jedem PDF prüfen».
 
-E-Mail und SMS an Kunden (ab 2.17)
+E-Mail an Kunden (ab 2.17)
   • Alles zur E-Mail an einem Ort: Das Briefsymbol oben öffnet
     «E-Mail»; die Zahl am Briefsymbol zeigt neue E-Mails.
   • Aufbau wie in einer Mail-App (ab 2.22.2): Die E-Mails stehen nach
@@ -721,16 +752,15 @@ E-Mail und SMS an Kunden (ab 2.17)
   • Vorlage: Termin bestätigen, Erinnerung, Verschiebung, Gerät
     abholbereit, Rückfrage, Dank nach Abschluss. Die App setzt
     Anrede, Auftrag, Datum und Signatur ein, in der Sprache des
-    Kunden (alle 32 Sprachen, auch die SMS-Vorlagen). Ohne Kunde
-    gilt die Sprache des Geräts.
+    Kunden (alle 33 Sprachen). Ohne Kunde gilt die Sprache des
+    Geräts.
   • Anhänge: PDFs des Auftrags, Kalendereinladung, eigene Dateien.
   • Senden: Es gibt nur einen Knopf. Mit angemeldetem Konto
     «Senden» (mit Anhängen, eine Kopie liegt danach im Ordner
     «Gesendet»). Ohne angemeldetes Konto «Mit Mail-App senden»: ohne
     Anhang öffnet sich die Mail-App, mit Anhang auf dem Handy die
     Auswahl zum Teilen, am Computer eine E-Mail-Datei, die als
-    Entwurf mit Anhang aufgeht. SMS gibt es beim Kunden und im
-    Auftrag.
+    Entwurf mit Anhang aufgeht.
   • Dokumente direkt senden (ab 2.29): Rechnung, Mahnung und
     Kostenvoranschlag gehen über das angemeldete Konto hinaus: «Per
     E-Mail mit PDF senden», «Von» und Text prüfen, «Senden». Das PDF
@@ -739,22 +769,6 @@ E-Mail und SMS an Kunden (ab 2.17)
     antwortet der Kunde, landet seine E-Mail beim gleichen Auftrag.
     Jedes andere PDF: Seite Dokumente › «Senden».
   • Alles wird vermerkt: E-Mail › Gesendet und im Auftrag.
-  • Startseite «Zu benachrichtigen»: Termine der nächsten 14 Tage
-    bestätigen und am Vortag erinnern; «Erledigt», wenn schon
-    telefoniert.
-  • Terminerinnerungen von selbst (ab 2.30, zuerst aus): Kunden mit
-    E-Mail-Adresse bekommen am Arbeitstag vor dem Termin eine
-    Erinnerung, in ihrer Sprache und mit Kalendereintrag; für Montag
-    also schon ab Freitag. Der Admin schaltet das unter E-Mail ›
-    Einstellungen › Terminerinnerungen ein und wählt das Konto.
-    Gesendet wird nur von diesem einen Gerät, sobald die App dort
-    offen und entsperrt ist, zwischen 8 und 20 Uhr und frühestens
-    eine halbe Stunde nach der letzten Änderung am Termin. Jede
-    Erinnerung geht einmal hinaus und steht unter «Gesendet». Wird
-    der Termin verschoben, geht eine neue hinaus. Soll jemand keine
-    bekommen: auf «Heute» beim Termin «Erledigt» antippen.
-    Werkstattreparaturen sind ausgenommen, weil der Kunde dort meist
-    nicht dabei ist.
   • Vorlagen anpassen (Admin): E-Mail › Einstellungen › «Vorlagen für
     E-Mails», ab 2.30 in jeder Sprache. Was in { } steht, zum
     Beispiel {datum}, füllt die App selber aus. Ab 2.33 setzt ein
@@ -847,7 +861,7 @@ Eingang (ab 2.20)
     Aufträge mit der Zahl ihrer E-Mails. Antippen zeigt alle, auch
     die noch nicht zugeordneten von der Adresse des Kunden oder mit
     der Auftragsnummer; «Alle zuordnen» ordnet diese zu.
-  • Die E-Mails stehen im Protokoll des Kunden («E-Mail und SMS») und
+  • Die E-Mails stehen im Protokoll des Kunden («E-Mail») und
     im Verlauf des Auftrags, zusammen mit den gesendeten.
   • Ordner (☰): Posteingang, Ungelesen, Mit Anhängen, Gesendet,
     Webseite und Shop; mit mehreren Konten oben im Menü ein Konto
@@ -912,18 +926,40 @@ Verkauf im Laden
   Kunden ist; dann geht auch «Auf Rechnung».
 
 Zeiterfassung
-  Kommen, Pause und Feierabend auf «Heute» stempeln oder unter
-  Zeiterfassung von Hand eintragen. Die Karte zeigt die Zeit von heute
-  gross und in Sekunden; jeder Tag beginnt bei null (ab 2.43). Die
+  Auf «Heute» steht die Arbeitszeit zuoberst (ab 2.46): morgens gross
+  und gelb, bei der Arbeit schmal und grün, in der Pause grau. «Arbeit
+  starten», «Pause», «Stopp»; oder unter Zeiterfassung von Hand
+  eintragen. Jeder Tag beginnt bei null (ab 2.43). Die
   Arbeitstage wählt der Admin unter Admin › Mitarbeiter › Arbeitszeit,
   für die Firma und für jede Person (Montag bis Sonntag, ab 2.28.1).
-  Das Soll zählt ab dem ersten Eintrag. Feiertage: für Firmen in der
-  Schweiz und in Liechtenstein mit einem Tipp die Liste des Kantons
-  Zürich, sonst eigene eintragen. Schichten bis 12 Stunden zählen auch
+  Das Soll zählt ab dem ersten Eintrag. Feiertage: siehe Kapitel 9.
+  Schichten bis 12 Stunden zählen auch
   über Mitternacht (ab 2.32): Wer um 1 Uhr aufhört, tippt auf
-  «Feierabend», die Zeit gehört zum Vortag. Ab Januar 2027 geht der
+  «Stopp», die Zeit gehört zum Vortag. Ab Januar 2027 geht der
   Saldo von selbst in den nächsten Monat mit; «Übertrag Vormonat
   setzen» (Admin) geht vor.
+
+  Ändern (ab 2.46): auch während die Uhr läuft, der Admin und der
+  Mitarbeiter. Der andere sieht es auf «Heute». Von Hand Eingetragenes
+  gilt erst, wenn der Admin es genehmigt hat.
+  Monate ausgeben (ab 2.46): einen oder mehrere Monate wählen und als
+  PDF speichern, drucken oder per E-Mail senden.
+  Extrastunden und Pikett (ab 2.46): Admin › Mitarbeiter ›
+  Extrastunden und Pikett. Für Extrastunden, Nacht, Sonntag und
+  Pikett gibt es je einen Wert für den Kunden und einen für den
+  Mitarbeiter: Zuschlag in Prozent, eigener Stundenansatz oder
+  Pauschale. Pikett trägt der Admin mit Datum und Uhrzeit ein; der
+  Mitarbeiter sieht es am Tag davor. Extrastunden zählen erst, wenn
+  der Admin sie genehmigt. Im Auftrag wählst du je Servicegang die
+  Art; der Zuschlag steht als eigene Zeile auf der Rechnung.
+  Lohn (ab 2.46, nur Admin): Admin › Mitarbeiter › Lohn. Je Monat und
+  Person ein Lohnblatt: Lohn, Zuschläge, Pikett und Spesen kommen
+  aus der App. Die Abzüge rechnet sie für die Schweiz, Tansania,
+  Sansibar, Kenia, Uganda und Ruanda; sonst trägst du sie ein. Jede
+  Zeile lässt sich ändern, «Abschliessen» hält das Blatt fest. Unter
+  «Ganzes Jahr» stehen die Angaben für den Lohnausweis, AHV, Unfall,
+  Krankentaggeld und Pensionskasse, für Deutschland und Österreich
+  eine Übersicht zum Abtippen. Die App meldet nichts an Behörden.
 
 Weitere Funktionen
   Kalender, Pendenzen (Rückruf, Support, Reklamation mit Frist),
@@ -959,7 +995,7 @@ Weitere Funktionen
     eingetragen ist («Kunde öffnen»).
     Mit hinterlegter IBAN: QR-Zahlteil.
   • Bezahlt: «Als bezahlt markieren» und wählen, wie (ab 2.45): Bank,
-    Karte, TWINT oder bar. Die Buchhaltung bucht danach.
+    Karte, Krypto, TWINT oder bar. Die Buchhaltung bucht danach.
     Überfällig: 1. oder 2. Mahnung wählen und senden.
   • Folgerechnung (ab 2.45, Admin und Büro): Die erste Rechnung ist
     verschickt oder bezahlt, und es kommt etwas dazu. «Folgerechnung
@@ -972,6 +1008,52 @@ Weitere Funktionen
     Kunde ist dort der Händler. Mitarbeitende leiten den Auftrag mit
     einer Nachricht ans Büro weiter.
   • Übersicht: Mehr › Rechnungen (zu verschicken, offen, bezahlt).
+  • Kasse (ab 2.46): Mehr › Kasse. Einmal zählen und «Kasse
+    eröffnen», danach führt die App den Bestand selbst. Bar bezahlte
+    Verkäufe, Rechnungen und Belege stehen von selbst da. Geld
+    einlegen, entnehmen oder etwas bar bezahlen trägst du dort ein.
+    Am Abend «Kasse zählen und Tag abschliessen»: Die App sagt, ob
+    es stimmt; ein Unterschied kommt als Kassendifferenz in die
+    Vorschläge der Buchhaltung. «Kassenbuch speichern» macht für
+    jeden Monat ein PDF oder Excel. «Karte und TWINT» rechnet die
+    App selbst; die Auszahlung und ihre Gebühr erkennt sie im
+    Kontoauszug. Eine Kasse, wie sie manche Länder vorschreiben,
+    ersetzt das Kassenbuch nicht.
+  • Alle Tage (ab 2.46, unten auf der Seite Kasse, nur Admin): Jeder
+    Tag wird von selbst abgelegt, auch wenn niemand gezählt hat, und
+    danach nicht mehr geändert. Antippen zeigt das Blatt, «Als PDF»
+    speichert es. Was später dazukommt, steht darunter als «Danach
+    geändert».
+  • Rechte (ab 2.46): Admin › Mitarbeiter, bei der Person «Kasse»
+    (Kasse führen, nur Barzahlungen annehmen, gesperrt) und «Konten»
+    (gesperrt, alle, nur ausgewählte). Ohne Angabe führen Laden und
+    Büro die Kasse, alle andern nehmen nur Bargeld an; Konten sieht
+    nur der Admin.
+  • Andere Kasse (ab 2.46): Hat der Laden ein Kassensystem oder
+    Kartengerät mit eigenem Abschluss, trägst du unter «Tagesumsatz
+    einer anderen Kasse» den Tag ein oder liest die Datei ein (CSV
+    oder DSFinV-K). Er zählt beim Umsatz und bei der MWST mit.
+  • Mehrere Bankkonten (ab 2.46): Admin › Firma, unter der IBAN
+    «Bankkonto hinzufügen», höchstens 10. Jedes bekommt einen Namen
+    und einen Zweck: Kundenzahlungen, Lieferanten, Löhne, Steuern.
+    Die App bucht von selbst auf das richtige Konto. Wer nur eines
+    hat, sieht nichts davon.
+  • Geld (ab 2.46): alle Stände auf einer Seite, nur für den Admin;
+    Freigegebene sehen nur ihre Konten. Einmal
+    den Kontostand eintragen oder den Kontoauszug (camt.053)
+    einlesen; weicht er von der App ab, steht der Unterschied da.
+    «Geld verschieben» ist für Überträge zwischen eigenen Konten und
+    der Kasse; sie zählen nie als Einnahme oder Ausgabe.
+  • Krypto (ab 2.46, nur mit eigenem Server): bei «Wie wurde
+    bezahlt?» und beim Verkauf im Laden. Die App holt den Kurs,
+    rechnet die Menge aus und hält Kurs, Quelle, Datum und Uhrzeit
+    fest. Unter Geld › Krypto stehen der Bestand und die Liste für
+    die Steuererklärung (PDF oder Excel).
+  • Tageskurse (ab 2.46): Belege und Konten in anderer Währung
+    rechnet die App gleich um. Mit eigenem Server kommen die Kurse
+    vom Bundesamt für Zoll oder von der Europäischen Zentralbank,
+    dafür einmal die neue sync.php hochladen (siehe 15); ohne Server
+    von frankfurter.dev. Einen alten Kurs nimmt die App nie still.
   • Zahlungsabgleich: unter Admin › Rechnungswesen › Rechnungen &
     Zahlungen die Bankdatei (camt.053 oder camt.054) einlesen.
     Zuordnung über die Referenz
@@ -996,6 +1078,12 @@ Weitere Funktionen
   • Spesen (ab 2.41.1): nur im laufenden Monat eintragen und ändern.
     Spesen – wenn vereinbart – werden im Folgemonat abgerechnet und
     müssen vor Ablauf des laufenden Monats eingetragen sein.
+  • Katalog (ab 2.46): zuerst Produkte, Dienstleistungen und
+    Ersatzteile, darin die Kategorien. Die Kategorien legt der Admin
+    fest. Die Suche versteht «bis 500», «ab 100», «ohne Preis»,
+    Nummern und Tippfehler.
+  • Im Büro erledigen (ab 2.46): Knopf mit Zahl oben neben der E-Mail,
+    nur für Admin und Büro.
   • Produkteliste (ab 2.41.1): Katalog › Liste › «Frühere Stände»
     holt die Liste eines der letzten 14 Tage zurück, Lagerbestände
     bleiben. Neue Einträge macht der Admin. «Standardkatalog
@@ -1065,7 +1153,7 @@ Buchhaltung mit Vorschlägen (ab 2.28, nur Admin)
       - QR-Rechnungen (Schweiz), GiroCodes, Kassenbelege mit Code
         (Deutschland, Österreich, Spanien)
       - E-Rechnungen (UBL, CII, ZUGFeRD, FatturaPA)
-      - den Text in PDF-Rechnungen, in allen 32 Sprachen
+      - den Text in PDF-Rechnungen, in allen 33 Sprachen
     Du prüfst jede Angabe und wählst das Konto; beim nächsten Mal
     kennt die App den Lieferanten. Der Beleg bleibt verschlüsselt
     bei der Buchung («Beleg ansehen»).
@@ -1120,11 +1208,27 @@ Buchhaltung mit Vorschlägen (ab 2.28, nur Admin)
 -----------------------------
 Jedes Gerät hat alle Daten bei sich. Damit alle denselben Stand
 haben, gleichen die Geräte ab (Admin › Abgleich & Geräte):
-  • per QR-Code von Gerät zu Gerät,
-  • per Datei (verschlüsselt),
-  • automatisch über einen eigenen Webspace mit PHP
-    (sync.php, in der App herunterladen). Der Server sieht nur
-    verschlüsselte Pakete.
+  • per Datei (verschlüsselt): eine Datei für alle. Ohne Server steht
+    auf jeder Seite oben eine goldene Zeile (ab 2.46): wann zuletzt,
+    wie viel neu ist und «Senden». Die Datei in eure Gruppe im Chat
+    stellen, per E-Mail oder Quick Share schicken. Alle tippen sie an
+    und wählen David’s APP. Wer selber etwas geändert hat, sendet
+    auch einmal; gleichzeitig senden ist erlaubt. Was bei jemandem
+    fehlt, kommt beim nächsten Mal wieder mit. Der Admin genehmigt
+    gleich nach dem Empfangen.
+  • von selbst über ein E-Mail-Postfach (ab 2.46): Admin › Abgleich &
+    Geräte › «Abgleich über E-Mail». Adresse und Passwort einmal
+    eintragen, am besten ein Postfach nur dafür. Die App legt die
+    Daten verschlüsselt in den Ordner «Davids-App», verschickt wird
+    nichts. Gmail braucht ein App-Passwort, Postfächer von Microsoft
+    gehen nicht. Es geht in der App für Android, Windows und Mac.
+  • von selbst über einen eigenen Webspace mit PHP (sync.php, in der
+    App herunterladen). Der Server sieht nur verschlüsselte Pakete.
+    Bei mehr als etwa 20 Leuten mit vielen Fotos ist das die bessere
+    Wahl. Messenger, Webshop, Online-Termine und Krypto gibt es nur
+    mit Server; vorher zeigt die App sie nicht (ab 2.46).
+Der QR-Code bringt nur ein neues Gerät ins Team; die Daten kommen
+danach auf einem dieser Wege.
 Gerät 1 ist das Hauptgerät: Backups und Freigaben laufen dort
 zusammen. Am besten im Büro lassen.
 
@@ -1239,7 +1343,7 @@ Mehrere Firmen auf einem Gerät (ab 2.42)
   abmelden und auf der Anmeldeseite die Firma wählen. Jede Firma hat
   ihren eigenen Speicher, eigene Benutzer, eigene Codes und ihr
   eigenes Backup. Offen ist immer eine; nur für sie laufen Abgleich,
-  Backup und Erinnerungen. Entfernen löscht die Daten dieser Firma
+  Backup und Hinweise. Entfernen löscht die Daten dieser Firma
   auf diesem Gerät, auf dem Server und auf anderen Geräten bleiben sie.
   Ausblenden (ab 2.44): Firma antippen › «Auf der Anmeldeseite
   ausblenden». Sie steht dann nicht mehr zur Auswahl. Wer ihren Namen
@@ -1373,6 +1477,12 @@ weg. Es gibt keine Kopie bei einem Anbieter.
 
 19. HÄUFIGE FRAGEN UND PROBLEME
 -------------------------------
+F: «Der Kurs liess sich nicht holen.»
+A: Der Grund steht dabei: kein Internet, der Server antwortet nicht,
+   eine ältere sync.php oder die Stelle, die den Kurs veröffentlicht.
+   «Nochmals versuchen» antippen oder den Kurs von Hand eintragen;
+   das bleibt sichtbar, auch in der Liste für die Steuererklärung.
+
 F: Android sagt «App nicht installiert».
 A: Meist ist noch eine ältere Version mit anderer Signatur oder
    Kennung drauf. Backup machen, alte App deinstallieren, neu
@@ -1427,7 +1537,7 @@ A: QR-Code und Datei für ein neues Gerät gelten 2 Stunden. Auf dem
 
 F: Auf dem neuen Gerät steht «Erster Abgleich».
 A: Es wartet auf die Daten. Auf dem Admin-Gerät einmal abgleichen,
-   oder «Von einem anderen Gerät» wählen (Datei oder QR-Code).
+   oder «Von einem anderen Gerät» wählen (Datei).
 
 F: Das automatische Backup per E-Mail kommt nicht an.
 A: Admin › Daten & Archiv zeigt den Grund. Häufig ist es zu gross

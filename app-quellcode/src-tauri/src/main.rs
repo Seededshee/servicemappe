@@ -111,7 +111,10 @@ fn main() {
             ablage::ab_schreib,
             ablage::ab_fertig,
             ablage::ab_liste,
-            ablage::ab_weg
+            ablage::ab_weg,
+            // Abgleich-Dateien in «Downloads» (2.46)
+            ablage::ab_neue,
+            ablage::ab_neue_lies
         ])
         .setup(|_app| {
             // Mac: Das Fenster wird hier gebaut (tauri.macos.conf.json: "create": false), weil WebKit

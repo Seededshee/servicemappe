@@ -18,7 +18,7 @@ Die App ist eine einzige Datei von rund 85 MB. Zum Ändern liegt sie hier in Tei
 | `js/` | das Programm in rund 165 Teilen, der Reihe nach |
 | `texte/oberflaeche/` | Oberfläche: je Sprache eine Datei, deutscher Text → Übersetzung |
 | `texte/dokumente/` | dasselbe für Rechnungen, Briefe und E-Mails an Kunden |
-| `stil/`, `schriften/`, `formulare/`, `anleitung/` | Aussehen, Schriften für PDF, Vorlagen SR und IA, Anleitung in 32 Sprachen |
+| `stil/`, `schriften/`, `formulare/`, `anleitung/` | Aussehen, Schriften für PDF, Vorlagen SR und IA, Anleitung in 33 Sprachen |
 | `texterkennung/` | Netze für die Schriften, mit denen die App Belege vom Foto liest |
 | `bibliotheken/` | fremde Bibliotheken ([Lizenzen](../../infos/rechtliches/THIRD_PARTY_NOTICES.md)); dazu `firmen.js` (getrennte Speicher je Firma) und `start.js` (Update ohne Dateiwechsel), die vor allem anderen laufen |
 
@@ -38,4 +38,4 @@ Die Prüfung nennt Texte ohne Übersetzung.
 
 ---
 
-*English: the app is one 85 MB file. Edit the parts here (`js/` for the program, `texte/` for the 32 languages), then run `bauen.py` to build `app-quellcode/www/index.html` and `tests/pruefen.py` to check it.*
+*English: the app is one 85 MB file. Edit the parts here (`js/` for the program, `texte/` for the 33 languages), then run `bauen.py` to build `app-quellcode/www/index.html` and `tests/pruefen.py` to check it.*

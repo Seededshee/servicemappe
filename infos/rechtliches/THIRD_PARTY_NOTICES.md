@@ -45,6 +45,8 @@ Daten:
 | Bestandteil | Stand | Zweck | Bedingungen | Quelle |
 |---|---|---|---|---|
 | Amtliches Ortschaftenverzeichnis (Postleitzahlen und Orte der Schweiz und Liechtensteins) | September 2026 | Vorschläge bei Adressen | frei nutzbar, auch gewerblich, mit Quellenangabe: **Bundesamt für Landestopografie swisstopo** | https://www.swisstopo.admin.ch/en/official-directory-of-towns-and-cities, bezogen über das npm-Paket `@jobmate/commute` 0.2.0 (MIT) |
+| Tageskurse, nur über den eigenen Server (`sync.php` ab Version 12) | am Tag geholt, nicht mitgeliefert | Belege und Konten in anderer Währung, Krypto | die Quelle steht in der App bei jedem Kurs: **Bundesamt für Zoll und Grenzsicherheit BAZG**, **Europäische Zentralbank**, **Coinbase**, **CoinGecko** | https://www.bazg.admin.ch, https://www.ecb.europa.eu, https://www.coinbase.com, https://www.coingecko.com |
+| Tageskurse ohne eigenen Server | am Tag geholt, nicht mitgeliefert | Währungen (ohne Krypto) | Kurse der Zentralbanken über den freien Dienst **Frankfurter** | https://frankfurter.dev |
 
 Für die Anleitung (`anleitungen/Anleitung.pdf`) wurde die Schrift **Inter** verwendet (SIL Open Font License 1.1, © The Inter Project Authors, https://github.com/rsms/inter).
 

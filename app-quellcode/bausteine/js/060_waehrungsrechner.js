@@ -34,7 +34,7 @@ function wrHTML(){var v=WR.von,n=WR.nach,kk=wrKursGet(v,n),k=kk&&kk.k,betr=wrRec
     '<label class="fld"><span class="lab">Nach</span><select id="wrNach" class="notr">'+wrOpts(n)+'</select></label></div>'+
     '<div class="wrkurs"><label class="fld"><span class="lab">Kurs: 1 <span class="notr">'+v+'</span> = … <span class="notr">'+n+'</span></span><input id="wrKurs" inputmode="decimal" value="'+(k?wrKursTxt(k):'')+'" placeholder="z. B. 1.05"></label>'+
     '<button type="button" class="btn sm" data-act="wr-ezb">Kurs online holen</button></div>'+
-    '<p class="fhint" id="wrQ">'+(kk&&k?(kk.q==='online'||kk.q==='EZB'?'Tageskurs von frankfurter.dev (Zentralbanken) vom '+esc(kk.d||'')+'.':kk.q==='Admin'?'Kurs aus Admin › Rechnungswesen › Preise.':'Von Hand eingetragen'+(kk.d?' am '+esc(kk.d):'')+'.'):'Noch kein Kurs: von Hand eintragen oder online holen.')+'</p>'+
+    '<p class="fhint" id="wrQ">'+wrHinweis(kk,k)+'</p>'+
     '<label class="fld"><span class="lab">Betrag in <span class="notr">'+v+'</span> (rechnen geht auch: 120+35*2)</span><input id="wrAus" inputmode="decimal" value="'+esc(WR.ausdruck)+'" placeholder="0"></label>'+
     '<div class="wrres"><div><span>'+(betr!=null?esc(wrFmt(betr,v)):'')+'</span><b>'+(res!=null?esc(wrFmt(res,n)):'–')+'</b></div>'+(res2!=null?'<div><span>mit '+esc(String(au))+' % Aufschlag</span><b>'+esc(wrFmt(res2,n))+'</b></div>':'')+'</div>'+
     '<div class="wrkeys">'+keys.map(function(x){return '<button type="button" class="wrk" data-act="wr-key" data-k="'+esc(x[1]||x[0])+'">'+x[0]+'</button>'}).join('')+'</div>'+
@@ -62,7 +62,7 @@ async function wrEzb(){var v=WR.von,n=WR.nach;
 document.addEventListener('input',function(e){var t=e.target;if(!t||!t.closest||!t.closest('#wrBox'))return;
   if(t.id==='wrAus'){WR.ausdruck=t.value;wrErgebnisNur()}
   else if(t.id==='wrAuf'){var a=parseFloat(String(t.value).replace(',','.'));WR.aufschlag=a>=0&&a<100?a:0;wrLs('auf',String(WR.aufschlag));wrErgebnisNur()}
-  else if(t.id==='wrKurs'){var k=parseFloat(String(t.value).replace(/'/g,'').replace(',','.'));if(k>0){var d=new Date();wrKursSet(WR.von,WR.nach,k,isoOf(d.getTime()).split('-').reverse().join('.'),'von Hand');wrErgebnisNur();var q=document.getElementById('wrQ');if(q)q.textContent='Von Hand eingetragen.'}}});
+  else if(t.id==='wrKurs'){var k=parseFloat(String(t.value).replace(/'/g,'').replace(',','.'));if(k>0){var d=new Date();wrKursSet(WR.von,WR.nach,k,isoOf(d.getTime()).split('-').reverse().join('.'),'von Hand');wrErgebnisNur();var q=document.getElementById('wrQ');if(q){WRK={st:'',text:''};q.innerHTML=wrHinweis(wrKursGet(WR.von,WR.nach),k)}}}});
 document.addEventListener('change',function(e){var t=e.target;if(!t||!t.closest||!t.closest('#wrBox'))return;
   if(t.id==='wrVon'||t.id==='wrNach'){WR[t.id==='wrVon'?'von':'nach']=t.value;wrLs('von',WR.von);wrLs('nach',WR.nach);wrNeu(t.id)}});
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-act^="wr-"]');if(!b)return;var a=b.dataset.act;e.preventDefault();e.stopPropagation();

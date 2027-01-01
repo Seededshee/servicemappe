@@ -1,4 +1,4 @@
-Anleitung zur App – Quelle für alle 32 Sprachen
+Anleitung zur App – Quelle für alle 33 Sprachen
 
 Die Anleitung entsteht aus Texten: de.py ist die deutsche Vorlage, jede weitere
 Sprache hat ihre eigene Datei (en.py, fr.py, ja.py …). Die Bilder (img/) zeigen

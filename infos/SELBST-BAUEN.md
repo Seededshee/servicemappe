@@ -2,9 +2,9 @@
 
 ```
 ├── anleitungen/     ← Readme.txt, Anleitung.txt und alle PDFs (Deutsch)
-│   └── sprachen/    ← App-Anleitung und Briefanger-Anleitung als PDF in 32 Sprachen
+│   └── sprachen/    ← App-Anleitung und Briefanger-Anleitung als PDF in 33 Sprachen
 ├── app-quellcode/   ← die App und alles zum Bauen
-│   ├── bausteine/   ← die App in Teilen: Programm, 32 Sprachen, Vorlagen; bauen.py setzt sie zusammen
+│   ├── bausteine/   ← die App in Teilen: Programm, 33 Sprachen, Vorlagen; bauen.py setzt sie zusammen
 │   ├── messenger/   ← der Messenger Briefanger und der Quellcode der sync.php
 │   └── tests/       ← pruefen.py bedient die App von selbst und rechnet nach
 └── infos/           ← Video, Steuern je Land, diese Seite

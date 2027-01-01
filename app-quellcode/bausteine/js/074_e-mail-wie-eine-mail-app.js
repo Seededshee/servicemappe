@@ -225,7 +225,7 @@ function e2Form(id,inhVor,inline){var k=id?ekKonto(id):null,adm=isAdmin(),me=ekM
     '<div id="ekRes" class="ekres"></div>';
   if(inh!=='team'&&benutzer().filter(function(u){return !u.disabled&&!u.deleted}).length>1)h+='<p class="hint" style="margin:8px 0 0">E-Mails von Kunden stehen beim Kunden und beim Auftrag, auch für das Team. Alles andere sieht nur die Person, der das Konto gehört.</p>';
   if(inline)h+='<div class="actions">'+(kann?'<button type="button" class="btn" data-act="ek-ohne" id="ekOhneBtn" hidden>Nur Adresse speichern</button><button type="button" class="btn primary" data-act="ek-pruefen">Anmelden und prüfen</button>':'<button type="button" class="btn primary" data-act="ek-ohne">Speichern</button>')+'</div>';
-  else h+='<div class="foot">'+(k&&!nurPw?'<button type="button" class="btn ghost" data-act="ek-weg" data-id="'+esc(k.id)+'">Entfernen</button>':'')+'<button type="button" class="btn" data-act="dlg-close">Abbrechen</button>'+
+  else h+='<div class="foot">'+(k&&!nurPw?'<button type="button" class="btn ghost" data-act="ek-weg" data-id="'+esc(k.id)+'">'+I.trash+'Entfernen</button>':'')+'<button type="button" class="btn" data-act="dlg-close">Abbrechen</button>'+
       (kann?'<button type="button" class="btn" data-act="ek-ohne" id="ekOhneBtn" hidden>Nur Adresse speichern</button><button type="button" class="btn primary" data-act="ek-pruefen">Anmelden und prüfen</button>':'<button type="button" class="btn primary" data-act="ek-ohne">Speichern</button>')+'</div>';
   return {html:h,k:k,hat:hat}}
 ekDialog=function(id,inhVor){if(!Auth.unlocked)return;if(!pMail()){lehrlingStop('E-Mail-Konten');return}

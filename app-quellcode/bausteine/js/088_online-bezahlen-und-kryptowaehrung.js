@@ -2,7 +2,7 @@
 /* ===== 2.26.0: Online bezahlen (Zahlungslink) und Kryptowährung auf Rechnungen und Mahnungen =====
    Der Admin hinterlegt einen Zahlungslink (z. B. von Stripe, PayPal, SumUp, Payrexx) mit Platzhaltern für Betrag und
    Rechnungsnummer und/oder eine Krypto-Adresse. Rechnung und Mahnung zeigen dann je einen QR-Code mit kurzem Text, die
-   E-Mail zur Rechnung eine Zeile. Die App kennt keine Tageskurse: Krypto-QR-Codes enthalten keinen Betrag. */
+   E-Mail zur Rechnung eine Zeile. Der Krypto-QR-Code auf der Rechnung enthält keinen Betrag: Der Kurs gilt erst am Tag der Zahlung (2.46: krypto246). */
 var ZL_KRYPTO=[['BTC','Bitcoin (BTC)','bitcoin'],['ETH','Ethereum (ETH)','ethereum'],['USDC','USD Coin (USDC)',''],['USDT','Tether (USDT)',''],['LTC','Litecoin (LTC)','litecoin'],['SOL','Solana (SOL)','solana'],['X','','']];
 function zlConf(st){if(!st){try{st=settings()}catch(e){st={}}}var z=st.zahlOnline||{};
   return {link:String(z.link||'').trim(),label:String(z.label||'').trim(),kArt:String(z.kArt||''),kAdr:String(z.kAdr||'').replace(/\s+/g,''),kNetz:String(z.kNetz||'').trim(),kLabel:String(z.kLabel||'').trim()}}
@@ -76,14 +76,14 @@ if(typeof rechnungMailText==='function'){var rechnungMailTextV226=rechnungMailTe
 function zlSetHTML(){if(!isAdmin())return '';var z=zlConf(),k=zlKr(z),bsp=zlLink(z,123.45,'R-1001','R-1001'),hw=zlAdrHinweis(z);
   var opt='<option value="">– keine –</option>'+ZL_KRYPTO.map(function(x){return '<option value="'+x[0]+'"'+(k&&k.code===x[0]?' selected':'')+'>'+esc(x[1]||'Andere')+'</option>'}).join('');
   return '<div id="zlSet"><h3 class="sub3" style="margin-top:16px">Online bezahlen und Kryptowährung</h3><p class="hint" style="margin:0 0 8px">Freiwillig. Rechnungen und Mahnungen zeigen dann zusätzlich einen QR-Code mit Link bzw. Adresse, die E-Mail zur Rechnung eine Zeile.'+
-      qh('Zahlungslink: zum Beispiel ein Link von Stripe, PayPal, SumUp oder Payrexx. Platzhalter im Link werden pro Rechnung ersetzt: {betrag} (z. B. 123.45), {waehrung}, {rechnung} und {referenz}. Kryptowährung: Die App kennt keine Tageskurse; der QR-Code enthält nur die Adresse. Kryptozahlungen zum Kurs am Zahltag verbuchen.')+'</p>'+
+      qh('Zahlungslink: zum Beispiel ein Link von Stripe, PayPal, SumUp oder Payrexx. Platzhalter im Link werden pro Rechnung ersetzt: {betrag} (z. B. 123.45), {waehrung}, {rechnung} und {referenz}.')+'</p>'+
     '<div class="grid"><label class="fld wide"><span class="lab">Zahlungslink</span><input data-zl="link" type="url" inputmode="url" autocapitalize="off" spellcheck="false" value="'+esc(z.link)+'" placeholder="https://…/{betrag}"><span class="fhint">Platzhalter: {betrag} {waehrung} {rechnung} {referenz}</span></label>'+
       '<label class="fld"><span class="lab">Bezeichnung (freiwillig)</span><input data-zl="label" maxlength="60" value="'+esc(z.label)+'" placeholder="Online bezahlen"></label></div>'+
     (bsp?'<p class="hint" style="margin:2px 0 8px"><span>Beispiel für eine Rechnung über 123.45:</span> <span class="notr" style="overflow-wrap:anywhere">'+esc(bsp)+'</span></p>':'')+
-    '<div class="grid"><label class="fld"><span class="lab">Kryptowährung</span><select data-zl="kArt">'+opt+'</select></label>'+
+    (!srvBereit()&&!z.kAdr?'':'<div class="grid"><label class="fld"><span class="lab">Kryptowährung</span><select data-zl="kArt">'+opt+'</select></label>'+
       '<label class="fld"><span class="lab">Netz (freiwillig)</span><input data-zl="kNetz" maxlength="40" value="'+esc(z.kNetz)+'" placeholder="z. B. Ethereum, Polygon, Tron"></label>'+
       '<label class="fld wide"><span class="lab">Adresse (Wallet)</span><input data-zl="kAdr" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="120" value="'+esc(z.kAdr)+'"></label>'+
-      '<label class="fld"><span class="lab">Bezeichnung (freiwillig)</span><input data-zl="kLabel" maxlength="60" value="'+esc(z.kLabel)+'" placeholder="'+esc(k&&k.name||'Kryptowährung')+'"></label></div>'+
+      '<label class="fld"><span class="lab">Bezeichnung (freiwillig)</span><input data-zl="kLabel" maxlength="60" value="'+esc(z.kLabel)+'" placeholder="'+esc(k&&k.name||'Kryptowährung')+'"></label></div>')+
     (hw?'<p class="hint" style="margin:2px 0 0;color:var(--warn)">'+esc(hw)+'</p>':'')+'</div>'}
 if(typeof adminSettingsHTML==='function'){var adminSettingsHTMLV226=adminSettingsHTML;adminSettingsHTML=function(){var h=adminSettingsHTMLV226.apply(this,arguments);try{
   var e='</div></details>';if(h.slice(-e.length)!==e)return h;return h.slice(0,-e.length)+zlSetHTML()+e}catch(x){return h}}}

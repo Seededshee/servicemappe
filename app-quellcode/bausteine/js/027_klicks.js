@@ -307,7 +307,7 @@ document.addEventListener('click',function(ev){
     case 'std-accept':stdAccept(b.dataset.k);break;
     case 'lst-add-save':{if(!katDarfNeu())break;var _kn=(($('#lstKN')||{}).value||'').trim();if(!_kn){toast('Bitte eine Bezeichnung eintragen.');break}
       var _kp=(($('#lstKP')||{}).value||'').trim();
-      var _it={id:'u'+Date.now().toString(36),kat:(($('#lstKK')||{}).value||'').trim()||'Eigene Produkte',name:_kn,artnr:(($('#lstKA')||{}).value||'').trim(),preis:_kp?num(_kp):null,q:'eigen'};
+      var _it={id:'u'+Date.now().toString(36),kat:(($('#lstKK')||{}).value||'').trim(),name:_kn,artnr:(($('#lstKA')||{}).value||'').trim(),preis:_kp?num(_kp):null,q:'eigen'};
       var _lkn=artAssign('katalog',_it);saveKatalog(clone(katalog()).concat([_it]));if(_lkn)artRaise('katalog',_lkn);closeDialog();katalogEditor();toast(_kn+' hinzugefügt');break}
     case 'hint-q':openDialog('<h2>Info</h2><p>'+esc(b.dataset.t)+'</p><div class="foot"><button class="btn primary" data-act="dlg-close">Verstanden</button></div>',{center:true});break;
     case 'et-all':etImportDialog();break;
@@ -317,10 +317,10 @@ document.addEventListener('click',function(ev){
     case 'et-export':etExport();break;
     case 'et-new':etAddDialog(ETP?ETP.target:{kind:'row',i:null},ETP?ETP.q:'');break;
     case 'et-new-admin':etAddDialog(null,'');break;
-    case 'et-del':if(isAdmin()){saveErsatzteile(ersatzteile().filter(function(x){return x.id!==b.dataset.id}));etImportDialog()}break;
+    case 'et-del':if(isAdmin()){var _et=ersatzteile().filter(function(x){return x.id===b.dataset.id})[0];if(_et)wegFrage(_et.bez||_et.artnr,function(){saveErsatzteile(ersatzteile().filter(function(x){return x.id!==_et.id}));if(document.getElementById('etres'))renderEtRes();toast('Gelöscht')})}break;
     case 'et-save':{var _bez=$('#etnBez').value.trim();if(!_bez){toast('Bitte eine Bezeichnung eintragen.');return}
       var _pr=$('#etnPreis').value.trim();_pr=/\d/.test(_pr)?String(num(_pr)):'';
-      var _eit={id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),artnr:$('#etnArt').value.trim(),bez:_bez,preis:_pr,hersteller:$('#etnHer').value.trim(),modell:$('#etnMod').value.trim(),plattform:$('#etnPlat').value.trim(),src:'app'};
+      var _eit={id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),artnr:$('#etnArt').value.trim(),bez:_bez,preis:_pr,hersteller:$('#etnHer').value.trim(),modell:$('#etnMod').value.trim(),plattform:'',src:'app'};
       var _ean=artAssign('et',_eit);var _it=_eit;saveErsatzteile(ersatzteile().concat([_it]));if(_ean)artRaise('et',_ean);audit('Ersatzteil erfasst: '+_bez);
       var _tg=ET_ADD_TARGET;ET_ADD_TARGET=null;
       if(_tg&&S.view==='einsatz'){ETP={target:_tg,q:''};etPick(_it.id)}else{toast('Ersatzteil hinzugefügt');etImportDialog()}
@@ -329,7 +329,7 @@ document.addEventListener('click',function(ev){
     case 'et-clear':if(isAdmin())confirmDialog('Ersatzteilliste leeren?','Alle importierten Ersatzteile werden entfernt.','Leeren',function(){saveErsatzteile([]);etImportDialog();toast('Liste geleert')},true);break;
     case 'kat-edit':katalogEditor();break;
     case 'kat-del':{var kid=b.dataset.id,kit=katalog().filter(function(x){return x.id===kid})[0];confirmDialog('Produkt löschen?','„'+esc(kit?kit.name:'')+'“ wird aus dem Katalog entfernt.','Löschen',function(){saveKatalog(katalog().filter(function(x){return x.id!==kid}));katalogEditor()},true);break}
-    case 'kat-add':{if(!katDarfNeu())break;var nn=$('#katNeuName').value.trim();if(!nn){toast('Bitte eine Bezeichnung eintragen.');return}var it={id:'u'+Date.now().toString(36),kat:$('#katNeuKat').value.trim()||'Eigene Produkte',name:nn,artnr:$('#katNeuArt')?$('#katNeuArt').value.trim():'',preis:$('#katNeuPreis').value.trim()?num($('#katNeuPreis').value):null,q:'eigen'};
+    case 'kat-add':{if(!katDarfNeu())break;var nn=$('#katNeuName').value.trim();if(!nn){toast('Bitte eine Bezeichnung eintragen.');return}var it={id:'u'+Date.now().toString(36),kat:$('#katNeuKat').value.trim(),name:nn,artnr:$('#katNeuArt')?$('#katNeuArt').value.trim():'',preis:$('#katNeuPreis').value.trim()?num($('#katNeuPreis').value):null,q:'eigen'};
       var _kan=artAssign('katalog',it);saveKatalog(clone(katalog()).concat([it]));if(_kan)artRaise('katalog',_kan);katalogEditor();toast(nn+' hinzugefügt');break}
     case 'kat-reset':if(!isAdmin())break;katLokalFragen();break;
     case 'jump':{var el=document.getElementById(b.dataset.to);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});break}
@@ -399,7 +399,7 @@ document.addEventListener('click',function(ev){
     case 'r-keine':{if(!pFinanzen()){lehrlingStop('Keine Rechnung nötig');break}var ak=rec(b.dataset.id)||a;keineRechnungDialog(ak);break}
     case 'r-keine-ok':{var ak2=rec(b.dataset.id)||a,grd=($('#krTxt')&&$('#krTxt').value.trim())||'';ak2.keineRechnung={at:Date.now(),by:userName(),grund:grd};logEvent(ak2,'Ohne Rechnung abgeschlossen'+(grd?': '+grd:''));touch(ak2,{now:true,meta:true});closeDialog();stay();toast('Als „ohne Rechnung" vermerkt');break}
     case 'r-keine-undo':{var ak3=rec(b.dataset.id)||a;if(ak3.keineRechnung){delete ak3.keineRechnung;logEvent(ak3,'„Ohne Rechnung" zurückgenommen');touch(ak3,{now:true,meta:true});stay()}break}
-    case 'r-unpaid':if(!pFinanzen()){lehrlingStop('Zahlung zurücksetzen');break}confirmDialog('Zahlung zurücksetzen?','Die Rechnung gilt danach wieder als unbezahlt und lässt sich bearbeiten.','Zurücksetzen',function(){delete a.rechnung.bezahltAt;delete a.rechnung.bezahltAm;delete a.rechnung.bezahltMit;a.rechnung.anzBez=true;logEvent(a,'Zahlung zurückgesetzt, Rechnung wieder offen');touch(a,{now:true,meta:true});stay()});break;
+    case 'r-unpaid':if(!pFinanzen()){lehrlingStop('Zahlung zurücksetzen');break}if(a.rechnung.bezahltMit==='bar'&&kbHalt(a.rechnung.bezahltAm,{w:'offen',a:a.id}))break;confirmDialog('Zahlung zurücksetzen?','Die Rechnung gilt danach wieder als unbezahlt und lässt sich bearbeiten.','Zurücksetzen',function(){delete a.rechnung.bezahltAt;delete a.rechnung.bezahltAm;delete a.rechnung.bezahltMit;delete a.rechnung.krypto;a.rechnung.anzBez=true;logEvent(a,'Zahlung zurückgesetzt, Rechnung wieder offen');touch(a,{now:true,meta:true});stay()});break;
     case 'k-merge':{var src=curKunde(),tgt=rec(b.dataset.id);if(!src||!tgt||!isAdmin())return;
       confirmDialog('Kunden zusammenführen?','Alle Aufträge von „'+esc(kName(src))+'“ gehen zu „'+esc(kName(tgt))+'“. Die Angaben von hier ergänzen den bestehenden Kunden.','Zusammenführen',function(){
         recs('auftrag').concat(recs('uebersicht'),recs('vorgang')).forEach(function(x){if(x.kundeId===src.id){x.kundeId=tgt.id;touch(x,{meta:true})}});mergeKunde(tgt,src);adminDel(src);audit('Kunden zusammengeführt: '+kShort(src)+' → '+kShort(tgt));

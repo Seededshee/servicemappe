@@ -4,7 +4,7 @@ Nachrichten, Fotos, Videos, Sprachnotizen und Gruppen, Ende-zu-Ende-verschlüsse
 
 Bis 2.33 hiess er «Breo», davor «Funkbox». Eine eigene Fassung ohne David’s APP gibt es seit 2.34 nicht mehr; bestehende Unterhaltungen in der App bleiben.
 
-📄 **Anleitung mit Bildern (8 Seiten) in 32 Sprachen:** [anleitungen/sprachen](../../anleitungen/sprachen/) › «Briefanger-Anleitung». In der App: Mehr › Anleitung Messenger, in der Sprache des Geräts.
+📄 **Anleitung mit Bildern (8 Seiten) in 33 Sprachen:** [anleitungen/sprachen](../../anleitungen/sprachen/) › «Briefanger-Anleitung». In der App: Mehr › Anleitung Messenger, in der Sprache des Geräts.
 
 ## So hängt es zusammen
 

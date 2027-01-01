@@ -141,7 +141,7 @@ function egDetailHTML(r){var d=r.d||{},m=egKundeFinden(r),h='';
 function egZeigen(id){var r=rec(id);if(!r)return;var d=r.d||{},neu=r.status==='neu',mail=r.art==='formular'?egF(r).email:(d.kunde||{}).email;
   var lag=r.art==='bestellung'&&(d.pos||[]).some(function(p){return p.sku&&lagerZahl(p.sku)!=null});
   openDialog('<h2>'+(r.art==='formular'?'Anfrage von der Webseite':'Bestellung aus dem Shop')+'</h2>'+egDetailHTML(r)+
-    '<div class="foot" style="flex-wrap:wrap"><button class="btn" data-act="eg-loeschen" data-id="'+esc(r.id)+'">Löschen</button>'+
+    '<div class="foot" style="flex-wrap:wrap"><button class="btn" data-act="eg-loeschen" data-id="'+esc(r.id)+'">'+I.trash+'Löschen</button>'+
     (mail?'<button class="btn" data-act="eg-antwort" data-id="'+esc(r.id)+'">'+I.mail+'Antworten</button>':'')+
     (lag&&!r.lagerGebucht?'<button class="btn" data-act="eg-lager" data-id="'+esc(r.id)+'">'+(I.box||'')+'Vom Lager abbuchen</button>':'')+
     (r.art==='formular'&&neu?'<button class="btn" data-act="eg-pendenz" data-id="'+esc(r.id)+'">'+(I.phone||'')+'Als Rückruf (Pendenz)</button>':'')+

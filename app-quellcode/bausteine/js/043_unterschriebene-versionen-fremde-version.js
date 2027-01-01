@@ -82,7 +82,7 @@ mergeIncoming=async function(d){var r=await mergeIncomingV176b.apply(this,argume
 
 /* ---------- Gerät sperren (fremde Version) ---------- */
 function sperreGrund(){try{var g=JSON.parse(lsGet('servicemappe.sperreGrund')||'null');return g&&g.g?g:null}catch(e){return null}}
-async function srvNurSenden(){if(!Auth.unlocked||!srvBereit()||!Sec.expKey)return;SRV.eilig=true;await srvSenden()}
+async function srvNurSenden(){if(!Auth.unlocked||!abgAuto()||!Sec.expKey)return;SRV.eilig=true;await srvSenden()}
 var SPERRE_LAEUFT=false;
 async function geraetSperren(grund,detail){if(SPERRE_LAEUFT)return;SPERRE_LAEUFT=true;
   try{audit('Gerät gesperrt: '+grund+(detail?' ('+detail+')':'')+'. Zugangsdaten und Daten auf dem Gerät gelöscht.')}catch(e){}
@@ -538,7 +538,7 @@ function abgOffen(seit){return 0}   /* siehe abgleich232 */
 function abgSentMax(){var mx=0;abgPeers().forEach(function(e){var v=abgSent(e.id);if(v>mx)mx=v});return mx}
 function abgOffenServer(){return abgOffen(+lsGet('servicemappe.qrSent.srv')||0)}
 function abgOffenManuell(){if(!abgPeers().length)return null;var t=abgSentMax();return t>0?abgOffen(t):null}
-Sync.pending=function(){if(srvBereit())return abgOffenServer();var o=abgOffenManuell();return o||0};
+Sync.pending=function(){if(abgAuto())return abgOffenServer();var o=abgOffenManuell();return o||0};
 /* Manuell gesendet (Datei geteilt oder gespeichert, QR-Code gezeigt) */
 function abgManuellGesendet(p){var n=p&&p.count||0;lsSet('servicemappe.manTx',JSON.stringify({at:Date.now(),n:n}));AbgLog.add({k:'manuell',a:'tx',n:n})}
 /* Server: Zeiten fürs Senden und Empfangen getrennt, Fehler und Ergebnisse ins Protokoll */
@@ -546,41 +546,41 @@ var srvAbgleichV180=srvAbgleich;
 srvAbgleich=async function(still){var vorher=SRV.fehler,r=await srvAbgleichV180.apply(this,arguments);
   try{if(r!==null){var info=abgJ('servicemappe.srvInfo')||{},now=Date.now();
     if(r){if(info.tx)lsSet('servicemappe.srvTx',JSON.stringify({at:now,n:info.tx}));if(info.rx)lsSet('servicemappe.srvRx',JSON.stringify({at:now,n:info.rx}));
-      if(info.tx||info.rx||!still)AbgLog.add({k:'server',a:'ok',tx:info.tx||0,rx:info.rx||0})}
-    else if(SRV.fehler&&(SRV.fehler!==vorher||!still))AbgLog.add({k:'server',a:'err',t:SRV.fehler});
+      if(info.tx||info.rx||!still)AbgLog.add({k:'server',a:'ok',tx:info.tx||0,rx:info.rx||0,p:pfServer()?undefined:1})}
+    else if(SRV.fehler&&(SRV.fehler!==vorher||!still))AbgLog.add({k:'server',a:'err',t:SRV.fehler,p:pfServer()?undefined:1});
     abgStatusNeu()}}catch(e){}
   return r};
 function abgZeit(o){return o&&o.at?fmtStamp(o.at)+(o.n!=null?' ('+o.n+')':''):'noch nie'}
 function abgManFallback(dir){var mx=0;abgPeers().forEach(function(e){if((e[dir]||0)>mx)mx=e[dir]});return mx?{at:mx}:null}
 function abgStatusHTML(){var h='<div class="abgstat">';
-  h+='<div class="abgbox"><h3>Über Server'+(srvBereit()&&srvConf().auto?'<small>automatisch alle 5 Minuten</small>':'')+'</h3>';
-  if(!srvBereit())h+=S.view==='home'&&S.tab==='admin'?agRow('Status','nicht eingerichtet'):'<p class="hint" style="margin:0">Nicht eingerichtet (Admin › Abgleich & Geräte).</p>';
+  h+='<div class="abgbox"><h3>'+(!srvBereit()&&pfConf()?'Über E-Mail':'Über Server')+(abgAuto()&&srvConf().auto?'<small>automatisch alle 5 Minuten</small>':'')+'</h3>';
+  if(!abgAuto())h+=S.view==='home'&&S.tab==='admin'?agRow('Status','nicht eingerichtet'):'<p class="hint" style="margin:0">Nicht eingerichtet (Admin › Abgleich & Geräte).</p>';
   else{var last=+lsGet('servicemappe.srvLast')||0,f=SRV.fehler,o=abgOffenServer();
     h+=agRow('Zuletzt verbunden',last?esc(fmtStamp(last)):'noch nie',last?'':'warn')+agRow('Zuletzt gesendet',esc(abgZeit(abgJ('servicemappe.srvTx'))))+agRow('Zuletzt empfangen',esc(abgZeit(abgJ('servicemappe.srvRx'))))+
       agRow('Stand',SRV.busy?'läuft …':(f?esc(f):(o?o+(o===1?' Änderung wartet':' Änderungen warten'):'alles gesendet')),f?'warn':(o?'':'ok'))}
   h+='</div>';
   var tx=abgJ('servicemappe.manTx')||abgManFallback('tx'),rx=abgJ('servicemappe.manRx')||abgManFallback('rx'),om=abgOffenManuell();
-  h+='<div class="abgbox"><h3>Manuell<small>Datei oder QR-Code</small></h3>'+agRow('Zuletzt gesendet',esc(abgZeit(tx)))+
+  h+='<div class="abgbox"><h3>Manuell<small>per Datei</small></h3>'+agRow('Zuletzt gesendet',esc(abgZeit(tx)))+
     agRow('Zuletzt empfangen',rx&&rx.at?esc(fmtStamp(rx.at)+(rx.d?' von «'+rx.d+'»':'')+(rx.n!=null?' ('+rx.n+')':'')):'noch nie')+
     (om!=null?agRow('Seit der letzten Bestätigung',om?om+(om===1?' Änderung':' Änderungen'):'nichts Neues',om?'':'ok'):'')+'</div>';
   return h+'</div>'}
 function abgStatusNeu(){try{document.querySelectorAll('.abgstat').forEach(function(st){var d=document.createElement('div');d.innerHTML=abgStatusHTML();st.replaceWith(d.firstChild)})}catch(e){}}
-function abgKnoepfeHTML(){var s=srvBereit();
-  return (s?'<button class="btn primary" data-act="srv-jetzt"'+(SRV.busy?' disabled':'')+'>'+I.sync+'Über Server abgleichen</button>':'')+
-    '<button class="btn'+(s?'':' primary')+'" data-act="sync">'+I.share+'Manuell abgleichen (Datei / QR)</button><button class="btn" data-act="abg-protokoll">'+I.doc+'Protokoll</button>'}
+function abgKnoepfeHTML(){var s=abgAuto();
+  return (s?'<button class="btn primary" data-act="srv-jetzt"'+(SRV.busy?' disabled':'')+'>'+I.sync+'Jetzt abgleichen</button>':'')+
+    '<button class="btn'+(s?'':' primary')+'" data-act="sync">'+I.share+'Manuell abgleichen</button><button class="btn" data-act="abg-protokoll">'+I.doc+'Protokoll</button>'}
 function abgGeraeteHTML(){var P=abgPeers();if(!P.length)return '<p class="emptyline">Noch kein Abgleich mit einem anderen Gerät.</p>';
   return '<div class="abggeraete">'+P.map(function(e){var v=abgSent(e.id);
     return '<div class="agrow"><span><b>'+esc(e.name||'Gerät')+'</b><small>'+(e.rx?'empfangen '+esc(fmtStamp(e.rx)):'nie empfangen')+' · '+(v?'bestätigt '+esc(fmtStamp(v)):'noch keine Bestätigung')+'</small></span>'+
-      '<button type="button" class="btn sm" data-act="abg-geraet-weg" data-id="'+esc(e.id)+'">Entfernen</button></div>'}).join('')+'</div>'+
+      '<button type="button" class="btn sm" data-act="abg-geraet-weg" data-id="'+esc(e.id)+'">'+I.trash+'Entfernen</button></div>'}).join('')+'</div>'+
     '<p class="hint" style="margin:6px 0 0">Ein Gerät, das nicht mehr gebraucht wird, hier entfernen. Sonst geht jeder Abgleich per Datei mit allen Änderungen seit seiner letzten Bestätigung.</p>'}
 function abgProtokollDialog(){var L=AbgLog.get();
-  var rows=L.slice(0,100).map(function(e){var weg=e.k==='server'?'Server':'Datei / QR',was=e.a==='err'?'Fehler':(e.a==='tx'?'Gesendet':(e.a==='rx'?'Empfangen':'Abgleich'));
+  var rows=L.slice(0,100).map(function(e){var weg=e.k==='server'?(e.p?'E-Mail':'Server'):'Datei',was=e.a==='err'?'Fehler':(e.a==='tx'?'Gesendet':(e.a==='rx'?'Empfangen':'Abgleich'));
     var det=e.a==='ok'?((e.tx||0)+' gesendet, '+(e.rx||0)+' empfangen'):(e.a==='err'?(e.t||''):((e.n!=null?e.n+' Datensätze':'')+(e.d?(e.n!=null?' · ':'')+'von «'+e.d+'»':'')));
     return '<tr'+(e.a==='err'?' class="abgerr"':'')+'><td data-l="Zeit">'+esc(fmtStamp(e.at))+'</td><td data-l="Weg">'+weg+'</td><td data-l="Was">'+was+'</td><td data-l="Details">'+esc(det)+'</td></tr>'}).join('');
   openDialog('<h2>Abgleich-Protokoll</h2>'+abgStatusHTML()+'<h3 class="sub3">Verlauf</h3>'+
     (rows?'<table class="mini abglog"><thead><tr><th>Zeit</th><th>Weg</th><th>Was</th><th>Details</th></tr></thead><tbody>'+rows+'</tbody></table>':'<p class="emptyline">Noch keine Einträge. Ab Version 1.81 steht hier jeder Abgleich.</p>')+
     '<h3 class="sub3">Andere Geräte</h3>'+abgGeraeteHTML()+
-    '<div class="foot">'+(srvBereit()?'<button class="btn" data-act="srv-jetzt">'+I.sync+'Über Server</button>':'')+'<button class="btn" data-act="sync">Manuell</button><button class="btn primary" data-act="dlg-close">Schliessen</button></div>')}
+    '<div class="foot">'+(abgAuto()?'<button class="btn" data-act="srv-jetzt">'+I.sync+abgWeg()+'</button>':'')+'<button class="btn" data-act="sync">Manuell</button><button class="btn primary" data-act="dlg-close">Schliessen</button></div>')}
 /* Abgleich & Geräte: Stand getrennt nach Server und manuell, Knöpfe klar benannt */
 var admGerHTMLV180=admGerHTML;
 admGerHTML=function(){var h=admGerHTMLV180.apply(this,arguments);try{var d=document.createElement('div');d.innerHTML=h;var card=d.querySelector('.agcard');

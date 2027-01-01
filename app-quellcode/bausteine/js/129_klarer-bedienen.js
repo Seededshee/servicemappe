@@ -41,7 +41,7 @@ window.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&
   var s=ev.target&&ev.target.closest&&ev.target.closest('[data-act="km-tpl-save"]');if(!s)return;var t=(document.getElementById('kmTeS')||{}).value+'\n'+(document.getElementById('kmTeB')||{}).value,F=kmFalsch(t,s.dataset.v);if(!F.length)return;
   ev.preventDefault();ev.stopImmediatePropagation();var er=document.getElementById('kmTeErr');if(er){er.innerHTML='<span>Das kennt die App nicht:</span> <span class="notr">'+esc(F.slice(0,3).join('  '))+'</span>. <span>Bitte löschen und mit einem Knopf neu einsetzen.</span>';er.scrollIntoView({block:'center',behavior:'smooth'})}},true);
 /* Erklärung in der Übersicht der Vorlagen */
-var kmAdminHTMLV233=kmAdminHTML;kmAdminHTML=function(){return kmAdminHTMLV233.apply(this,arguments).replace(/Platzhalter in geschweiften Klammern füllt die App aus: [^<]*?Die Signatur kommt automatisch dazu\./,'Was in { } steht, zum Beispiel {datum}, füllt die App selber aus. Beim Bearbeiten siehst du, wie die fertige E-Mail aussieht. Die Signatur kommt automatisch dazu.')};
+var kmAdminHTMLV233=kmAdminHTML;kmAdminHTML=function(){return kmAdminHTMLV233.apply(this,arguments).replace(/Platzhalter in geschweiften Klammern füllt die App aus: [^<]*?Die Signatur kommt automatisch dazu\./,'Was in { } steht, zum Beispiel {datum}, füllt die App selber aus. Beim Bearbeiten siehst du, wie die fertige E-Mail aussieht. Name, Firma und Telefon stehen von selbst darunter.')};
 
 /* ---------- 2. Notfall-Blatt ---------- */
 function nfbOrt(){return String(settings().nfbOrt||'')}

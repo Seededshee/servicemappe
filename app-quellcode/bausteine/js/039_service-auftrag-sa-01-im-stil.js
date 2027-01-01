@@ -73,7 +73,7 @@ buildServiceAuftragPdf=async function(inp){
   row('Zubehör',G.zub,L,y,R-L,LW);y+=rh;
   row('Bemerkungen',G.bem,L,y,R-L,LW);y+=rh;
   /* Ab hier feste Abstände; nur wenn oben mehr Platz gebraucht wurde, rückt es etwas zusammen */
-  var q=Math.min(1,(H-56-y)/372);function d(v){return v*q}
+  var sgB=sgSa(inp,hv,hb,clean,R-L),q=Math.min(1,(H-56-y)/(372+sgB.h-(sgB.kv0?16:0)));function d(v){return v*q}
   y+=d(14);
   /* Besprochen */
   sect('Mit dem Kunden besprochen',L,R,y);y+=d(20);
@@ -93,18 +93,18 @@ buildServiceAuftragPdf=async function(inp){
   y=ey+d(rh)+d(20);
   /* Kosten */
   sect('Kosten',L,R,y);y+=d(20);
-  var kvt='Kostenvoranschlag / Umtriebskosten / Bearbeitungsgebühren: CHF',kw=opt(L,y,!!KO.kv,kvt);
-  if(KO.gebuehr>0)T(chf(KO.gebuehr).replace(/\.00$/,'.--')+' inkl. MwSt',L+kw+4,y,{s:9.5,c:VAL});else hl(L+kw+4,L+kw+90,y+3);
-  var y2=y+d(16),C2=L+(R-L)/2+10;
+  if(!sgB.kv0){var kvt='Kostenvoranschlag / Umtriebskosten / Bearbeitungsgebühren: CHF',kw=opt(L,y,!!KO.kv,kvt);
+  if(KO.gebuehr>0)T(chf(KO.gebuehr).replace(/\.00$/,'.--')+' inkl. MwSt',L+kw+4,y,{s:9.5,c:VAL});else hl(L+kw+4,L+kw+90,y+3)}
+  var y2=sgB.kv0?y:y+d(16),C2=L+(R-L)/2+10;
   var mw=opt(L,y2,!!KO.maxX,'Reparieren bis max. CHF');hl(L+mw+4,C2-16,y2+3);if(KO.max)T(KO.max,L+mw+6,y2,{s:9.5,c:VAL,fit:C2-20-L-mw-6});
-  opt(C2,y2,!!KO.kvbez,'Kostenvoranschlag bezahlt');
+  if(!sgB.kv0)opt(C2,y2,!!KO.kvbez,'Kostenvoranschlag bezahlt');
   var y3=y2+d(16);opt(L,y3,!!KO.garantie,'Garantiereparatur / Nachbesserung'+(KO.garverl?' (verlängert)':''));
   var kuw=opt(C2,y3,!!KO.kulanz,'Kulanz / Austausch:');hl(C2+kuw+4,R,y3+3);if(KO.kulanzBem)T(KO.kulanzBem,C2+kuw+6,y3,{s:9,c:VAL,fit:R-C2-kuw-8});
   y=y3+d(22);
   /* Bestätigung und Unterschrift */
   sect('Bestätigung des Kunden',L,R,y);y+=d(20);
-  TW(inp.sigText,L,y,R-L,2,{s:9.5,min:8,lh:11.5});
-  var uy=y+d(52),DW=150,UX=L+DW+30,UW=R-UX;
+  var sgN=TW(inp.sigText,L,y,R-L,2,{s:9.5,min:8,lh:11.5})||1;sgB.z(pg,L,H-(y+(sgN-1)*11.5+5));
+  var uy=y+d(52)+sgB.h,DW=150,UX=L+DW+30,UW=R-UX;
   if(SG.datum)T(SG.datum,L+2,uy-4,{s:10,c:VAL});unten('Datum',L,uy,DW);
   if(SG.png){try{var img=await doc.embedPng(SG.png),sc=Math.min((UW-10)/img.width,40/img.height),iw=img.width*sc,ih=img.height*sc;pg.drawImage(img,{x:UX+6,y:H-uy+1.5,width:iw,height:ih})}catch(err){console.warn(err)}}
   unten('Unterschrift Kunde',UX,uy,UW);

@@ -132,18 +132,18 @@ function ekKontenHTML(){try{ekImport()}catch(e){}var L=ekAlle(),Z=ekZweck(),srv=
         '<div class="ekrow"><div><span class="notr">'+esc(kmPersonName(u)||u.name||'')+'</span><small>Noch kein Konto.</small></div><div class="actions"><button type="button" class="btn sm" data-act="ek-dlg" data-inh="'+esc(u.id)+'">Konto verbinden</button></div></div>'}).join('')}
   h+='</div>';
   if(adm&&L.length){var opt=function(sel,leer){return '<option value="">'+leer+'</option>'+L.map(function(k){return '<option value="'+esc(k.id)+'"'+(sel===k.id?' selected':'')+' class="notr">'+esc(k.adresse)+'</option>'}).join('')};
-    h+='<div class="card"><h2>Geschäftsadresse</h2><p class="hint" style="margin:0 0 8px">Steht in den PDFs und Signaturen als Kontakt der Firma.</p><div class="grid">'+
+    h+='<div class="card"><h2>Geschäftsadresse</h2><p class="hint" style="margin:0 0 8px">Steht in den PDFs und unter den E-Mails als Kontakt der Firma.</p><div class="grid">'+
       '<label class="fld"><span class="lab">Geschäftsadresse der Firma</span><select data-ekzweck="firma">'+opt(Z.firma,'(keine)')+'</select></label>'+
       (Z.rechnung?'<label class="fld"><span class="lab">Rechnungen und Mahnungen</span><select data-ekzweck="rechnung">'+opt(Z.rechnung,'Person, die schreibt')+'</select></label>':'')+
       (Z.service?'<label class="fld"><span class="lab">Offerten und Service</span><select data-ekzweck="service">'+opt(Z.service,'Person, die schreibt')+'</select></label>':'')+'</div></div>'}
   if(srv&&!EK.vbGeladen){EK.vbGeladen=true;setTimeout(function(){egStatusLaden(true).then(function(){if(S.tab==='mail'&&S.kmSeite==='konten')stay()})},0)}
   return h}
 function ekSignaturHTML(){var r=meRec()||{},adm=isAdmin();
-  return '<div class="card"><h2>Meine Signatur</h2><p class="hint" style="margin:0 0 8px">So endet jede E-Mail. Leer lassen: Name, Funktion, Firma, Telefon und E-Mail.</p><div class="grid">'+
-    (adm?'<label class="fld"><span class="lab">Name in der Signatur</span><input data-kmprof="anzeige" value="'+esc(r.anzeige||'')+'" placeholder="'+esc(kmSt().unterzeichner||'')+'"></label>':'')+
+  return '<div class="card"><h2>Text unter deinen E-Mails</h2><p class="hint" style="margin:0 0 8px">So endet jede E-Mail. Leer lassen: Name, Funktion, Firma, Telefon und E-Mail.</p><div class="grid">'+
+    (adm?'<label class="fld"><span class="lab">Name unter den E-Mails</span><input data-kmprof="anzeige" value="'+esc(r.anzeige||'')+'" placeholder="'+esc(kmSt().unterzeichner||'')+'"></label>':'')+
     '<label class="fld"><span class="lab">Funktion</span><input data-kmprof="funktion" value="'+esc(r.funktion||'')+'" placeholder="z. B. Büroleitung"></label>'+
     '<label class="fld"><span class="lab">Direktnummer</span><input data-kmprof="telDirekt" type="tel" inputmode="tel" value="'+esc(r.telDirekt||'')+'"></label>'+
-    '<label class="fld wide"><span class="lab">Eigene Signatur (optional)</span><textarea data-kmprof="signatur" rows="4" placeholder="Leer: Name, Funktion, Firma, Telefon und E-Mail">'+esc(r.signatur||'')+'</textarea></label></div>'+
+    '<label class="fld wide"><span class="lab">Eigener Text (freiwillig)</span><textarea data-kmprof="signatur" rows="4" placeholder="Leer: Name, Funktion, Firma, Telefon und E-Mail">'+esc(r.signatur||'')+'</textarea></label></div>'+
     '<div class="eksig notr" id="ekSigVor">'+esc(kmSignatur().join('\n')||'–')+'</div></div>'}
 function ekVorlagenHTML(){if(!isAdmin())return '';var h='';try{h=kmAdminHTMLV220()}catch(e){}var i=h.indexOf('<div class="card"><h2>Vorlagen für E-Mails');return i>=0?h.slice(i):h}
 function ekEinstHTML(){var s=S.kmSeite;if(s==='vorlagen'&&!isAdmin())s='konten';
@@ -177,7 +177,7 @@ function ekDialog(id,inhVor){if(!Auth.unlocked)return;if(!pMail()){lehrlingStop(
       '<label class="fld"><span class="lab">Benutzername</span><input id="ekBen" autocapitalize="off" autocomplete="off" spellcheck="false" value="'+esc(ben)+'" placeholder="meist die E-Mail-Adresse"></label></div>'+
       '<p class="hint" style="margin:4px 0 0">Nur nötig, wenn die App den Anbieter nicht findet. Die Angaben stehen beim Anbieter, oft unter «E-Mail-Programm einrichten».</p></details>'+
     '<div id="ekRes" class="ekres"></div>'+
-    '<div class="foot">'+(k?'<button type="button" class="btn ghost" data-act="ek-weg" data-id="'+esc(k.id)+'">Entfernen</button>':'')+'<button type="button" class="btn" data-act="dlg-close">Abbrechen</button>'+
+    '<div class="foot">'+(k?'<button type="button" class="btn ghost" data-act="ek-weg" data-id="'+esc(k.id)+'">'+I.trash+'Entfernen</button>':'')+'<button type="button" class="btn" data-act="dlg-close">Abbrechen</button>'+
       (srv?'<button type="button" class="btn" data-act="ek-ohne" id="ekOhneBtn" hidden>Nur Adresse speichern</button><button type="button" class="btn primary" data-act="ek-pruefen"'+(ekSrvDa()?'':' disabled')+'>Anmelden und prüfen</button>':'<button type="button" class="btn primary" data-act="ek-ohne">Speichern</button>')+'</div>',{wide:true,modal:true});
   if(k)ekErkHinweis(k.adresse,'');else{var a=document.getElementById('ekAdr');if(a)setTimeout(function(){try{a.focus()}catch(e){}},50)}}
 function ekG(id){var x=document.getElementById(id);return x?String(x.value||'').trim():''}
@@ -307,7 +307,7 @@ if(typeof userDialog==='function'){var userDialogV220=userDialog;userDialog=func
   try{var m=document.getElementById('nuMail'),w=document.getElementById('nuWeb'),f=m&&m.closest('.fld');if(w&&w.closest('.fld'))w.closest('.fld').style.display='none';
     if(f&&!document.getElementById('ekNu')){f.style.display='none';var L=u&&u.id?ekAlle().filter(function(k){return k.inh===u.id}):[],d=document.createElement('div');d.className='fld';d.id='ekNu';
       d.innerHTML='<span class="lab">E-Mail</span><div class="ekmini">'+(L.length?L.map(function(k){return '<div><span class="notr">'+esc(k.adresse)+'</span>'+ekStatusHTML(k)+'</div>'}).join(''):'<div><span class="hint">Noch kein Konto.</span></div>')+
-        '</div><span class="fhint">Konten verbinden: E-Mail › Einstellungen.</span>';f.parentNode.insertBefore(d,f.nextSibling)}}catch(e){console.warn(e)}return r}}
+        '</div><span class="fhint">Konten verbinden: E-Mail › Einstellungen.</span>';if(L.length)f.parentNode.insertBefore(d,f.nextSibling)}}catch(e){console.warn(e)}return r}}
 /* Admin › Firma: «Geschäfts-E-Mail» kommt aus den Konten (ohne Konten bleibt das Eingabefeld für den Start) */
 function ekFirmaFeld(){if(!Auth.unlocked)return;var L=null;
   [].forEach.call(document.querySelectorAll('input[data-set="antwortMail"]:not([data-ek])'),function(inp){if(L===null)L=ekKonten();inp.setAttribute('data-ek','1');if(!L.length)return;

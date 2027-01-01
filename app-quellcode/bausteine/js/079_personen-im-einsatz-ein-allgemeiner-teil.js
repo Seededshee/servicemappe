@@ -49,7 +49,7 @@ arbSumme=function(a){var r=arbSummeV225.apply(this,arguments),m=persMal(a);if(m<
 /* Dokumente: Zeile «× 2 Personen» in der Beschreibung übersetzen */
 (function(){var X={en:' × $1 people',fr:' × $1 personnes',it:' × $1 persone',es:' × $1 personas',nl:' × $1 personen',fi:' × $1 henkilöä',hr:' × $1 os.',tr:' × $1 kişi',
   ru:' × $1 чел.',ar:' × عدد الأشخاص $1',hi:' × $1 व्यक्ति',ha:' × mutane $1',yo:' × ènìyàn $1',ig:' × mmadụ $1',pl:' × $1 os.',tl:' × $1 tao',zh:' × $1 人',fa:' × $1 نفر',
-  sv:' × $1 personer',nb:' × $1 personer',is:' × $1 manns',cs:' × $1 os.',sk:' × $1 os.',sl:' × $1 os.',mk:' × $1 лица',ja:' × $1名',th:' × $1 คน',af:' × $1 persone',zu:' × abantu abangu-$1',st:' × batho ba $1',xh:' × abantu aba-$1'};
+  sv:' × $1 personer',nb:' × $1 personer',is:' × $1 manns',cs:' × $1 os.',sk:' × $1 os.',sl:' × $1 os.',mk:' × $1 лица',ja:' × $1名',th:' × $1 คน',af:' × $1 persone',zu:' × abantu abangu-$1',st:' × batho ba $1',xh:' × abantu aba-$1',sw:' × watu $1'};
   try{Object.keys(X).forEach(function(l){DOC_RX[l]=DOC_RX[l]||[];DOC_RX[l].unshift([/ × (\d+) Personen\b/g,X[l]])})}catch(e){}})();
 
 /* Rechnung: Angabe mitführen, damit PDF und «Fassung veraltet» stimmen */

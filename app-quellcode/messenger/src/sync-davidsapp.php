@@ -1,5 +1,5 @@
 <?php
-/* David’s APP: sync.php, Version 11 – Abgleich der App, Messenger (Briefanger), Eingang von Webseite und Shop,
+/* David’s APP: sync.php, Version 12 – Abgleich der App, Messenger (Briefanger), Eingang von Webseite und Shop,
    Online-Termine, E-Mail-Versand und Backup-Ablage in einer Datei.
    Gemeinfrei (The Unlicense). Diese Datei erzeugt die App (Admin › Abgleich & Geräte › «sync.php»).
 
@@ -434,7 +434,7 @@ $geraeteDatei = $ORDNER . '/geraete.json';
 
 if ($a === 'ping') {
   geraetMerken($ORDNER, $gerat, []);
-  antwort(['ok' => true, 'version' => 2, 'sync' => 11, 'seq' => letzteSeq(jsonLesen($indexDatei)), 'zeit' => time()]);
+  antwort(['ok' => true, 'version' => 2, 'sync' => 12, 'seq' => letzteSeq(jsonLesen($indexDatei)), 'zeit' => time()]);
 }
 
 /* Webseite, Shop und E-Mail (ab Version 4) */
@@ -444,6 +444,9 @@ if (in_array($a, ['konto-erkennen', 'konto-pruefen', 'konto-loeschen', 'konten',
 
 /* Backup-Ablage (ab Version 7) */
 if (strpos($a, 'sich-') === 0) sicherungAnfrage($a, $gerat);
+
+/* Tageskurse (ab Version 12) */
+if ($a === 'kurs') kurseAnfrage();
 
 if ($a === 'list') {
   $nach = isset($_GET['nach']) ? max(0, (int)$_GET['nach']) : 0; $out = []; $idx = jsonLesen($indexDatei);

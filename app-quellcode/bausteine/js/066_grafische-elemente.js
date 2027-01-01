@@ -223,7 +223,7 @@ function grSaLogo(pg,K,L,H){if(!K||!K.img)return L;pg.drawImage(K.img,{x:L,y:H-1
 
 /* ---------- Schnappschüsse der Dokumente ohne Zugangsdaten ---------- */
 if(typeof makeDoc==='function'){var makeDocV219=makeDoc;makeDoc=function(){var d=makeDocV219.apply(this,arguments);
-  try{var ss=d&&d.snap&&d.snap.settings;if(ss&&typeof ss==='object')['eingang','mailSrv','shops','srvKey','srvToken'].forEach(function(k){delete ss[k]})}catch(e){}return d}}
+  try{var ss=d&&d.snap&&d.snap.settings;if(ss&&typeof ss==='object')['eingang','mailSrv','shops','srvKey','srvToken','postfach'].forEach(function(k){delete ss[k]})}catch(e){}return d}}
 
 /* ---------- Admin: Kachel und Seite ---------- */
 (function(){try{var s=document.createElement('style');s.textContent=
@@ -314,7 +314,7 @@ function grUebCard(){var E=GR.edit,g=E.cfg,st=settings(),nm=String(st.firma||'')
   h+='<div class="grthumbs">'+B.map(function(b){return '<figure class="grthumb"><span class="grthumb-bild"><img src="'+b.src+'" alt=""></span><figcaption>'+b.t+'</figcaption><button type="button" class="btn sm ghost danger" data-act="gr-del" data-v="'+b.v+'"'+(b.i!=null?' data-i="'+b.i+'"':'')+'>'+I.trash+'Löschen</button></figure>'}).join('')+'</div>';
   return h+'<div class="actions" style="margin:12px 0 0"><button type="button" class="btn ghost danger" data-act="gr-del-alle">'+I.trash+'Alle Bilder löschen</button></div><p class="hint" style="margin:8px 0 0">Gelöscht wird mit «Speichern». Bereits erstellte Dokumente bleiben, wie sie sind.</p></div>'}
 function grLogoCard(){var E=GR.edit,g=E.cfg;
-  var h='<div class="card"><h2>Logo</h2>'+(E.docLogo?'<div class="grbild"><img src="'+E.docLogo+'" alt="Logo"></div><div class="grbtns"><button type="button" class="btn" data-act="gr-pick" data-v="logo">'+I.upload+'Anderes Logo</button><button type="button" class="btn ghost danger" data-act="gr-del" data-v="logo">Entfernen</button></div>':'<button type="button" class="grbild leer" data-act="gr-pick" data-v="logo">'+I.upload+'<span>Logo wählen</span></button>');
+  var h='<div class="card"><h2>Logo</h2>'+(E.docLogo?'<div class="grbild"><img src="'+E.docLogo+'" alt="Logo"></div><div class="grbtns"><button type="button" class="btn" data-act="gr-pick" data-v="logo">'+I.upload+'Anderes Logo</button><button type="button" class="btn ghost danger" data-act="gr-del" data-v="logo">'+I.trash+'Entfernen</button></div>':'<button type="button" class="grbild leer" data-act="gr-pick" data-v="logo">'+I.upload+'<span>Logo wählen</span></button>');
   if(E.docLogo){h+='<div class="grid">'+grNum('logo.b','Breite (mm)',g.logo.b,8,80,0.5)+grNum('logo.h','Höhe (mm)',g.logo.h,4,30,0.5)+'</div><p class="fhint" style="margin:-4px 0 10px">Das Seitenverhältnis bleibt gleich.</p><div id="grDpiLogo">'+grDpiLogo()+'</div>';
     h+='<div class="fld"><span class="lab">Position im Kopf</span><div class="seg">'+[['rechts','Rechts'],['links','Links']].map(function(o){return '<button type="button" data-act="gr-set" data-k="logo.pos" data-v="'+o[0]+'" aria-pressed="'+(g.logo.pos===o[0])+'">'+o[1]+'</button>'}).join('')+'</div></div>';
     h+='<label class="grchk"><input type="checkbox" data-gr="logo.name"'+(g.logo.name?' checked':'')+'><span>Firmenname zusätzlich als Text. Ausschalten, wenn er schon im Logo steht.</span></label>';
@@ -337,7 +337,7 @@ function grFarbCard(){var g=GR.edit.cfg;
     '<button type="button" class="btn sm" data-act="gr-farbstd">Standardfarben</button></div>'}
 function grSignCard(){var g=GR.edit.cfg,src=g.sign.bild?grBildSrc(g.sign.bild):'';
   return '<div class="card"><h2>Unterschrift oder Stempel</h2><p class="hint" style="margin:0 0 10px">Gescannte Unterschrift oder Firmenstempel. Einen hellen Hintergrund und leere Ränder entfernt die App beim Hochladen. Erscheint in Briefen beim Gruss, über dem Firmennamen.</p>'+
-    (src?'<div class="grbild"><img src="'+src+'" alt=""></div><div class="grbtns"><button type="button" class="btn" data-act="gr-pick" data-v="sign">'+I.upload+'Anderes Bild</button><button type="button" class="btn ghost danger" data-act="gr-del" data-v="sign">Entfernen</button></div>':'<button type="button" class="grbild leer" data-act="gr-pick" data-v="sign">'+I.upload+'<span>Bild wählen</span></button>')+
+    (src?'<div class="grbild"><img src="'+src+'" alt=""></div><div class="grbtns"><button type="button" class="btn" data-act="gr-pick" data-v="sign">'+I.upload+'Anderes Bild</button><button type="button" class="btn ghost danger" data-act="gr-del" data-v="sign">'+I.trash+'Entfernen</button></div>':'<button type="button" class="grbild leer" data-act="gr-pick" data-v="sign">'+I.upload+'<span>Bild wählen</span></button>')+
     (src?grNum('sign.b','Breite (mm)',g.sign.b,15,80,1)+'<div id="grDpiSign">'+grDpiSign()+'</div>':'')+'</div>'}
 function grFussCard(){var g=GR.edit.cfg;
   var h='<div class="card"><h2>Fusszeile</h2><label class="fld"><span class="lab">Zusatzzeile (freiwillig)</span><input data-gr="fuss.text" maxlength="160" value="'+esc(g.fuss.text)+'" placeholder="z. B. Mitglied des Fachverbands · Zertifizierter Partner"></label>';

@@ -43,7 +43,7 @@ function kontaktDialog(c){var neu=!c;c=c||{};
     '<label class="fld"><span class="lab">E-Mail</span><input id="ktMail" type="email" inputmode="email" autocapitalize="off" value="'+esc(c.email||'')+'"></label>'+
     '<label class="fld"><span class="lab">Telefon</span><input id="ktTel" type="tel" value="'+esc(c.tel||'')+'"></label>'+
     '<label class="fld wide"><span class="lab">Notiz</span><textarea id="ktNotiz" rows="2">'+esc(c.notiz||'')+'</textarea></label></div><p class="err" id="ktErr"></p>'+
-    '<div class="foot">'+(neu?'':'<button class="btn danger" data-act="kt-del" data-id="'+c.id+'">Löschen</button>')+'<button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="kt-save" data-id="'+(c.id||'')+'">Speichern</button></div>',{center:true})}
+    '<div class="foot">'+(neu?'':'<button class="btn danger" data-act="kt-del" data-id="'+c.id+'">'+I.trash+'Löschen</button>')+'<button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="kt-save" data-id="'+(c.id||'')+'">Speichern</button></div>',{center:true})}
 function kontaktSave(id){var f=$('#ktFirma').value.trim(),n=$('#ktName').value.trim(),m=$('#ktMail').value.trim();
   if(!f&&!n){$('#ktErr').textContent='Bitte Firma oder Name eintragen.';return}if(m&&!validEmail(m)){$('#ktErr').textContent='Die E-Mail-Adresse ist ungültig.';return}
   var d={firma:f,name:n,rolle:$('#ktRolle').value,email:m,tel:$('#ktTel').value.trim(),notiz:$('#ktNotiz').value.trim()};
@@ -242,7 +242,7 @@ async function pseudoDevOk(k){if(!PSEUDO_DEV)return false;try{var c=String(k||''
 function pseudoDeviceDialog(){deviceCountDialog();document.querySelectorAll('.dialog [data-act="odev-set"]').forEach(function(x){x.dataset.act='pdev-set'})}
 function gateReset(){
   openDialog('<h2>Gerät zurücksetzen</h2><p>Alle Daten auf diesem Gerät werden gelöscht. Über den Abgleich mit einem anderen Gerät des Teams kommen sie zurück.</p>'+
-    '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary danger-fill" data-act="wipe">Alles löschen</button></div>',{center:true,modal:true});
+    '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary danger-fill" data-act="wipe">'+I.trash+'Alles löschen</button></div>',{center:true,modal:true});
 }
 function rkDialog(first){
   openDialog('<h2>Rechenschlüssel '+(first?'festlegen':'ändern')+'</h2>'+
@@ -400,12 +400,12 @@ function steuerHTML(){
   var h='<div class="card" id="steuerCard"><h2>Steuern und MWST</h2>'+
     '<p class="hint" style="margin:0 0 10px">Zahlen für die MWST und den Treuhänder.'+qh('Zahlen aus den Rechnungen für MWST-Abrechnung und Treuhänder, Beträge inkl. MWST. Keine Steuerberatung: mit dem Treuhänder abstimmen.')+'</p>'+
     '<div class="grid" style="margin:0 0 12px"><label class="fld"><span class="lab">Jahr</span><select data-steuer="jahr">'+ys.map(function(y){return '<option'+(y===jahr?' selected':'')+'>'+y+'</option>'}).join('')+'</select></label>'+
-    '<div class="fld"><span class="lab">Zählweise</span><div class="seg">'+[['vereinbart','Nach Rechnungsdatum'],['vereinnahmt','Nach Zahlung']].map(function(o){return '<button type="button" data-act="steuer-meth" data-v="'+o[0]+'" aria-pressed="'+(meth===o[0])+'">'+o[1]+'</button>'}).join('')+'</div><span class="fhint">«vereinbart» = Umsatz ab Rechnung; «vereinnahmt» = Umsatz ab Zahlung. Legt die ESTV fest.</span></div></div>';
+    '<div class="fld"><span class="lab">Zählweise</span><div class="seg">'+[['vereinbart','Nach Rechnungsdatum'],['vereinnahmt','Nach Zahlung']].map(function(o){return '<button type="button" data-act="steuer-meth" data-v="'+o[0]+'" aria-pressed="'+(meth===o[0])+'">'+o[1]+'</button>'}).join('')+'</div><span class="fhint">'+ohneESTV('«vereinbart» = Umsatz ab Rechnung; «vereinnahmt» = Umsatz ab Zahlung. Legt die ESTV fest.')+'</span></div></div>';
   h+='<div class="kzgrid" style="margin-bottom:12px">'+d.q.map(function(x,i){return '<div><span>Q'+(i+1)+' '+jahr+' · '+x.n+' Rg.</span><b>CHF '+chf(x.total)+'</b><span style="margin-top:4px">davon MWST '+chf(x.mwst)+'</span></div>'}).join('')+
     '<div style="background:var(--surface-3,var(--surface-2));outline:2px solid var(--gold,#9e8040)"><span>Jahr '+jahr+' · '+d.n+' Rg.</span><b>CHF '+chf(d.total)+'</b><span style="margin-top:4px">Netto '+chf(d.netto)+' · MWST '+chf(d.mwst)+'</span></div></div>';
   h+='<details class="qshelp"><summary>Monatsübersicht und MWST-Sätze</summary><table class="mini"><thead><tr><th>Monat</th><th style="text-align:right">Umsatz</th><th style="text-align:right">Netto</th><th style="text-align:right">MWST</th><th style="text-align:right">Rg.</th></tr></thead><tbody>'+
     d.monat.map(function(x,i){return x.n?'<tr><td data-l="Monat">'+mn[i]+' '+jahr+'</td><td class="num" data-l="Umsatz">'+chf(x.total)+'</td><td class="num" data-l="Netto">'+chf(x.netto)+'</td><td class="num" data-l="MWST">'+chf(x.mwst)+'</td><td class="num" data-l="Rg.">'+x.n+'</td></tr>':''}).join('')+'</tbody></table>'+
-    '<p class="lab" style="margin:12px 0 4px">Nach MWST-Satz</p><table class="mini"><thead><tr><th>Satz</th><th style="text-align:right">Netto (Entgelt)</th><th style="text-align:right">MWST (Umsatzsteuer)</th></tr></thead><tbody>'+
+    '<p class="lab" style="margin:12px 0 4px">Nach MWST-Satz</p><table class="mini"><thead><tr><th>Satz</th><th style="text-align:right">Netto</th><th style="text-align:right">MWST</th></tr></thead><tbody>'+
     (Object.keys(d.saetze).length?Object.keys(d.saetze).sort().map(function(r){return '<tr><td data-l="Satz">'+r+' %</td><td class="num" data-l="Netto">'+chf(d.saetze[r].netto)+'</td><td class="num" data-l="MWST">'+chf(d.saetze[r].mwst)+'</td></tr>'}).join(''):'<tr><td colspan="3" class="hint">Keine Rechnungen in diesem Jahr.</td></tr>')+'</tbody></table></details>';
   if(meth==='vereinbart'&&d.offen.n)h+='<p class="hint" style="margin:10px 0 0">Nicht einbezogen, da noch offen (nur bei «vereinbart» relevant): '+d.offen.n+' verschickte, unbezahlte Rechnungen über CHF '+chf(d.offen.total)+'.</p>';
   h+='<div class="actions" style="margin-top:14px"><button class="btn primary" data-act="steuer-export">'+I.table+'MWST-Abrechnung als Excel</button><button class="btn" data-act="steuer-jahr-export">'+I.table+'Alle Rechnungen '+jahr+' (Excel)</button><button class="btn" data-act="steuer-op">'+I.invoice+'Offene Posten (Debitoren)</button></div>';

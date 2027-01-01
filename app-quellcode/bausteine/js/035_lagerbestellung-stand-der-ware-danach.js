@@ -123,7 +123,7 @@ asecInfo=function(a,s){if(s==='vorb'){var n=vgList(a).length+gbRows(a).filter(fu
 function gSegHTML(list,cur,act,attr){return '<div class="seg vgst">'+list.map(function(x){return '<button type="button" data-act="'+act+'" '+attr+' data-v="'+x[0]+'" aria-pressed="'+(cur===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>'}
 function gHerkSchalter(i,h){return '<span class="gherk"><button type="button" class="linkbtn" data-act="g-herk" data-i="'+i+'" data-v="'+(h==='kunde'?'neu':'kunde')+'">'+(h==='kunde'?'Ist neu verkauft':'Ist ein Kundengerät')+'</button></span>'}
 function kundeKarteHTML(a,g,i){var f=(a.anlagen||[]).filter(function(u){return u.id===g.foto})[0],fi=f?a.anlagen.indexOf(f):-1;
-  return '<div class="card gcard kunde" id="g-'+esc(g.id||i)+'"><div class="vghd"><b>'+esc(g.name||'Gerät')+'</b><span class="gtag k">Kundengerät</span><button type="button" class="chip" data-act="g-del" data-i="'+i+'" aria-label="Entfernen">×</button></div>'+
+  return '<div class="card gcard kunde" id="g-'+esc(g.id||i)+'"><div class="vghd"><b>'+esc(g.name||'Gerät')+'</b><span class="gtag k">Kundengerät</span><button type="button" class="chip wegb" data-act="g-del" data-i="'+i+'" aria-label="Entfernen">'+I.trash+'</button></div>'+
     gSegHTML(KS_ST,g.ks||'','g-ks','data-i="'+i+'"')+
     '<div class="grid vggrid">'+(g.frei||!g.name?'<label class="fld wide"><span class="lab">Gerät / Modell</span><input data-gi="'+i+'" data-gf="name" value="'+esc(g.name||'')+'" autocomplete="off"></label>':'')+
       '<label class="fld"><span class="lab">Seriennummer</span><input data-gi="'+i+'" data-gf="sn" value="'+esc(g.sn||'')+'" autocomplete="off"></label>'+
@@ -131,7 +131,7 @@ function kundeKarteHTML(a,g,i){var f=(a.anlagen||[]).filter(function(u){return u
       '<label class="fld wide"><span class="lab">Bemerkung</span><input data-gi="'+i+'" data-gf="bem" value="'+esc(g.bem||'')+'" autocomplete="off"></label></div>'+
     '<div class="actions"><button type="button" class="btn sm" data-act="g-foto" data-i="'+i+'">'+(isPC()?I.upload:I.camera)+(f?'Foto ersetzen':'Seriennummer-Foto')+'</button>'+(f?'<button type="button" class="btn sm" data-act="anlage-open" data-i="'+fi+'">Foto ansehen</button>':'')+gHerkSchalter(i,'kunde')+'</div></div>'}
 function neuGKarteHTML(a,g,i,r,j){var art=vgArt(g),lz=lagerZahl(art),st=g.st||'offen';
-  return '<div class="card gcard neu st-'+st+'" id="g-'+esc(g.id||i)+'"><div class="vghd"><b>'+esc(g.name||'Gerät')+'</b><span class="gtag">Neu</span><button type="button" class="chip" data-act="g-del" data-i="'+i+'" aria-label="Entfernen">×</button></div>'+
+  return '<div class="card gcard neu st-'+st+'" id="g-'+esc(g.id||i)+'"><div class="vghd"><b>'+esc(g.name||'Gerät')+'</b><span class="gtag">Neu</span><button type="button" class="chip wegb" data-act="g-del" data-i="'+i+'" aria-label="Entfernen">'+I.trash+'</button></div>'+
     gSegHTML(VG_ST,st,'vg-st','data-i="'+i+'"')+
     (r?'<p class="hint glink">Aus der Bestellung: '+esc(String(r.menge||'1').replace('.',DZ()))+' × '+(r.unbekannt||!String(r.preis||'').trim()?'Preis offen':'CHF '+chf(num(r.preis)))+' <button type="button" class="linkbtn inline" data-act="g-trennen" data-i="'+j+'">trennen</button></p>':'')+
     '<div class="grid vggrid">'+(g.frei||!g.name?'<label class="fld"><span class="lab">Gerät / Modell</span><input data-vg="'+i+'" data-f="name" value="'+esc(g.name||'')+'"></label>':'')+
@@ -148,7 +148,7 @@ function neuGKarteHTML(a,g,i,r,j){var art=vgArt(g),lz=lagerZahl(art),st=g.st||'o
       (isAdmin()?' <label class="vglz">Bestand <input type="number" min="0" step="1" inputmode="numeric" data-vglager="'+esc(art)+'" value="'+(lz==null?'':lz)+'" placeholder="–"></label>':'')+'</div>':'')+
     '<div class="actions">'+gHerkSchalter(i,'neu')+'</div></div>'}
 function rowKarteHTML(a,r,j){var st=rowSt(a,r),p=r.unbekannt?'':String(r.preis==null?'':r.preis);
-  return '<div class="card gcard neu st-'+st+'"><div class="vghd"><b>'+esc(r.text||'Artikel')+'</b><span class="gtag">Neu</span><button type="button" class="chip" data-act="b-del" data-i="'+j+'" aria-label="Entfernen">×</button></div>'+
+  return '<div class="card gcard neu st-'+st+'"><div class="vghd"><b>'+esc(r.text||'Artikel')+'</b><span class="gtag">Neu</span><button type="button" class="chip wegb" data-act="b-del" data-i="'+j+'" aria-label="Entfernen">'+I.trash+'</button></div>'+
     gSegHTML(VG_ST,st,'br-st','data-i="'+j+'"')+brLagerHTML(a,r,j)+
     '<div class="grid vggrid">'+(r.katId?'':'<label class="fld wide"><span class="lab">Artikel</span><input data-bk="'+j+'" data-bf="text" value="'+esc(r.text||'')+'"></label>')+
       '<label class="fld"><span class="lab">Menge</span><input data-bk="'+j+'" data-bf="menge" inputmode="decimal" value="'+esc(r.menge||'')+'"></label>'+
@@ -320,7 +320,7 @@ function pakInnerHTML(p){var a=p.auftragId?rec(p.auftragId):null,abr=a?abrOf(a).
     '<p class="hint" id="pakInfo" style="margin:2px 0 8px">'+esc(!a?'Ohne Auftrag kommen die Kosten auf keine Rechnung.':(abr!=='rechnung'?'Bei '+ABR_ART[abr]+' kommen keine Versandkosten auf die Rechnung.':'Bei Rechnung kommen die Kosten von selbst auf die Rechnung.')+' Stufen: '+t.map(function(x){return 'bis '+x.kg+' kg CHF '+x.chf}).join(' · ')+'.')+'</p>'+
     '<label class="fld"><span class="lab">Notiz</span><textarea data-pak="notiz" rows="2">'+esc(p.notiz||'')+'</textarea></label>'+
     ((p.log||[]).length?'<details class="paklog"><summary>Verlauf ('+p.log.length+')</summary>'+p.log.slice().reverse().map(function(l){return '<div><span>'+esc(fmtStamp(l.at))+'</span> '+esc(l.t)+(l.g?' · '+esc(l.g):'')+'</div>'}).join('')+'</details>':'')+
-    '<div class="foot">'+(PAK_NEU?'<button class="btn" data-act="pak-weg">Verwerfen</button>':(isAdmin()?'<button class="btn danger" data-act="pak-del">Löschen</button>':''))+(a?'<button class="btn" data-act="pak-auftrag">Auftrag öffnen</button>':'')+'<button class="btn primary" data-act="pak-fertig">Fertig</button></div>'}
+    '<div class="foot">'+(PAK_NEU?'<button class="btn" data-act="pak-weg">Verwerfen</button>':(isAdmin()?'<button class="btn danger" data-act="pak-del">'+I.trash+'Löschen</button>':''))+(a?'<button class="btn" data-act="pak-auftrag">Auftrag öffnen</button>':'')+'<button class="btn primary" data-act="pak-fertig">Fertig</button></div>'}
 function pakDialog(id,neu){var p=rec(id);if(!p)return;PAK_ID=p.id;PAK_NEU=!!neu;openDialog('<div id="pakDlg">'+pakInnerHTML(p)+'</div>',{wide:true})}
 function pakNeu2(o){o=o||{};var a=o.auftragId?rec(o.auftragId):null;var p=pakNeu({art:o.art||'kunde',auftragId:a?a.id:'',kundeId:a?a.kundeId:(o.kundeId||''),vorgangId:o.vorgangId||'',geraet:o.geraet||'',sn:o.sn||'',still:true});pakDialog(p.id,true);return p}
 function pakNeuZeichnen(){var p=rec(PAK_ID),d=$('#pakDlg');if(p&&d)d.innerHTML=pakInnerHTML(p)}
@@ -392,7 +392,7 @@ function kvPaketHinweisHTML(h){var a=h&&h.kind==='auftrag'?h:null,L=a?paketeOf(a
   return '<div class="grp" style="margin:18px 0 0"><span class="lab">Versand</span><span class="fhint">Versand und Rücksendung stehen unter Pakete.'+qh('Versand und Rücksendung erfasst du unter Pakete. Bei Rechnung kommen die Kosten von selbst auf die Rechnung.')+'</span>'+
     (L.length?'<p class="hint" style="margin:6px 0 0">'+L.map(function(p){return esc(pakTitel(p)+' · '+(PAK_SLAB[p.stand]||''))}).join(' · ')+'</p>':'')+
     (a?'<div class="actions" style="margin-top:6px"><button type="button" class="btn sm" data-act="pak-neu" data-aid="'+esc(a.id)+'">'+I.box+'Paket erfassen</button></div>':'')+'</div>'}
-(SCHEMA.WR&&SCHEMA.WR.sections||[]).forEach(function(s){(s.items||[]).forEach(function(it){if(it&&it.id==='rueckgabe'&&Array.isArray(it.opts)){it.opts=it.opts.filter(function(o){return o[0]!=='rueck_versand'});it.hint='Versand an den Kunden: unter Pakete erfassen.'}})});
+(SCHEMA.WR&&SCHEMA.WR.sections||[]).forEach(function(s){(s.items||[]).forEach(function(it){if(it&&it.id==='rueckgabe'&&Array.isArray(it.opts)){it.opts=it.opts.filter(function(o){return o[0]!=='rueck_versand'});delete it.hint}})});
 
 /* Servicegang (Werkstatt, Rückgabe): Pakete nur anzeigen und verlinken */
 function sgPakHTML(e){var a=auftragOf(e);if(!a)return '';var L=paketeOf(a);

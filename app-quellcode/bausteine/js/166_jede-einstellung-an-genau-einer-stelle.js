@@ -30,7 +30,7 @@ ansicht=function(){var F=firmaArbeit(),alle=F.length===ANS_ARBEIT.length;if(isAd
   var A=ansichtV243(),E=A.arbeit.filter(function(k){return F.indexOf(k)>=0});A.arbeit=E.length?E:alle?[]:F;if(A.arbeit.length)A.gesetzt=true;if(firmaAllein())A.allein=true;return A};
 var bedarfVorschlagV243=bedarfVorschlag;
 bedarfVorschlag=function(br,arbeit,allein){var o=bedarfVorschlagV243.apply(this,arguments),A=arbeit||[];o.service=!A.length||A.indexOf('service')>=0;o.montage=!A.length||A.indexOf('montage')>=0;o.docs=o.mail=o.belege=true;o.team=allein!==true;return o};
-function bedarfVoll(){var b=Object.assign({},settings().bedarf||{});BEDARF.forEach(function(x){if(b[x[0]]==null)b[x[0]]=braucht(x[0])});if(b.team==null)b.team=true;return b}
+function bedarfVoll(){var b=Object.assign({},settings().bedarf||{});BEDARF.forEach(function(x){if(b[x[0]]==null&&!srvFehltFuer(x[0]))b[x[0]]=braucht(x[0])});if(b.team==null)b.team=true;return b}
 function bedarfSetzen(f){var s=settings(),b=bedarfVoll();f(b);s.bedarf=b;saveSettings(s)}
 /* Was der Admin früher nur für sich ausgeblendet hatte: Arbeitet er allein, gilt es jetzt für die Firma */
 function ansUebernehmen(){if(!Auth.unlocked||!isAdmin()||geraetWartetAufAbgleich())return;var k='davidsapp.ansicht.'+ansUid(),A=ansichtV243();if(!A.gesetzt)return;
@@ -52,7 +52,7 @@ var vkSetCardHTMLV243=vkSetCardHTML;vkSetCardHTML=function(){return braucht('lad
 /* Meldungen zu ausgeschalteten Bereichen kommen nicht mehr */
 var admNotifsV243=admNotifs;admNotifs=function(){return admNotifsV243.apply(this,arguments).filter(function(n){var t=n&&n.act==='adm-tile'&&n.d&&n.d.t;return !t||!BD_KACHEL[t]||braucht(BD_KACHEL[t])})};
 /* «Mehr»: Was die Firma ausgeschaltet hat, findet der Admin dort wieder */
-var mehrHTMLV243=mehrHTML;mehrHTML=function(){var h=mehrHTMLV243.apply(this,arguments);if(!isAdmin())return h;var L=BEDARF.filter(function(x){return BD_TAB[x[0]]&&!braucht(x[0])}).map(function(x){return '<span>'+x[1]+'</span>'});if(!L.length)return h;
+var mehrHTMLV243=mehrHTML;mehrHTML=function(){var h=mehrHTMLV243.apply(this,arguments);if(!isAdmin())return h;var L=BEDARF.filter(function(x){return BD_TAB[x[0]]&&!braucht(x[0])&&!srvFehltFuer(x[0])}).map(function(x){return '<span>'+x[1]+'</span>'});if(!L.length)return h;
   var i=h.lastIndexOf('<p class="ver"'),z='<h3 class="mgrp">Ausgeblendet</h3>'+zl([{act:'adm-tile',d:{t:'bedarf'},t:L.join(', '),s:'Wieder einschalten: Das braucht die Firma'}],'mehraus');return i>=0?h.slice(0,i)+z+h.slice(i):h+z};
 
 /* Willkommen: schreibt gleich, was die Firma braucht */

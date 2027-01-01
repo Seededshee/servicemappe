@@ -78,7 +78,7 @@ function katTableHTML(){
   h='<div class="tablewrap"><table class="mini pos kat"><thead><tr><th>Produkt</th><th>Art.-Nr.</th><th style="text-align:right">Preis CHF</th><th></th></tr></thead><tbody>';
   items.forEach(function(it){
     if(fk==='alle'&&it.kat!==grp){grp=it.kat;h+='<tr class="kgrp"><td colspan="4">'+esc(grp)+'</td></tr>'}
-    var del='<td class="unk"><button class="chip" data-act="kat-del" data-id="'+it.id+'" aria-label="'+esc(it.name)+' entfernen">×</button></td>';
+    var del='<td class="unk"><button class="chip wegb" data-act="kat-del" data-id="'+it.id+'" aria-label="'+esc(it.name)+' entfernen">'+I.trash+'</button></td>';
     if(it.ek!=null){var mg=it.marge==null?MIN_MARGE:+it.marge;
       h+='<tr><td data-l="Produkt"><input data-kat="'+it.id+'" data-kf="name" value="'+esc(it.name)+'"><div class="hint ekline">Bezug <input data-kat="'+it.id+'" data-kf="ek" inputmode="decimal" value="'+esc(String(it.ek))+'"> + Marge <input data-kat="'+it.id+'" data-kf="marge" inputmode="decimal" value="'+esc(String(mg))+'">'+(mg<MIN_MARGE?' <b style="color:var(--warn)">unter Mindestmarge</b>':'')+'</div>'+platLineHTML(it)+'</td>'+
         '<td data-l="Art.-Nr."><input data-kat="'+it.id+'" data-kf="artnr" value="'+esc(it.artnr||'')+'"></td><td class="amt" data-l="Preis CHF"><b id="kp-'+it.id+'">'+chf(+it.preis)+'</b></td>'+del+'</tr>';
@@ -209,7 +209,7 @@ function renderVorgang(){
       '<p class="hint" style="margin:10px 0 0">Mit „Abgeschlossen“ verschwindet der Eintrag aus den offenen Pendenzen.</p><div class="actions"><button class="btn primary" data-act="vp-st" data-v="abgeschlossen">'+I.check+'Erledigt, abschliessen</button></div>')+'</div>';
   h+='<div class="card"><h2>Aufträge <span class="cnt">'+(folge.length+(bez?1:0))+'</span></h2>'+
     (v.typ==='reklamation'?'<h3 class="sub3">Betroffener Auftrag</h3>'+(bez?orderRow(bez,{extra:'Darauf bezieht sich die Reklamation'}):'<div class="emptyline">Kein bestimmter Auftrag angegeben.</div>')+
-      '<div class="actions"><button class="btn" data-act="vg-link" data-m="bezug">'+(bez?'Anderen Auftrag wählen':'Betroffenen Auftrag wählen')+'</button>'+(bez?'<button class="btn" data-act="vg-unbezug">Entfernen</button>':'')+'</div>':'')+
+      '<div class="actions"><button class="btn" data-act="vg-link" data-m="bezug">'+(bez?'Anderen Auftrag wählen':'Betroffenen Auftrag wählen')+'</button>'+(bez?'<button class="btn" data-act="vg-unbezug">'+I.trash+'Entfernen</button>':'')+'</div>':'')+
     '<h3 class="sub3">'+(v.typ==='reklamation'?'Daraus entstandene Aufträge':'Aufträge dazu')+'</h3>'+
     (folge.length?folge.map(function(a){return orderRow(a,{extra:lastWork(a)})}).join(''):'<div class="emptyline">Noch kein Auftrag verknüpft.</div>')+
     '<div class="actions"><button class="btn primary" data-act="vg-auftrag">'+I.plus+'Auftrag daraus erstellen</button><button class="btn" data-act="vg-link" data-m="folge">Mit bestehendem Auftrag verknüpfen</button></div></div>';
@@ -313,7 +313,7 @@ function newsletterAdminHTML(){
     (list.length?list.slice().sort(byName).slice(0,500).map(row).join('')+(list.length>500?'<p class="hint">Es werden die ersten 500 angezeigt.</p>':''):'<div class="emptyline">Niemand.</div>')+'</details>'}
   return '<div class="card"><h2>Newsletter <span class="cnt">'+z.an.length+'</span></h2>'+
     '<p class="hint" style="margin:0 0 10px">Wer den Newsletter bekommen will.'+qh('Wer sich für den Newsletter angemeldet hat. Den Haken setzt man beim Kunden unter „Kundendaten“. Der Versand selbst wird manuell ausgelöst.')+'</p>'+
-    '<div class="kzgrid"><div><span>Angemeldet</span><b>'+z.an.length+'</b></div><div><span>Noch nicht angemeldet</span><b>'+z.no.length+'</b></div>'+
+    '<div class="kzgrid">'+
     '<div class="'+(z.anOhne?'red':'')+'"><span>Angemeldet, aber ohne E-Mail</span><b>'+z.anOhne+'</b></div><div><span>Nicht angemeldet, mit E-Mail</span><b>'+z.noMit+'</b></div></div>'+
     '<div style="margin-top:14px">'+lst('Angemeldet',z.an,z.anOhne?'Ohne E-Mail-Adresse: '+z.anOhne+'. Die Adresse beim Kunden ergänzen.':'')+lst('Noch nicht angemeldet',z.no,'')+'</div></div>';
 }

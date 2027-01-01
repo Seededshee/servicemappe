@@ -105,7 +105,7 @@ MnImap.prototype.antwort=async function(){var z=await this.L.zeile(),voll=z,m;
 MnImap.prototype.befehl=async function(c,weiter,zeige){var tag='K'+(++this.n);await this.L.schreib(tag+' '+c+'\r\n');var out=[];
   for(;;){var z=await this.antwort();
     if(z[0]==='+'){await this.L.schreib((weiter==null?'':weiter)+'\r\n');weiter=null;continue}
-    if(z.indexOf(tag+' ')===0){var rest=z.slice(tag.length+1);if(/^OK/i.test(rest))return out;throw mnFehler((zeige||'Eingang ('+c.split(' ')[0]+')')+': '+mnKurz(rest))}
+    if(z.indexOf(tag+' ')===0){var rest=z.slice(tag.length+1);if(/^OK/i.test(rest)){this.okt=rest;return out}throw mnFehler((zeige||'Eingang ('+c.split(' ')[0]+')')+': '+mnKurz(rest))}
     out.push(z)}};
 MnImap.prototype.anmelden=async function(u,pw){u=mnBytes(u);pw=mnBytes(pw);
   if(this.kann('AUTH=PLAIN')){var b=mnB64('\0'+u+'\0'+pw);if(this.kann('SASL-IR'))await this.befehl('AUTHENTICATE PLAIN '+b,null,'Anmeldung Eingang');else await this.befehl('AUTHENTICATE PLAIN',b,'Anmeldung Eingang')}

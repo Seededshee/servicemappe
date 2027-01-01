@@ -88,13 +88,16 @@ if not m: sys.exit(1)
 daten = lambda L: ''.join('                <data android:mimeType="%s" />\n' % x for x in L)
 neu = lambda a, L: ('            <intent-filter>\n                <action android:name="android.intent.action.%s" />\n'
                     '                <category android:name="android.intent.category.DEFAULT" />\n%s            </intent-filter>\n') % (a, daten(L))
+ansehen = ('            <intent-filter>\n                <action android:name="android.intent.action.VIEW" />\n'   # Abgleich-Datei antippen (2.46)
+           '                <category android:name="android.intent.category.DEFAULT" />\n'
+           '                <data android:scheme="content" android:mimeType="text/plain" />\n            </intent-filter>\n')
 t = m.group(0); i = t.rindex('</activity>'); i = t.rfind('\n', 0, i) + 1
-t = t[:i] + neu('SEND', ['text/plain', 'text/x-vcard', 'text/vcard', 'image/*', 'application/pdf']) + neu('SEND_MULTIPLE', ['image/*', 'application/pdf']) + t[i:]
+t = t[:i] + neu('SEND', ['text/plain', 'text/x-vcard', 'text/vcard', 'image/*', 'application/pdf']) + neu('SEND_MULTIPLE', ['image/*', 'application/pdf', 'text/plain']) + ansehen + t[i:]
 s = s[:m.start()] + t + s[m.end():]
 open(p, 'w', encoding='utf-8').write(s)
 PY
 fi
-grep -q 'android.intent.action.SEND"' "$MAN" && echo "   ok: Teilen" || hinweis "Teilen fehlt im Manifest."
+grep -q 'android.intent.action.SEND"' "$MAN" && grep -q 'android.intent.action.VIEW"' "$MAN" && echo "   ok: Teilen und Öffnen" || hinweis "Teilen fehlt im Manifest."
 
 echo "5. Text in 100 % und Ränder (Statusleiste, Handytasten) an die App melden"
 MA=$(find "$A/src/main/java" -name MainActivity.java 2>/dev/null | head -1)

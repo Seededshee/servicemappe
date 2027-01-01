@@ -1,3 +1,44 @@
+## Neu in 2.46.0: Kasse und Bankkonten, Löhne, Abgleich ohne Server, Suaheli
+**Ohne eigenen Server**
+- **Abgleich mit einer Datei für alle:** Auf jeder Seite steht oben eine goldene Zeile: wann zuletzt, wie viel neu ist, «Senden». Alle tippen die Datei an, fertig. Gleichzeitig senden ist erlaubt. Was fehlt, kommt beim nächsten Mal von selbst mit. Der Admin genehmigt gleich nach dem Empfangen.
+- **Automatisch über ein E-Mail-Postfach:** Der Admin trägt einmal Adresse und Passwort ein, danach gleichen sich alle Geräte von selbst ab. Im Postfach liegt nur Verschlüsseltes. Geht in der App für Android, Windows und Mac.
+- **Geprüft mit 70 Geräten,** mit verlorenen, doppelten und verspäteten Dateien: Am Schluss hatten alle dasselbe.
+- **Was einen Server braucht, erscheint erst mit Server.** Dort steht kurz, was er übernimmt und was neu dazukommt.
+
+**Geld**
+- **Kasse:** Was bar bezahlt wird, steht von selbst da. Am Abend zählen, die App sagt, ob es stimmt. Jeder Tag wird abgelegt und ändert sich nicht mehr; eine Änderung wird erst wirksam, wenn der Admin sie bestätigt.
+- **Bis zu 10 Bankkonten** mit Zweck (Kundenzahlungen, Lieferanten, Löhne, Steuern) und die Seite «Geld» mit allen Ständen. Die App nimmt das richtige Konto von selbst. Wer nur eines hat, sieht nichts davon.
+- **Krypto als Zahlungsart und Tageskurse für alle Währungen,** mit gespeichertem Kurs und einer Liste für die Steuererklärung. Krypto braucht den eigenen Server. Lässt sich ein Kurs nicht holen, steht das mit dem Grund da; einen alten nimmt die App nie still.
+- **Rechte je Mitarbeiter:** «Kasse» und jedes Bankkonto einzeln.
+- **Kontenplan** mit einer Zeile je Konto. **Teilzahlung** mit frei wählbarem Prozentsatz.
+
+**Arbeitszeit und Lohn**
+- **Arbeitszeit auf «Heute»:** morgens gross und gelb, bei der Arbeit ein schmaler grüner Balken, danach die ganze Übersicht.
+- **Extrastunden, Nacht, Sonntag und Pikett:** mit eigenem Wert für Kunde und Mitarbeiter, als Zuschlag, Ansatz oder Pauschale. Der Admin trägt Pikett mit Datum und Uhrzeit ein, der Mitarbeiter sieht es am Tag davor. Extrastunden zählen erst nach der Genehmigung.
+- **Zeiten ändern geht auch, während die Uhr läuft.** Der andere erfährt es.
+- **Monate ausgeben:** einen oder mehrere, als PDF, auf Papier oder per E-Mail.
+- **Lohnblatt:** Lohn, Zuschläge, Pikett und Spesen kommen aus der App, die Abzüge rechnet sie für die Schweiz und Ostafrika. Dazu das ganze Jahr: Angaben für den Lohnausweis, AHV, Unfall und Pensionskasse. Für Deutschland und Österreich eine Übersicht zum Abtippen.
+
+**Firma und Auftrag**
+- **Öffnungszeiten und Feiertage** bei den Firmenangaben; Feiertage einmal eintragen, sie kommen jedes Jahr wieder. Der Kassentag endet erst nach dem Schliessen.
+- **Unterschrift:** «Der Kunde anerkennt die geltenden AGB.» steht hervorgehoben da. Die AGB hinterlegt der Admin als PDF oder Text; sie hängen an jedem Rapport. Dauert es länger oder ist der Kunde nicht vor Ort, genügt ein Häkchen.
+- **Kostenvoranschlag:** Die Gebühr steht zuoberst; was im Auftrag steht, steht von selbst darin. Beim Servicegang vor Ort fällt er weg.
+- **Fotos und Schemas** in einem Kasten, jedes Bild mit Beschriftung. Ein Schema steht auch beim Kunden.
+- **Katalog:** zuerst Produkte, Dienstleistungen, Ersatzteile, darin Kategorien. Die Suche versteht «bis 500», «ohne Preis» und Tippfehler.
+- **«Im Büro erledigen»** ist ein Knopf oben neben der E-Mail, nur für Admin und Büro.
+
+**Einfacher**
+- **Überall Kacheln,** nur eine offen. Seiten am Handy bis zu zwei Drittel kürzer, nichts steht doppelt.
+- **Löschen sieht überall gleich aus** und fragt immer zuerst.
+- **«Sprache & Währung» aufgeteilt:** Land, Vorwahl, MWST und Bankkonten stehen bei den Firmenangaben. Steuern anderer Länder sind ausgeblendet.
+- **Gestrichen:** Erinnerungen an Termine, SMS, «Firmware nachher». Mahnungen bleiben. Auf der Startseite steht ein Impressum mit dem Weg zu GitHub.
+
+**Neue Sprache: Suaheli,** für die ganze App, Dokumente, Anleitung und Messenger. Dazu Tansania, Sansibar, Kenia, Uganda, Ruanda, Burundi und DR Kongo mit Steuersätzen, Lohnabzügen und Steuerquittung auf der Rechnung. Übersetzt ohne Muttersprachler; Hinweise sind willkommen.
+
+- **Andere Sprachen:** 725 neue Texte in allen 32 Übersetzungen, die Anleitungen in allen 33 Sprachen nachgeführt.
+- **Geprüft:** 128 Bereiche, davon 23 neu. In der Gegenprobe laufen die neuen Prüfungen gegen 83 absichtlich falsche Stände der App; alle werden erkannt (mit den früheren sind es 362). Dazu Teams, in denen einzelne Geräte noch 2.45 haben.
+- Einfach darüber installieren, die Daten bleiben. **Wer einen eigenen Server hat: für Krypto und die Kurse von Zoll und Zentralbank einmal die neue sync.php auf den Webspace laden** (Admin › Abgleich & Geräte › «sync.php»). Alles andere läuft auch mit der bisherigen.
+
 ## Neu in 2.45.0: Servicegang und Rechnung neu, Folgerechnung, Postleitzahlen
 - **Servicegang, kurzes Formular:** Jede Angabe liegt in einem Kasten, einer ist offen, «Weiter» führt zum nächsten. «Kurz» und «Ausführlich» stehen immer zuoberst. Technikername, Stundenansatz und Abrechnung kommen von selbst.
 - **Material und Ersatzteile:** suchen im Katalog, suchen in der Ersatzteilliste oder selber eintippen. Jeder Artikel hat Menge und Preis. Was im Katalog fehlt, nimmt der Admin gleich auf; Mitarbeitende schlagen es ihm mit einem Tippen vor.

@@ -33,4 +33,5 @@ T={
 'zu':(['Ngid****we,..','ngenziwe isilima,..','ngagotshwa,','akunjalo!?'],'Ngenxa yeBhizney lami!'),
 'st':(['Ke thet****we,..','ka etswa sethoto,..','ka kobeha,','akere!?'],'Bakeng sa Bisney ya ka!'),
 'xh':(['Ndiq****iwe,..','ndenziwe isidenge,..','ndagotywa,','akunjalo!?'],'Ngenxa yeBhizney yam!'),
+'sw':(['Nimet****liwa,..','nimefanywa mjinga,..','nimepindwa,','sivyo!?'],'Kwa Bizney yangu!'),
 }

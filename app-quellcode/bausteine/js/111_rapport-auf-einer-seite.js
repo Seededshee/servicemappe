@@ -37,7 +37,7 @@ function krKopfHTML(e,a,k){var f=e.f||{},v=kView(k),t=terminLabel(e),tel=v?(v.mo
   if(String(f.bemerkungen||'').trim())h+='<div class="note warn"><span class="notr">'+esc(f.bemerkungen)+'</span></div>';
   if(String(f.sa_notizen||'').trim())h+='<div class="note"><span class="notr">'+esc(f.sa_notizen)+'</span></div>';
   if(team)h+='<div class="sgteamk" id="sgTeam" style="margin:0 0 14px;border:0;padding:0"><p style="margin:0 0 6px"><b>Wer geht?</b></p>'+team+'</div>';
-  return h+'<label class="fld" style="margin:0"><span class="lab">Gerät oder Objekt (optional)</span><input data-k="geraet_modell" value="'+esc(f.geraet_modell||'')+'" autocomplete="off"></label></div>'}
+  return h+'<label class="fld" style="margin:0"><span class="lab">Bezeichnung (freiwillig)</span><input data-k="geraet_modell" value="'+esc(f.geraet_modell||'')+'" autocomplete="off"></label></div>'}
 function krZeitHTML(e){var run=laeuft(e),m=arbeitMin(e),zu=e.status==='erledigt',f=e.f||{};
   return '<section class="krb"><h2>Zeit</h2><div class="kruhr"><div class="clock'+(run?' run':'')+'" data-tick="'+esc(e.id)+'">'+fmtClock(zeitMs(e))+'</div><div class="actions">'+
     (zu?'':run?'<button type="button" class="btn stop" data-act="t-stop">Stopp</button>':'<button type="button" class="btn go" data-act="t-start">'+(m?'Weiter':'Start')+'</button>')+
@@ -45,7 +45,7 @@ function krZeitHTML(e){var run=laeuft(e),m=arbeitMin(e),zu=e.status==='erledigt'
     '<button type="button" class="check" data-act="opt" data-mode="multi" data-k="sa_fahrt" aria-pressed="'+(f.sa_fahrt===true)+'"><span class="box">'+I.check+'</span><span>Anfahrt verrechnen</span></button>'+krAnsatzHTML(e)+'</section>'}
 function krZeile(e,i){var f=e.f||{},t=f['sa_a'+i]||'';
   return '<div class="krz sal" data-i="'+i+'"><button type="button" class="salbox" data-act="opt" data-mode="multi" data-k="sa_a'+i+'_x" aria-pressed="'+(f['sa_a'+i+'_x']===true)+'" aria-label="Erledigt">'+I.check+'</button><input data-k="sa_a'+i+'" value="'+esc(t)+'"'+(t?'':' placeholder="Arbeit eintragen …"')+' autocomplete="off" aria-label="Ausgeführte Arbeit">'+
-    (t?'<button type="button" class="krx" data-act="kr-weg" data-i="'+i+'" aria-label="Entfernen">×</button>':'')+'</div>'}
+    (t?'<button type="button" class="krx wegb" data-act="kr-weg" data-i="'+i+'" aria-label="Entfernen">'+I.trash+'</button>':'')+'</div>'}
 function krFrei(f){for(var i=1;i<=SA_N;i++)if(!String(f['sa_a'+i]||'').trim())return i;return 0}
 function krArbeitenHTML(e){var f=e.f||{},h='<section class="krb"><h2>Arbeiten</h2>',i,fr=krFrei(f),V;
   [1,2,3].forEach(function(j){var t=String(f['sa_v'+j]||'').trim();if(t)h+='<div class="krz sal"><button type="button" class="salbox" data-act="opt" data-mode="multi" data-k="sa_v'+j+'_x" aria-pressed="'+(f['sa_v'+j+'_x']===true)+'" aria-label="Erledigt">'+I.check+'</button><input data-k="sa_v'+j+'" value="'+esc(t)+'" autocomplete="off" aria-label="Zusätzliche Arbeiten"></div>'});
@@ -54,7 +54,7 @@ function krArbeitenHTML(e){var f=e.f||{},h='<section class="krb"><h2>Arbeiten</h
   if(V.length&&fr)h+='<div class="krchips">'+V.slice(0,KR.alle?99:5).map(function(t){return '<button type="button" class="chip" data-act="kr-vors" data-v="'+esc(t)+'">+ '+esc(t)+'</button>'}).join('')+(!KR.alle&&V.length>5?'<button type="button" class="chip" data-act="kr-alle">Mehr …</button>':'')+'</div>';
   return h+'</section>'}
 function krMaterialHTML(e){var h='<section class="krb"><h2>Material</h2>',pr=isAdmin(),cur=settings().waehrung||bbCur();
-  (e.rows||[]).forEach(function(r,i){if(!saRowZeigen(r))return;var eh=String(r.einheit||'').trim(),weg='<button type="button" class="krx" data-act="delrow" data-i="'+i+'" aria-label="Entfernen">×</button>',
+  (e.rows||[]).forEach(function(r,i){if(!saRowZeigen(r))return;var eh=String(r.einheit||'').trim(),weg='<button type="button" class="krx wegb" data-act="delrow" data-i="'+i+'" aria-label="Entfernen">'+I.trash+'</button>',
       mg='<input class="krmg" data-row="'+i+'" data-col="menge" inputmode="decimal" value="'+esc(r.menge||'')+'" placeholder="1" autocomplete="off" aria-label="Menge"><span class="kre">'+(eh?esc(eh)+(pr?' ×':''):'×')+'</span>',
       nm='<input data-row="'+i+'" data-col="bezeichnung" value="'+esc(r.bezeichnung||'')+'" placeholder="Bezeichnung" autocomplete="off" aria-label="Verwendetes Material">';
     h+=pr?'<div class="krmat"><div class="krz">'+nm+weg+'</div><div class="krz">'+mg+'<span class="kre notr">'+esc(cur)+'</span><input class="krpr" data-row="'+i+'" data-col="preis" inputmode="decimal" value="'+esc(r.unbekannt?'':geldFeld(r.preis))+'" placeholder="Preis CHF" autocomplete="off" aria-label="Preis CHF"></div></div>':'<div class="krz">'+mg+nm+weg+'</div>'});
@@ -145,7 +145,7 @@ document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closes
 document.addEventListener('input',function(ev){var t=ev.target,k=t&&t.dataset&&t.dataset.k,m=k&&/^sa_a(\d+)$/.exec(k),e;if(!m||S.view!=='einsatz'||!Auth.unlocked||!krAn(e=E()))return;var f=e.f,box=t.parentNode.querySelector('.salbox'),row=t.closest('.krz');
   if(!String(t.value).trim())return;
   if(f[k+'_x']===undefined&&krJetzt(e)){f[k+'_x']=true;if(box)box.setAttribute('aria-pressed','true');sfSync(e)}
-  if(row&&!row.querySelector('.krx'))row.insertAdjacentHTML('beforeend','<button type="button" class="krx" data-act="kr-weg" data-i="'+m[1]+'" aria-label="Entfernen">×</button>');
+  if(row&&!row.querySelector('.krx'))row.insertAdjacentHTML('beforeend','<button type="button" class="krx wegb" data-act="kr-weg" data-i="'+m[1]+'" aria-label="Entfernen">'+I.trash+'</button>');
   var n=krFrei(f);if(n&&row&&!document.querySelector('.krz input[data-k="sa_a'+n+'"]'))row.insertAdjacentHTML('afterend',krZeile(e,n))});
 /* Enter: weiter in die nächste Zeile */
 document.addEventListener('keydown',function(ev){var t=ev.target;if(ev.key!=='Enter'||!t||!t.dataset||S.view!=='einsatz'||!Auth.unlocked)return;
@@ -184,7 +184,7 @@ async function buildRapportPdf(inp){var d=inp.kr,EN=inp.lang==='en',o=await repo
   if(d.nicht||off.length){o.bar(T('Noch offen','Still open'));off.forEach(function(x){punkt(x.t,true)});if(d.offen)o.para(roh(d.offen),10);if(inp.ende.folgeDatum)o.para(T('Folgetermin: ','Next appointment: ')+inp.ende.folgeDatum+(inp.ende.folgeZeit?', '+inp.ende.folgeZeit:''),10);o.y-=6}
   if(d.bem){o.bar(T('Bemerkungen','Remarks'));o.para(roh(d.bem),10);o.y-=6}
   /* Unterschrift: bleibt zusammen */
-  if(inp.kostenOffen){o.need(40);o.para(prWort(KOSTEN_SATZ,inp.lang||'de'),10,{bold:true});o.y-=8}o.need(130);o.bar(T('Unterschrift Kunde','Customer signature'));o.para(T('Der Kunde bestätigt die ausgeführten Arbeiten und die angegebene Zeit.','The customer confirms the work carried out and the time stated.'),8.6,{color:o.grey});o.y-=4;
+  if(inp.kostenOffen){o.need(40);o.para(prWort(KOSTEN_SATZ,inp.lang||'de'),10,{bold:true});o.y-=8}await sgTageTab(o,inp);o.need(130+sgFlussH(o,inp));o.bar(T('Unterschrift Kunde','Customer signature'));o.para(sgBest(inp,T('Der Kunde bestätigt die ausgeführten Arbeiten und die angegebene Zeit.','The customer confirms the work carried out and the time stated.')),8.6,{color:o.grey});o.y-=4;sgFlussKasten(o,inp);
   if(inp.sig.png){try{var im=await o.doc.embedPng(inp.sig.png),bh=56,bw=im.width*(bh/im.height);if(bw>220){bw=220;bh=im.height*(bw/im.width)}o.page.drawImage(im,{x:L,y:o.y-bh,width:bw,height:bh});o.y-=bh+6}catch(x){o.y-=40}}else o.y-=inp.sig.ohne?6:46;
   o.page.drawLine({start:{x:L,y:o.y},end:{x:L+230,y:o.y},thickness:0.6,color:o.grey});o.y-=12;o.para([inp.sig.line,inp.sig.png?inp.sig.datum:''].filter(Boolean).join(', '),9);
   o.footer('');o.doc.setTitle(T('Arbeitsrapport ','Work report ')+(inp.nr||''));o.doc.setAuthor(firmaName());return await o.doc.save()}

@@ -39,7 +39,7 @@ function gerZu(){try{return JSON.parse(lsGet('servicemappe.gerZu')||'null')}catc
 function gerAus(g){var x=fiHier();return (x&&x.ausAm?x.aus:g&&g.aus)?1:0}
 function gerMerken(r){if(r)lsSet('servicemappe.gerZu',JSON.stringify({am:+r.at||0,von:r.von||''}));else try{localStorage.removeItem('servicemappe.gerZu')}catch(e){}}
 /* ob: auch ohne Änderung melden. Ein einzelnes Gerät ohne Abgleich meldet nichts */
-function gerMelden(ob){if(!Auth.unlocked||!Auth.user||(!ob&&!srvBereit()&&!abgPeers().length))return;var d=Dev.id(),a=gerInfo(d),g=gerRegel(d),n={n:Dev.label(),art:gerArt(),ver:APP_VERSION,b:+APP_BUILD_NR||0,pc:isPC()?1:0,wer:gerWer(),ra:g?+g.at||0:0,zu:g&&g.zu?1:0,aus:gerAus(g)};
+function gerMelden(ob){if(!Auth.unlocked||!Auth.user||(!ob&&!abgAuto()&&!abgPeers().length))return;var d=Dev.id(),a=gerInfo(d),g=gerRegel(d),n={n:Dev.label(),art:gerArt(),ver:APP_VERSION,b:+APP_BUILD_NR||0,pc:isPC()?1:0,wer:gerWer(),ra:g?+g.at||0:0,zu:g&&g.zu?1:0,aus:gerAus(g)};
   if(a&&!ob&&Object.keys(n).every(function(k){return a[k]===n[k]})&&Date.now()-(+a.am||0)<24*36e5)return;
   var r=a||{id:'gi_'+d,kind:'geraetinfo',dev:d,createdAt:Date.now()};Object.assign(r,n,{am:Date.now()});Store.cases.set(r.id,r);touch(r,{now:true})}
 async function gerWarten(){for(var i=0;i<40&&SRV.busy;i++)await warteMs(500)}
@@ -58,7 +58,7 @@ async function gerTor(){var id=Dev.id(),r=null,w='zu';GERF.ich=false;GERF.tor=tr
   try{
     /* hier vom Admin selber gesperrt («Dieses Gerät sperren»): Er kommt ohne Frage hinein */
     if(isAdmin()&&r.vd===id){GERF.ich=true;fiRegel(r);return false}
-    if(srvBereit()&&navigator.onLine!==false){lockBusy(true,'Wird geprüft …');await gerWarten();try{await Promise.race([srvAbgleich(true),warteMs(20000)])}catch(e){}if(!Auth.unlocked)return true;r=gerRegel(id)}
+    if(abgAuto()&&navigator.onLine!==false){lockBusy(true,'Wird geprüft …');await gerWarten();try{await Promise.race([srvAbgleich(true),warteMs(20000)])}catch(e){}if(!Auth.unlocked)return true;r=gerRegel(id)}
     if(r&&r.zu&&isAdmin()&&ASig.priv)w=await gerFrage(r);
     if(w==='frei'){await gerSetzen(id,{zu:0});r=gerRegel(id)}
     if(w==='ich'){GERF.ich=true;fiRegel(r);return false}
@@ -85,7 +85,7 @@ async function gerSetzen1(dev,w){if(!(Auth.unlocked&&isAdmin()&&ASig.priv))retur
   var n=(gerEins(dev)||{}).n||'Gerät';try{audit(('zu' in w?(w.zu?'Gerät gesperrt':'Gerät freigegeben'):(w.aus?'Firma auf der Anmeldeseite ausgeblendet':'Firma auf der Anmeldeseite gezeigt'))+': '+n)}catch(e){}
   if(ich)gerMelden();else gerSchicken();return true}
 /* gleich losschicken, nicht erst beim nächsten Takt */
-async function gerSchicken(){if(!srvBereit())return;await gerWarten();await srvAbgleich(true);gerStandLaden(true)}
+async function gerSchicken(){if(!abgAuto())return;await gerWarten();await srvAbgleich(true);gerStandLaden(true)}
 /* Alle anderen Geräte: was sie selber melden, dazu ältere Versionen aus dem Abgleich und vom Server */
 function gerListe(){var L={},me=Dev.id(),S0=SyncLog.get(),G=GERF.srv||{};
   function o(id){return L[id]||(L[id]={id:id,n:'',wer:'',art:'',ver:'',b:0,am:0,ra:0,zu:0,aus:0})}
@@ -109,12 +109,12 @@ var geraeteKarteHTMLV244=geraeteKarteHTML;geraeteKarteHTML=function(){var h=gera
   var i=h.lastIndexOf('</div>');return h.slice(0,i)+gerHierHTML()+gerAndereHTML()+h.slice(i)};
 function gerNeu(){var b=document.getElementById('gerAndere');if(b&&isAdmin()){var d=document.createElement('div');d.innerHTML=gerAndereHTML();b.replaceWith(d.firstChild)}}
 /* Wann war ein Gerät zuletzt beim Server? Namen sind mit dem Schlüssel des Teams verschlüsselt */
-async function gerStandLaden(ob){if(!Auth.unlocked||!isAdmin()||!srvBereit()||GERF.laedt||(!ob&&Date.now()-GERF.srvAm<60000))return;GERF.laedt=true;
+async function gerStandLaden(ob){if(!Auth.unlocked||!isAdmin()||!abgAuto()||GERF.laedt||(!ob&&Date.now()-GERF.srvAm<60000))return;GERF.laedt=true;
   try{var j=await (await srvFetch('a=status',{timeout:20000})).json();if(j&&j.ok){var G=j.geraete||{},N=await srvGeraeteNamen(G),M={};Object.keys(G).forEach(function(id){var n=N[id]||{};M[id]={n:n.name||'',ver:n.ver||'',wer:n.by||'',am:(+G[id].zuletzt||0)*1000}});GERF.srv=M;GERF.srvAm=Date.now();gerNeu()}}
   catch(e){}finally{GERF.laedt=false}}
 function gerSchalter(w,ic,t,s,an){return '<label class="zlz schz"><span class="zl-i" aria-hidden="true">'+ic+'</span><span class="zl-t"><span>'+t+'</span><small>'+s+'</small></span><input type="checkbox" class="sw" '+w+(an?' checked':'')+'></label>'}
 function gerWann(o,r){if(gerAlt(o))return 'Auf diesem Gerät läuft eine ältere Version. Beides wirkt dort erst nach dem Update.';
-  if((r.at||0)>o.ra)return srvBereit()?'Unterwegs. Es gilt, sobald das Gerät das nächste Mal abgleicht.':'Unterwegs. Jetzt von Hand abgleichen (Datei oder QR-Code), dann gilt es dort.';
+  if((r.at||0)>o.ra)return abgAuto()?'Unterwegs. Es gilt, sobald das Gerät das nächste Mal abgleicht.':'Unterwegs. Jetzt die Datei senden, dann gilt es dort.';
   return (r.zu?gerAmVon(r)+'<br>':'')+(r.at?'Angekommen: Das Gerät hält sich daran.':'Es gilt, sobald das Gerät das nächste Mal abgleicht.')}
 function gerDialog(id){var o=gerEins(id),r=gerRegel(id)||{},x;if(!o)return;x=[o.wer&&'<span class="notr amst">'+esc(o.wer)+'</span>',o.art&&'<span class="notr amst">'+esc(o.art)+'</span>',o.ver&&'<span class="amst"><span>Version</span> <span class="notr">'+esc(o.ver)+'</span></span>',gerSeit(o)].filter(Boolean).join(' · ');
   openDialog('<h2 class="notr">'+esc(o.n||'Gerät …'+id.slice(-4))+'</h2><p class="hint" data-kurz="0" style="margin:0 0 14px">'+x+'</p>'+
@@ -122,7 +122,7 @@ function gerDialog(id){var o=gerEins(id),r=gerRegel(id)||{},x;if(!o)return;x=[o.
     '<p class="hint" data-kurz="0" id="gerWann" style="margin:0">'+gerWann(o,r)+'</p>'+
     '<div class="foot"><button class="btn danger" data-act="ger-weg" data-id="'+esc(id)+'">Aus der Liste nehmen</button><button class="btn primary" data-act="dlg-close">Fertig</button></div>',{center:true})}
 async function gerVergessen(id){var i=gerInfo(id),r=gerRegel(id),l=SyncLog.get();await adminDel(i||{id:'gi_'+id,kind:'geraetinfo'});if(r&&!r.zu&&!r.aus)await adminDel(r);if(l[id]){delete l[id];lsSet('servicemappe.syncLog',JSON.stringify(l));try{localStorage.removeItem('servicemappe.qrSent.'+id)}catch(e){}}
-  if(GERF.srv)delete GERF.srv[id];if(srvBereit())try{await srvFetch('a=vergessen&dev='+encodeURIComponent(id),{timeout:20000})}catch(e){}gerNeu()}
+  if(GERF.srv)delete GERF.srv[id];if(abgAuto())try{await srvFetch('a=vergessen&dev='+encodeURIComponent(id),{timeout:20000})}catch(e){}gerNeu()}
 
 /* ---------- Firmen auf der Anmeldeseite ---------- */
 function fiHier(){return fiListe().filter(function(x){return x.i===FIRMA.n})[0]||null}
@@ -150,7 +150,7 @@ fiKarteHTML=function(){if(FIRMA.fehler)return '<div class="card" id="fiKarte"><h
     (m?'<p class="hint" data-kurz="0" style="margin:0 0 6px">Antippen: auf der Anmeldeseite ausblenden oder vom Gerät entfernen. Wechseln: abmelden und auf der Anmeldeseite die Firma wählen.</p>':'')+'<p class="hint" data-kurz="0" style="margin:0">Jede Firma hat hier ihren eigenen, getrennten Speicher mit eigenen Benutzern. Offen ist immer eine. Abgleich, Backup und Erinnerungen laufen nur für die offene Firma. Höchstens 5.</p></div>'};
 function fiDialog(v){var x=fiListe().filter(function(y){return y.i===v})[0],auf=v===FIRMA.n;if(!x)return;
   openDialog('<h2 class="notr">'+esc(auf?(fiEigen()||fiName(x)):fiName(x))+'</h2>'+zl([gerSchalter('data-fiaus="'+v+'"',I.eye,'Auf der Anmeldeseite ausblenden','Dort öffnet man sie dann mit «Mehr › Andere Firma öffnen» und ihrem Namen.',x.aus)])+
-    '<div class="foot">'+(auf?'':'<button class="btn danger" data-act="fi-weg" data-v="'+v+'">Vom Gerät entfernen</button>')+'<button class="btn primary" data-act="dlg-close">Fertig</button></div>',{center:true})}
+    '<div class="foot">'+(auf?'':'<button class="btn danger" data-act="fi-weg" data-v="'+v+'">'+I.trash+'Vom Gerät entfernen</button>')+'<button class="btn primary" data-act="dlg-close">Fertig</button></div>',{center:true})}
 
 /* Suche und Notfall-Blatt kennen den Weg */
 SU_WORT['Andere Geräte']='Gerät sperren, Fernwartung, Handy verloren, gestohlen';SU_WORT['Firmen auf diesem Gerät']='Firma ausblenden, Firma wechseln, zweite Firma';

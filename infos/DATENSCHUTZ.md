@@ -1,6 +1,6 @@
 # Datenschutz
 
-[English below](#privacy) · gilt für David’s APP auf Android, Windows, Mac und im Browser · Stand: 31. Dezember 2026
+[English below](#privacy) · gilt für David’s APP auf Android, Windows, Mac und im Browser · Stand: 1. Januar 2027
 
 **Kurz gesagt:** Kein Konto, keine Cloud des Herausgebers, keine Werbung, keine Statistik. Was du eingibst, liegt verschlüsselt auf deinen eigenen Geräten. Der Herausgeber bekommt nichts und kann nichts davon sehen.
 
@@ -19,7 +19,7 @@ Von sich aus sendet die App nichts an den Herausgeber. Verbindungen entstehen nu
 | Abgleich zwischen Geräten, automatisches Backup auf den Webspace, Messenger Briefanger, Webseite und Shop | zu deinem eigenen Webspace (Datei «sync.php») | nur verschlüsselte Pakete; auch dein Webhoster kann sie nicht lesen |
 | E-Mail | zu deinem E-Mail-Anbieter | deine E-Mails und die Anmeldung, über eine verschlüsselte Verbindung; schaltest du die Terminerinnerungen ein, auch diese E-Mails an deine Kunden; schaltest du das automatische Backup per E-Mail ein, verschlüsselte Backup-Dateien an deine eigene Adresse |
 | Server-Suche beim Einrichten der E-Mail | zu deinem E-Mail-Anbieter (Adresse); zu autoconfig.thunderbird.net (Mozilla) und dns.quad9.net (Quad9) | dort nur der Teil nach dem @ |
-| Tageskurs im Währungsrechner | api.frankfurter.dev | nur die zwei Währungen |
+| Tageskurse: Währungsrechner, Belege und Konten in anderer Währung, Krypto | mit eigenem Server zu deinem Webspace; er fragt beim Bundesamt für Zoll, bei der Europäischen Zentralbank, bei Coinbase oder CoinGecko nach. Ohne eigenen Server zu api.frankfurter.dev (ohne Krypto) | nur die zwei Währungen und der Tag, nie ein Betrag |
 | KI für Quittungen (von Haus aus ausgeschaltet) | zu deinem eigenen Rechner oder zum Anbieter, den du einträgst, z. B. Anthropic oder OpenAI | das Bild oder der Text des Belegs; es gelten die Regeln dieses Anbieters |
 | Karte, Telefon, Mail-App, Downloads | öffnet die passende App oder den Browser, z. B. Google Maps oder GitHub | was für den Aufruf nötig ist, etwa die Adresse des Kunden |
 
@@ -35,6 +35,8 @@ Schaltest du das schnelle Entsperren ein, prüft das Handy Fingerabdruck, Gesich
 
 ## Geräte im Team
 Gleichst du mit anderen Geräten ab, meldet jedes Gerät seinen Namen, die zuletzt angemeldete Person, die Version der App und den Zeitpunkt des Abgleichs, verschlüsselt wie alles andere. Der Admin deiner Firma sieht das unter Admin › Abgleich & Geräte und kann das Gerät dort sperren oder die Firma auf der Anmeldeseite ausblenden. Einen Standort meldet das Gerät nicht, und auch nicht, ob es dort noch andere Firmen gibt.
+
+Bankkonten und ihre Stände sieht nur der Admin. Gibt er einer Person ein Konto frei, bekommt ihr Gerät davon den Namen, die IBAN und den letzten Stand, sonst nichts aus der Buchhaltung.
 
 ## Löschen und mitnehmen
 Einträge löschst du in der App; Kundendaten lassen sich als Liste oder ZIP ausgeben. Fotos und Dateien zu gelöschten Einträgen liegen noch etwa zwei Monate verschlüsselt auf dem Gerät, dann entfernt sie die App ganz. Wird die App entfernt oder das Gerät in der App zurückgesetzt, sind die Daten auf diesem Gerät weg, auch die zweite Kopie. Darum vorher ein Backup machen.
@@ -53,7 +55,7 @@ D.F.R.E., Schweiz. Fragen: [github.com/Seededshee/servicemappe/issues](https://g
 <a id="privacy"></a>
 # Privacy
 
-Applies to David’s APP on Android, Windows, Mac and in the browser · as of 31 December 2026
+Applies to David’s APP on Android, Windows, Mac and in the browser · as of 1 January 2027
 
 **In short:** no account, no cloud run by the publisher, no advertising, no statistics. What you enter is stored encrypted on your own devices. The publisher receives nothing and cannot see any of it.
 
@@ -72,7 +74,7 @@ The app never sends anything to the publisher on its own. Connections are made o
 | Sync between devices, automatic backup to the web space, messenger Briefanger, website and shop | your own web space (the file “sync.php”) | encrypted packages only; your hosting provider cannot read them either |
 | Email | your email provider | your emails and login, over an encrypted connection; if you switch on appointment reminders, also these emails to your customers; if you switch on the automatic backup by email, encrypted backup files to your own address |
 | Looking up the servers when you set up email | your email provider (address); autoconfig.thunderbird.net (Mozilla) and dns.quad9.net (Quad9) | there only the part after the @ |
-| Daily rate in the currency converter | api.frankfurter.dev | only the two currencies |
+| Daily rates: currency converter, receipts and accounts in another currency, crypto | with your own server to your web space; it asks the Swiss customs office, the European Central Bank, Coinbase or CoinGecko. Without your own server to api.frankfurter.dev (no crypto) | only the two currencies and the day, never an amount |
 | AI for receipts (switched off by default) | your own computer or the provider you enter, e.g. Anthropic or OpenAI | the picture or text of the receipt; that provider’s rules apply |
 | Map, phone, mail app, downloads | opens the matching app or the browser, e.g. Google Maps or GitHub | what the call needs, such as the customer’s address |
 
@@ -88,6 +90,8 @@ If you switch on quick unlock, the phone itself checks the fingerprint, face or 
 
 ## Devices in the team
 When you sync with other devices, each device reports its name, the person last signed in, the version of the app and the time of the sync, encrypted like everything else. Your company’s admin sees this under Admin › Sync & devices and can lock the device there or hide the company on its sign-in page. The device does not report a location, nor whether other companies are set up on it.
+
+Only the admin sees bank accounts and their balances. If the admin releases an account to a person, that person’s device receives its name, IBAN and latest balance, and nothing else from the accounts.
 
 ## Deleting and taking data with you
 You delete entries in the app; customer data can be exported as a list or ZIP file. Photos and files of deleted entries stay on the device, encrypted, for about two more months; then the app removes them completely. If the app is removed, or the device is reset in the app, the data on that device is gone, including the second copy, so make a backup first.

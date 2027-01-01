@@ -466,9 +466,9 @@ async function bootCheck(){
 }
 function bootCardHTML(){
   var b=bootInfo(),o=bootRec(),h='';
-  if(b.from==='store')h+='<div class="auact" style="margin:6px 0 0"><button class="linkbtn inline" data-act="boot-remove" style="margin:0">Gespeicherte Version entfernen</button></div>';
+  if(b.from==='store')h+='<div class="auact" style="margin:6px 0 0"><button class="linkbtn inline" data-act="boot-remove" style="margin:0">'+I.trash+'Gespeicherte Version entfernen</button></div>';
   else if(o&&o.b>APP_BUILD_NR)h+='<div class="note warn" style="margin:10px 0 0">Die gespeicherte Version '+esc(o.ver||o.b)+' liess sich nicht starten'+(o.why?' ('+esc(o.why)+')':'')+'. Es läuft die Version der App-Datei.<br>'+
-    '<button class="linkbtn inline" data-act="boot-retry" style="margin:6px 14px 0 0">Erneut versuchen</button><button class="linkbtn inline" data-act="boot-remove" style="margin:6px 0 0">Gespeicherte Version entfernen</button></div>';
+    '<button class="linkbtn inline" data-act="boot-retry" style="margin:6px 14px 0 0">Erneut versuchen</button><button class="linkbtn inline" data-act="boot-remove" style="margin:6px 0 0">'+I.trash+'Gespeicherte Version entfernen</button></div>';
   return h}
 function bootRemoveAsk(){
   confirmDialog('Gespeicherte Version entfernen?','Danach läuft beim nächsten Start wieder die Version der App-Datei. Die Daten bleiben. Das ist nur nötig, wenn die gespeicherte Version Probleme macht.','Entfernen',async function(){await bootRemove();toast('Entfernt. Beim nächsten Start läuft die Version der App-Datei.');try{refreshView()}catch(e){}})}

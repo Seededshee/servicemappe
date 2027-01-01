@@ -205,7 +205,7 @@ var sbCardHTMLV294=sbCardHTML;
 sbCardHTML=function(){var U=SB.ubl,h;if(U&&U.sdi){SB.ubl=null;try{h=sbCardHTMLV294.apply(this,arguments)}finally{SB.ubl=U}}else h=sbCardHTMLV294.apply(this,arguments);if(!h)return h;
   if(fpaOn()){var btn='<button class="btn primary" data-act="sb-fpa">'+(I.download||'')+'FatturaPA (XML) speichern</button><button class="btn ghost" data-act="sb-fpa-dlg">Angaben für FatturaPA</button>';
     h=h.replace('<div class="actions"><button class="btn" data-act="sb-ubl">','<p class="hint" style="margin:0 0 6px">'+esc('Italien: Rechnungen gehen als FatturaPA über das SdI. Datei speichern und im Portal «Fatture e Corrispettivi» hochladen.')+'</p><div class="actions">'+btn+'<button class="btn" data-act="sb-ubl">');
-    h=h.replace('Bankdatei (camt), Zahlungs- oder Kassenliste (CSV), Kassenexport DSFinV-K (ZIP) oder E-Rechnung (UBL-XML).','Bankdatei (camt), Zahlungs- oder Kassenliste (CSV), Kassenexport DSFinV-K (ZIP), E-Rechnung (UBL-XML), FatturaPA oder Antwort des SdI (XML, P7M).');
+    h=h.replace('Bankdatei (camt), Zahlungs- oder Kassenliste (CSV) oder E-Rechnung (UBL-XML).','Bankdatei (camt), Zahlungs- oder Kassenliste (CSV), E-Rechnung (UBL-XML), FatturaPA oder Antwort des SdI (XML, P7M).');
     h=h.replace('accept=".xml,','accept=".xml,.p7m,')}
   if(U&&U.sdi){var box='<div class="protlist" style="margin-top:10px"><div><span style="display:block'+(U.schlecht?';color:var(--warn);font-weight:600':'')+'">'+esc('SdI · '+U.titel)+'</span><span style="display:block;margin-top:3px">'+esc(U.nf+(U.id?' · IdentificativoSdI '+U.id:'')+(U.dt?' · '+U.dt.replace('T',' ').slice(0,16):''))+'</span>'+
       U.err.map(function(e){return '<span style="display:block;margin-top:3px">'+esc(e)+'</span>'}).join('')+'</div></div>';

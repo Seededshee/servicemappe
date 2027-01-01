@@ -95,7 +95,7 @@ document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closes
   if(act==='dl-all'){ev.preventDefault();ev.stopPropagation();try{clearTimeout(KAT_T)}catch(e){}S.kall=true;S.kq='';S.kk='__dl';var q=$('#katPq');if(q)q.value='';
     $$('[data-act="katp-kat"]').forEach(function(y){y.setAttribute('aria-pressed','false')});var t=$('#katTab');if(t){t.innerHTML=katTableHTML();try{uiApply(t)}catch(e){}}return}
   if(act==='dl-add'){ev.preventDefault();ev.stopPropagation();if(!katDarfNeu())return;var nn=String(($('#dlNeuName')||{}).value||'').trim();if(!nn){toast('Bitte eine Bezeichnung eintragen.');return}
-    var pr=String(($('#dlNeuPreis')||{}).value||'').trim(),it={id:'u'+Date.now().toString(36),art:'dienst',kat:String(($('#dlNeuKat')||{}).value||'').trim()||dlKatStd(),name:nn,
+    var pr=String(($('#dlNeuPreis')||{}).value||'').trim(),it={id:'u'+Date.now().toString(36),art:'dienst',kat:String(($('#dlNeuKat')||{}).value||'').trim(),name:nn,
       artnr:String(($('#dlNeuArt')||{}).value||'').trim(),preis:pr?num(pr):null,einheit:($('#dlNeuEh')||{}).value||'h',q:'eigen'};
     var an=artAssign('katalog',it);saveKatalog(clone(katalog()).concat([it]));if(an)artRaise('katalog',an);S.kk='__dl';S.kall=true;S.kq='';katalogEditor();toast(nn+' hinzugefügt');return}
 },true);

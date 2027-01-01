@@ -89,7 +89,7 @@ function e2ZeileHTML(k,Z,pn){var z=[];if(Z.firma===k.id)z.push('Geschäftsadress
     (z.length?'<div class="ekzweck">'+z.map(function(x){return '<span class="pill">'+x+'</span>'}).join('')+'</div>':'')+'</div>'+
     (darf||los?'<div class="actions"><button type="button" class="btn sm'+(los?' primary':'')+'" data-act="ek-dlg" data-id="'+esc(k.id)+'">'+(los?'Anmelden':'Ändern')+'</button></div>':'')+'</div>'}
 function e2AbsenderHTML(L,Z){var opt=function(sel,leer){return '<option value="">'+leer+'</option>'+L.map(function(k){return '<option value="'+esc(k.id)+'"'+(sel===k.id?' selected':'')+' class="notr">'+esc(k.adresse)+'</option>'}).join('')};
-  return '<div class="card"><h2>Geschäftsadresse</h2><p class="hint" style="margin:0 0 8px">Steht in den PDFs und Signaturen als Kontakt der Firma.</p><div class="grid">'+
+  return '<div class="card"><h2>Geschäftsadresse</h2><p class="hint" style="margin:0 0 8px">Steht in den PDFs und unter den E-Mails als Kontakt der Firma.</p><div class="grid">'+
     '<label class="fld"><span class="lab">Geschäftsadresse der Firma</span><select data-ekzweck="firma">'+opt(Z.firma,'(keine)')+'</select></label>'+
     (Z.rechnung?'<label class="fld"><span class="lab">Rechnungen und Mahnungen</span><select data-ekzweck="rechnung">'+opt(Z.rechnung,'Person, die schreibt')+'</select></label>':'')+
     (Z.service?'<label class="fld"><span class="lab">Offerten und Service</span><select data-ekzweck="service">'+opt(Z.service,'Person, die schreibt')+'</select></label>':'')+'</div></div>'}
@@ -160,7 +160,7 @@ ekDialog=function(id,inhVor){if(!Auth.unlocked)return;if(!pMail()){lehrlingStop(
       '<label class="fld"><span class="lab">Benutzername</span><input id="ekBen" autocapitalize="off" autocomplete="off" spellcheck="false" value="'+esc(ben)+'" placeholder="meist die E-Mail-Adresse"'+ro+'></label></div>'+
       '<p class="hint" style="margin:4px 0 0">Nur nötig, wenn die App den Anbieter nicht findet. Die Angaben stehen beim Anbieter, oft unter «E-Mail-Programm einrichten».</p></details>'+
     '<div id="ekRes" class="ekres"></div>'+
-    '<div class="foot">'+(k&&!nurPw?'<button type="button" class="btn ghost" data-act="ek-weg" data-id="'+esc(k.id)+'">Entfernen</button>':'')+'<button type="button" class="btn" data-act="dlg-close">Abbrechen</button>'+
+    '<div class="foot">'+(k&&!nurPw?'<button type="button" class="btn ghost" data-act="ek-weg" data-id="'+esc(k.id)+'">'+I.trash+'Entfernen</button>':'')+'<button type="button" class="btn" data-act="dlg-close">Abbrechen</button>'+
       (kann?'<button type="button" class="btn" data-act="ek-ohne" id="ekOhneBtn" hidden>Nur Adresse speichern</button><button type="button" class="btn primary" data-act="ek-pruefen">Anmelden und prüfen</button>':'<button type="button" class="btn primary" data-act="ek-ohne">Speichern</button>')+'</div>',{wide:true,modal:true});
   if(k){ekErkHinweis(k.adresse,'');var p=document.getElementById('ekPass');if(p&&!hat)setTimeout(function(){try{p.focus()}catch(e){}},50)}
   else{var a=document.getElementById('ekAdr');if(a)setTimeout(function(){try{a.focus()}catch(e){}},50)}};

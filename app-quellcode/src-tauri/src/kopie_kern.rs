@@ -99,6 +99,58 @@ pub fn leeren(basis: &Path) -> Result<(), String> {
     }
 }
 
+/// Abgleich-Dateien anderer Geräte im Ordner «Downloads» (2.46): nur «Abgleich….txt», kein Unterordner.
+pub fn abgleich_name(name: &str) -> bool {
+    name.starts_with("Abgleich")
+        && name.to_ascii_lowercase().ends_with(".txt")
+        && name.len() < 160
+        && !name.contains(['/', '\\', ':'])
+        && !name.contains("..")
+}
+
+/// Name → (Grösse, Zeitpunkt in Millisekunden); nur Dateien, die höchstens «tage» Tage alt sind
+pub fn abgleich_liste(ordner: &Path, tage: u64) -> Result<HashMap<String, (u64, u64)>, String> {
+    let mut l = HashMap::new();
+    let jetzt = std::time::SystemTime::now();
+    for e in match fs::read_dir(ordner) {
+        Ok(r) => r,
+        Err(e) if e.kind() == ErrorKind::NotFound => return Ok(l),
+        Err(e) => return Err(text(e)),
+    }
+    .flatten()
+    {
+        let name = e.file_name().to_string_lossy().into_owned();
+        if !abgleich_name(&name) {
+            continue;
+        }
+        if let Ok(m) = e.metadata() {
+            let wann = m.modified().unwrap_or(jetzt);
+            let alt = jetzt.duration_since(wann).map(|d| d.as_secs()).unwrap_or(0);
+            if m.is_file() && m.len() > 0 && alt <= tage * 86400 {
+                let ms = wann.duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0);
+                l.insert(name, (m.len(), ms));
+            }
+        }
+    }
+    Ok(l)
+}
+
+/// Höchstens n Bytes einer solchen Datei ab Stelle ab; None, wenn es sie nicht gibt.
+pub fn abgleich_lies(ordner: &Path, name: &str, ab: u64, n: u64) -> Result<Option<String>, String> {
+    if !abgleich_name(name) {
+        return Err("Name nicht erlaubt".into());
+    }
+    let mut f = match File::open(ordner.join(name)) {
+        Ok(f) => f,
+        Err(e) if e.kind() == ErrorKind::NotFound => return Ok(None),
+        Err(e) => return Err(text(e)),
+    };
+    f.seek(SeekFrom::Start(ab)).map_err(text)?;
+    let mut b = Vec::new();
+    f.take(n.min(8 * 1024 * 1024)).read_to_end(&mut b).map_err(text)?;
+    Ok(Some(STANDARD.encode(b)))
+}
+
 #[cfg(test)]
 mod pruefung {
     use super::*;

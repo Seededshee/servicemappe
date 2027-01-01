@@ -138,7 +138,7 @@ function kmCompose(o){o=o||{};if(!pMail()){lehrlingStop('E-Mail schreiben');retu
   if(!o.subject&&!o.body){var tt=kmTplText(KM.tpl||'frei',lg);subj=kmFuellen(tt[0],KM.ctx,lg);body=kmMitSig(kmFuellen(tt[1],KM.ctx,lg))}
   else if(!o.body)body=kmMitSig(kmFuellen(kmTplText('frei',lg)[1],KM.ctx,lg));
   var eig=[];try{eig=vorlagen('mail')||[]}catch(e){}
-  var tplOpts='<option value="">Vorlage wählen …</option><optgroup label="Vorlagen">'+Object.keys(KM_TPL).map(function(key){return '<option value="'+key+'"'+(key===KM.tpl?' selected':'')+'>'+esc(KM_TPL[key].n)+'</option>'}).join('')+'</optgroup>'+
+  var tplOpts='<option value="">Vorlage wählen …</option><optgroup label="Vorlagen">'+Object.keys(KM_TPL).filter(function(k){return k!=='bestellung'||braucht('shop')}).map(function(key){return '<option value="'+key+'"'+(key===KM.tpl?' selected':'')+'>'+esc(KM_TPL[key].n)+'</option>'}).join('')+'</optgroup>'+
     (eig.length?'<optgroup label="Eigene Textbausteine">'+eig.map(function(t,i){return '<option value="eig:'+i+'">'+esc(t.length>60?t.slice(0,58)+' …':t)+'</option>'}).join('')+'</optgroup>':'');
   var mob=k&&k.mobil;
   openDialog('<h2><span>Neue E-Mail</span>'+(k?' · <span class="notr">'+esc(kShort(k))+'</span>':'')+'</h2>'+
@@ -151,7 +151,7 @@ function kmCompose(o){o=o||{};if(!pMail()){lehrlingStop('E-Mail schreiben');retu
     '<label class="fld" style="margin-top:6px"><span class="lab">Text</span><textarea id="kmBody" class="mailbox edit" rows="13">'+esc(body)+'</textarea></label>'+
     kmAnhHTML()+
     '<p class="hint" id="kmWie" style="margin:8px 0 0">'+esc(kmWieText())+'</p>'+
-    '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn" data-act="km-copy">Text kopieren</button>'+(mob?'<button class="btn" data-act="km-sms-from">SMS</button>':'')+
+    '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn" data-act="km-copy">Text kopieren</button>'+
     '<span id="kmSendBtns">'+kmSendBtnsHTML()+'</span></div>',{wide:true});
   kmSendRefresh();
   setTimeout(function(){var b=document.getElementById(to?'kmBody':'kmTo');if(b){b.focus();if(b.id==='kmBody'){var p=b.value.indexOf('\n\n');if(p>0)try{b.setSelectionRange(p+2,p+2)}catch(e){}}}},60)}
@@ -219,10 +219,10 @@ function kmAufgaben(alle){var heute=todayISO(),mo=new Date();mo.setDate(mo.getDa
   return out.sort(function(x,y){var p=x.e.termin.datum+(x.e.termin.zeit||''),q=y.e.termin.datum+(y.e.termin.zeit||'');return p<q?-1:p>q?1:0})}
 function kmAufgabeRow(x){var e=x.e,k=x.k,c='data-a="'+esc(x.a.id)+'" data-e="'+esc(e.id)+'" data-v="'+x.art+'"';
   return '<div class="kmrow"><span><b'+(/^(Frau|Herr|Familie) /.test(kShort(k))?'':' class="notr"')+'>'+esc(kShort(k))+'</b> · '+esc(terminLabel(e))+'<small>'+esc(x.art==='erinnerung'?'Morgen: Erinnerung senden':'Termin noch nicht bestätigt')+(x.a.nr?' · '+esc(x.a.nr):'')+'</small></span>'+
-    '<div class="actions">'+(k.email?'<button type="button" class="btn sm primary" data-act="km-auf-mail" '+c+'>'+I.mail+'E-Mail</button>':'')+(k.mobil?'<button type="button" class="btn sm" data-act="km-auf-sms" '+c+'>SMS</button>':'')+
+    '<div class="actions">'+(k.email?'<button type="button" class="btn sm primary" data-act="km-auf-mail" '+c+'>'+I.mail+'E-Mail</button>':'')+
     '<button type="button" class="btn sm ghost" data-act="km-auf-ok" '+c+' title="Schon erledigt, z. B. telefonisch">'+I.check+'Erledigt</button></div></div>'}
 function kmAufgabenHTML(max){var L=kmAufgaben(false);if(!L.length||!pMail())return '';var n=max||6;
-  return '<div class="card kmauf"><h2>Zu benachrichtigen <span class="cnt">'+L.length+'</span></h2><p class="hint" style="margin:0 0 4px">Termine in den nächsten 14 Tagen.'+qh('Termine bestätigen und am Vortag erinnern, per E-Mail mit Kalendereinladung oder per SMS. «Erledigt» ohne Nachricht, z. B. nach einem Anruf.')+'</p>'+
+  return '<div class="card kmauf"><h2>Zu benachrichtigen <span class="cnt">'+L.length+'</span></h2><p class="hint" style="margin:0 0 4px">Termine in den nächsten 14 Tagen.'+qh('Termine per E-Mail bestätigen und am Vortag erinnern. «Erledigt» ohne Nachricht, z. B. nach einem Anruf.')+'</p>'+
     L.slice(0,n).map(kmAufgabeRow).join('')+(L.length>n?'<div class="actions"><button type="button" class="btn sm" data-act="nav" data-t="mail">Alle '+L.length+' zeigen</button></div>':'')+'</div>'}
 
 /* ---------- Postausgang ---------- */
@@ -293,35 +293,35 @@ if(typeof dashHTML==='function'){var dashHTMLKM=dashHTML;dashHTML=function(){var
 kundeMailsHTML=function(k){var seen={},l=[];recs('mailout').forEach(function(m){if(m.kundeId===k.id){seen[m.id]=1;l.push({id:m.id,at:m.at,s:m.subject,to:m.to,by:m.byName,via:m.via,mo:1})}});
   auftraegeOf(k,true).forEach(function(a){(a.mails||[]).forEach(function(m){if(seen[m.id])return;seen[m.id]=1;l.push({at:m.at,s:m.subject,to:m.to,auf:a.nr,aid:a.id,via:m.via})})});
   l.sort(function(a,b){return (b.at||0)-(a.at||0)});
-  var h='<div class="card"><h2>E-Mail und SMS <span class="cnt">'+l.length+'</span></h2>';
-  if(pMail()){if(k.email)h+='<div class="kmtpl"><button type="button" class="btn primary" data-act="mail-new" data-to="'+esc(k.email)+'" data-k="'+esc(k.id)+'">'+I.mail+'E-Mail schreiben</button>'+(k.mobil?'<button type="button" class="btn" data-act="km-sms" data-k="'+esc(k.id)+'">SMS</button>':'')+'<button type="button" class="btn" data-act="km-neu" data-k="'+esc(k.id)+'" data-tpl="rueckfrage">Rückfrage</button></div>';
-    else h+='<div class="grid" style="margin:0 0 8px"><label class="fld"><span class="lab">E-Mail-Adresse</span><input id="kmKMail" type="email" inputmode="email" autocapitalize="off" placeholder="name@beispiel.ch"></label></div><div class="actions" style="margin:0 0 8px"><button type="button" class="btn primary" data-act="km-kmail" data-k="'+esc(k.id)+'">Speichern und E-Mail schreiben</button>'+(k.mobil?'<button type="button" class="btn" data-act="km-sms" data-k="'+esc(k.id)+'">SMS</button>':'')+'</div>'}
+  var h='<div class="card"><h2>E-Mail <span class="cnt">'+l.length+'</span></h2>';
+  if(pMail()){if(k.email)h+='<div class="kmtpl"><button type="button" class="btn primary" data-act="mail-new" data-to="'+esc(k.email)+'" data-k="'+esc(k.id)+'">'+I.mail+'E-Mail schreiben</button>'+'<button type="button" class="btn" data-act="km-neu" data-k="'+esc(k.id)+'" data-tpl="rueckfrage">Rückfrage</button></div>';
+    else h+='<div class="grid" style="margin:0 0 8px"><label class="fld"><span class="lab">E-Mail-Adresse</span><input id="kmKMail" type="email" inputmode="email" autocapitalize="off" placeholder="name@beispiel.ch"></label></div><div class="actions" style="margin:0 0 8px"><button type="button" class="btn primary" data-act="km-kmail" data-k="'+esc(k.id)+'">Speichern und E-Mail schreiben</button>'+'</div>'}
   h+=(l.length?l.slice(0,10).map(function(m){return '<button class="erow" '+(m.mo?'data-act="mo-view" data-id="'+esc(m.id)+'"':'data-act="open-a" data-id="'+esc(m.aid)+'"')+'><span class="n">'+I.mail+'</span><span class="t"><b'+(m.s?' class="notr"':'')+'>'+esc(m.s||'(ohne Betreff)')+'</b><span>'+esc(fmtStamp(m.at))+(m.auf?' · <span>Auftrag</span> <span class="notr">'+esc(m.auf)+'</span>':'')+(m.by?' · <span class="notr">'+esc(m.by)+'</span>':'')+(m.via?' · <span>'+esc(m.via)+'</span>':'')+'</span></span></button>'}).join(''):'<div class="emptyline">Noch keine E-Mails.</div>');
   return h+'</div>'};
 if(typeof uebersichtHTML==='function'){var uebersichtHTMLKM=uebersichtHTML;uebersichtHTML=function(a){var h=uebersichtHTMLKM.apply(this,arguments);
-  try{var k=kundeOf(a);if(k&&pMail()){var b='<button class="btn primary" data-act="km-neu" data-a="'+esc(a.id)+'">'+I.mail+'E-Mail an Kunden</button>'+(k.mobil?'<button class="btn" data-act="km-sms" data-a="'+esc(a.id)+'">SMS</button>':'');
+  try{var k=kundeOf(a);if(k&&pMail()){var b='<button class="btn primary" data-act="km-neu" data-a="'+esc(a.id)+'">'+I.mail+'E-Mail an Kunden</button>';
       var tag='<button class="btn" data-act="open-k" data-id="'+k.id+'">';var p=h.indexOf(tag);if(p>=0)h=h.slice(0,p)+b+h.slice(p)}}catch(e){}return h}}
 if(typeof termineHTML==='function'){var termineHTMLKM=termineHTML;termineHTML=function(a){var h=termineHTMLKM.apply(this,arguments);
   try{var k=kundeOf(a),e=nextTermin(a);if(k&&e&&e.termin&&e.termin.datum&&pMail()&&(k.email||k.mobil)){var kom=kmKom(e),c='data-a="'+esc(a.id)+'" data-e="'+esc(e.id)+'"';
       var st=kom.termin?'Bestätigt '+fmtStamp(kom.termin):(kom.erinnerung?'Erinnert '+fmtStamp(kom.erinnerung):'Noch nicht bestätigt');
       h='<div class="card"><h2>Kunde informieren</h2><p class="hint" style="margin:0 0 8px">Nächster Termin: '+esc(terminLabel(e))+' · '+esc(st)+'</p><div class="actions">'+
         (k.email?'<button class="btn primary" data-act="km-auf-mail" '+c+' data-v="termin">'+I.mail+'Termin bestätigen</button><button class="btn" data-act="km-auf-mail" '+c+' data-v="erinnerung">Erinnerung</button><button class="btn" data-act="km-auf-mail" '+c+' data-v="verschiebung">Verschiebung</button>':'')+
-        (k.mobil?'<button class="btn" data-act="km-auf-sms" '+c+' data-v="termin">SMS</button>':'')+'</div></div>'+h}}catch(x){}return h}}
+        '</div></div>'+h}}catch(x){}return h}}
 
 /* ---------- Admin: Absender, Team-Postfächer, Antwortadressen, Vorlagen ---------- */
 function kmAdminHTML(){var st=kmSt(),T=kmTeam(),U=benutzer().filter(function(u){return !u.disabled});
   var h='<div class="card"><h2>Absender der Mitarbeitenden</h2><p class="hint" style="margin:0 0 8px">Jede Person schreibt mit ihrer Geschäfts-E-Mail und eigener Signatur. Bearbeiten über «Bearbeiten» oder im eigenen Profil.</p>'+
     U.map(function(u){return '<div class="kmrow"><span><b class="notr">'+esc(kmPersonName(u)||u.name)+'</b>'+(u.funktion?' · <span class="notr">'+esc(u.funktion)+'</span>':'')+'<small>'+(u.sendMail?'<span class="notr">'+esc(u.sendMail)+'</span>':'keine Geschäfts-E-Mail')+(u.telDirekt?' · <span class="notr">T '+esc(u.telDirekt)+'</span>':'')+'</small></span><div class="actions"><button type="button" class="btn sm" data-act="u-edit" data-id="'+esc(u.id)+'">Bearbeiten</button></div></div>'}).join('')+'</div>';
   h+='<div class="card"><h2>Team-Postfächer</h2><p class="hint" style="margin:0 0 8px">Gemeinsame Adressen wie info@ oder service@. Sie erscheinen bei allen unter «Von» und «Postfächer».</p><div id="kmTeamL">'+
-    (T.length?T.map(function(p,i){return '<div class="kmrow"><span><b class="notr">'+esc(p.n||'Team')+'</b><small class="notr">'+esc(p.a)+(p.url?' · '+esc(p.url):'')+'</small></span><div class="actions"><button type="button" class="btn sm ghost" data-act="km-team-del" data-i="'+i+'">Entfernen</button></div></div>'}).join(''):'<div class="emptyline">Noch keine Team-Postfächer.</div>')+'</div>'+
+    (T.length?T.map(function(p,i){return '<div class="kmrow"><span><b class="notr">'+esc(p.n||'Team')+'</b><small class="notr">'+esc(p.a)+(p.url?' · '+esc(p.url):'')+'</small></span><div class="actions"><button type="button" class="btn sm ghost" data-act="km-team-del" data-i="'+i+'">'+I.trash+'Entfernen</button></div></div>'}).join(''):'<div class="emptyline">Noch keine Team-Postfächer.</div>')+'</div>'+
     '<div class="grid" style="margin-top:8px"><label class="fld"><span class="lab">Name</span><input id="kmTN" placeholder="z. B. Service"></label><label class="fld"><span class="lab">E-Mail-Adresse</span><input id="kmTA" type="email" inputmode="email" autocapitalize="off" placeholder="service@…"></label>'+
     '<label class="fld wide"><span class="lab">Webmail-Adresse (optional)</span><input id="kmTU" type="url" inputmode="url" autocapitalize="off" placeholder="https://…"></label></div><div class="actions"><button type="button" class="btn" data-act="km-team-add">'+I.plus+'Team-Postfach hinzufügen</button></div></div>';
-  h+='<div class="card"><h2>Antworten an</h2><p class="hint" style="margin:0 0 8px">Welche Adresse in der Signatur und in den PDFs als Kontakt steht. Leer: die Adresse der Person, die schreibt.</p><div class="grid">'+
+  h+='<div class="card"><h2>Antworten an</h2><p class="hint" style="margin:0 0 8px">Steht in den PDFs und unter den E-Mails als Kontakt der Firma. Leer: die Adresse der Person, die schreibt.</p><div class="grid">'+
     '<label class="fld"><span class="lab">Rechnungen, Mahnungen, Zahlungen</span><input id="kmAR" type="email" inputmode="email" autocapitalize="off" value="'+esc(st.mailRechnung||'')+'" placeholder="z. B. buchhaltung@…"></label>'+
     '<label class="fld"><span class="lab">Offerten und Service</span><input id="kmAS" type="email" inputmode="email" autocapitalize="off" value="'+esc(st.mailService||'')+'" placeholder="leer = Person, die schreibt"></label></div>'+
     '<div class="actions"><button type="button" class="btn primary" data-act="km-antw-save">Speichern</button></div></div>';
-  h+='<div class="card"><h2>Vorlagen für E-Mails</h2><p class="hint" style="margin:0 0 8px">Platzhalter in geschweiften Klammern füllt die App aus: {anrede}, {kunde}, {auftrag}, {geraet}, {datum}, {zeit}, {wochentag}, {mitarbeiter}, {firma}, {telefon}. Die Signatur kommt automatisch dazu.</p>'+
-    Object.keys(KM_TPL).filter(function(k){return k!=='frei'}).map(function(key){var V=st.mailVorlagen||{},eig=Object.keys(V).some(function(x){return x.split('@')[0]===key&&V[x]&&(V[x].s||V[x].b)});return '<div class="kmrow"><span><b>'+esc(KM_TPL[key].n)+'</b><small>'+esc(eig?'eigene Fassung':'Standard')+'</small></span><div class="actions"><button type="button" class="btn sm" data-act="km-tpl-edit" data-v="'+key+'">Bearbeiten</button></div></div>'}).join('')+'</div>';
+  h+='<div class="card"><h2>Vorlagen für E-Mails</h2><p class="hint" style="margin:0 0 8px">Platzhalter in geschweiften Klammern füllt die App aus: {anrede}, {kunde}, {auftrag}, {geraet}, {datum}, {zeit}, {wochentag}, {mitarbeiter}, {firma}, {telefon}. Name, Firma und Telefon stehen von selbst darunter.</p>'+
+    Object.keys(KM_TPL).filter(function(k){return k!=='frei'&&(k!=='bestellung'||braucht('shop'))}).map(function(key){var V=st.mailVorlagen||{},eig=Object.keys(V).some(function(x){return x.split('@')[0]===key&&V[x]&&(V[x].s||V[x].b)});return '<div class="kmrow"><span><b>'+esc(KM_TPL[key].n)+'</b><small>'+esc(eig?'eigene Fassung':'Standard')+'</small></span><div class="actions"><button type="button" class="btn sm" data-act="km-tpl-edit" data-v="'+key+'">Bearbeiten</button></div></div>'}).join('')+'</div>';
   return h}
 function kmTplEdit(key,lg){lg=lg||kmUiLg();var t=kmTplText(key,lg);
   openDialog('<h2>Vorlage: '+esc(KM_TPL[key].n)+'</h2><label class="fld"><span class="lab">Sprache des Kunden</span><select id="kmTeL" class="notr" data-v="'+key+'" data-lg="'+lg+'">'+APP_LANGS.filter(function(x){return KM_WT[x[0]]}).map(function(x){return '<option value="'+x[0]+'"'+(x[0]===lg?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')+'</select></label><label class="fld" style="margin-top:6px"><span class="lab">Betreff</span><input id="kmTeS" value="'+esc(t[0])+'"></label><label class="fld" style="margin-top:6px"><span class="lab">Text</span><textarea id="kmTeB" rows="12">'+esc(t[1])+'</textarea></label>'+
@@ -329,7 +329,7 @@ function kmTplEdit(key,lg){lg=lg||kmUiLg();var t=kmTplText(key,lg);
     '<div class="foot"><button class="btn" data-act="km-tpl-std" data-v="'+key+'">Standard zurückholen</button><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="km-tpl-save" data-v="'+key+'">Speichern</button></div>',{wide:true})}
 function kmSetSave(f){var s=settings();f(s);saveSettings(s)}
 if(typeof admTilesHTML==='function'){var admTilesHTMLKM=admTilesHTML;admTilesHTML=function(head,T){
-  try{if(isAdmin()&&Array.isArray(T)&&!T.some(function(x){return x.id==='mailcfg'}))T=T.concat([{id:'mailcfg',dir:'fin',t:'E-Mail-Einstellungen',ic:'mail',s:'Konten, Signatur, Vorlagen',html:S.admSub==='mailcfg'?kmAdminHTML():''}])}catch(e){}
+  try{if(isAdmin()&&Array.isArray(T)&&!T.some(function(x){return x.id==='mailcfg'}))T=T.concat([{id:'mailcfg',dir:'fin',t:'E-Mail-Einstellungen',ic:'mail',s:'Konten, Vorlagen',html:S.admSub==='mailcfg'?kmAdminHTML():''}])}catch(e){}
   return admTilesHTMLKM.call(this,head,T)}}
 /* Admin › Benutzer: Funktion, Direktnummer, Webmail und Signatur */
 if(typeof userDialog==='function'){var userDialogKM=userDialog;userDialog=function(u){var r=userDialogKM.apply(this,arguments);
@@ -337,7 +337,7 @@ if(typeof userDialog==='function'){var userDialogKM=userDialog;userDialog=functi
       d.innerHTML='<div class="grid" style="margin:6px 0 0"><label class="fld"><span class="lab">Funktion (optional)</span><input id="nuFunk" value="'+esc(u.funktion||'')+'" placeholder="z. B. Büroleitung"></label>'+
         '<label class="fld"><span class="lab">Direktnummer (optional)</span><input id="nuTel" type="tel" inputmode="tel" value="'+esc(u.telDirekt||'')+'"></label>'+
         '<label class="fld wide"><span class="lab">Webmail-Adresse (optional)</span><input id="nuWeb" type="url" inputmode="url" autocapitalize="off" value="'+esc(u.web1||'')+'" placeholder="https://…"></label>'+
-        '<label class="fld wide"><span class="lab">Eigene Signatur (optional)</span><textarea id="nuSig" rows="4" placeholder="Leer: Name, Funktion, Firma, Telefon und E-Mail">'+esc(u.signatur||'')+'</textarea></label></div>';
+        '</div>';
       err.parentNode.insertBefore(d,err)}}catch(e){}return r}}
 if(typeof userSave==='function'){var userSaveKM=userSave;userSave=async function(id){var g=function(x){var el=document.getElementById(x);return el?String(el.value||'').trim():null};
   var ex={funktion:g('nuFunk'),telDirekt:g('nuTel'),web1:g('nuWeb'),signatur:g('nuSig')},nm=g('nuName');
@@ -348,10 +348,10 @@ if(typeof userSave==='function'){var userSaveKM=userSave;userSave=async function
     Object.keys(ex).forEach(function(f){if(ex[f]==null)return;if(String(u[f]||'')!==ex[f]){u[f]=ex[f];ch=true}});if(ch)touch(u,{now:true})}catch(e){console.warn(e)}}}
 /* Eigenes Profil: Funktion, Direktnummer, Signatur */
 if(typeof profilHTML==='function'){var profilHTMLKM=profilHTML;profilHTML=function(adm){var h=profilHTMLKM.apply(this,arguments),r=meRec()||{};
-  var x='<div class="grid" style="margin:8px 0 0">'+(adm?'<label class="fld"><span class="lab">Name in der Signatur</span><input data-kmprof="anzeige" value="'+esc(r.anzeige||'')+'" placeholder="'+esc(kmSt().unterzeichner||'')+'"></label>':'')+
+  var x='<div class="grid" style="margin:8px 0 0">'+(adm?'<label class="fld"><span class="lab">Name unter den E-Mails</span><input data-kmprof="anzeige" value="'+esc(r.anzeige||'')+'" placeholder="'+esc(kmSt().unterzeichner||'')+'"></label>':'')+
     '<label class="fld"><span class="lab">Funktion</span><input data-kmprof="funktion" value="'+esc(r.funktion||'')+'" placeholder="z. B. Büroleitung"></label>'+
     '<label class="fld"><span class="lab">Direktnummer</span><input data-kmprof="telDirekt" type="tel" inputmode="tel" value="'+esc(r.telDirekt||'')+'"></label>'+
-    '<label class="fld wide"><span class="lab">Eigene Signatur (optional)</span><textarea data-kmprof="signatur" rows="4" placeholder="Leer: Name, Funktion, Firma, Telefon und E-Mail">'+esc(r.signatur||'')+'</textarea></label></div>';
+    '<label class="fld wide"><span class="lab">Eigener Text (freiwillig)</span><textarea data-kmprof="signatur" rows="4" placeholder="Leer: Name, Funktion, Firma, Telefon und E-Mail">'+esc(r.signatur||'')+'</textarea></label></div>';
   var p=h.indexOf('<p class="hint">');return p>0?h.slice(0,p)+x+h.slice(p):h+x}}
 
 /* ---------- Klicks und Eingaben ---------- */

@@ -41,7 +41,7 @@ function admGerHTML(){
       (prim?(istP?agRow('Backup (Hauptgerät)',be?esc(fmtStamp(be))+' · '+vorTagen(daysSince(be)):'noch keins',(!be||daysSince(be)>bkFrist())?'warn':'ok'):
         agRow('Mit dem Hauptgerät',dps<9999?vorTagen(dps):'noch nie',dps>7?'warn':'ok')):'')+'</div>'+
     '<div class="actions"><button class="btn primary" data-act="sync">'+I.sync+'Jetzt abgleichen</button>'+(istP?'<button class="btn" data-act="backup-now">'+I.json+'Backup erstellen</button>':'')+'</div>'+
-    '<p class="hint" style="margin:10px 0 0">'+(istP?(aubAn()?'':'Auf dem Hauptgerät mindestens 1x pro Woche ein Backup erstellen.'):(prim?'Mindestens 1x pro Woche mit dem Hauptgerät abgleichen.':'Geräte auf denselben Stand bringen: per Datei oder QR-Code.'))+'</p>'+
+    '<p class="hint" style="margin:10px 0 0">'+(istP?(aubAn()?'':'Auf dem Hauptgerät mindestens 1x pro Woche ein Backup erstellen.'):(prim?'Mindestens 1x pro Woche mit dem Hauptgerät abgleichen.':'Geräte auf denselben Stand bringen: per Datei.'))+'</p>'+
     (l.length?'<details class="agdet"><summary>Abgeglichene Geräte ('+l.length+')</summary>'+syncLogHTML()+'</details>':'')+
     (prim?exbInfoHTML():'')+'</div>';
   h+='<div class="card agcard"><h2><span class="agic">'+I.tablet+'</span>Geräte</h2>'+
@@ -514,7 +514,7 @@ var NF_WEGE=[['telefon','phone','Kundenanfrage oder Pendenz','Rückruf, Support 
   ['vb','box','Bestellung oder Verkauf','Lagerbestellung mit Abholen oder Versand, oder Verkauf im Laden.'],
   ['eu','invoice','Erste Übersicht','Schnelle, unverbindliche Kostenschätzung ohne Auftrag.']];
 function nfFotoZeileHTML(){
-  return NF.foto?'<div class="note nffoto on">'+I.camera+'<span>Foto als Vorlage angehängt. Es kommt zu dem, was du jetzt anlegst.</span><span class="nffl"><button type="button" class="linkbtn" data-act="nf-foto-view">ansehen</button> · <button type="button" class="linkbtn" data-act="nf-foto-del">entfernen</button></span></div>':
+  return NF.foto?'<div class="note nffoto on">'+I.camera+'<span>Foto als Vorlage angehängt. Es kommt zu dem, was du jetzt anlegst.</span><span class="nffl"><button type="button" class="linkbtn" data-act="nf-foto-view">ansehen</button> · <button type="button" class="linkbtn" data-act="nf-foto-del">'+I.trash+'entfernen</button></span></div>':
     '<div class="nffoto"><button type="button" class="btn sm" data-act="nf-foto">'+I.camera+'Aus Foto</button><button type="button" class="btn sm" data-act="nf-datei">'+I.upload+'Aus Datei</button><span class="hint">Auftragsblatt fotografieren oder als Bild oder PDF wählen und als Vorlage anhängen, bei jedem Weg.</span></div>'}
 newDialog=function(kundeId){
   var keepFoto=NF&&NF.foto;

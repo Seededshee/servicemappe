@@ -37,7 +37,7 @@ function frErstellen(){frStand();var a=rec(FRD.a);if(!a||!buDarf()||!frGeht(a))r
 function frTexteHTML(b){var re=b.rechnung,dis=reBezahlt(re)?' disabled':'';return '<div class="card" id="frTexte" data-falt="0"><h2>Texte</h2><label class="fld"><span class="lab">Einleitung</span><textarea data-rk="einleitung" rows="2"'+dis+'>'+esc(re.einleitung||'')+'</textarea><span class="fhint">Steht über den Positionen.</span></label><label class="fld" style="margin-top:12px"><span class="lab">Bemerkung</span><textarea data-rk="bemerkung" data-fr="1" rows="2"'+dis+'>'+esc(re.bemerkung||'')+'</textarea><span class="fhint">Steht unter den Positionen.</span></label></div>'}
 /* Seite Rechnung des Auftrags: eigener Kasten «Folgerechnung»; was neu ist, führt dorthin oder auf die bestehende Rechnung */
 rzWeitereHTML=function(a){if(!frGeht(a))return '';var L=frListe(a),bu=buDarf();if(!L.length&&!bu)return '';
-  return '<div class="card" id="frKarte" data-falt="0"><h2>Folgerechnung'+(L.length?' <span class="cnt">'+L.length+'</span>':'')+'</h2>'+zl(L.map(function(b){var rb=b.rechnung,t=0;try{t=mitMuster(b,function(){return totals(rb).total})}catch(e){}
+  return '<div class="card" id="frKarte" data-falt="0">'+(L.length?'<h2>Folgerechnung <span class="cnt">'+L.length+'</span></h2>':'')+zl(L.map(function(b){var rb=b.rechnung,t=0;try{t=mitMuster(b,function(){return totals(rb).total})}catch(e){}
     return {act:'open-a',d:{id:b.id},ic:I.invoice,t:'<span class="notr">'+esc((reNrMitKennung(rb)||'')+' · '+(settings().waehrung||bbCur())+' '+chf(t))+'</span>',s:esc(reStatusText(rb))}}).concat(bu?[{act:'fr-neu',ic:I.plus,t:'Folgerechnung erstellen',s:'Positionen wählen, eigene Texte, eigene Nummer'}]:[]))+'</div>'};
 rzHinweisHTML=function(a){var L=reNeues(a);if(!L.length)return '';var bez=reBezahlt(a.rechnung);
   return '<div class="card rkoffen rzneu" data-falt="0"><h2>Noch nicht verrechnet <span class="cnt notr">'+esc((settings().waehrung||bbCur())+' '+chf(reNeuTotal(a,L)))+'</span></h2><ul class="warnlist" style="margin:0 0 12px">'+L.slice(0,8).map(function(z){return '<li>'+esc(posZeig(z))+'</li>'}).join('')+(L.length>8?'<li class="notr">…</li>':'')+'</ul>'+
@@ -66,13 +66,13 @@ function bzWort(k){var x=bzArt(k);return x?uiWort(x[1]):''}
 function bzDialog(a){BZD={a:a.id};var t=0;try{t=totals(a.rechnung).total}catch(e){}
   openDialog('<h2>Wie wurde bezahlt?</h2><p class="hint" style="margin:0 0 10px"><span class="notr">'+esc((reNrMitKennung(a.rechnung)||'')+' · '+(settings().waehrung||bbCur())+' '+chf(t))+'</span></p>'+
     '<label class="fld" style="margin:0 0 12px"><span class="lab">Bezahlt am</span><input type="date" id="bzDatum" value="'+esc(todayISO())+'" max="'+esc(todayISO())+'"></label>'+
-    zl(BZ_ART.filter(function(x){return x[0]!=='twint'||landCH()}).map(function(x){return {act:'bz-ok',d:{v:x[0]},ic:I[BZ_IC[x[0]]],t:x[1],s:x[2]}}))+'<div class="foot"><button type="button" class="btn" data-act="dlg-close">Abbrechen</button></div>',{center:true})}
+    zl(bzListe().map(bzZeile))+'<div class="foot"><button type="button" class="btn" data-act="dlg-close">Abbrechen</button></div>',{center:true})}
 window.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="r-paid"],[data-act="bz-ok"]');if(!b||b.disabled||!Auth.unlocked)return;
   if(b.dataset.act==='r-paid'){var a=S.view==='auftrag'?A():null;if(!a||!a.rechnung||!pFinanzen())return;ev.preventDefault();ev.stopPropagation();bzDialog(a);return}
-  ev.preventDefault();ev.stopPropagation();var x=BZD&&rec(BZD.a),re=x&&x.rechnung,d=(document.getElementById('bzDatum')||{}).value||todayISO();if(!re||reBezahlt(re))return;if(d>todayISO())d=todayISO();
+  ev.preventDefault();ev.stopPropagation();var x=BZD&&rec(BZD.a),re=x&&x.rechnung,d=(document.getElementById('bzDatum')||{}).value||todayISO();if(!re||reBezahlt(re))return;if(d>todayISO())d=todayISO();if(b.dataset.v==='bar'&&kbHalt(d,{w:'bar',a:x.id,d:d}))return;
   re.bezahltAt=d===todayISO()?Date.now():new Date(d+'T12:00:00').getTime();re.bezahltAm=d;re.bezahltMit=b.dataset.v;logEvent(x,'Rechnung bezahlt: '+(bzArt(re.bezahltMit)||['',''])[1]);touch(x,{now:true,meta:true});BZD=null;closeDialog();stay();toast('Als bezahlt markiert')},true);
-var reStatusTextV245=reStatusText;reStatusText=function(re){var t=reStatusTextV245.apply(this,arguments),m=reBezahlt(re)&&bzWort(re.bezahltMit);return m?t+' · '+m:t};
+var reStatusTextV245=reStatusText;reStatusText=function(re){var t=reStatusTextV245.apply(this,arguments),m=reBezahlt(re)&&bzWort(re.bezahltMit,re);return m?t+' · '+m:t};
 /* Verkauf im Laden */
-function vkZaListe(){return VK_ZA.filter(function(x){return x[0]!=='twint'||landCH()})}
-function vkZaWort(z){z=typeof z==='string'?{art:z}:z||{};return z.art==='bar'?'Bargeld':z.art==='twint'?'TWINT':'Karte'}
+function vkZaListe(){return VK_ZA.filter(function(x){return x[0]!=='twint'||twGibt()})}
+function vkZaWort(z){z=typeof z==='string'?{art:z}:z||{};return z.art==='bar'?'Bargeld':z.art==='twint'?twWort():'Karte'}
 (function(){var st=document.createElement('style');st.textContent='.frl .zlz{align-items:center}.frw{color:var(--warn)}.rzkind{margin:0 0 14px}.rkkd{margin:0 0 4px}.rzneu .warnlist{padding-inline-start:20px}';document.head.appendChild(st)})();

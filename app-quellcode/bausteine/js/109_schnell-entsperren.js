@@ -124,9 +124,9 @@ histInit=function(){var r=histInitV231.apply(this,arguments);
 function schnEinstHTML(){var st=SCHN.stand;
   if(st&&st.geht)return '<div class="grp"><span class="lab">Schnell entsperren</span><label class="chkrow"><input type="checkbox" data-act="finger-schalter"'+(SCHN.hat.finger?' checked':'')+'><span>'+fingerWort()+'</span></label>'+
     '<span class="fhint">Das Passwort bleibt gültig. Wer dein Handy entsperren kann, kommt dann auch in die App.</span>'+
-    (SCHN.hat.pin?'<div class="actions"><button type="button" class="btn ghost" data-act="pin-weg">PIN entfernen</button></div>':'')+'</div>';
+    (SCHN.hat.pin?'<div class="actions"><button type="button" class="btn ghost" data-act="pin-weg">'+I.trash+'PIN entfernen</button></div>':'')+'</div>';
   return '<div class="grp"><span class="lab">Schnell entsperren</span><div class="actions" style="margin:0"><button type="button" class="btn" data-act="pin-neu">'+I.key+(SCHN.hat.pin?'PIN ändern':'PIN festlegen')+'</button>'+
-    (SCHN.hat.pin?'<button type="button" class="btn ghost" data-act="pin-weg">PIN entfernen</button>':'')+'</div><span class="fhint">Nach der automatischen Sperre genügt dann dieser PIN. Nach einem Neustart der App braucht es wieder das Passwort.</span></div>'}
+    (SCHN.hat.pin?'<button type="button" class="btn ghost" data-act="pin-weg">'+I.trash+'PIN entfernen</button>':'')+'</div><span class="fhint">Nach der automatischen Sperre genügt dann dieser PIN. Nach einem Neustart der App braucht es wieder das Passwort.</span></div>'}
 var einstHTMLV231=einstHTML;
 einstHTML=function(){var h=einstHTMLV231.apply(this,arguments);try{h=h.replace(/<span class="lab">Automatisch sperren nach<\/span>[\s\S]*?<\/div><\/div>/,function(m){return m+schnEinstHTML()})}catch(e){}return h};
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act^="pin-"],[data-act^="finger-"]');if(!b||b.disabled)return;var act=b.dataset.act;ev.stopPropagation();

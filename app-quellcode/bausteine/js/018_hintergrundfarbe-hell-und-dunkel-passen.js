@@ -105,7 +105,7 @@ async function rescueUploadGo(){
   }catch(e){console.error(e);if(err)err.textContent=(e&&e.message==='code')?'Schlüssel passt nicht zu dieser Datei.':'Die Wiederherstellung ist fehlgeschlagen.'}
 }
 function rescueFreshDialog(){
-  openDialog('<h2>Gerät leeren</h2><p>Alle Daten und das Konto auf diesem Gerät werden gelöscht. Danach ist das Gerät wie neu. Zurück kommen die Daten mit „Neuer Mitarbeiter einrichten“ (Einladung_….txt) und danach „Backup einpflegen“, oder mit der Datei Backup_….json.</p><div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary danger-fill" data-act="rescue-fresh-go">Gerät leeren</button></div>',{center:true,modal:true});
+  openDialog('<h2>Gerät leeren</h2><p>Alle Daten und das Konto auf diesem Gerät werden gelöscht. Danach ist das Gerät wie neu. Zurück kommen die Daten mit „Neuer Mitarbeiter einrichten“ (Einladung_….txt) und danach „Backup einpflegen“, oder mit der Datei Backup_….json.</p><div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary danger-fill" data-act="rescue-fresh-go">'+I.trash+'Gerät leeren</button></div>',{center:true,modal:true});
 }
 async function rescueFreshGo(){RESCUE_CC='';closeDialog();await wipeAll();}
 
@@ -257,7 +257,7 @@ async function kvmMailto(){
 document.addEventListener('input',function(ev){var t=ev.target;if(t&&t.dataset&&t.dataset.kvk){var a=A();if(!a)return;a.kv=a.kv||{};a.kv[t.dataset.kvk]=t.value;touch(a);if(t.dataset.kvk==='versandPreis')updKvTotals()}});
 function anlagenHTML(a){var an=a.anlagen||[];
   return '<div class="card"><h2>Unterlagen und Auftragsblätter <span class="cnt">'+an.length+'</span> '+qh('Begleitschein, Fehlerbericht oder Antwort des Reparaturcenters, auch bestehende Auftragsblätter und Belege aus dem bisherigen System. Fotos verkleinert die App von selber, PDFs dürfen bis 25 MB gross sein. Die Dateien bleiben im Auftrag gespeichert und werden abgeglichen.')+'</h2>'+
-  an.map(function(x,i){return '<div class="erow"><span class="n">'+(i+1)+'</span><span class="t"><b>'+esc(x.name)+'</b><span>'+esc(fmtStamp(x.at))+'</span></span><button class="btn" data-act="anlage-open" data-i="'+i+'">Ansehen</button><button class="chip" data-act="anlage-del" data-i="'+i+'" aria-label="Entfernen">×</button></div>'}).join('')+
+  an.map(function(x,i){return '<div class="erow"><span class="n">'+(i+1)+'</span><span class="t"><b>'+esc(x.name)+'</b><span>'+esc(fmtStamp(x.at))+'</span></span><button class="btn" data-act="anlage-open" data-i="'+i+'">Ansehen</button><button class="chip wegb" data-act="anlage-del" data-i="'+i+'" aria-label="Entfernen">'+I.trash+'</button></div>'}).join('')+
   '<div class="actions">'+(isPC()?'':'<button class="btn primary" data-act="anlage-add" data-cam="1">'+I.camera+'Dokument fotografieren</button>')+'<button class="btn'+(isPC()?' primary':'')+'" data-act="anlage-add">'+(isPC()?I.upload:'')+'Foto oder PDF wählen</button></div></div>'}
 function anlageAdd(a,cam){
   var inp=document.createElement('input');inp.type='file';inp.accept=cam?'image/*':'image/*,application/pdf';if(cam&&!isPC())inp.setAttribute('capture','environment');inp.multiple=!cam;inp.style.display='none';document.body.appendChild(inp);

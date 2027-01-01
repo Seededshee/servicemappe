@@ -43,8 +43,7 @@ var SCHEMA={
         {type:'multi',id:'abrechnung',l:'Abrechnung',opts:[['abrechnung_garantie','Garantie'],['abrechnung_garverl','Garantieverlängerung'],['abrechnung_kulanz','Kulanz'],['abrechnung_kosten','Kostenpflichtig'],['abrechnung_kva','Kostenvoranschlag verlangt']]}]},
       {id:'plattform',t:'Gerätetyp',d:'Art des Geräts — sie bestimmt, welche Diagnoseschritte passen. Beim Gerät aus dem Katalog meist schon vorbelegt.',items:[
         {type:'single',id:'plattform',l:'Gerätetyp',opts:[['plattform_analog','Analog / klassisch'],['plattform_digital','Digital, ohne Netzwerk'],['plattform_netz','Netzwerkfähig'],['plattform_smart','Smart / App-gesteuert']]}]},
-      {id:'geraet',t:'Gerät',d:'Geräte und Seriennummern werden im Auftrag unter Geräte erfasst. Hier nur Firmware und Zubehör.',items:[
-        {grid:[{k:'fw_nachher',l:'Firmware nachher',noDash:1}]},
+      {id:'geraet',t:'Gerät',d:'Geräte und Seriennummern werden im Auftrag unter Geräte erfasst.',items:[
         {grid:[{k:'zubehoer',l:'Zubehör erhalten',ph:'Fernbedienung, Kabel, Netzteil …',wide:1,noDash:1,big:1}]}]},
       {id:'multiroom',t:'Multiroom-Plattform',short:'Multiroom',d:'Steuer- bzw. Multiroom-System des Kunden. Für die Planung der Integration — nicht auf dem Serviceformular.',items:[
         {type:'multi',id:'mrp',l:'System beim Kunden',opts:[['mrp_haus','Haussteuerung'],['mrp_multiroom','Multiroom-System'],['mrp_sprache','Sprachsteuerung'],['mrp_app','Hersteller-App']],free:{k:'mrp_frei',l:'Anderes / Version'}}]},

@@ -36,7 +36,7 @@ inviteCode=async function(uid){uid=uid||EINL.uid||Auth.user.id;
   await usersToMeta();var a2=await DB.get('meta','auth2'),u=await DB.get('meta','user:'+uid),r=rec(uid),k=srvConf();if(!u||!u.wrap||u.disabled)throw new Error('person');
   var p={id:u.id,name:u.name,role:u.role,salt:u.salt,iter:u.iter,wrap:u.wrap,pwAt:u.pwAt||0},n=r?einlName(r):'';if(u.role==='admin')p.apk=u.apk;if(u.mustChange)p.neu=1;if(n&&n!==u.name)p.anz=n;
   var o={v:3,t:a2.team,p:a2.apub,dev:Dev.info(),u:p,ab:einlJetzt()};
-  o.z=await einlZu(Sec.teamRaw,o,JSON.stringify({ab:o.ab,srv:k.url&&k.token?{u:k.url,k:k.token}:0}));EINL.uid=uid;EINL.an=Date.now();
+  o.z=await einlZu(Sec.teamRaw,o,JSON.stringify({ab:o.ab,srv:k.url&&k.token?{u:k.url,k:k.token}:0,pf:pfFuerEinladung()}));EINL.uid=uid;EINL.an=Date.now();
   return EINL.code='SMPI2'+JSON.stringify(o).replace(/[\u007f-\uffff]/g,function(c){return '\\u'+('000'+c.charCodeAt(0).toString(16)).slice(-4)})};
 /* Zuerst für wen (sobald es mehrere gibt), dann der Code. EINL.um: Das eigene Fenster wechselt nur seinen Inhalt */
 function einlFenster(h){EINL.um=true;try{openDialog(h)}finally{EINL.um=false}}
@@ -46,11 +46,11 @@ inviteDialog=async function(uid){if(!Auth.unlocked||!isAdmin())return;uid=typeof
   try{code=await inviteCode(uid)}catch(e){console.warn('Einladung',e);toast('Die Einladung liess sich nicht erzeugen');return}
   einlFenster('<h2>Einladung</h2><p class="einlwer notr">'+esc(u?einlName(u):Auth.user.name)+'</p><p><span>Auf dem neuen Gerät «Zu einem bestehenden Team» wählen und den Code scannen.</span> <span>'+(u&&u.mustChange?'Anmelden mit dem Startpasswort.':'Anmelden mit dem eigenen Passwort.')+'</span></p>'+
     (u&&u.mustChange&&EINL.pw[uid]?'<div class="einlk">'+einlAngabe('Startpasswort',EINL.pw[uid])+'</div>':'')+
-    '<div class="qr" id="qrBox" data-einl="1"></div>'+einlZeitHTML()+zl([{act:'invite-save-file',ic:I.share,t:'Als Datei senden'},{act:'einl-neu',ic:I.sync,t:'Neu erzeugen',s:'Gilt dann wieder 2 Stunden.'},u&&u.mustChange&&!EINL.pw[uid]&&{act:'einl-pw',ic:I.key,t:'Neues Startpasswort'}])+
+    '<div class="qr" id="qrBox" data-einl="1"></div>'+einlZeitHTML()+zl([{act:'invite-save-file',ic:I.share,t:'Als Datei senden'},!abgAuto()&&{act:'ab-voll',ic:I.download,t:'Danach: Daten senden',s:'Als Datei an das neue Gerät'},{act:'einl-neu',ic:I.sync,t:'Neu erzeugen',s:'Gilt dann wieder 2 Stunden.'},u&&u.mustChange&&!EINL.pw[uid]&&{act:'einl-pw',ic:I.key,t:'Neues Startpasswort'}])+
     '<div class="foot"><button class="btn primary" data-act="dlg-close">Fertig</button></div>');
   drawQR($('#qrBox'),code);audit('Einladung erzeugt: '+(u?einlName(u):Auth.user.name));
   /* Das Konto muss auf dem Server sein, bevor das neue Gerät danach fragt */
-  if(srvBereit()&&!SRV.busy)setTimeout(function(){srvAbgleich(true)},300)};
+  if(abgAuto()&&!SRV.busy)setTimeout(function(){srvAbgleich(true)},300)};
 /* Beim Admin: wie lange der Code gilt. Steht er nach 2 Stunden noch da, erscheint von selbst ein neuer */
 function einlHM(t){var d=new Date(t);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
 function einlZeitHTML(){clearTimeout(EINL.t);EINL.t=setTimeout(function(){if(Auth.unlocked&&document.querySelector('#qrBox[data-einl]')){EINL.code='';inviteDialog(EINL.uid)}},EINL.ms-6e4);
@@ -95,7 +95,7 @@ function einlNeinHTML(){return EINL.nein?'<div class="note warn" id="einlNein" r
 function einlLockHTML(o){var u=o.u;return '<h1>Einladung</h1><p class="anmfi notr">'+esc(u.anz||u.name)+'</p><p>'+(u.neu?'Anmelden mit dem Startpasswort.':'Anmelden mit dem eigenen Passwort.')+'</p><input type="hidden" id="lgName" value="'+esc(u.name)+'">'+
   pwField('pw',u.neu?'Startpasswort':'Passwort','current-password')+'<p class="err" id="lockErr" role="alert"></p><button class="btn primary wide" data-act="unlock" id="lockBtn">Anmelden</button>'}
 /* Nach dem Passwort: Ergebnis leer = in Ordnung, 'fremd' = verändert oder von einem anderen Team, sonst der Grund */
-async function einlPruef(raw,o){var z,s,f;INV_SRV=null;try{z=JSON.parse(await einlAuf(raw,o))}catch(e){return 'fremd'}if(+z.ab!==+o.ab)return 'fremd';f=einlFehler(o);if(f)return f;s=z.srv;if(!s||!s.u||!s.k)return '';
+async function einlPruef(raw,o){var z,s,f;INV_SRV=null;try{z=JSON.parse(await einlAuf(raw,o))}catch(e){return 'fremd'}if(+z.ab!==+o.ab)return 'fremd';f=einlFehler(o);if(f)return f;PF.inv=z.pf&&z.pf.a?z.pf:null;s=z.srv;if(!s||!s.u||!s.k)return '';
   try{if(navigator.onLine!==false){var t0=Date.now(),j=await (await srvFetch('a=ping',{timeout:6000},{url:String(s.u),token:String(s.k)})).json(),t1=Date.now();if(j&&j.zeit>1e9&&einlFehler(o,j.zeit*1000+(t1-t0)/2)==='aus')return 'aus'}}catch(e){}
   INV_SRV={url:String(s.u),token:String(s.k)};return ''}
 joinWithInvite=async function(pw){var o=LOCK.invite,u=o.u,ad=u.role==='admin',raw=null,priv=null,V=[pw,startPwForm(pw)],i,kk,ef,mu,s;
@@ -124,9 +124,9 @@ async function einlTor(){var a2=null,zu;try{a2=await DB.get('meta','auth2')}catc
   if(zu||!Auth.unlocked)return true;
   try{a2=await DB.get('meta','auth2');delete a2.vorl;await DB.write([{store:'meta',put:a2}])}catch(e){console.warn(e)}
   await selfRecord();await usersToMeta();if(!Auth.unlocked)return true;setTimeout(function(){toast('Gerät eingerichtet')},700);return false}
-function einlTorSeite(){var s=srvBereit();document.body.classList.add('eator');
+function einlTorSeite(){var s=abgAuto();document.body.classList.add('eator');
   $('#app').innerHTML=lockShell('<h1>Erster Abgleich</h1><p class="anmfi notr">'+esc(EINL.wer||'')+'</p><p class="anmf" id="eaStand" role="status"></p>'+
-    zl([s&&{act:'ea-los',ic:I.sync,t:'Nochmals versuchen'},{act:'ea-hand',ic:I.upload,t:'Von einem anderen Gerät',s:'Datei oder QR-Code'},{act:'ea-weg',ic:I.trash,t:'Abbrechen',s:'Das Gerät wird wieder leer.'}])+
+    zl([s&&{act:'ea-los',ic:I.sync,t:'Nochmals versuchen'},{act:'ea-hand',ic:I.upload,t:'Von einem anderen Gerät',s:'Mit der Abgleich-Datei'},{act:'ea-weg',ic:I.trash,t:'Abbrechen',s:'Das Gerät wird wieder leer.'}])+
     '<p class="hint" data-kurz="0"><span>Ohne Abgleich verfällt die Einladung um</span> <span class="notr">'+einlHM(EINL.bis)+'</span></p>');
   einlStand(s?'Die Daten werden geholt …':'Daten von einem anderen Gerät holen.')}
 function einlStand(t){var e=document.getElementById('eaStand');if(e&&e.dataset.t!==t){e.dataset.t=t;e.innerHTML='<span>'+t+'</span>'}}
@@ -136,7 +136,7 @@ async function einlTakt(){clearTimeout(EINL.tt);if(!EINL.ja)return;var g=Store.c
   if(g!==EINL.gr){EINL.gr=g;EINL.grAm=Date.now()}
   if(!document.getElementById('scrim'))EINL.hand=false;
   if(einlDa()&&!SRV.busy&&Date.now()-EINL.grAm>1500){ja=EINL.ja;EINL.ja=null;if(document.getElementById('scrim'))closeDialog();ja(false);return}
-  if(srvBereit()&&!SRV.busy&&!EINL.hand&&Date.now()>EINL.srvAb){EINL.srvAb=Date.now()+15000;einlStand('Die Daten werden geholt …');
+  if(abgAuto()&&!SRV.busy&&!EINL.hand&&Date.now()>EINL.srvAb){EINL.srvAb=Date.now()+15000;einlStand('Die Daten werden geholt …');
     srvAbgleich(true).then(function(ok){EINL.srvAb=Date.now()+15000;if(EINL.ja&&!einlDa())einlStand(ok?'Noch nichts da. Auf dem Admin-Gerät abgleichen.':SRV.fehler||'Der Server ist nicht erreichbar.')}).catch(function(e){console.warn(e)})}
   EINL.tt=setTimeout(einlTakt,1000)}
 /* Frist vorbei oder abgebrochen: alles weg, danach steht die Startseite da */

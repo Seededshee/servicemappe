@@ -48,12 +48,13 @@ function zettelDialog(err){var D=ZT.D,bild=D.bilder&&D.bilder[0],cur=D.cur||bbCu
     '<label class="fld wide"><span class="lab">Notiz (optional)</span><input id="ztTxt" maxlength="120" value="'+esc(D.txt||'')+'" placeholder="Wofür? z. B. Ersatzteil, Parkgebühr, Mittagessen" autocomplete="off"></label></div>';
   if(st.length)h+='<p class="hint" style="margin:0 0 6px"><span>MWST im Betrag enthalten</span>: <span class="notr">'+esc(st.map(function(l){return String(l.mw).replace('.',DZ())+' % · '+gFest(l.b)}).join(' / '))+'</span></p>';
   if(ma&&D.bez==='priv')h+='<div class="note" style="margin:0 0 10px">Du bekommst das Geld zurück: Der Beleg kommt zu deinen Spesen.</div>';
-  h+='<p class="err" id="ztErr" role="alert">'+esc(err||'')+'</p><div class="foot">'+(ZT.id?'<button class="btn danger" data-act="zt-weg">Löschen</button>':'')+(ZT.id?'<button class="btn" data-act="dlg-close">Abbrechen</button>':'<button class="btn" data-act="zt-skip">'+(ZT.reihe.length?'Überspringen':'Abbrechen')+'</button>')+
+  h+='<p class="err" id="ztErr" role="alert">'+esc(err||'')+'</p><div class="foot">'+(ZT.id?'<button class="btn danger" data-act="zt-weg">'+I.trash+'Löschen</button>':'')+(ZT.id?'<button class="btn" data-act="dlg-close">Abbrechen</button>':'<button class="btn" data-act="zt-skip">'+(ZT.reihe.length?'Überspringen':'Abbrechen')+'</button>')+
     (ztBuchen()&&BILK.k1?'<button class="btn" data-act="zt-jetzt">Jetzt buchen</button>':'')+'<button class="btn primary" data-act="zt-ok">'+(ZT.id?'Speichern':'Ablegen')+'</button></div>';
   openDialog(h,{wide:true})}
 function zettelStand(){var D=ZT&&ZT.D,v=function(id){var e=$('#'+id);return e?e.value:null};if(!D||!$('#ztName'))return D;D.name=v('ztName').trim();D.summe=v('ztBetrag');D.datum=v('ztDat');D.bez=v('ztBez');D.txt=v('ztTxt').trim();if(v('ztFael')!=null)D.fael=v('ztFael');return D}
 /* Betrag von Hand geändert: Die Aufteilung nach MWST-Sätzen gilt nicht mehr */
 function ztBetragSetzen(D){var n=bilNum(typeof D.summe==='number'?gFest(D.summe):D.summe||'0');if(n!==n)return bilBetragFehler();var b=r2(n);if(Math.abs(D.L.reduce(function(s,l){return s+(+l.b||0)},0)-b)>e5()*2)D.L=[{b:b,mw:D.L.length===1?D.L[0].mw:null}];D.betrag=b;return ''}
+var ZT_FELD=['name','nr','datum','fael','iban','ref','cur','bez','vat','gelesen','skonto','art','txt'];
 async function zettelOk(){var D=zettelStand(),f,z,r,neu=!ZT.id;if(!D)return;
   if((f=ztBetragSetzen(D)))return zettelDialog(f);
   if(!D.name&&!D.betrag&&!D.datei)return zettelDialog('Bitte einen Betrag eintragen.');
@@ -61,8 +62,9 @@ async function zettelOk(){var D=zettelStand(),f,z,r,neu=!ZT.id;if(!D)return;
   if(!isAdmin()&&D.bez==='priv'){if(!(D.betrag>0))return zettelDialog('Bitte einen Betrag grösser als 0 eintragen.');if(!spDarf(D.datum))return zettelDialog('Das Datum muss im laufenden Monat liegen.');if(uhrSperre())return;
     var bild=D.bilder&&D.bilder[0];r=newRec('spese',{userId:Auth.user.id,userName:userName()});r.datum=D.datum;r.monat=D.datum.slice(0,7);r.kategorie='quittung';r.betrag=D.betrag;r.auftragNr='';r.text=[D.name,D.txt].filter(Boolean).join(' · ');r.fotos=bild?[{data:'data:image/jpeg;base64,'+bild,at:Date.now()}]:[];touch(r,{now:true});
     if(ZT.id){z=rec(ZT.id);if(z)delRec(z)}if(ZT.reihe.length)return zettelNaechste();ZT=null;closeDialog();refreshView();toast('Zu deinen Spesen gelegt');return}
-  r=neu?newRec('zettel',{}):rec(ZT.id);if(!r)return;
-  ['name','nr','datum','fael','iban','ref','cur','bez','vat','gelesen','skonto','art','txt'].forEach(function(k){if(D[k])r[k]=D[k];else delete r[k]});if(D.bez!=='offen')delete r.fael;
+  if(!neu){var zk=rec(ZT.id),zf={};if(zk&&zk.bez==='kasse'&&(D.bez!=='kasse'||bc(D.betrag)!==bc(zk.betrag))){ZT_FELD.forEach(function(k){if(D[k]&&(k!=='fael'||D.bez==='offen'))zf[k]=D[k]});if(kbHalt(zk.kd||zk.datum,{w:'zalt',id:zk.id,b:D.betrag,f:zf,L:D.L.map(function(l){return {b:r2(+l.b||0),mw:l.mw==null?null:+l.mw}})}))return}}
+  r=neu?newRec('zettel',{}):rec(ZT.id);if(!r)return;if(D.bez!=='kasse')delete r.kd;else if(!r.kd&&(neu||r.bez!=='kasse')&&kbZu(D.datum))r.kd=todayISO();
+  ZT_FELD.forEach(function(k){if(D[k])r[k]=D[k];else delete r[k]});if(D.bez!=='offen')delete r.fael;
   r.betrag=D.betrag;r.L=D.L.map(function(l){return {b:r2(+l.b||0),mw:l.mw==null?null:+l.mw}});
   if(neu&&D.datei&&D.datei.data){r.datei={mime:D.datei.mime,name:D.datei.name,data:D.datei.data};if(!/^image\//.test(D.datei.mime)&&D.bilder&&D.bilder[0])r.bild=D.bilder[0]}
   touch(r,{now:true});if(neu){ZT.n++;if(D.weitere&&D.weitere.length){var w=D.weitere[0];w.weitere=D.weitere.slice(1);w.datei=D.datei;w.bilder=D.bilder;return zettelOeffnen(w)}return zettelNaechste()}
@@ -125,7 +127,7 @@ document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closes
   else if(act==='zt-ok'){b.disabled=true;zettelOk().catch(function(e){console.error(e);b.disabled=false;toast('Das hat nicht geklappt. Bitte erneut versuchen.')})}
   else if(act==='zt-skip')zettelNaechste();
   else if(act==='zt-auf'){z=rec(b.dataset.id);if(z){ZT=null;var zid=z.id;datFuellen(z).then(function(zz){zettelOeffnen(zettelD(zz),zid)})}}
-  else if(act==='zt-weg'){z=rec(ZT.id);closeDialog();if(z)confirmDialog('Beleg löschen?','Der Beleg wird mit seinem Bild gelöscht.','Löschen',function(){delRec(z);refreshView();toast('Gelöscht')},true)}
+  else if(act==='zt-weg'){z=rec(ZT.id);closeDialog();if(z&&z.bez==='kasse'&&kbHalt(z.kd||z.datum,{w:'zweg',id:z.id}))return;if(z)confirmDialog('Beleg löschen?','Der Beleg wird mit seinem Bild gelöscht.','Löschen',function(){delRec(z);refreshView();toast('Gelöscht')},true)}
   else if(act==='zt-gross')b.classList.toggle('auf');
   else if(act==='zt-jetzt'){D=zettelStand();var f=ztBetragSetzen(D);if(f)return zettelDialog(f);if(ZT.id)D.zettel=ZT.id;if(D.bez==='offen'||D.fael)D.fael=D.fael||'';ZT=null;BU.reihe=[];closeDialog();buBelegOeffnen(D)}
   else if(act==='zt-buchen'){if(bilGesperrt())return;z=rec(b.dataset.id);if(z){var zid2=z.id;datFuellen(z).then(function(zz){var D2=zettelD(zz);D2.zettel=zid2;BU.reihe=[];buBelegOeffnen(D2)})}}

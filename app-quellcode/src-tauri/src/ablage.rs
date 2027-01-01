@@ -68,3 +68,24 @@ pub async fn ab_weg(app: AppHandle, name: String) -> Result<(), String> {
     erlaubt(&name)?;
     faden(app, move |b| kern::weg(&b, &name)).await
 }
+
+/// Abgleich ohne Server (2.46): Dateien anderer Geräte, die in «Downloads» liegen. Die App liest nur «Abgleich….txt» und ändert nichts.
+async fn unten<T: Send + 'static>(
+    app: AppHandle,
+    f: impl FnOnce(PathBuf) -> Result<T, String> + Send + 'static,
+) -> Result<T, String> {
+    let ordner = app.path().download_dir().map_err(|e| e.to_string())?;
+    tauri::async_runtime::spawn_blocking(move || f(ordner))
+        .await
+        .map_err(|e| format!("Abgebrochen: {e}"))?
+}
+
+#[tauri::command]
+pub async fn ab_neue(app: AppHandle) -> Result<HashMap<String, (u64, u64)>, String> {
+    unten(app, |o| kern::abgleich_liste(&o, 14)).await
+}
+
+#[tauri::command]
+pub async fn ab_neue_lies(app: AppHandle, name: String, ab: u64, n: u64) -> Result<Option<String>, String> {
+    unten(app, move |o| kern::abgleich_lies(&o, &name, ab, n)).await
+}

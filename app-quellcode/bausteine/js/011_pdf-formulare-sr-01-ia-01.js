@@ -92,7 +92,7 @@ async function buildServicePdf(PDFLib,templateBytes,layout,input){if(input&&inpu
   sk.bars.forEach(function(b){var m=layout.bars&&layout.bars[b];if(!m)return;page=PG[m.p||0];var t=clean(input.lang==='en'?'not applicable':t_('entfällt (nicht zutreffend)'));
     page.drawText(t,{x:557-helv.widthOfTextAtSize(t,7.5),y:m.y+3.4,size:7.5,font:helv,color:grey})});
   if(overflow.length||extra.length)await beiblatt(doc,helv,helvB,clean,input,overflow,extra,R.cols);
-  doc.setTitle((input.meta.title||'')+' '+(input.meta.nr||''));doc.setAuthor(firmaName());
+  await sgVorlage(PDFLib,doc,PG,input,layout,helv,helvB,clean);doc.setTitle((input.meta.title||'')+' '+(input.meta.nr||''));doc.setAuthor(firmaName());
   return await doc.save();
 }
 async function beiblatt(doc,helv,helvB,clean,input,overflow,extra,cols){
@@ -185,6 +185,7 @@ function datumLang(iso,lg){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||'');if(!m
   if(lg==='af'){var maf=['Januarie','Februarie','Maart','April','Mei','Junie','Julie','Augustus','September','Oktober','November','Desember'];return (+m[3])+' '+maf[+m[2]-1]+' '+m[1]}
   if(lg==='zu'){var mzu=['Januwari','Februwari','Mashi','Ephreli','Meyi','Juni','Julayi','Agasti','Septhemba','Okthoba','Novemba','Disemba'];return (+m[3])+' '+mzu[+m[2]-1]+' '+m[1]}
   if(lg==='st'){var mst=['Pherekgong','Hlakola','Hlakubele','Mmesa','Motsheanong','Phupjane','Phupu','Phato','Lwetse','Mphalane','Pudungwana','Tshitwe'];return (+m[3])+' '+mst[+m[2]-1]+' '+m[1]}
+  if(lg==='sw')return (+m[3])+' '+['Januari','Februari','Machi','Aprili','Mei','Juni','Julai','Agosti','Septemba','Oktoba','Novemba','Desemba'][+m[2]-1]+' '+m[1];
   if(lg==='xh'){var mxh=['Janyuwari','Februwari','Matshi','Epreli','Meyi','Juni','Julayi','Agasti','Septemba','Okthobha','Novemba','Disemba'];return (+m[3])+' '+mxh[+m[2]-1]+' '+m[1]}
   if(lg==='nl'){var mn=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];return (+m[3])+' '+mn[+m[2]-1]+' '+m[1]}
   if(lg==='tr'){var mt=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];return (+m[3])+' '+mt[+m[2]-1]+' '+m[1]}
@@ -246,6 +247,8 @@ function standText(iso){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso||'')),
 var APP_BUILD_NR=parseInt(appMeta('servicemappe-build'),10)||0;
 var APP_VERSION=appMeta('servicemappe-version')||String(APP_BUILD_NR),APP_STAND=standText(appMeta('servicemappe-stand'));
 var APP_BUILD='v'+APP_BUILD_NR;
+/* 2.46: Die Frage «Bist du sicher?» vor dem Löschen kommt vor allem anderen (weg246) */
+window.addEventListener('click',function(ev){if(window.wegVor)window.wegVor(ev)},true);
 try{document.title='David’s APP · Version '+APP_VERSION}catch(e){}
 /* Erster Start nach einem App-Update: Hinweis auf der Anmeldeseite. Läuft nicht die erwartete Version,
    wurde in eine andere Datei geschrieben (z. B. eine Kopie): dann warnen. */

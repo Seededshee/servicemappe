@@ -451,7 +451,7 @@ function noteOpen(aid,id,from){var a=rec(aid);if(!a)return;var n=noteOf(a,id);if
   openDialog('<h2>'+esc(noteTypeLabel(n))+'</h2>'+
     '<p class="hint" style="margin:0 0 10px">Erstellt '+esc(fmtStamp(n.at))+(n.by?' von '+esc(n.by):'')+(n.editAt?' · geändert '+esc(fmtStamp(n.editAt)):'')+'</p>'+
     '<div class="notebox">'+esc(n.text||'').replace(/\n/g,'<br>')+'</div>'+
-    '<div class="foot">'+(mine?'<button class="btn" data-act="note-edit" data-aid="'+esc(aid)+'" data-id="'+esc(id)+'"'+(from?' data-from="'+esc(from)+'"':'')+'>'+I.pen+'Bearbeiten</button><button class="btn danger" data-act="note-del" data-aid="'+esc(aid)+'" data-id="'+esc(id)+'">Löschen</button>':'')+(from==='liste'?'<button class="btn primary" data-act="a-notizen" data-aid="'+esc(aid)+'">Zurück</button>':'<button class="btn primary" data-act="dlg-close">Schliessen</button>')+'</div>',{wide:true})}
+    '<div class="foot">'+(mine?'<button class="btn" data-act="note-edit" data-aid="'+esc(aid)+'" data-id="'+esc(id)+'"'+(from?' data-from="'+esc(from)+'"':'')+'>'+I.pen+'Bearbeiten</button><button class="btn danger" data-act="note-del" data-aid="'+esc(aid)+'" data-id="'+esc(id)+'">'+I.trash+'Löschen</button>':'')+(from==='liste'?'<button class="btn primary" data-act="a-notizen" data-aid="'+esc(aid)+'">Zurück</button>':'<button class="btn primary" data-act="dlg-close">Schliessen</button>')+'</div>',{wide:true})}
 /* ---------- Notizen und Kundenanfrage (ab 1.29) ----------
    Notizen: eine Art, intern, mit Person und Zeit. Sie liegen unter ⋯ › Notizen; die Übersicht zeigt «Notizen (n) ›».
    Die frühere «Interne Notiz» (a.notiz) bleibt, wo sie ist, und erscheint als älteste Notiz. Daten werden nicht umgebaut.

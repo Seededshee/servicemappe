@@ -194,6 +194,22 @@ async function main() {
     for (let i = 0; i < 9 && !/MainActivity/.test(vorne()); i++) { if (!/GrantPermission/i.test(vorne()) || !tippText(['Don.t allow', 'Deny'])) sh('input keyevent 4'); await warte(1200); }
     await warte(1500); soll(/MainActivity/.test(vorne()) && !await js("!!document.querySelector('[data-act=\"cam-einst\"]')"), 'Ohne Foto zurück: kein Hinweis, die App läuft weiter ' + vorne()); await zu();
   });
+  // Ab 2.46 druckt die App die Zeiterfassung: Android zeigt seinen eigenen Druckdialog mit der Vorschau des Blattes
+  await abschnitt('Drucken', async () => {
+    await zu(); soll(await js("capMethode('Ablage','drucken')"), 'Die App kann den Druckdialog öffnen');
+    const r = await js("async()=>{var m=curMonat(),b=await zaBytes(meU().id,[m]);return [await pdfDrucken(b,zaName(meU().id,[m])),b.length]}", undefined, 120); sag('  PDF: ' + JSON.stringify(r));
+    for (let i = 0; i < 40 && !/printspooler/i.test(vorne()); i++) await warte(500); await warte(4000); const t = texte(); bild('drucken'); soll(/printspooler/i.test(vorne()), 'Der Druckdialog ist offen: ' + vorne()); soll(t && !/didn.t work|try again|retry|fehl/i.test(t), 'Die Vorschau ist da: ' + t);
+    soll(/capRejected/.test(await js("capRufen('Ablage','drucken',{uri:'file:///system/build.prop',name:'x'}).then(()=>'gedruckt',e=>'capRejected '+((e&&e.message)||e))")), 'Fremde Dateien druckt die App nicht');
+    for (let i = 0; i < 6 && !/MainActivity/.test(vorne()); i++) { sh('input keyevent 4'); await warte(1200); } soll(/MainActivity/.test(vorne()) && await js('Auth.unlocked'), 'Abgebrochen: zurück in der App'); await zu();
+  });
+  // Ab 2.46 ohne Server: Die Abgleich-Datei antippen genügt, sie öffnet sich in der App und wird geladen
+  await abschnitt('Abgleich-Datei antippen', async () => {
+    await zu(); await js("()=>{newRec('benutzer',{name:'Noah Probe',role:'mitarbeiter',active:true})}"); await bis("!!document.querySelector('#abZ')", 20, 'goldene Zeile'); bild('abgleich_zeile'); soll(/Abgleich|abgleichen/.test(await js("document.querySelector('#abZ').innerText")), 'Ohne Server steht die Zeile «Abgleich» unter dem Kopf');
+    const d = await js("async()=>{var id=Dev.id,nm=Dev.name,cs=navigator.canShare,sh=navigator.share,t='';Dev.id=()=>'dAnderes12';Dev.name=()=>'Handy Noah';navigator.canShare=()=>true;navigator.share=async o=>{t=await o.files[0].text()};var k=newRec('kunde',{anrede:'Frau',nachname:'Angetippt',ort:'Bern'});await Local.flushAll();try{await QRS.sendFile('')}finally{Dev.id=id;Dev.name=nm;navigator.canShare=cs;navigator.share=sh}closeDialog();delRec(k);await Local.flushAll();return t}", undefined, 120);
+    soll(/^SERVICEMAPPE-ABGLEICH-1/.test(d), 'Datei eines anderen Geräts bereit: ' + d.length + ' Zeichen'); writeFileSync(AUS + '/abgleich.txt', d); adb('push', AUS + '/abgleich.txt', '/data/local/tmp/abgleich.txt'); sh(`chmod 644 /data/local/tmp/abgleich.txt; run-as ${PKG} cp /data/local/tmp/abgleich.txt cache/Abgleich_G7_Probe.txt`);
+    sh(`am start -a android.intent.action.VIEW -d content://${PKG}.fileprovider/my_cache_images/Abgleich_G7_Probe.txt -t text/plain -n ${AKT}`); await bis("!!document.querySelector('#abE')", 60, 'Fenster «Empfangen»'); bild('abgleich_empfangen'); await zuSehen('empfangene Datei'); soll(/Empfangen/.test(await js("document.querySelector('#abE').innerText")) && /Noah/.test(await js("document.querySelector('#abE').innerText")), 'Angetippt und geladen: ' + (await js("document.querySelector('#abE').innerText.replace(/\\s+/g,' ')")).slice(0, 120)); await zu();
+    const g = sh(`cmd package query-activities --brief -a android.intent.action.VIEW -d content://x/y -t text/plain`); soll(g.includes(PKG), 'Die App steht bei Textdateien unter «Öffnen mit»');
+  });
   // Grosse Datenmengen: Fotos einzeln abgelegt, Backup stückweise geschrieben und gelesen, Absturz gleich nach einer Eingabe
   const N = +(process.env.FOTOS || 400), PSS = () => { try { return sh('dumpsys meminfo | grep -i "servicemappe\\|sandboxed_process" | head -4').trim().replace(/\s+/g, ' ').slice(0, 200); } catch (e) { return ''; } };
   const FOTOS = async ([ab, n]) => { const F = []; for (let f = 0; f < n; f++) { const b = new Uint8Array(150000); for (let o = 0; o < b.length; o += 65536) crypto.getRandomValues(b.subarray(o, Math.min(o + 65536, b.length))); F.push('data:image/jpeg;base64,' + b64e(b)); }

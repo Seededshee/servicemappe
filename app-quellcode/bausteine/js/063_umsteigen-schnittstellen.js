@@ -231,7 +231,7 @@ function umAnrede(v){v=umZ(v).toLowerCase().replace(/\.$/,'');if(!v)return '';
   if(/^(frau|fr|mrs|ms|miss|mme|madame|signora|sig\.ra|sra|senora|mevrouw|mevr|bayan|mev|nkk|nkosk|nkosikazi|mme)$/.test(v))return 'Frau';
   if(/^(firma|company|societe|ditta|empresa)$/.test(v))return 'Firma';if(/^(familie|family|famille|famiglia|fam)$/.test(v))return 'Familie';return ''}
 function umSprache(v){v=umZ(v).toLowerCase();if(!v)return '';var m=/^(de|en|fr|it|es|nl|fi|hr|tr|ru|ar|hi|ha|yo|ig|pl|tl|zh|fa|sv|nb|no|nn|is|cs|sk|sl|mk|ja|th|af|zu|st|xh)\b/.exec(v);if(m)return /^n[on]$/.test(m[1])?'nb':m[1];if(/^íslensk/.test(v))return 'is';if(/^(češ|česk|tschech|czech)/.test(v))return 'cs';if(/^(slovenčin|slovensk[ýáé]|slowak|slovak)/.test(v))return 'sk';if(/^(slovenšč|slovensk[iao]|slowen|slovenian)/.test(v))return 'sl';if(/^(македон|mazedon|macedon|makedon)/.test(v))return 'mk';if(/^日本/.test(v))return 'ja';if(/^(ไทย|ภาษาไทย)/.test(v))return 'th';
-  var W={deutsch:'de',german:'de',englisch:'en',english:'en',franz:'fr',french:'fr',francais:'fr',ital:'it',italian:'it',italiano:'it',span:'es',spanish:'es',espanol:'es',niederl:'nl',dutch:'nl',schwed:'sv',swedish:'sv',svensk:'sv',norweg:'nb',norwegian:'nb',norsk:'nb',bokm:'nb',islaend:'is',icelandic:'is',tschech:'cs',czech:'cs',cestin:'cs',cesky:'cs',slowak:'sk',slovak:'sk',slovenc:'sk',slovensky:'sk',slowen:'sl',slovenian:'sl',slovensc:'sl',slovenski:'sl',mazedon:'mk',macedon:'mk',makedon:'mk',japan:'ja',japon:'ja',giappon:'ja',thai:'th',tailand:'th',afrikaans:'af',zulu:'zu',isizulu:'zu',sesotho:'st',sotho:'st',xhosa:'xh',isixhosa:'xh'};
+  var W={deutsch:'de',german:'de',englisch:'en',english:'en',franz:'fr',french:'fr',francais:'fr',ital:'it',italian:'it',italiano:'it',span:'es',spanish:'es',espanol:'es',niederl:'nl',dutch:'nl',schwed:'sv',swedish:'sv',svensk:'sv',norweg:'nb',norwegian:'nb',norsk:'nb',bokm:'nb',islaend:'is',icelandic:'is',tschech:'cs',czech:'cs',cestin:'cs',cesky:'cs',slowak:'sk',slovak:'sk',slovenc:'sk',slovensky:'sk',slowen:'sl',slovenian:'sl',slovensc:'sl',slovenski:'sl',mazedon:'mk',macedon:'mk',makedon:'mk',japan:'ja',japon:'ja',giappon:'ja',thai:'th',tailand:'th',afrikaans:'af',zulu:'zu',isizulu:'zu',sesotho:'st',sotho:'st',xhosa:'xh',isixhosa:'xh',suaheli:'sw',swahili:'sw',kiswahili:'sw'};
   var k=umKey(v);for(var w in W)if(k.indexOf(w)===0)return W[w];return ''}
 function umFirmaWort(s){return /\b(ag|gmbh|sa|sàrl|sarl|sagl|ltd|llc|inc|kg|ohg|gbr|ug|bv|nv|spa|srl|plc|co|stiftung|verein|genossenschaft|holding)\b\.?|&/i.test(String(s||''))}
 function umKundeNorm(o){
@@ -414,11 +414,11 @@ function umAltopHTML(){var L=recs('altop').sort(function(a,b){return String(a.fa
     '<div class="actions"><button type="button" class="btn" data-act="um-op-alle">'+(UM.alleOp?'Nur offene zeigen':'Auch bezahlte zeigen')+'</button><button type="button" class="btn" data-act="um-x" data-v="altop">'+(I.download||'')+'Liste als CSV</button></div></div>'}
 function umOpBezahlt(id){var r=rec(id);if(!r)return;var o=umAltOffen(r);
   openDialog('<h2>Als bezahlt markieren</h2><p><span>Rechnung</span> <b class="notr">'+esc(r.nr)+'</b> · <span class="notr">'+esc(r.kunde||'')+'</span></p><div class="grid"><label class="fld"><span class="lab">Bezahlt am</span><input type="date" id="umOpDt" value="'+esc(umHeute())+'"></label>'+
-    '<label class="fld"><span class="lab">Betrag '+esc(sbCur())+'</span><input id="umOpB" inputmode="decimal" value="'+esc(String(o))+'"></label></div>'+
+    '<label class="fld"><span class="lab">Betrag '+esc(sbCur())+'</span><input id="umOpB" inputmode="decimal" value="'+esc(String(o))+'"></label>'+gdMitSelect('umOpM')+'</div>'+
     '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="um-op-bez-ok" data-id="'+esc(id)+'">Speichern</button></div>',{center:true})}
 function umOpBezahltOk(id){var r=rec(id);if(!r)return;var dt=(document.getElementById('umOpDt')||{}).value||umHeute(),b=umNum((document.getElementById('umOpB')||{}).value);
   if(!(b>0)){toast('Bitte einen Betrag eingeben.');return}
-  r.zahlungen=(r.zahlungen||[]).concat([{id:'hand-'+newId(),dt:dt,betrag:r2(b),ref:'',quelle:'von Hand',at:Date.now(),by:userName()}]);if(umAltOffen(r)<=e4())r.bezahltAm=dt;touch(r,{now:true});
+  r.zahlungen=(r.zahlungen||[]).concat([{id:'hand-'+newId(),dt:dt,betrag:r2(b),ref:'',quelle:gdHand((document.getElementById('umOpM')||{}).value),at:Date.now(),by:userName()}]);if(umAltOffen(r)<=e4())r.bezahltAm=dt;touch(r,{now:true});
   audit('Alte offene Rechnung '+r.nr+': Zahlung '+sbCur()+' '+chf(b)+' von Hand erfasst');closeDialog();stay();toast(umAltOffen(r)<=e4()?'Als bezahlt markiert':'Teilzahlung erfasst')}
 
 /* Zahlungsabgleich: alte offene Rechnungen als weitere Kandidaten */
@@ -429,7 +429,7 @@ zahlRechnungen=function(){var out=zahlRechnungenV217.apply(this,arguments);
   return out};
 var zahlAnwendenV217=zahlAnwenden;
 zahlAnwenden=function(res){var alt=[],rest=[];(res||[]).forEach(function(r){if(r&&r.x&&r.x.altop)alt.push(r);else rest.push(r)});
-  var out=zahlAnwendenV217.call(this,rest)||{n:0,summe:0};if(!isAdmin())return out;
+  var out=zahlAnwendenV217.call(this,rest)||{n:0,summe:0};if(!isAdmin()&&!(gdDarf()&&gdDarfKo(gdKontoFuer('ein').id)))return out;
   var n=0,summe=0,items=[];
   alt.forEach(function(r){if(r.status!=='passt')return;var a=rec(r.x.altop);if(!a)return;if((a.zahlungen||[]).some(function(z){return z.id===r.e.id}))return;
     a.zahlungen=(a.zahlungen||[]).concat([{id:r.e.id,dt:r.e.dt,betrag:r.e.betrag,ref:r.e.ref||'',quelle:r.e.typ||'Bankdatei',at:Date.now()}]);
@@ -513,7 +513,7 @@ function umArtenHTML(){var A=[['kunden','users','Kunden und Kontakte','Excel, CS
     ['termine','cal','Termine','Kalenderdatei (.ics) aus Outlook, Apple, Thunderbird oder als Tabelle'],
     ['offen','invoice','Offene Rechnungen','Liste aus dem alten Programm. Zahlungen werden danach automatisch zugeordnet.'],
     ['eroeff','grid','Eröffnungsbilanz','Kontensalden (Konto und Betrag) für die Bilanz'],
-    ['zahlungen','sync','Zahlungen und Kasse','Bankdatei (camt.053/054), Zahlungs- oder Kassenliste (CSV), DSFinV-K (ZIP), E-Rechnung']];
+    ['zahlungen','sync','Zahlungen und Kasse',ohneDSF('Bankdatei (camt.053/054), Zahlungs- oder Kassenliste (CSV), DSFinV-K (ZIP), E-Rechnung')]];
   return '<div class="card"><h2>Was lässt sich mitnehmen?</h2><p class="hint" style="margin:0 0 6px">Die App erkennt selbst, was in der Datei steht. Für eigene Listen gibt es eine Vorlage.</p><div class="umgrid">'+
     A.map(function(x){return '<div class="umitem"><b>'+(I[x[1]]||'')+esc(x[2])+'</b><small>'+esc(x[3])+'</small>'+(x[0]!=='zahlungen'?'<button type="button" class="linkbtn" data-act="um-x" data-v="vorlage-'+x[0]+'">Vorlage (CSV)</button>':'')+'</div>'}).join('')+'</div></div>'}
 function umExportHTML(){var nk=recs('kunde').length,na=katalog().length;

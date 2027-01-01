@@ -10,10 +10,10 @@ document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closes
     var a=rec(b.dataset.id),i=+b.dataset.i,x=a&&teilrechnungen(a)[i];if(!x)return;
     /* Die Zahlung steht auch in der Liste der Zahlungen, wie bei der Bankdatei: So zählt sie in der MWST und in den Quartalszahlen am richtigen Tag. */
     var re=a.rechnung;
-    if(b.dataset.act==='teil-paid'){if(x.bezahltAm)return;x.bezahltAm=todayISO();x.bezahltHand=1;
-      if(re)re.zahlungen=(re.zahlungen||[]).filter(function(z){return z.tr!==x.id}).concat([{id:'hand-'+newId(),dt:x.bezahltAm,betrag:r2(+x.betrag||0),ref:'',quelle:'von Hand',at:Date.now(),by:userName(),tr:x.id}]);
+    if(b.dataset.act==='teil-paid'){if(x.bezahltAm)return;if(gdFrage(b,uiWort('Teilrechnung')+' '+trNum(a,i)))return;x.bezahltAm=todayISO();x.bezahltHand=1;
+      if(re)re.zahlungen=(re.zahlungen||[]).filter(function(z){return z.tr!==x.id}).concat([{id:'hand-'+newId(),dt:x.bezahltAm,betrag:r2(+x.betrag||0),ref:'',quelle:gdHand(GDM),at:Date.now(),by:userName(),tr:x.id}]);
       logEvent(a,'Teilrechnung '+trNum(a,i)+' als bezahlt markiert');touch(a,{now:true,meta:true});stay();toast('Als bezahlt markiert')}
-    else{delete x.bezahltAm;delete x.bezahltHand;if(re&&Array.isArray(re.zahlungen))re.zahlungen=re.zahlungen.filter(function(z){return z.tr!==x.id});
+    else{var zt=((re&&re.zahlungen)||[]).filter(function(z){return z.tr===x.id&&buGeldKonto(z.quelle)==='kasse'})[0];if(zt&&kbHalt(zt.dt,{w:'troffen',a:a.id,z:x.id}))return;delete x.bezahltAm;delete x.bezahltHand;if(re&&Array.isArray(re.zahlungen))re.zahlungen=re.zahlungen.filter(function(z){return z.tr!==x.id});
       logEvent(a,'Zahlung zurückgesetzt, Teilrechnung '+trNum(a,i)+' wieder offen');touch(a,{now:true,meta:true});stay()}
   }catch(e){console.warn('teil241',e)}},true);
 

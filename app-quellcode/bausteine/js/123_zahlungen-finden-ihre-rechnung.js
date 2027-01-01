@@ -56,7 +56,7 @@ function zahlAbgleich(eintraege,R){var used={};
     if(p){r.x=p;used[p.id]=1;if(p.teil)used[id]=1;else if(p.id===id)used[id+':d']=used[id+':p']=1;r.status='passt';return r}
     r.status=x.bezahlt?'bezahlt':used[x.id]?'doppelt':'abweichend';return r})}
 /* Übernimmt die passenden Zahlungen: wie «Als bezahlt markiert», mit Eintrag am Auftrag und im Protokoll. Rückgängig über die letzte Übernahme. */
-function zahlAnwenden(res){var n=0,summe=0,U=[];if(!isAdmin())return {n:0,summe:0};
+function zahlAnwenden(res){var n=0,summe=0,U=[];if(!isAdmin()&&!(gdDarf()&&gdDarfKo(gdKontoFuer('ein').id)))return {n:0,summe:0};
   (res||[]).forEach(function(r){var x=r.x;if(r.status!=='passt'||!x||!x.a)return;var a=rec(x.a.id),re=a&&a.rechnung,e=r.e;if(!a)return;
     var u={aid:a.id,zid:e.id},ref=e.ref?' (Referenz '+e.ref+')':'';
     if(x.vz){if(vzV(a).zahlungen.some(function(z){return z.bank===e.id}))return;

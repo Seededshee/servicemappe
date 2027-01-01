@@ -117,7 +117,7 @@ function teilPaidHTML(a,re){var suf=reSuffixNeu(re),base=reNrMitKennung(re),tb=r
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="r-teilpaid"]');if(!b||b.disabled||typeof Auth==='undefined'||!Auth.unlocked)return;
   var a=A();if(!a||!a.rechnung)return;if(typeof pFinanzen==='function'&&!pFinanzen()){lehrlingStop('Zahlung vermerken');return}
   var re=a.rechnung,k=b.dataset.k,tb=re.teilBezahlt=re.teilBezahlt||{},suf=reSuffixNeu(re),nr=reNrMitKennung(re)+suf[k];
-  if(tb[k]){delete tb[k];logEvent(a,'Teil '+nr+' wieder offen')}else{tb[k]=todayISO();logEvent(a,'Teil '+nr+' als bezahlt markiert')}
+  if(tb[k]){delete tb[k];logEvent(a,'Teil '+nr+' wieder offen')}else{if(gdFrage(b,uiWort('Rechnung')+' '+nr))return;tb[k]=todayISO();re.teilMit=Object.assign({},re.teilMit);re.teilMit[k]=GDM||'bank';logEvent(a,'Teil '+nr+' als bezahlt markiert')}
   if(tb.d&&tb.p&&!re.bezahltAt){re.bezahltAt=Date.now();re.bezahltAm=todayISO();logEvent(a,'Rechnung als bezahlt markiert (beide Teile)');toast('Beide Teile bezahlt: Rechnung als bezahlt markiert')}
   touch(a,{now:true,meta:true});vkRefresh()});
 var naechsteSchritteV173=naechsteSchritte;
@@ -296,7 +296,7 @@ function resetDialog(){
     '<div class="note warn" style="margin:0 0 12px">Was noch nicht abgeglichen ist, geht verloren. Gespeicherte Dateien wie Backups bleiben.</div>'+
     '<p class="hint" style="margin:0 0 12px">Danach kommt das Gerät mit «Aus Backup wiederherstellen» oder dem QR-Code vom Admin-Gerät zum Team, eine neue Person dann mit «Neuer Mitarbeiter».</p>'+
     '<label class="chkrow"><input type="checkbox" id="rsOk"><span>Ja, alles auf diesem Gerät löschen</span></label>'+
-    '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary danger-fill" data-act="reset-go" id="rsGo" disabled>Alles löschen</button></div>',{center:true});
+    '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary danger-fill" data-act="reset-go" id="rsGo" disabled>'+I.trash+'Alles löschen</button></div>',{center:true});
   var c=$('#rsOk');if(c)c.addEventListener('change',function(){var g=$('#rsGo');if(g)g.disabled=!c.checked})}
 var RESET_LAEUFT=false;
 async function geraetLeeren(){if(RESET_LAEUFT)return;RESET_LAEUFT=true;
@@ -428,7 +428,7 @@ recoveryDialog=function(codes,why,next){var d=AUFN_DANACH;if(!d)return recoveryD
   var nm=codes&&codes[0]?codes[0].name:'';
   return recoveryDialogV175.call(this,codes,'Willkommen im Team'+(nm?', '+nm:'')+'. Dein Konto ist eingerichtet.',function(){if(next)next();setTimeout(d,60)})};
 function anDanach(name){ABG_ERST={name:name};try{QRS.open()}catch(e){console.warn(e)}
-  if(srvBereit())setTimeout(function(){srvAbgleich(false).then(function(){try{refreshView()}catch(e){}})},500)}
+  if(abgAuto())setTimeout(function(){srvAbgleich(false).then(function(){try{refreshView()}catch(e){}})},500)}
 /* nach dem QR-Code: im Fenster «Gerät eingerichtet» gleich eine neue Person aufnehmen */
 var joinWithInviteV175=joinWithInvite;
 joinWithInvite=async function(){var r=await joinWithInviteV175.apply(this,arguments);var n=0;
@@ -448,8 +448,8 @@ function srvSetupHTML(offen){var u=String((srvConf().url)||(DEFAULT_SETTINGS&&DE
     '<p class="err" id="ssErr" role="alert"></p><div class="actions"><button type="button" class="btn primary" data-act="ss-go" id="ssGo">'+I.sync+'Verbinden und abgleichen</button></div></details>'}
 var qrsOpenV175=QRS.open;
 QRS.open=function(){var erst=ABG_ERST;ABG_ERST=null;var r=qrsOpenV175.apply(this,arguments);
-  try{var h=document.querySelector('#scrim h2');if(h&&!document.getElementById('srvSetup')&&!document.getElementById('abgErst')){var html='',bereit=srvBereit();
-      if(erst)html+='<div class="note gold abgerst" id="abgErst"><b>Erster Abgleich</b><span>'+(bereit?'Die Daten eures Teams kommen jetzt über den Server auf dieses Gerät. Das dauert einen Moment.':
+  try{var h=document.querySelector('#scrim h2');if(h&&!document.getElementById('srvSetup')&&!document.getElementById('abgErst')){var html='',bereit=abgAuto();
+      if(erst)html+='<div class="note gold abgerst" id="abgErst"><b>Erster Abgleich</b><span>'+(bereit?'Die Daten eures Teams kommen jetzt von selbst auf dieses Gerät. Das dauert einen Moment.':
         'Damit alle Kunden, Aufträge und Dokumente eures Teams auf dieses Gerät kommen: unten den Zugangscode für den Server eintippen (der Admin kennt ihn). Ohne Server geht es mit «Datei laden».')+'</span></div>';
       if(!bereit)html+=srvSetupHTML(!!erst);
       if(html)h.insertAdjacentHTML('afterend',html)}}catch(e){console.warn(e)}

@@ -79,7 +79,7 @@ function keDialog(k,iso){var neu=!k,z=k?kalZiel(k):null,d=k?k.datum:(iso||todayI
     (neu?'':'<p class="hint" style="margin:8px 0 0">'+ucChip(k)+'Erfasst'+(k.createdByName?' von <b>'+esc(anzeigeName(k.createdBy,k.createdByName)||k.createdByName)+'</b>':'')+(k.createdAt?' am '+esc(fmtStamp(k.createdAt)):'')+'</p>'+
       (z?'<div class="note" style="margin:10px 0 0">'+I.check+' '+(z.art==='auftrag'?'In Auftrag umgewandelt · <b>'+esc(z.r.nr||'')+'</b>':'In Pendenz umgewandelt')+(k.umgewandeltVon?' · '+esc(k.umgewandeltVon):'')+(k.umgewandeltAt?' · '+esc(fmtStamp(k.umgewandeltAt)):'')+' '+(z.art==='auftrag'?'<button type="button" class="linkbtn" data-act="ke-auftrag" data-id="'+esc(z.r.id)+'">Auftrag öffnen</button>':'')+'</div>':
         '<label class="kechk"><input type="checkbox" id="keErl"'+(k.erledigt?' checked':'')+'> Erledigt, ohne Auftrag</label>'))+
-    '<div class="foot">'+(!neu&&pDelete()?'<button class="btn ghost danger" data-act="ke-del" data-id="'+esc(k.id)+'">Löschen</button>':'')+'<button class="btn" data-act="dlg-close">Abbrechen</button>'+
+    '<div class="foot">'+(!neu&&pDelete()?'<button class="btn ghost danger" data-act="ke-del" data-id="'+esc(k.id)+'">'+I.trash+'Löschen</button>':'')+'<button class="btn" data-act="dlg-close">Abbrechen</button>'+
     (!neu&&!z?'<button class="btn" data-act="ke-umw" data-id="'+esc(k.id)+'">Auftrag daraus erstellen</button>':'')+'<button class="btn primary" data-act="ke-ok"'+(neu?'':' data-id="'+esc(k.id)+'"')+'>Speichern</button></div>');
   setTimeout(function(){var t=document.getElementById('keText');if(t&&neu)t.focus()},50)}
 function keSpeichern(id){var d=($('#keDatum')||{}).value,z=($('#keZeit')||{}).value||'',t=String(($('#keText')||{}).value||'').trim();
@@ -323,7 +323,7 @@ var INH_KINDS={benutzer:'Benutzer',settings:'Einstellungen',praef:'Einstellungen
 var touchV146=touch;
 touch=function(r){var x=touchV146.apply(this,arguments);try{if(r&&INH_KINDS[r.kind]&&isAdmin()){var now=Date.now();if(!INH_LAST[r.id]||now-INH_LAST[r.id]>10*60000){INH_LAST[r.id]=now;inhLog('Admin','Geändert: '+INH_KINDS[r.kind]+(r.kind==='benutzer'?' «'+(r.name||'')+'»':''))}}}catch(e){}return x};
 var delRecV146=delRec;
-delRec=function(r){var x=delRecV146.apply(this,arguments);try{if(r&&isAdmin()&&r.kind!=='inhlog')inhLog('Admin','Gelöscht: '+(r.kind==='auftrag'?'Auftrag '+(r.nr||''):r.kind==='kunde'?'Kunde '+(kName(r)||''):r.kind==='benutzer'?'Benutzer «'+(r.name||'')+'»':(INH_KINDS[r.kind]||r.kind)))}catch(e){}return x};
+delRec=function(r){var x=delRecV146.apply(this,arguments);try{if(r&&isAdmin()&&r.kind!=='inhlog')inhLog('Admin','Gelöscht: '+(r.kind==='auftrag'?'Auftrag '+(r.nr||''):r.kind==='kunde'?'Kunde '+(kName(r)||''):r.kind==='benutzer'?'Benutzer «'+(r.name||'')+'»':(INH_KINDS[r.kind]||({kasse:'Kasse',geld:'Geld',pikett:'Pikett',zettel:'Beleg',spese:'Spesen',einsatz:'Servicegang'})[r.kind]||r.kind)))}catch(e){}return x};
 /* Einrichten und herunterladen: beides nur mit dem Wiederherstellungsschlüssel des Inhabers */
 async function inhKek(code,salt){var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
   return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}

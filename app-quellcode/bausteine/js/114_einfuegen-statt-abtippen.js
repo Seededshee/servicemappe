@@ -16,7 +16,7 @@ var EF={rest:''};
 
 /* ---------- Formular «Neuer Kunde» ---------- */
 function efBoxHTML(){return '<div class="efbox" id="efBox"><div class="actions"><button type="button" class="btn sm" data-act="ef-text">'+I.paste+'Adresse einfügen</button>'+(buLesbar()?'<button type="button" class="btn sm" data-act="ef-foto">'+I.camera+'Visitenkarte</button>':'')+'</div>'+
-  '<p class="hint" id="efMsg">Aus WhatsApp, SMS oder E-Mail kopieren und hier einfügen: Die App füllt die Felder aus.</p><textarea id="efTa" rows="3" hidden aria-label="Adresse einfügen" placeholder="Hier einfügen: Adresse, Nachricht oder Signatur"></textarea></div>'}
+  '<p class="hint" id="efMsg">Aus WhatsApp, SMS oder E-Mail kopieren und hier einfügen: Die App füllt die Felder aus.</p><textarea id="efTa" rows="3" hidden aria-label="Adresse einfügen" placeholder="Hier einfügen: Adresse oder Nachricht"></textarea></div>'}
 var kundeFormHTMLV231=kundeFormHTML;
 kundeFormHTML=function(k,pfx){var h=kundeFormHTMLV231.apply(this,arguments);if(pfx!=='nk')return h;
   try{var d=document.createElement('div');d.innerHTML=h;var g=d.querySelector('[data-nk="vorname"]'),grid=g&&g.closest('.grid');if(!grid)return efBoxHTML()+h;

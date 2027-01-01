@@ -73,7 +73,7 @@ function backupReminder(){
   var zeigen=false,grund='';
   if(!pid&&!pseudoP1()){ /* Ohne bekanntes Hauptgerät keine Meldung: ein Gerät kann das von sich aus nicht sicher wissen */ }
   else if(isPrimary()){ if(daysSince(lastExportAt())>=bkFrist()){zeigen=true;grund='export'} }
-  else { if(daysSincePrimarySync()>=7){zeigen=true;grund='sync'} }
+  else { if(!abOhne()&&daysSincePrimarySync()>=7){zeigen=true;grund='sync'} }
   if(!zeigen)return;
   lsSet('servicemappe.remindDay',heute);
   (function warten(){setTimeout(function(){if(!Auth.unlocked)return;if(document.getElementById('scrim')){warten();return}backupDialog(grund)},800)})();
@@ -297,15 +297,16 @@ var QRS=(function(){
   }
   function confirmView(p,title,how){   /* ab 1.81: keine Rückfrage mehr; das andere Gerät bestätigt mit seinem nächsten Abgleich */
     try{abgManuellGesendet(p)}catch(e){}
+    if(abGesendet(p,title,AB.sh))return;
     openDialog('<div id="qrsDlg"><h2>'+esc(title)+'</h2><p>Auf dem anderen Gerät: Abgleich › <b>Datei laden</b>. Danach von dort zurücksenden: Damit bestätigt es den Empfang, und beim nächsten Mal geht nur noch Neues.</p>'+(how||'')+
       '<div class="foot"><button class="btn" id="qrsBack">Zurück</button><button class="btn" data-act="abg-protokoll">Protokoll</button><button class="btn primary" id="qrsOk">Fertig</button></div></div>');
     $q('qrsBack').onclick=open;
     $q('qrsOk').onclick=function(){closeDialog();try{updateSyncBtns()}catch(e){}};
   }
-  function result(r){
+  function result(r){if(abErgebnis(r))return;
     var h='<div id="qrsDlg"><h2>Empfangen'+(r.dev?' von „'+esc(r.dev.name)+'“':'')+'</h2><p>✓ Vollständig und geprüft. <b>'+r.merged+'</b> von '+r.total+' Datensätzen übernommen'+(r.held?', <b>'+r.held+'</b> zurückgestellt (neuere App-Version)':'')+((r.held&&r.merged+r.held+(r.bad||0)>=r.total)?'':', die übrigen waren hier schon aktuell')+'.</p>'+
       (r.bad?'<div class="alarmbox"><b>⚠ '+r.bad+(r.bad===1?' Eintrag wurde':' Einträge wurden')+' zurückgewiesen!</b> Sie hatten keine gültige Admin-Unterschrift. Die Version auf dem anderen Gerät ist beschädigt oder verändert. Bitte den Admin informieren.</div>':'')+
-      Compat.resultHTML(r)+'<p class="hint">Jetzt in die andere Richtung abgleichen: Dieses Gerät sendet, das andere empfängt.</p>'+
+      Compat.resultHTML(r)+abFehlHTML(r)+'<p class="hint">Jetzt in die andere Richtung abgleichen: Dieses Gerät sendet, das andere empfängt.</p>'+
       '<div class="foot"><button class="btn" id="qrsOk">Fertig</button>'+(r.dev?'<button class="btn primary" id="qrsBackSend">Zurücksenden an „'+esc(r.dev.name)+'“</button>':'')+'</div></div>';
     openDialog(h);
     $q('qrsOk').onclick=function(){closeDialog()};
@@ -454,7 +455,7 @@ var QRS=(function(){
   /* Datei senden: Textdatei (.txt), damit Android sie über Quick Share teilen kann. Grosse Pakete werden aufgeteilt. */
   async function sendFile(target,opt){ var p,P=[];try{QRS_APP_MIT=(opt&&opt.filter)?null:await appFuerZiel(target);p=await pack(target,opt&&opt.filter);QRS_APP_MIT=null;P.push(p);
       while(P[P.length-1].mehr&&P.length<400)P.push(await pack(target,opt&&opt.filter,{ab:P[P.length-1].maxTs}))}catch(e){QRS_APP_MIT=null;console.error(e);toast('Paket konnte nicht erstellt werden');return}
-    if(!p.count&&!p.ann&&!p.app&&!p.mit){toast('Keine neuen Änderungen für dieses Gerät');return}
+    if(!p.count&&!p.ann&&!p.app&&!p.mit&&!abNurBest()){toast(abOhne()?'Nichts Neues zum Senden':'Keine neuen Änderungen für dieses Gerät');return}
     var files=[],n=0,nr=0,pi;P.forEach(function(x){n+=Math.max(1,Math.ceil(x.bytes.length*4/3/cfg.fileChunk))});
     for(pi=0;pi<P.length&&files;pi++){var b64=b64e(P[pi].bytes),sid=b64ue(rnd(4)),pn=Math.max(1,Math.ceil(P[pi].bytes.length*4/3/cfg.fileChunk));if(pi){p.count+=P[pi].count;p.maxTs=P[pi].maxTs;p.rk=P[pi].rk}
     for(var i=0;i<pn;i++){nr++;
@@ -470,32 +471,35 @@ var QRS=(function(){
       for(var j=0;j<(files||[]).length;j++){await saveFile(files[j].name,files[j],'text/plain');await new Promise(function(r){setTimeout(r,600)})}
       if(!files){toast('Datei konnte nicht erstellt werden');return}
     }
+    AB.F=files;AB.sh=shared;
     confirmView(p,(n>1?n+' Dateien':'Datei')+' '+(shared?'geteilt':'gespeichert')+' ('+(p.count?p.count+' Datensätze':(p.app?'keine Datensätze':'nur Versionsmeldung'))+(p.app?', mit App-Version '+APP_VERSION:'')+', '+kb(P.reduce(function(s,x){return s+x.bytes.length},0))+')',
       shared?'':'<p class="hint">Die Datei liegt unter Downloads.'+qh('Die Datei liegt im Ordner Downloads. Mit der App „Dateien“ lässt sie sich über Quick Share ans andere Gerät senden.')+'</p>');
   }
   /* Datei laden: Textdatei(en) oder ältere Binärdatei (.sqs). Teile werden zusammengesetzt. */
   async function loadFiles(list){
+    /* 2.46: Mehrere Dateien auf einmal (70 Mitarbeiter): Jede zählt für sich. Doppelt geladene stören nicht, die eigene wird übergangen, eine unlesbare hält die anderen nicht auf und steht am Schluss mit Namen da. */
     try{
-      var parts=[],bin=null;
-      for(var i=0;i<list.length;i++){
-        var buf=new Uint8Array(await list[i].arrayBuffer());
-        if(buf[0]===0x53&&buf[1]===0x51&&buf[2]===0x53&&buf[3]>=0x31&&buf[3]<=0x39){bin=buf;break}
+      var D=[].slice.call(list),viele=D.length>1,G=[],ix={},F=[],W={},erst=null,R=null,i;
+      var weiter=function(n,e){if(!viele)throw e;if(!erst||erst.message==='selbst')erst=e;if(e.message!=='selbst'&&F.indexOf(n)<0)F.push(n)};
+      for(i=0;i<D.length;i++){try{
+        var buf=new Uint8Array(await D[i].arrayBuffer());
+        if(buf[0]===0x53&&buf[1]===0x51&&buf[2]===0x53&&buf[3]>=0x31&&buf[3]<=0x39){G.push({k:0,n:1,name:D[i].name,t:{1:1},bin:buf});continue}
         var txt=new TextDecoder().decode(buf);
         var _fh=/^SERVICEMAPPE-ABGLEICH-(\d+)/.exec(txt);if(_fh&&+_fh[1]>1)throw new Error('neu');
-        if(txt.indexOf(FILE_HEAD)!==0){if(txt.trim()[0]==='{'){closeDialog();if(isAdmin()){importFile(list[i])}else toast('Das ist ein Backup (Backup_….json). Einlesen darf nur der Admin.');return}throw new Error('format')}
-        var hEnd=txt.indexOf('\n\n'),hd=txt.slice(0,hEnd),m=/Teil: (\d+)\/(\d+)/.exec(hd),v=/Versand: (\S+)/.exec(hd);
-        parts.push({i:m?+m[1]:1,n:m?+m[2]:1,k:+(/Paket: (\d+)/.exec(hd)||[0,1])[1],sid:v?v[1]:'',data:txt.slice(hEnd+2).replace(/\s+/g,'')});
-      }
-      if(!bin){
-        if(!parts.length)throw new Error('format');
-        var G=[],ix={};parts.forEach(function(p){if(!ix[p.sid]){ix[p.sid]={n:p.n,k:p.k,d:p.dev,t:[]};G.push(ix[p.sid])}ix[p.sid].t.push(p)});
-        var unvoll=G.filter(function(g){return g.t.length<g.n})[0];
-        if(unvoll){toast('Es fehlen Teile: '+unvoll.t.length+' von '+unvoll.n+' gewählt. Bitte alle Teile auf einmal wählen.');return}
-        G.sort(function(a,b){return a.k-b.k});bin=G.map(function(g){g.t.sort(function(a,b){return a.i-b.i});return function(){return b64d(g.t.map(function(p){return p.data}).join(''))}});parts=null}
-      else bin=[(function(b){return function(){return b}})(bin)];
-      openDialog('<div id="qrsDlg"><h2>Datei wird eingelesen …</h2><p class="wait">Daten werden entschlüsselt und geprüft.</p></div>',{modal:true});
-      var R=null;for(var bi=0;bi<bin.length;bi++){var r1=await unpack(bin[bi]());bin[bi]=null;if(R){['merged','held','total','bad'].forEach(function(k){r1[k]+=R[k]})}R=r1}
-      result(R);
+        if(txt.indexOf(FILE_HEAD)!==0){if(!viele&&txt.trim()[0]==='{'){closeDialog();if(isAdmin()){importFile(D[i])}else toast('Das ist ein Backup (Backup_….json). Einlesen darf nur der Admin.');return}throw new Error('format')}
+        var hEnd=txt.indexOf('\n\n'),hd=txt.slice(0,hEnd),m=/Teil: (\d+)\/(\d+)/.exec(hd),v=/Versand: (\S+)/.exec(hd),n=m?+m[2]:1,key=v?v[1]:n>1?'':'#'+i,g=ix[key];
+        if(!g){g=ix[key]={n:n,k:+(/Paket: (\d+)/.exec(hd)||[0,1])[1],name:D[i].name,t:{}};G.push(g)}
+        var nr=m?+m[1]:1,in1=txt.slice(hEnd+2).replace(/\s+/g,'');if(!g.t[nr]||in1.length>g.t[nr].length)g.t[nr]=in1;/* dieselbe Datei zweimal, eine davon nur halb geladen: die ganze zählt */
+      }catch(e1){weiter(D[i].name,e1)}}
+      if(!G.length)throw erst||new Error('format');
+      var unvoll=G.filter(function(g){return Object.keys(g.t).length<g.n});
+      if(unvoll.length===G.length){toast('Es fehlen Teile: '+Object.keys(unvoll[0].t).length+' von '+unvoll[0].n+' gewählt. Bitte alle Teile auf einmal wählen.');return}
+      unvoll.forEach(function(g){weiter(g.name,new Error('teile'))});G=G.filter(function(g){return unvoll.indexOf(g)<0}).sort(function(a,b){return a.k-b.k});
+      openDialog('<div id="qrsDlg"><h2>Datei wird eingelesen …</h2><p class="wait">Daten werden entschlüsselt und geprüft.</p>'+(G.length>1?'<p class="hint notr" id="qrsN"></p>':'')+'</div>',{modal:true});
+      for(i=0;i<G.length;i++){var q=G[i],an=document.getElementById('qrsN');G[i]=null;if(an)an.textContent=(i+1)+' / '+G.length;
+        try{var r1=await unpack(q.bin||b64d(Object.keys(q.t).sort(function(a,b){return a-b}).map(function(x){return q.t[x]}).join('')));q=null;if(r1.dev&&r1.dev.id)W[r1.dev.id]=1;if(R)['merged','held','total','bad'].forEach(function(k){r1[k]+=R[k]});R=r1}catch(e2){weiter(q.name,e2)}}
+      if(!R)throw erst||new Error('format');
+      R.fehl=F;R.von=Object.keys(W).length;result(R);
     }catch(e){if(e&&e.message==='mix')fail('Die gewählten Dateien gehören zu verschiedenen Versänden.');else onErr(e)}
   }
   return {sendFile:sendFile,loadFiles:loadFiles,open:open,pack:pack,unpack:unpack,build:buildPackage,parse:parsePackage,newSession:newSession,makeFrame:makeFrame,feed:feed,newRx:newRx,matrixOf:matrixOf,cfg:cfg,stop:stopAll};
@@ -529,7 +533,7 @@ function showSugg(inp,all){
   if(!list.length){box.hidden=true;return}
   box.innerHTML='<div class="sugg-h">'+(k==='personen'?'Bisherige Personen':(multi?'Bisherige Monteure':'Bisher eingetragen'))+'</div>'+list.slice(0,12).map(function(n){
     return '<div class="sugg-i"><button type="button" class="pick" role="option" data-act="sugg-pick" data-k="'+k+'" data-name="'+esc(n)+'">'+esc(n)+'</button>'+
-      '<button type="button" class="rm" data-act="sugg-hide" data-k="'+k+'" data-name="'+esc(n)+'" aria-label="'+esc(n)+' aus den Vorschlägen entfernen">×</button></div>'}).join('');
+      '<button type="button" class="rm wegb" data-act="sugg-hide" data-k="'+k+'" data-name="'+esc(n)+'" aria-label="'+esc(n)+' aus den Vorschlägen entfernen">'+I.trash+'</button></div>'}).join('');
   box.hidden=false;
 }
 function pickName(k,n){

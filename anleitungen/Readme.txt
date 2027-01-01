@@ -1,17 +1,17 @@
-DAVID’S APP 2.45.0 – LIES MICH ZUERST
+DAVID’S APP 2.46.0 – LIES MICH ZUERST
 ==================================
 
-32 SPRACHEN
+33 SPRACHEN
 Deutsch, English, Français, Italiano, Español, Nederlands, Suomi,
 Hrvatski, Türkçe, Русский, العربية, हिन्दी, Hausa, Yorùbá, Igbo,
 Polski, Filipino, 中文（繁體）, فارسی, Svenska, Norsk, Íslenska,
 Čeština, Slovenčina, Slovenščina, Македонски, 日本語, ไทย, Afrikaans,
-isiZulu, Sesotho, isiXhosa
+isiZulu, Sesotho, isiXhosa, Kiswahili
 Beim ersten Start wählt jedes Gerät seine Sprache. Sie schlägt die
 Währung vor (z. B. Türkçe → TRY). Eine andere Sprache wählt man auf
 der Anmeldeseite, die Währung ändert der Admin unter Admin › Firma ›
 Sprache & Währung. Oberfläche, Kundendokumente, Messenger und
-Anleitungen gibt es in allen 32 Sprachen.
+Anleitungen gibt es in allen 33 Sprachen.
 
 
 100 % MIT KI ERSTELLT – MIT CLAUDE AI
@@ -25,6 +25,38 @@ Version.
 Kundenservice, Verkauf, Auftragserfassung und Firmenmanagement inkl.
 Mitarbeitende in einer App. Läuft auf Android, Windows, Mac und im
 Browser.
+
+NEU IN 2.46.0: KASSE, BANKKONTEN, LOEHNE, ABGLEICH OHNE SERVER,
+SUAHELI
+- Abgleich ohne Server: eine goldene Zeile auf jeder Seite, eine
+  Datei fuer alle. Gleichzeitig senden ist erlaubt. Oder von selbst
+  ueber ein E-Mail-Postfach. Geprueft mit 70 Geraeten.
+- Seite "Kasse": Was bar bezahlt wird, steht von selbst da. Jeder
+  Tag wird abgelegt. Eine Aenderung gilt erst, wenn der Admin sie
+  bestaetigt.
+- Bis zu 10 Bankkonten und die Seite "Geld" mit allen Staenden.
+  Rechte fuer Kasse und Konten je Mitarbeiter.
+- Krypto als Zahlungsart und Tageskurse fuer alle Waehrungen.
+  Krypto braucht den eigenen Server.
+- Arbeitszeit auf "Heute", Extrastunden, Nacht, Sonntag und Pikett
+  mit Zuschlag fuer Kunde und Mitarbeiter.
+- Monate ausgeben: PDF, Papier oder E-Mail.
+- Lohnblatt mit Abzuegen und das ganze Jahr fuer den Lohnausweis.
+- Oeffnungszeiten und Feiertage, die jedes Jahr wiederkommen.
+- Unterschrift mit AGB; ein Haekchen, wenn es laenger dauert
+  oder der Kunde nicht vor Ort ist.
+- Fotos und Schemas mit Beschriftung. Katalog mit Kategorien; die
+  Suche versteht "bis 500" und Tippfehler.
+- Ueberall Kacheln, nur eine offen. Loeschen fragt immer zuerst.
+- Land, Vorwahl, MWST und Bankkonten stehen bei den Firmenangaben.
+- Gestrichen: Erinnerungen an Termine, SMS, "Firmware nachher".
+- Neue Sprache Suaheli, dazu Tansania, Sansibar, Kenia, Uganda,
+  Ruanda, Burundi und DR Kongo mit Steuerquittung.
+- Geprueft: 128 Bereiche. Die neuen Pruefungen laufen gegen
+  83 absichtlich falsche Staende, alle erkannt.
+- Einfach darueber installieren, die Daten bleiben. Mit eigenem
+  Server: fuer Krypto und die Kurse von Zoll und Zentralbank
+  einmal die neue sync.php auf den Webspace laden.
 
 NEU IN 2.45.0: SERVICEGANG UND RECHNUNG NEU, FOLGERECHNUNG,
 POSTLEITZAHLEN

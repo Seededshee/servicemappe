@@ -484,7 +484,7 @@ async function genAltDaten(){
 function genScreenHTML(){
   return '<h1>Neu beginnen</h1><p>Version '+esc(APP_VERSION)+' beginnt neu, mit Benutzern nach Vor- und Nachname und Kürzel. Auf diesem Gerät liegen noch Daten einer früheren Version. Sie werden nicht übernommen.</p>'+
     '<div class="note gold" style="margin:0 0 16px">Auf diesem Gerät werden gelöscht: Benutzer, Kunden, Aufträge, Unterschriften und Einstellungen der früheren Version. Das lässt sich nicht rückgängig machen.</div>'+
-    '<p class="err" id="lockErr" role="alert"></p><button class="btn primary wide" data-act="gen-wipe" id="lockBtn">Alte Daten löschen und neu beginnen</button>'+
+    '<p class="err" id="lockErr" role="alert"></p><button class="btn primary wide" data-act="gen-wipe" id="lockBtn">'+I.trash+'Alte Daten löschen und neu beginnen</button>'+
     '<p class="hint" style="margin:14px 0 0">Brauchst du alte Daten? Zuerst ein Backup machen.'+qh('Alte Daten noch nötig? App schliessen und zuerst mit der bisherigen Version ein Backup machen.')+'</p>'}
 async function genWipe(){var b=$('#lockBtn');if(b){b.disabled=true;b.textContent='Wird gelöscht …'}
   try{QRS.stop()}catch(e){}

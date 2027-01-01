@@ -164,7 +164,7 @@ function openDialog(html,opts){
 }
 function closeDialog(){var s=$('#scrim');if(s)s.remove()}
 function confirmDialog(title,text,okLabel,fn,danger){
-  openDialog('<h2>'+esc(title)+'</h2><p>'+text+'</p><div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary'+(danger?' danger-fill':'')+'" id="dlgOk">'+esc(okLabel)+'</button></div>',{center:true});
+  openDialog('<h2>'+esc(title)+'</h2><p>'+text+'</p><div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary'+(danger?' danger-fill':'')+'" id="dlgOk">'+(/^(Löschen|Entfernen|Leeren|Alles löschen|Endgültig löschen)/.test(okLabel)?I.trash:'')+esc(okLabel)+'</button></div>',{center:true});
   $('#dlgOk').addEventListener('click',function(){closeDialog();fn()});
 }
 function settingsDialog(){
@@ -182,7 +182,7 @@ function settingsDialog(){
     '<h3 style="margin:18px 0 6px;font-size:16px">Absender und QR-Zahlteil</h3><p class="hint" style="margin:0 0 10px">Adresse in Teilen erfassen und die IBAN prüfen.'+qh('Die Adresse muss strukturiert sein (Strasse, Nummer, PLZ, Ort getrennt). Ohne gültige IBAN entsteht die Rechnung ohne QR-Zahlteil.')+'</p>'+
     '<div class="grid">'+inp('firma','Firma')+inp('kStrasse','Strasse')+inp('kHausnr','Nummer')+inp('kPlz','PLZ')+inp('kOrt','Ort')+inp('telefon','Telefon')+inp('antwortMail','Antwort-E-Mail (Formulare, Rechnungen)')+inp('web','Webseite (optional)')+inp('adresse2','Zweite Adresse (Fusszeile, optional)')+'</div>'+
     inp('partnerZeile','Zusatzzeile (Akzentfarbe, im Kopf aller Dokumente, optional)')+
-    '<div class="fld wide"><span class="lab">Logo für Dokumente (optional)</span><div class="logo-row">'+(settings().docLogo?'<img id="docLogoPrev" src="'+settings().docLogo+'" alt="Logo" class="logo-prev">':'<img id="docLogoPrev" alt="" class="logo-prev" style="display:none">')+'<input type="file" id="docLogoFile" accept="image/*" hidden><button type="button" class="btn" data-act="logo-pick">'+I.upload+'Logo wählen</button>'+(settings().docLogo?'<button type="button" class="btn ghost danger" data-act="logo-del">Entfernen</button>':'')+'</div><span class="fhint">Grösse, Position und weitere Elemente: Admin › Firma › Grafische Elemente.'+qh('Euer eigenes Logo als PNG oder JPG.')+'</span></div>'+
+    '<div class="fld wide"><span class="lab">Logo für Dokumente (optional)</span><div class="logo-row">'+(settings().docLogo?'<img id="docLogoPrev" src="'+settings().docLogo+'" alt="Logo" class="logo-prev">':'<img id="docLogoPrev" alt="" class="logo-prev" style="display:none">')+'<input type="file" id="docLogoFile" accept="image/*" hidden><button type="button" class="btn" data-act="logo-pick">'+I.upload+'Logo wählen</button>'+(settings().docLogo?'<button type="button" class="btn ghost danger" data-act="logo-del">'+I.trash+'Entfernen</button>':'')+'</div><span class="fhint">Grösse, Position und weitere Elemente: Admin › Firma › Grafische Elemente.'+qh('Euer eigenes Logo als PNG oder JPG.')+'</span></div>'+
     '<label class="fld wide"><span class="lab">'+ibanLab()+'</span><input data-set="iban" id="setIban" value="'+esc(s.iban)+'"'+(landCH()?' autocapitalize="characters"':'')+' spellcheck="false"></label><p class="hint" id="ibanHint">'+ibanHint(s.iban)+'</p>'+
     '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="set-save">Speichern</button></div>');
   $('#scrim').dataset.tmp=JSON.stringify({rundungArbeit:s.rundungArbeit,rundungAnfahrt:s.rundungAnfahrt,preiseInkl:s.preiseInkl});
@@ -343,7 +343,7 @@ function bestItemsHTML(a){
   return '<div class="tablewrap"><table class="mini pos p6"><thead><tr><th>Artikel</th><th>MWST</th><th>Menge</th><th>Art.-Nr.</th><th>Preis CHF</th><th></th></tr></thead><tbody>'+
     b.rows.map(function(r,i){return '<tr><td data-l="Artikel '+(i+1)+'"><input data-bk="'+i+'" data-bf="text" value="'+esc(r.text||'')+'" placeholder="Artikel"></td><td data-l="MWST" style="width:150px">'+mwSelHTML('data-bk="'+i+'" data-bf="mw"',r)+'</td><td class="num" data-l="Menge" style="width:70px"><input data-bk="'+i+'" data-bf="menge" inputmode="decimal" value="'+esc(r.menge||'')+'"></td><td data-l="Art.-Nr." style="width:110px"><input data-bk="'+i+'" data-bf="artnr" value="'+esc(r.artnr||'')+'"></td>'+
       '<td class="num" data-l="Preis CHF" style="width:110px"><input data-bk="'+i+'" data-bf="preis" inputmode="decimal" value="'+esc(r.unbekannt?'':(r.preis||''))+'" placeholder="offen"'+(r.unbekannt?' disabled':'')+'></td>'+
-      '<td class="unk"><button class="chip pchip" data-act="b-unk" data-i="'+i+'" aria-pressed="'+!!r.unbekannt+'">Preis offen</button> <button class="chip" data-act="b-del" data-i="'+i+'" aria-label="Artikel entfernen">×</button></td></tr>'}).join('')+'</tbody></table></div>'+
+      '<td class="unk"><button class="chip pchip" data-act="b-unk" data-i="'+i+'" aria-pressed="'+!!r.unbekannt+'">Preis offen</button> <button class="chip wegb" data-act="b-del" data-i="'+i+'" aria-label="Artikel entfernen">'+I.trash+'</button></td></tr>'}).join('')+'</tbody></table></div>'+
     '<div class="tot" id="bestTot">'+bestTotHTML(a)+'</div><p class="hint" style="margin:8px 0 0">Preise mit MWST. Ohne Preis steht «Preis folgt».'+qh('Katalogpreise sind inkl. MWST erfasst; pro Artikel lässt sich „exkl. MWST“ wählen. Ohne Preis steht der Artikel auf der Rechnung als „Preis folgt“.')+'</p>';
 }
 function bestTotHTML(a){var z=bestellZeilen(a),t=totals({positionen:z,rabatt:0});t.total=t.totalRaw;t.rundung=0;return totHTML(t,{label:'Total Bestellung'})}
@@ -369,7 +369,7 @@ function bestAdd(a,it){
 }
 function fotosHTML(a){var fo=a.fotos||[];
   return '<div class="card"><h2>Fotos <span class="cnt">'+fo.length+'</span> '+qh('Fotos aus der Bibliothek wählen. Die App speichert sie neu benannt im Telefon (Ordner Downloads).')+'</h2>'+
-    (fo.length?fo.map(function(x,i){return '<div class="erow"><span class="n">'+(i+1)+'</span><span class="t"><b>'+esc(x.name)+'</b><span>'+esc(fmtStamp(x.at))+(x.orig?' · Original: '+esc(x.orig):'')+'</span></span><button class="chip" data-act="foto-del" data-i="'+i+'" aria-label="Aus der Liste entfernen">×</button></div>'}).join(''):'')+
+    (fo.length?fo.map(function(x,i){return '<div class="erow"><span class="n">'+(i+1)+'</span><span class="t"><b>'+esc(x.name)+'</b><span>'+esc(fmtStamp(x.at))+(x.orig?' · Original: '+esc(x.orig):'')+'</span></span><button class="chip wegb" data-act="foto-del" data-i="'+i+'" aria-label="Aus der Liste entfernen">'+I.trash+'</button></div>'}).join(''):'')+
     '<div class="actions"><button class="btn" data-act="fotos">'+I.camera+'Fotos auswählen und benennen</button></div></div>'}
 function rechSecHTML(a){return (isEU(a)?'':'<div class="card"><h2>Rabatt, Pauschale und Aufschlag</h2>'+rabHTML(a)+pauschaleSchalterHTML(a,'re')+aufschlagSchalterHTML(a)+'</div>')+(a.rechnung?'':rechVorschauHTML(a))+rechSecHTMLBasis(a)}
 function rechSecHTMLBasis(a){

@@ -60,22 +60,22 @@ function buAuftrag(a,C,dazu){
   if(a.probe||a.inGesamt)return;
   var re=a.rechnung,v=a.art==='verkauf'?a.verkauf:null,Z=[];
   if(!re&&!v&&!a.vz)return;
-  if(v)(v.zahlungen||[]).forEach(function(z){Z.push({id:z.id,d:z.datum,c:bc(z.chf),k:z.art==='bar'?'kasse':'karte'})});
-  else if(a.vz&&(a.vz.zahlungen||[]).length)a.vz.zahlungen.forEach(function(z){Z.push({id:z.id,d:z.datum,c:bc(z.chf),k:'bank'})});
+  if(v)(v.zahlungen||[]).forEach(function(z){Z.push({id:z.id,d:ozTag(z.datum,kasZeit(z.id,z.at)),c:bc(z.chf),k:z.art==='bar'?'kasse':z.art==='krypto'?'krypto':'karte'})});
+  else if(a.vz&&(a.vz.zahlungen||[]).length)a.vz.zahlungen.forEach(function(z){Z.push({id:z.id,d:ozTag(z.datum,kasZeit(z.id,z.at)),c:bc(z.chf),k:gdMitKonto({bezahltMit:z.art})})});
   else if(re&&+re.anzahlung>0)Z.push({id:'anz',d:re.anzahlungAm||reDatumISO(re)||isoOf(a.createdAt),c:bc(re.anzahlung),k:'bank'});
-  if(re)(re.zahlungen||[]).forEach(function(z){Z.push({id:z.id,d:z.dt,c:bc(z.betrag),k:buGeldKonto(z.quelle),tr:z.tr||''})});
+  if(re)(re.zahlungen||[]).forEach(function(z){Z.push({id:z.id,d:z.dt,c:bc(z.betrag),k:gdQuelle(z),tr:z.tr||''})});
   var bez=reBezahlt(re)&&!(re&&re.vkBez),raus=reVersandt(re)>0;if(!Z.length&&!bez&&!raus&&!(v&&a.status==='abgeschlossen')&&!(re&&re.teilBezahlt)&&!teilrechnungen(a).length&&!(a.rechnungStorniert||[]).length)return;
   var T=buTeile(a,re),summe=function(){return Z.reduce(function(s,z){return s+z.c},0)},tb=(re&&re.teilBezahlt)||{};
   /* bezahlte und danach stornierte Rechnung: Das Geld ist da und zählt für die korrigierte Rechnung */
-  (a.rechnungStorniert||[]).forEach(function(s){var q=s.snap;if(!q||!reBezahlt(q))return;var t=buTeile(a,q),c=t?t.T-summe():0;if(c>0)Z.push({id:'rest-'+s.nr,d:q.bezahltAm||isoOf(q.bezahltAt),c:c,k:'bank'})});
-  if(T&&T.teil&&!Z.length)['d','p'].forEach(function(k){if(tb[k])Z.push({id:'teil-'+k+'-'+(re.nr||''),d:String(tb[k]).slice(0,10),c:T.teil[k],k:'bank'})});
+  (a.rechnungStorniert||[]).forEach(function(s){var q=s.snap;if(!q||!reBezahlt(q))return;var t=buTeile(a,q),c=t?t.T-summe():0;if(c>0)Z.push({id:'rest-'+s.nr,d:ozTag(q.bezahltAm||isoOf(q.bezahltAt),q.bezahltAt),c:c,k:gdMitKonto(q)})});
+  if(T&&T.teil&&!Z.length)['d','p'].forEach(function(k){if(tb[k])Z.push({id:'teil-'+k+'-'+(re.nr||''),d:String(tb[k]).slice(0,10),c:T.teil[k],k:gdMitKonto({bezahltMit:(re.teilMit||{})[k]})})});
   var trOffen=bez?buTeilOffen(a,re):0;
-  if(T&&bez&&T.T-summe()-trOffen>0)Z.push({id:'rest-'+(re.nr||''),d:re.bezahltAm||isoOf(re.bezahltAt),c:T.T-summe()-trOffen,k:({bar:'kasse',karte:'karte',twint:'karte'})[re.bezahltMit]||'bank'});
+  if(T&&bez&&T.T-summe()-trOffen>0)Z.push({id:'rest-'+(re.nr||''),d:ozTag(re.bezahltAm||isoOf(re.bezahltAt),re.bezahltAt),c:T.T-summe()-trOffen,k:gdMitKonto(re)});
   Z=Z.filter(function(z){return z.c&&/^\d{4}-\d\d-\d\d$/.test(z.d||'')});
   var nr=(re&&re.nr?reNrMitKennung(re):'')||a.nr||'',kd=buKunde(a),wer=kd?' · '+kd:'',letzte=Z.reduce(function(m,z){return z.d>m?z.d:m},'');
   var fertig=!!T&&T.T!==0&&(raus||bez||(!!v&&(summe()>=T.T||a.status==='abgeschlossen')));
   var kR='rg:'+a.id+':'+((re&&re.nr)||a.nr||''),bR=C.B[kR],dRe=fertig?((raus||bez)?reZaehlDatum(re,'vereinbart'):(letzte||reDatumISO(re)||isoOf(a.createdAt))):'';
-  if(re)(re.zahlungen||[]).forEach(function(z){var g=bc(z.mgeb),zi=bc(z.mzins);if(!(g+zi>0)||!/^\d{4}-\d\d-\d\d$/.test(z.dt||''))return;var L=[];buZ(L,C.k[buGeldKonto(z.quelle)],g+zi,'s');buZ(L,buMahnKonto(C,'3600'),g,'h');buZ(L,buMahnKonto(C,'6950'),zi,'h');dazu({k:'mg:'+a.id+':'+z.id,art:'zahl',d:z.dt,t:uiWort('Mahngebühr und Verzugszins')+' '+nr+wer,b:nr,z:L,s:(g+zi)+'||'+z.dt,aid:a.id})});   function kZ(z){return 'za:'+a.id+':'+z.id}
+  if(re)(re.zahlungen||[]).forEach(function(z){var g=bc(z.mgeb),zi=bc(z.mzins);if(!(g+zi>0)||!/^\d{4}-\d\d-\d\d$/.test(z.dt||''))return;var L=[];buZ(L,C.k[gdQuelle(z)],g+zi,'s');buZ(L,buMahnKonto(C,'3600'),g,'h');buZ(L,buMahnKonto(C,'6950'),zi,'h');dazu({k:'mg:'+a.id+':'+z.id,art:'zahl',d:z.dt,t:uiWort('Mahngebühr und Verzugszins')+' '+nr+wer,b:nr,z:L,s:(g+zi)+'||'+z.dt,aid:a.id})});   function kZ(z){return 'za:'+a.id+':'+z.id}
   function alsAnz(z){var b=C.B[kZ(z)];return b?(b.z||[]).some(function(l){return l.k===C.k.anz&&bc(l.h)>0}):null}   /* schon gebucht: als Anzahlung? */
   function zahl(z,gegen){var L=[];buZ(L,C.k[z.k],z.c,'s');buZ(L,C.k[gegen],z.c,'h');
     dazu({k:kZ(z),art:'zahl',d:z.d,t:uiWort(gegen==='anz'?'Anzahlung':'Zahlung')+' '+nr+wer,b:nr,z:L,s:z.c+'||'+z.d,aid:a.id})}
@@ -104,6 +104,7 @@ function buVorschlaege(){
   recs('auftrag').forEach(function(a){try{buMitAuftrag(a,function(){buAuftrag(a,C,dazu)})}catch(x){console.warn('Vorschlag',a.nr,x)}});
   recs('spese').forEach(function(s){var c=bc(s.betrag);if(s.probe||c<=0||!s.datum)return;var L=[],k=BU_SPKONTO[s.kategorie];buZ(L,k&&C.K[k]&&!C.K[k].inaktiv?k:C.k.sp,c,'s');buZ(L,C.k.spg,c,'h');
     dazu({k:'sp:'+s.id,art:'sp',d:s.datum,t:uiWort('Spesen')+' '+(s.userName||'')+' · '+uiWort(spKatLabel(s.kategorie))+(s.text?' · '+s.text:''),b:s.auftragNr||'',z:L,s:c+'||'+s.datum})});
+  if(typeof kasVorschlag==='function'){kasVorschlag(C,dazu);gdVorschlag(C,dazu)}
   if(!C.ver)recs('altop').forEach(function(r){(r.zahlungen||[]).forEach(function(z){var c=bc(z.betrag);if(!c||!z.dt)return;var L=[];buZ(L,C.k[buGeldKonto(z.quelle)],c,'s');buZ(L,C.k.deb,c,'h');
     dazu({k:'ao:'+r.id+':'+z.id,art:'zahl',d:z.dt,t:uiWort('Zahlung')+' '+(r.nr||'')+(r.kunde?' · '+r.kunde:''),b:r.nr||'',z:L,s:c+'||'+z.dt})})});
   try{buKursVorschlag(C,dazu)}catch(x){console.warn(x)}
@@ -120,7 +121,7 @@ function buVorschlaege(){
   Object.keys(C.B).forEach(function(k){if(D[k])return;var b=C.B[k],art=k.slice(0,3),d=todayISO(),g='';
     if(art==='rg:'||art==='za:'||art==='tr:'){var a=rec(k.split(':')[1]);if(!a)return;g='Die Zahlung oder Rechnung wurde zurückgesetzt.';
       if(art==='rg:'){var s=(a.rechnungStorniert||[]).filter(function(x){return 'rg:'+a.id+':'+x.nr===k})[0];if(s){d=isoOf(s.at);g='Rechnung storniert'}}}
-    else if(art==='sp:')g='Die Spese wurde gelöscht.';else if(art==='ao:')g='Die Zahlung wurde rückgängig gemacht.';else return;
+    else if(art==='sp:')g='Die Spese wurde gelöscht.';else if(art==='ka:'||art==='gu:')g='Eintrag gelöscht';else if(art==='ao:')g='Die Zahlung wurde rückgängig gemacht.';else return;
     if(d<b.datum)d=b.datum;if(!offen(d))d=todayISO();if(offen(d))P.push({k:k,art:'storno',typ:'storno',bid:b.id,bnr:b.nr,d:d,t:b.text,b:b.beleg||'',z:b.z.map(function(l){return {k:l.k,s:l.h||0,h:l.s||0}}),grund:g,wegk:k+'|x'})});
   buBankVorschlaege(C,offen,doppelt).forEach(function(p){P.push(p)});
   P.forEach(function(p){p.weg=!!weg[p.wegk||p.k];p.c=buBetrag(p)});

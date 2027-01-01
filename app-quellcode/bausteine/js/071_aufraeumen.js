@@ -63,7 +63,7 @@ var SCHUL_DLG=false;
 schulOpenList=function(){var l=schulList();SCHUL_DLG=true;
   openDialog('<h2>Schulungsunterlagen</h2><p class="hint" style="margin:0 0 10px">PDFs zum Lesen für alle. Hochladen kann jede Person.</p>'+(l.length?'<div class="kvlist">'+l.map(function(r){
     return '<div class="kvrow"><div class="kvt"><b>'+esc(r.name||'Dokument')+'</b><span>'+esc(fmtDate(isoOf(r.at)))+' · '+schulMB(r)+' MB'+(r.by?' · <span class="notr">'+esc(r.by)+'</span>':'')+'</span></div><div class="kvact"><button class="btn primary" data-act="schul-show" data-id="'+esc(r.id)+'">Öffnen</button>'+
-      (schulDarf(r)?'<button class="linkbtn danger" data-act="schul-del" data-id="'+esc(r.id)+'">Löschen</button>':'')+'</div></div>'}).join('')+'</div>':'<p class="hint">Noch keine Schulungsunterlagen abgelegt.</p>')+
+      (schulDarf(r)?'<button class="linkbtn danger" data-act="schul-del" data-id="'+esc(r.id)+'">'+I.trash+'Löschen</button>':'')+'</div></div>'}).join('')+'</div>':'<p class="hint">Noch keine Schulungsunterlagen abgelegt.</p>')+
     '<div class="foot"><button class="btn" data-act="dlg-close">Schliessen</button><button class="btn primary" data-act="schul-up">'+I.upload+'PDF hochladen</button></div>',{wide:true})};
 schulUpload=function(){
   var inp=document.createElement('input');inp.type='file';inp.accept='application/pdf,.pdf';inp.style.display='none';document.body.appendChild(inp);

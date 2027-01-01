@@ -302,9 +302,9 @@ async function joinWithInvite(pw){
   if(o.dev)try{SyncLog.know(o.dev)}catch(e){}
   LOCK.invite=null;Throttle.ok();lsSet('servicemappe.lastLogin',mu.name);
   await openSession(raw,mu,pw,priv);
-  setTimeout(function(){openDialog('<h2>Gerät eingerichtet</h2><p>'+(srvBereit()?'Die Daten kommen jetzt über den Server hierher: Kunden, Aufträge und Benutzer. ':'Jetzt den Abgleich mit dem Admin-Gerät machen, damit alle Kunden, Aufträge und Benutzer hierher kommen. ')+'Danach unter Admin → Mitarbeiter → Benutzer die Personen für dieses Gerät freigeben («Hier freigeben»).</p>'+
+  setTimeout(function(){openDialog('<h2>Gerät eingerichtet</h2><p>'+(abgAuto()?'Die Daten kommen jetzt von selbst hierher: Kunden, Aufträge und Benutzer. ':'Jetzt den Abgleich mit dem Admin-Gerät machen, damit alle Kunden, Aufträge und Benutzer hierher kommen. ')+'Danach unter Admin → Mitarbeiter → Benutzer die Personen für dieses Gerät freigeben («Hier freigeben»).</p>'+
     '<div class="fld"><label class="lab" for="devNameIn">Name dieses Geräts</label><input id="devNameIn" value="'+esc(Dev.name())+'" placeholder="z. B. Handy Anna"></div>'+
-    (srvBereit()?'<div class="foot"><button class="btn primary" data-act="dev-name-save">Speichern</button></div>':'<div class="foot"><button class="btn" data-act="dev-name-save">Später</button><button class="btn primary" data-act="dev-name-sync">Speichern und abgleichen</button></div>'),{center:true})},400);
+    (abgAuto()?'<div class="foot"><button class="btn primary" data-act="dev-name-save">Speichern</button></div>':'<div class="foot"><button class="btn" data-act="dev-name-save">Später</button><button class="btn primary" data-act="dev-name-sync">Speichern und abgleichen</button></div>'),{center:true})},400);
 }
 async function inviteCode(){
   var a2=await DB.get('meta','auth2'),u=await DB.get('meta','user:'+Auth.user.id);
@@ -421,7 +421,7 @@ async function recoverGo(){
 }
 function wipeAsk(){
   openDialog('<h2>Wirklich zurücksetzen?</h2><p>Alle Kunden, Aufträge, Unterschriften, Benutzer und Einstellungen auf diesem Gerät werden gelöscht. Das lässt sich nicht rückgängig machen.</p>'+
-    '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary danger-fill" data-act="wipe">Alles löschen</button></div>',{center:true});
+    '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary danger-fill" data-act="wipe">'+I.trash+'Alles löschen</button></div>',{center:true});
 }
 async function wipeAll(){
   try{QRS.stop()}catch(e){}

@@ -35,7 +35,7 @@ function sbUbl(a,part){var re=ensureRechnung(a),st=settings(),cur=sbCur(),k=kund
   var rabTxt=(+re.rabatt>0||part.pos.some(function(p){return +p.rab>0}))?'Rabatt':'Rundung';
   var cc=sbCC(LAND()),adr=k?kAdrById(k,''):null,uid=String(st.uid||'').replace(/[\s.\-]/g,'').replace(/MWST$|TVA$|IVA$/i,''),iban=ibanIst(st.iban)?String(st.iban||'').replace(/\s/g,'').toUpperCase():'';
   var party=function(o){return '<cac:Party>'+(o.mail?'<cbc:EndpointID schemeID="EM">'+sbX(o.mail)+'</cbc:EndpointID>':'')+'<cac:PartyName><cbc:Name>'+sbX(o.name)+'</cbc:Name></cac:PartyName>'+
-    '<cac:PostalAddress>'+(o.str?'<cbc:StreetName>'+sbX(o.str)+'</cbc:StreetName>':'')+(o.ort?'<cbc:CityName>'+sbX(o.ort)+'</cbc:CityName>':'')+(o.plz?'<cbc:PostalZone>'+sbX(o.plz)+'</cbc:PostalZone>':'')+'<cac:Country><cbc:IdentificationCode>'+(o.land||cc)+'</cbc:IdentificationCode></cac:Country></cac:PostalAddress>'+
+    '<cac:PostalAddress>'+(o.str?'<cbc:StreetName>'+sbX(o.str)+'</cbc:StreetName>':'')+(o.ort?'<cbc:CityName>'+sbX(o.ort)+'</cbc:CityName>':'')+(o.plz?'<cbc:PostalZone>'+sbX(o.plz)+'</cbc:PostalZone>':'')+'<cac:Country><cbc:IdentificationCode>'+landIso(o.land||cc)+'</cbc:IdentificationCode></cac:Country></cac:PostalAddress>'+
     (o.vat?'<cac:PartyTaxScheme><cbc:CompanyID>'+sbX(o.vat)+'</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>':'')+
     '<cac:PartyLegalEntity><cbc:RegistrationName>'+sbX(o.name)+'</cbc:RegistrationName></cac:PartyLegalEntity>'+(o.mail||o.tel?'<cac:Contact>'+(o.tel?'<cbc:Telephone>'+sbX(o.tel)+'</cbc:Telephone>':'')+(o.mail?'<cbc:ElectronicMail>'+sbX(o.mail)+'</cbc:ElectronicMail>':'')+'</cac:Contact>':'')+'</cac:Party>'};
   var kn=k?(k.firma||[k.vorname,k.nachname].filter(Boolean).join(' ')):'',ac=function(n){return ' currencyID="'+cur+'">'+sbA(n)};
@@ -208,13 +208,13 @@ function fmtDateTime(t){try{return fmtStamp(t)}catch(e){return isoOf(t)}}
 /* ---------- Karte im Bereich Rechnungen & Zahlungen ---------- */
 function sbCardHTML(){if(!isAdmin())return '';var R=sbRechnungen(),M=SB.msg,U=SB.ubl,und=sbUndoList();
   var h='<div class="card"><h2>Schnittstellen (Datei)</h2><p class="hint" style="margin:0 0 10px">Belege an Kassen-, Buchhaltungs- und E-Rechnungs-Programme übergeben und deren Daten wieder einlesen.'+
-    qh('Ausgeben: Rechnung als E-Rechnung (UBL 2.1, Peppol BIS 3.0). Die Datei wird nach dem Erzeugen wieder eingelesen und nachgerechnet; nur eine stimmige Datei wird gespeichert. Einlesen: Bankdateien (camt.053/054), Zahlungs- und Kassenlisten (CSV, z. B. SumUp), Kassenexport DSFinV-K (ZIP) und E-Rechnungen (UBL, auch e-Fatura). Zahlungen werden nur übernommen, wenn Rechnung und Betrag genau passen, und erst nach deiner Bestätigung.')+'</p>'+
+    qh(ohneDSF('Ausgeben: Rechnung als E-Rechnung (UBL 2.1, Peppol BIS 3.0). Die Datei wird nach dem Erzeugen wieder eingelesen und nachgerechnet; nur eine stimmige Datei wird gespeichert. Einlesen: Bankdateien (camt.053/054), Zahlungs- und Kassenlisten (CSV, z. B. SumUp), Kassenexport DSFinV-K (ZIP) und E-Rechnungen (UBL, auch e-Fatura). Zahlungen werden nur übernommen, wenn Rechnung und Betrag genau passen, und erst nach deiner Bestätigung.'))+'</p>'+
     '<h3 class="sbh">Ausgeben</h3>'+(R.length?'<label class="fld"><span class="lab">Rechnung</span><select id="sbRe" class="notr">'+R.map(function(a){var re=a.rechnung,k=kundeOf(a),t=0;try{t=reGeld(a).total}catch(e){}
       return '<option value="'+esc(a.id)+'">'+esc(reNrMitKennung(re)+' · '+fmtDate(re.datum)+' · '+(k?kShort(k):'')+' · '+sbCur()+' '+chf(t))+'</option>'}).join('')+'</select></label>'+
       '<div class="actions"><button class="btn" data-act="sb-ubl">'+(I.download||'')+'E-Rechnung (XML) speichern</button></div>':'<p class="hint">Noch keine Rechnung erstellt.</p>')+
     '<h3 class="sbh">Einlesen</h3><input type="file" id="sbFile" accept=".xml,.csv,.txt,.zip,text/xml,application/xml,text/csv,application/zip" hidden>'+
     '<div class="actions"><button class="btn" data-act="sb-file">'+I.sync+'Datei einlesen</button>'+(und.length?'<button class="btn ghost" data-act="sb-undo">Letzte Übernahme rückgängig</button>':'')+'</div>'+
-    '<p class="hint" style="margin:6px 0 0">Bankdatei (camt), Zahlungs- oder Kassenliste (CSV), Kassenexport DSFinV-K (ZIP) oder E-Rechnung (UBL-XML).</p>';
+    '<p class="hint" style="margin:6px 0 0">'+ohneDSF('Bankdatei (camt), Zahlungs- oder Kassenliste (CSV), Kassenexport DSFinV-K (ZIP) oder E-Rechnung (UBL-XML).')+'</p>';
   if(M&&M.err)h+='<p class="hint" role="alert" style="color:var(--warn);margin:10px 0 0">'+esc(M.err)+'</p>';
   if(M&&M.ok)h+='<p class="hint" style="margin:10px 0 0"><b>'+esc(M.ok)+'</b></p>';
   if(M&&M.warn&&M.warn.length)h+='<ul class="hint" style="margin:6px 0 0 18px">'+M.warn.map(function(w){return '<li>'+esc(w)+'</li>'}).join('')+'</ul>';

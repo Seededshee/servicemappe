@@ -94,7 +94,7 @@ function arbRowM(a,x){
   var det=[eR?egBez(eR):'',dtDe(dt),zr,arbVerr(min)].filter(Boolean).join(' · ');
   return '<div class="arb-row"><div class="arb-t"><b>'+esc(arbTitelM(x))+'</b><small>'+esc(det)+'</small>'+(bet==null&&min>0?'<span class="arb-warn">Stundenansatz fehlt</span>':'')+'</div>'+
     '<div class="arb-m"><b>'+fmtHM(min)+' h</b>'+(bet!=null?'<small>CHF '+chf(bet)+'</small>':'')+'</div>'+
-    '<div class="arb-ctl"><button class="btn sm danger" data-act="arb-del" data-aid="'+esc(a.id)+'" data-id="'+esc(x.id)+'">Löschen</button></div></div>';
+    '<div class="arb-ctl"><button class="btn sm danger" data-act="arb-del" data-aid="'+esc(a.id)+'" data-id="'+esc(x.id)+'">'+I.trash+'Löschen</button></div></div>';
 }
 function arbBetrag(a,key){var z=arbeitZeilen(a).filter(function(x){return x.key===key})[0];return z?rowAmt(z):null}
 /* Franken-Summen der Arbeitszeit: gleiche Zeilen wie in der Rechnung */
@@ -201,7 +201,7 @@ function kostenZeilen(e){
 function bestellZeilen(a){
   return ((a.bestellung&&a.bestellung.rows)||[]).map(function(r,i){
     if(!String(r.text||'').trim())return null;
-    return {key:'b:'+(r.zid||i),text:r.text+(r.artnr?' ('+r.artnr+')':''),menge:num(r.menge||'1')||1,einheit:'Stk.',preis:num(r.preis||'')||0,unbekannt:!!r.unbekannt||!String(r.preis||'').trim(),mw:r.mw};
+    return {key:'b:'+(r.zid||i),text:r.text+(r.artnr?' ('+r.artnr+')':''),menge:num(r.menge||'1')||1,einheit:'Stk.',preis:num(r.preis||'')||0,unbekannt:!!r.unbekannt||!String(r.preis||'').trim(),mw:r.mw,vs:r.vs};
   }).filter(Boolean);
 }
 function summe(zeilen){return r2(zeilen.reduce(function(s,z){return s+(z.unbekannt?0:r2(num(z.menge)*num(z.preis)))},0))}

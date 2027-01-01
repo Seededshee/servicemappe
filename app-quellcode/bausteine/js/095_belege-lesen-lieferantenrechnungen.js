@@ -84,7 +84,7 @@ function bbOhne(s){s=String(s||'');if(!/[^\x00-\x7f]/.test(s))return s.toLowerCa
 function bbRein(s){s=String(s||'');if(!/[^\x00-\x7f]/.test(s))return s;
   return s.normalize('NFKC').replace(/[\u0660-\u0669\u06f0-\u06f9\u0966-\u096f\u0e50-\u0e59]/g,function(c){var k=c.charCodeAt(0);return String(k-(k<0x66a?0x660:k<0x700?0x6f0:k<0x970?0x966:0xe50))}).replace(/[\u200b-\u200f\u202a-\u202e\u2060]/g,'').replace(/\u066b/g,'.').replace(/\u066c/g,',')}
 var BB_M={};
-function bbMonate(){var la='';try{la=new Intl.Locale('und-'+(settings().land||'CH')).maximize().language}catch(e){}var ks=la+'|'+uiL();if(BB_M[ks])return BB_M[ks];var M={};[la||'de',uiL()||'de','de','fr','it','en','es','nl','pt','pl','hr','sl','cs','sk','sv','nb','da','fi','tr','is','mk','ru','hi','th','ar','fa-u-ca-gregory','af','fil','zu','xh','st','ha','yo','ig','hu','ro'].forEach(function(l){['long','short'].forEach(function(w){try{var f=new Intl.DateTimeFormat(l||'de',{day:'numeric',month:w});
+function bbMonate(){var la='';try{la=new Intl.Locale('und-'+(settings().land||'CH')).maximize().language}catch(e){}var ks=la+'|'+uiL();if(BB_M[ks])return BB_M[ks];var M={};[la||'de',uiL()||'de','de','fr','it','en','es','nl','pt','pl','hr','sl','cs','sk','sv','nb','da','fi','tr','is','mk','ru','hi','th','ar','fa-u-ca-gregory','af','fil','zu','xh','st','sw','ha','yo','ig','hu','ro'].forEach(function(l){['long','short'].forEach(function(w){try{var f=new Intl.DateTimeFormat(l||'de',{day:'numeric',month:w});
     for(var m=0;m<12;m++)f.formatToParts(new Date(2026,m,15)).forEach(function(p){if(p.type!=='month')return;var k=bbOhne(p.value).replace(/\./g,'');if(k.length>(/[a-z]/.test(k)?2:1)&&!(k in M)&&!/\d/.test(k))M[k]=m+1})}catch(e){}})});return BB_M[ks]=M}
 var BB_BU='A-Za-zÀ-žЀ-ӿ\\u0600-\\u06ff\\u0900-\\u097f\\u0e00-\\u0e7f';
 var BB_DAT='\\d{4}[-\\/.]\\d{1,2}[-\\/.]\\d{1,2}|1[0-4]\\d[\\/.]\\d{1,2}[\\/.]\\d{1,2}(?![\\d.,\\/])|\\d{1,2}\\s?[.\\/-]\\s?\\d{1,2}\\s?[.\\/-]\\s?(?:2[05]\\d\\d|\\d\\d)|(?:令和\\s?)?\\d{1,4}\\s?年\\s?\\d{1,2}\\s?月\\s?\\d{1,2}(?:\\s?日)?|\\d{1,2}\\.?\\s?(?:de\\s)?['+BB_BU+'][.'+BB_BU+']{1,13},?\\s(?:de\\s|del\\s)?2[05]\\d\\d|[A-Za-zÀ-ž]{3,12}\\.?\\s\\d{1,2}(?:st|nd|rd|th)?,?\\s20\\d\\d',BB_DATRE=_rx('(?\x3c![\\d.])(?:'+BB_DAT+')(?!\\d)');
@@ -339,13 +339,13 @@ var BB_ART={qr:'Aus dem QR-Code gelesen. Bitte kurz prüfen.',kasse:'Aus dem Cod
 var BB_BEZ=[['offen','Noch offen'],['bank','Mit der Bank'],['karte','Mit Karte oder TWINT'],['kasse','Bar aus der Kasse'],['priv','Privat ausgelegt']];
 function buBelegOeffnen(D){var K=bilKMap(),g=buGelernt(D.name,D.iban,D.vat),std=bilMwSaetze()[0],fremd=D.cur&&D.cur!==bbCur();
   if(!D.L.length)D.L=[{b:0,mw:null}];D.gelernt=g;D.ohneMw=/^(qr|text|foto|fotoqr)$/.test(D.art)&&!!D.L[0].b&&!g&&!buBrutto()&&!fremd&&D.L.some(function(l){return l.mw==null});D.fremd=fremd?D.cur+' '+chf(D.L.reduce(function(s,x){return s+(+x.b||0)},0)):'';
-  D.L.forEach(function(l){if(fremd)l.b=0;if(l.mw==null)l.mw=g&&g.mw!=null?g.mw:(buBrutto()||fremd?0:(D.art==='kasse'||!D.art?std:0));l.k=(g&&K[g.k]&&!K[g.k].inaktiv&&g.k)||D.konto||buWortKonto(D.name,K)});
+  D.kurs=null;D.L.forEach(function(l){if(fremd){l.fb=+l.b||0;l.b=0}if(l.mw==null)l.mw=g&&g.mw!=null?g.mw:(buBrutto()||fremd?0:(D.art==='kasse'||!D.art?std:0));l.k=(g&&K[g.k]&&!K[g.k].inaktiv&&g.k)||D.konto||buWortKonto(D.name,K)});
   if(!D.datum)D.datum=todayISO();if(!D.bez)D.bez=(g&&g.g)||(D.iban||D.fael||D.art==='qr'||D.art==='xml'?'offen':'karte');BU.D=D;buBelegDialog()}
 function buBelegDialog(err){var D=BU.D,mehr=D.L.length>1,cur=bbCur(),dop=buSchonDa(D),bild=D.bilder&&D.bilder[0];
   var h='<h2>Beleg erfassen</h2>';
   if(bild)h+='<button type="button" class="bbvor" data-act="bb-gross" aria-label="Beleg ansehen"><img src="data:image/jpeg;base64,'+bild+'" alt=""></button>';
   h+=D.art==='wenig'?'<div class="note warn" style="margin:0 0 12px">'+BB_ART.wenig+'</div>':'<p class="hint" style="margin:0 0 10px">'+(D.art?BB_ART[D.art]:(D.datei?BB_ART.nix:'Eine Rechnung von einem Lieferanten oder eine Quittung.'))+'</p>';
-  if(D.fremd)h+='<div class="note warn" style="margin:0 0 10px"><span>Der Beleg lautet auf '+esc(D.fremd)+'.</span> <span>Bitte den Betrag in '+esc(cur)+' eintragen.</span></div>';
+  if(D.fremd)h+=kuBelegHTML(D);
   if(dop)h+='<div class="note warn" style="margin:0 0 10px"><span>Dieser Beleg ist vermutlich schon gebucht:</span> <span class="notr">'+esc(dop.nr+' · '+fmtDate(dop.datum)+' · '+(dop.text||''))+'</span></div>';
   if(D.ohneMw)h+='<div class="note" style="margin:0 0 10px">Kein MWST-Satz gefunden. Bitte vom Beleg übernehmen.</div>';
   if(D.weitere&&D.weitere.length)h+='<div class="note" style="margin:0 0 10px">'+(D.weitere.length===1?'In dieser Datei ist noch eine weitere Rechnung oder Rate. Sie kommt nach dem Buchen.':'In dieser Datei sind noch '+D.weitere.length+' weitere Rechnungen oder Raten. Sie kommen nach dem Buchen.')+'</div>';
@@ -356,12 +356,12 @@ function buBelegDialog(err){var D=BU.D,mehr=D.L.length>1,cur=bbCur(),dop=buSchon
     '<label class="fld"><span class="lab">Datum</span><input type="date" id="bbDat" value="'+esc(D.datum)+'"></label><label class="fld"><span class="lab">Rechnungs-Nr. (optional)</span><input id="bbNr" maxlength="40" value="'+esc(D.nr)+'" autocomplete="off"></label></div>';
   D.L.forEach(function(l,i){h+='<div class="bbl'+(mehr?'':' einz')+'"><div class="grid bilg"><label class="fld"><span class="lab">Betrag '+esc(cur)+'</span><input data-bb="b" data-i="'+i+'" inputmode="decimal" value="'+(l.b?esc(typeof l.b==='number'?gFest(l.b):l.b):'')+'" placeholder="0.00" autocomplete="off"></label>'+
     '<label class="fld"><span class="lab">MWST im Betrag enthalten</span><select data-bb="mw" data-i="'+i+'">'+bbMwOpts(l.mw)+'</select></label>'+
-    '<label class="fld wide"><span class="lab">Wofür? (Konto)</span><select data-bb="k" data-i="'+i+'">'+bilKOpts(l.k,['auf','akt','pas'])+'</select></label></div>'+(mehr?'<button type="button" class="linkbtn" data-act="bb-weg" data-i="'+i+'">Zeile entfernen</button>':'')+'</div>'});
+    '<label class="fld wide"><span class="lab">Wofür? (Konto)</span><select data-bb="k" data-i="'+i+'">'+bilKOpts(l.k,['auf','akt','pas'])+'</select></label></div>'+(mehr?'<button type="button" class="linkbtn" data-act="bb-weg" data-i="'+i+'">'+I.trash+'Zeile entfernen</button>':'')+'</div>'});
   h+='<div class="actions" style="margin:0 0 6px"><button type="button" class="linkbtn" data-act="bb-mehr">Weitere Zeile (anderes Konto oder anderer MWST-Satz)</button></div>'+
     '<div class="grid bilg"><label class="fld"><span class="lab">Bezahlt?</span><select id="bbBez">'+BB_BEZ.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===D.bez?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'+
     (D.bez==='offen'?'<label class="fld"><span class="lab">Zahlbar bis</span><input type="date" id="bbFael" value="'+esc(D.fael)+'"></label>':'')+'</div>'+
     '<p class="err" id="bbErr" role="alert">'+esc(err||'')+'</p><div class="foot">'+((D.weitere&&D.weitere.length)||(BU.reihe||[]).length?'<button class="btn" data-act="bb-skip">Überspringen</button>':'<button class="btn" data-act="dlg-close">Abbrechen</button>')+'<button class="btn primary" data-act="bb-ok">Buchen</button></div>';
-  openDialog(h,{wide:true})}
+  openDialog(h,{wide:true});kuBeleg(D)}
 function bbMwOpts(v){var S=bilMwSaetze().slice();v=+v||0;if(v&&S.indexOf(v)<0)S.push(v);return '<option value="0">keine</option>'+S.map(function(r){return '<option value="'+r+'"'+(r===v?' selected':'')+'>'+String(r).replace('.',DZ())+' %</option>'}).join('')}
 function buBelegStand(){var D=BU.D,v=function(id){var e=$('#'+id);return e?e.value:null};if(!D||!$('#bbName'))return D;D.name=v('bbName').trim();D.nr=v('bbNr').trim();D.datum=v('bbDat');D.bez=v('bbBez');if(v('bbFael')!=null)D.fael=v('bbFael');
   $$('[data-bb]').forEach(function(x){var l=D.L[+x.dataset.i];if(!l)return;var f=x.dataset.bb;l[f]=f==='mw'?+x.value||0:x.value});return D}
@@ -379,14 +379,14 @@ async function buBelegOk(){if(bilGesperrt())return;var D=buBelegStand(),K=bilKMa
   if(!D.name)return halt('Bitte den Lieferanten oder das Geschäft eintragen.');if((fe=buDatumFehler(D.datum)))return halt(fe);
   for(var i=0;i<D.L.length;i++){var l=D.L[i],n=bilNum(typeof l.b==='number'?gFest(l.b):l.b);if(n!==n)return halt(bilBetragFehler());var c=bc(n);if(!c)return halt('Bitte einen Betrag eintragen.');if(!l.k)return halt('Bitte ein Konto wählen.');
     var m=buAufwand(z,l.k,c,+l.mw||0,K);mw+=m;if(m)S[l.mw]=1;sum+=c}
-  if(!sum)return halt('Bitte einen Betrag eintragen.');buZ(z,k[D.bez==='offen'?'kred':D.bez],sum,'h');
+  if(!sum)return halt('Bitte einen Betrag eintragen.');buZ(z,k[D.bez==='offen'?'kred':D.bez==='bank'?'bankL':D.bez],sum,'h');
   if((fe=bilZPruefen(z)))return halt(fe);
-  var ks=Object.keys(S),d={datum:D.datum,text:D.name+(D.nr?' · '+D.nr:''),beleg:D.nr||'',z:z,mw:ks.length===1?{satz:+ks[0],betrag:mw/gT(),art:'vst'}:null,bbi:{n:bbNorm(D.name),nr:bbNorm(D.nr),ref:D.ref||'',iban:D.iban||''}};
+  var ks=Object.keys(S),d={datum:D.datum,text:D.name+(D.nr?' · '+D.nr:'')+kuBelegText(D),beleg:D.nr||'',z:z,mw:ks.length===1?{satz:+ks[0],betrag:mw/gT(),art:'vst'}:null,bbi:{n:bbNorm(D.name),nr:bbNorm(D.nr),ref:D.ref||'',iban:D.iban||''}};
   if(D.bez==='offen')d.kred={name:D.name,iban:D.iban||'',ref:D.ref||'',nr:D.nr||'',fael:D.fael||''};
   var dat=D.datei&&D.datei.data?D.datei:null,neu=dat&&!dat.bb;if(dat)d.bb=dat.bb||'bb-'+newId();
   var r=bilBuchungErzeugen(d);if(neu)try{await buBelegAblegen(d.bb,r,dat);dat.bb=d.bb}catch(e){console.error(e);toast('Der Beleg selbst konnte nicht gespeichert werden.')}
   buSetze(function(s){buLernen(s,D.name,D.iban,{k:D.L[0].k,mw:+D.L[0].mw||0,g:D.bez},D.vat,D.gelesen)});
-  audit('Bilanz: Beleg gebucht ('+r.nr+')');BU.D=null;closeDialog();BIL.tab='vorschlag';if(D.zettel&&typeof zettelGebucht==='function')zettelGebucht(D.zettel);stay();toast('Gebucht: '+r.nr);buWeiter(D)}
+  audit('Bilanz: Beleg gebucht ('+r.nr+')');if(typeof kasGebucht==='function')kasGebucht(D,r,sum);BU.D=null;closeDialog();BIL.tab='vorschlag';if(D.zettel&&typeof zettelGebucht==='function')zettelGebucht(D.zettel);stay();toast('Gebucht: '+r.nr);buWeiter(D)}
 
 /* ---------- Bild und PDF zum Beleg (Tresor) ---------- */
 async function buBelegAblegen(id,r,dat){if(!BILK.k1)throw new Error('gesperrt');var now=Date.now(),o={id:id,kind:'bilbeleg',createdAt:now,updatedAt:now,dataChangedAt:now,name:dat.name||'Beleg',mime:dat.mime,data:dat.data};
@@ -419,7 +419,8 @@ function buZahlDialog(id){var x=buOffeneLief().filter(function(y){return y.r.id=
 function buZahlZeilen(x,c,konto,C){var z=[],k=C.k,d=x.c-c;buZ(z,k.kred,x.c,'s');buZ(z,konto,c,'h');if(d){var m=0,sz=x.r.mw&&x.r.mw.art==='vst'?+x.r.mw.satz:0,v=(x.r.z||[]).filter(function(l){return /^117[01]$/.test(l.k)&&bc(l.s)})[0];if(sz&&v)m=bilMwSplit(Math.abs(d),sz).mwst*(d<0?-1:1);buZ(z,k.skonto,d-m,'h');if(m)buZ(z,v.k,m,'h')}return z}
 function buZahlOk(id){if(bilGesperrt())return;var x=buOffeneLief().filter(function(y){return y.r.id===id})[0],er=$('#bbErr'),dat=($('#bzDat')||{}).value,b=bilNum(($('#bzB')||{}).value),f=buDatumFehler(dat);if(!x)return;
   if(f){er.textContent=f;return}if(b!==b||!bc(b)){er.textContent=bilBetragFehler();return}var c=bc(b),d=x.c-c;if(d<0||d>x.c*0.1){er.textContent='Der Betrag darf höchstens 10 % unter der Rechnung liegen und nicht darüber.';return}
-  var C={k:buKonten(bilKMap())},r=bilBuchungErzeugen({datum:dat,text:uiWort('Zahlung')+' '+x.r.kred.name+(x.r.kred.nr?' · '+x.r.kred.nr:''),beleg:x.r.kred.nr||'',z:buZahlZeilen(x,c,C.k[$('#bzK').value],C),kz:buStamm(x.r)});
+  var C={k:buKonten(bilKMap())},r=bilBuchungErzeugen({datum:dat,text:uiWort('Zahlung')+' '+x.r.kred.name+(x.r.kred.nr?' · '+x.r.kred.nr:''),beleg:x.r.kred.nr||'',z:buZahlZeilen(x,c,C.k[$('#bzK').value==='bank'?'bankL':$('#bzK').value],C),kz:buStamm(x.r)});
+  kasGebucht({bez:$('#bzK').value,datum:dat,name:x.r.kred.name},r,c);
   audit('Bilanz: Lieferantenrechnung bezahlt ('+r.nr+')');closeDialog();stay();toast('Gebucht: '+r.nr)}
 
 /* ---------- Bankauszug ---------- */

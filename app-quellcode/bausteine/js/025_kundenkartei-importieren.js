@@ -103,7 +103,7 @@ function kImportCollect(){
     return KIMP.rows.map(function(r){var o={};map.forEach(function(f,i){if(!f)return;var v=String(r[i]==null?'':r[i]).trim();if(!v)return;
       if(f==='_name'){var p=v.split(/\s+/);o.nachname=p.pop()||'';o.vorname=p.join(' ')}
       else if(f==='_notiz')o.notiz=(o.notiz?o.notiz+' ':'')+v;
-      else if(f==='sprache')o.sprache=/^(en|eng)/i.test(v)?'en':/^(fr|franz)/i.test(v)?'fr':/^(it|ital)/i.test(v)?'it':/^(ru|russ|рус)/i.test(v)?'ru':/^(fi|finn|suomi)/i.test(v)?'fi':/^(hr|kroat|hrvat)/i.test(v)?'hr':/^(tr|türk|turk)/i.test(v)?'tr':/^(es|span|espa)/i.test(v)?'es':/^(nl|nieder|neder|dutch|holl)/i.test(v)?'nl':/^(ha|hausa)/i.test(v)?'ha':/^(yo|yoruba|yorùbá)/i.test(v)?'yo':/^(ig|igbo)/i.test(v)?'ig':/^(ar|arab|عرب)/i.test(v)?'ar':/^(hi|hindi|हिन)/i.test(v)?'hi':/^(pl|poln|polsk)/i.test(v)?'pl':/^(tl|fil|tagal|filip)/i.test(v)?'tl':/^(zh|chin|中文)/i.test(v)?'zh':/^(fa|pers|farsi|فارسی|dari|دری)/i.test(v)?'fa':/^(sv|schwed|swed|svensk)/i.test(v)?'sv':/^(nb|no$|nor|norw|norsk|bokm)/i.test(v)?'nb':/^(is$|isl|icel|island|íslensk)/i.test(v)?'is':/^(cs$|cz|tschech|czech|česk|češ)/i.test(v)?'cs':/^(sk$|slowak|slovak|slovenč|slovensk[ýyáé])/i.test(v)?'sk':/^(sl$|slowen|slovenian|slovenšč|slovensk[iao])/i.test(v)?'sl':/^(mk$|mazedon|macedon|makedon|македон)/i.test(v)?'mk':/^(ja$|jap|日本)/i.test(v)?'ja':/^(th$|thai|ไทย)/i.test(v)?'th':/^(af$|afr)/i.test(v)?'af':/^(zu$|zul|isizul)/i.test(v)?'zu':/^(st$|sot|sesot|süd-?sot|southern sot)/i.test(v)?'st':/^(xh|isixh)/i.test(v)?'xh':'de';
+      else if(f==='sprache')o.sprache=/^(en|eng)/i.test(v)?'en':/^(fr|franz)/i.test(v)?'fr':/^(it|ital)/i.test(v)?'it':/^(ru|russ|рус)/i.test(v)?'ru':/^(fi|finn|suomi)/i.test(v)?'fi':/^(hr|kroat|hrvat)/i.test(v)?'hr':/^(tr|türk|turk)/i.test(v)?'tr':/^(es|span|espa)/i.test(v)?'es':/^(nl|nieder|neder|dutch|holl)/i.test(v)?'nl':/^(ha|hausa)/i.test(v)?'ha':/^(yo|yoruba|yorùbá)/i.test(v)?'yo':/^(ig|igbo)/i.test(v)?'ig':/^(ar|arab|عرب)/i.test(v)?'ar':/^(hi|hindi|हिन)/i.test(v)?'hi':/^(pl|poln|polsk)/i.test(v)?'pl':/^(tl|fil|tagal|filip)/i.test(v)?'tl':/^(zh|chin|中文)/i.test(v)?'zh':/^(fa|pers|farsi|فارسی|dari|دری)/i.test(v)?'fa':/^(sv|schwed|swed|svensk)/i.test(v)?'sv':/^(nb|no$|nor|norw|norsk|bokm)/i.test(v)?'nb':/^(is$|isl|icel|island|íslensk)/i.test(v)?'is':/^(cs$|cz|tschech|czech|česk|češ)/i.test(v)?'cs':/^(sk$|slowak|slovak|slovenč|slovensk[ýyáé])/i.test(v)?'sk':/^(sl$|slowen|slovenian|slovenšč|slovensk[iao])/i.test(v)?'sl':/^(mk$|mazedon|macedon|makedon|македон)/i.test(v)?'mk':/^(ja$|jap|日本)/i.test(v)?'ja':/^(th$|thai|ไทย)/i.test(v)?'th':/^(af$|afr)/i.test(v)?'af':/^(zu$|zul|isizul)/i.test(v)?'zu':/^(st$|sot|sesot|süd-?sot|southern sot)/i.test(v)?'st':/^(xh|isixh)/i.test(v)?'xh':/^(sw$|swa|kisw|sua[hj])/i.test(v)?'sw':'de';
       else o[f]=v});return o}).filter(function(o){return o.vorname||o.nachname||o.firma});
   }
   return KIMP.rows; /* vCard */
@@ -154,9 +154,9 @@ async function buildSicherheitsPdf(){
   bullets([
     'Ein Team teilt einen zufälligen Teamschlüssel. Daraus entstehen die Schlüssel für den Speicher auf dem Gerät, den Abgleich und Exportdateien. Darum klappt der Abgleich unabhängig davon, wer welches Passwort hat.',
     'Alle Daten sind Ende zu Ende verschlüsselt (AES-GCM). Ohne ein gültiges Konto des Teams lässt sich nichts lesen.',
-    'Abgeglichen wird über den eigenen Webspace (sync.php), mit einer verschlüsselten Datei oder mit QR-Codes. Datei und QR-Code brauchen kein Internet: Ein Gerät sendet, das andere empfängt, danach umgekehrt.',
+    'Abgeglichen wird über den eigenen Webspace (sync.php) oder mit einer verschlüsselten Datei. Die Datei braucht keinen Server, und eine reicht für alle Geräte.',
     'Gesendet werden jeweils nur die Änderungen seit dem letzten bestätigten Versand an das betreffende Gerät. Pro Datensatz gewinnt die neuere Fassung.',
-    'Die Abgleich-Datei und die QR-Codes sind verschlüsselt und nur für Geräte desselben Teams lesbar.']);
+    'Die Abgleich-Datei ist verschlüsselt und nur für Geräte desselben Teams lesbar.']);
   abs('Schutz gegen veränderte Software (Admin-Unterschrift)');
   bullets([
     'Sicherheitsrelevante Entscheide des Admins sind digital unterschrieben: Benutzer anlegen, sperren oder löschen, Freigaben, Kundenfreigaben, Löschungen sowie MWST und Absenderangaben.',
@@ -237,7 +237,7 @@ function spesenTabHTML(){
   h+='<div class="card"><div class="grid" style="margin:0">';
   if(admin){var ma=spMitarbeiter();h+='<label class="fld"><span class="lab">Mitarbeiter</span><select data-sp="user">'+ma.map(function(m){return '<option value="'+esc(m.id)+'"'+(m.id===uid?' selected':'')+'>'+esc(m.name)+'</option>'}).join('')+'</select></label>'}
   h+='<label class="fld"><span class="lab">Monat</span><select data-sp="monat">'+spMonate(admin?uid:uid).map(function(m){return '<option value="'+m+'"'+(m===monat?' selected':'')+'>'+esc(monatLabel(m))+'</option>'}).join('')+'</select></label></div>';
-  h+='<div class="tot" style="margin:12px 0 0"><span class="big">Total '+esc(monatLabel(monat))+'</span><b class="big">CHF '+chf(total)+'</b><span>Posten</span><b>'+list.length+'</b></div></div>';
+  h+='<div class="tot" style="margin:12px 0 0"><span class="big">Total '+esc(monatLabel(monat))+'</span><b class="big">CHF '+chf(total)+'</b></div></div>';
   h+='<div class="card"><h2>Posten <span class="cnt">'+list.length+'</span></h2>';
   h+=(list.length?list.map(speseRow).join(''):'<div class="emptyline">Noch keine Spesen in diesem Monat.</div>');
   var canAdd=!admin||uid===(Auth.user&&Auth.user.id);
@@ -262,10 +262,10 @@ function speseDialog(s,monat){
     '<label class="fld wide"><span class="lab">Beschreibung</span><input id="spText" value="'+esc(s.text||'')+'" placeholder="Wofür? z. B. Ersatzteil, Parkgebühr, Mittagessen"></label></div>'+
     '<div class="fld" style="margin-top:10px"><span class="lab">Fotos der Quittung</span><div id="spFotos" class="spfotos">'+spFotosHTML()+'</div>'+
     '<div class="actions">'+(isPC()?'':'<button class="btn" data-act="sp-foto" data-cam="1">'+I.camera+'Quittung fotografieren</button>')+'<button class="btn" data-act="sp-foto">'+(isPC()?I.upload+'Quittung wählen':'Foto wählen')+'</button></div></div>'+
-    '<p class="err" id="spErr"></p><div class="foot">'+(neu?'':'<button class="btn danger" data-act="sp-del" data-id="'+s.id+'">Löschen</button>')+'<button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="sp-save">Speichern</button></div>',{wide:true});
+    '<p class="err" id="spErr"></p><div class="foot">'+(neu?'':'<button class="btn danger" data-act="sp-del" data-id="'+s.id+'">'+I.trash+'Löschen</button>')+'<button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="sp-save">Speichern</button></div>',{wide:true});
 }
 function spFotosHTML(){if(!SPE||!SPE.fotos.length)return '<span class="hint">Noch keine Fotos.</span>';
-  return SPE.fotos.map(function(f,i){return '<div class="spfoto"><img '+datSrc(f.data)+' alt="Quittung '+(i+1)+'"><button type="button" class="chip" data-act="sp-foto-del" data-i="'+i+'" aria-label="Foto entfernen">×</button></div>'}).join('')}
+  return SPE.fotos.map(function(f,i){return '<div class="spfoto"><img '+datSrc(f.data)+' alt="Quittung '+(i+1)+'"><button type="button" class="chip wegb" data-act="sp-foto-del" data-i="'+i+'" aria-label="Foto entfernen">'+I.trash+'</button></div>'}).join('')}
 function spFotoAdd(cam){
   var inp=document.createElement('input');inp.type='file';inp.accept='image/*';if(cam&&!isPC())inp.setAttribute('capture','environment');inp.multiple=!cam;inp.style.display='none';document.body.appendChild(inp);
   inp.addEventListener('change',async function(){var files=Array.from(inp.files||[]);inp.remove();if(!files.length||!SPE)return;

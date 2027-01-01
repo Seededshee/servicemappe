@@ -13,7 +13,7 @@ function teamSeiteHTML(){var L=teamListe();
       return '<div class="teamrow'+(da?' da':'')+'" data-tid="'+esc(p.id)+'"><input type="checkbox" data-tv="an"'+(da?' disabled':' checked')+' aria-label="Auswählen">'+
         '<input data-tv="vor" value="'+esc(p.vor||'')+'" placeholder="Vorname" aria-label="Vorname" autocomplete="off"'+dis+'><input data-tv="nach" value="'+esc(p.nach||'')+'" placeholder="Nachname" aria-label="Nachname" autocomplete="off"'+dis+'>'+
         '<select data-tv="rolle" aria-label="Rolle"'+dis+'><option value="user"'+(p.rolle!=='lehrling'?' selected':'')+'>Benutzer</option><option value="lehrling"'+(p.rolle==='lehrling'?' selected':'')+'>Lehrling</option></select>'+
-        (da?'<span class="teamda">'+kzChipT(u,'Angelegt')+'angelegt</span>':'<button type="button" class="chip" data-act="tv-del" data-tid="'+esc(p.id)+'" aria-label="Aus der Liste entfernen">×</button>')+'</div>'}).join('')+'</div>'+
+        (da?'<span class="teamda">'+kzChipT(u,'Angelegt')+'angelegt</span>':'<button type="button" class="chip wegb" data-act="tv-del" data-tid="'+esc(p.id)+'" aria-label="Aus der Liste entfernen">'+I.trash+'</button>')+'</div>'}).join('')+'</div>'+
     '<div class="actions"><button type="button" class="btn" data-act="tv-add">'+I.plus+'Person</button><button type="button" class="btn primary" data-act="tv-anlegen">Ausgewählte anlegen</button></div><p class="err" id="teamErr" role="alert"></p></div>'}
 var admTilesHTMLV147=admTilesHTML;
 admTilesHTML=function(head,T){if(Array.isArray(T)&&isAdmin()){T=T.slice();var i=T.map(function(x){return x.id}).indexOf('benutzer'),F=teamFehlt();
@@ -45,7 +45,7 @@ var standortOfV148=standortOf;
 standortOf=function(uid){var u=uid?rec(uid):null,b=u&&!u.deleted?String(u.standort||''):'';if(b&&anfBasen().indexOf(b)>=0)return b;return standortOfV148.apply(this,arguments)};
 function ortSelHTML(id,cur,attr){return '<select'+(id?' id="'+id+'"':'')+(attr?' '+attr:'')+'><option value="">Standort –</option>'+anfBasen().map(function(b){return '<option value="'+esc(b)+'"'+(cur===b?' selected':'')+'>'+esc(b)+'</option>'}).join('')+'</select>'}
 var userDialogV148=userDialog;
-userDialog=function(u){var r=userDialogV148.apply(this,arguments);try{var h=$('#nuRole');if(h&&!$('#nuOrt'))h.insertAdjacentHTML('beforebegin','<div class="fld"><label class="lab" for="nuOrt">Standort</label>'+ortSelHTML('nuOrt',(u&&u.standort)||'')+'<span class="fhint">Wo die Person arbeitet.'+qh('Danach richten sich der Kalender und die Auswertung pro Standort.')+'</span></div>')}catch(e){console.warn(e)}return r};
+userDialog=function(u){var r=userDialogV148.apply(this,arguments);try{var h=$('#nuRole');if(h&&!$('#nuOrt')&&(anfBasen().length>1||u&&u.standort))h.insertAdjacentHTML('beforebegin','<div class="fld"><label class="lab" for="nuOrt">Standort</label>'+ortSelHTML('nuOrt',(u&&u.standort)||'')+'<span class="fhint">Wo die Person arbeitet.'+qh('Danach richten sich der Kalender und die Auswertung pro Standort.')+'</span></div>')}catch(e){console.warn(e)}return r};
 var userSaveV148=userSave;
 userSave=async function(id){var o=$('#nuOrt'),ort=o?o.value:null,name=(String(($('#nuVor')||{}).value||'').trim()+' '+String(($('#nuNach')||{}).value||'').trim()).replace(/\s+/g,' ').trim();
   var r=await userSaveV148.apply(this,arguments);
@@ -68,7 +68,7 @@ teamSeiteHTML=function(){var L=teamListe();
         '<input data-tv="vor" value="'+esc(p.vor||'')+'" placeholder="Vorname" aria-label="Vorname" autocomplete="off"'+dis+'><input data-tv="nach" value="'+esc(p.nach||'')+'" placeholder="Nachname" aria-label="Nachname" autocomplete="off"'+dis+'>'+
         '<select data-tv="rolle" aria-label="Rolle"'+dis+'><option value="user"'+(p.rolle!=='lehrling'?' selected':'')+'>Benutzer</option><option value="lehrling"'+(p.rolle==='lehrling'?' selected':'')+'>Lehrling</option></select>'+
         ortSelHTML('',da?(standortOf(u.id)||''):(p.ort||''),'data-tv="ort" aria-label="Standort"'+dis)+
-        (da?'<span class="teamda">'+kzChipT(u,'Angelegt')+'angelegt</span>':'<button type="button" class="chip" data-act="tv-del" data-tid="'+esc(p.id)+'" aria-label="Aus der Liste entfernen">×</button>')+'</div>'}).join('')+'</div>'+
+        (da?'<span class="teamda">'+kzChipT(u,'Angelegt')+'angelegt</span>':'<button type="button" class="chip wegb" data-act="tv-del" data-tid="'+esc(p.id)+'" aria-label="Aus der Liste entfernen">'+I.trash+'</button>')+'</div>'}).join('')+'</div>'+
     '<div class="actions"><button type="button" class="btn" data-act="tv-add">'+I.plus+'Person</button><button type="button" class="btn primary" data-act="tv-anlegen">Ausgewählte anlegen</button></div><p class="err" id="teamErr" role="alert"></p></div>'};
 teamAusListe=async function(){var err=$('#teamErr'),out=[],rows=[].slice.call(document.querySelectorAll('#app .teamrow')).filter(function(r){var c=r.querySelector('[data-tv="an"]');return c&&c.checked&&!c.disabled});
   if(!rows.length){if(err)err.textContent='Bitte mindestens eine Person auswählen.';return}
@@ -97,16 +97,16 @@ var SRV_TXT={};
 function srvFehlerText(m){var T=Object.assign({},SRV_TXT,{zugang:'Der Zugangscode stimmt nicht.',einrichten:(isAdmin()?'Der Server ist noch nicht eingerichtet: Adresse und Zugangscode speichern, dann «Verbindung testen».':'Der Server ist noch nicht eingerichtet. Das macht der Admin an seinem Gerät.'),frist:'Die Einrichtung ist nur 3 Tage nach dem Hochladen der sync.php offen: sync.php nochmals hochladen.',ordner:'Auf dem Server fehlt das Schreibrecht.',groesse:'Ein Teil war zu gross für den Server.',fehlt:'Ein Paket fehlt auf dem Server.'});
   return T[m]||(/fetch|network|abort/i.test(m)?'Der Server ist nicht erreichbar.':m)}
 function srvRuhig(){var a=document.activeElement;return !(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))&&!document.querySelector('#scrim h2')}
-async function srvAbgleich(still){if(SRV.busy||!Auth.unlocked||!Auth.user||!srvBereit())return null;SRV.busy=true;var tx=0,rx=0,ok=false;
+async function srvAbgleich(still){if(SRV.busy||!Auth.unlocked||!Auth.user||!abgAuto())return null;SRV.busy=true;var tx=0,rx=0,ok=false;
   try{if(!(SyncLog.get().srv||{}).rx)SyncLog.add(SRV_DEV,'rx',0);   /* der Server bekommt keine Team-Übergabe */
     await srvPruefen();rx=await srvHolen();if(rx)nrNach();try{gerMelden()}catch(x){console.warn('Gerät melden',x)}tx=await srvSenden();   /* siehe abgleich232 */
     try{await appSrvSenden()}catch(x){console.warn('App-Paket senden',x)}
     SyncLog.add(SRV_DEV,'rx',rx);ok=true;SRV.fehler='';SRV.letzt=Date.now();lsSet('servicemappe.srvLast',String(SRV.letzt));lsSet('servicemappe.srvInfo',JSON.stringify({tx:tx,rx:rx}));
-    if(!still)toast('Server-Abgleich: '+tx+' gesendet, '+rx+' empfangen.')}
-  catch(err){SRV.fehler=srvFehlerText(String(err&&err.message||err));if(!still)toast('Server-Abgleich: '+SRV.fehler)}
+    if(!still)toast('Abgleich: '+tx+' gesendet, '+rx+' empfangen.')}
+  catch(err){SRV.fehler=srvFehlerText(String(err&&err.message||err));if(!still)toast('Abgleich: '+SRV.fehler)}
   finally{SRV.busy=false;try{updateSyncBtns()}catch(e){}var k=document.getElementById('srvCard');if(k){var d=document.createElement('div');d.innerHTML=srvKarteHTML();k.replaceWith(d.firstChild)}}
   return ok}
-function srvAuto(){if(Auth.unlocked&&srvBereit()&&srvConf().auto&&navigator.onLine!==false&&!document.hidden&&srvRuhig())srvAbgleich(true)}
+function srvAuto(){if(Auth.unlocked&&abgAuto()&&srvConf().auto&&navigator.onLine!==false&&!document.hidden&&srvRuhig())srvAbgleich(true)}
 SRV.timer=setInterval(srvAuto,5*60000);
 window.addEventListener('online',function(){setTimeout(srvAuto,2000)});
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-SRV.letzt>2*60000)setTimeout(srvAuto,1500)});
@@ -116,7 +116,7 @@ openSession=async function(){var r=await openSessionV148.apply(this,arguments);s
 function srvKarteHTML(){var c=srvConf(),last=+lsGet('servicemappe.srvLast')||0,info={};try{info=JSON.parse(lsGet('servicemappe.srvInfo')||'{}')}catch(e){}
   var st=!srvBereit()?'Noch nicht eingerichtet.':(SRV.fehler?SRV.fehler:(last?'Zuletzt '+fmtStamp(last)+': '+(info.tx||0)+' gesendet, '+(info.rx||0)+' empfangen.':'Eingerichtet, noch kein Abgleich.'));
   return '<div class="card srvcard" id="srvCard"><h2>Abgleich über Server</h2><p class="hint" style="margin:0 0 8px">'+esc(st)+
-    qh('Der Server speichert nur verschlüsselte Pakete und verteilt sie an die anderen Geräte; lesen kann er nichts. Einrichten: sync.php herunterladen (darin steht nur ein Fingerabdruck des Zugangscodes), auf den Webspace laden (PHP, HTTPS), Adresse hier eintragen, «Verbindung testen». Der Abgleich per Datei oder QR-Code bleibt daneben möglich.')+'</p>'+
+    qh('Der Server speichert nur verschlüsselte Pakete und verteilt sie an die anderen Geräte; lesen kann er nichts. Einrichten: sync.php herunterladen (darin steht nur ein Fingerabdruck des Zugangscodes), auf den Webspace laden (PHP, HTTPS), Adresse hier eintragen, «Verbindung testen». Der Abgleich per Datei bleibt daneben möglich.')+'</p>'+
     (isAdmin()?'<div class="grid"><label class="fld wide"><span class="lab">Server-Adresse</span><input id="srvUrl" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://www.beispiel.ch/app/sync.php" value="'+esc(c.url)+'"></label>'+
       '<label class="fld wide"><span class="lab">Zugangscode</span><input id="srvToken" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc(c.token)+'"></label></div>'+
       '<label class="kechk"><input type="checkbox" id="srvAuto"'+(c.auto?' checked':'')+'> Automatisch abgleichen (alle 5 Minuten und beim Anmelden)</label>'+
@@ -137,8 +137,8 @@ document.addEventListener('click',async function(ev){var b=ev.target&&ev.target.
 var admTilesHTMLV148=admTilesHTML;
 admTilesHTML=function(head,T){try{if(isAdmin())setTimeout(teamErgaenzen,0)}catch(e){}if(Array.isArray(T)&&S.admSub==='geraete'){T=T.map(function(x){return x.id==='geraete'?Object.assign({},x,{html:srvKarteHTML()+(x.html||'')}):x})}return admTilesHTMLV148.apply(this,[head,T])};
 var qrsOpenV148=QRS.open;
-QRS.open=function(){var r=qrsOpenV148.apply(this,arguments);try{if(srvBereit()){var h=document.querySelector('#scrim h2');if(h&&!document.getElementById('srvNote')){var last=+lsGet('servicemappe.srvLast')||0;
-  h.insertAdjacentHTML('afterend','<div class="note srvnote" id="srvNote"><span><b>Über Server</b>'+(srvConf().auto?' <span>(automatisch)</span>':'')+'<b>:</b> '+(SRV.fehler?esc(SRV.fehler):(last?'zuletzt verbunden '+esc(fmtStamp(last)):'noch nie verbunden'))+'</span><button type="button" class="btn sm primary" data-act="srv-jetzt">Über Server abgleichen</button></div>')}}}catch(e){console.warn(e)}return r};
+QRS.open=function(){var r=qrsOpenV148.apply(this,arguments);try{if(abgAuto()){var h=document.querySelector('#scrim h2');if(h&&!document.getElementById('srvNote')){var last=+lsGet('servicemappe.srvLast')||0;
+  h.insertAdjacentHTML('afterend','<div class="note srvnote" id="srvNote"><span><b>'+abgWeg()+'</b>'+(srvConf().auto?' <span>(automatisch)</span>':'')+'<b>:</b> '+(SRV.fehler?esc(SRV.fehler):(last?'zuletzt verbunden '+esc(fmtStamp(last)):'noch nie verbunden'))+'</span><button type="button" class="btn sm primary" data-act="srv-jetzt">Über Server abgleichen</button></div>')}}}catch(e){console.warn(e)}return r};
 /* ===== ab 1.50: Android-App (Capacitor): Dateien speichern und teilen über Android; Sicherheits-Merkblatt mit den Spezialfunktionen ===== */
 /* ---------- In der Android-App (Capacitor) ----------
    Capacitor stellt window.Capacitor bereit; die Plugins Filesystem und Share stehen unter Capacitor.Plugins, ohne zusätzliches Skript.
@@ -284,7 +284,7 @@ function merkblattSpezial(o,abs,p,bullets){function sub(t){o.need(40);o.y-=6;o.t
     'Neues Gerät: Der QR-Code («QR-Code zeigen») und das Backup enthalten den Zugang zum eigenen Server. Nach der ersten Anmeldung kommen alle Daten von selbst.',
     'Ein neues Gerät speichert Einstellungen erst nach dem ersten Abgleich. So überschreibt es nicht die echten Einstellungen der anderen Geräte.',
     'Verdacht, dass der Zugangscode bekannt ist: «Neuer Zugangscode», sync.php neu herunterladen und hochladen, dann auf allen Geräten einmal abgleichen.',
-    'Fällt der Server aus, bleibt der Abgleich per Datei oder QR-Code. Admingeräte 1 und 2 trotzdem regelmässig direkt miteinander abgleichen.']);
+    'Fällt der Server aus, bleibt der Abgleich per Datei. Admingeräte 1 und 2 trotzdem regelmässig direkt miteinander abgleichen.']);
   sub('Inhaberprotokoll');
   bullets(['Zeichnet jede Anmeldung, jeden Fehlversuch und alle Änderungen im Admin-Konto auf: Benutzer, Einstellungen, Löschungen.',
     'Jeder Eintrag ist für den Inhaber verschlüsselt. Lesen kann ihn nur, wer das Admin-Passwort kennt.',

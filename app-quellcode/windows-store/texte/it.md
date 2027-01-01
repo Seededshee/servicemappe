@@ -22,7 +22,7 @@ Fotografa o scansiona uno scontrino o una fattura cartacea: l’app legge da sol
 I tuoi dati restano da te
 Tutto è salvato cifrato sul tuo computer. L’editore non gestisce alcun cloud e non ha porte nascoste. Più dispositivi si sincronizzano con codice QR, con un file o con il tuo spazio web, dove tutto resta cifrato.
 
-32 lingue
+33 lingue
 L’app e i documenti per i clienti, dall’italiano e dal tedesco al turco, all’arabo, al giapponese e all’isiZulu.
 
 Cambiare programma
@@ -50,7 +50,7 @@ Dopo una pausa basta un breve PIN al posto della password completa, e riprendi d
 - Sincronizzazione cifrata con telefono, tablet e altri computer
 - Messenger cifrato per il team tramite il proprio spazio web
 - Ripresa dei dati da Excel, Outlook, negozio online e cassa
-- 32 lingue per l’app e per i documenti
+- 33 lingue per l’app e per i documenti
 - Funziona senza Internet
 
 ## Descrizione breve
@@ -82,4 +82,4 @@ D.F.R.E.
 3. Fattura con sezione di pagamento QR svizzera
 4. Contabilità: controllare e accettare le proposte
 5. Calendario con appuntamenti e interventi
-6. La stessa app in 32 lingue, qui in inglese
+6. La stessa app in 33 lingue, qui in inglese

@@ -297,7 +297,7 @@ document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closes
   if(act==='ktr-jahr'){var Y=ktrJahre(),i=Y.indexOf(KTR.jahr)+(+b.dataset.d||0);if(Y[i]){KTR.jahr=Y[i];stay()}return}
   if(act==='ktr-zu'){ktrBankZuordnen(b.dataset.id);return}
   if(act==='ktr-ok'){var id=b.dataset.id,key=b.dataset.key;
-    confirmDialog('Abhaken?',esc(key?'Zum Beispiel bar, mit Karte oder TWINT bezahlt. Der Punkt verschwindet aus der Liste.':'Der Eintrag ist geklärt und verschwindet aus der Liste.'),'Abhaken',function(){
+    confirmDialog('Abhaken?',esc(key&&landCH()?'Zum Beispiel bar, mit Karte oder TWINT bezahlt. Der Punkt verschwindet aus der Liste.':'Der Eintrag ist geklärt und verschwindet aus der Liste.'),'Abhaken',function(){
       if(key)ktrOkSetzen(key,'');else{var r=rec(id);if(r&&r.kind==='bankrest'){r.ok={at:Date.now(),by:userName()};touch(r,{now:true})}}
       audit('Kontrolle: Punkt abgehakt');closeDialog();stay()});return}
   if(act==='ktr-pdf'){ktrPdfDialog();return}

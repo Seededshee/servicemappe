@@ -6,7 +6,7 @@ Das Graffiti beim Anmelden. In der App steckt es im Baustein `start243` (`../bau
 |---|---|
 | `mauer.py` | rechnet die Backsteinmauer, schreibt `mauer.webp` |
 | `relief.py` | Licht und Fugen für die aufgesprühte Farbe, schreibt `relief.webp` (braucht vorher `mauer.py`) |
-| `texte.py` | der Spruch und das verdrehte «Business» in jeder der 32 Sprachen |
+| `texte.py` | der Spruch und das verdrehte «Business» in jeder der 33 Sprachen |
 | `sprachen.py` | setzt die Sprüche und schreibt die Buchstaben als Umrisse nach `graf.json` |
 
 Einen Spruch ändern: `texte.py` anpassen, `sprachen.py` ausführen, `graf.json` in den Baustein übernehmen.

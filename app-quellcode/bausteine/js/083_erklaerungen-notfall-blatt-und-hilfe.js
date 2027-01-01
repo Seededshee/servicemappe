@@ -26,7 +26,7 @@ var NFB_TEILE=[
   'Teams mit eigenen Codes (Admin › Codes) brauchen statt des Codes den Wiederherstellungsschlüssel (16 Ziffern).',
   'Darum jede Woche ein Backup machen (die App erinnert daran) und eine Kopie an einem anderen Ort aufbewahren. Code und Schlüssel getrennt vom Backup aufbewahren.']],
  ['Der Server fällt aus',[
-  'Die App arbeitet weiter, alles liegt auf den Geräten. Abgleichen geht auch per Datei oder QR-Code.',
+  'Die App arbeitet weiter, alles liegt auf den Geräten. Abgleichen geht auch per Datei.',
   'Neuer Webspace: sync.php herunterladen und dort hochladen (Admin › Abgleich & Geräte).']],
  ['Jemand verlässt die Firma',[
   'Admin › Mitarbeiter › Benutzer: die Person öffnen und «Konto gesperrt» ankreuzen. Nicht löschen: So bleibt nachvollziehbar, wer was gemacht hat.']],
@@ -98,7 +98,7 @@ function hostDialog(){openDialog('<h2>Webspace Schritt für Schritt</h2><p class
 /* Einstiege: «Mehr» und die Karte «Abgleich über Server» */
 var mehrHTMLV225h=mehrHTML;
 mehrHTML=function(){var h=mehrHTMLV225h.apply(this,arguments);
-  var row='<button class="mrow" data-act="nfb-open">'+(I.shield||I.key)+'<span><b>Notfall: Was tun, wenn …</b><small>Gerät weg, Passwort vergessen, Server aus. Auch als PDF.</small></span>'+I.chevR+'</button>';
+  var row='<button class="mrow" data-act="nfb-open">'+(I.shield||I.key)+'<span><b>Notfall: Was tun, wenn …</b><small>'+(srvBereit()?'Gerät weg, Passwort vergessen, Server aus. Auch als PDF.':'Gerät weg, Passwort vergessen. Auch als PDF.')+'</small></span>'+I.chevR+'</button>';
   var k='data-act="anl-dlg"',i=h.indexOf(k);if(i>=0){var j=h.indexOf('</button>',i)+9;return h.slice(0,j)+row+h.slice(j)}
   return h.replace('<div class="mlist">','<div class="mlist">'+row)};
 var srvKarteHTMLV225=srvKarteHTML;

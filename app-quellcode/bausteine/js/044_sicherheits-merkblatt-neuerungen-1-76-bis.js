@@ -175,7 +175,7 @@ async function srvStatusHTML(j){var G=j.geraete||{},P=Array.isArray(j.pakete)?j.
       '<td data-l="Zuletzt verbunden"'+(alt>7*86400?' class="warnt"':'')+'>'+esc(srvVor(alt))+'</td>'+
       '<td data-l="Zuletzt gesendet">'+(g.gesendetAm?esc(srvVor(jetzt-g.gesendetAm)):'–')+'</td>'+
       '<td data-l="Stand">'+st+'</td>'+
-      (adm?'<td class="act">'+(id===me?'':'<button type="button" class="btn sm" data-act="srv-vergessen" data-id="'+esc(id)+'">Entfernen</button>')+'</td>':'')+'</tr>'}).join('');
+      (adm?'<td class="act">'+(id===me?'':'<button type="button" class="btn sm" data-act="srv-vergessen" data-id="'+esc(id)+'">'+I.trash+'Entfernen</button>')+'</td>':'')+'</tr>'}).join('');
   var h='<table class="mini srvgeraete"><thead><tr><th>Gerät</th><th>Zuletzt verbunden</th><th>Zuletzt gesendet</th><th>Stand</th>'+(adm?'<th></th>':'')+'</tr></thead><tbody>'+rows+'</tbody></table>';
   var neu=P.slice(-15).reverse();
   if(neu.length)h+='<h4>Letzte Pakete auf dem Server</h4><table class="mini srvpakete"><thead><tr><th>Zeit</th><th>Von</th><th>Inhalt</th><th>Angekommen bei</th></tr></thead><tbody>'+neu.map(function(p){
@@ -194,8 +194,8 @@ async function srvStatusLaden(){var box=document.getElementById('srvStat');if(!b
   finally{SRV_STAT.laeuft=false}}
 var abgProtokollDialogV184=abgProtokollDialog;
 abgProtokollDialog=function(){var r=abgProtokollDialogV184.apply(this,arguments);
-  try{if(srvBereit()){var v=[].slice.call(document.querySelectorAll('#scrim h3.sub3')).filter(function(x){return /Verlauf/.test(x.textContent)})[0];
-    if(v){var d=document.createElement('div');d.innerHTML='<h3 class="sub3">Über Server: Wer hat was bekommen</h3><div id="srvStat" class="srvstat"><p class="hint" style="margin:0">Wird geladen …</p></div>';
+  try{if(abgAuto()){var v=[].slice.call(document.querySelectorAll('#scrim h3.sub3')).filter(function(x){return /Verlauf/.test(x.textContent)})[0];
+    if(v){var d=document.createElement('div');d.innerHTML='<h3 class="sub3">Wer hat was bekommen</h3><div id="srvStat" class="srvstat"><p class="hint" style="margin:0">Wird geladen …</p></div>';
       while(d.firstChild)v.parentNode.insertBefore(d.firstChild,v);srvStatusLaden()}}}catch(e){console.warn(e)}
   return r};
 document.addEventListener('click',async function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="srv-vergessen"]');if(!b||b.disabled||!Auth.unlocked||!isAdmin())return;

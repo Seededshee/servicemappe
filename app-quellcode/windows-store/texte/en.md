@@ -22,7 +22,7 @@ Take a photo or scan of a till receipt or paper invoice: the app reads the shop,
 Your data stays with you
 Everything is stored encrypted on your computer. The publisher runs no cloud and has no back door. Several devices sync by QR code, by file or through your own web space, where only encrypted data is stored.
 
-32 languages
+33 languages
 The app itself and the documents for your customers, from English and German to Turkish, Arabic, Japanese and isiZulu.
 
 Switching over
@@ -50,7 +50,7 @@ After a break, a short PIN is enough instead of the whole password, and you cont
 - Encrypted sync with phone, tablet and other computers
 - Encrypted team messenger through your own web space
 - Takes over data from Excel, Outlook, shop and till
-- 32 languages for the app and for customer documents
+- 33 languages for the app and for customer documents
 - Works without internet
 
 ## Short description
@@ -82,7 +82,7 @@ D.F.R.E.
 3. Invoice with the Swiss QR payment slip
 4. Bookkeeping: check the suggestions and accept them
 5. Calendar with appointments and service visits
-6. The same app in 32 languages, here in French
+6. The same app in 33 languages, here in French
 
 ## Notes for certification
 

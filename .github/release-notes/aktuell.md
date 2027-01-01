@@ -7,4 +7,4 @@ Hier liegt immer die neueste Version, unter gleichbleibenden Namen. *Always the 
 | **Davids-APP-Mac.dmg** | Mac mit Apple-Chip oder Intel, ab macOS 12. Beim ersten Öffnen: Systemeinstellungen › Datenschutz & Sicherheit › «Dennoch öffnen». *System Settings › Privacy & Security › “Open Anyway”.* |
 | **Davids-APP.html** | die App als eine Datei: für den Browser und zum Aktualisieren («Neue Version installieren») |
 
-Windows und Mac fragen nach, weil die App ohne gekauftes Zertifikat kommt. Gratis, gemeinfrei, in 32 Sprachen. Was neu ist und frühere Versionen: [alle Versionen](https://github.com/Seededshee/servicemappe/releases). Der neueste Quellcode liegt im [Repository](https://github.com/Seededshee/servicemappe). *Free, public domain, 32 languages.*
+Windows und Mac fragen nach, weil die App ohne gekauftes Zertifikat kommt. Gratis, gemeinfrei, in 33 Sprachen. Was neu ist und frühere Versionen: [alle Versionen](https://github.com/Seededshee/servicemappe/releases). Der neueste Quellcode liegt im [Repository](https://github.com/Seededshee/servicemappe). *Free, public domain, 33 languages.*

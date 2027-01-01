@@ -22,7 +22,7 @@ Kassenzettel und Rechnungen auf Papier fotografieren oder scannen: Die App liest
 Deine Daten bleiben bei dir
 Alles liegt verschlüsselt auf deinem Computer. Es gibt keine Cloud des Herausgebers und keine Hintertür. Mehrere Geräte gleichen sich ab: per QR-Code, per Datei oder über deinen eigenen Webspace, dort nur verschlüsselt.
 
-32 Sprachen
+33 Sprachen
 Die Bedienung und die Dokumente für deine Kunden, von Deutsch und Englisch über Türkisch und Arabisch bis Japanisch und isiZulu.
 
 Umsteigen
@@ -50,7 +50,7 @@ Nach einer Pause genügt ein kurzer PIN statt des ganzen Passworts, und es geht 
 - Verschlüsselter Abgleich mit Handy, Tablet und weiteren Computern
 - Verschlüsselter Messenger für das Team über den eigenen Webspace
 - Daten aus Excel, Outlook, Shop und Kasse übernehmen
-- 32 Sprachen, Bedienung und Kundendokumente
+- 33 Sprachen, Bedienung und Kundendokumente
 - Arbeitet ohne Internet
 
 ## Kurzbeschreibung
@@ -82,4 +82,4 @@ D.F.R.E.
 3. Rechnung mit Schweizer QR-Zahlteil
 4. Buchhaltung: Vorschläge prüfen und übernehmen
 5. Kalender mit Terminen und Servicegängen
-6. Dieselbe App in 32 Sprachen, hier auf Englisch
+6. Dieselbe App in 33 Sprachen, hier auf Englisch

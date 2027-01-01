@@ -272,7 +272,7 @@ var kundeMailsHTMLV220=kundeMailsHTML;kundeMailsHTML=function(k){var h=kundeMail
     ein.forEach(function(m){var a=m.auftragId?rec(m.auftragId):null;L.push({at:m.datum||m.am,html:'<button class="erow" data-act="pe-zeige" data-id="'+esc(m.id)+'"><span class="n">'+I.inbox+'</span><span class="t"><b class="notr">'+esc(m.betreff||'')+'</b><span><span>Eingegangen</span> · '+esc(fmtStamp(m.datum||m.am))+(a&&a.nr?' · <span>Auftrag</span> <span class="notr">'+esc(a.nr)+'</span>':'')+'</span></span></button>'})});
     L.sort(function(a,b){return (b.at||0)-(a.at||0)});var liste=L.slice(0,15).map(function(x){return x.html}).join('');
     var start=i>=0?i:j,ende=h.lastIndexOf('</div>');if(start<0||ende<start)return h;
-    h=h.slice(0,start)+liste+h.slice(ende);return h.replace(/(<h2>E-Mail und SMS <span class="cnt">)\d+/,'$1'+L.length)}catch(e){console.warn(e);return h}};
+    h=h.slice(0,start)+liste+h.slice(ende);return h.replace(/(<h2>E-Mail <span class="cnt">)\d+/,'$1'+L.length)}catch(e){console.warn(e);return h}};
 /* Eingegangene Mails im Verlauf und bei den Dokumenten des Auftrags öffnen den Posteingang */
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="dv-pop"],[data-act="dv-sel"]');if(!b||!Auth.unlocked)return;
   var p=String(b.dataset.k||'').split(':');if(p[0]!=='m'||p.length<3)return;var r=rec(p.slice(2).join(':'));if(!r||r.kind!=='mailin')return;ev.preventDefault();ev.stopPropagation();peZeige(r.id)},true);

@@ -67,9 +67,9 @@ function netrowsHTML(e){var f=e.f||{},list=(f.netze&&f.netze.length)?f.netze:[{}
   return '<div class="netrows">'+list.map(function(n,i){return netEntryHTML(n,i,list.length)}).join('')+'<button type="button" class="linkadd" data-act="net-add">+ Netzwerk</button></div>';}
 function netEntryHTML(n,i,total){n=n||{};var fix=n.fix||[];
   var fixh='<div class="fixwrap"><p class="fhint" style="margin:12px 0 6px">Feste IP-Adressen für Geräte im Netz.'+qh('Hier können feste IP-Adressplätze für Multiroomgeräte, Fernbedienungen und Handheld-Devices erfasst werden.')+'</p>'+
-    fix.map(function(x,j){return '<div class="fixrow"><label class="fld"><span class="lab">Gerät</span><input data-ni="'+i+'" data-fj="'+j+'" data-fk="dev" value="'+esc(x.dev||'')+'" autocomplete="off"></label><label class="fld"><span class="lab">Fix-IP</span><input data-ni="'+i+'" data-fj="'+j+'" data-fk="ip" value="'+esc(x.ip||'')+'" autocomplete="off"></label><button type="button" class="chip fixx" data-act="netfix-del" data-i="'+i+'" data-j="'+j+'" aria-label="Entfernen">×</button></div>'}).join('')+
+    fix.map(function(x,j){return '<div class="fixrow"><label class="fld"><span class="lab">Gerät</span><input data-ni="'+i+'" data-fj="'+j+'" data-fk="dev" value="'+esc(x.dev||'')+'" autocomplete="off"></label><label class="fld"><span class="lab">Fix-IP</span><input data-ni="'+i+'" data-fj="'+j+'" data-fk="ip" value="'+esc(x.ip||'')+'" autocomplete="off"></label><button type="button" class="chip fixx wegb" data-act="netfix-del" data-i="'+i+'" data-j="'+j+'" aria-label="Entfernen">'+I.trash+'</button></div>'}).join('')+
     '<button type="button" class="linkadd" data-act="netfix-add" data-i="'+i+'">+ Fix-IP</button></div>';
-  return '<div class="netrow"><div class="netrow-h"><span class="lab">Netzwerk '+(i+1)+'</span>'+(total>1?'<button type="button" class="chip" data-act="net-del" data-i="'+i+'" aria-label="Entfernen">×</button>':'')+'</div><div class="grid">'+NET_FLD.map(function(fl){return '<label class="fld"><span class="lab">'+esc(fl[1])+'</span><input data-ni="'+i+'" data-nk="'+esc(fl[0])+'" value="'+esc(n[fl[0]]||'')+'" autocomplete="off"></label>'}).join('')+'</div>'+fixh+'</div>';}
+  return '<div class="netrow"><div class="netrow-h"><span class="lab">Netzwerk '+(i+1)+'</span>'+(total>1?'<button type="button" class="chip wegb" data-act="net-del" data-i="'+i+'" aria-label="Entfernen">'+I.trash+'</button>':'')+'</div><div class="grid">'+NET_FLD.map(function(fl){return '<label class="fld"><span class="lab">'+esc(fl[1])+'</span><input data-ni="'+i+'" data-nk="'+esc(fl[0])+'" value="'+esc(n[fl[0]]||'')+'" autocomplete="off"></label>'}).join('')+'</div>'+fixh+'</div>';}
 function rowsHTML(e){
   var rs=SCHEMA[e.type].rows,rows=e.rows||[],h=(S.sgAbr?'':'<p class="hint" style="margin:4px 0 0">Preise setzt das Büro.'+qh('Im Servicegang erfasst du nur, was verbaut oder geliefert wurde. Preise und MWST trägt das Büro im Auftrag ein: Abrechnung, Aufwand, «Ansatz, Anfahrt, Kosten».')+'</p>')+'<div class="items" style="margin-top:10px">';
   if(!rows.some(saRowZeigen))h+='<div class="note">'+esc(rs.empty)+'</div>';
@@ -144,7 +144,7 @@ function kostenHTML(e,sec){
   h+='<div class="tot">'+totHTML(totals({positionen:lines}),{label:'Zwischentotal'})+'</div>';
   h+='<h3 style="margin:22px 0 4px;font-size:17px">Weitere Kostenpunkte</h3><p class="hint" style="margin:0 0 8px">Fehlt noch etwas für die Rechnung? Hier ergänzen.'+qh('Erinnerung: Ist alles erfasst, was verrechnet wird? Hier einzelne Posten ergänzen, die oben noch fehlen.')+'</p><table class="mini"><tbody>'+(e.zusatz||[]).map(function(r,i){
     return '<tr><td><input data-zus="'+i+'" data-zf="text" value="'+esc(r.text||'')+'" placeholder="z. B. Kleinmaterial, Versandkosten"></td><td class="num" style="width:110px"><input data-zus="'+i+'" data-zf="preis" inputmode="decimal" value="'+esc(r.unbekannt?'':(r.preis||''))+'" placeholder="'+(r.unbekannt?'offen':'CHF')+'"'+(r.unbekannt?' disabled':'')+'></td><td style="width:150px">'+mwSelHTML('data-zus="'+i+'" data-zf="mw"',r)+'</td>'+
-      '<td class="unk"><button class="chip pchip" data-act="zus-unk" data-i="'+i+'" aria-pressed="'+!!r.unbekannt+'">Preis offen</button> <button class="chip" data-act="zus-del" data-i="'+i+'" aria-label="Kostenpunkt entfernen">×</button></td></tr>'}).join('')+'</tbody></table>'+
+      '<td class="unk"><button class="chip pchip" data-act="zus-unk" data-i="'+i+'" aria-pressed="'+!!r.unbekannt+'">Preis offen</button> <button class="chip wegb" data-act="zus-del" data-i="'+i+'" aria-label="Kostenpunkt entfernen">'+I.trash+'</button></td></tr>'}).join('')+'</tbody></table>'+
     '<div class="actions" style="margin-top:8px"><button class="btn" data-act="zus-add">'+I.plus+'Kostenpunkt</button><button class="btn" data-act="zus-klein">'+I.plus+'Kleinmaterial</button><button class="btn" data-act="zus-versand">'+I.box+'Versand (nach Gewicht)</button></div>';
   h+='<div class="grp" style="margin-top:26px">'+kostenAlleHTML(e)+'</div>';
   h+='<p class="hint" style="margin-top:14px">Die Unterschrift gilt nur für diesen Servicegang.'+qh('Der Kunde unterschreibt nur für den Servicegang. Die Schlussrechnung bleibt bis zum Abschluss bearbeitbar.')+'</p>';
@@ -320,8 +320,8 @@ function katalogDialog(target){
 function renderKatRes(){
   var el=$('#katres');if(!el)return;var q=KP.q.toLowerCase().split(/\s+/).filter(Boolean),groups={},order=[];
   katalog().forEach(function(it){var t=(it.kat+' '+it.name).toLowerCase();if(q.length&&!q.every(function(w){return suchHat(t,w)}))return;if(!groups[it.kat]){groups[it.kat]=[];order.push(it.kat)}groups[it.kat].push(it)});
-  el.innerHTML=order.length?order.map(function(k){return '<div style="margin:12px 0 4px;font-weight:600;color:var(--ink-2);font-size:14px">'+esc(k)+'</div>'+groups[k].map(function(it){
-    return '<button class="pickrow" data-act="kat-pick" data-id="'+it.id+'"><b>'+esc(it.name)+'</b><span>'+(KP.target&&KP.target.kind==='geraet'?esc(it.kat)+(it.plattform?' · '+esc(platLabel(it.plattform)):''):it.preis!=null?'CHF '+chf(+it.preis)+proEinheit(it.einheit):'Preis nachtragen')+(it.ek!=null?' · Bezug CHF '+chf(+it.ek)+' + Marge CHF '+chf(it.marge==null?MIN_MARGE:+it.marge):'')+(it.hinweis?' · '+esc(it.hinweis):'')+'</span></button>'}).join('')}).join(''):
+  el.innerHTML=order.length?order.map(function(k){return '<div style="margin:12px 0 4px;font-weight:600;color:var(--ink-2);font-size:14px">'+(String(k||'').trim()?'<span class="notr">'+esc(k)+'</span>':'Ohne Kategorie')+'</div>'+groups[k].map(function(it){
+    return '<button class="pickrow" data-act="kat-pick" data-id="'+it.id+'"><b>'+esc(it.name)+'</b><span>'+(KP.target&&KP.target.kind==='geraet'?esc(it.kat||''):it.preis!=null?'CHF '+chf(+it.preis)+proEinheit(it.einheit):'Preis nachtragen')+(it.ek!=null?' · Bezug CHF '+chf(+it.ek)+' + Marge CHF '+chf(it.marge==null?MIN_MARGE:+it.marge):'')+(it.hinweis?' · '+esc(it.hinweis):'')+'</span></button>'}).join('')}).join(''):
     '<div class="emptyline">Nichts gefunden. Neue Produkte im Katalog erfassen.</div>';
 }
 function katPick(id){
@@ -335,7 +335,7 @@ function katPick(id){
     if(S.view==='einsatz'){var ee=E();if(ee){ee.f=ee.f||{};
       if(it.plattform){['plattform_analog','plattform_digital','plattform_netz','plattform_smart'].forEach(function(pk){ee.f[pk]=false});ee.f[it.plattform]=true}
       if(!String(ee.f.geraet_modell||'').trim())ee.f.geraet_modell=it.name;touch(ee)}}
-    closeDialog();stay();toast(it.name+' hinzugefügt'+(it.plattform?' · Plattform '+platLabel(it.plattform):''))}
+    closeDialog();stay();toast(it.name+' hinzugefügt')}
   else if(t.kind==='bestell'){var a=A();a.bestellung=a.bestellung||{rows:[]};var br=a.bestellung.rows,nb={text:it.name,menge:'1',artnr:it.artnr||'',preis:pStr,unbekannt:p==null,mw:'inkl'};
     if(br.length&&!String(br[br.length-1].text||'').trim())br[br.length-1]=nb;else br.push(nb);touch(a);closeDialog();stay()}
   else if(t.kind==='kv'){var a3=kvHost();a3.kv=a3.kv||{};kvPos(a3).push({text:it.name,menge:1,einheit:it.einheit||'Stk.',preis:p||0,unbekannt:p==null,mw:'inkl',edited:true});touch(a3);closeDialog();stay();toast(it.name+' übernommen')}
@@ -347,10 +347,10 @@ function saveErsatzteile(items){var r=Store.cases.get('ersatzteile');if(!r||r.de
 function etImportDialog(){
   var all=ersatzteile(),n=all.length;
   openDialog('<h2>Ersatzteilliste</h2>'+
-    '<p class="hint" style="margin:0 0 10px">Excel (.xlsx) · Art.-Nr. · Bezeichnung · Preis · Hersteller · Modell · Plattform · ID intern</p><p class="hint" style="margin:0 0 10px">Gleiche Nr. oder ID wird überschrieben, Neues ergänzt, von Hand Erfasstes bleibt.</p><p class="hint" style="margin:0 0 10px">Eigene Nummern beginnen bei '+ET_MANUAL_START+'; die Excel-Liste bleibt darunter.</p>'+
+    '<p class="hint" style="margin:0 0 10px">Excel (.xlsx) · Art.-Nr. · Bezeichnung · Preis · Hersteller · Modell · ID intern</p><p class="hint" style="margin:0 0 10px">Gleiche Nr. oder ID wird überschrieben, Neues ergänzt, von Hand Erfasstes bleibt.</p><p class="hint" style="margin:0 0 10px">Eigene Nummern beginnen bei '+ET_MANUAL_START+'; die Excel-Liste bleibt darunter.</p>'+
     listToolsHTML('et')+
     (n?'<label class="search" style="display:block;margin:12px 0 8px"><span class="vh">Suchen</span>'+I.search+'<input id="etq" type="search" placeholder="Ersatzteil suchen: Nr., Bezeichnung, Hersteller, Modell" autocomplete="off"></label><div id="etres"></div>':'<div class="note">Noch keine Ersatzteile. Importieren oder von Hand erweitern.</div>')+
-    '<div class="foot">'+(isAdmin()&&n?'<button class="btn danger" data-act="et-clear">Liste leeren</button>':'')+'<button class="btn primary" data-act="dlg-close">Schliessen</button></div>',{wide:true});
+    '<div class="foot">'+(isAdmin()&&n?'<button class="btn danger" data-act="et-clear">'+I.trash+'Liste leeren</button>':'')+'<button class="btn primary" data-act="dlg-close">Schliessen</button></div>',{wide:true});
   ETP={target:{kind:'view'},q:''};if(n)renderEtRes();
 }
 async function etExport(){
@@ -386,7 +386,7 @@ function lstRowsOf(kind,items){
 }
 function lstTable(kind){
   var isK=kind==='katalog',items=isK?katalog():ersatzteile();
-  return {name:fnJoin(isK?'KAT':'ERS',fnD())+'.xlsx',sheet:isK?'Produktkatalog':'Ersatzteile',rows:lstRowsOf(kind,items),n:items.length,what:isK?'Produktkatalog':'Ersatzteilliste'};
+  return {name:fnJoin(isK?'KAT':'ERS',fnD())+'.xlsx',sheet:isK?'Produktkatalog':'Ersatzteile',rows:lstOhneLeer(lstRowsOf(kind,items),'Plattform'),n:items.length,what:isK?'Produktkatalog':'Ersatzteilliste'};
 }
 async function lstExport(kind){
   var t=lstTable(kind);if(!t.n){toast('Keine Einträge zum Exportieren.');return}
@@ -493,7 +493,7 @@ function lstAdd(kind){
   if(kind==='et'){etAddDialog(null,'');return}
   openDialog('<h2>Produkt erfassen</h2><p class="hint" style="margin:0 0 10px">Wird dem Katalog hinzugefügt und lässt sich exportieren oder teilen.</p>'+
     '<div class="grid"><label class="fld wide"><span class="lab">Bezeichnung</span><input id="lstKN" autocomplete="off"></label>'+
-    '<label class="fld"><span class="lab">Kategorie</span><input id="lstKK" autocomplete="off" placeholder="z. B. Kleinteile"></label>'+
+    kkFeld('lstKK','p','')+
     '<label class="fld"><span class="lab">Art.-Nr.</span><input id="lstKA" autocomplete="off" placeholder="leer = ab 5000 automatisch"></label>'+
     '<label class="fld"><span class="lab">Preis CHF inkl. MWST</span><input id="lstKP" inputmode="decimal" autocomplete="off" placeholder="leer = Preis offen"></label></div>'+
     '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="lst-add-save">Hinzufügen</button></div>',{wide:true});
@@ -509,13 +509,12 @@ function artNextFree(kind,items){var used={};items.forEach(function(it){var s=St
 function artAssign(kind,it){var s=String(it.artnr||'').trim();if(s){it.artnr=s;return 0}var n=artNextFree(kind,kind==='katalog'?katalog():ersatzteile());it.artnr=String(n);return n}
 var ET_ADD_TARGET=null;
 function etAddDialog(target,prefill){ET_ADD_TARGET=target||null;
-  openDialog('<h2>Ersatzteil erfassen</h2><p class="hint" style="margin:0 0 10px">Kommt in die Ersatzteilliste.'+qh('Kommt in die Ersatzteilliste für alle und lässt sich exportieren. Plattform frei wählbar.')+'</p>'+
+  openDialog('<h2>Ersatzteil erfassen</h2><p class="hint" style="margin:0 0 10px">Kommt in die Ersatzteilliste.'+qh('Kommt in die Ersatzteilliste für alle und lässt sich exportieren.')+'</p>'+
     '<div class="grid"><label class="fld"><span class="lab">Art.-Nr.</span><input id="etnArt" autocomplete="off" placeholder="leer = ab 5000 automatisch"></label>'+
     '<label class="fld wide"><span class="lab">Bezeichnung</span><input id="etnBez" autocomplete="off" value="'+esc(prefill||'')+'"></label>'+
     '<label class="fld"><span class="lab">Preis CHF</span><input id="etnPreis" inputmode="decimal" autocomplete="off"></label>'+
     '<label class="fld"><span class="lab">Hersteller</span><input id="etnHer" autocomplete="off"></label>'+
-    '<label class="fld"><span class="lab">Modell</span><input id="etnMod" autocomplete="off"></label>'+
-    '<label class="fld"><span class="lab">Plattform</span><input id="etnPlat" autocomplete="off" placeholder="z. B. Gerätegeneration"></label></div>'+
+    '<label class="fld"><span class="lab">Modell</span><input id="etnMod" autocomplete="off"></label></div>'+
     '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="et-save">Hinzufügen</button></div>',{wide:true});
   var f=$('#etnBez');if(f)f.focus();
 }
@@ -547,7 +546,7 @@ function renderEtRes(){var el=$('#etres');if(!el||!ETP)return;var view=!!(ETP.ta
   var list=ersatzteile().filter(function(it){var t=(it.bez+' '+it.artnr+' '+it.hersteller+' '+it.modell+' '+it.plattform).toLowerCase();return !q.length||q.every(function(w){return suchHat(t,w)})});
   var total=list.length;list=list.slice(0,200);
   el.innerHTML=total?list.map(function(it){var meta=[it.artnr&&('Nr. '+it.artnr),it.hersteller,it.modell,it.plattform,(String(it.preis).trim()?'CHF '+chf(num(it.preis)):'Preis nachtragen')].filter(Boolean).map(esc).join(' · ');
-    if(view){return '<div class="pickrow" style="cursor:default"><b>'+esc(it.bez||it.artnr)+'</b><span>'+meta+(it.src==='app'?' · von Hand':'')+'</span>'+etBestandHTML(it,true)+(isAdmin()&&it.src==='app'?'<button class="chip" data-act="et-del" data-id="'+esc(it.id)+'" aria-label="'+esc(it.bez||'Ersatzteil')+' entfernen">×</button>':'')+'</div>'}
+    if(view){return '<div class="pickrow etz"><div class="etk"><b>'+esc(it.bez||it.artnr)+'</b>'+(isAdmin()&&it.src==='app'?'<button type="button" class="wegb" data-act="et-del" data-id="'+esc(it.id)+'" aria-label="Löschen" title="Löschen">'+I.trash+'</button>':'')+'</div><span>'+meta+(it.src==='app'?' · von Hand':'')+'</span>'+etBestandHTML(it,true)+'</div>'}
     return '<button class="pickrow" data-act="et-pick" data-id="'+esc(it.id)+'"><b>'+esc(it.bez||it.artnr)+'</b><span>'+meta+'</span>'+etBestandHTML(it,false)+'</button>'}).join('')+(total>200?'<div class="emptyline">… '+(total-200)+' weitere. Suche eingrenzen.</div>':''):'<div class="emptyline">Nichts gefunden.</div>';}
 function etPick(id){if(ETP&&ETP.target&&ETP.target.kind==='view'){toast('Nur Ansicht. Zum Übernehmen den Ersatzteil aus einem Auftrag wählen.');return}var it=ersatzteile().filter(function(x){return x.id===id})[0];if(!it||!ETP)return;var t=ETP.target,e=E();e.rows=e.rows||[];
   function leer(x){return x&&!Object.keys(x).some(function(k){return k!=='menge'&&k!=='unbekannt'&&k!=='zid'&&k!=='mw'&&String(x[k]||'').trim()})}

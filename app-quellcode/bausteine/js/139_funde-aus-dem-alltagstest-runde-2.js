@@ -70,7 +70,7 @@ zeMonth=function(uid,ym){var m=zeMonthV240.apply(this,arguments);
 
 /* Der Hinweis dazu steht direkt unter den Zahlen des laufenden Monats */
 function zeHeuteOffenHint(uid){try{var h=todayISO(),r=zeRec(uid,h.slice(0,7)),day=r?zeDay(r,h):null,st=zeState(day);
-  if((st==='neu'||st==='arbeit'||st==='pause')&&zeDayKind(h,day,uid)!=='schule'&&(+zeDaySoll(h,day,uid)||0)>0)return '<p class="hint" style="margin:4px 0 0">Der heutige Tag zählt mit dem Feierabend.</p>'}catch(e){}return ''}
+  if((st==='neu'||st==='arbeit'||st==='pause')&&zeDayKind(h,day,uid)!=='schule'&&(+zeDaySoll(h,day,uid)||0)>0)return '<p class="hint" style="margin:4px 0 0">Der heutige Tag zählt erst nach «Stopp».</p>'}catch(e){}return ''}
 
 /* --- Kleinmaterial mit festem Preis ---
    Der Haken «Kleinmaterial» im Rapport setzte eine Position ohne Preis: Auf der Rechnung stand «Preis folgt», bis jemand ihn von Hand

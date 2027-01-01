@@ -56,6 +56,8 @@ import com.getcapacitor.BridgeActivity;
  * 6. Kamera-Erlaubnis (2.22): «Ablage.appEinstellungen» öffnet die Einstellungen der App bei Android.
  * 7. Schnell entsperren (2.31): Plugin «Schloss», siehe unten.
  * 8. Teilen und Kurzbefehle (2.31): Plugin «Eingang», siehe unten.
+ * 9. Drucken (2.46): «Ablage.drucken» öffnet den Druckdialog von Android mit einem PDF der App.
+ * 10. Abgleich-Datei antippen (2.46): Plugin «Eingang» nimmt auch Textdateien an, die man in einer anderen App öffnet.
  */
 public class MainActivity extends BridgeActivity {
 
@@ -239,6 +241,84 @@ public class MainActivity extends BridgeActivity {
             JSObject r = new JSObject();
             r.put("erlaubt", androidx.core.content.ContextCompat.checkSelfPermission(getContext(), android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED);
             call.resolve(r);
+        }
+
+        /* Ein PDF auf Papier: Android zeigt seinen eigenen Druckdialog (Drucker, Anzahl, Seiten). Gedruckt wird nur, was die App selbst in ihren Zwischenspeicher gelegt hat. */
+        @PluginMethod
+        public void drucken(final PluginCall call) {
+            final String name = call.getString("name", "Dokument");
+            final File datei;
+            final int seiten;
+            final boolean quer;
+            try {
+                String u = call.getString("uri", ""), weg = Uri.parse(u).getPath();
+                datei = new File(weg != null ? weg : u).getCanonicalFile();
+                if (!datei.getPath().startsWith(getContext().getCacheDir().getCanonicalPath() + File.separator) || !datei.isFile()) { call.reject("Die Datei zum Drucken fehlt"); return; }
+                android.os.ParcelFileDescriptor pf = android.os.ParcelFileDescriptor.open(datei, android.os.ParcelFileDescriptor.MODE_READ_ONLY);
+                try {
+                    android.graphics.pdf.PdfRenderer pdf = new android.graphics.pdf.PdfRenderer(pf);
+                    try {
+                        seiten = pdf.getPageCount();
+                        android.graphics.pdf.PdfRenderer.Page s = pdf.openPage(0);
+                        try { quer = s.getWidth() > s.getHeight(); } finally { s.close(); }
+                    } finally { pdf.close(); }
+                } finally { try { pf.close(); } catch (Exception e) { /* schon zu */ } }
+            } catch (Exception e) {
+                call.reject("Die Datei zum Drucken lässt sich nicht lesen: " + e.getMessage());
+                return;
+            }
+            getActivity().runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        android.print.PrintManager pm = (android.print.PrintManager) getActivity().getSystemService(android.content.Context.PRINT_SERVICE);
+                        if (pm == null) { call.reject("Dieses Gerät kann nicht drucken"); return; }
+                        android.print.PrintAttributes.MediaSize a4 = android.print.PrintAttributes.MediaSize.ISO_A4;
+                        pm.print(name, new DruckBlatt(datei, name, seiten), new android.print.PrintAttributes.Builder().setMediaSize(quer ? a4.asLandscape() : a4.asPortrait()).build());
+                        JSObject r = new JSObject();
+                        r.put("ok", true);
+                        r.put("seiten", seiten);
+                        call.resolve(r);
+                    } catch (Exception e) {
+                        call.reject("Drucken fehlgeschlagen: " + e.getMessage());
+                    }
+                }
+            });
+        }
+
+        /* Gibt dem Druckdialog das fertige PDF, unverändert und mit allen Seiten */
+        private static class DruckBlatt extends android.print.PrintDocumentAdapter {
+            private final File datei;
+            private final String name;
+            private final int seiten;
+
+            DruckBlatt(File datei, String name, int seiten) {
+                this.datei = datei;
+                this.name = name;
+                this.seiten = seiten;
+            }
+
+            @Override
+            public void onLayout(android.print.PrintAttributes alt, android.print.PrintAttributes neu, android.os.CancellationSignal ab, LayoutResultCallback zurueck, Bundle extras) {
+                if (ab != null && ab.isCanceled()) { zurueck.onLayoutCancelled(); return; }
+                zurueck.onLayoutFinished(new android.print.PrintDocumentInfo.Builder(name + ".pdf").setContentType(android.print.PrintDocumentInfo.CONTENT_TYPE_DOCUMENT).setPageCount(seiten).build(), !neu.equals(alt));
+            }
+
+            @Override
+            public void onWrite(android.print.PageRange[] welche, android.os.ParcelFileDescriptor ziel, android.os.CancellationSignal ab, WriteResultCallback zurueck) {
+                try (InputStream ein = new FileInputStream(datei); OutputStream aus = new FileOutputStream(ziel.getFileDescriptor())) {
+                    byte[] b = new byte[65536];
+                    int n;
+                    while ((n = ein.read(b)) > 0) {
+                        if (ab != null && ab.isCanceled()) { zurueck.onWriteCancelled(); return; }
+                        aus.write(b, 0, n);
+                    }
+                    aus.flush();
+                    zurueck.onWriteFinished(new android.print.PageRange[]{android.print.PageRange.ALL_PAGES});
+                } catch (Exception e) {
+                    zurueck.onWriteFailed(e.getMessage());
+                }
+            }
         }
 
         @PluginMethod
@@ -1384,6 +1464,8 @@ public class MainActivity extends BridgeActivity {
                         for (int n = 0; n < u.size() && n < 20; n++) {
                             wartet.add(new Object[]{"datei", null, null, u.get(n)});
                         }
+                    } else if (Intent.ACTION_VIEW.equals(a) && i.getData() != null && "content".equals(i.getData().getScheme())) {
+                        wartet.add(new Object[]{"datei", null, null, i.getData()});     // 2.46: Abgleich-Datei angetippt
                     } else {
                         return;
                     }

@@ -431,7 +431,7 @@ function bilBuchDialog(d){
   var h='<h2>'+(d.korrVon?'Buchung korrigieren':'Buchung erfassen')+'</h2>'+
     (d.korrVon?'<p class="hint">Die alte Buchung wird storniert, die neue erfasst.'+qh('Die ursprüngliche Buchung wird storniert (Gegenbuchung), die korrigierte Buchung neu erfasst. Beides bleibt nachvollziehbar.')+'</p>':'<p class="hint">Soll und Haben haben denselben Betrag.'+qh('Soll und Haben mit gleichem Betrag. Gebuchtes bleibt; Fehler mit «Korrigieren» beheben (Storno und neue Buchung).')+'</p>')+
     '<div class="grid bilg"><label class="fld"><span class="lab">Datum</span><input type="date" id="bilDat" value="'+esc(datum)+'"></label>'+
-    (d.korrVon?'<div></div>':'<label class="fld"><span class="lab">Vorlage (optional)</span><select id="bilVor"><option value="">Ohne Vorlage</option>'+BIL_TEMPL.map(function(t){return '<option value="'+t[0]+'"'+(d.vor===t[0]?' selected':'')+'>'+esc(t[1])+'</option>'}).join('')+'</select></label>')+'</div>'+
+    (d.korrVon?'<div></div>':'<label class="fld"><span class="lab">Vorlage (optional)</span><select id="bilVor"><option value="">Ohne Vorlage</option>'+BIL_TEMPL.map(function(t){return '<option value="'+t[0]+'"'+(d.vor===t[0]?' selected':'')+'>'+esc(ohneESTV(t[1]))+'</option>'}).join('')+'</select></label>')+'</div>'+
     '<label class="fld"><span class="lab">Buchungstext</span><input id="bilTxt" maxlength="200" value="'+esc(d.text||'')+'" placeholder="z. B. Rechnung Müller, Miete November" autocomplete="off"></label>';
   if(mo==='einfach'){
     h+='<div class="grid bilg" style="margin-top:14px"><label class="fld"><span class="lab">Soll-Konto (Lastschrift)</span><select id="bilS">'+bilKOpts(d.s)+'</select></label><label class="fld"><span class="lab">Haben-Konto (Gutschrift)</span><select id="bilH">'+bilKOpts(d.h)+'</select></label></div>'+
@@ -439,7 +439,7 @@ function bilBuchDialog(d){
   else{
     var L=d.lines&&d.lines.length?d.lines:[{k:'',s:'',h:''},{k:'',s:'',h:''}];
     h+='<div class="tblwrap" style="margin-top:14px"><table class="mini bill"><thead><tr><th>Konto</th><th class="num">Soll CHF</th><th class="num">Haben CHF</th><th></th></tr></thead><tbody>'+L.map(function(l,i){
-      return '<tr><td><select data-bl="k" data-i="'+i+'" aria-label="Konto">'+bilKOpts(l.k)+'</select></td><td><input data-bl="s" data-i="'+i+'" inputmode="decimal" value="'+esc(l.s||'')+'" placeholder="Soll CHF" aria-label="Soll CHF" autocomplete="off"></td><td><input data-bl="h" data-i="'+i+'" inputmode="decimal" value="'+esc(l.h||'')+'" placeholder="Haben CHF" aria-label="Haben CHF" autocomplete="off"></td><td>'+(L.length>2?'<button type="button" class="btn" data-act="bil-zeile-del" data-i="'+i+'" aria-label="Zeile entfernen">×</button>':'')+'</td></tr>'}).join('')+'</tbody></table></div>'+
+      return '<tr><td><select data-bl="k" data-i="'+i+'" aria-label="Konto">'+bilKOpts(l.k)+'</select></td><td><input data-bl="s" data-i="'+i+'" inputmode="decimal" value="'+esc(l.s||'')+'" placeholder="Soll CHF" aria-label="Soll CHF" autocomplete="off"></td><td><input data-bl="h" data-i="'+i+'" inputmode="decimal" value="'+esc(l.h||'')+'" placeholder="Haben CHF" aria-label="Haben CHF" autocomplete="off"></td><td>'+(L.length>2?'<button type="button" class="btn wegb" data-act="bil-zeile-del" data-i="'+i+'" aria-label="Zeile entfernen">'+I.trash+'</button>':'')+'</td></tr>'}).join('')+'</tbody></table></div>'+
       '<div class="actions" style="margin-top:8px"><button type="button" class="btn" data-act="bil-zeile">Zeile hinzufügen</button></div><p class="hint" id="bilSum" style="margin:8px 0 0"></p>'}
   h+='<label class="fld" style="margin-top:14px"><span class="lab">Beleg-Nr. oder Referenz (optional)</span><input id="bilBel" maxlength="60" value="'+esc(d.beleg||'')+'" placeholder="z. B. Rechnungsnummer des Lieferanten" autocomplete="off"></label>'+
     '<p class="err" id="bilErr" role="alert"></p><div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button>'+(d.korrVon?'':'<button class="btn" data-act="bil-modus">'+(mo==='einfach'?'Sammelbuchung':'Einfache Buchung')+'</button>')+'<button class="btn primary" data-act="bil-buch-save">Buchen</button></div>';
@@ -460,7 +460,7 @@ function bilVorlage(id){
   var t=BIL_TEMPL.filter(function(x){return x[0]===id})[0];if(!t)return;
   var K=bilKMap(),s=$('#bilS'),h=$('#bilH'),tx=$('#bilTxt'),mw=$('#bilMw');
   if(s&&K[t[2]]&&!K[t[2]].inaktiv)s.value=t[2];if(h&&K[t[3]]&&!K[t[3]].inaktiv)h.value=t[3];
-  if(tx&&!tx.value.trim())tx.value=t[4];
+  if(tx&&!tx.value.trim())tx.value=ohneESTV(t[4]);
   if(mw)mw.value=t[5]?String(bilMwSaetze()[0]):''}
 function bilBuchSpeichern(){
   if(bilGesperrt())return false;
@@ -577,7 +577,7 @@ function bilKontoblattDialog(nr){
   kb.list.forEach(function(x){var gk=(x.r.z||[]).filter(function(l){return l.k!==nr}).map(function(l){return l.k}).filter(function(v,i,a){return a.indexOf(v)===i}).join(', ');
     h+='<tr><td>'+esc(fmtDate(x.r.datum))+'</td><td>'+esc(x.r.nr)+'</td><td>'+esc(x.r.text||'')+'</td><td>'+esc(gk)+'</td><td class="num">'+(x.s?bilFmt(x.s):'')+'</td><td class="num">'+(x.h?bilFmt(x.h):'')+'</td><td class="num">'+bilFmt(sgn*x.saldo)+'</td></tr>'});
   if(!kb.list.length&&!isB)h+='<tr><td colspan="7" class="hint">Keine Buchungen in diesem Jahr.</td></tr>';
-  h+='<tr class="sum"><td colspan="6"><b>Saldo am '+esc(fmtDate(bilBis(gj)))+'</b></td><td class="num"><b>'+bilFmt(sgn*kb.close)+'</b></td></tr></tbody></table></div><div class="foot"><button class="btn primary" data-act="dlg-close">Schliessen</button></div>';
+  h+='<tr class="sum"><td colspan="6"><b>Saldo am '+esc(fmtDate(bilBis(gj)))+'</b></td><td class="num"><b>'+bilFmt(sgn*kb.close)+'</b></td></tr></tbody></table></div>'+zl([{act:'bil-k-edit',d:{k:nr},ic:I.pen,t:'Konto bearbeiten',s:'Name, Hinweis, archivieren'}],'matz')+'<div class="foot"><button class="btn primary" data-act="dlg-close">Schliessen</button></div>';
   openDialog(h,{wide:true})}
 /* ---- Eröffnungsbilanz ---- */
 function bilEroeffND(ko,cents){return ko.typ==='akt'?(ko.m?-cents:cents):(ko.m?cents:-cents)}
@@ -590,7 +590,7 @@ function bilEroeffDialog(d){
     for(var i=0;i<3;i++)d.rows.push({k:'',v:''})}
   var h='<h2>Eröffnungsbilanz '+esc(bilGjLabel(gj))+'</h2><p class="hint">Salden am '+esc(fmtDate(bilVon(gj)))+'. Betrag immer positiv in der üblichen Richtung eintragen (Aktiven: was vorhanden ist, Passiven: was geschuldet bzw. Eigenkapital ist, Minusposten wie Wertberichtigungen ebenfalls positiv). Aktiven und Passiven müssen gleich gross sein.</p>'+
     '<div class="tblwrap"><table class="mini bile"><thead><tr><th>Konto</th><th class="num">Betrag CHF</th><th></th></tr></thead><tbody>'+d.rows.map(function(r,i){
-      return '<tr><td><select data-be="k" data-i="'+i+'" aria-label="Konto">'+bilKOpts(r.k,['akt','pas'])+'</select></td><td><input data-be="v" data-i="'+i+'" inputmode="decimal" value="'+esc(r.v||'')+'" placeholder="Betrag CHF" aria-label="Betrag CHF" autocomplete="off"></td><td><button type="button" class="btn" data-act="bil-erow-del" data-i="'+i+'" aria-label="Zeile entfernen">×</button></td></tr>'}).join('')+'</tbody></table></div>'+
+      return '<tr><td><select data-be="k" data-i="'+i+'" aria-label="Konto">'+bilKOpts(r.k,['akt','pas'])+'</select></td><td><input data-be="v" data-i="'+i+'" inputmode="decimal" value="'+esc(r.v||'')+'" placeholder="Betrag CHF" aria-label="Betrag CHF" autocomplete="off"></td><td><button type="button" class="btn wegb" data-act="bil-erow-del" data-i="'+i+'" aria-label="Zeile entfernen">'+I.trash+'</button></td></tr>'}).join('')+'</tbody></table></div>'+
     '<div class="actions" style="margin-top:8px"><button type="button" class="btn" data-act="bil-erow">Zeile hinzufügen</button></div><p class="hint" id="bilESum" style="margin:8px 0 0"></p>'+
     '<p class="err" id="bilErr" role="alert"></p><div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn primary" data-act="bil-eroeff-save">Speichern</button></div>';
   BIL.eroeffDraft=d;openDialog(h,{wide:true});bilESumLive()}
