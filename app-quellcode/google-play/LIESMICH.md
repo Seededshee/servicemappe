@@ -1,6 +1,6 @@
 # David’s APP im Google Play Store
 
-Google nimmt keine APK an, sondern ein **Android App Bundle (.aab)**. Der Ablauf «Datei für Google Play bauen» (`.github/workflows/google-play.yml`) erstellt es: GitHub › Actions › Ablauf wählen › «Run workflow». Die Datei `Davids-APP-<Version>.aab` liegt danach 30 Tage beim Ablauf unter «Artifacts». Er läuft nur von Hand und veröffentlicht nichts.
+Google nimmt keine APK an, sondern ein **Android App Bundle (.aab)**. Der Ablauf «Datei für Google Play bauen» (`.github/workflows/google-play.yml`) erstellt es: GitHub › Actions › Ablauf wählen › «Run workflow». Die Datei `Davids-APP-<Version>.aab` liegt danach als Entwurf unter «Releases»; den Entwurf sieht nur der Besitzer. Er läuft nur von Hand und veröffentlicht nichts.
 
 ## Was an dieser Version anders ist
 

@@ -1,4 +1,4 @@
-# Datei für den Google Play Store (Android App Bundle, .aab). Läuft nur von Hand und veröffentlicht nichts: Die Datei liegt danach 30 Tage beim Ablauf.
+# Datei für den Google Play Store (Android App Bundle, .aab). Läuft nur von Hand und veröffentlicht nichts: Die Datei liegt danach als Entwurf unter «Releases», den nur der Besitzer sieht.
 # Hochladen: play.google.com/console, siehe app-quellcode/google-play/LIESMICH.md
 name: Datei für Google Play bauen
 
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # nur für den Entwurf unter «Releases»
 
 jobs:
   aab:
@@ -70,8 +70,9 @@ jobs:
           grep -o 'package="[^"]*"\|versionCode="[^"]*"\|versionName="[^"]*"\|minSdkVersion="[^"]*"\|targetSdkVersion="[^"]*"\|uses-permission android:name="[^"]*"\|debuggable="[^"]*"' "$RUNNER_TEMP/manifest.xml"
           T=$(grep -o 'targetSdkVersion="[0-9]*"' "$RUNNER_TEMP/manifest.xml" | grep -o '[0-9]*'); [ "$T" -ge 36 ] || { echo "::error::Google Play verlangt seit dem 31. August 2026 mindestens Android 16 (36), hier steht $T."; exit 1; }
           java -jar "$RUNNER_TEMP/bundletool.jar" get-size total --apks <(java -jar "$RUNNER_TEMP/bundletool.jar" build-apks --bundle="$Z" --output=/dev/stdout --mode=universal 2>/dev/null) 2>/dev/null || true
-      - uses: actions/upload-artifact@v5
-        with:
-          name: Davids-APP-Google-Play
-          path: app-quellcode/Davids-APP-*.aab
-          retention-days: 30
+      - name: Als Entwurf ablegen (nur für den Besitzer sichtbar)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          Z=$(ls Davids-APP-*.aab); gh release delete google-play-datei --yes 2>/dev/null || true
+          gh release create google-play-datei --draft --target "$GITHUB_SHA" --title "Datei für Google Play: ${Z%.aab}" --notes "Android App Bundle zum Hochladen in der Play Console. Anleitung: app-quellcode/google-play/LIESMICH.md" "$Z"
