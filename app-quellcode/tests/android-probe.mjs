@@ -197,7 +197,7 @@ async function main() {
   // Ab 2.46 druckt die App die Zeiterfassung: Android zeigt seinen eigenen Druckdialog mit der Vorschau des Blattes
   await abschnitt('Drucken', async () => {
     await zu(); soll(await js("capMethode('Ablage','drucken')"), 'Die App kann den Druckdialog öffnen');
-    const r = await js("async()=>{var m=curMonat(),b=await zaBytes(meU().id,[m]);return [await pdfDrucken(b,zaName(meU().id,[m])),b.length]}", undefined, 120); sag('  PDF: ' + JSON.stringify(r));
+    const r = await js("async()=>{var m=curMonat(),b=await zaBytes(Auth.user.id,[m]);return [await pdfDrucken(b,zaName(Auth.user.id,[m])),b.length]}", undefined, 120); sag('  PDF: ' + JSON.stringify(r));
     for (let i = 0; i < 40 && !/printspooler/i.test(vorne()); i++) await warte(500); await warte(4000); const t = texte(); bild('drucken'); soll(/printspooler/i.test(vorne()), 'Der Druckdialog ist offen: ' + vorne()); soll(t && !/didn.t work|try again|retry|fehl/i.test(t), 'Die Vorschau ist da: ' + t);
     soll(/capRejected/.test(await js("capRufen('Ablage','drucken',{uri:'file:///system/build.prop',name:'x'}).then(()=>'gedruckt',e=>'capRejected '+((e&&e.message)||e))")), 'Fremde Dateien druckt die App nicht');
     for (let i = 0; i < 6 && !/MainActivity/.test(vorne()); i++) { sh('input keyevent 4'); await warte(1200); } soll(/MainActivity/.test(vorne()) && await js('Auth.unlocked'), 'Abgebrochen: zurück in der App'); await zu();
