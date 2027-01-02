@@ -26,8 +26,8 @@ Google nimmt keine APK an, sondern ein **Android App Bundle (.aab)**. Der Ablauf
 | Anmeldedaten (früher «App-Zugriff») | «Ja», Text für die Prüfer weiter unten |
 | Werbung | Nein |
 | Zielgruppe | 18 Jahre und älter |
-| Einstufung des Inhalts | Dienstprogramm, Produktivität; alle Fragen mit Nein |
-| Datensicherheit | Daten werden erhoben: ja, aber nur durch den Übersetzer (Google ML Kit): «App-Informationen und -Leistung: Diagnosedaten» und «Geräte- oder andere IDs». Zweck Analyse, nicht geteilt, beim Übertragen verschlüsselt, freiwillig. Alles andere bleibt verschlüsselt auf dem Gerät oder läuft über Dienste, die die Firma selber einträgt; der Herausgeber bekommt nichts. |
+| Einstufung des Inhalts | Kategorie «Alle anderen App-Typen». Inhalte teilen: ja (Messenger); blockieren ja, melden ja, moderiert nein, nur Eingeladene ja; alles andere nein. Ergebnis am 2.1.2027: ab 3 Jahren |
+| Datensicherheit | Siehe unten, eigener Abschnitt |
 | Konten | Die App erstellt keine Konten beim Herausgeber. Benutzer gibt es nur in der eigenen Firma auf den eigenen Geräten; der Admin löscht sie dort, «Gerät zurücksetzen» löscht alles. |
 | Nutzer schreiben miteinander | Ja: Messenger im Team, nur mit eigenem Server der Firma. Regeln vor der ersten Nachricht, «Blockieren» und «Melden» sind eingebaut. |
 | Händlerstatus | Wer die App privat und gratis anbietet, ist kein Händler. Das bestätigt jeder selber. |
@@ -37,6 +37,23 @@ Google nimmt keine APK an, sondern ein **Android App Bundle (.aab)**. Der Ablauf
 | Finanzfunktionen | «Keine Finanzfunktionen». Die App schreibt Rechnungen und führt Buch; sie bewegt kein Geld, hält keine Kryptowährung und vermittelt nichts. (Apps mit Finanzfunktionen sind mit einem privaten Konto nicht erlaubt.) |
 
 Die Antworten sind Vorschläge. Wer die App veröffentlicht, bestätigt sie selber gegenüber Google.
+
+## Datensicherheit
+
+Google zählt als «erhoben» alles, was die App vom Gerät wegschickt, auch wenn es nur zum eigenen E-Mail-Anbieter der Firma geht und der Herausgeber nichts davon bekommt. Nicht dazu zählt, was auf dem Gerät bleibt oder durchgehend verschlüsselt ist (Abgleich, Messenger).
+
+| Frage | Antwort |
+|---|---|
+| Werden Daten erhoben oder weitergegeben? | Ja |
+| Beim Übertragen verschlüsselt? | Ja |
+| Konto erstellen | In der App kann man kein Konto erstellen (Firma und Passwort gibt es nur auf dem Gerät) |
+| Anmelden mit Konten von ausserhalb | Nein |
+| Löschen der Daten beantragen | Nein (beim Herausgeber liegt nichts) |
+
+| Art der Daten | Wofür in der App | Angabe |
+|---|---|---|
+| E-Mail-Adresse, E-Mails, Fotos, Dateien und Dokumente | E-Mail über den eigenen Anbieter, KI für Quittungen (von Haus aus aus) | erhoben, nicht weitergegeben, freiwillig, Zweck «App-Funktionen» |
+| Diagnosedaten, Geräte- oder andere IDs | Übersetzer (Google ML Kit) | erhoben, nicht weitergegeben, freiwillig, Zweck «Analysen» |
 
 ## Text für die Prüfer («Anmeldedaten», auf Englisch, höchstens 500 Zeichen)
 
