@@ -1,6 +1,6 @@
-# Datenschutz
+# Datenschutzerklärung
 
-[English below](#privacy) · gilt für David’s APP auf Android, Windows, Mac und im Browser · Stand: 1. Januar 2027
+[English below](#privacy-policy) · gilt für David’s APP auf Android, Windows, Mac und im Browser · Stand: 1. Januar 2027
 
 **Kurz gesagt:** Kein Konto beim Herausgeber, keine Cloud des Herausgebers, keine Werbung. Der Herausgeber führt keine Statistik. Was du eingibst, liegt verschlüsselt auf deinen eigenen Geräten. Der Herausgeber bekommt nichts und kann nichts davon sehen.
 
@@ -59,7 +59,7 @@ D.F.R.E., Schweiz. Fragen: [github.com/Seededshee/servicemappe/issues](https://g
 ---
 
 <a id="privacy"></a>
-# Privacy
+# Privacy policy
 
 Applies to David’s APP on Android, Windows, Mac and in the browser · as of 1 January 2027
 

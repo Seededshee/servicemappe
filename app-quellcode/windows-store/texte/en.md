@@ -98,4 +98,4 @@ About the package: this is a packaged Win32 desktop app (Tauri, displayed with M
 
 Financial information: the app processes no payments. The fields for the company’s bank account (IBAN), VAT number, payment link and crypto address are optional; they are only printed on the user’s own invoices. The optional AI for receipts is switched off by default. None of these is needed for the main functions (customers, orders, appointments, documents).
 
-Privacy policy: https://github.com/Seededshee/servicemappe/blob/main/infos/DATENSCHUTZ.md#privacy
+Privacy policy: https://github.com/Seededshee/servicemappe/blob/main/infos/DATENSCHUTZ.md#privacy-policy
