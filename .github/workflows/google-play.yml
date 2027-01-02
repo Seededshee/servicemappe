@@ -2,23 +2,61 @@
 # Hochladen: play.google.com/console, siehe app-quellcode/google-play/LIESMICH.md
 # Mit «apk» entsteht statt dessen die übliche APK zum Ausprobieren auf dem eigenen Handy, gleich signiert wie immer und ebenfalls nur als Entwurf.
 # Mit «nachweis» entsteht eine kleine APK ohne die App, nur mit der Kennung aus der Play Console: Damit zeigt der Herausgeber, dass ihm Paketname und Schlüssel gehören.
+# Mit «schluessel» entsteht die Datei für «Eigenen Signaturschlüssel verwenden»: der Signierschlüssel, verschlüsselt mit dem öffentlichen Schlüssel aus der Play Console. Nur Google kann sie öffnen.
 name: Datei für Google Play bauen
 
 on:
   workflow_dispatch:
     inputs:
       art:
-        description: 'play (Datei für den Play Store), apk (die übliche APK zum Ausprobieren) oder nachweis (kleine APK mit der Kennung von Google)'
+        description: 'play (Datei für den Play Store), apk (die übliche APK zum Ausprobieren), nachweis (kleine APK mit der Kennung von Google) oder schluessel (Signierschlüssel, für Google verschlüsselt)'
         default: 'play'
       kennung:
-        description: 'nur für nachweis: die Kennung, die die Play Console beim Paketnamen anzeigt'
+        description: 'für nachweis: die Kennung, die die Play Console beim Paketnamen anzeigt; für schluessel: der Inhalt der Datei encryption_public_key.pem'
         default: ''
 
 permissions:
   contents: write   # nur für den Entwurf unter «Releases»
 
 jobs:
+  schluessel:
+    if: inputs.art == 'schluessel'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Signierschlüssel für Google verschlüsseln (mit dem Werkzeug von Google, PEPK)
+        env:
+          PEM: ${{ inputs.kennung }}
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          [ -n "$KS" ] && [ -n "$KS_PASS" ] || { echo "::error::Kein Signierschlüssel hinterlegt."; exit 1; }
+          cd "$RUNNER_TEMP"; printf '%s\n' "$PEM" > google.pem
+          openssl pkey -pubin -in google.pem -noout -text 2>/dev/null | head -1 | grep "Public-Key" || { echo "::error::Das ist kein öffentlicher Schlüssel. Gebraucht wird der Inhalt der Datei encryption_public_key.pem aus der Play Console."; exit 1; }
+          echo "Öffentlicher Schlüssel von Google, SHA-256: $(openssl pkey -pubin -in google.pem -outform DER | sha256sum | cut -c1-64)"
+          curl -sSfL -o pepk.jar https://www.gstatic.com/play-apps-publisher-rapid/signing-tool/prod/pepk.jar
+          P12="$RUNNER_TEMP/release.p12"
+          printf '%s\n' "$KS" | tr -d ' \t\r' | awk '{ if ($0 ~ /^[A-Za-z0-9+\/=]+$/) cur = cur $0; else { if (length(cur) > length(best)) best = cur; cur = "" } } END { if (length(cur) > length(best)) best = cur; printf "%s", best }' | base64 -d > "$P12"
+          ALIAS="${KS_ALIAS:-servicemappe}"
+          keytool -list -keystore "$P12" -storetype PKCS12 -storepass "$KS_PASS" -alias "$ALIAS" >/dev/null 2>&1 || ALIAS=$(keytool -list -keystore "$P12" -storetype PKCS12 -storepass "$KS_PASS" 2>/dev/null | grep -i 'PrivateKeyEntry' | head -1 | cut -d, -f1)
+          java -jar pepk.jar --keystore="$P12" --alias="$ALIAS" --keystore-pass="$KS_PASS" --key-pass="$KS_PASS" --output=Schluessel-fuer-Google.zip --include-cert --rsa-aes-encryption --encryption-key-path=google.pem
+          rm -f "$P12"; unzip -l Schluessel-fuer-Google.zip
+          unzip -p Schluessel-fuer-Google.zip '*.pem' | openssl x509 -noout -fingerprint -sha256
+      - name: Als Entwurf ablegen (nur für den Besitzer sichtbar)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release delete google-schluessel --yes 2>/dev/null || true
+          gh release create google-schluessel --draft --target "$GITHUB_SHA" --title "Signierschlüssel für Google (verschlüsselt)" --notes "Nur zum Hochladen in der Play Console unter «Eigenen Signaturschlüssel verwenden». Öffnen kann die Datei nur Google." "$RUNNER_TEMP/Schluessel-fuer-Google.zip"
+
   aab:
+    if: inputs.art != 'schluessel'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     defaults:
