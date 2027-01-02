@@ -31,7 +31,8 @@ Google nimmt keine APK an, sondern ein **Android App Bundle (.aab)**. Der Ablauf
 | Konten | Die App erstellt keine Konten beim Herausgeber. Benutzer gibt es nur in der eigenen Firma auf den eigenen Geräten; der Admin löscht sie dort, «Gerät zurücksetzen» löscht alles. |
 | Nutzer schreiben miteinander | Ja: Messenger im Team, nur mit eigenem Server der Firma. Regeln vor der ersten Nachricht, «Blockieren» und «Melden» sind eingebaut. |
 | Händlerstatus | Wer die App privat und gratis anbietet, ist kein Händler. Das bestätigt jeder selber. |
-| Kategorie | Unternehmen (Business) |
+| Kategorie | Büro (Business) |
+| KI-Assets (Store-Eintrag, «Bewerten») | Symbol und Vorstellungsgrafik als mit KI erstellt kennzeichnen, die sechs Bilder aus der App nicht |
 | Berechtigungen | Kamera (QR-Codes, Fotos, Belege), Mikrofon (Sprachnachrichten im Messenger), Fingerabdruck (schnell entsperren) |
 | Gesundheit, Nachrichten, Behörden | Nein |
 | Finanzfunktionen | «Keine Finanzfunktionen». Die App schreibt Rechnungen und führt Buch; sie bewegt kein Geld, hält keine Kryptowährung und vermittelt nichts. (Apps mit Finanzfunktionen sind mit einem privaten Konto nicht erlaubt.) |
