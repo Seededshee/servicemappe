@@ -23,7 +23,7 @@ Google nimmt keine APK an, sondern ein **Android App Bundle (.aab)**. Der Ablauf
 | Frage | Vorschlag |
 |---|---|
 | Datenschutzerklärung | https://github.com/Seededshee/servicemappe/blob/main/infos/DATENSCHUTZ.md |
-| Zugriff auf die App | Kein Konto nötig. Beim ersten Start «Neu anfangen» wählen, ein eigenes Passwort setzen; «Ausprobieren» lädt Beispieldaten. |
+| Anmeldedaten (früher «App-Zugriff») | «Ja», Text für die Prüfer weiter unten |
 | Werbung | Nein |
 | Zielgruppe | 18 Jahre und älter |
 | Einstufung des Inhalts | Dienstprogramm, Produktivität; alle Fragen mit Nein |
@@ -37,3 +37,17 @@ Google nimmt keine APK an, sondern ein **Android App Bundle (.aab)**. Der Ablauf
 | Finanzfunktionen | «Keine Finanzfunktionen». Die App schreibt Rechnungen und führt Buch; sie bewegt kein Geld, hält keine Kryptowährung und vermittelt nichts. (Apps mit Finanzfunktionen sind mit einem privaten Konto nicht erlaubt.) |
 
 Die Antworten sind Vorschläge. Wer die App veröffentlicht, bestätigt sie selber gegenüber Google.
+
+## Text für die Prüfer («Anmeldedaten», auf Englisch, höchstens 500 Zeichen)
+
+Ändert sich der erste Start der App, auch diesen Text nachführen. Name `Local administrator`, Nutzername `Admin`, Passwort `Review-2027!` (erfunden; die Prüfer legen damit auf ihrem eigenen Gerät eine leere Firma an).
+
+```
+There is no online account. The app creates a local, encrypted company on this device:
+1. First page: choose English, tap Continue.
+2. Tap "Start new". Enter any first and last name and the password above twice. Tap Next.
+3. Recovery code: tap "I have saved it".
+4. On "Today", open "Try it out first?" and tap "Start with sample data".
+Later, sign in as Admin with the same password.
+Team sync and messenger are optional and need the company's own web server.
+```
