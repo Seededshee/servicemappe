@@ -16,7 +16,7 @@ Google nimmt keine APK an, sondern ein **Android App Bundle (.aab)**. Der Ablauf
 4. **Signatur:** Google hat beim Erstellen der App einen eigenen Signaturschlüssel angelegt, und der bleibt (Entscheid vom 2.1.2027). Die App selber hängt nicht davon ab. Folge: Die Play-Version lässt sich nicht über eine installierte APK legen; die APK muss zuerst weg, die Daten kommen aus dem Backup zurück. Ändern geht nur, bis die App im offenen Test oder in der Produktion ist: «Mit Google Play geschützt» › «Google Play Store-Schutz» › «Play App-Signatur verwalten» › «Schlüssel ändern».
 5. **App-Inhalte ausfüllen:** Angaben unten.
 6. **Store-Eintrag:** Texte aus `texte/`, Bilder aus `bilder/`.
-7. **Geschlossener Test:** Neue private Konten brauchen mindestens 12 Testpersonen, die 14 Tage am Stück angemeldet bleiben. Erst danach lässt sich die Freigabe für alle beantragen.
+7. **Geschlossener Test:** Neue private Konten brauchen mindestens 12 Testpersonen, die 14 Tage am Stück angemeldet bleiben. Sie treten über eine Google-Gruppe selber bei. Erst danach lässt sich die Freigabe für alle beantragen. Build 391 ist am 2.1.2027 zur Prüfung eingereicht.
 
 ## Angaben für «App-Inhalte»
 
@@ -31,7 +31,8 @@ Google nimmt keine APK an, sondern ein **Android App Bundle (.aab)**. Der Ablauf
 | Konten | Die App erstellt keine Konten beim Herausgeber. Benutzer gibt es nur in der eigenen Firma auf den eigenen Geräten; der Admin löscht sie dort, «Gerät zurücksetzen» löscht alles. |
 | Nutzer schreiben miteinander | Ja: Messenger im Team, nur mit eigenem Server der Firma. Regeln vor der ersten Nachricht, «Blockieren» und «Melden» sind eingebaut. |
 | Händlerstatus | Wer die App privat und gratis anbietet, ist kein Händler. Das bestätigt jeder selber. |
-| Kategorie | Büro (Business) |
+| Kategorie | Arbeit (Business; im Store heisst sie «Büro») |
+| Werbe-ID (fragt Google erst nach dem Hochladen) | Nein; in der .aab steht keine Berechtigung `AD_ID` |
 | KI-Assets (Store-Eintrag, «Bewerten») | Symbol und Vorstellungsgrafik als mit KI erstellt kennzeichnen, die sechs Bilder aus der App nicht |
 | Berechtigungen | Kamera (QR-Codes, Fotos, Belege), Mikrofon (Sprachnachrichten im Messenger), Fingerabdruck (schnell entsperren) |
 | Gesundheit, Nachrichten, Behörden | Nein |
