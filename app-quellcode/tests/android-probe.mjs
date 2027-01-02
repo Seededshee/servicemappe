@@ -125,6 +125,32 @@ async function main() {
     await rein(); soll(await js("async()=>await gerSetzen(Dev.id(),{zu:1})") === true, 'Dieses Gerät gesperrt'); await js("()=>lockApp()"); await bis("!!document.querySelector('#gerZu')", 60, 'Hinweis «gesperrt»'); await warte(800); bild('geraet_gesperrt'); await rein(); await js("async()=>await gerSetzen(Dev.id(),{zu:0})"); soll(await js("!gerZu()&&Auth.unlocked"), 'Der Admin kommt hinein und gibt es wieder frei');
   });
 
+  // Die Karte zum Anmelden steht vom ersten Bild an fertig da: Lage, Grösse und Textbreite ändern sich nicht mehr, auch wenn Android seine Ränder meldet (2.46)
+  await abschnitt('Anmeldeseite steht still', async () => {
+    const LOG = `(()=>{if(window.__k)return 'schon';window.__k=[];let alt='';(function f(){try{const c=document.querySelector('#app .lock-card');if(c){const r=c.getBoundingClientRect(),v=window.visualViewport||{scale:1,offsetTop:0},s=[r.left,r.top-v.offsetTop,r.width,r.height].map(Math.round).join(',')+' x'+v.scale.toFixed(2)+' '+[...c.querySelectorAll('h1,label,button')].filter(e=>e.offsetHeight).map(e=>{const k=document.createRange();k.selectNodeContents(e);return e.tagName[0]+Math.round(e.getBoundingClientRect().top)+'/'+Math.round(k.getBoundingClientRect().width)}).join(' ');if(s!==alt){alt=s;window.__k.push(Math.round(performance.now())+' ms: '+s)}}else alt=''}catch(e){}requestAnimationFrame(f)})();return 'neu'})()`;
+    await js("()=>{S.stack=[];navTo('dash')}"); await warte(1500); await js(LOG); await js("lockApp()"); await bis("!!document.querySelector('#pw')", 60, 'Anmeldeseite'); await warte(5000);
+    const a = await js("window.__k"); a.forEach(x => sag('    gesperrt ' + x.slice(0, 200))); soll(a.length === 1, 'Nach dem Sperren bewegt sich nichts');
+    for (let n = 1; n <= 2; n++) {
+      sh('am force-stop ' + PKG); await warte(1500); sh(`am start -n ${AKT}`); let da = '';
+      for (let i = 0; i < 300 && !da; i++) {       // so früh wie möglich verbinden, noch bevor die App etwas zeichnet
+        try {
+          const pid = sh('pidof ' + PKG).trim().split(/\s+/)[0]; adb('forward', 'tcp:9333', 'localabstract:webview_devtools_remote_' + pid);
+          const z = (await (await fetch('http://127.0.0.1:9333/json', { signal: AbortSignal.timeout(3000) })).json()).find(x => x.type === 'page' && /localhost/.test(x.url)); if (!z) throw 0;
+          if (ws) try { ws.close(); } catch (e) {} ws = new WebSocket(z.webSocketDebuggerUrl.replace(/^ws:\/\/[^/]*/, 'ws://127.0.0.1:9333')); await new Promise((ja, nein) => { ws.onopen = ja; ws.onerror = nein; setTimeout(nein, 3000); });
+          ws.onmessage = e => { const m = JSON.parse(e.data), f = offen.get(m.id); if (f) { offen.delete(m.id); f(m); } }; const schon = await js("!!document.querySelector('#app .lock-card')"); await js(LOG); da = schon ? 'zu spät' : 'vor dem ersten Bild';
+        } catch (e) { await warte(60); }
+      }
+      await bis("!!document.querySelector('#pw')", 180, 'Anmeldeseite nach dem Neustart'); await warte(14000); const b = await js("window.__k"); b.forEach(x => sag('    Start ' + n + ' ' + x.slice(0, 200)));
+      bild('neustart' + n); soll(da === 'vor dem ersten Bild' && b.length === 1, 'Neustart ' + n + ': Die Karte bewegt sich nicht (Messung beginnt ' + da + '); Rand oben ' + await js("getComputedStyle(document.documentElement).getPropertyValue('--sm-sat')+' / '+getComputedStyle(document.documentElement).paddingTop"));
+    }
+    // Mit einem echten Finger ins Passwortfeld: Die Tastatur geht auf, die Karte bleibt, wo sie ist; auch beim Tippen und beim Anmelden
+    try { sh('settings put secure show_ime_with_hard_keyboard 1'); } catch (e) {}
+    const q = await js("()=>{window.__k.length=0;const r=document.querySelector('#pw').getBoundingClientRect(),d=devicePixelRatio,c=document.querySelector('#app .lock-card').getBoundingClientRect();return [Math.round((r.left+r.width*.4)*d),Math.round((r.top+r.height/2)*d),[c.left,c.top,c.width,c.height].map(Math.round).join(',')]}"); sh(`input tap ${q[0]} ${q[1]}`); await warte(3500);
+    const tast = /mInputShown=true/.test(sh('dumpsys input_method')); bild('tastatur'); sh(`input text '${PW}'`); await warte(1500); const c1 = await js("window.__k.splice(0)"), hoch = await js("innerHeight+' / '+Math.round(visualViewport.height)");
+    await js("document.querySelector('#lockBtn').click()"); await bis('Auth.unlocked', 90, 'Anmelden'); await warte(1500); const c2 = await js("window.__k.splice(0)"); [...c1.map(x => 'Tippen ' + x), ...c2.map(x => 'Anmelden ' + x)].forEach(x => sag('    ' + x.slice(0, 200)));
+    soll(c1.length === 0 && c2.every(x => x.split(' ms: ')[1].startsWith(q[2] + ' x1.00 ')), 'Tastatur ' + (tast ? 'offen' : 'NICHT offen') + ' (Höhe ' + hoch + '): Beim Tippen und Anmelden bewegt sich nichts');
+  });
+
   await abschnitt('Entsperren mit der Bildschirmsperre', async () => {
     sh('locksettings set-pin ' + PIN); await warte(1500); const st = await js("async()=>{SCHN.stand=null;var s=await schnStand();S.stack=[];navTo('einst');return s}"); sag('  Stand: ' + JSON.stringify(st)); if (API < 30) { soll(st.geht === false, 'Vor Android 11 braucht es einen Fingerabdruck, die Bildschirmsperre allein genügt nicht'); return; } if (!soll(st.geht === true, 'Die App erkennt die Bildschirmsperre')) return;
     await warte(500); await klick('[data-act="finger-schalter"]'); await sperrePin(); await bis('SCHN.hat.finger===true', 40, 'eingeschaltet'); soll(true, 'Eingeschaltet, einmal bestätigt'); bild('einstellungen');

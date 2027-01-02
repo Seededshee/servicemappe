@@ -64,11 +64,6 @@ mkSchritt2=function(){var r=mkSchritt2V231.apply(this,arguments);if(MK&&MK.oeffe
 var recoveryDialogV231=recoveryDialog;
 recoveryDialog=function(codes,why){var r=recoveryDialogV231.apply(this,arguments);try{if(codes.length===1&&why==='Die Konten sind eingerichtet.'){var p=document.querySelector('#scrim .dialog h2+p'),h=document.querySelector('#scrim .dialog h2');
   if(p)p.innerHTML='Schreib ihn auf oder schick ihn dir. Damit kommst du wieder an deine Daten, wenn du das Passwort vergisst oder das Gerät weg ist. <b>Er wird nur jetzt gezeigt.</b>'}}catch(e){}return r};
-/* Anmeldung: Wer allein arbeitet, braucht den Hinweis auf weitere Namen nicht */
-var renderLockV231b=renderLock;
-renderLock=async function(){var r=await renderLockV231b.apply(this,arguments);try{var w=document.querySelector('.lockwahl');if(w){var u=(await metaUsers()).filter(function(x){return !x.disabled});
-  if(u.length===1&&JSON.parse(lsGet('davidsapp.ansicht.'+u[0].id)||'{}').allein===true)w.remove()}}catch(e){}return r};
-
 /* ---------- Alter der Firma auf diesem Gerät ---------- */
 var TAG_MS=86400000,VON_SELBST=false;   /* VON_SELBST: in dieser Sitzung ging schon ein Fenster von selbst auf */
 function startAlter(){var t=+lsGet('davidsapp.start')||0;return t?Date.now()-t:9e15}

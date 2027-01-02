@@ -212,3 +212,16 @@ document.addEventListener('input',function(ev){var t=ev.target;if(Auth.unlocked|
 document.addEventListener('click',function(ev){if(ANMW&&ev.target&&ev.target.closest&&ev.target.closest('#app .lock [data-act],#app .lock button'))ANMW=null},true);
 document.addEventListener('keydown',function(ev){if(ev.key==='Enter')ANMW=null},true);
 new MutationObserver(function(){if(!ANMW)return;if(Auth.unlocked||(LOCK.page||'')!==ANMW.s){ANMW=null;return}Object.keys(ANMW.w).forEach(function(id){var x=document.getElementById(id);if(x&&x.tagName==='INPUT'&&!x.value&&!x.dataset.tipp&&ANMW.w[id]){x.value=ANMW.w[id];x.dataset.tipp='1'}})}).observe(document.getElementById('app')||document.body,{childList:true,subtree:true});
+/* ===== 2.46: Die Karte zum Anmelden steht von Anfang an fertig da (David, 2.1.2027, 01:43) =====
+   Der Knopf für den Fingerabdruck kommt noch vor dem ersten Bild hinein, statt kurz danach: Sonst wächst die Karte vor den Augen. Ob er hineingehört, weiss die App schon vor dem Zeichnen (SCHN.ohne, SCHN.wer). */
+function fingerKnopf(name){var b=$('#lockBtn');if(!b||$('#fingerBtn'))return;SCHN.fuer=name;
+  b.insertAdjacentHTML('afterend','<button type="button" class="btn wide fingerknopf" id="fingerBtn" data-act="finger-auf" style="margin:10px 0 0;display:none">'+I.key+'<span>'+fingerWort()+'</span></button>');
+  var nf=$('#lgName'),zeig=function(){var k=$('#fingerBtn');if(k){k.style.display=schnGewaehlt()?'':'none';if(typeof wandPlatz==='function')wandPlatz()}};
+  if(nf){nf.addEventListener('change',zeig);nf.addEventListener('input',zeig)}zeig()}
+var lockShellV248=lockShell;lockShell=function(){var h=lockShellV248.apply(this,arguments);if(SCHN.ohne&&SCHN.wer&&!SCHN.mem)Promise.resolve().then(function(){try{var b=$('#lockBtn');if(!Auth.unlocked&&$('#pw')&&b&&b.dataset.act==='unlock'&&!LOCK.invite&&!LOCK.lehrling)fingerKnopf(SCHN.wer)}catch(e){console.warn(e)}});return h};
+/* Die Schrift zuerst: Beim ersten Bild nach dem Start fehlten noch zwei der vier Schriftstärken. Der Text stand kurz in einer anderen Schrift da und wurde dann kleiner.
+   Geladen wird aus der App selbst, das dauert Millisekunden; kommt sie nach einer Sekunde nicht, geht es ohne sie weiter */
+var SCHR_DA=null;
+function schriftDa(){if(!SCHR_DA)SCHR_DA=new Promise(function(ok){setTimeout(ok,1000);try{Promise.all([300,400,500,600].map(function(g){return document.fonts.load(g+' 16px "Hanken Grotesk"')})).then(ok,ok)}catch(e){ok()}});return SCHR_DA}
+schriftDa();
+var renderLockV248=renderLock;renderLock=async function(){await schriftDa();return renderLockV248.apply(this,arguments)};

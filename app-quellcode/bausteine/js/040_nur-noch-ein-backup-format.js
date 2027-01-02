@@ -1,146 +1,3 @@
-/* ===== ab 1.55: Ein Backup, eine Datei =====
-   «Backup erstellen» speichert Backup_….json mit zwei Teilen:
-   - bak: alle Daten, mit dem Teamschlüssel verschlüsselt (wie bisher Datensicherung_…): zum Einlesen auf einem Gerät des Teams.
-   - notfall: die ganze Datenbank mit Konten (wie bisher Rettungsdatei_…), verschlüsselt für den Inhaber (ECDH P-256 + AES-GCM,
-     Schlüssel des Inhaberprotokolls). Zum Öffnen braucht es den Wiederherstellungsschlüssel. Der verpackte private Schlüssel
-     liegt in der Datei, darum genügt auf einem leeren Gerät diese eine Datei.
-   Einrichten einmal mit dem Wiederherstellungsschlüssel (startet auch das Inhaberprotokoll). Danach entsteht der Notfall-Teil
-   ohne Schlüssel, auch beim automatischen Extra-Backup. Ältere Sicherungen (Rettungsdatei_ + Datensicherung_) gehen weiter. */
-var NFB={gefragt:false,dann:null};
-function nfBereit(){var r=inhKeyRec();return !!(r&&r.pub&&r.ct&&r.salt&&r.iv)}
-async function nfTeil(){var r=inhKeyRec();if(!nfBereit())return null;
-  await bilFlush();await Local.flushAll();
-  var cases=await DB.all('cases'),meta=await DB.all('meta');
-  var pub=await crypto.subtle.importKey('spki',b64d(r.pub),{name:'ECDH',namedCurve:'P-256'},false,[]);
-  var eph=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);
-  var k=await crypto.subtle.deriveKey({name:'ECDH',public:pub},eph.privateKey,{name:'AES-GCM',length:256},false,['encrypt']),iv=rnd(12);
-  var pl=JSON.stringify({app:'servicemappe',rescue:1,version:1,exportedAt:new Date().toISOString(),device:{id:Dev.id(),name:Dev.name(),num:lsGet('servicemappe.devNum')||''},cases:cases,meta:meta});
-  var ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,TE.encode(pl));
-  return {v:1,fp:r.fp,key:{salt:r.salt,iv:r.iv,ct:r.ct},e:b64e(await crypto.subtle.exportKey('raw',eph.publicKey)),iv:b64e(iv),ct:b64e(ct)}}
-async function kombiPayload(list){var bak=JSON.parse(await dbPayload(list)),nf=null;
-  try{nf=await nfTeil()}catch(e){console.warn('Notfall-Teil nicht erstellt',e);nf=null}
-  var o={app:'servicemappe',backup:1,version:1,exportedAt:new Date().toISOString(),device:{name:Dev.label()},count:list.length,bak:bak};
-  if(nf)o.notfall=nf;return JSON.stringify(o)}
-async function nfOeffnen(nf,code){var cc=String(code||'').replace(/[^0-9]/g,''),pk;
-  try{pk=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(nf.key.iv)},await inhKek(cc,b64d(nf.key.salt)),b64d(nf.key.ct))}catch(e){throw new Error('code')}
-  var priv=await crypto.subtle.importKey('pkcs8',pk,{name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);
-  var ep=await crypto.subtle.importKey('raw',b64d(nf.e),{name:'ECDH',namedCurve:'P-256'},false,[]);
-  var dk=await crypto.subtle.deriveKey({name:'ECDH',public:ep},priv,{name:'AES-GCM',length:256},false,['decrypt']);
-  var p=JSON.parse(TD.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(nf.iv)},dk,b64d(nf.ct))));
-  if(!p||p.rescue!==1)throw new Error('format');return p}
-/* wie restoreRescueBackup, aber mit dem schon entschlüsselten Inhalt */
-async function nfRestore(payload){
-  var ops=[{store:'cases',clear:true},{store:'meta',clear:true}];
-  (payload.cases||[]).forEach(function(r){if(r&&r.id!=null)ops.push({store:'cases',put:r})});
-  (payload.meta||[]).forEach(function(r){if(r&&r.k!=null)ops.push({store:'meta',put:r})});
-  if(ops.length)await DB.write(ops);
-  try{localStorage.removeItem('servicemappe.killed');localStorage.removeItem('servicemappe.killTimer')}catch(e){}
-  return payload}
-function kombiLesen(d){return !!(d&&d.app==='servicemappe'&&d.backup===1)}
-/* Backup erstellen: eine Datei */
-function nfEinrichtenDialog(dann){NFB.dann=dann||null;
-  openDialog('<h2>Backup einrichten</h2><p>Damit ein Backup allein zum Wiederherstellen genügt, einmal den <b>Wiederherstellungsschlüssel des Inhabers</b> (16 Ziffern) eingeben. Danach geht jedes Backup mit einem Tipp, auch das automatische Extra-Backup.'+
-    qh('Der Schlüssel selbst wird nicht gespeichert. Die App legt damit den Notfall-Teil an, den nur dieser Schlüssel wieder öffnet. Dabei startet auch das Inhaberprotokoll.')+'</p>'+
-    '<div class="fld"><label class="lab" for="bkCode">Wiederherstellungsschlüssel (16 Ziffern)</label><input id="bkCode" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></div><p class="err" id="bkErr" role="alert"></p>'+
-    '<div class="foot"><button class="btn" data-act="dlg-close">Abbrechen</button><button class="btn" data-act="bk-ohne">Ohne Notfall-Teil</button><button class="btn primary" data-act="bk-einrichten" id="bkGo">Einrichten</button></div>',{center:true})}
-document.addEventListener('click',async function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="bk-einrichten"],[data-act="bk-ohne"]');if(!b||b.disabled||!Auth.unlocked)return;
-  ev.preventDefault();ev.stopPropagation();var dann=NFB.dann;
-  if(b.dataset.act==='bk-ohne'){NFB.gefragt=true;NFB.dann=null;closeDialog();if(dann)dann();return}
-  var code=($('#bkCode')||{}).value||'',err=$('#bkErr');
-  if(Throttle.wait('_master')){throttleCountdown('#bkErr','#bkGo','_master');return}
-  b.disabled=true;
-  try{if(!(await rescueOk(code))){Throttle.fail('_master');if(err)err.textContent='Der Wiederherstellungsschlüssel stimmt nicht.';return}
-    Throttle.ok('_master');if(!nfBereit())await inhEinrichten(code);
-    try{audit('Backup eingerichtet: ein Backup genügt ab jetzt zum Wiederherstellen')}catch(e){}
-    NFB.dann=null;closeDialog();toast('Eingerichtet.');try{render()}catch(e){}if(dann)dann()}
-  catch(e){console.warn(e);if(err)err.textContent='Das Einrichten hat nicht geklappt. Bitte nochmals versuchen.'}
-  finally{if(b.isConnected)b.disabled=false}},true);
-exportJson=async function(){await bilFlush();var list=allLive();if(!list.length){toast('Keine Daten zum Exportieren');return}
-  if(!nfBereit()&&isAdmin()&&!NFB.gefragt){nfEinrichtenDialog(function(){exportJson()});return}
-  var name=fnJoin('Backup',fnDev(),fnS())+'.json',voll=nfBereit(),payload=await kombiPayload(list);
-  if(await saveFile(name,payload,'application/json')){markExport();toast(voll?'Backup gespeichert. Diese eine Datei genügt zum Wiederherstellen.':'Backup gespeichert, ohne Notfall-Teil.')}};
-shareJson=async function(){await bilFlush();var list=allLive(),name=fnJoin('Backup',fnDev(),fnS())+'.json',payload=await kombiPayload(list),file=new File([payload],name,{type:'application/json'});
-  try{await navigator.share({files:[file],title:'David’s APP Backup'})}catch(e){if(e&&e.name==='AbortError')return;await saveFile(name,payload,'application/json')}};
-/* Backup einpflegen auf einem Gerät des Teams: aus der Backup-Datei den Teil mit dem Teamschlüssel nehmen */
-var importFileV154=importFile;
-importFile=function(file){if(!file||typeof file.text!=='function')return importFileV154.apply(this,arguments);
-  file.text().then(function(t){var d=null;try{d=JSON.parse(t)}catch(e){}
-    if(kombiLesen(d)){if(!d.bak){toast('Dieses Backup enthält keine Daten.');return}
-      importFileV154(new File([JSON.stringify(d.bak)],file.name,{type:'application/json'}));return}
-    importFileV154(file)}).catch(function(){importFileV154(file)})};
-/* Startseite: Backup einpflegen mit einer Datei */
-lockUpdateHTML=function(hasAcc){
-  var ok=function(x,z){return x?'<span class="updok">✓ Gewählt: '+esc(x.name)+(z||'')+'</span>':''};
-  return '<div class="lockl" style="margin:0 0 8px"><button class="linkbtn" data-act="add-back">← Zurück</button></div><h1>Aus Backup wiederherstellen</h1>'+
-    '<div class="note gold" style="margin:0 0 14px"><b>Das neueste Backup nehmen.</b> Was danach dazukam, kommt mit dem ersten Abgleich.</div>'+
-    '<div class="updplan"><b>Das brauchst du</b><ol><li>die Datei Backup_….json</li><li>den Wiederherstellungsschlüssel (16 Ziffern)</li></ol>Aufwand: etwa 1 Minute. Danach mit dem Admin-Passwort anmelden, das beim Erstellen des Backups galt, oder eine neue Person mit «Neuer Mitarbeiter» aufnehmen.</div>'+
-    (hasAcc?'<div class="note warn" style="margin:0 0 14px"><b>Auf diesem Gerät sind bereits Daten.</b> Sie werden durch das Backup ersetzt.</div>':'')+
-    '<div class="updbox"><div class="updhd"><span class="updnr">1</span><b>Backup-Datei</b></div>'+
-      '<span class="fhint">Holt alles zurück: Admin-Konto, Einstellungen, Kunden, Aufträge und Dokumente.</span>'+
-      '<div class="fld"><div class="lab">Datei wählen</div><input id="updBk" type="file" accept="application/json,.json"><span class="fhint" id="updBkInfo">'+ok(UPD.rc,UPD.rc&&UPD.rc.kombi?' (enthält alles)':'')+'</span></div></div>'+
-    '<div class="updbox"><div class="updhd"><span class="updnr">2</span><b>Wiederherstellungsschlüssel</b></div>'+
-      '<div class="fld"><label class="lab" for="updRc">Wiederherstellungsschlüssel bitte eingeben</label><input id="updRc" inputmode="numeric" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX"></div>'+
-      '<label class="updother"><input type="checkbox" id="updSelf"><span>'+uiSatz('Dieses Gerät hat das Backup *selbst erstellt* (gleiches Gerät, neu eingerichtet).')+'<span class="fhint">Sonst leer lassen: Das Gerät behält seine eigene Kennung.'+qh('Ein anderes Gerät, z. B. für eine neue Person, braucht seine eigene Gerätekennung. Nur wenn genau dieses Gerät das Backup erstellt hat, übernimmt es die bisherige Kennung und Nummer (z. B. Hauptgerät).')+'</span></span></label></div>'+
-    '<details class="updalt" id="updAlt"'+(UPD.rc&&!UPD.rc.kombi?' open':'')+'><summary>Ältere Sicherung aus zwei Dateien</summary>'+
-      '<p class="fhint">Bis Version 1.54 bestand eine Sicherung aus Rettungsdatei_….json und Datensicherung_….json. Dann oben die Rettungsdatei wählen und hier die Datensicherung, falls vorhanden.</p>'+
-      '<div class="fld"><div class="lab">Datensicherung wählen (freiwillig)</div><input id="updEx" type="file" accept="application/json,.json"><span class="fhint" id="updExInfo">'+ok(UPD.ex)+'</span></div></details>'+
-    '<p class="err" id="updErr" role="alert"></p>'+
-    '<button class="btn primary wide" data-act="upd-go" id="lockBtn">Wiederherstellen</button>'};
-updPick=async function(kind,inp){
-  var f=inp.files&&inp.files[0],info=$(kind==='rc'?'#updBkInfo':'#updExInfo'),err=$('#updErr');
-  if(err)err.textContent='';UPD[kind]=null;if(info)info.innerHTML='';if(!f)return;
-  var d=null;try{d=JSON.parse(await f.text())}catch(e){d=null}
-  var app=!!(d&&d.app==='servicemappe'),isK=kombiLesen(d),isR=app&&d.rescue===1,isB=app&&!d.rescue&&!d.backup&&!!(d.enc||Array.isArray(d.cases));
-  var nein=function(t){if(err)err.textContent=t;inp.value=''};
-  if(kind==='rc'){
-    if(isK&&d.notfall){UPD.rc={data:d.notfall,name:f.name,kombi:true};if(info)info.innerHTML='<span class="updok">✓ Gewählt: '+esc(f.name)+' (enthält alles)</span>';var al=$('#updAlt');if(al)al.open=false;return}
-    if(isK){nein('Dieses Backup hat keinen Notfall-Teil. Es lässt sich nur auf einem Gerät des Teams einlesen (Admin › Daten & Archiv › «Backup einpflegen»).');return}
-    if(isR){UPD.rc={data:d,name:f.name};if(info)info.innerHTML='<span class="updok">✓ Gewählt: '+esc(f.name)+' (ältere Rettungsdatei)</span>';var al2=$('#updAlt');if(al2)al2.open=true;return}
-    nein(isB?'Das ist eine ältere Datensicherung. Oben gehört das Backup oder die Rettungsdatei hin; die Datensicherung unten bei «Ältere Sicherung».':'Diese Datei ist kein Backup dieser App.');return}
-  if(isK){UPD.ex={data:d.bak,name:f.name}}else if(isB){UPD.ex={data:d,name:f.name}}
-  else{nein(isR?'Die Rettungsdatei gehört oben ins erste Feld.':'Diese Datei ist keine Datensicherung dieser App.');return}
-  if(info)info.innerHTML='<span class="updok">✓ Gewählt: '+esc(f.name)+'</span>'};
-updGo=async function(){
-  var err=$('#updErr'),btn=$('#lockBtn'),rcI=$('#updRc');
-  function fail(t){if(err)err.textContent=t;if(btn)btn.disabled=false}
-  var cc=String((rcI&&rcI.value)||'').replace(/[^0-9]/g,''),anderes=!(($('#updSelf')||{}).checked);
-  if(!UPD.rc){fail('Bitte zuerst die Datei Backup_….json wählen.');return}
-  if(cc.length<16){fail('Bitte den Wiederherstellungsschlüssel eingeben (16 Ziffern).');return}
-  if(btn)btn.disabled=true;
-  var kombi=!!UPD.rc.kombi,payload=null;
-  if(!kombi&&!(await rescueOk(cc))){fail('Wiederherstellungsschlüssel stimmt nicht.');return}
-  /* Prüfen ohne Änderung: passt der Schlüssel zu dieser Datei? Erst dann wird etwas ersetzt */
-  try{if(kombi)payload=await nfOeffnen(UPD.rc.data,cc);
-    else{var kk=await Sec.kek(cc,UPD.rc.data.salt,310000),p0=JSON.parse(await Sec.dec(kk,UPD.rc.data));if(!p0||p0.rescue!==1)throw new Error('format')}}
-  catch(e){fail('Der Wiederherstellungsschlüssel passt nicht zu diesem Backup. Ein älteres Backup braucht den Schlüssel, der beim Erstellen galt.');return}
-  if(payload&&!(await updDarf(payload))){if(btn)btn.disabled=false;return}
-  try{['servicemappe.lz','servicemappe.lzSeen','servicemappe.lzWarn'].forEach(function(x){localStorage.removeItem(x)})}catch(e){}
-  try{var res=kombi?await nfRestore(payload):await restoreRescueBackup(UPD.rc.data,cc);
-    var eigene=lsGet('servicemappe.devId'),fremd=!!(LOCK.fromLogin&&eigene&&res&&res.device&&res.device.id&&res.device.id!==eigene);
-    if(res&&res.device&&!anderes&&!fremd)adoptDevice(res.device)}
-  catch(e){console.error(e);fail('Die Wiederherstellung ist fehlgeschlagen.');return}
-  UPD.pending={exp:(!kombi&&UPD.ex)?UPD.ex.data:null};UPD.rc=null;UPD.ex=null;
-  LOCK.page=null;
-  LOCK.notice='Backup eingespielt. Jetzt mit dem Admin-Passwort anmelden, das beim Erstellen des Backups galt. Eine neue Person nimmt sich unten mit «Mehr» › «Neuer Mitarbeiter» auf.';
-  renderLock()};
-/* Gesperrtes Gerät: Rettung mit Backup oder Rettungsdatei */
-rescueUploadGo=async function(){
-  var fi=$('#rrFile'),err=$('#rrErr'),f=fi&&fi.files&&fi.files[0];
-  if(!f){if(err)err.textContent='Bitte die Datei Backup_….json wählen.';return}
-  if(!RESCUE_CC){if(err)err.textContent='Bitte den Wiederherstellungsschlüssel erneut eingeben.';return}
-  try{var data=JSON.parse(await f.text());
-    if(kombiLesen(data)&&data.notfall){await nfRestore(await nfOeffnen(data.notfall,RESCUE_CC))}
-    else if(data&&data.app==='servicemappe'&&data.rescue===1){await restoreRescueBackup(data,RESCUE_CC)}
-    else{if(err)err.textContent=kombiLesen(data)?'Dieses Backup hat keinen Notfall-Teil.':'Diese Datei ist kein Backup dieser App.';return}
-    RESCUE_CC='';toast('Wiederhergestellt. Bitte anmelden.');setTimeout(function(){location.reload()},400)}
-  catch(e){console.error(e);if(err)err.textContent=(e&&e.message==='code')?'Schlüssel passt nicht zu dieser Datei.':'Die Wiederherstellung ist fehlgeschlagen.'}};
-/* Generalschlüssel hinterlegen (1.53) fragt den Wiederherstellungsschlüssel ohnehin: dabei das Backup gleich mit einrichten */
-var ghGoV154=ghGo;
-ghGo=async function(){var wk=($('#ghWk')||{}).value||'';var r=await ghGoV154.apply(this,arguments);
-  try{if(!nfBereit()&&!$('#ghWk')&&gHat()&&(await rescueOk(wk)))await inhEinrichten(wk)}catch(e){console.warn(e)}return r};
-/* Dateiliste am Handy (1.54): Backup-Dateien zuerst */
-CW_ARTEN.rettung={t:'Backup wählen',re:/^(Backup|Rettungsdatei|RET)[-_ ].*\.json$/i};
-CW_ARTEN.sicherung={t:'Backup wählen',re:/^(Backup|Datensicherung|BAK|EXB)[-_ ].*\.json$/i};
 /* ===== ab 1.56: Nur noch ein Backup-Format =====
    Eingespielt wird nur noch Backup_….json (ab 1.55). Ältere Rettungsdateien und Datensicherungen (Rettungsdatei_…, Datensicherung_…,
    RET_…, BAK_…) nimmt die App nicht mehr an, weder auf der Startseite noch beim Einlesen auf einem Gerät des Teams.
@@ -565,3 +422,68 @@ buildRechnungPdf=async function(snap){
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-act="rp-kat"]');if(!b)return;
   ev.preventDefault();ev.stopPropagation();var a=A();if(!a||!a.rechnung)return;var i=+b.dataset.i,p=(a.rechnung.positionen||[])[i];if(!p)return;
   p.kat=(posKat(p)==='d')?'p':'d';p.edited=true;rechnungChanged(a);stay()},true);
+/* ===== 1.66 – Kurze Auftragsnummern A-##### + Startnummer (Admin), Reset bei 99999 ===== */
+(function(){
+  if(typeof DEFAULT_SETTINGS==='object'&&DEFAULT_SETTINGS&&DEFAULT_SETTINGS.nrStart==null)DEFAULT_SETTINGS.nrStart=1;
+})();
+var NR_MAX=99999;
+function nrPad(n){return 'A-'+('00000'+Math.max(0,n|0)).slice(-5)}
+function nrStartWert(){var n=parseInt((settings()||{}).nrStart,10);if(!isFinite(n)||n<1)n=1;if(n>NR_MAX)n=NR_MAX;return n}
+function nrUsed(){var used={},max=0;recs('auftrag').forEach(function(a){var m=/^A-(\d{5})$/.exec(String(a&&a.nr||'').trim());if(m){var n=+m[1];used[n]=1;if(n>max)max=n}});return {used:used,max:max}}
+
+/* neue, kurze Nummer: A- und fünf Ziffern; Startnummer als Untergrenze; Reset bei 99999 */
+naechsteNr=function(){
+  var start=nrStartWert(),u=nrUsed(),n=Math.max(start,u.max+1);
+  if(n>NR_MAX){ n=start; while(u.used[n]&&n<=NR_MAX)n++; if(n>NR_MAX||u.used[n]){n=1;while(u.used[n]&&n<=NR_MAX)n++} }
+  return nrPad(n);
+};
+
+/* Eingabe normalisieren: neu A-#####, Altformat A-JJJJ-NN bleibt erhalten */
+normNr=function(v){
+  v=String(v||'').trim().toUpperCase();
+  if(!v)return '';
+  if(/^A-\d{4}-\d+$/.test(v))return v;               /* Altformat unverändert lassen */
+  if(/^\d{4}-\d+$/.test(v))return 'A-'+v;            /* JJJJ-NN -> A-JJJJ-NN (Altformat) */
+  var m=/^A?-?0*(\d{1,5})$/.exec(v);
+  if(m)return nrPad(+m[1]);                           /* z. B. 12 / A12 / A-00012 -> A-00012 */
+  return v;
+};
+
+/* Admin: Startnummer im Firma-Bereich (nur Admin) */
+function nrStartSettingHTML(){
+  var s=settings(),nx=naechsteNr();
+  return '<h3 class="sub3" style="margin-top:16px">Auftragsnummern</h3>'+
+    '<p class="hint" style="margin:0 0 8px">Neue Nummern sind kurz: fünf Ziffern, ohne «A-» (z. B. '+esc(nx)+'). Die Startnummer bestimmt, ab welcher Zahl fortlaufend gezählt wird – bestehende Aufträge bleiben unverändert, und es wird nie eine schon benutzte Nummer vergeben. Nach '+NR_MAX+' beginnt die Zählung wieder von vorne.'+(typeof qh==='function'?qh('Die Startnummer ist eine Untergrenze. Gibt es bereits höhere Nummern, zählt die App ab der höchsten weiter. Höher setzen springt vorwärts; tiefer setzen ändert laufende Nummern nicht.'):'')+'</p>'+
+    '<div class="grid"><label class="fld"><span class="lab">Startnummer (ab wann fortlaufend)</span><input data-set="nrStart" type="number" step="1" min="1" max="'+NR_MAX+'" inputmode="numeric" value="'+esc(s.nrStart)+'"><span class="fhint">Nächste Nummer: '+esc(nx)+'</span></label></div>';
+}
+/* ===== 1.67 – Kostenvoranschlag: Dienstleistung und Produktekauf getrennt (eine KV-Nummer, kein QR-Zahlteil) =====
+   Wie bei der Rechnung (1.65) werden Arbeit/Leistungen (Dienstleistung) und Geräte/Material (Produktekauf) getrennt.
+   Unterschied zur Rechnung: ein KV wird nicht bezahlt – darum KEIN QR-Zahlteil, EIN Dokument, EINE KV-Nummer,
+   zwei klar getrennte Blöcke mit je eigenem Zwischentotal und am Schluss ein geschätztes Gesamttotal.
+   pdfCalc bleibt unverändert (Rechnungen sind nicht betroffen). */
+function kvIstDienst(p){return mwOf(p)==='leist'}           /* genau wie pdfCalc Leistungen von Geräten/Material trennt */
+function kvHatZeile(list){return list.some(function(p){return String(p&&p.text||'').trim()})}
+function kvTotLine(w,l,v){var f=w.F.b,vv=w.clean('CHF '+chf(v)),ts=w.FS?w.RS:9.5;w.need(18);
+  w.page.drawText(w.clean(l),{x:w.R-260,y:w.y,size:ts,font:f,color:w.ink});
+  w.page.drawText(vv,{x:w.R-3-f.widthOfTextAtSize(vv,ts),y:w.y,size:ts,font:f,color:w.price||w.ink});w.y-=15}
+/* Ersetzt den einzelnen pdfCalc-Aufruf im KV: trennt, wenn beide Arten vorkommen, sonst wie bisher. */
+function kvCostSplit(w,zeilen,st,o){
+  o=o||{};var EN=w.EN;
+  zeilen=(zeilen||[]).filter(function(p){return String(p&&p.text||'').trim()});
+  var dl=zeilen.filter(kvIstDienst),pr=zeilen.filter(function(p){return !kvIstDienst(p)});
+  if(!(kvHatZeile(dl)&&kvHatZeile(pr))){var c=snapTotals(zeilen,0,st);pdfCalc(w,c.pos,c.t,o);return}
+  var cP=snapTotals(pr,0,st),cD=snapTotals(dl,0,st);
+  /* Geräte zuerst (wie in pdfCalc Geräte/Material vor den Leistungen) */
+  w.y-=2;   /* 1.71: Zwischenüberschrift nie allein am Seitenende */
+  pdfCalc(w,cP.pos,cP.t,{noNote:true,totalLabel:EN?'Subtotal products':t_('Zwischentotal Produkte'),preH:22+(+o.preH||0),pre:function(){if(o.pre)o.pre();kvSub(w,EN?'Products':t_('Produkte'),1);w.gap(6)}});
+  w.gap(12);
+  pdfCalc(w,cD.pos,cD.t,{noNote:true,info:o.info,totalLabel:EN?'Subtotal services':t_('Zwischentotal Dienstleistungen'),preH:22,pre:function(){kvSub(w,EN?'Services':t_('Dienstleistungen'),1);w.gap(6)},tailPlus:62});
+  w.gap(12);
+  var ges=r2(cP.t.total+cD.t.total),mw=r2(cP.t.mwstTotal+cD.t.mwstTotal);
+  w.need(44);w.page.drawLine({start:{x:w.R-260,y:w.y+11},end:{x:w.R,y:w.y+11},thickness:w.FS?0.6:0.8,color:w.FS?w.steD:w.ink});
+  kvTotLine(w,o.totalLabel||(EN?'Total':t_('Total')),ges);w.y-=2;
+  if(mwOhneDoc(cP.t)&&mwOhneDoc(cD.t)){if(mwSatzDoc())w.para(mwSatzDoc(),7.8,{color:w.grey,lh:10.5})}
+  else w.para(EN?('The total includes VAT of '+mwNoteTailN([cP.t,cD.t],true,mw)+' (products CHF '+chf(cP.t.mwstTotal)+', services CHF '+chf(cD.t.mwstTotal)+'). '+LEIST_NOTE_EN):
+    (t_('Im Total enthaltene MWST ')+mwNoteTailN([cP.t,cD.t],false,mw)+t_(' (Produkte CHF ')+chf(cP.t.mwstTotal)+t_(', Dienstleistungen CHF ')+chf(cD.t.mwstTotal)+'). '+LEIST_NOTE),7.8,{color:w.grey,lh:10.5});
+}
+

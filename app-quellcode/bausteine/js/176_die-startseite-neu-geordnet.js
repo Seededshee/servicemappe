@@ -104,7 +104,7 @@ function fiRaus(){var L=fiListe();fiListeNeu(L.filter(function(x){return x.i!==F
 /* ---------- Anzeigen ---------- */
 var renderLockV244=renderLock;renderLock=async function(){if(!ANM.auf){ANM.auf=true;try{if(await fiAufraeumen()||await einlStart())return}catch(e){console.warn(e)}}
   var r=await renderLockV244.apply(this,arguments);
-  try{if(!Auth.unlocked){var w=document.querySelector('#app .lockwahl');if(w)w.remove();
+  try{if(!Auth.unlocked){
     /* Die Meldung nach dem Löschen steht auf der ersten Seite, bis man weitergeht; beim Start zeichnet die App manchmal zweimal */
     if(FIRMA.rohS.getItem('davidsapp.resetDone')==='1'){FIRMA.rohS.removeItem('davidsapp.resetDone');LOCK.weg='Die Firma ist von diesem Gerät gelöscht.'}
     var h=document.querySelector('#app h1');if(LOCK.weg&&!LOCK.page&&h&&!document.getElementById('rsDone'))h.insertAdjacentHTML('beforebegin','<div class="note gold" id="rsDone" style="margin:0 0 14px">'+LOCK.weg+'</div>')}}catch(e){}return r};
